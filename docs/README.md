@@ -123,7 +123,7 @@
 | Image batches, dynamic sizes, tails and ordered per-image inference results | [Batch inference](batch-inference.md) |
 | Pinned ONNX model/settings bundles and execution/fallback evidence | [Model contracts](model-contracts.md) |
 | PLC, robot and messaging interfaces | [Industrial integration](industrial-integration.md), [ROS 2 Lyrical / Fast DDS](ros2.md) |
-| scikit-image tools | [scikit-image](scikit-image.md) |
+| scikit-image tools | [Current tools](scikit-image.md), [roadmap](scikit-image-roadmap.md) |
 | Medical images, physical geometry and SimpleITK | [SimpleITK](simpleitk.md), [medical roadmap](simpleitk-roadmap.md), [labeled MRI examples](<../examples/SimpleITK Tools/README.md>) |
 
 For narrower tools, search file names under `docs/` and the machine-readable block

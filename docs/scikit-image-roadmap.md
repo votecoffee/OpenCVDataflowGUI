@@ -1,0 +1,216 @@
+# scikit-image roadmap
+
+This track covers **101 requested tool and dimension contracts** for the optional
+scikit-image 0.26 integration. The audit records **10 available**, **4 to extend**,
+and **87 planned**. A tool used both on 2D images and on volumes can have a
+separate entry for each contract. A related OpenCV or SimpleITK block provides a
+starting point when applicable. scikit-image coverage is tracked independently
+of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
+
+| Status | Meaning |
+| --- | --- |
+| Available | A shipped block calls the requested scikit-image operation for the stated scope. |
+| Extend | An existing block supplies part of the requested backend or dimensional contract. |
+| Planned | Add the requested scikit-image operation or bounded workflow. |
+
+Each milestone should provide a runnable example under
+[`examples/skimage tools`](<../examples/skimage tools/README.md>) and a headless
+check against the pinned native API or independent reference values. Prefer
+independently generated ground truth or attributed, openly licensed data. Reuse
+typed image, mask, label, region, feature, and payload contracts. Expose meaningful
+native options with dropdowns for choices, explicit range/axis controls, and
+work limits for iterative, sparse, or memory-intensive operations.
+
+## 1. Restoration and thresholding
+
+Start with rolling-ball subtraction and TV denoising on grayscale and high-bit-depth
+inspection inputs. Use a known uneven background, synthetic blur with a known
+point spread function (PSF), and clean reference images with seeded noise.
+Record when an operation normalizes values, clips them, or produces signed output.
+[Restoration API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html)
+· [Filters API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html)
+
+| ID | Tool | Status | Work or existing coverage |
+| --- | --- | --- | --- |
+| SK-001 | `restoration.rolling_ball` | Planned | Emit the estimated background and signed foreground residual. Expose radius or a ball/ellipsoid kernel, polarity, missing-value policy, and worker limit. |
+| SK-002 | `restoration.denoise_tv_chambolle` | Planned | Expose weight, tolerance, iterations, and channel axis. Compare edge retention with the existing TV-L1 block. |
+| SK-003 | `restoration.denoise_tv_bregman` | Planned | Expose weight, stopping tolerance, isotropic/anisotropic mode, iterations, and channel axis. |
+| SK-004 | `restoration.denoise_wavelet` | Planned | Expose BayesShrink and VisuShrink, wavelet family and levels, shrinkage mode, noise sigma, and optional color handling. Qualify the optional PyWavelets dependency. |
+| SK-005 | `restoration.cycle_spin` | Planned | Start with registered denoisers, bounded shifts and workers, and explicit spatial axes. Verify zero shifts match the underlying denoiser. |
+| SK-006 | `restoration.richardson_lucy` | Planned | Accept a normalized spatial PSF. Expose iteration count, clipping, and filter epsilon. Check reprojection and ringing on known blur. |
+| SK-007 | `restoration.wiener` | Planned | Add Wiener–Hunt with regularization, balance, and clipping. Reuse PSF wiring where compatible with `cv.wiener_deblur`. |
+| SK-008 | `restoration.unsupervised_wiener` | Planned | Expose convergence controls and a reproducible seed. Return the restoration and available noise/prior diagnostics. |
+| SK-009 | `restoration.inpaint_biharmonic` | Planned | Accept an unknown-pixel mask and expose region splitting and channel axis. Verify treatment of known pixels and disconnected holes. |
+| SK-010 | `filters.threshold_multiotsu` | Available | `skimage.multi_otsu` emits class labels, cutoffs, counts, a histogram, and a selectable binary mask. |
+| SK-011 | `filters.threshold_li` | Available | Li mode in `skimage.global_threshold`, with initial estimate, tolerance, and iteration controls. |
+| SK-012 | `filters.threshold_yen` | Available | Yen mode in `skimage.global_threshold`. |
+| SK-013 | `filters.threshold_isodata` | Available | Isodata mode in `skimage.global_threshold`, with cutoff selection and all candidates in statistics. |
+| SK-014 | `filters.threshold_niblack` | Available | Niblack mode in `skimage.local_threshold`. |
+| SK-015 | `filters.threshold_sauvola` | Available | Sauvola mode in `skimage.local_threshold`, with an intensity-unit-aware reference range. |
+
+## 2. Segmentation and label handling
+
+Implement label utilities first so their outputs can feed region properties and
+existing collection filters. Use seeded noisy or low-contrast fixtures to compare
+segmentation overlap and boundary errors. Preserve label IDs or publish a mapping
+when labels change, with explicit treatment of background, inactive seeds, and
+valid class zero. [Segmentation API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html)
+
+| ID | Tool | Status | Work or existing coverage |
+| --- | --- | --- | --- |
+| SK-016 | `segmentation.relabel_sequential` | Planned | Emit compact integer labels plus forward and inverse mappings. Bound intermediate allocations for sparse IDs. |
+| SK-017 | `segmentation.clear_border` | Planned | Expose border width, background value, and optional validity mask. Report removed IDs. |
+| SK-018 | `segmentation.expand_labels` | Planned | Expand labels into background without overlap. Expose distance and spacing where supported and verify ties between equidistant labels. |
+| SK-019 | `segmentation.join_segmentations` | Planned | Emit the common refinement and optional mappings to the two input label sets. Require a shared grid. |
+| SK-020 | `segmentation.random_walker` | Planned | Use editable integer seeds and inactive regions. Expose solver, tolerance, beta, and spacing. Offer per-class probabilities for bounded 2D and qualified 3D jobs. |
+| SK-021 | `segmentation.active_contour` | Planned | Accept an initial snake from points or a polygon. Output a refined contour and rasterize closed contours. Expose energy, boundary, and convergence controls. |
+| SK-022 | `segmentation.chan_vese` | Planned | Use a 2D initial level set with region weights and stopping controls. Return the mask and optional energy diagnostics. |
+| SK-023 | `segmentation.morphological_chan_vese` | Planned | Accept an initial mask and expose smoothing, region weights, and iteration count for supported grids. |
+| SK-024 | `segmentation.morphological_geodesic_active_contour` | Planned | Accept an edge-indicator image and initial mask. Add optional inverse-Gaussian-gradient preparation and expose balloon force and threshold. |
+| SK-025 | `segmentation.slic` | Planned | Add native scikit-image SLIC with optional mask and supported 3D spacing. Reuse label outputs and previews from `cv.slic_superpixels`. |
+| SK-026 | `segmentation.felzenszwalb` | Planned | Expose graph scale, pre-smoothing, minimum component size, and channel handling. |
+| SK-027 | `segmentation.quickshift` | Planned | Expose kernel size, distance cap, color weighting, and seed. Bound optional hierarchy storage. |
+
+## 3. Morphology and region measurements
+
+Use fixtures with known holes, edge-touching objects, intensity extrema, and
+touching or disconnected labels. Record connectivity and whether a size limit
+includes components equal to the cutoff. For a reusable max-tree, bind any cached
+parent/traversal arrays to the input image, connectivity, and inversion policy.
+[Morphology API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html)
+· [Measurement API](https://scikit-image.org/docs/0.26.x/api/skimage.measure.html)
+
+| ID | Tool | Status | Work or existing coverage |
+| --- | --- | --- | --- |
+| SK-028 | `measure.regionprops` on 2D labels | Available | `skimage.region_properties` exposes the standard 44-property 2D catalog and per-channel intensities. |
+| SK-029 | `morphology.reconstruction` | Planned | Accept seed and mask images. Validate their ordering separately for reconstruction by dilation and erosion. |
+| SK-030 | `morphology.remove_small_objects` | Planned | Support binary and integer-label inputs with explicit connectivity and inclusive size limits for the pinned API. |
+| SK-031 | `morphology.remove_small_holes` | Planned | Bound hole size and expose connectivity. Return a binary mask with an explicit conversion from any input labels. |
+| SK-032 | `morphology.h_maxima` | Planned | Expose the minimum intensity height in source units and return a binary peak-plateau mask. |
+| SK-033 | `morphology.h_minima` | Planned | Expose the minimum depth and return a binary basin mask for seed preparation. |
+| SK-034 | `morphology.local_maxima` | Planned | Return plateau masks with footprint, connectivity, and boundary controls. |
+| SK-035 | `morphology.local_minima` | Planned | Return basin masks with footprint, connectivity, and boundary controls. |
+| SK-036 | `morphology.convex_hull_image` | Planned | Emit a raster hull for a binary mask. Qualify pixel-boundary behavior and supported dimensions. |
+| SK-037 | `morphology.convex_hull_object` | Planned | Hull each connected object using explicit connectivity and document the behavior where hulls overlap. |
+| SK-038 | `morphology.medial_axis` | Available | `inspect.skeletonize` has a 2D Medial axis mode with seeded tie-breaking and a distance output. |
+| SK-039 | `morphology.max_tree` | Planned | Return a bounded component-tree parent image and traversal with reusable input identity. |
+| SK-040 | `morphology.area_opening` | Planned | Remove small bright components by area and permit compatible max-tree reuse. |
+| SK-041 | `morphology.area_closing` | Planned | Remove small dark components by area and verify inverted-tree compatibility. |
+| SK-042 | `morphology.diameter_opening` | Planned | Remove bright structures by bounding-box extent and check narrow elongated features. |
+| SK-043 | `morphology.diameter_closing` | Planned | Remove dark structures by bounding-box extent and check narrow elongated features. |
+
+## 4. Feature maps and descriptors
+
+Reuse feature collection geometry and mask-aware measurement where applicable.
+Qualify scale and location units, polarity, sampling support, and stable ordering.
+Native blob detectors report centers and filter scales. Radius needs a
+method- and dimension-specific conversion. Any subpixel refinement should be an
+explicit option with its own accuracy test. [Feature API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html)
+· [Filters API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html)
+
+| ID | Tool | Status | Work or existing coverage |
+| --- | --- | --- | --- |
+| SK-044 | `filters.frangi` | Planned | Expose scales, polarity, and vesselness controls. Compare response on tubes and sheet-like structures. |
+| SK-045 | `filters.meijering` | Planned | Expose scales and polarity for thin curvilinear structures. |
+| SK-046 | `filters.sato` on 2D images | Available | `inspect.multiscale_ridges` calls Sato and emits the strongest response and its scale. |
+| SK-047 | `filters.hessian` | Planned | Add the hybrid Hessian ridge response with native range and polarity controls. |
+| SK-048 | `filters.farid` | Planned | Expose rotation-consistent gradient magnitude and native axis selection. Verify rotated synthetic edges. |
+| SK-049 | `filters.butterworth` | Planned | Expose native low-pass and high-pass modes, order, cutoff and padding. Define band-pass as a two-cutoff composition. |
+| SK-050 | `filters.window` | Planned | Generate Hann, Hamming, and other supported FFT windows for explicit spatial axes. Emit coefficients and optionally the windowed image. |
+| SK-051 | `feature.graycomatrix` | Extend | `inspect.gray_level_cooccurrence` already accumulates mask-aware pairs using integer offsets. Add native distance/angle parameterization and verify its unmasked parity. |
+| SK-052 | `feature.graycoprops` | Available | The co-occurrence block calls native `graycoprops` for contrast, dissimilarity, homogeneity, energy, correlation, and ASM. |
+| SK-053 | `feature.blob_log` | Planned | Emit scale-space centers and sizes for LoG, with 2D and supported volume cases checked separately. |
+| SK-054 | `feature.blob_dog` | Planned | Expose scale ratio, threshold and overlap suppression for DoG. |
+| SK-055 | `feature.blob_doh` | Planned | Qualify native 2D determinant-of-Hessian detection, including the minimum usable scale. |
+| SK-056 | `feature.peak_local_max` | Planned | Emit feature coordinates and scores with neighborhood size, label constraints, border policy, and peak counts. |
+| SK-057 | `feature.corner_foerstner` | Planned | Emit corner weight and roundness maps and pair with peak selection. |
+| SK-058 | `feature.corner_kitchen_rosenfeld` | Planned | Emit a corner response map with native border controls and optional peak selection downstream. |
+| SK-059 | `feature.hessian_matrix_det` | Planned | Emit signed determinant maps and expose 2D approximate mode only for supported scales and dimensions. |
+| SK-060 | `feature.haar_like_feature` | Planned | Accept an image/ROI, expose feature families, and publish bounded descriptor vectors with stable coordinates and ordering. |
+| SK-061 | `feature.daisy` | Planned | Emit a dense grid of descriptors and optional visualization. Verify the grid layout and feature budget alongside the existing OpenCV DAISY path. |
+
+## 5. Geometry, registration, and tomography
+
+Validate synthetic translations, control-point warps, displacement fields, and
+analytic or labeled reconstruction phantoms. Preserve transform direction, flow
+component order, pixel-center convention, and validity masks through downstream
+warps and measurements. Keep sinogram detector and angle axes explicit.
+[Registration API](https://scikit-image.org/docs/0.26.x/api/skimage.registration.html)
+· [Transform API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html)
+· [Restoration API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html)
+
+| ID | Tool | Status | Work or existing coverage |
+| --- | --- | --- | --- |
+| SK-062 | `registration.phase_cross_correlation` | Planned | Emit the moving-to-reference translation, error, and phase difference where available. Expose upsampling for unmasked inputs and overlap for masked inputs. Add a separate rotation/scale workflow using log-polar `warp_polar`. |
+| SK-063 | `registration.optical_flow_tvl1` | Planned | Publish dense displacement with frame identity. Expose TV-L1 solver controls and validate shift direction and endpoint error. |
+| SK-064 | `registration.optical_flow_ilk` | Planned | Expose iterative Lucas–Kanade neighborhood, warp count, and smoothing options. Qualify scientific displacement fixtures and applicable dimensions. |
+| SK-065 | `restoration.unwrap_phase` | Planned | Unwrap masked or dense phase into radians with seed and wrap-around controls on supported dimensions. Compare with `3d.unwrap_phase` for fringe workflows. |
+| SK-066 | `transform.PiecewiseAffineTransform` | Planned | Fit paired control points with triangulated warping. Report invalid coverage and preserve the inverse map, interpolation, and output grid. |
+| SK-067 | `transform.swirl` | Planned | Expose center, strength, radius and interpolation. Report source-coordinate mapping for inspection overlays. |
+| SK-068 | `transform.hough_ellipse` | Planned | Accept a binary edge image and emit ranked center, axes and orientation with a bounded accumulator. |
+| SK-069 | `transform.hough_line` | Planned | Emit the angle-distance accumulator, peak parameters and drawable lines. Reuse line collection contracts where compatible. |
+| SK-070 | `transform.probabilistic_hough_line` | Planned | Emit line segments with threshold, length, gap and seed controls. |
+| SK-071 | `transform.pyramid_gaussian` | Planned | Reuse the pyramid payload with explicit downscale, smoothing, border, and per-level transforms. Existing OpenCV pyramids use a different backend. |
+| SK-072 | `transform.pyramid_laplacian` | Planned | Emit signed scale-space layers with native downsampling controls and level provenance. |
+| SK-073 | `transform.radon` | Planned | Emit a sinogram with angle samples and circular support settings. Compare forward projections with the existing Radon projection block. |
+| SK-074 | `transform.iradon` | Planned | Reconstruct with filtered back projection and expose filter, interpolation, support, and output size. |
+| SK-075 | `transform.iradon_sart` | Planned | Support a bounded number of SART updates with relaxation, initial image and projection shifts. Record iteration and reprojection diagnostics. |
+
+## 6. Color and intensity
+
+Use known Lab and stain references with explicit color order and sample units.
+Qualify reversible or deliberately clipped conversions and paired image/grid
+requirements. [Color API](https://scikit-image.org/docs/0.26.x/api/skimage.color.html)
+· [Exposure API](https://scikit-image.org/docs/0.26.x/api/skimage.exposure.html)
+
+| ID | Tool | Status | Work or existing coverage |
+| --- | --- | --- | --- |
+| SK-076 | `color.separate_stains` | Planned | Emit stain concentration channels with named matrices such as HED and an explicit input RGB/optical density convention. |
+| SK-077 | `color.combine_stains` | Planned | Recombine stain channels with the paired matrix. Check preservation of matrix identity and round-trip residuals. |
+| SK-078 | `color.deltaE_cie76` | Planned | Add native Lab distance for aligned per-pixel maps or paired Lab samples. Compare with Euclidean mode in `inspect.compare_lab`. |
+| SK-079 | `color.deltaE_ciede94` | Planned | Expose reference/sample direction and weighting presets for Lab pairs or maps. |
+| SK-080 | `color.deltaE_ciede2000` | Planned | Add native paired Lab maps and weighting controls. Compare with the existing CIEDE2000 scalar measurement. |
+| SK-081 | `color.label2rgb` | Planned | Emit preview overlays with alpha, colormap, and background controls while retaining the original label output. |
+| SK-082 | `exposure.match_histograms` | Planned | Match a source to a reference with explicit channel rules and an intensity-range policy. Qualify images and supported volumes. |
+| SK-083 | `exposure.rescale_intensity` | Planned | Expose input and output ranges, percentile-derived endpoints, and a flat-image policy. Preserve the mapping in diagnostics. |
+
+## 7. Native volumes and n-dimensional processing
+
+Reuse [the medical volume contract](simpleitk.md) for physical grids where it
+fits. Validate the axis order, channel interpretation, voxel spacing, origin,
+direction, and label connectivity on anisotropic fixtures. Volume buffers,
+footprints and meshes need explicit memory limits. Publish voxel-space indices
+and physical measurements with their corresponding units. Surface area uses
+`marching_cubes` followed by `mesh_surface_area` on physical vertices. Volume,
+bounding boxes, and inertia tensors use the label measurements for the
+appropriate spacing and frame. [Measurement API](https://scikit-image.org/docs/0.26.x/api/skimage.measure.html)
+
+Roberts accepts 2D inputs in 0.26. Provide a labeled slice-wise mode for volumes.
+Rank filtering supports 3D operation by operation. The installed 0.26.0 probe
+accepted 3D mean, median, minimum, maximum, entropy and gradient, and rejected
+3D bilateral mean. Qualify the supported operations independently. Lee thinning
+provides a 3D skeleton. The 2D medial-axis distance output has its own contract.
+[Filters API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html)
+· [Rank API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.rank.html)
+· [Morphology API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html)
+
+| ID | Tool | Status | Work or existing coverage |
+| --- | --- | --- | --- |
+| SK-084 | `filters.gaussian` | Planned | Apply n-dimensional Gaussian filtering with per-axis sigma and an explicit voxel-to-physical sigma conversion. |
+| SK-085 | `filters.sobel` | Planned | Emit 3D gradient magnitude or a selected signed axis in a documented component order. |
+| SK-086 | `filters.scharr` | Planned | Qualify native 3D axis responses on synthetic planes. |
+| SK-087 | `filters.prewitt` | Planned | Expose native magnitude and axis outputs for scalar voxel grids. |
+| SK-088 | `filters.roberts` | Planned | Support native 2D filtering and explicit per-slice processing of a chosen volume plane. |
+| SK-089 | `filters.laplace` | Planned | Qualify the n-dimensional Laplacian on signed synthetic fields with explicit border and kernel behavior. |
+| SK-090 | `filters.rank` | Planned | Wrap the verified 3D subset for uint8/uint16 volumes with explicit footprints and masks. |
+| SK-091 | `morphology.erosion` | Planned | Apply grayscale or binary erosion on volumes with documented boundary behavior. |
+| SK-092 | `morphology.dilation` | Planned | Apply grayscale or binary dilation with the same volume footprint contract. |
+| SK-093 | `morphology.opening` | Planned | Verify 3D suppression of bright structures smaller than the selected footprint. |
+| SK-094 | `morphology.closing` | Planned | Verify 3D suppression of dark gaps with native boundary modes. |
+| SK-095 | `morphology.skeletonize` on volumes | Extend | `inspect.skeletonize` uses Lee for 2D masks today. Add a volume block or typed volume path that runs Lee over the full voxel grid. |
+| SK-096 | `morphology.ball` | Planned | Add a ball footprint with strict-radius and decomposition controls where supported. |
+| SK-097 | `morphology.octahedron` | Planned | Add an octahedral footprint with an explicit voxel radius. |
+| SK-098 | Cube footprint | Planned | Implement cube and cuboid presets with `morphology.footprint_rectangle` in 0.26. |
+| SK-099 | `measure.label` on volumes | Extend | The region properties block labels binary planes today. Add standalone 3D labeling with selectable connectivity and a stable label contract. |
+| SK-100 | `measure.regionprops` on volumes | Extend | Extend the 2D workflow to volumetric regions, including volume, 3D bounding boxes, centroids, and inertia tensors. Qualify per-property spacing and units. |
+| SK-101 | `measure.mesh_surface_area` | Planned | Measure triangular surfaces from volume labels or compatible meshes. Verify physical spacing, border policy, and agreement on simple geometries. |

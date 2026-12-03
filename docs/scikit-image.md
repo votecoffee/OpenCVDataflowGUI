@@ -11,6 +11,9 @@ These blocks use scikit-image **0.26.x**, alongside OpenCV 5. They are under
 toolbox. Dependencies load when a block runs; a missing package produces a
 contained block error. Existing skeleton and ridge tools remain available.
 
+See the [scikit-image roadmap](scikit-image-roadmap.md) for requested additions,
+existing overlap, priorities, and the separate volume processing milestone.
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
