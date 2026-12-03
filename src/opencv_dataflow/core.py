@@ -37,6 +37,7 @@ from .payloads import (
     validate_payload,
 )
 from .port_types import SCALAR_KINDS, validate_scalar
+from .project_io import write_project_text
 from .recipes import RecipeCatalog, apply_recipe, validate_bindings
 from .run_profiles import PROFILES, captures, graphics_mode, profile
 from .scheduling import MAX_BRANCH_WORKERS, DependencyPlan, automatic_workers
@@ -1729,9 +1730,7 @@ class Graph:
         path = Path(path)
         with rebase_project_paths(self, path.resolve().parent, path.resolve()):
             content = json.dumps(self.to_dict(), indent=2, allow_nan=False) + "\n"
-            temporary = path.with_suffix(path.suffix + ".tmp")
-            temporary.write_text(content, encoding="utf-8")
-            temporary.replace(path)
+            write_project_text(path, content)
             self.bind_project_dir(path.resolve().parent)
 
     @classmethod

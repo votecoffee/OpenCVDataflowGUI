@@ -192,7 +192,7 @@ def test_validation_assets_and_failed_save_preserve_references(
         def blocked(*args, **kwargs):
             raise OSError("Destination unavailable")
 
-        monkeypatch.setattr(Path, "write_text", blocked)
+        monkeypatch.setattr(Path, "replace", blocked)
     target = tmp_path / "relocated.json"
     if failure:
         with pytest.raises((ValueError, OSError)):

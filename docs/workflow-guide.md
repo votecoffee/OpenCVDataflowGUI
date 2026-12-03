@@ -105,6 +105,23 @@ exposed graphics to a separate public terminal.
 
 ## Project exports and workspace
 
+### Recover unsaved edits
+
+The editor writes an autosave about 15 seconds after an applied configuration
+or layout change. Apply a block's configuration to include it in that snapshot.
+Each editor document keeps two rotating snapshots in the local application
+data directory under `OpenCVDataflowGUI/recovery`. Normal saves publish a
+complete project from a temporary file beside the destination.
+
+After an interrupted session, choose **File → Recover autosaved project…**
+and select a snapshot by project name and modification time. If that
+snapshot is damaged, the editor opens its paired generation when readable.
+The recovered graph opens as an unsaved copy and retains the original
+project-relative asset base. **Save** brings up a destination picker with a
+recovered filename. The original recovery files remain available while you
+review the copy. A normal save or discard clears the current editor document's
+own autosaves.
+
 **Save As** preserves references to existing project-relative input images,
 point clouds, calibration files, and validation sets when you choose another
 folder. Those inputs remain in their original locations. Sealed plugin recipes

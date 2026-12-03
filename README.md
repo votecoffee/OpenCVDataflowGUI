@@ -64,7 +64,8 @@ results. To build your own small project:
 4. Run again and select **Find contours**. Use the **Results** tab to inspect
    images and measurements. Double-click a result image or use **Pop out…** for
    closer review. Double-click a block for a larger editor with configuration
-   and results side by side. Save the graph with **File → Save**.
+   and results side by side. Save the graph with **File → Save**. After an
+   interrupted session, use **File → Recover autosaved project…**.
 
 **Run all** replays recorded sequences once from the start, or runs the job once
 when there is no sequence. **Continuous** loops the recordings until **Stop**.

@@ -46,6 +46,70 @@ def pump_until(app, predicate, seconds=8):
     raise AssertionError("Qt condition timed out")
 
 
+def test_editor_autosaves_and_recovers_as_an_unsaved_project(app, tmp_path, monkeypatch):
+    directory = tmp_path / "recovery"
+    original = tmp_path / "original.json"
+    writer = MainWindow(recovery_directory=directory)
+    reader = MainWindow(recovery_directory=directory)
+    writer.root_graph.save(original)
+    writer.open_path(original)
+    original_bytes = original.read_bytes()
+    node_id = next(iter(writer.graph.blocks))
+    writer.graph.blocks[node_id].name = "Pending inspection edit"
+    writer.graph.blocks[node_id].position = [287, 142]
+    writer.recovery_timer.setInterval(5)
+    writer.mark_dirty()
+    pump_until(app, lambda: bool(list(directory.glob("*.recovery.json"))))
+    snapshot, = tuple(directory.glob("*.recovery.json"))
+    assert writer.dirty and original.read_bytes() == original_bytes
+
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (str(snapshot), ""))
+    reader.recover_autosave()
+    assert reader.dirty and reader.path is None
+    assert reader.root_graph.project_dir == original.parent
+    assert reader.graph.blocks[node_id].name == "Pending inspection edit"
+    assert reader.graph.blocks[node_id].position == [287, 142]
+    assert snapshot.exists() and original.read_bytes() == original_bytes
+
+    saved = tmp_path / "recovered.json"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_, **__: (str(saved), ""))
+    reader.write_autosave()
+    assert len(list(directory.glob("*.recovery.json"))) == 2
+    assert reader.save_project()
+    assert set(directory.glob("*.recovery.json")) == {snapshot}
+    assert original.read_bytes() == original_bytes
+    restored = Graph.load(saved, reader.registry)
+    try:
+        assert restored.blocks[node_id].position == [287, 142]
+        assert restored.blocks[node_id].name == "Pending inspection edit"
+    finally:
+        restored.close()
+        monkeypatch.setattr(
+            QMessageBox, "question", lambda *_, **__: QMessageBox.StandardButton.Discard
+        )
+        assert writer.close() and reader.close()
+    assert not snapshot.exists()
+
+
+def test_editor_quit_flushes_pending_autosave(app, tmp_path):
+    window = MainWindow(recovery_directory=tmp_path / "recovery")
+    block = next(iter(window.graph.blocks.values()))
+    block.name = "Pending at quit"
+    window.mark_dirty()
+    assert window.recovery_timer.isActive()
+    window.shutdown_application()
+    assert not window.recovery_timer.isActive()
+    snapshot, = tuple(window.recovery.directory.glob("*.recovery.json"))
+    from opencv_dataflow.project_recovery import recover_project
+
+    recovered = recover_project(snapshot, window.registry)
+    try:
+        assert recovered.source is None
+        assert recovered.graph.blocks[block.id].name == "Pending at quit"
+    finally:
+        recovered.graph.close()
+
+
 def test_live_results_debounce_use_captured_input_and_leave_configuration_untouched(
     app, monkeypatch
 ):

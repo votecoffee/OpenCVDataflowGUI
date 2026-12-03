@@ -12,7 +12,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PySide6.QtCore import QEvent, QSignalBlocker, Qt, QThread, QTimer, Signal
+from PySide6.QtCore import QEvent, QSignalBlocker, QStandardPaths, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
@@ -78,6 +78,7 @@ from .plugins import load_plugin
 from .pointclouds import cloud_outputs
 from .program_documentation import export_program_documentation
 from .project_compare import ProjectCompare
+from .project_recovery import RECOVERY_FILTER, ProjectRecovery, recover_project
 from .project_xml import XML_FILTER, export_project_xml
 from .queued_execution import QueuedExecution, ancestors, background_queue
 from .recipe_editor import RecipeManager
@@ -1865,7 +1866,7 @@ class Inspector(QWidget):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, *, recovery_directory=None):
         super().__init__()
         self.registry = builtin_registry()
         self.graph = demo_graph(self.registry)
@@ -1874,6 +1875,15 @@ class MainWindow(QMainWindow):
         self._builtin_template_count = len(self.toolblock_templates)
         self.path = None
         self.dirty = False
+        if recovery_directory is None:
+            location = QStandardPaths.StandardLocation.GenericDataLocation
+            data_dir = QStandardPaths.writableLocation(location)
+            recovery_directory = Path(data_dir or Path.home()) / "OpenCVDataflowGUI" / "recovery"
+        self.recovery = ProjectRecovery(recovery_directory)
+        self.recovery_timer = QTimer(self)
+        self.recovery_timer.setSingleShot(True)
+        self.recovery_timer.setInterval(15_000)
+        self.recovery_timer.timeout.connect(self.write_autosave)
         self.runner = None
         self.closing = False
         self._shutdown_worker = None
@@ -2065,6 +2075,7 @@ class MainWindow(QMainWindow):
             ("Open…", QKeySequence.StandardKey.Open, self.open_project),
             ("Save", QKeySequence.StandardKey.Save, self.save_project),
             ("Save as…", QKeySequence.StandardKey.SaveAs, lambda: self.save_project(True)),
+            ("Recover autosaved project…", None, self.recover_autosave),
             ("Export program documentation…", None, self.export_program_guide),
             ("Export project XML…", None, self.export_project_snapshot),
             ("Compare project XML…", None, self.compare_project_snapshots),
@@ -2402,23 +2413,41 @@ class MainWindow(QMainWindow):
         if self.graph_stack:
             self.root_graph.invalidate()
         self.inspector.refresh_image_popouts()
-        self.dirty = True
-        self.update_title()
+        self.mark_layout_dirty()
 
     def mark_layout_dirty(self):
         self.dirty = True
+        if not self.recovery_timer.isActive():
+            self.recovery_timer.start()
         self.update_title()
 
+    def write_autosave(self):
+        if self.dirty:
+            try:
+                self.recovery.write(self.root_graph)
+            except (Exception, SystemExit) as exc:
+                self.statusBar().showMessage(f"Autosave failed · {exception_message(exc)}", 5000)
+                self.recovery_timer.start()
+            else:
+                self.recovery_timer.stop()
+
+    def clear_autosaves(self, preserve=None):
+        self.recovery_timer.stop()
+        try:
+            self.recovery.clear(preserve)
+        except OSError as exc:
+            self.statusBar().showMessage(f"Could not clear autosaves · {exc}", 5000)
+
     def update_title(self):
-        self.setWindowTitle(
-            f"OpenCV Dataflow · {self.path.name if self.path else 'Untitled'}"
-            + (" *" if self.dirty else "")
-        )
+        name = self.path.name if self.path else "Untitled"
+        if self.path is None and self.recovery.source is not None:
+            name = f"Recovered {self.recovery.source.name}"
+        self.setWindowTitle(f"OpenCV Dataflow · {name}" + (" *" if self.dirty else ""))
 
     def warn(self, message):
         QMessageBox.warning(self, "OpenCV Dataflow", message)
 
-    def confirm_discard(self):
+    def confirm_discard(self, *, preserve_autosave=None):
         if not self.dirty:
             return True
         response = QMessageBox.question(
@@ -2430,16 +2459,19 @@ class MainWindow(QMainWindow):
             | QMessageBox.StandardButton.Cancel,
         )
         if response == QMessageBox.StandardButton.Save:
-            return self.save_project()
+            return self.save_project(preserve_autosave=preserve_autosave)
         return response == QMessageBox.StandardButton.Discard
 
-    def replace_graph(self, graph, path=None):
+    def replace_graph(self, graph, path=None, *, recovered=None):
         self.inspector.close_image_popouts()
         self.root_graph.close()
         self.graph_stack = []
         self.show_graph(graph)
         self.populate_library()
         self.path, self.dirty = path, False
+        self.clear_autosaves(recovered.snapshot if recovered else None)
+        recovered_source = recovered.source if recovered else path
+        self.recovery = ProjectRecovery(self.recovery.directory, recovered_source)
         self.profile_choice.blockSignals(True)
         self.profile_choice.setCurrentText(graph.run_profile.name)
         self.profile_choice.blockSignals(False)
@@ -2484,13 +2516,40 @@ class MainWindow(QMainWindow):
             except Exception as exc:
                 self.warn(str(exc))
 
-    def save_project(self, save_as=False):
+    def recover_autosave(self):
+        if self.runner:
+            return
+        selected, _ = QFileDialog.getOpenFileName(
+            self, "Recover autosaved project", str(self.recovery.directory), RECOVERY_FILTER
+        )
+        if not selected:
+            return
+        try:
+            selected_path = Path(selected).resolve()
+            recovered = recover_project(selected_path, self.registry)
+        except Exception as exc:
+            self.warn(str(exc))
+            return
+        if not self.confirm_discard(preserve_autosave=recovered.snapshot):
+            recovered.graph.close()
+            return
+        self.replace_graph(recovered.graph, recovered=recovered)
+        self.mark_layout_dirty()
+        message = (
+            "Recovered an earlier autosave" if recovered.snapshot != selected_path
+            else "Recovered autosaved project"
+        )
+        self.statusBar().showMessage(f"{message} · Save as a project to keep this copy")
+
+    def save_project(self, save_as=False, *, preserve_autosave=None):
         if self.runner:
             return False
         path = self.path
         if save_as or path is None:
+            source = self.recovery.source if path is None else None
+            proposed = str(source.with_stem(f"{source.stem}-recovered")) if source else ""
             selected, _ = QFileDialog.getSaveFileName(
-                self, "Save project", filter="Dataflow (*.json)"
+                self, "Save project", proposed, filter="Dataflow (*.json)"
             )
             if not selected:
                 return False
@@ -2499,6 +2558,8 @@ class MainWindow(QMainWindow):
             previous_directory = self.root_graph.project_dir
             self.root_graph.save(path)
             self.path, self.dirty = path, False
+            self.clear_autosaves(preserve_autosave)
+            self.recovery = ProjectRecovery(self.recovery.directory, path)
             if self.root_graph.project_dir != previous_directory:
                 self.inspector.close_plugin_dialog()
             self.update_title()
@@ -2833,6 +2894,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         if self._shutdown_complete:
+            self.clear_autosaves()
             event.accept()
         elif self._shutdown_worker is not None:
             event.ignore()
@@ -2841,6 +2903,7 @@ class MainWindow(QMainWindow):
             self.stop_run()
             event.ignore()
         elif self.confirm_discard():
+            self.recovery_timer.stop()
             self.close_block_editor()
             self.inspector.close_plugin_dialog()
             self.inspector.close_image_popouts()
@@ -2857,6 +2920,7 @@ class MainWindow(QMainWindow):
                 event.ignore()
             else:
                 self.root_graph.close()
+                self.clear_autosaves()
                 event.accept()
         else:
             self.closing = False
@@ -2878,6 +2942,9 @@ class MainWindow(QMainWindow):
             self.runner.wait()
         if self._shutdown_worker is not None:
             self._shutdown_worker.wait()
+        if self.recovery_timer.isActive():
+            self.write_autosave()
+            self.recovery_timer.stop()
         self.root_graph.close()
 
 
