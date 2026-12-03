@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 173 | 1 | 1 | 175 | 98.9% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 98 | 4 | 0 | 102 | 96.1% |
-| **Overall** | 464 | 5 | 1 | 470 | 98.7% |
+| 4. Selected contrib | 99 | 3 | 0 | 102 | 97.1% |
+| **Overall** | 465 | 4 | 1 | 470 | 98.9% |
 
 <!-- coverage-summary:end -->
 
@@ -749,7 +749,7 @@ fixture or result needed to close the item.
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
 | S4-101 | Fit camera color correction against measured reference spaces | ccm.ColorCorrectionModel custom Lab and wide-gamut RGB references | Complete | calibration.fit_ccm qualifies D50/D65 2° CIELAB, Adobe RGB and BT.2020 encoded and linear references, patch ID pairing, sRGB gamut diagnostics, and held-out correction. The saved example reduces mean held-out ΔE00 from 7.83 to 0.18 with D50 Lab or linear Adobe RGB. |
-| S4-102 | Verify a color correction profile on independent captures | ColorCorrectionModel.correctImage, detected chart patches and per-patch Delta E | Partial | calibration.detect_color_chart, calibration.fit_ccm and calibration.apply_ccm provide chart samples and correction. Test a saved profile on independently captured patches, compare corrected and uncorrected error, and report per-patch exclusions and pass/fail thresholds tied to the profile revision. |
+| S4-102 | Verify a color correction profile on independent captures | ColorCorrectionModel.correctImage, detected chart patches and per-patch Delta E | Complete | calibration.verify_ccm binds same-pixel before/after CIEDE2000, exclusions and thresholds to a checksum-verified named CCM. Stable and drifted synthetic acquisitions verify both judgments, capture binding, and rejection of the recorded training image. |
 
 ## Module scope boundaries
 

@@ -43,6 +43,7 @@ BINDINGS = {
         "ccm.ColorCorrectionModel ccm.ColorCorrectionModel.compute "
         "ccm.ColorCorrectionModel.getRefLinearRGB ccm.ColorCorrectionModel.getMask"
     ),
+    "calibration.verify_ccm": "ccm.ColorCorrectionModel.correctImage fillConvexPoly",
     "calibration.detect_random_pattern": (
         "SIFT_create Feature2D.detectAndCompute BFMatcher DescriptorMatcher.knnMatch "
         "DescriptorMatcher.match findHomography convexHull contourArea"

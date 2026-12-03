@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "program": {
+    "name": "",
+    "description": "",
+    "enabled": false,
+    "variables": {},
+    "scripts": {
+      "startup": "",
+      "before_run": "",
+      "after_run": "",
+      "shutdown": ""
+    },
+    "script_timeout_seconds": 10.0,
+    "services": [],
+    "assets": [
+      "assets/profiles/simulated-camera/r1.json"
+    ]
+  },
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Verify a saved camera color profile",
+      "description": "Run Once. Verify r1 on a separate simulated chart capture. Patch 3 is manually excluded and patch 19 is clipped. The matching camera response should pass.",
+      "parameters": {},
+      "position": [
+        20,
+        -255
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "capture",
+      "type": "input.file",
+      "name": "Verification capture",
+      "parameters": {
+        "path": "assets/stable.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        50
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "chart",
+      "type": "calibration.detect_color_chart",
+      "name": "Locate captured patches",
+      "parameters": {
+        "chart": "macbeth",
+        "maximum_charts": 1,
+        "minimum_charts": 1,
+        "maximum_detection_error": 0.1,
+        "minimum_image_size": 1000,
+        "draw_overlay": true
+      },
+      "position": [
+        290,
+        50
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "charts",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "profile",
+      "type": "input.calibration",
+      "name": "Read simulated-camera / r1",
+      "parameters": {
+        "path": "assets/profiles",
+        "path_base": "project",
+        "profile_id": "simulated-camera",
+        "revision": "r1"
+      },
+      "position": [
+        290,
+        280
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "profile",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "calibration.load_ccm_reference",
+      "name": "Load the D50 chart reference",
+      "parameters": {
+        "path": "assets/lab_d50_2.json"
+      },
+      "position": [
+        290,
+        480
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "reference",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "verify",
+      "type": "calibration.verify_ccm",
+      "name": "Verify color profile",
+      "description": "Measure before-and-after patch errors against a named CCM revision.",
+      "parameters": {
+        "chart_index": 0,
+        "patch_fraction": 0.6,
+        "exclude_patch_ids": [
+          "3"
+        ],
+        "maximum_input_clip_fraction": 0.05,
+        "minimum_patch_pixels": 16,
+        "minimum_patches": 20,
+        "maximum_mean_delta_e00": 1.0,
+        "maximum_patch_delta_e00": 2.0,
+        "minimum_mean_improvement": 1.0
+      },
+      "position": [
+        570,
+        240
+      ],
+      "exposed_inputs": [
+        "image",
+        "charts",
+        "profile",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "report",
+        "mean_delta_e00",
+        "pass"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "capture",
+      "output": "image",
+      "target": "chart",
+      "input": "image"
+    },
+    {
+      "source": "capture",
+      "output": "image",
+      "target": "verify",
+      "input": "image"
+    },
+    {
+      "source": "chart",
+      "output": "charts",
+      "target": "verify",
+      "input": "charts"
+    },
+    {
+      "source": "profile",
+      "output": "profile",
+      "target": "verify",
+      "input": "profile"
+    },
+    {
+      "source": "reference",
+      "output": "reference",
+      "target": "verify",
+      "input": "reference"
+    }
+  ]
+}

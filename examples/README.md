@@ -273,6 +273,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Coffee histograms](<opencv tools/coffee_histograms/README.md>) | Compare hue, saturation, and value with a grayscale histogram and percentile markers. |
 | [Color chart calibration](<opencv tools/color_chart_calibration/README.md>) | Detect a bundled synthetic color chart, fit a correction model, and apply it to the image. |
 | [Camera color correction with measured references](<opencv tools/measured_color_reference/README.md>) | Fit D50 Lab and Adobe RGB references by patch ID and compare their corrections on held-out colors. |
+| [Verify a saved color correction profile](<opencv tools/verify_color_profile/README.md>) | Check one saved revision against stable and drifted captures and review excluded patches. |
 | [Color normalization](<opencv tools/normalize_color/README.md>) | Compare shared and independent channel scaling inside a region while preserving outside pixels. |
 | [Colorize scalar image](<opencv tools/colorize_scalar/README.md>) | Show how far each foreground pixel lies from the edge of a synthetic part. |
 | [Continuous centered stabilization](<opencv tools/continuous_camera_stabilization/README.md>) | Smooth a 144-frame camera path with bounded look-ahead and automatic tail flush while retaining frame tickets. |

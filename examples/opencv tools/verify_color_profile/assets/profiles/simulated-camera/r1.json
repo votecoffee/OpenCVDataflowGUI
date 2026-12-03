@@ -1,0 +1,52 @@
+{
+  "model": "calibration_revision_v1",
+  "profile_id": "simulated-camera",
+  "revision": "r1",
+  "profile": {
+    "model": "color_correction_v1",
+    "opencv": {
+      "ccm": {
+        "type_id": "opencv-matrix",
+        "rows": 3,
+        "cols": 3,
+        "dt": "d",
+        "data": [
+          1.3548963777260998,
+          0.001707762899053417,
+          0.0008372026997073179,
+          -7.216098477121566e-05,
+          1.1979428287953824,
+          4.85189892093953e-05,
+          0.0018790813784240867,
+          0.00041180033198194793,
+          1.7265637443088808
+        ]
+      },
+      "loss": 0.0020170401846030203,
+      "csEnum": 0,
+      "ccm_type": 0,
+      "shape": 9,
+      "linear": {
+        "gamma": 2.2
+      },
+      "distance": 7,
+      "linear_type": 1,
+      "gamma": 2.2,
+      "deg": 3,
+      "saturated_threshold": [
+        0.0,
+        0.98
+      ]
+    },
+    "reference": {
+      "kind": "measured",
+      "sha256": "9d24478860599e28ac83482dba977bdd920e74a142628d424f1c3ec2b35d53ad",
+      "encoding": "lab_d50_2",
+      "illuminant": "D50",
+      "observer_degrees": 2,
+      "pairing": "patch_id"
+    },
+    "fit_capture_sha256": "4972a3898965c1737bd45572b8679a68ed19d613f155808a8a05ebe2d60b94f5"
+  },
+  "sha256": "1eddd379d0561cb87df98441b6bc0d1d692c8e15a1307476f524c72b26bf3b76"
+}

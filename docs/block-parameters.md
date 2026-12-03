@@ -3465,6 +3465,32 @@ Input `points` — Measured [x,y] fiducial locations in this image and in refere
 | `maximum_rms` | `0.25` | Value must be a finite number at least 0. Inclusive limit for RMS physical point error. |
 | `maximum_point_error` | `0.5` | Value must be a finite number at least 0. Inclusive limit for the largest physical point error. |
 
+## Verify saved color correction (`calibration.verify_ccm`)
+
+Calibration / Color
+
+Inputs: `image` (image), `charts` (data), `profile` (data), `reference` (data).
+
+Input `image` — Original verification capture, in the same encoding used to detect the chart.
+
+Input `charts` — Detected chart polygons bound to the same source image.
+
+Input `profile` — Named, checksum-verified color profile from Load calibration profile.
+
+Input `reference` — Measured reference with exactly the chart's numbered patch IDs.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `chart_index` | `0` | Value must be a whole number between 0 and 15. |
+| `patch_fraction` | `0.6` | Value must be a finite number between 0.05 and 1. Center fraction of each detected patch's width and height. |
+| `exclude_patch_ids` | `[]` | Optional list of patch IDs skipped for known defects. |
+| `maximum_input_clip_fraction` | `0.05` | Value must be a finite number between 0 and 1. Exclude patches with too many clipped input pixels. |
+| `minimum_patch_pixels` | `16` | Value must be a whole number between 1 and 65536. Fewest source pixels that can be used for one patch. |
+| `minimum_patches` | `12` | Value must be a whole number between 1 and 140. Fewest included patches required for verification. |
+| `maximum_mean_delta_e00` | `2.0` | Value must be a finite number between 0 and 200. Inclusive limit for the mean corrected error. |
+| `maximum_patch_delta_e00` | `4.0` | Value must be a finite number between 0 and 200. Inclusive limit for every included corrected patch. |
+| `minimum_mean_improvement` | `0.0` | Value must be a finite number between -200 and 200. Inclusive minimum mean before-minus-after error. |
+
 ## Clip line segments (`collection.clip_lines`)
 
 Inspection / Collections

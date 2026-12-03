@@ -1,12 +1,14 @@
 """Detect color charts, fit OpenCV CCMs, and apply portable correction models."""
 
 import copy
+import hashlib
 import json
 from threading import Lock
 
 import cv2
 import numpy as np
 
+from .calibration_revisions import check_sha256, color_revision
 from .classifier_common import model_revision
 from .core import Block, Port, Result
 from .features import overlay_image
@@ -52,6 +54,14 @@ REFERENCE_MODEL = "color_reference_v1"
 MAX_REFERENCE_BYTES = 512 * 1024
 # OpenCV's color-space and chromatic adaptation tables are shared across models.
 _NATIVE_CCM_LOCK = Lock()
+
+
+def color_capture_sha256(image):
+    pixels = np.ascontiguousarray(image)
+    header = json.dumps((image_format(image), pixels.dtype.str, pixels.shape)).encode("ascii")
+    hasher = hashlib.sha256(header + b"\0")
+    hasher.update(memoryview(pixels).cast("B"))
+    return hasher.hexdigest()
 
 
 class DetectColorChart(Block):
@@ -127,10 +137,13 @@ class DetectColorChart(Block):
                                 2,
                             )
         items.sort(key=lambda item: item["detection_cost"])
+        charts = {"model": "detected_color_charts_v1", "items": items}
+        if items:
+            charts["capture_sha256"] = color_capture_sha256(source)
         passed = len(items) >= minimum
         return Result(
             {
-                "charts": {"model": "detected_color_charts_v1", "items": items},
+                "charts": charts,
                 "count": len(items),
                 "overlay": overlay,
             },
@@ -293,6 +306,7 @@ class FitColorCorrection(Block):
         p, patches = self.parameters, inputs["patches"]
         chart = "macbeth"
         ids = None
+        capture = None
         if isinstance(patches, dict):
             if patches.get("model") == "color_patch_samples_v1":
                 ids, patches = patches["patch_ids"], patches["rgb"]
@@ -305,6 +319,9 @@ class FitColorCorrection(Block):
                 ):
                     raise ValueError("Connect detected charts or provide RGB patches")
                 index = integer(p["chart_index"], "Chart index", 0, len(items) - 1)
+                capture = patches.get("capture_sha256")
+                if capture is not None:
+                    check_sha256(capture, "capture_sha256")
                 chart, patches = items[index]["chart"], items[index]["rgb"]
         samples = rgb_patches(patches)
         ids = (
@@ -341,9 +358,9 @@ class FitColorCorrection(Block):
             encoding=encoding, illuminant=illuminant, observer_degrees=2, pairing=pairing
         )
         with _NATIVE_CCM_LOCK:
-            return self._fit(samples, ids, colors, reference_info, chart)
+            return self._fit(samples, ids, colors, reference_info, chart, capture)
 
-    def _fit(self, samples, ids, colors, reference_info, chart):
+    def _fit(self, samples, ids, colors, reference_info, chart, capture):
         p = self.parameters
         source = samples[:, None, :]
         if colors is None:
@@ -423,6 +440,7 @@ class FitColorCorrection(Block):
                     "model": "color_correction_v1",
                     "opencv": native,
                     "reference": reference_info,
+                    **({"fit_capture_sha256": capture} if capture is not None else {}),
                 },
                 "matrix": matrix.tolist(),
                 "statistics": {
@@ -454,6 +472,9 @@ def valid_native_matrix(matrix, rows, columns):
 def load_ccm(value):
     if not isinstance(value, dict) or value.get("model") != "color_correction_v1":
         raise ValueError("Connect or configure a fitted color correction model")
+    color_revision(value)
+    if "fit_capture_sha256" in value:
+        check_sha256(value["fit_capture_sha256"], "fit_capture_sha256")
     native = value.get("opencv")
     if not isinstance(native, dict) or native.get("csEnum") != cv2.ccm.COLOR_SPACE_SRGB:
         raise ValueError("Color correction model must target sRGB")
@@ -517,6 +538,32 @@ def load_ccm(value):
     return model
 
 
+def correction_source(source):
+    encoding = image_format(source)
+    image = image_value(source, (np.uint8, np.uint16, np.float32))
+    expected = {"rgb": 3, "bgr": 3, "rgba": 4, "bgra": 4}.get(encoding)
+    if image.ndim != 3 or image.shape[2] != expected:
+        raise ValueError("Color correction requires BGR, RGB, BGRA or RGBA input")
+    if image.dtype == np.float32 and ((image < 0) | (image > 1)).any():
+        raise ValueError("Floating-point color correction requires normalized channels")
+    return image, encoding
+
+
+def corrected_pixels(model, image, encoding):
+    # Supply RGB to the matrix directly and handle channel order at the block boundary.
+    rgb = image[..., :3] if encoding.startswith("rgb") else image[..., 2::-1]
+    corrected = model.correctImage(np.ascontiguousarray(rgb))
+    if not np.isfinite(corrected).all():
+        raise ValueError("Color correction produced nonfinite pixels")
+    if corrected.dtype == np.float32:
+        corrected = np.clip(corrected, 0, 1)
+    if encoding.startswith("bg"):
+        corrected = corrected[..., ::-1].copy()
+    if image.shape[2] == 4:
+        corrected = np.concatenate((corrected, image[..., 3:]), axis=2)
+    return corrected
+
+
 class ApplyColorCorrection(RegionalOperation, Block):
     type_id, title = "calibration.apply_ccm", "Apply color correction model"
     category, block_type, subtype = "Calibration", "Calibration", "Color"
@@ -536,28 +583,12 @@ class ApplyColorCorrection(RegionalOperation, Block):
 
     def process(self, inputs):
         source = inputs["image"]
-        encoding = image_format(source)
-        image = image_value(source, (np.uint8, np.uint16, np.float32))
-        if encoding not in ("bgr", "rgb", "bgra", "rgba"):
-            raise ValueError("Color correction requires BGR, RGB, BGRA or RGBA input")
-        if image.dtype == np.float32 and ((image < 0) | (image > 1)).any():
-            raise ValueError("Floating-point color correction requires normalized channels")
+        image, encoding = correction_source(source)
         value = inputs.get("model", self.parameters["model"])
         if value != self._key:
             self._model = load_ccm(value)
             self._key = copy.deepcopy(value)
-        # Supply RGB to the matrix directly and handle channel order at the block boundary.
-        rgb = image[..., :3] if encoding.startswith("rgb") else image[..., 2::-1]
-        corrected = self._model.correctImage(np.ascontiguousarray(rgb))
-        if not np.isfinite(corrected).all():
-            raise ValueError("Color correction produced nonfinite pixels")
-        if corrected.dtype == np.float32:
-            corrected = np.clip(corrected, 0, 1)
-        if encoding.startswith("bg"):
-            corrected = corrected[..., ::-1].copy()
-        if image.shape[2] == 4:
-            corrected = np.concatenate((corrected, image[..., 3:]), axis=2)
-        return encoded_result(corrected, source)
+        return encoded_result(corrected_pixels(self._model, image, encoding), source)
 
 
 COLOR_CALIBRATION_BLOCKS = (
