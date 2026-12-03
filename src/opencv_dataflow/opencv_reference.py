@@ -481,6 +481,10 @@ BINDINGS = {
     "inspect.daisy_descriptor": "xfeatures2d.DAISY_create",
     "inspect.compare_contours": "matchShapes",
     "inspect.shape_context_distance": "createShapeContextDistanceExtractor",
+    "inspect.shape_context_appearance": (
+        "createShapeContextDistanceExtractor ShapeContextDistanceExtractor.setImages "
+        "ShapeContextDistanceExtractor.setImageAppearanceWeight ShapeContextDistanceExtractor.setStdDev"
+    ),
     "inspect.fourier_contour": "ximgproc.contourSampling ximgproc.fourierDescriptor",
     "inspect.fit_fourier_contours": (
         "ximgproc.contourSampling ximgproc.fourierDescriptor ximgproc.createContourFitting "

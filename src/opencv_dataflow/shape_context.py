@@ -17,7 +17,7 @@ NORMS = {"L1": cv2.DIST_L1, "L2": cv2.DIST_L2}
 ALIGNMENTS = ("thin-plate spline", "full affine", "partial affine")
 
 
-def sample_closed_contour(points, count):
+def sample_closed_contour(points, count, *, preserve_coordinates=False):
     # Center before conversion to float32 to retain precision for offset contours.
     centered = points - points[0]
     area = cv2.contourArea(centered.astype(np.float32), oriented=True)
@@ -34,10 +34,46 @@ def sample_closed_contour(points, count):
     closed = np.vstack((vertices, vertices[0]))
     positions = np.linspace(0.0, arc[-1], count, endpoint=False)
     sampled = np.column_stack([np.interp(positions, arc, closed[:, axis]) for axis in range(2)])
-    native = (sampled - sampled.mean(axis=0)).astype(np.float32).reshape(1, -1, 2)
+    if preserve_coordinates:
+        sampled += points[0] + centered[start]
+    else:
+        sampled -= sampled.mean(axis=0)
+    native = sampled.astype(np.float32).reshape(1, -1, 2)
     if cv2.contourArea(native) == 0:
         raise ValidationError("Resampled contour has zero area. Increase the sample count.")
     return native
+
+
+def make_shape_context(p):
+    cost_name = p["histogram_cost"]
+    spline = p["alignment"] == ALIGNMENTS[0]
+    create = getattr(cv2, "createShapeContextDistanceExtractor", None)
+    cost_factory = getattr(cv2, HISTOGRAM_COSTS[cost_name], None)
+    transform_name = (
+        "createThinPlateSplineShapeTransformer" if spline else "createAffineTransformer"
+    )
+    transform_factory = getattr(cv2, transform_name, None)
+    if not all((create, cost_factory, transform_factory)):
+        raise ValidationError("Shape context requires the OpenCV contrib shape module")
+    cost_args = (int(p["dummy_count"]), float(p["dummy_cost"]))
+    if cost_name in {"norm", "earth mover"}:
+        cost_args = (NORMS[p["histogram_norm"]], *cost_args)
+    transformer = (
+        transform_factory() if spline else transform_factory(p["alignment"] == "full affine")
+    )
+    distance_extractor = create(
+        int(p["angular_bins"]),
+        int(p["radial_bins"]),
+        float(p["inner_radius"]),
+        float(p["outer_radius"]),
+        int(p["iterations"]),
+        cost_factory(*cost_args),
+        transformer,
+    )
+    distance_extractor.setRotationInvariant(p["rotation_invariant"])
+    distance_extractor.setShapeContextWeight(float(p["shape_weight"]))
+    distance_extractor.setBendingEnergyWeight(float(p["bending_weight"]) if spline else 0.0)
+    return distance_extractor, transformer
 
 
 class ShapeContextDistance(Block):
@@ -116,6 +152,11 @@ class ShapeContextDistance(Block):
         "distance": "Raw reference-to-sample OpenCV distance. Lower values indicate closer shapes."
     }
 
+    def has_distance_weight(self, p):
+        return float(p["shape_weight"]) > 0 or (
+            p["alignment"] == ALIGNMENTS[0] and float(p["bending_weight"]) > 0
+        )
+
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
@@ -123,9 +164,7 @@ class ShapeContextDistance(Block):
             raise ValidationError(
                 "Inner radius must be smaller than outer radius", "inner_radius", "outer_radius"
             )
-        if float(p["shape_weight"]) == 0 and (
-            p["alignment"] != ALIGNMENTS[0] or float(p["bending_weight"]) == 0
-        ):
+        if not self.has_distance_weight(p):
             raise ValidationError(
                 "Set a positive shape weight or use a weighted spline",
                 "shape_weight",
@@ -146,38 +185,11 @@ class ShapeContextDistance(Block):
 
     def process(self, inputs):
         p = self.parameters
-        cost_name = p["histogram_cost"]
-        spline = p["alignment"] == ALIGNMENTS[0]
-        create = getattr(cv2, "createShapeContextDistanceExtractor", None)
-        cost_factory = getattr(cv2, HISTOGRAM_COSTS[cost_name], None)
-        transform_name = (
-            "createThinPlateSplineShapeTransformer" if spline else "createAffineTransformer"
-        )
-        transform_factory = getattr(cv2, transform_name, None)
-        if not all((create, cost_factory, transform_factory)):
-            raise ValidationError("Shape context requires the OpenCV contrib shape module")
         shape = {}
         for name in ("reference", "sample"):
             points, _ = read_ordered_points(self, inputs, name, p[f"{name}_index"])
             shape[name] = sample_closed_contour(points, int(p["samples"]))
-        cost_args = (int(p["dummy_count"]), float(p["dummy_cost"]))
-        if cost_name in {"norm", "earth mover"}:
-            cost_args = (NORMS[p["histogram_norm"]], *cost_args)
-        transformer = (
-            transform_factory() if spline else transform_factory(p["alignment"] == "full affine")
-        )
-        distance_extractor = create(
-            int(p["angular_bins"]),
-            int(p["radial_bins"]),
-            float(p["inner_radius"]),
-            float(p["outer_radius"]),
-            int(p["iterations"]),
-            cost_factory(*cost_args),
-            transformer,
-        )
-        distance_extractor.setRotationInvariant(p["rotation_invariant"])
-        distance_extractor.setShapeContextWeight(float(p["shape_weight"]))
-        distance_extractor.setBendingEnergyWeight(float(p["bending_weight"]) if spline else 0.0)
+        distance_extractor, _ = make_shape_context(p)
         distance = distance_extractor.computeDistance(shape["reference"], shape["sample"])
         if not np.isfinite(distance):
             raise ValidationError("OpenCV returned a nonfinite shape-context distance")

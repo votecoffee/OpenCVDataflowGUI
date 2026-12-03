@@ -362,6 +362,9 @@ TBMR and MSER against a known 1.5× resize and checks center error and size rati
 combines subpixel-translated samples and measures reconstruction against single-frame bicubic and the known target.
 [Shape-context contour comparison](<../examples/opencv tools/shape_context/README.md>)
 ranks silhouettes by their geometry and checks a known deformation against a separate shape.
+[Appearance-assisted contour matching](<../examples/opencv tools/shape_context_appearance/README.md>)
+adds a weighted local image cost to shape context. Matched and altered markings
+share the same deformation and geometry score.
 [Hausdorff contour distance](<../examples/opencv tools/hausdorff_distance/README.md>)
 measures a known shift with L1/L2 and demonstrates full and partial rank on a local tab.
 [Fourier contour alignment](<../examples/opencv tools/fourier_contours/README.md>) recovers

@@ -966,6 +966,7 @@ def builtin_registry():
     from .tbmr import TreeMorseRegions
     from .hausdorff_distance import HausdorffContourDistance
     from .fourier_contours import DescribeFourierContour, FitFourierContours
+    from .shape_appearance import ContourAppearanceDistance
     from .shape_context import ShapeContextDistance
     from .thin_plate_spline import RegisterThinPlateSpline
     from .static_saliency import StaticSaliencyMap
@@ -1272,6 +1273,7 @@ def builtin_registry():
         HarrisLaplaceInterestPoints,
         TreeMorseRegions,
         ShapeContextDistance,
+        ContourAppearanceDistance,
         HausdorffContourDistance,
         DescribeFourierContour,
         FitFourierContours,

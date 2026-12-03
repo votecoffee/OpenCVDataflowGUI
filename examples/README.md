@@ -328,6 +328,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Harris–Laplace interest points](<opencv tools/harris_laplace/README.md>) | Compare detected corner sizes and repeatability on the original and doubled image. |
 | [Tree-based Morse region repeatability](<opencv tools/tbmr_repeatability/README.md>) | Compare TBMR and MSER centers and size ratios on a nested region target resized by 1.5×. |
 | [Shape-context contour comparison](<opencv tools/shape_context/README.md>) | Rank a reference silhouette, a deformed part and a circle by their outline distance. |
+| [Appearance-assisted contour matching](<opencv tools/shape_context_appearance/README.md>) | Distinguish altered surface markings on panels with an identical deformed outline. |
 | [Hausdorff contour distance](<opencv tools/hausdorff_distance/README.md>) | Measure a known translation and compare full and partial ranks on a localized tab. |
 | [Fourier contour descriptors and alignment](<opencv tools/fourier_contours/README.md>) | Align a rotated and scaled silhouette and detect an altered notch. |
 | [Thin-plate spline registration](<opencv tools/thin_plate_spline/README.md>) | Warp an inspection plate from paired landmarks and check the independent target and probe error. |
