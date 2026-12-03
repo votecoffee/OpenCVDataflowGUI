@@ -1,8 +1,8 @@
 # Optional vision backend roadmap
 
-These five planned integrations extend the existing OCR, barcode, fiducial,
-texture, and inference workflows. Qualify native runtimes on Windows x64 with
-the project's Python 3.14 and NumPy environment. Load optional packages at
+These planned integrations add vision libraries, acquisition backends, file
+formats, diagnostics, and performance tooling. Qualify native runtimes on
+Windows x64 with the project's Python 3.14 and NumPy environment. Load optional packages at
 execution time, preserve existing project defaults, and report the backend and
 version used in run receipts. Track these milestones independently of
 [OpenCV coverage](vision-coverage-checklist.md) and
@@ -15,12 +15,30 @@ version used in run receipts. Track these milestones independently of
 | VB-03 | `pupil-apriltags` | Add native AprilTag detection and calibrated pose estimation. |
 | VB-04 | `mahotas` | Add Zernike and parameter-free threshold adjacency statistics, then evaluate complementary Haralick and LBP modes. |
 | VB-05 | `insightface` | Qualify local face detection, alignment, and pairwise comparison with explicitly licensed models. |
+| VB-06 | `rasterio` | Add windowed geospatial raster input and GeoTIFF output with coordinate metadata. |
+| VB-07 | `cellpose` | Produce labeled cell and nucleus instances from microscopy images. |
+| VB-08 | `onnxruntime` | Add a CPU-first ONNX inference backend with provider selection and execution receipts. |
+| VB-09 | `open3d` | Interoperate with existing point clouds and meshes, starting with registration and surface processing. |
+| VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
+| VB-11 | `pydicom` | Add DICOM inspection and selected-series loading into the existing medical image workflow. |
+| VB-12 | `pyrealsense2` | Add recorded and live RGB-D sources with stream calibration and timestamps. |
+| VB-13 | `icecream` or `visual-logging` (`vlogging`) | Evaluate a developer diagnostics adapter for value inspection or image-rich HTML reports. |
+| VB-14 | `rembg` | Produce foreground masks, alpha mattes, and cutouts with a pinned local model. |
+| VB-15 | `camcal` | Resolve the upstream project and qualify import of its camera calibration results. |
+| VB-16 | `multical` | Import and validate a multi-camera rig calibration from ChArUco or AprilGrid observations. |
+| VB-17 | `@numba.njit` | Benchmark compiled numeric kernels in existing blocks. |
 
 Start with OCR, barcode decoding, and fiducials. They can reuse existing result
-contracts and fixtures. Each milestone needs a runnable project using the
-registered blocks, a headless reference check, and contained errors for
-unavailable runtimes. Use original fixtures or assets with documented reuse
-rights.
+contracts and fixtures. Qualify each entry with a runnable project using the
+registered blocks or a repeatable benchmark. Include headless reference checks
+and contained errors for unavailable runtimes. Use original fixtures or
+assets with documented reuse rights.
+
+Qualify the ONNX Runtime provider contract before expanding the InsightFace and
+rembg integrations. Develop pydicom alongside the
+[SimpleITK DICOM milestone](simpleitk-roadmap.md#m2--acquisition-metadata-persistence-and-volume-review).
+Use recorded inputs for initial RealSense and VidGear checks. Track diagnostics
+and acceleration as development tooling with their own acceptance checks.
 
 ## VB-01 — pytesseract
 
@@ -86,3 +104,145 @@ restricts its supplied pretrained models to non-commercial research. Plan
 examples and distribution around model files with terms appropriate to the
 intended use. [InsightFace Python and license](https://github.com/deepinsight/insightface/blob/master/python-package/README.md)
 · [Model terms and custom models](https://github.com/deepinsight/insightface/blob/master/python-package/docs/model_zoo.md)
+
+## VB-06 — rasterio
+
+Start with windowed GeoTIFF reads and explicit band selection. Carry the
+coordinate reference system, affine transform, band data types, nodata
+values, and validity masks with the image. Update the affine transform for
+each cropped window and preserve it when writing GeoTIFF. Qualify explicit
+reprojection and resampling to a reference grid in a later step. Verify a
+synthetic raster with known world coordinates, a rotated transform, and
+distinct nodata and mask cases. Record the bundled GDAL and PROJ versions
+in the Windows runtime receipt.
+[Rasterio documentation](https://rasterio.readthedocs.io/en/stable/)
+
+## VB-07 — cellpose
+
+Start with 2D microscopy segmentation using an explicitly selected model
+revision and local weights. Expose the model's supported channel, diameter,
+and threshold settings. Emit integer instance labels and optional flow
+diagnostics on the source grid. Reuse the [instance segmentation contract](instance-segmentation.md)
+and region measurements. Qualify 3D stacks separately with explicit axes,
+voxel spacing, and anisotropy. Measure instance overlap and counts on licensed
+or synthetic labeled images. Record package, weights, and training-fixture
+terms separately when qualifying public examples and distribution.
+[Cellpose project and model terms](https://github.com/MouseLand/cellpose)
+· [Cellpose settings](https://cellpose.readthedocs.io/en/latest/settings.html)
+
+## VB-08 — onnxruntime
+
+Add a selectable backend to the existing single-image, named multi-input,
+and batched ONNX blocks. Preserve OpenCV DNN as the default for saved jobs.
+Reuse [sealed model contracts](model-contracts.md), tensor preparation, and
+execution receipts. Qualify CPU first with named inputs and outputs, dynamic
+shapes, and explicit thread limits. Evaluate GPU providers separately, with
+provider reporting and a defined fallback policy. Compare tensors against
+known fixtures and OpenCV DNN. Measure session startup, warm inference,
+memory, and provider placement when profiling exposes it.
+[ONNX Runtime Python API](https://onnxruntime.ai/docs/api/python/api_summary.html)
+· [Execution providers](https://onnxruntime.ai/docs/execution-providers/)
+
+## VB-09 — open3d
+
+Bridge the existing point-cloud and triangle-mesh types to Open3D while
+preserving coordinates, units, normals, colors, and frame identity. Start
+with voxel sampling, normal estimation, and point-cloud registration.
+Benchmark new registration modes against `3d.icp` using known transforms.
+Evaluate mesh cleanup and RGB-D integration once conversion parity is established.
+Keep the first path headless and use the existing point-cloud preview and
+measurement tools for results.
+[Open3D tutorials and Python API](https://www.open3d.org/docs/latest/)
+· [Existing registration tools](registration-tools.md)
+
+## VB-10 — vidgear
+
+Evaluate CamGear for recorded files and network streams and WriteGear as a
+video sink. Reuse the [network video](network-video.md) and
+[bounded acquisition](input-queues.md) contracts. Expose stream timeout,
+reconnect policy, queue bounds, and encoder settings where supported.
+Carry source timestamps when available and label host arrival times separately.
+Compare replay order and dropped-frame reporting on saved clips and a
+controlled local stream. Test end-of-file and stalled-source shutdown,
+including encoder finalization.
+[VidGear documentation](https://abhitronix.github.io/vidgear/latest/)
+
+## VB-11 — pydicom
+
+Add metadata inspection and explicit series selection. Read pixels through
+the applicable transfer-syntax decoder and assemble selected frames into
+the [SimpleITK physical image contract](simpleitk.md). Order slices by image
+position and orientation, with checks for mixed series, irregular spacing,
+and multi-frame geometry. Keep stored sample values distinct from any
+rescale or display window. Qualify using synthetic or openly available
+de-identified fixtures. DICOM export and de-identification remain separate
+contracts in the medical roadmap.
+[pydicom pixel data documentation](https://pydicom.github.io/pydicom/stable/tutorials/pixel_data/introduction.html)
+
+## VB-12 — pyrealsense2
+
+Start with recorded RGB-D playback, then expose live camera selection and
+negotiated stream profiles. Emit paired color and depth, depth scale, stream
+intrinsics and extrinsics, frame number, timestamp, and clock domain.
+Offer explicit depth-to-color alignment and retain the output frame identity
+for `3d.depth_cloud`. Reuse bounded queues and ticketed replay, and verify
+frame association, units, and shutdown with a recording. Qualify live
+hardware, synchronization, and device reconnect separately.
+[RealSense Python API](https://realsenseai.github.io/librealsense/python_docs/_generated/pyrealsense2.html)
+
+## VB-13 — IceCream or visual-logging
+
+Compare two adapters for the existing [per-block diagnostics](diagnostics.md).
+Use `icecream` for value inspection, with bounded array summaries routed
+through the block logger. Evaluate `visual-logging` (`vlogging`) for an
+opt-in HTML report with selected result images and existing ticket and block
+labels. Choose the first integration based on the debugging workflow.
+Verify severity/profile filtering, size limits, independent block logs,
+and headless report generation.
+[IceCream configuration](https://github.com/gruns/icecream#configuration)
+· [visual-logging API and examples](https://github.com/dchaplinsky/visual-logging)
+
+## VB-14 — rembg
+
+Add a foreground-extraction block using a pinned local model and a reusable
+inference session. Publish a soft alpha matte, a thresholded mask, and an
+optional cutout on the source grid. Expose model choice and matting controls
+for the selected provider, with model identity and inference backend in
+diagnostics. Validate on synthetic composites and openly licensed product
+images, measuring mask overlap and edge behavior. Record asset hashes and
+model terms and verify that the project runs offline with its pinned assets.
+[rembg documentation and model options](https://github.com/danielgatis/rembg)
+
+## VB-15 — camcal
+
+Resolve the intended upstream and obtain a representative calibration export
+before choosing an adapter. The checkerboard-based CAMcal is one candidate.
+Map intrinsics, distortion model, image size, and available extrinsics into
+the existing [calibration revision contract](calibration-revisions.md).
+Verify axis, unit, and pixel conventions by reprojecting known checkerboard
+observations. Confirm the selected tool's license and supported export formats
+as part of qualification.
+[Checkerboard CAMcal project](https://people.scs.carleton.ca/~c_shu/Research/Projects/CAMcal/)
+
+## VB-16 — multical
+
+Qualify the `multical` multi-camera workspace with ChArUco and AprilGrid
+captures. Import its calibration JSON into the existing rig workflow
+alongside `input.multicamera_observations` and `3d.validate_multicamera`.
+Preserve camera identity, distortion models, the reference camera, transform
+direction, and per-camera reprojection residuals. Validate on matched
+capture sets with known rig geometry and held-out observations. Check
+OpenCV 5 interoperability and qualify an isolated solver environment if
+the dependency versions require one.
+[multical inputs, targets, and outputs](https://github.com/oliver-batchelor/multical)
+
+## VB-17 — Numba `@numba.njit`
+
+Profile existing blocks and select numeric hot loops with repeatable
+fixtures. Compile the candidate kernel with `@numba.njit` and retain the
+reference implementation for parity checks and environments without the
+optional compiler. Measure cold compilation, steady-state time, memory,
+and end-to-end graph throughput. Exercise representative dtypes, shapes,
+and strides. Set cache and thread policies for each qualified kernel and
+expand the approach when measured graph performance improves.
+[Numba compilation options](https://numba.readthedocs.io/en/stable/user/jit.html)

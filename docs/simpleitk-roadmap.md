@@ -34,6 +34,10 @@ No broad regression suite was repeated for this increment.
 
 ## M2 — Acquisition, metadata persistence and volume review
 
+The [pydicom integration](optional-vision-backends-roadmap.md#vb-11--pydicom)
+covers DICOM tag inspection and frame decoding. This milestone owns physical
+grid construction and medical image interoperability.
+
 - [ ] SI-13: Explicit DICOM series selection and GDCM ordering; per-slice tags,
   mixed/inconsistent spacing/orientation detection and series identity.
 - [ ] SI-14: Lossless metadata sidecars bound to image hashes, conflict-safe paired
