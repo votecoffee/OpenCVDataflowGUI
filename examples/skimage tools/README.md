@@ -8,6 +8,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Advanced thresholding](skimage_thresholding/README.md) | Multi-Otsu classes, global estimators and local thresholds in original 16-bit intensity units. |
 | [Rolling-ball background subtraction](rolling_ball/README.md) | Estimate uneven 16-bit illumination and recover three bright defects with a fixed residual threshold. |
 | [Total variation denoising](tv_denoising/README.md) | Compare Chambolle, Bregman, and OpenCV TV-L1 against a clean reference. |
+| [Wavelet denoising and cycle spinning](wavelet_denoising/README.md) | Compare BayesShrink, VisuShrink, and spatially shifted averaging against a clean reference. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

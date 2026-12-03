@@ -70,6 +70,35 @@ maximum iterations. Float samples must be within ±1e6.
 · [Bregman API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.denoise_tv_bregman)
 · [Runnable comparison with OpenCV TV-L1](<../examples/skimage tools/tv_denoising/README.md>)
 
+## Wavelet denoising and cycle spinning
+
+**Wavelet denoise** applies BayesShrink or VisuShrink with soft or hard
+coefficient thresholding. Choose an orthogonal wavelet in the dropdown.
+Use zero levels for the backend's automatic selection or choose an explicit
+level that fits both image axes. Estimate noise from the finest diagonal
+detail or enter a manual sigma in the original intensity units. If grayscale
+estimation has no nonzero diagonal detail, it preserves the image.
+
+As with TV denoising, the blocks preserve the image grid, channel order and
+alpha, with a choice of source dtype or float64 in source units. For RGB/BGR(A),
+use independent color channels or convert to YCbCr for denoising. Mask and
+region scope pixel replacement after the full-image solution. Wavelet mode
+uses PyWavelets, included in `.[skimage]`.
+
+**Cycle-spin denoise** applies wavelet or TV Chambolle to circular row and
+column shifts, reverses each shift, and averages in float64 before converting
+to the output dtype. Configure maximum shifts and pixel steps independently
+on the two axes. Set both shifts to zero for a single solve. One worker uses
+scikit-image's serial implementation. Multiple workers use a bounded thread
+pool and the same shift order. The operation accepts up to 25 shift
+combinations, 25 million samples across all combinations, and 8 million
+samples across simultaneous shifts. TV mode also limits the total to 400
+million sample-iterations.
+
+[Wavelet denoising API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.denoise_wavelet)
+· [Cycle spinning API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.cycle_spin)
+· [Runnable wavelet comparison](<../examples/skimage tools/wavelet_denoising/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

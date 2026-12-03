@@ -2,6 +2,9 @@
 
 import math
 from abc import abstractmethod
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+from itertools import batched, product
 
 import numpy as np
 
@@ -185,7 +188,7 @@ class RollingBall(Block):
         )
 
 
-class _TotalVariation(RegionalOperation, Block):
+class _DenoiseImage(RegionalOperation, Block):
     category = block_type = "Image processing"
     subtype = "Restoration"
     inputs = (
@@ -195,21 +198,14 @@ class _TotalVariation(RegionalOperation, Block):
     )
     outputs = (Port("image"),)
     preview_safe = parallel_safe = True
-    defaults = {"iterations": 60, "channel_axis": "auto", "output_depth": "preserve"}
+    defaults = {"channel_axis": "auto", "output_depth": "preserve"}
     parameter_choices = {
         "channel_axis": ("auto", "none", "last"),
         "output_depth": ("preserve", "float64"),
     }
-    parameter_ranges = {
-        "weight": NumericRange(1e-6, 1e4),
-        "tolerance": NumericRange(1e-12, 1),
-        "iterations": NumericRange(1, 200, whole=True),
-    }
     parameter_help = {
-        "iterations": "Maximum solver iterations. The image sample count multiplied by iterations "
-        "must fit within 400 million.",
         "channel_axis": "Auto detects the layout. None expects 2D grayscale. Last expects color "
-        "channels on the final axis and processes them independently.",
+        "channels on the final axis.",
         "output_depth": "Preserve the input dtype or return float64 in original intensity units.",
     }
     input_help = {
@@ -225,37 +221,31 @@ class _TotalVariation(RegionalOperation, Block):
         rows, cols = source.shape[:2]
         if min(rows, cols) < 2 or max(rows, cols) > 16384 or rows * cols > 2_100_000:
             raise ValidationError(
-                "TV denoise needs at least 2×2 pixels and supports up to "
+                "Denoising needs at least 2×2 pixels and supports up to "
                 "2.1M pixels and 16384 pixels per axis"
             )
         array = image_value(source)
         color = array.ndim == 3
         encoding = image_format(source)
         if color and encoding not in ("rgb", "bgr", "rgba", "bgra"):
-            raise ValidationError("Convert HSV/Lab to grayscale or RGB/BGR before TV denoising")
+            raise ValidationError("Convert HSV/Lab to grayscale or RGB/BGR before denoising")
         p = self.parameters
         if p["channel_axis"] not in ("auto", "last" if color else "none"):
             raise ValidationError("Channel axis disagrees with image layout", "channel_axis")
         samples = array[..., :3] if color else array
-        if samples.size * p["iterations"] > 400_000_000:
-            raise ValidationError("TV denoising work exceeds the limit. Reduce image or iterations")
+        self._validate_work(samples)
         limits = np.iinfo(array.dtype) if array.dtype.kind in "iu" else None
         if limits is None and np.any(np.abs(samples) > 1e6):
-            raise ValidationError("Float TV denoising intensities must be within +/-1e6")
+            raise ValidationError("Float denoising intensities must be within +/-1e6")
+        scale = limits.max if limits is not None else 1
         image = samples.astype(np.float64)
         if limits is not None:
-            image /= limits.max
-        options = {
-            "weight": float(p["weight"]),
-            "eps": float(p["tolerance"]),
-            "max_num_iter": int(p["iterations"]),
-            "channel_axis": -1 if color else None,
-        }
-        output = self._denoise(_restoration_module(), image, options)
+            image /= scale
+        output = self._solve(image, scale, -1 if color else None, encoding)
         if limits is not None:
-            output *= limits.max
+            output *= scale
         if not np.isfinite(output).all():
-            raise ValidationError("TV denoising did not produce finite results")
+            raise ValidationError("Denoising did not produce finite results")
         if p["output_depth"] == "preserve":
             if limits is not None:
                 output = np.clip(np.rint(output), limits.min, limits.max)
@@ -263,6 +253,41 @@ class _TotalVariation(RegionalOperation, Block):
         if color and array.shape[2] == 4:
             output = np.concatenate((output, array[..., 3:]), axis=2)
         return encoded_result(output, source, message=f"Denoised {cols}×{rows} pixels")
+
+    def _validate_work(self, samples):
+        pass
+
+    @abstractmethod
+    def _solve(self, image, scale, channel_axis, encoding):
+        raise NotImplementedError
+
+
+class _TotalVariation(_DenoiseImage):
+    defaults = {**_DenoiseImage.defaults, "iterations": 60}
+    parameter_ranges = {
+        "weight": NumericRange(1e-6, 1e4),
+        "tolerance": NumericRange(1e-12, 1),
+        "iterations": NumericRange(1, 200, whole=True),
+    }
+    parameter_help = {
+        **_DenoiseImage.parameter_help,
+        "iterations": "Maximum solver iterations. The image sample count multiplied by iterations "
+        "must fit within 400 million.",
+    }
+
+    def _validate_work(self, samples):
+        if samples.size * self.parameters["iterations"] > 400_000_000:
+            raise ValidationError("TV denoising work exceeds the limit. Reduce image or iterations")
+
+    def _solve(self, image, scale, channel_axis, encoding):
+        p = self.parameters
+        options = {
+            "weight": float(p["weight"]),
+            "eps": float(p["tolerance"]),
+            "max_num_iter": int(p["iterations"]),
+            "channel_axis": channel_axis,
+        }
+        return self._denoise(_restoration_module(), image, options)
 
     @abstractmethod
     def _denoise(self, restoration, image, options):
@@ -316,3 +341,232 @@ class TVBregman(_TotalVariation):
         for channel in range(image.shape[-1]):
             output[..., channel] = solve(image[..., channel], **settings)
         return output
+
+
+def _estimate_wavelet_sigma(image, wavelet, pywt):
+    # Match scikit-image's finest diagonal-detail estimate. A flat plane or a
+    # noise-free directional pattern can have no nonzero diagonal coefficients.
+    detail = pywt.dwtn(image, wavelet)["dd"]
+    nonzero = detail[detail != 0]
+    return float(np.median(np.abs(nonzero)) / 0.6744897501960817) if nonzero.size else 0.0
+
+
+class WaveletDenoise(_DenoiseImage):
+    type_id, title = "skimage.denoise_wavelet", "Wavelet denoise"
+    process_inputs_readonly = True
+    defaults = {
+        **_DenoiseImage.defaults,
+        "method": "BayesShrink",
+        "wavelet": "db2",
+        "mode": "soft",
+        "levels": 0,
+        "sigma_mode": "estimate",
+        "sigma": 0.05,
+        "color_space": "channels",
+    }
+    parameter_choices = {
+        **_DenoiseImage.parameter_choices,
+        "method": ("BayesShrink", "VisuShrink"),
+        "wavelet": ("haar", "db2", "db4", "db8", "sym2", "sym4", "sym8", "coif1", "coif3", "dmey"),
+        "mode": ("soft", "hard"),
+        "sigma_mode": ("estimate", "manual"),
+        "color_space": ("channels", "YCbCr"),
+    }
+    parameter_ranges = {
+        "levels": NumericRange(0, 12, whole=True),
+        "sigma": NumericRange(1e-12, 1e6),
+    }
+    parameter_help = {
+        **_DenoiseImage.parameter_help,
+        "method": "BayesShrink adapts to detail bands. VisuShrink uses a universal threshold.",
+        "wavelet": "Orthogonal discrete wavelet. Longer filters need larger images.",
+        "mode": "Soft also shrinks retained coefficients. Hard preserves those above threshold.",
+        "levels": "Zero chooses the native automatic level. Explicit levels must fit the image.",
+        "sigma_mode": "Estimate from finest-scale diagonal detail or use a specified noise sigma.",
+        "sigma": "Manual noise standard deviation in original input intensity units.",
+        "color_space": "Denoise color channels directly or in YCbCr, then restore RGB/BGR order.",
+    }
+
+    def _wavelet_solver(self, image, scale, channel_axis, encoding):
+        try:
+            import pywt
+        except ImportError as exc:
+            raise RuntimeError(INSTALL) from exc
+        restoration = _restoration_module()
+        p = self.parameters
+        wavelet = pywt.Wavelet(p["wavelet"])
+        maximum = pywt.dwtn_max_level(image.shape[:2], wavelet)
+        levels = int(p["levels"])
+        if maximum < 1 or levels > maximum:
+            raise ValidationError(
+                "Wavelet levels do not fit this image. Choose a shorter "
+                "wavelet, fewer levels, or a larger image",
+                "wavelet",
+                "levels",
+            )
+        ycbcr = p["color_space"] == "YCbCr"
+        if ycbcr and channel_axis is None:
+            raise ValidationError(
+                "YCbCr wavelet denoising requires an RGB/BGR image", "color_space"
+            )
+        reverse = ycbcr and encoding.startswith("bgr")
+        manual = p["sigma_mode"] == "manual"
+        sigma = float(p["sigma"]) / scale if manual else None
+        options = {
+            "wavelet": wavelet.name,
+            "wavelet_levels": levels or None,
+            "mode": p["mode"],
+            "method": p["method"],
+            "channel_axis": channel_axis,
+            "convert2ycbcr": ycbcr,
+        }
+        if ycbcr and not manual:
+            from skimage.color import rgb2ycbcr
+
+        def denoise(samples):
+            if reverse:
+                samples = samples[..., ::-1]
+            current_sigma = sigma
+            if not manual and channel_axis is None:
+                current_sigma = _estimate_wavelet_sigma(samples, wavelet, pywt)
+                if current_sigma == 0:
+                    return samples.copy()
+            elif not manual and ycbcr:
+                encoded = rgb2ycbcr(samples)
+                current_sigma = []
+                for plane in np.moveaxis(encoded, -1, 0):
+                    width = float(np.ptp(plane))
+                    estimate = (
+                        _estimate_wavelet_sigma((plane - plane.min()) / width, wavelet, pywt)
+                        if width
+                        else 0.0
+                    )
+                    current_sigma.append(max(estimate, np.finfo(float).eps) * width)
+            elif not manual:
+                current_sigma = [
+                    max(_estimate_wavelet_sigma(plane, wavelet, pywt), np.finfo(float).eps)
+                    for plane in np.moveaxis(samples, -1, 0)
+                ]
+            output = restoration.denoise_wavelet(
+                samples, sigma=current_sigma, rescale_sigma=manual, **options
+            )
+            return output[..., ::-1] if reverse else output
+
+        return denoise
+
+    def _solve(self, image, scale, channel_axis, encoding):
+        return self._wavelet_solver(image, scale, channel_axis, encoding)(image)
+
+
+class CycleSpin(WaveletDenoise):
+    type_id, title = "skimage.cycle_spin", "Cycle-spin denoise"
+    process_inputs_readonly = True
+    preview_safe = False
+    defaults = {
+        **WaveletDenoise.defaults,
+        "denoiser": "wavelet",
+        "shift_y": 1,
+        "shift_x": 1,
+        "step_y": 1,
+        "step_x": 1,
+        "workers": 1,
+        "tv_weight": 0.1,
+        "tv_tolerance": 2e-4,
+        "tv_iterations": 30,
+    }
+    parameter_choices = {
+        **WaveletDenoise.parameter_choices,
+        "denoiser": ("wavelet", "tv_chambolle"),
+    }
+    parameter_ranges = {
+        **WaveletDenoise.parameter_ranges,
+        "shift_y": NumericRange(0, 15, whole=True),
+        "shift_x": NumericRange(0, 15, whole=True),
+        "step_y": NumericRange(1, 16, whole=True),
+        "step_x": NumericRange(1, 16, whole=True),
+        "workers": NumericRange(1, 4, whole=True),
+        "tv_weight": _TotalVariation.parameter_ranges["weight"],
+        "tv_tolerance": _TotalVariation.parameter_ranges["tolerance"],
+        "tv_iterations": _TotalVariation.parameter_ranges["iterations"],
+    }
+    parameter_help = {
+        **WaveletDenoise.parameter_help,
+        "denoiser": "Wavelet uses the wavelet settings. TV Chambolle uses the TV settings.",
+        "shift_y": "Maximum circular row shift. Zero disables row shifting.",
+        "shift_x": "Maximum circular column shift. Zero disables column shifting.",
+        "step_y": "Pixel step between row shifts.",
+        "step_x": "Pixel step between column shifts.",
+        "workers": "Maximum concurrent shifts. Use one for the native serial implementation.",
+        "tv_weight": TVChambolle.parameter_help["weight"],
+        "tv_tolerance": TVChambolle.parameter_help["tolerance"],
+        "tv_iterations": "Maximum Chambolle iterations per shift.",
+    }
+
+    def _validate_work(self, samples):
+        p = self.parameters
+        rows, cols = samples.shape[:2]
+        if p["shift_y"] >= rows or p["shift_x"] >= cols:
+            raise ValidationError(
+                "Cycle-spin shifts must be smaller than the image axes", "shift_y", "shift_x"
+            )
+        count = (p["shift_y"] // p["step_y"] + 1) * (p["shift_x"] // p["step_x"] + 1)
+        work = count * samples.size
+        if count > 25 or work > 25_000_000:
+            raise ValidationError("Cycle-spin work exceeds the limit. Reduce shifts or image size")
+        if min(count, p["workers"]) * samples.size > 8_000_000:
+            raise ValidationError(
+                "Cycle-spin workspace exceeds the limit. Reduce workers or image size"
+            )
+        if p["denoiser"] == "tv_chambolle" and work * p["tv_iterations"] > 400_000_000:
+            raise ValidationError(
+                "Cycle-spin TV work exceeds the limit. Reduce shifts or iterations"
+            )
+
+    def _solve(self, image, scale, channel_axis, encoding):
+        p = self.parameters
+        restoration = _restoration_module()
+        if p["denoiser"] == "wavelet":
+            solve = self._wavelet_solver(image, scale, channel_axis, encoding)
+        else:
+            solve = partial(
+                restoration.denoise_tv_chambolle,
+                weight=float(p["tv_weight"]),
+                eps=float(p["tv_tolerance"]),
+                max_num_iter=int(p["tv_iterations"]),
+                channel_axis=channel_axis,
+            )
+
+        def checked_solve(shifted):
+            if self._cancelled():
+                raise InterruptedError("Cycle-spin denoising cancelled")
+            return solve(shifted)
+
+        maximum = (int(p["shift_y"]), int(p["shift_x"]))
+        steps = (int(p["step_y"]), int(p["step_x"]))
+        workers = int(p["workers"])
+        if workers == 1:
+            return restoration.cycle_spin(
+                image,
+                func=checked_solve,
+                max_shifts=maximum,
+                shift_steps=steps,
+                workers=1,
+                channel_axis=channel_axis,
+            )
+
+        # Keep both thread count and outstanding image results bounded, without
+        # changing a Dask scheduler shared by the rest of the application.
+        axes = (0, 1)
+        shifts = list(product(*(range(0, end + 1, step) for end, step in zip(maximum, steps))))
+
+        def shifted_result(shift):
+            shifted = np.roll(image, shift, axis=axes)
+            return np.roll(checked_solve(shifted), tuple(-value for value in shift), axis=axes)
+
+        total = np.zeros_like(image)
+        with ThreadPoolExecutor(max_workers=min(workers, len(shifts))) as executor:
+            for batch in batched(shifts, workers):
+                for output in executor.map(shifted_result, batch):
+                    total += output
+        total /= len(shifts)
+        return total

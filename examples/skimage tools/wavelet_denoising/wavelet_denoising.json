@@ -1,0 +1,328 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "clean",
+      "type": "input.file",
+      "name": "Clean reference",
+      "parameters": {
+        "path": "assets/clean.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        360,
+        -250
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "noisy",
+      "type": "input.file",
+      "name": "Noisy observation",
+      "parameters": {
+        "path": "assets/noisy.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        250
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bayes",
+      "type": "skimage.denoise_wavelet",
+      "name": "BayesShrink",
+      "parameters": {
+        "channel_axis": "auto",
+        "output_depth": "preserve",
+        "method": "BayesShrink",
+        "wavelet": "haar",
+        "mode": "soft",
+        "levels": 2,
+        "sigma_mode": "estimate",
+        "sigma": 0.05,
+        "color_space": "channels"
+      },
+      "position": [
+        360,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bayes_mse",
+      "type": "inspect.image_quality",
+      "name": "BayesShrink error",
+      "parameters": {
+        "metric": "mse",
+        "mask_alignment": "same_frame",
+        "check_threshold": false,
+        "threshold": 0.95,
+        "peak_value": 255.0
+      },
+      "position": [
+        720,
+        0
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "visu",
+      "type": "skimage.denoise_wavelet",
+      "name": "VisuShrink",
+      "parameters": {
+        "channel_axis": "auto",
+        "output_depth": "preserve",
+        "method": "VisuShrink",
+        "wavelet": "haar",
+        "mode": "soft",
+        "levels": 2,
+        "sigma_mode": "estimate",
+        "sigma": 0.05,
+        "color_space": "channels"
+      },
+      "position": [
+        360,
+        245
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "visu_mse",
+      "type": "inspect.image_quality",
+      "name": "VisuShrink error",
+      "parameters": {
+        "metric": "mse",
+        "mask_alignment": "same_frame",
+        "check_threshold": false,
+        "threshold": 0.95,
+        "peak_value": 255.0
+      },
+      "position": [
+        720,
+        245
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cycled",
+      "type": "skimage.cycle_spin",
+      "name": "BayesShrink with 16 shifts",
+      "parameters": {
+        "channel_axis": "auto",
+        "output_depth": "preserve",
+        "method": "BayesShrink",
+        "wavelet": "haar",
+        "mode": "soft",
+        "levels": 2,
+        "sigma_mode": "estimate",
+        "sigma": 0.05,
+        "color_space": "channels",
+        "denoiser": "wavelet",
+        "shift_y": 3,
+        "shift_x": 3,
+        "step_y": 1,
+        "step_x": 1,
+        "workers": 2,
+        "tv_weight": 0.1,
+        "tv_tolerance": 0.0002,
+        "tv_iterations": 30
+      },
+      "position": [
+        360,
+        490
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cycled_mse",
+      "type": "inspect.image_quality",
+      "name": "BayesShrink with 16 shifts error",
+      "parameters": {
+        "metric": "mse",
+        "mask_alignment": "same_frame",
+        "check_threshold": false,
+        "threshold": 0.95,
+        "peak_value": 255.0
+      },
+      "position": [
+        720,
+        490
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Wavelet denoising and cycle spinning",
+      "description": "Original synthetic images by OpenCVDataflowGUI contributors (MIT). Compare two wavelet threshold rules and the effect of averaging 16 spatial shifts.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "noisy",
+      "output": "image",
+      "target": "bayes",
+      "input": "image"
+    },
+    {
+      "source": "bayes",
+      "output": "image",
+      "target": "bayes_mse",
+      "input": "image_a"
+    },
+    {
+      "source": "clean",
+      "output": "image",
+      "target": "bayes_mse",
+      "input": "image_b"
+    },
+    {
+      "source": "noisy",
+      "output": "image",
+      "target": "visu",
+      "input": "image"
+    },
+    {
+      "source": "visu",
+      "output": "image",
+      "target": "visu_mse",
+      "input": "image_a"
+    },
+    {
+      "source": "clean",
+      "output": "image",
+      "target": "visu_mse",
+      "input": "image_b"
+    },
+    {
+      "source": "noisy",
+      "output": "image",
+      "target": "cycled",
+      "input": "image"
+    },
+    {
+      "source": "cycled",
+      "output": "image",
+      "target": "cycled_mse",
+      "input": "image_a"
+    },
+    {
+      "source": "clean",
+      "output": "image",
+      "target": "cycled_mse",
+      "input": "image_b"
+    }
+  ]
+}

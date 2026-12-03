@@ -574,6 +574,7 @@ Measurements, thresholding, restoration, morphology and mesh extraction using sc
 | [scikit-image advanced thresholding](<skimage tools/skimage_thresholding/README.md>) | Compare Multi-Otsu classes, global estimators and local thresholds without reducing 16-bit intensity units. |
 | [Rolling-ball background subtraction](<skimage tools/rolling_ball/README.md>) | Correct uneven 16-bit lighting and separate three bright defects. |
 | [Total variation denoising](<skimage tools/tv_denoising/README.md>) | Compare noise suppression and edge retention across three TV solvers. |
+| [Wavelet denoising and cycle spinning](<skimage tools/wavelet_denoising/README.md>) | Compare wavelet thresholding and shifted averages on a seeded noise fixture. |
 | [scikit-image region measurements](<skimage tools/skimage_region_properties/README.md>) | Measure shape, topology, moments and channel intensities; select a ring and reconstruct its mask. |
 | [Skeletonization and spur pruning](<skimage tools/skeleton_pruning/README.md>) | Extract a binary centerline and visualize the short branches removed from it. |
 | [TSDF mesh extraction](<skimage tools/tsdf_mesh/README.md>) | Fuse posed depth into metric triangles while preserving holes in the observed surface. |

@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **13 available**, **4 to extend**,
-and **84 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **15 available**, **4 to extend**,
+and **82 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -25,9 +25,9 @@ work limits for iterative, sparse, or memory-intensive operations.
 
 Rolling-ball subtraction covers grayscale and high-bit-depth inspection inputs
 with a known uneven background fixture. The TV denoising example compares three
-solvers on a reference image with seeded noise. Continue with wavelet denoising
-and cycle spinning, then restoration using synthetic blur with a known point
-spread function (PSF).
+solvers on a reference image with seeded noise. A wavelet example compares
+two shrinkage methods and cycle spinning. Continue with restoration using
+synthetic blur with a known point spread function (PSF).
 Record when an operation normalizes values, clips them, or produces signed output.
 [Restoration API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html)
 · [Filters API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html)
@@ -37,8 +37,8 @@ Record when an operation normalizes values, clips them, or produces signed outpu
 | SK-001 | `restoration.rolling_ball` | Available | `skimage.rolling_ball` emits the estimated 2D background, signed foreground residual and validity mask. Configure ball radius or ellipsoid dimensions and height, polarity, NaN policy, and worker limit. |
 | SK-002 | `restoration.denoise_tv_chambolle` | Available | `skimage.denoise_tv_chambolle` exposes weight, tolerance, iterations, and channel axis for grayscale and color images. The example compares error and edge retention with TV-L1. |
 | SK-003 | `restoration.denoise_tv_bregman` | Available | `skimage.denoise_tv_bregman` exposes weight, stopping tolerance, isotropic/anisotropic mode, iterations, and channel axis for grayscale and color images. |
-| SK-004 | `restoration.denoise_wavelet` | Planned | Expose BayesShrink and VisuShrink, wavelet family and levels, shrinkage mode, noise sigma, and optional color handling. Qualify the optional PyWavelets dependency. |
-| SK-005 | `restoration.cycle_spin` | Planned | Start with registered denoisers, bounded shifts and workers, and explicit spatial axes. Verify zero shifts match the underlying denoiser. |
+| SK-004 | `restoration.denoise_wavelet` | Available | `skimage.denoise_wavelet` exposes BayesShrink and VisuShrink, orthogonal wavelets, levels, shrinkage mode, estimated or manual noise sigma, and channel-wise or YCbCr processing. PyWavelets was verified on Windows/Python 3.14. |
+| SK-005 | `restoration.cycle_spin` | Available | `skimage.cycle_spin` averages circular spatial shifts with wavelet or TV Chambolle denoising. It exposes per-axis shifts and steps, with bounded serial or threaded execution and verified zero-shift parity. |
 | SK-006 | `restoration.richardson_lucy` | Planned | Accept a normalized spatial PSF. Expose iteration count, clipping, and filter epsilon. Check reprojection and ringing on known blur. |
 | SK-007 | `restoration.wiener` | Planned | Add Wiener–Hunt with regularization, balance, and clipping. Reuse PSF wiring where compatible with `cv.wiener_deblur`. |
 | SK-008 | `restoration.unsupervised_wiener` | Planned | Expose convergence controls and a reproducible seed. Return the restoration and available noise/prior diagnostics. |
