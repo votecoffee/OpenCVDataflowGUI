@@ -388,6 +388,35 @@ the density kernel width.
 · [Native Quickshift API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.quickshift)
 · [Runnable comparison](<../examples/skimage tools/superpixel_comparison/README.md>)
 
+## Morphological reconstruction
+
+**Morphological reconstruction (scikit-image)** (`skimage.reconstruction`)
+propagates the intensities in a grayscale **Seed** image through a per-pixel
+**Mask** image. Dilation requires the seed to be no greater than the mask at
+each pixel. Erosion requires the seed to be no lower than the mask. Both can
+use the existing kernel editor for a standard or custom footprint. Use
+**Offset** to place its origin explicitly in X, Y order. An empty offset
+centers an odd-sized footprint.
+
+**Morphological reconstruction volume** (`skimage.reconstruction_volume`)
+uses scalar 3D SimpleITK inputs with matching size, spacing, origin, and
+direction. Choose 6, 18, or 26 neighbors, or supply a custom binary grid in
+slice, row, column order. Offsets are specified in X, Y, Z order. Connectivity
+is evaluated in voxel indices, and outputs retain the mask volume's spacing,
+origin, and direction.
+
+Both blocks emit the reconstructed image, a mask of samples that changed
+from the seed, and the number of changed samples. Intensities remain in
+source units. Matching input types are preserved and mixed types are
+promoted. For exact reconstruction, 64-bit integer inputs must be within
+±2⁵³. The constraint mask owns the result frame and ticket. Choose **Pixel
+grid** or **Physical grid** for an intentionally aligned, independently
+loaded seed. Grid and footprint sizes are bounded.
+
+[Native reconstruction API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.reconstruction)
+· [2D opening and closing by reconstruction](<../examples/skimage tools/morphological_reconstruction/README.md>)
+· [3D connectivity comparison](<../examples/SimpleITK Tools/reconstruction_volume/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

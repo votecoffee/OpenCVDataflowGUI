@@ -1029,6 +1029,7 @@ def builtin_registry():
     from .skimage_deconvolution import RichardsonLucy, UnsupervisedWiener, WienerHunt
     from .skimage_inpainting import InpaintBiharmonic
     from .skimage_labels import ClearBorder, ExpandLabels, JoinSegmentations, RelabelSequential
+    from .skimage_morphology import Reconstruction, ReconstructionVolume
     from .skimage_regions import RegionProperties
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_superpixels import (
@@ -1410,6 +1411,8 @@ def builtin_registry():
         SLICVolume,
         FelzenszwalbSuperpixels,
         QuickshiftSuperpixels,
+        Reconstruction,
+        ReconstructionVolume,
         ChromaticModel,
         LoadChromaticModel,
         CorrectChromaticAberration,

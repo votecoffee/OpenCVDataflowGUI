@@ -584,6 +584,7 @@ Measurements, thresholding, restoration, morphology and mesh extraction using sc
 | [Morphological active contours](<skimage tools/morphological_contours/README.md>) | Grow an editable seed using intensity statistics or an edge indicator. |
 | [SLIC superpixels](<skimage tools/slic_superpixels/README.md>) | Fit and measure superpixels inside an editable selection on a 16-bit color panel. |
 | [Superpixel comparison](<skimage tools/superpixel_comparison/README.md>) | Compare SLICO, Felzenszwalb, and Quickshift and inspect Quickshift hierarchy outputs. |
+| [Morphological reconstruction](<skimage tools/morphological_reconstruction/README.md>) | Open and close a 16-bit plate by reconstruction and inspect which pixels changed from the seed. |
 | [scikit-image region measurements](<skimage tools/skimage_region_properties/README.md>) | Measure shape, topology, moments and channel intensities; select a ring and reconstruct its mask. |
 | [Skeletonization and spur pruning](<skimage tools/skeleton_pruning/README.md>) | Extract a binary centerline and visualize the short branches removed from it. |
 | [TSDF mesh extraction](<skimage tools/tsdf_mesh/README.md>) | Fuse posed depth into metric triangles while preserving holes in the observed surface. |
@@ -603,6 +604,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Random walker volume](<SimpleITK Tools/random_walker_volume/README.md>) | Segment a calibrated volume from sparse markers and check overlap with synthetic ground truth. |
 | [Morphological active contour volume](<SimpleITK Tools/morphological_contour_volume/README.md>) | Compare two active contour methods against a known ellipsoid and review a mask slice. |
 | [SLIC supervoxels](<SimpleITK Tools/slic_volume/README.md>) | Segment a masked scalar volume using physical spacing and review the label and boundary slices. |
+| [Morphological reconstruction volume](<SimpleITK Tools/reconstruction_volume/README.md>) | Use 6 or 26 neighbors to reconstruct a seeded volume and compare the reconstructed slices. |
 
 ## Custom tools
 

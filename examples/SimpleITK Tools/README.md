@@ -17,6 +17,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Random walker volume](random_walker_volume/README.md) | Segment a synthetic anisotropic volume and measure overlap against known labels. Also uses `.[skimage]`. |
 | [Morphological active contour volume](morphological_contour_volume/README.md) | Compare region-driven and geodesic contours and measure Dice on an anisotropic grid. Also uses `.[skimage]`. |
 | [SLIC supervoxels](slic_volume/README.md) | Fit labels inside a calibrated volume mask and inspect a label and boundary slice. Also uses `.[skimage]`. |
+| [Morphological reconstruction volume](reconstruction_volume/README.md) | Compare face-only and corner-inclusive propagation on a calibrated volume. Also uses `.[skimage]`. |
 
 The roundtrip folders have projects for cases **001**, **003** and **004**, plus independent
 expected measurements. Start with `hippocampus_001.json`. The slice index was chosen

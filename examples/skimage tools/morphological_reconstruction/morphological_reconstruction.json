@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "image",
+      "type": "input.file",
+      "name": "Plate with speck and pinhole",
+      "parameters": {
+        "path": "assets/plate.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "eroded",
+      "type": "cv.morphology",
+      "name": "Erode bright seed",
+      "parameters": {
+        "operation": "erode",
+        "shape": "rect",
+        "kernel": 5,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        320,
+        -126
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "open",
+      "type": "skimage.reconstruction",
+      "name": "Reconstruct by dilation",
+      "parameters": {
+        "method": "dilation",
+        "shape": "cross",
+        "kernel": 3,
+        "kernel_y": 0,
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "custom_kernel": [],
+        "offset": [],
+        "alignment": "same_frame"
+      },
+      "position": [
+        650,
+        -126
+      ],
+      "exposed_inputs": [
+        "seed",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "changed",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "dilated",
+      "type": "cv.morphology",
+      "name": "Dilate dark seed",
+      "parameters": {
+        "operation": "dilate",
+        "shape": "rect",
+        "kernel": 5,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        320,
+        158
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "close",
+      "type": "skimage.reconstruction",
+      "name": "Reconstruct by erosion",
+      "parameters": {
+        "method": "erosion",
+        "shape": "cross",
+        "kernel": 3,
+        "kernel_y": 0,
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "custom_kernel": [],
+        "offset": [],
+        "alignment": "same_frame"
+      },
+      "position": [
+        650,
+        158
+      ],
+      "exposed_inputs": [
+        "seed",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "changed",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Morphological reconstruction",
+      "description": "Original synthetic fixtures by OpenCVDataflowGUI contributors (MIT). The seed supplies the intensities that can spread. The mask constrains each sample.",
+      "parameters": {},
+      "position": [
+        0,
+        -258
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "image",
+      "output": "image",
+      "target": "eroded",
+      "input": "image"
+    },
+    {
+      "source": "image",
+      "output": "image",
+      "target": "open",
+      "input": "mask"
+    },
+    {
+      "source": "eroded",
+      "output": "image",
+      "target": "open",
+      "input": "seed"
+    },
+    {
+      "source": "image",
+      "output": "image",
+      "target": "dilated",
+      "input": "image"
+    },
+    {
+      "source": "image",
+      "output": "image",
+      "target": "close",
+      "input": "mask"
+    },
+    {
+      "source": "dilated",
+      "output": "image",
+      "target": "close",
+      "input": "seed"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **31 available**, **4 to extend**,
-and **66 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **32 available**, **4 to extend**,
+and **65 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -61,7 +61,7 @@ region-driven refinement on the same 16-bit target. The morphological tools
 provide region-driven and geodesic comparisons on 2D and calibrated 3D grids.
 SLIC applies selection during fitting and uses the stored spacing for
 supervoxels. The shared comparison adds Felzenszwalb and Quickshift, including
-Quickshift's optional hierarchy. Continue with morphological reconstruction.
+Quickshift's optional hierarchy.
 Preserve label IDs or publish a mapping when labels change, with explicit
 treatment of background, inactive seeds, and valid class zero.
 [Segmentation API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html)
@@ -83,6 +83,8 @@ treatment of background, inactive seeds, and valid class zero.
 
 ## 3. Morphology and region measurements
 
+Reconstruction preserves the boundaries of seeded structures in images and
+calibrated volumes. Continue with small-object removal and hole filling.
 Use fixtures with known holes, edge-touching objects, intensity extrema, and
 touching or disconnected labels. Record connectivity and whether a size limit
 includes components equal to the cutoff. For a reusable max-tree, bind any cached
@@ -93,7 +95,7 @@ parent/traversal arrays to the input image, connectivity, and inversion policy.
 | ID | Tool | Status | Work or existing coverage |
 | --- | --- | --- | --- |
 | SK-028 | `measure.regionprops` on 2D labels | Available | `skimage.region_properties` exposes the standard 44-property 2D catalog and per-channel intensities. |
-| SK-029 | `morphology.reconstruction` | Planned | Accept seed and mask images. Validate their ordering separately for reconstruction by dilation and erosion. |
+| SK-029 | `morphology.reconstruction` | Available | `skimage.reconstruction` and `skimage.reconstruction_volume` validate seed/mask ordering, reconstruct by dilation or erosion with configurable footprints, and emit an image and a changed-sample mask on the source grid. |
 | SK-030 | `morphology.remove_small_objects` | Planned | Support binary and integer-label inputs with explicit connectivity and inclusive size limits for the pinned API. |
 | SK-031 | `morphology.remove_small_holes` | Planned | Bound hole size and expose connectivity. Return a binary mask with an explicit conversion from any input labels. |
 | SK-032 | `morphology.h_maxima` | Planned | Expose the minimum intensity height in source units and return a binary peak-plateau mask. |

@@ -102,6 +102,49 @@ def test_apply_rebuild_keeps_popup_open_and_updates_configuration(app):
         window.close()
 
 
+def test_inspector_dropdown_preserves_numeric_choices_when_applied(app):
+    window = MainWindow()
+    try:
+        block = window.registry.create("skimage.slic")
+        window.insert_block(block)
+        window.select_block(block)
+        inspector = window.inspector
+        start_label = inspector.fields["start_label"]
+        assert start_label.count() == 2
+        assert start_label.currentData() == 1
+        start_label.setCurrentIndex(start_label.findData(0))
+        inspector.fields["algorithm"].setCurrentText("slico")
+        assert inspector.read_parameters()["start_label"] == 0
+        assert inspector.apply()
+        assert type(block.parameters["start_label"]) is int
+        assert block.parameters["start_label"] == 0
+        assert block.parameters["algorithm"] == "slico"
+    finally:
+        window.dirty = False
+        window.close()
+
+
+def test_reconstruction_uses_the_existing_kernel_editor(app):
+    from opencv_dataflow.kernel_editor import KernelEditor
+
+    window = MainWindow()
+    try:
+        block = window.registry.create("skimage.reconstruction")
+        window.insert_block(block)
+        window.select_block(block)
+        inspector = window.inspector
+        dialog = KernelEditor(block, inspector.kernel_parameters, inspector)
+        dialog.shape.setCurrentIndex(dialog.shape.findData("custom"))
+        inspector.kernel_parameters = dialog.parameters
+        assert inspector.read_parameters()["custom_kernel"] == [[1] * 3] * 3
+        assert inspector.apply()
+        assert block.parameters["shape"] == "custom"
+        dialog.deleteLater()
+    finally:
+        window.dirty = False
+        window.close()
+
+
 def test_changing_selection_or_project_restores_sidebar_and_stops_live_preview(app):
     window = MainWindow()
     window.show()

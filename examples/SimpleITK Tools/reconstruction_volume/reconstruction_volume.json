@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mask",
+      "type": "input.simpleitk",
+      "name": "Intensity constraints",
+      "parameters": {
+        "path": "assets/mask.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "seed",
+      "type": "input.simpleitk",
+      "name": "Single bright seed",
+      "parameters": {
+        "path": "assets/seed.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        235
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "face",
+      "type": "skimage.reconstruction_volume",
+      "name": "Face neighbors",
+      "parameters": {
+        "method": "dilation",
+        "connectivity": "6",
+        "custom_footprint": [],
+        "offset": [],
+        "alignment": "physical_grid"
+      },
+      "position": [
+        340,
+        -56
+      ],
+      "exposed_inputs": [
+        "seed",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "changed",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "face_slice",
+      "type": "sitk.to_opencv",
+      "name": "Slice through corner-only region",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        680,
+        -56
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "corner",
+      "type": "skimage.reconstruction_volume",
+      "name": "Face, edge and corner neighbors",
+      "parameters": {
+        "method": "dilation",
+        "connectivity": "26",
+        "custom_footprint": [],
+        "offset": [],
+        "alignment": "physical_grid"
+      },
+      "position": [
+        340,
+        230
+      ],
+      "exposed_inputs": [
+        "seed",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "changed",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "corner_slice",
+      "type": "sitk.to_opencv",
+      "name": "Slice through corner-only region",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        680,
+        230
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Morphological reconstruction",
+      "description": "Original synthetic fixtures by OpenCVDataflowGUI contributors (MIT). The seed supplies the intensities that can spread. The mask constrains each sample.",
+      "parameters": {},
+      "position": [
+        0,
+        -258
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "face",
+      "input": "mask"
+    },
+    {
+      "source": "seed",
+      "output": "image",
+      "target": "face",
+      "input": "seed"
+    },
+    {
+      "source": "face",
+      "output": "image",
+      "target": "face_slice",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "corner",
+      "input": "mask"
+    },
+    {
+      "source": "seed",
+      "output": "image",
+      "target": "corner",
+      "input": "seed"
+    },
+    {
+      "source": "corner",
+      "output": "image",
+      "target": "corner_slice",
+      "input": "image"
+    }
+  ]
+}

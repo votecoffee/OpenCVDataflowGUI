@@ -572,10 +572,11 @@ class Inspector(QWidget):
                 continue
             if key in block.parameter_choices:
                 field = QComboBox()
-                field.addItems(block.parameter_choices[key])
-                if field.findText(str(value)) < 0:
-                    field.addItem(str(value))
-                field.setCurrentText(str(value))
+                for choice in block.parameter_choices[key]:
+                    field.addItem(str(choice), choice)
+                if field.findData(value) < 0:
+                    field.addItem(str(value), value)
+                field.setCurrentIndex(field.findData(value))
             elif isinstance(value, bool):
                 field = QCheckBox()
                 field.setChecked(value)
@@ -585,7 +586,7 @@ class Inspector(QWidget):
                 )
             self.fields[key] = field
             if isinstance(field, QComboBox):
-                field.currentTextChanged.connect(self.schedule_live_preview)
+                field.currentIndexChanged.connect(self.schedule_live_preview)
             elif isinstance(field, QCheckBox):
                 field.toggled.connect(self.schedule_live_preview)
             else:
@@ -1009,7 +1010,7 @@ class Inspector(QWidget):
             initial = b.defaults[key]
             try:
                 if isinstance(field, QComboBox):
-                    value = field.currentText()
+                    value = field.currentData()
                 elif isinstance(initial, bool):
                     value = field.isChecked()
                 elif isinstance(initial, int):
@@ -1282,7 +1283,7 @@ class Inspector(QWidget):
                     continue
                 with QSignalBlocker(field):
                     if isinstance(field, QComboBox):
-                        field.setCurrentText(value)
+                        field.setCurrentText(str(value))
                     elif isinstance(field, QCheckBox):
                         field.setChecked(value)
                     else:
@@ -1411,7 +1412,7 @@ class Inspector(QWidget):
                 for key, value in updated.items():
                     field = self.fields[key]
                     if isinstance(field, QComboBox):
-                        field.setCurrentText(value)
+                        field.setCurrentText(str(value))
                     elif isinstance(field, QCheckBox):
                         field.setChecked(value)
                     else:
