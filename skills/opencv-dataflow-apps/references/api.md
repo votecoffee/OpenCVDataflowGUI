@@ -54,8 +54,13 @@ untracked examples. An archive without Git metadata uses the public categories
 and known private-directory exclusions.
 
 `inspect` returns the applied project, instance ports for all nested scopes, static
-validation and `revision` (SHA-256 of exact loaded bytes). JSON schema version is
-currently **1**. The API protocol version is independent of the project schema.
+validation and `revision` (SHA-256 of exact loaded bytes). The project format is
+version 1, revision 1. The API protocol version is independent of the project schema.
+
+`migrate <project.json>` reports the source hash and upgrades by nested scope.
+`--output <new-project.json>` writes a separate copy using the usual asset relocation
+and atomic publication rules. Both forms validate loading without executing the
+job. Use explicit `--plugin` arguments for any trusted plugins the project needs.
 
 ## Authoring operations
 

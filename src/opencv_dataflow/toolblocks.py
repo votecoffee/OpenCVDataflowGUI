@@ -13,6 +13,7 @@ from .graphics_layers import RESULT_GRAPHICS
 from .outcomes import rejected_inputs
 from .parameter_validation import ValidationError
 from .payloads import NO_VALUE, ValuePacket, compatible
+from .project_schema import TOOLBLOCK_VERSION, require_toolblock_version
 
 
 @dataclass(frozen=True)
@@ -287,7 +288,7 @@ class ToolBlock(Block):
         return {
             "block_type": self.block_type,
             "subtype": self.subtype,
-            "toolblock_version": 1,
+            "toolblock_version": TOOLBLOCK_VERSION,
             "name": self.name,
             **({"description": self.description} if self.description else {}),
             **({"documentation": self.documentation} if self.documentation else {}),
@@ -306,8 +307,7 @@ class ToolBlock(Block):
 
     @classmethod
     def from_definition(cls, data, registry, depth=0, **kwargs):
-        if data.get("toolblock_version") != 1:
-            raise ValueError("Unsupported ToolBlock definition version")
+        require_toolblock_version(data)
         graph = Graph.from_dict(copy.deepcopy(data["graph"]), registry, depth)
         block = cls(
             graph,
@@ -351,7 +351,8 @@ def encapsulate(graph, selected, name, registry, owner=None):
         raise ValueError("ToolBlock owner does not contain this graph")
     data = graph.to_dict()
     inner_data = {
-        "schema_version": 1,
+        "schema_version": data["schema_version"],
+        "schema_revision": data["schema_revision"],
         "blocks": [b for b in data["blocks"] if b["id"] in selected],
         "connections": [
             c for c in data["connections"] if c["source"] in selected and c["target"] in selected

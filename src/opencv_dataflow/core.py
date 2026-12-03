@@ -38,6 +38,7 @@ from .payloads import (
 )
 from .port_types import SCALAR_KINDS, validate_scalar
 from .project_io import write_project_text
+from .project_schema import PROJECT_SCHEMA_REVISION, PROJECT_SCHEMA_VERSION, migrate_project
 from .recipes import RecipeCatalog, apply_recipe, validate_bindings
 from .run_profiles import PROFILES, captures, graphics_mode, profile
 from .scheduling import MAX_BRANCH_WORKERS, DependencyPlan, automatic_workers
@@ -832,6 +833,7 @@ class Graph:
         self.blocks: dict[str, Block] = {}
         self.connections: list[Connection] = []
         self.project_dir = None
+        self.project_migrations = ()
         self.clock = TicketClock()
         self.ticket_results = TicketResults()
         self.activity = ActivityLog()
@@ -1719,7 +1721,8 @@ class Graph:
 
         catalog = self.recipes.definition() if include_recipes else None
         return {
-            "schema_version": 1,
+            "schema_version": PROJECT_SCHEMA_VERSION,
+            "schema_revision": PROJECT_SCHEMA_REVISION,
             **({"program": copy.deepcopy(self.program)} if self.program != DEFAULT_PROGRAM else {}),
             **({"groups": copy.deepcopy(self.groups)} if self.groups else {}),
             **({"viewport": copy.deepcopy(self.viewport)} if self.viewport else {}),
@@ -1752,11 +1755,9 @@ class Graph:
 
     @classmethod
     def from_dict(cls, data, registry, _depth=0, project_dir=None):
-        if _depth > 16:
-            raise ValueError("ToolBlock nesting exceeds 16 levels")
-        if data.get("schema_version") != 1:
-            raise ValueError("Unsupported project schema version")
+        data, migrations = migrate_project(data, depth=_depth)
         graph = cls()
+        graph.project_migrations = migrations
         graph.set_program(data.get("program", {}))
         graph._program_hooks = _depth == 0
         graph.set_run_profile(data.get("run_profile", "debug"))
@@ -1814,12 +1815,6 @@ class Graph:
             block.node_size = size
             for direction in ("inputs", "outputs"):
                 exposed = item[f"exposed_{direction}"]
-                if (
-                    block.type_id == "inspect.final_judgment"
-                    and direction == "inputs"
-                    and exposed == ["value", "passed"]
-                ):
-                    exposed = [*exposed, "reasons"]
                 ports = block.inputs if direction == "inputs" else block.output_ports
                 allowed = {p.name for p in ports}
                 if len(set(exposed)) != len(exposed) or not set(exposed) <= allowed:

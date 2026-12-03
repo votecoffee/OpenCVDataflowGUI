@@ -105,6 +105,20 @@ exposed graphics to a separate public terminal.
 
 ## Project exports and workspace
 
+### Open older projects
+
+The editor opens version 1 projects and upgrades older revisions in memory.
+Nested ToolBlocks, layout, project-relative paths, and validation sets stay
+with the project. Use **Save As** to keep a separate upgraded copy.
+
+The assistant CLI reports upgrades without writing a file. Add
+`--output` to save an upgraded copy at a new destination.
+
+```text
+python -m opencv_dataflow.assistant_cli migrate old-job.json
+python -m opencv_dataflow.assistant_cli migrate old-job.json --output upgraded-job.json
+```
+
 ### Undo and redo project edits
 
 Use **Edit → Undo** and **Edit → Redo** to step through applied block

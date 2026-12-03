@@ -7,6 +7,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from xml.etree import ElementTree as ET
 
+from .project_schema import PROJECT_SCHEMA_REVISION
+
 ROOT = "opencv-dataflow-project"
 BLOCK_ROOT = "opencv-dataflow-block"
 XML_FILTER = "Project XML (*.xml)"
@@ -34,11 +36,13 @@ def export_project_xml(project, path):
 
 
 def export_block_xml(block, path):
-    _write_xml(BLOCK_ROOT, block.to_project_item(), path)
+    _write_xml(
+        BLOCK_ROOT, block.to_project_item(), path, project_revision=str(PROJECT_SCHEMA_REVISION)
+    )
 
 
-def _write_xml(root_name, data, path):
-    root = ET.Element(root_name, version="1")
+def _write_xml(root_name, data, path, **attributes):
+    root = ET.Element(root_name, version="1", **attributes)
     _encode(root, json.loads(json.dumps(data, allow_nan=False)))
     ET.indent(root)
     path = Path(path)
@@ -88,11 +92,21 @@ def _decode(node):
 
 
 def read_project_xml(path):
-    return _read_xml(ROOT, path)
+    return _decode(_read_xml(ROOT, path))
 
 
 def read_block_xml(path):
-    return _read_xml(BLOCK_ROOT, path)
+    return _decode(_read_xml(BLOCK_ROOT, path))
+
+
+def read_block_xml_with_revision(path):
+    root = _read_xml(BLOCK_ROOT, path)
+    revision = root.get("project_revision", "0")
+    try:
+        revision = int(revision)
+    except ValueError as exc:
+        raise ValueError(f"Invalid block XML project revision {revision!r}") from exc
+    return _decode(root), revision
 
 
 def _read_xml(root_name, path):
@@ -100,7 +114,7 @@ def _read_xml(root_name, path):
     root = ET.parse(path, parser=parser).getroot()
     if root.tag != root_name or root.get("version") != "1" or root.get("type") != "object":
         raise ValueError(f"Expected a version 1 {root_name} XML file")
-    return _decode(root)
+    return root
 
 
 @dataclass(frozen=True)

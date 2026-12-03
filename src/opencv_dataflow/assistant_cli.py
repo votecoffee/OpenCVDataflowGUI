@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 from contextlib import contextmanager, redirect_stdout
+from dataclasses import asdict
 from importlib.metadata import version
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from .assistant_api import (
 )
 from .diagnostics import exception_message
 from .port_types import connection_mode
+from .project_schema import PROJECT_SCHEMA_REVISION, PROJECT_SCHEMA_VERSION, project_revision
 
 
 class Parser(argparse.ArgumentParser):
@@ -106,9 +108,8 @@ def example_index(root, query=""):
                 continue
             try:
                 data = _read(path)
+                project_revision(data)
             except ValueError, OSError:
-                continue
-            if not isinstance(data, dict) or data.get("schema_version") != 1:
                 continue
             if not isinstance(data.get("blocks"), list) or "connections" not in data:
                 continue
@@ -145,6 +146,9 @@ def _parser():
     p = sub.add_parser("examples", help="Find public project examples in a source checkout")
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--query", default="")
+    p = sub.add_parser("migrate", help="Report project upgrades or save a separate upgraded copy")
+    p.add_argument("project", type=Path)
+    p.add_argument("--output", type=Path, help="Write to a new project file")
     for name in ("inspect", "validate", "apply", "run", "run-validation", "export", "export-model"):
         p = sub.add_parser(name)
         p.add_argument("project", type=Path)
@@ -197,6 +201,7 @@ def _dispatch(args):
             "python": sys.version.split()[0],
             "opencv": cv2.__version__,
             "application": version("opencv-dataflow-gui"),
+            "project_schema": {"version": PROJECT_SCHEMA_VERSION, "revision": PROJECT_SCHEMA_REVISION},
             "transport": "local CLI / Python",
             "gui_attachment": False,
             "source_checkout": str(checkout) if checkout else None,
@@ -213,6 +218,7 @@ def _dispatch(args):
                 "examples",
                 "new",
                 "inspect",
+                "migrate",
                 "validate",
                 "apply",
                 "run",
@@ -238,6 +244,20 @@ def _dispatch(args):
         else ProjectSession.open(args.project, registry)
     )
     with session:
+        if args.command == "migrate":
+            report = {
+                "source": str(session.source_path),
+                "source_sha256": session.revision,
+                "schema_version": PROJECT_SCHEMA_VERSION,
+                "schema_revision": PROJECT_SCHEMA_REVISION,
+                "migrations": [asdict(step) for step in session.graph.project_migrations],
+                "output": None,
+            }
+            if args.output is not None:
+                if args.output.resolve() == session.source_path:
+                    raise ValueError("Choose a separate destination for the migrated project")
+                report["output"] = session.save(args.output)
+            return report, 0
         if args.command == "run-validation":
             if args.report.exists():
                 raise FileExistsError(f"Report already exists: {args.report}")

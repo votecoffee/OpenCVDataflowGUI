@@ -2608,6 +2608,8 @@ class MainWindow(QMainWindow):
         else:
             graph = Graph.from_dict(data, self.registry, project_dir=directory)
             self.replace_graph(graph, path)
+            if graph.project_migrations:
+                self.statusBar().showMessage(f"{path.name} opened · Project format upgraded in memory")
 
     def open_project(self):
         if self.runner or not self.confirm_discard():

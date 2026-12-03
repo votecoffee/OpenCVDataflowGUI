@@ -5,7 +5,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 from .core import Graph
-from .project_xml import export_block_xml, read_block_xml
+from .project_schema import PROJECT_SCHEMA_VERSION
+from .project_xml import export_block_xml, read_block_xml_with_revision
 
 
 def block_xml_suffix(type_id):
@@ -21,7 +22,7 @@ def save_block_xml(block, path):
 
 def load_block_xml(graph, block_id, path, registry, *, owner=None, confirm_disconnect=None):
     target = graph.blocks[block_id]
-    item = read_block_xml(path)
+    item, revision = read_block_xml_with_revision(path)
     file_type = item.get("type")
     if file_type != target.type_id:
         raise ValueError(f"Block type must match {target.type_id}. File type is {file_type!r}")
@@ -30,7 +31,8 @@ def load_block_xml(graph, block_id, path, registry, *, owner=None, confirm_disco
     if not isinstance(item.get("parameters"), dict):
         raise ValueError("Block parameters must be an object")
     definition = {
-        "schema_version": 1,
+        "schema_version": PROJECT_SCHEMA_VERSION,
+        "schema_revision": revision,
         "blocks": [{**item, "id": target.id}],
         "connections": [],
     }
