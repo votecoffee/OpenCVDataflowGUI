@@ -17468,6 +17468,7 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `r
 | `harris_k` | `0.04` |  |
 | `window` | `21` |  |
 | `max_level` | `3` |  |
+| `pyramid_backend` | `"direct"` | `direct`, `native_cache` Reuse image and derivative pyramids with a local OpenCV bridge. |
 | `iterations` | `30` |  |
 | `epsilon` | `0.01` |  |
 | `min_eigenvalue` | `0.0001` |  |

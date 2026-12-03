@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
+from . import lk_pyramid
 from .core import Block, Port, Result
 from .image_assets import decode_image, encode_image
 from .images import ImageArray, image_format, opencv_image
@@ -585,6 +586,7 @@ class TrackPointsSequence(SequenceBlock):
         "harris_k": 0.04,
         "window": 21,
         "max_level": 3,
+        "pyramid_backend": "direct",
         "iterations": 30,
         "epsilon": 0.01,
         "min_eigenvalue": 0.0001,
@@ -599,12 +601,37 @@ class TrackPointsSequence(SequenceBlock):
         **SEQUENCE_CHOICES,
         "gradient_size": ("3", "5", "7"),
         "error_metric": ("patch", "min_eigenvalue"),
+        "pyramid_backend": ("direct", "native_cache"),
     }
     parameter_help = {
         **SEQUENCE_HELP,
         "fb_tolerance": "Forward/backward pixel tolerance; 0 disables the backward check.",
         "max_error": "Patch-error limit; not applied when requesting minimum eigenvalues.",
+        "pyramid_backend": "Reuse image and derivative pyramids with a local OpenCV bridge.",
     }
+
+    def extra_context(self, inputs):
+        if self.parameters["pyramid_backend"] == "native_cache":
+            return lk_pyramid.bridge_path()
+        return super().extra_context(inputs)
+
+    def _pyramid_settings(self):
+        return (
+            integer(self.parameters["window"], "Tracking window", 3, 255, odd=True),
+            integer(self.parameters["max_level"], "Maximum pyramid level", 0, 8),
+        )
+
+    def estimate_state_bytes(self, image):
+        if self.parameters["pyramid_backend"] == "native_cache":
+            return lk_pyramid.padded_bytes(image.shape, *self._pyramid_settings())
+        return super().estimate_state_bytes(image)
+
+    def state_bytes(self, states):
+        return super().state_bytes(states) + sum(
+            pyramid.nbytes
+            for state in states.values()
+            if (pyramid := state.get("pyramid")) is not None
+        )
 
     def step(self, inputs, state, mask):
         gray = gray_image(inputs["image"], (np.uint8,))
@@ -617,8 +644,7 @@ class TrackPointsSequence(SequenceBlock):
         distance = finite(p["min_distance"], "Minimum distance", 0)
         block = integer(p["block_size"], "Corner block size", 3, 63, odd=True)
         harris_k = finite(p["harris_k"], "Harris k", 0)
-        window = integer(p["window"], "Tracking window", 3, 255, odd=True)
-        level = integer(p["max_level"], "Maximum pyramid level", 0, 8)
+        window, level = self._pyramid_settings()
         iterations = integer(p["iterations"], "Iterations", 1, 1000)
         epsilon = finite(p["epsilon"], "Epsilon", 0)
         eigen = finite(p["min_eigenvalue"], "Minimum eigenvalue", 0)
@@ -627,37 +653,33 @@ class TrackPointsSequence(SequenceBlock):
         if not 0 < quality <= 1 or epsilon <= 0:
             raise ValueError("Invalid tracking quality or epsilon")
         records, lost, positions, ids, ages = [], [], [], [], []
-        previous = state.get("previous")
+        cached = p["pyramid_backend"] == "native_cache"
         points = state.get("points")
         criteria = (cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS, iterations, epsilon)
         flags = cv2.OPTFLOW_LK_GET_MIN_EIGENVALS if p["error_metric"] == "min_eigenvalue" else 0
-        if previous is not None and points is not None and len(points):
-            found, valid, errors = cv2.calcOpticalFlowPyrLK(
-                previous,
-                gray,
-                points,
-                None,
-                winSize=(window, window),
-                maxLevel=level,
-                criteria=criteria,
-                flags=flags,
-                minEigThreshold=eigen,
+        if cached:
+            previous = state.get("pyramid")
+            current = lk_pyramid.Pyramid(gray, window, level, lk_pyramid.bridge_path())
+        else:
+            previous = state.get("previous")
+            current = gray
+
+        def track(source, target, positions, metric=0):
+            if cached:
+                return source.track(target, positions, criteria, metric, eigen)
+            return cv2.calcOpticalFlowPyrLK(
+                source, target, positions, None, winSize=(window, window),
+                maxLevel=level, criteria=criteria, flags=metric, minEigThreshold=eigen,
             )
+
+        if previous is not None and points is not None and len(points):
+            found, valid, errors = track(previous, current, points, flags)
             if found is None:
                 lost.extend(state["ids"])
             else:
                 backward = backward_valid = None
                 if fb:
-                    backward, backward_valid, _ = cv2.calcOpticalFlowPyrLK(
-                        gray,
-                        previous,
-                        found,
-                        None,
-                        winSize=(window, window),
-                        maxLevel=level,
-                        criteria=criteria,
-                        minEigThreshold=eigen,
-                    )
+                    backward, backward_valid, _ = track(current, previous, found)
                 for index, point in enumerate(found.reshape(-1, 2)):
                     old = points[index, 0]
                     error = float(errors[index, 0]) if errors is not None else float("inf")
@@ -729,8 +751,11 @@ class TrackPointsSequence(SequenceBlock):
                     positions.append(point.tolist())
                     ids.append(ident)
                     ages.append(1)
+        if cached:
+            state["pyramid"] = current
+        else:
+            state["previous"] = gray.copy()
         state.update(
-            previous=gray.copy(),
             points=np.asarray(positions, np.float32).reshape(-1, 1, 2),
             ids=ids,
             ages=ages,
@@ -759,6 +784,8 @@ class TrackPointsSequence(SequenceBlock):
             {
                 "tracked": len(mature),
                 "active_points": len(positions),
+                **({"pyramid_backend": "native_cache", "pyramid_bytes": current.nbytes}
+                   if cached else {}),
                 "reason": "ready" if len(mature) >= minimum else "insufficient_tracks",
             },
             {"tracking preview": ImageArray(overlay, "bgr")},
