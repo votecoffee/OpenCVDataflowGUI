@@ -11620,6 +11620,50 @@ Input `profile` — Ordered samples and path length from Path intensity profile.
 | `maximum_gap` | `0.0` | Value must be a finite number at least -1. Maximum contiguous out-of-range length in path pixels. Negative disables. |
 | `minimum_sampled_fraction` | `1.0` | Value must be a finite number between 0 and 1. Minimum fraction of path samples with values. Unavailable samples break a gap and are checked separately. |
 
+## PCT texture signature (`inspect.pct_signature`)
+
+Inspection / Texture
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Nonempty 8-bit grayscale or RGB/BGR(A) image. Alpha is ignored for sampling.
+
+Input `mask` — Sample only texture neighborhoods that fit within the selected pixels.
+
+Input `region` — Crop to the region bounds and intersect it with the optional mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `sample_count` | `800` | Value must be a whole number between 1 and 4096. Maximum distinct pixel centers to sample in the selected patch. |
+| `sampling` | `"uniform"` | `uniform`, `stratified`, `center weighted` Uniform, one per raster stratum, or weighted toward the crop center. |
+| `seed` | `0` | Value must be a whole number between 0 and 4.29497e+09. Reproduce sampled pixel centers and the initial cluster seeds. |
+| `initial_seeds` | `32` | Value must be a whole number between 1 and 128. Distinct sampled points used as initial centroids. |
+| `max_clusters` | `32` | Value must be a whole number between 1 and 128. Keep up to this many centroids, preferring larger clusters. |
+| `iterations` | `10` | Value must be a whole number between 1 and 30. Number of native clustering passes. |
+| `cluster_min_size` | `2` | Value must be a whole number between 0 and 4096. Drop clusters at or below this count times the pass number. |
+| `joining_distance` | `0.2` | Value must be a finite number between 0 and 64. Join centroids at or below this weighted feature distance. |
+| `drop_threshold` | `0.0` | Value must be a finite number between 0 and 1. Drop clusters at or below this weight. Keep the threshold below 1. |
+| `cluster_distance` | `"l2"` | `l0.25`, `l0.5`, `l1`, `l2`, `squared l2`, `l5`, `native l-infinity` Native centroid distance. OpenCV L-infinity uses signed gaps. |
+| `window_radius` | `3` | Value must be a whole number between 0 and 32. Radius of the native contrast and entropy neighborhood in pixels. |
+| `grayscale_bits` | `4` | Value must be a whole number between 1 and 8. Gray-level quantization for texture statistics. |
+| `feature_weights` | `[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]` | Weights for x, y, L, a, b, contrast, entropy. Zero disables a feature. |
+| `feature_offsets` | `[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]` | Offsets for x, y, L, a, b, contrast, entropy after weighting. |
+
+## PCT signature distance (`inspect.pct_sqfd`)
+
+Inspection / Texture
+
+Inputs: `reference` (data), `sample` (data).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `distance_function` | `"l2"` | `l0.25`, `l0.5`, `l1`, `l2`, `squared l2`, `l5`, `chebyshev` Centroid distance. Chebyshev uses the maximum absolute gap. |
+| `similarity` | `"heuristic"` | `heuristic`, `gaussian`, `minus` Kernel applied to the centroid distance. |
+| `similarity_parameter` | `1.0` | Value must be a finite number between 1e-06 and 1e+06. Positive alpha for the heuristic and Gaussian kernels. |
+| `weight_mode` | `"unit sum"` | `unit sum`, `native` Normalize to unit mass or keep OpenCV's max-normalized weights. |
+| `check_distance` | `false` | Judge the inspection against the inclusive maximum distance. |
+| `maximum_distance` | `0.1` | Value must be a finite number at least 0. Set the limit from representative normal and defective samples. |
+
 ## Phase correlation shift (`inspect.phase_correlation`)
 
 Inspection / Registration

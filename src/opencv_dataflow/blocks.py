@@ -1036,6 +1036,7 @@ def builtin_registry():
     from .multi_frame_super_resolution import MultiFrameSuperResolution
     from .superpixels import SuperpixelsLSC, SuperpixelsSEEDS, SuperpixelsSLIC
     from .scan_superpixels import SuperpixelsScan
+    from .pct_signatures import PctSignature, PctSignatureDistance
     from .spatial_covariance import SpatialTextureCovariance
     from .superpoint_features import SuperPointONNXFeatures
     from .svm_blocks import SVM_BLOCKS
@@ -1370,6 +1371,8 @@ def builtin_registry():
         SuperpixelsSEEDS,
         SuperpixelsScan,
         SpatialTextureCovariance,
+        PctSignature,
+        PctSignatureDistance,
         SelectiveSearchProposals,
         Skeletonize,
         PruneSkeleton,

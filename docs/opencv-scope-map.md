@@ -546,7 +546,7 @@ binding presence. For example, the wheel exposes DynaFu but rejects construction
 | `cv2.xfeatures2d.HarrisLaplaceFeatureDetector`, `cv2.xfeatures2d.MSDDetector`, `cv2.xfeatures2d.StarDetector`, `cv2.xfeatures2d.TBMR`, `cv2.xfeatures2d.AffineFeature2D`, `cv::xfeatures2d::Elliptic_KeyPoint` | Qualify Harris–Laplace and TBMR center/scale repeatability on known resizes. TBMR returns source-grid centers and major axes through Python KeyPoint. | S4-49, S4-80, S1-128 |
 | `cv::xfeatures2d::AGAST`, `cv2.xfeatures2d.AgastFeatureDetector`, `cv::xfeatures2d::FASTForPointSet` | Share the feature detection and selected-point workflow. | S1-42 |
 | `cv2.xfeatures2d.AKAZE`, `cv2.xfeatures2d.KAZE`, `cv2.xfeatures2d.BRISK` | These descriptor classes are under xfeatures2d on the pinned wheel. | S1-43 |
-| `cv2.xfeatures2d.PCTSignatures`, `cv2.xfeatures2d.PCTSignaturesSQFD` | Qualify reusable patch signatures and distribution-distance scoring together. | S4-91 |
+| `cv2.xfeatures2d.PCTSignatures`, `cv2.xfeatures2d.PCTSignaturesSQFD` | Seeded native signatures verify mask support, weighted Lab and texture features, and repeatable clustering. SQFD verifies native scoring, near-zero precision and ticketed defect ranking. | S4-91 |
 | `cv2.xfeatures2d.matchGMS`, `cv2.xfeatures2d.matchLOGOS`, `cv2.xfeatures2d.BOWTrainer`, `cv2.xfeatures2d.BOWKMeansTrainer`, `cv2.xfeatures2d.BOWImgDescriptorExtractor` | S4-47 verifies GMS before pose fitting on an occluded pair with known motion. Related entries track other verification and vocabulary methods. | S2-44, S4-47, S4-92 |
 | `cv2.xfeatures2d.SURF` | Defer restricted SURF execution until an explicitly qualified build and inspection fixture justify it. | — |
 

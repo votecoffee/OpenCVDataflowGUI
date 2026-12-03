@@ -552,6 +552,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Voronoi cells](<opencv tools/voronoi_cells/README.md>) | Divide an image around five detected centers and measure intensities inside the selected cell. |
 | [Watershed separation](<opencv tools/watershed/README.md>) | Separate touching parts using distance-peak seeds or points placed on the image. |
 | [ScanSegment superpixels](<opencv tools/scan_superpixels/README.md>) | Measure panel boundary recall and reconstruct a mask from filterable superpixel labels. |
+| [PCT texture signatures](<opencv tools/pct_texture_signatures/README.md>) | Compare seeded color and texture signatures on normal and defective patches, with ticket judgments. |
 
 ## scikit-image tools
 

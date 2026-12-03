@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 173 | 1 | 1 | 175 | 98.9% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 87 | 6 | 9 | 102 | 85.3% |
-| **Overall** | 453 | 7 | 10 | 470 | 96.4% |
+| 4. Selected contrib | 88 | 6 | 8 | 102 | 86.3% |
+| **Overall** | 454 | 7 | 9 | 470 | 96.6% |
 
 <!-- coverage-summary:end -->
 
@@ -723,7 +723,7 @@ fixture or result needed to close the item.
 | S4-88 | Smooth texture while retaining structural edges | ximgproc.bilateralTextureFilter | Complete | cv.bilateral_texture exposes native settings, preserves color encoding and depth, and filters selected writes with an iteration-dependent halo. Tests qualify native output, parameter limits and source payloads. The saved textured step measures surface attenuation and edge position against known geometry. |
 | S4-89 | Scan-based superpixel segmentation | ximgproc.createScanSegment | Complete | cv.scan_superpixels isolates native Lab segmentation, publishes source-grid int32 labels and native boundaries, and measures observed counts, unassigned pixels and run time. The panel fixture checks target count, boundary recall and reconstruction of a mask from filtered label IDs. |
 | S4-90 | Spatial texture covariance from image patches | Bounded NumPy patch products and OpenCV integral-image selection | Complete | cv.spatial_texture_covariance verifies complete selected windows, real and complex covariance, bounded matrix size and direct patch parity. Saved normal and defect projects compare covariance distances. The OpenCV 5.0.0 native function left entries unwritten in a controlled test. |
-| S4-91 | Distribution-based image texture signatures | xfeatures2d.PCTSignatures and PCTSignaturesSQFD | Planned | Generate seeded signatures and compare known-good and defective patches. Verify ranking, repeatability and persistence of the sampling and clustering settings. |
+| S4-91 | Distribution-based image texture signatures | xfeatures2d.PCTSignatures and PCTSignaturesSQFD | Complete | inspect.pct_signature and inspect.pct_sqfd verify seeded native extraction, selected neighborhoods, saved settings, and SQFD ranking. The example records ticketed pass and fail results for a normal and defective patch. |
 | S4-92 | Spatial verification for visual-word matches | xfeatures2d.matchLOGOS with a pinned visual vocabulary | Planned | Match repeated parts against a trained vocabulary. Verify that spatial support suppresses look-alike outliers, and preserve image positions and correspondence IDs. |
 
 ### Text, appearance, image retrieval and object proposals

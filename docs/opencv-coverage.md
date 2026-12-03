@@ -388,6 +388,10 @@ fits a known slanted boundary and measures surface variation before and after se
 publish source-grid labels and boundary masks, verify outline recall, and reconstruct a selected label mask.
 [Spatial texture covariance](<../examples/custom tools/spatial_texture_covariance/README.md>)
 compares patch covariance while separating texture direction changes from brightness shifts.
+[PCT texture signatures](<../examples/opencv tools/pct_texture_signatures/README.md>)
+compare repeatably sampled Lab and texture distributions with native SQFD.
+Region and mask support, saved feature settings, and a ticketed distance gate
+are checked on normal and defective patches.
 [Percentile white balance](<../examples/opencv tools/percentile_white_balance/README.md>) compares
 exact ranks and native histogram fitting on gray steps with bright and dark outliers.
 [Learned white balance](<../examples/opencv tools/learned_white_balance/README.md>) verifies
