@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "clean",
+      "type": "input.file",
+      "name": "Known reference",
+      "parameters": {
+        "path": "assets/clean.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        360,
+        -250
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "damaged",
+      "type": "input.file",
+      "name": "Damaged 16-bit surface",
+      "parameters": {
+        "path": "assets/damaged.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "unknown",
+      "type": "input.file",
+      "name": "Unknown pixels",
+      "parameters": {
+        "path": "assets/unknown.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        245
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "combined",
+      "type": "skimage.inpaint_biharmonic",
+      "name": "Combined sparse solve",
+      "parameters": {
+        "split_into_regions": false,
+        "channel_axis": "auto",
+        "mask_alignment": "pixel_grid",
+        "output_depth": "preserve"
+      },
+      "position": [
+        360,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "filled_mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "split",
+      "type": "skimage.inpaint_biharmonic",
+      "name": "Separate region solves",
+      "parameters": {
+        "split_into_regions": true,
+        "channel_axis": "auto",
+        "mask_alignment": "pixel_grid",
+        "output_depth": "preserve"
+      },
+      "position": [
+        360,
+        245
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "filled_mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "error",
+      "type": "inspect.image_quality",
+      "name": "Error over filled pixels",
+      "parameters": {
+        "metric": "mse",
+        "mask_alignment": "same_frame",
+        "check_threshold": false,
+        "threshold": 0.95,
+        "peak_value": 255.0
+      },
+      "position": [
+        720,
+        245
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Reconstruct a disk and a stripe",
+      "description": "Original 16-bit surface by OpenCVDataflowGUI contributors (MIT). A separately saved mask marks 405 damaged pixels. Compare the joint solve with split regions and measure the error against the clean reference.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "damaged",
+      "output": "image",
+      "target": "combined",
+      "input": "image"
+    },
+    {
+      "source": "unknown",
+      "output": "image",
+      "target": "combined",
+      "input": "mask"
+    },
+    {
+      "source": "damaged",
+      "output": "image",
+      "target": "split",
+      "input": "image"
+    },
+    {
+      "source": "unknown",
+      "output": "image",
+      "target": "split",
+      "input": "mask"
+    },
+    {
+      "source": "split",
+      "output": "image",
+      "target": "error",
+      "input": "image_a"
+    },
+    {
+      "source": "split",
+      "output": "filled_mask",
+      "target": "error",
+      "input": "mask"
+    },
+    {
+      "source": "clean",
+      "output": "image",
+      "target": "error",
+      "input": "image_b"
+    }
+  ]
+}

@@ -1019,6 +1019,7 @@ def builtin_registry():
     from .simpleitk_blocks import SIMPLEITK_BLOCKS
     from .skeleton import PruneSkeleton, Skeletonize
     from .skimage_deconvolution import RichardsonLucy, UnsupervisedWiener, WienerHunt
+    from .skimage_inpainting import InpaintBiharmonic
     from .skimage_regions import RegionProperties
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_thresholds import GlobalThreshold, MultiOtsu
@@ -1377,6 +1378,7 @@ def builtin_registry():
         TVBregman,
         WaveletDenoise,
         CycleSpin,
+        InpaintBiharmonic,
         ChromaticModel,
         LoadChromaticModel,
         CorrectChromaticAberration,

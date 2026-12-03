@@ -49,6 +49,7 @@ def image_value(
     canonical=False,
     *,
     allow_labels=False,
+    require_finite=True,
 ):
     if isinstance(image, DepthArray):
         raise ValidationError("Use depth tools for physical depth planes")
@@ -60,7 +61,7 @@ def image_value(
         or (image.ndim == 3 and image.shape[2] not in (3, 4))
     ):
         raise ValidationError("Unsupported image depth or channel layout for this operation")
-    if not np.isfinite(image).all():
+    if require_finite and not np.isfinite(image).all():
         raise ValidationError("Image samples must be finite")
     return opencv_image(image) if canonical else np.asarray(image)
 

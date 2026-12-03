@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **18 available**, **4 to extend**,
-and **79 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **19 available**, **4 to extend**,
+and **78 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -28,7 +28,8 @@ with a known uneven background fixture. The TV denoising example compares three
 solvers on a reference image with seeded noise. A wavelet example compares
 two shrinkage methods and cycle spinning. The deconvolution example compares
 three solvers using the same point-spread function (PSF) and a clean reference.
-Continue with biharmonic inpainting.
+The biharmonic example verifies a 16-bit repair with two disconnected gaps.
+Continue with label utilities in milestone 2.
 Record when an operation normalizes values, clips them, or produces signed output.
 [Restoration API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html)
 · [Filters API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html)
@@ -43,7 +44,7 @@ Record when an operation normalizes values, clips them, or produces signed outpu
 | SK-006 | `restoration.richardson_lucy` | Available | `skimage.richardson_lucy` accepts a normalized spatial PSF and exposes iterations, clipping, and filter epsilon. The example checks restoration and reprojection against known blur. |
 | SK-007 | `restoration.wiener` | Available | `skimage.wiener` exposes Wiener–Hunt balance, clipping, and Laplacian, identity, or custom regularization. It shares PSF wiring with `cv.wiener_deblur`. |
 | SK-008 | `restoration.unsupervised_wiener` | Available | `skimage.unsupervised_wiener` exposes the regularizer, sampler tolerance, iteration bounds, burn-in, and seed. It returns per-channel noise and prior precision chains. |
-| SK-009 | `restoration.inpaint_biharmonic` | Planned | Accept an unknown-pixel mask and expose region splitting and channel axis. Verify treatment of known pixels and disconnected holes. |
+| SK-009 | `restoration.inpaint_biharmonic` | Available | `skimage.inpaint_biharmonic` accepts a mask or region of unknown pixels, exposes region splitting and channel axis, and preserves known samples and alpha. The 16-bit example compares joint and split solves. |
 | SK-010 | `filters.threshold_multiotsu` | Available | `skimage.multi_otsu` emits class labels, cutoffs, counts, a histogram, and a selectable binary mask. |
 | SK-011 | `filters.threshold_li` | Available | Li mode in `skimage.global_threshold`, with initial estimate, tolerance, and iteration controls. |
 | SK-012 | `filters.threshold_yen` | Available | Yen mode in `skimage.global_threshold`. |

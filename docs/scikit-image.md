@@ -138,6 +138,31 @@ to 80 million.
 · [Unsupervised Wiener API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.unsupervised_wiener)
 · [Runnable deconvolution comparison](<../examples/skimage tools/deconvolution/README.md>)
 
+## Biharmonic inpainting
+
+**Biharmonic inpaint** (`skimage.inpaint_biharmonic`) fills unknown intensity
+samples from the surrounding known values. Connect an 8-bit monochrome mask
+with nonzero pixels marking unknowns, or supply a region. The tool intersects
+them when both are connected. The default checks known spatial provenance.
+Use **Pixel grid** when a separately loaded mask is aligned by pixel index.
+The `filled_mask` output records the actual filled pixels on the source grid.
+
+Choose one combined sparse solve or **Split into regions**. The latter groups
+holes whose stencil neighborhoods meet, and solves independent groups
+separately. The block accepts grayscale or RGB/BGR(A) in uint8, uint16,
+int16, float32, or float64. Known samples and alpha are preserved.
+Masked intensity samples may contain NaN or infinity. Known intensity
+samples must be finite and within ±1e12, and alpha must be finite.
+Choose **float64** to retain fractional fill values in source units.
+
+An empty mask passes the source through. An all-unknown mask fails because
+the solve needs known samples. The block supports up to 2.1 million pixels and
+25,000 unknowns. Split mode also limits the solve to 512 groups and 8.4 million
+pixels across their padded bounding boxes.
+
+[Biharmonic inpainting API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.inpaint_biharmonic)
+· [Runnable 16-bit example](<../examples/skimage tools/biharmonic_inpainting/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
