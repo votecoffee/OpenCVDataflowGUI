@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Sparse 16-bit labels",
+      "parameters": {
+        "path": "assets/sparse_labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compact",
+      "type": "skimage.relabel_sequential",
+      "name": "Compact label IDs",
+      "parameters": {
+        "background_label": 0,
+        "offset": 1
+      },
+      "position": [
+        295,
+        0
+      ],
+      "exposed_inputs": [
+        "labels"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "forward_map",
+        "inverse_map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "clear",
+      "type": "skimage.clear_border",
+      "name": "Clear border components",
+      "parameters": {
+        "background_label": 0,
+        "buffer_size": 1,
+        "fill_value": 0,
+        "mask_alignment": "same_frame"
+      },
+      "position": [
+        590,
+        0
+      ],
+      "exposed_inputs": [
+        "labels",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "removed_mask",
+        "removed_labels"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "measure",
+      "type": "inspect.measure_label_regions",
+      "name": "Measure retained labels",
+      "parameters": {
+        "ignored_labels": [
+          -1,
+          0
+        ],
+        "preview_count": 25
+      },
+      "position": [
+        885,
+        0
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity_image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "count",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Clean up a sparse segmentation",
+      "description": "Original label fixture by OpenCVDataflowGUI contributors (MIT). Compact IDs 10, 900, and 60000, then clear edge components. The ring survives even though a disconnected component shares its label.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "compact",
+      "input": "labels"
+    },
+    {
+      "source": "compact",
+      "output": "labels",
+      "target": "clear",
+      "input": "labels"
+    },
+    {
+      "source": "clear",
+      "output": "labels",
+      "target": "measure",
+      "input": "labels"
+    }
+  ]
+}

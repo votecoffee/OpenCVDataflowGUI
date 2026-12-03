@@ -443,6 +443,8 @@ def block_entry(block):
         path = ("scikit-image", subtype)
     elif file == "skimage_thresholds":
         path = ("scikit-image", "Thresholding")
+    elif file == "skimage_labels":
+        path = ("scikit-image", subtype)
     elif file == "skeleton":
         family = "Graph" if type_id == "inspect.prune_skeleton" else "Morphology"
         path = ("scikit-image", family)

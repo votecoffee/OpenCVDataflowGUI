@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **19 available**, **4 to extend**,
-and **78 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **21 available**, **4 to extend**,
+and **76 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -54,16 +54,16 @@ Record when an operation normalizes values, clips them, or produces signed outpu
 
 ## 2. Segmentation and label handling
 
-Implement label utilities first so their outputs can feed region properties and
-existing collection filters. Use seeded noisy or low-contrast fixtures to compare
+Sequential relabeling and border clearing feed existing region measurements.
+Continue with expansion and join. Use seeded noisy or low-contrast fixtures to compare
 segmentation overlap and boundary errors. Preserve label IDs or publish a mapping
 when labels change, with explicit treatment of background, inactive seeds, and
 valid class zero. [Segmentation API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html)
 
 | ID | Tool | Status | Work or existing coverage |
 | --- | --- | --- | --- |
-| SK-016 | `segmentation.relabel_sequential` | Planned | Emit compact integer labels plus forward and inverse mappings. Bound intermediate allocations for sparse IDs. |
-| SK-017 | `segmentation.clear_border` | Planned | Expose border width, background value, and optional validity mask. Report removed IDs. |
+| SK-016 | `segmentation.relabel_sequential` | Available | `skimage.relabel_sequential` emits compact int32 labels and sparse forward and inverse maps with an adjustable starting ID and input background. |
+| SK-017 | `segmentation.clear_border` | Available | `skimage.clear_border` exposes border width, fill value, and a validity mask or region. It reports cleared pixels and remaining area per original ID. |
 | SK-018 | `segmentation.expand_labels` | Planned | Expand labels into background without overlap. Expose distance and spacing where supported and verify ties between equidistant labels. |
 | SK-019 | `segmentation.join_segmentations` | Planned | Emit the common refinement and optional mappings to the two input label sets. Require a shared grid. |
 | SK-020 | `segmentation.random_walker` | Planned | Use editable integer seeds and inactive regions. Expose solver, tolerance, beta, and spacing. Offer per-class probabilities for bounded 2D and qualified 3D jobs. |

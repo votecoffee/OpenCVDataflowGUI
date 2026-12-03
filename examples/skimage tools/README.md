@@ -11,6 +11,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Wavelet denoising and cycle spinning](wavelet_denoising/README.md) | Compare BayesShrink, VisuShrink, and spatially shifted averaging against a clean reference. |
 | [Deconvolution](deconvolution/README.md) | Use one PSF to compare Richardson–Lucy, Wiener–Hunt, and unsupervised Wiener–Hunt. |
 | [Biharmonic inpainting](biharmonic_inpainting/README.md) | Repair two disconnected gaps on a 16-bit surface and compare joint and split solves. |
+| [Label cleanup](label_cleanup/README.md) | Compact sparse IDs, clear border components, and measure the retained regions. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

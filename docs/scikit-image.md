@@ -7,7 +7,7 @@ Install the optional tools with the application's Python environment:
 ```
 
 These blocks use scikit-image **0.26.x**, alongside OpenCV 5. They are under
-**scikit-image → Measurements**, **Thresholding**, and **Restoration** in the
+**scikit-image → Measurements**, **Thresholding**, **Segmentation**, and **Restoration** in the
 toolbox. Dependencies load when a block runs. A missing package produces a
 contained block error. Existing skeleton and ridge tools remain available.
 
@@ -162,6 +162,34 @@ pixels across their padded bounding boxes.
 
 [Biharmonic inpainting API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.inpaint_biharmonic)
 · [Runnable 16-bit example](<../examples/skimage tools/biharmonic_inpainting/README.md>)
+
+## Sequential relabeling and border clearing
+
+**Relabel sequential** (`skimage.relabel_sequential`) assigns consecutive
+positive IDs in ascending input-label order, starting at **Offset**. Input
+background maps to zero. Both **Forward map** and **Inverse map** emit
+`[source, destination]` pairs for observed IDs. The arrays stay proportional
+to the number of IDs, including when the input has large gaps between IDs.
+
+**Clear border labels** (`skimage.clear_border`) writes **Fill value** over
+foreground components that touch the border band. A buffer size of zero
+checks the outermost pixels. A wired mask or region defines the permitted area
+instead. A component touching any invalid pixel is cleared in full.
+The solver uses 8-connected components within each ID, so disconnected
+components that share one ID are evaluated separately.
+**Removed labels** reports the original ID and its removed and remaining
+pixel counts. **Removed mask** marks the cleared pixels.
+
+Both blocks accept uint8, uint16, int16, and int32 label planes and emit int32
+labels on the source grid. Use **Background label = -1** when class zero is
+foreground. Otherwise -1 is preserved as an excluded region. Border clearing
+preserves the original background and writes the fill value only on cleared
+foreground pixels. Both blocks support up to 10,000 foreground IDs and
+2.1 million pixels.
+
+[Relabel sequential API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.relabel_sequential)
+· [Clear border API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.clear_border)
+· [Runnable label cleanup](<../examples/skimage tools/label_cleanup/README.md>)
 
 ## Region properties
 
