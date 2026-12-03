@@ -167,7 +167,7 @@ IMPLEMENTATION_MODULES = {
     "line_descriptor": "line_descriptors",
     "shape": "shape_context shape_appearance hausdorff_distance thin_plate_spline",
     "saliency": "static_saliency motion_saliency bing_objectness",
-    "bioinspired": "retina_preprocessing",
+    "bioinspired": "retina_preprocessing retina_tonemap",
     "motempl": "motion_history",
     "optflow": "deepflow dense_rlof dual_tvl1_flow sparse_rlof sparse_to_dense_flow pca_simple_flow",
 }
@@ -261,6 +261,7 @@ _MODULE_BY_BLOCK = {
     type_id: module for module, types in BLOCK_MODULES.items() for type_id in types.split()
 }
 _NATIVE_NAMES = {
+    "cv.tonemap_retina": ("applyFastToneMapping", "local luminance", "HDR"),
     "inspect.search_image_hash_catalog": (
         "image retrieval", "perceptual hash catalog", "near duplicates"
     ),

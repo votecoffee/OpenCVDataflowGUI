@@ -7564,6 +7564,24 @@ Input `image` — Finite nonnegative float32 radiance in gray, BGR or RGB.
 | `color_adaptation` | `0.0` | Value must be a finite number between 0 and 1. Reinhard channel adaptation. Retains a tiny shared luminance term. |
 | `contrast_scale` | `0.7` | Value must be a finite number between 0.01 and 1. Mantiuk contrast response scale. |
 
+## Tone map (Retina) (`cv.tonemap_retina`)
+
+Image processing / Exposure stacks
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Grayscale, BGR or RGB in uint8, uint16 or nonnegative float. For HDR, float samples above 1 set the working white point.
+
+Input `mask` — Write the adapted values inside this mask. Outside uses linear byte conversion.
+
+Input `region` — Combine a source-grid region with the optional mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `photoreceptor_sensitivity` | `0.75` | Value must be a finite number between 0 and 0.99. Strength of the first local luminance compression stage. |
+| `ganglion_sensitivity` | `0.75` | Value must be a finite number between 0 and 0.99. Strength of the second local luminance compression stage. |
+| `color_sampling` | `"bayer"` | `bayer`, `diagonal`, `random` Native color mosaic. Random may vary between executions. |
+
 ## Transform principal components (`cv.transform_pca`)
 
 Image processing / Statistics

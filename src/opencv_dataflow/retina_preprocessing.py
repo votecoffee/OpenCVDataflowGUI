@@ -13,7 +13,7 @@ from .processing import image_value
 from .sequence import SEQUENCE_DEFAULTS, SEQUENCE_HELP, NativeSequenceBlock, SequenceStep
 
 _DEPTHS = (np.uint8, np.uint16, np.float32, np.float64)
-_MOSAICS = {
+RETINA_MOSAICS = {
     "bayer": "RETINA_COLOR_BAYER",
     "diagonal": "RETINA_COLOR_DIAGONAL",
     "random": "RETINA_COLOR_RANDOM",
@@ -65,13 +65,17 @@ def retina_input(image, color, payload):
     return np.maximum(signal, np.float32(1e-4), out=signal)
 
 
-def retina_model(size, color, p):
+def create_retina(size, color, sampling):
     module = getattr(cv2, "bioinspired", None)
     create = getattr(module, "Retina_create", None)
     if create is None:
-        raise ValidationError("Retina preprocessing requires OpenCV contrib bioinspired")
+        raise ValidationError("Retina requires OpenCV contrib bioinspired")
     with cpu_execution():
-        model = create(size, color, getattr(module, _MOSAICS[p["color_sampling"]]))
+        return create(size, color, getattr(module, RETINA_MOSAICS[sampling]))
+
+
+def retina_model(size, color, p):
+    model = create_retina(size, color, p["color_sampling"])
     model.setupOPLandIPLParvoChannel(
         color, p["normalize_detail"], *(float(p[key]) for key in _PARVO)
     )
@@ -127,7 +131,7 @@ class RetinaPreprocessing(NativeSequenceBlock):
         **NativeSequenceBlock.parameter_choices,
         "channels": ("both", "detail", "motion"),
         "color_mode": ("auto", "gray", "color"),
-        "color_sampling": tuple(_MOSAICS),
+        "color_sampling": tuple(RETINA_MOSAICS),
     }
     parameter_ranges = {
         "warmup": NumericRange(1, 10000, whole=True),

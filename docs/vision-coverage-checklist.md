@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 173 | 1 | 1 | 175 | 98.9% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 94 | 5 | 3 | 102 | 92.2% |
-| **Overall** | 460 | 6 | 4 | 470 | 97.9% |
+| 4. Selected contrib | 95 | 5 | 2 | 102 | 93.1% |
+| **Overall** | 461 | 6 | 3 | 470 | 98.1% |
 
 <!-- coverage-summary:end -->
 
@@ -740,7 +740,7 @@ fixture or result needed to close the item.
 
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
-| S4-98 | Preserve local contrast in unevenly lit images | bioinspired.RetinaFastToneMapping or Retina.applyFastToneMapping | Planned | Enhance mixed bright and shadowed regions while preserving fine inspection features. Compare local contrast, clipping and false defect response against the original image. |
+| S4-98 | Preserve local contrast in unevenly lit images | bioinspired.Retina.applyFastToneMapping | Complete | cv.tonemap_retina qualifies native gray and color parity, source-aligned mask/region output and stateless execution. A lossless 16-bit plate compares contrast, clipping and false-edge response against linear conversion. |
 | S4-99 | Register low-texture views from line correspondences | line_descriptor matches and a robust line-based image transform fit | Planned | Recover a source-to-reference transform from annotated lines with partial segments and false matches. Verify transferred geometry on independent marks and reject parallel or otherwise degenerate configurations. |
 | S4-100 | Recover masked image samples with explicit restoration support | ft.FT02D_iteration and its output support mask | Planned | Restore holes on a known image and report which samples each iteration can support. Verify convergence or bounded stop, unchanged measured samples, and unsupported regions when valid neighbors are insufficient. |
 

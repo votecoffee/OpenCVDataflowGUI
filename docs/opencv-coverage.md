@@ -383,6 +383,9 @@ foreground ranking and percentile masks with known part geometry.
 and retina transient masks through warmup, motion and part exit on a timestamped clip.
 [Retina contrast and motion](<../examples/opencv tools/retina_preprocessing/README.md>)
 reports native detail and temporal response during an exposure step and part movement.
+[Retina tone mapping](<../examples/opencv tools/retina_tonemap/README.md>)
+uses single-frame luminance adaptation and measures contrast, clipping,
+and false edges against a linear byte conversion on a 16-bit plate.
 [BM3D denoising](<../examples/opencv tools/bm3d_denoising/README.md>) measures
 seeded-noise reduction and step retention for the portable and enabled native backends.
 [Durand HDR tone mapping](<../examples/opencv tools/durand_tonemap/README.md>) compares

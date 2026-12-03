@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Compare two display conversions",
+      "description": "Run Once. Compare the two known marks under mixed illumination. Both branches output 8-bit images. See the README for measured contrast and the clean-window controls. Original synthetic image.",
+      "parameters": {},
+      "position": [
+        20,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "16-bit plate",
+      "parameters": {
+        "path": "assets/plate.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        120
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "linear",
+      "type": "cv.convert",
+      "name": "Linear byte conversion",
+      "parameters": {
+        "color_format": "unchanged",
+        "pixel_depth": "uint8"
+      },
+      "position": [
+        315,
+        20
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "retina",
+      "type": "cv.tonemap_retina",
+      "name": "Retina local adaptation",
+      "description": "Apply Retina's two-stage local luminance adaptation to a still image.",
+      "parameters": {
+        "photoreceptor_sensitivity": 0.75,
+        "ganglion_sensitivity": 0.75,
+        "color_sampling": "bayer"
+      },
+      "position": [
+        315,
+        280
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "linear",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "retina",
+      "input": "image"
+    }
+  ]
+}

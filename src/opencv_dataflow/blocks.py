@@ -974,6 +974,7 @@ def builtin_registry():
     from .bing_objectness import BingObjectness
     from .motion_saliency import MotionSaliency
     from .retina_preprocessing import RetinaPreprocessing
+    from .retina_tonemap import RetinaToneMap
     from .motion_history import MotionHistory
     from .rgbd_recording import RecordedRGBD
     from .rgbd_registration import RegisterRGBD
@@ -1284,6 +1285,7 @@ def builtin_registry():
         BingObjectness,
         MotionSaliency,
         RetinaPreprocessing,
+        RetinaToneMap,
         MotionHistory,
         DctDenoise,
         Bm3dDenoise,
