@@ -6880,6 +6880,26 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | `scale` | `1.0` | Value must be a finite number. Multiply each stored sample by this value before applying the offset. |
 | `offset` | `0.0` | Value must be a finite number. Add this value to the scaled sample before taking the absolute value. |
 
+## ScanSegment superpixels (`cv.scan_superpixels`)
+
+Image processing / Segmentation
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — uint8 gray, RGB, BGR or Lab. ScanSegment works in Lab.
+
+Input `mask` — Limit published labels and boundaries to the selected pixels.
+
+Input `region` — Intersect the source-grid region with the optional mask. Segmentation uses the full image.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `target_count` | `160` | Value must be a whole number between 1 and 10000. Desired number of superpixels. The actual count depends on the image and merge setting. |
+| `slices` | `1` | Value must be a whole number between -1 and 32. Native processing slices. −1 uses OpenCV’s thread default in the worker. One slice gives repeatable label numbering on the same input. |
+| `merge_small` | `true` | Merge smaller clusters toward the target count with native watershed. |
+| `thick_boundaries` | `false` | Use the thicker native boundary mask. |
+| `timeout_seconds` | `15.0` | Value must be a finite number between 0.1 and 120. Time allowed for the isolated native worker, including its startup. |
+
 ## Seamless clone (`cv.seamless_clone`)
 
 Image processing / Compositing

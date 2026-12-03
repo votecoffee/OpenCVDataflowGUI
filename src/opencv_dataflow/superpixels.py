@@ -15,6 +15,15 @@ _ALGORITHMS = ("slic", "slico", "mslic")
 _MAX_PIXELS = 2_100_000
 
 
+def selected_superpixel_maps(labels, boundaries, selection):
+    if selection is not None:
+        outside = selection == 0
+        labels[outside] = 0
+        boundaries[outside] = 0
+    unique = np.unique(labels)
+    return {"labels": labels, "boundaries": boundaries, "count": int(unique.size - (unique[0] == 0))}
+
+
 class _Superpixels(ImageTool):
     subtype = "Segmentation"
     inputs = SELECTION_INPUTS
@@ -49,15 +58,9 @@ class _Superpixels(ImageTool):
         ):
             raise ValidationError("OpenCV returned an invalid superpixel map")
         labels = labels + 1  # Keep zero for pixels excluded by the selection.
-        if selection is not None:
-            outside = selection == 0
-            labels[outside] = 0
-            boundaries[outside] = 0
-        unique = np.unique(labels)
-        count = int(unique.size - (unique[0] == 0))
+        outputs = selected_superpixel_maps(labels, boundaries, selection)
         return Result(
-            {"labels": labels, "boundaries": boundaries, "count": count},
-            message=f"{count} {name} superpixels in the output selection",
+            outputs, message=f"{outputs['count']} {name} superpixels in the output selection",
         )
 
 

@@ -384,6 +384,8 @@ local detail with global linear mapping on lossless HDR and verifies native pari
 texture suppression and boundary shift against Gaussian blur on a known part.
 [Bilateral texture smoothing](<../examples/opencv tools/bilateral_texture/README.md>)
 fits a known slanted boundary and measures surface variation before and after selected smoothing.
+[ScanSegment superpixels](<../examples/opencv tools/scan_superpixels/README.md>)
+publish source-grid labels and boundary masks, verify outline recall, and reconstruct a selected label mask.
 [Percentile white balance](<../examples/opencv tools/percentile_white_balance/README.md>) compares
 exact ranks and native histogram fitting on gray steps with bright and dark outliers.
 [Learned white balance](<../examples/opencv tools/learned_white_balance/README.md>) verifies

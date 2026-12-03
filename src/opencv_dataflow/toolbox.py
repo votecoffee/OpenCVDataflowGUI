@@ -161,7 +161,7 @@ IMPLEMENTATION_MODULES = {
     "features": "native_lightglue native_index",
     "ximgproc": (
         "fast_bilateral_solver fast_lines local_threshold peilin_normalization "
-        "region_proposals ridge_response superpixels"
+        "region_proposals ridge_response scan_superpixels superpixels"
     ),
     "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion harris_laplace tbmr texture_descriptors",
     "line_descriptor": "line_descriptors",
@@ -355,6 +355,7 @@ _NATIVE_NAMES = {
     "cv.slic_superpixels": ("createSuperpixelSLIC", "SLICO", "MSLIC"),
     "cv.lsc_superpixels": ("createSuperpixelLSC", "Linear Spectral Clustering"),
     "cv.seeds_superpixels": ("createSuperpixelSEEDS",),
+    "cv.scan_superpixels": ("createScanSegment", "F-DBSCAN", "scan-based superpixels"),
     "cv.distance_labels": ("distanceTransformWithLabels",),
     "cv.demosaic_bayer": ("demosaicing",),
     "input.file": ("imread", "imdecode"),

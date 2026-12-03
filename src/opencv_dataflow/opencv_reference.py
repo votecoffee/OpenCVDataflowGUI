@@ -260,6 +260,10 @@ BINDINGS = {
         "ximgproc.createSuperpixelSEEDS ximgproc.SuperpixelSEEDS.iterate "
         "ximgproc.SuperpixelSEEDS.getLabels ximgproc.SuperpixelSEEDS.getLabelContourMask"
     ),
+    "cv.scan_superpixels": (
+        "ximgproc.createScanSegment ximgproc.ScanSegment.iterate ximgproc.ScanSegment.getLabels "
+        "ximgproc.ScanSegment.getLabelContourMask ximgproc.ScanSegment.getNumberOfSuperpixels"
+    ),
     "cv.slic_superpixels": (
         "ximgproc.createSuperpixelSLIC ximgproc.SuperpixelSLIC.iterate "
         "ximgproc.SuperpixelSLIC.enforceLabelConnectivity ximgproc.SuperpixelSLIC.getLabels "

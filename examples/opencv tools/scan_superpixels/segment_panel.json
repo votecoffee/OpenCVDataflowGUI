@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Segment a colored inspection panel",
+      "description": "Run Once. Compare ScanSegment's boundaries with the known panel outlines. Measure the labels, select those centered on the rectangular insert, and rebuild a pixel mask from the selected IDs. Original synthetic fixture.",
+      "parameters": {},
+      "position": [
+        35,
+        -195
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "Panel with colored inserts",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        30,
+        90
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.file",
+      "name": "Known insert outlines",
+      "parameters": {
+        "path": "assets/boundary-truth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        325,
+        -85
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "scan",
+      "type": "cv.scan_superpixels",
+      "name": "ScanSegment \u00b7 160 requested",
+      "description": "Partition a color image into superpixels using OpenCV\u2019s scan-based clustering.",
+      "parameters": {
+        "target_count": 160,
+        "slices": 1,
+        "merge_small": true,
+        "thick_boundaries": false,
+        "timeout_seconds": 15.0
+      },
+      "position": [
+        325,
+        110
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "boundaries",
+        "count",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "boundaries"
+    },
+    {
+      "id": "insert",
+      "type": "region.shape",
+      "name": "Rectangular insert area",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          31,
+          28,
+          111,
+          171
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        325,
+        365
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "agreement",
+      "type": "inspect.compare_edge_maps",
+      "name": "Check known boundary recall",
+      "parameters": {
+        "tolerance_pixels": 2.0,
+        "minimum_precision": 0.0,
+        "minimum_recall": 0.98,
+        "alignment": "pixel_grid",
+        "draw_map": true
+      },
+      "position": [
+        675,
+        -75
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "precision",
+        "recall",
+        "f1",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "measure",
+      "type": "inspect.measure_label_regions",
+      "name": "Measure positive labels",
+      "parameters": {
+        "ignored_labels": [
+          -1,
+          0
+        ],
+        "preview_count": 0
+      },
+      "position": [
+        675,
+        120
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity_image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "count",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "select",
+      "type": "collection.filter",
+      "name": "Select insert-centered labels",
+      "parameters": {
+        "metric": "area",
+        "custom_metric": "",
+        "use_minimum": true,
+        "minimum": 0.0,
+        "include_minimum": true,
+        "use_maximum": false,
+        "maximum": 0.0,
+        "include_maximum": true,
+        "invert_range": false,
+        "missing": "reject",
+        "reference_point": [
+          0.0,
+          0.0
+        ]
+      },
+      "position": [
+        1005,
+        145
+      ],
+      "exposed_inputs": [
+        "collection",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "count",
+        "points",
+        "rejected",
+        "rejected_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mask",
+      "type": "inspect.mask_from_labels",
+      "name": "Rebuild the insert label mask",
+      "parameters": {},
+      "position": [
+        1345,
+        120
+      ],
+      "exposed_inputs": [
+        "labels",
+        "collection",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "pixel_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "scan",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "insert",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "agreement",
+      "input": "reference"
+    },
+    {
+      "source": "scan",
+      "output": "boundaries",
+      "target": "agreement",
+      "input": "image"
+    },
+    {
+      "source": "scan",
+      "output": "labels",
+      "target": "measure",
+      "input": "labels"
+    },
+    {
+      "source": "measure",
+      "output": "collection",
+      "target": "select",
+      "input": "collection"
+    },
+    {
+      "source": "insert",
+      "output": "region",
+      "target": "select",
+      "input": "region"
+    },
+    {
+      "source": "select",
+      "output": "collection",
+      "target": "mask",
+      "input": "collection"
+    },
+    {
+      "source": "scan",
+      "output": "labels",
+      "target": "mask",
+      "input": "labels"
+    }
+  ]
+}

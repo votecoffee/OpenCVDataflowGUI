@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 173 | 1 | 1 | 175 | 98.9% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 85 | 6 | 11 | 102 | 83.3% |
-| **Overall** | 451 | 7 | 12 | 470 | 96.0% |
+| 4. Selected contrib | 86 | 6 | 10 | 102 | 84.3% |
+| **Overall** | 452 | 7 | 11 | 470 | 96.2% |
 
 <!-- coverage-summary:end -->
 
@@ -721,7 +721,7 @@ fixture or result needed to close the item.
 | S4-86 | Multiscale local-contrast edge maps | OpenCV GaussianBlur, blur, Sobel and derivative Canny | Complete | cv.local_contrast_edges subtracts broad illumination, thresholds fine gradients and publishes the selected source-grid response. The saved faint plate example checks two continuous boundaries and scores localization against known edges. The supported wheel lacks the native BrightEdges binding. |
 | S4-87 | Angular projection profiles for inspection | ximgproc.RadonTransform | Complete | inspect.radon_projection retains native integer or double sums, reports explicit angle and distance axes, and maps ranked peaks to selected source-grid line spans. Saved stripes and tilted-edge projects verify known directions, offsets, descending sweeps and circle cropping. |
 | S4-88 | Smooth texture while retaining structural edges | ximgproc.bilateralTextureFilter | Complete | cv.bilateral_texture exposes native settings, preserves color encoding and depth, and filters selected writes with an iteration-dependent halo. Tests qualify native output, parameter limits and source payloads. The saved textured step measures surface attenuation and edge position against known geometry. |
-| S4-89 | Scan-based superpixel segmentation | ximgproc.createScanSegment | Planned | Measure target region count, boundary recall and runtime on a representative image. Verify integer labels, stable image coordinates and label-mask output. |
+| S4-89 | Scan-based superpixel segmentation | ximgproc.createScanSegment | Complete | cv.scan_superpixels isolates native Lab segmentation, publishes source-grid int32 labels and native boundaries, and measures observed counts, unassigned pixels and run time. The panel fixture checks target count, boundary recall and reconstruction of a mask from filtered label IDs. |
 | S4-90 | Spatial texture covariance from image patches | ximgproc.covarianceEstimation | Planned | Verify window dimensions, sample support and covariance against a direct patch reference. Compare normal and defective texture while bounding output memory. |
 | S4-91 | Distribution-based image texture signatures | xfeatures2d.PCTSignatures and PCTSignaturesSQFD | Planned | Generate seeded signatures and compare known-good and defective patches. Verify ranking, repeatability and persistence of the sampling and clustering settings. |
 | S4-92 | Spatial verification for visual-word matches | xfeatures2d.matchLOGOS with a pinned visual vocabulary | Planned | Match repeated parts against a trained vocabulary. Verify that spatial support suppresses look-alike outliers, and preserve image positions and correspondence IDs. |
