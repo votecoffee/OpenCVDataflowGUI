@@ -1,6 +1,7 @@
 """Qualify signed recursive gradients with independent local references."""
 
 import math
+import os
 from pathlib import Path
 
 import cv2
@@ -11,6 +12,7 @@ from scipy.ndimage import correlate1d
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
 from opencv_dataflow.images import ImageArray
+from opencv_dataflow.native_paillou import BRIDGE_ENV
 from opencv_dataflow.payloads import ValuePacket, frame
 from opencv_dataflow.tickets import TicketClock
 from opencv_dataflow.toolbox import block_entry
@@ -20,6 +22,13 @@ EXAMPLE = Path(__file__).parents[1] / "examples/opencv tools/recursive_gradients
 
 def tool(family, **parameters):
     return builtin_registry().create(f"cv.{family}_gradient", parameters=parameters)
+
+
+def require_native_paillou():
+    api = getattr(cv2, "ximgproc", None)
+    bindings = all(getattr(api, f"GradientPaillou{axis}", None) for axis in ("X", "Y"))
+    if not bindings and not os.environ.get(BRIDGE_ENV):
+        pytest.skip("Native Paillou requires OpenCV bindings or an optional bridge")
 
 
 def test_deriche_matches_native_on_replicated_input():
@@ -63,12 +72,16 @@ def test_paillou_matches_truncated_analytic_impulse_response():
         np.testing.assert_allclose(result.outputs[key], reference, atol=5e-6, rtol=0)
 
 
-@pytest.mark.parametrize("family", ["deriche", "paillou"])
-def test_typed_selection_drops_alpha_and_retains_ticket_and_geometry(family):
+@pytest.mark.parametrize(
+    ("family", "backend"), [("deriche", None), ("paillou", "scipy"), ("paillou", "opencv")]
+)
+def test_typed_selection_drops_alpha_and_retains_ticket_and_geometry(family, backend):
+    if backend == "opencv":
+        require_native_paillou()
     signal = np.random.default_rng(229).integers(15, 215, (24, 30, 4), dtype=np.uint8)
     source = ImageArray(signal, "rgba")
     source[..., 3] = 255
-    block = tool(family)
+    block = tool(family, **({"backend": backend} if backend is not None else {}))
     standard = block.execute({"image": source})
     assert standard and standard.passed
     spatial = frame([30, 24], "camera")
@@ -115,15 +128,68 @@ def test_flat_color_field_has_zero_response_and_blank_preview(family):
         assert unstable.execute({"image": signal}) is None and "below alpha" in unstable.error
 
 
+@pytest.mark.parametrize(
+    ("shape", "dtype", "scale", "alpha", "omega"),
+    [
+        ((1, 19), np.int8, 120, 1.2, 0.6),
+        ((15, 1), np.uint16, 65535, 1.2, 0.6),
+        ((31, 47, 3), np.int16, 32000, 1.4, 0.8),
+        ((21, 35), np.uint16, 65000, 0.10, 0.06),
+        ((12, 19), np.float32, 250, 1.15, 0.53),
+    ],
+)
+def test_paillou_native_matches_scipy_at_borders_and_interior(shape, dtype, scale, alpha, omega):
+    require_native_paillou()
+    rng = np.random.default_rng(41)
+    low = 0 if np.dtype(dtype).kind == "u" else -scale
+    source = rng.uniform(low, scale, shape).astype(dtype)
+    results = []
+    for backend in ("opencv", "scipy"):
+        block = tool("paillou", alpha=alpha, omega=omega, backend=backend)
+        result = block.execute({"image": source})
+        assert result and result.passed, block.error
+        results.append(result)
+    native, reference = results
+    for axis in ("dx", "dy", "magnitude"):
+        assert native.outputs[axis].dtype == np.float32
+        np.testing.assert_allclose(
+            native.outputs[axis], reference.outputs[axis], atol=2.5e-7 * scale, rtol=0
+        )
+
+
+def test_paillou_native_requires_a_bridge_when_python_bindings_are_absent(monkeypatch):
+    monkeypatch.delenv(BRIDGE_ENV, raising=False)
+    monkeypatch.setattr(cv2.ximgproc, "GradientPaillouX", None, raising=False)
+    monkeypatch.setattr(cv2.ximgproc, "GradientPaillouY", None, raising=False)
+    signal = np.arange(30, dtype=np.uint8).reshape(5, 6)
+    block = tool("paillou", backend="opencv")
+    assert block.execute({"image": signal}) is None
+    assert block.error_kind == "invalid" and BRIDGE_ENV in block.error
+
+
+def test_paillou_native_bounds_the_slow_pole_workspace():
+    signal = np.arange(30, dtype=np.uint8).reshape(5, 6)
+    options = {"alpha": 0.051, "omega": 0.05}
+    native = tool("paillou", backend="opencv", **options)
+    assert native.execute({"image": signal}) is None
+    assert "padded workspace" in native.error
+    scipy = tool("paillou", **options)
+    assert scipy.execute({"image": signal}).passed
+
+
+@pytest.mark.parametrize("backend", ["scipy", "opencv"])
 @pytest.mark.parametrize("profile", ["debug", "lean"])
-def test_saved_graph_localizes_both_polarities_on_both_axes(profile):
+def test_saved_graph_localizes_both_polarities_on_both_axes(profile, backend):
+    if backend == "opencv":
+        require_native_paillou()
     graph = Graph.load(EXAMPLE / "recursive_gradients.json", builtin_registry())
     graph.set_run_profile(profile)
     graph.set_branch_workers(3)
     try:
+        paillou = graph.blocks["paillou"]
+        paillou.parameters["backend"] = backend
         graph.run()
         deriche = graph.blocks["deriche"]
-        paillou = graph.blocks["paillou"]
         assert block_entry(deriche).path[:2] == ("OpenCV", "Extended Image Processing (ximgproc)")
         assert block_entry(paillou).path == ("Custom", "Image processing", "Edges")
         for key in ("deriche", "paillou"):

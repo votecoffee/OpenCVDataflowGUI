@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 101 | 1 | 0 | 102 | 99.0% |
-| **Overall** | 469 | 1 | 0 | 470 | 99.8% |
+| 4. Selected contrib | 102 | 0 | 0 | 102 | 100.0% |
+| **Overall** | 470 | 0 | 0 | 470 | 100.0% |
 
 <!-- coverage-summary:end -->
 
@@ -648,7 +648,7 @@ fixture or result needed to close the item.
 | S4-38 | Weighted median filtering | ximgproc.weightedMedianFilter | Complete | cv.weighted_median_filter exposes six native weighting modes and separates sample exclusion from output selection. The synthetic control retains all known edge pixels with Gaussian weighting and exactly recovers the target when damaged samples are excluded. |
 | S4-39 | Anisotropic diffusion | ximgproc.anisotropicDiffusion | Complete | cv.anisotropic_diffusion verifies one-pass native parity, replicated borders across repeated passes, full-range and higher-depth diffusion, and region selection. Ten passes reduced fixture RMSE from 11.43 to 1.75 and preserved the 121-level step at 120.90. |
 | S4-40 | L0 image smoothing | dct, idct, SciPy DCT | Complete | cv.l0_smoothing qualifies OpenCV cosine transforms and SciPy against independent dense systems on even, odd and singleton inputs. The native branch preserves the matched border condition and agrees within two levels on the 16-bit target. Direct ximgproc.l0Smooth returned zeros on the grayscale step in both OpenCV 5.0.0 builds. |
-| S4-41 | Extended gradient operators | ximgproc.GradientDericheX/Y, SciPy Paillou recurrence | Partial | Native Deriche and a separately qualified Paillou recurrence locate rising and falling steps on both axes within 0.5 pixels. The OpenCV 5.0.0 wheel lacks Paillou Python bindings. Native Paillou qualification remains open. |
+| S4-41 | Extended gradient operators | ximgproc.GradientDericheX/Y, ximgproc.GradientPaillouX/Y, SciPy Paillou recurrence | Complete | cv.deriche_gradient and cv.paillou_gradient locate rising and falling edges on both axes within 0.5 pixels. Paillou offers a qualified OpenCV 5.0.0 bridge with matched sign and border continuation, retaining SciPy as the default. Tests cover signed and unsigned samples, floating inputs, selection and both gradient axes. |
 | S4-42 | Contour ellipse detection | ximgproc.findEllipses | Complete | inspect.find_ellipses finds three rotated ellipses in a cluttered image with centers within 2 pixels, full diameters within 4 pixels and orientations within 2 degrees. Fits retain source geometry and support collection filtering and fitted regions. |
 | S4-43 | Fast Hough line transform | ximgproc.FastHoughTransform, HoughPoint2Line | Complete | inspect.fast_hough_lines matches the native accumulator and recovers known endpoints and offsets in nine angle ranges and both bin layouts. Selected votes, separate bin geometry, and sortable source-frame lines are verified. |
 | S4-44 | Structured edge detection | ximgproc.createStructuredEdgeDetection, detectEdges, computeOrientation, edgesNms | Complete | cv.structured_edges verifies the OpenCV 5.0.0 reference forest and publishes native response, orientation and thinned maps. On the example, 459 of 460 detections are within three pixels per axis of a marked boundary, and every marked boundary pixel has a nearby detection. |

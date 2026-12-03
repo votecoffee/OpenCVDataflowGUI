@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 from scipy.signal import lfilter, lfilter_zi
 
+from . import native_paillou
 from .core import Port, Result
 from .images import ImageArray, image_format
 from .parameter_validation import NumericRange, ValidationError
@@ -148,10 +149,13 @@ def _paillou_pair(signal, alpha, omega):
 class PaillouGradient(_RecursiveGradient):
     type_id, title = "cv.paillou_gradient", "Paillou gradients"
     description = "Compute signed derivatives using the separable Paillou recurrence."
+    defaults = {**_RecursiveGradient.defaults, "backend": "scipy"}
+    parameter_choices = {"backend": ("scipy", "opencv")}
     parameter_ranges = {"alpha": NumericRange(0.05, 16), "omega": NumericRange(0.01, 15.999)}
     parameter_help = {
         **_RecursiveGradient.parameter_help,
         "omega": "Separates the real poles. Values closer to alpha extend the response.",
+        "backend": "OpenCV uses native Paillou axes through Python bindings or a local bridge.",
     }
 
     def validate_parameters(self, parameters=None):
@@ -161,4 +165,6 @@ class PaillouGradient(_RecursiveGradient):
             raise ValidationError("Omega must be at least 0.001 below alpha", "alpha", "omega")
 
     def gradients(self, signal, alpha, omega):
+        if self.parameters["backend"] == "opencv":
+            return native_paillou.gradients(signal, alpha, omega)
         return _paillou_pair(signal, alpha, omega)

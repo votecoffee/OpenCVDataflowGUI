@@ -6155,6 +6155,7 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | --- | --- | --- |
 | `alpha` | `1.2` | Value must be a finite number between 0.05 and 16. Decay parameter in inverse pixels. Smaller values increase spatial support. |
 | `omega` | `0.6` | Value must be a finite number between 0.01 and 15.999. Separates the real poles. Values closer to alpha extend the response. |
+| `backend` | `"scipy"` | `scipy`, `opencv` OpenCV uses native Paillou axes through Python bindings or a local bridge. |
 
 ## Map source points into panorama (`cv.panorama_points`)
 

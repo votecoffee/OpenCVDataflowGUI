@@ -333,7 +333,7 @@ edge-aware passes against a known step and verifies replicated borders and highe
 [L0 image smoothing](<../examples/custom tools/l0_smoothing/README.md>) compares a verified SciPy
 solver with Gaussian blur on a 16-bit texture target. The OpenCV native path remains open.
 [Recursive gradients](<../examples/opencv tools/recursive_gradients/README.md>) qualify signed Deriche
-and Paillou responses on known edges. Paillou uses SciPy because the Python wheel lacks that binding.
+and Paillou responses on known edges. Paillou ships with SciPy and an optional OpenCV C++ bridge.
 [Find contour ellipses](<../examples/opencv tools/contour_ellipses/README.md>) verifies rotated
 fits in contour clutter and uses the detections as measured objects and fitted regions.
 [Radon angular projections](<../examples/opencv tools/radon_projection/README.md>)

@@ -37,6 +37,7 @@
 | Common-pitch measured profiles, physical scale and antialiasing | [Profile resampling](profile-resampling.md) |
 | Seeded MIL tracking, loss/reseed and native confidence limits | [MIL tracking](mil-tracking.md) |
 | Optional native pyramid caching for Lucas–Kanade point tracking | [Setup and qualification](optical-flow-pyramid-audit.md) |
+| Optional native Paillou gradients and example | [Recursive gradients](<../examples/opencv tools/recursive_gradients/README.md>) |
 | Floating-point EXR files and buffers and TIFF alpha qualification | [OpenEXR and floating-point TIFF](openexr-codecs.md) |
 | Encoded video bytes, bounded FFmpeg callbacks and per-frame groups | [Video buffers](video-buffer.md) |
 | Video clock reliability, valid variable rate and independent timing references | [Video timing monitor](video-timing.md) |
