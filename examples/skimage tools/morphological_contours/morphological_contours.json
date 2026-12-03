@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "image",
+      "type": "input.file",
+      "name": "16-bit blurred target",
+      "parameters": {
+        "path": "assets/target.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "seed",
+      "type": "region.shape",
+      "name": "Edit starter circle",
+      "parameters": {
+        "shape": "circle",
+        "rectangle": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "center": [
+          54,
+          42
+        ],
+        "radius": 17,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "chan",
+      "type": "skimage.morphological_chan_vese",
+      "name": "Fit region intensities",
+      "parameters": {
+        "iterations": 24,
+        "smoothing": 1,
+        "initializer": "disk",
+        "seed_alignment": "same_frame",
+        "lambda1": 1.0,
+        "lambda2": 1.0
+      },
+      "position": [
+        650,
+        -116
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "geodesic",
+      "type": "skimage.morphological_geodesic_active_contour",
+      "name": "Grow to the edge stops",
+      "parameters": {
+        "iterations": 24,
+        "smoothing": 1,
+        "initializer": "disk",
+        "seed_alignment": "same_frame",
+        "alpha": 70.0,
+        "sigma": 1.0,
+        "threshold_mode": "manual",
+        "threshold": 0.47,
+        "balloon": 1.0
+      },
+      "position": [
+        650,
+        144
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "edge_indicator"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "info",
+        "edge_indicator"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Morphological active contours",
+      "description": "Original synthetic data and reference by OpenCVDataflowGUI contributors (MIT). Compare region-driven and edge-driven evolution starting from the same seed.",
+      "parameters": {},
+      "position": [
+        0,
+        -324
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "image",
+      "output": "image",
+      "target": "seed",
+      "input": "image"
+    },
+    {
+      "source": "image",
+      "output": "image",
+      "target": "chan",
+      "input": "image"
+    },
+    {
+      "source": "seed",
+      "output": "region",
+      "target": "chan",
+      "input": "region"
+    },
+    {
+      "source": "image",
+      "output": "image",
+      "target": "geodesic",
+      "input": "image"
+    },
+    {
+      "source": "seed",
+      "output": "region",
+      "target": "geodesic",
+      "input": "region"
+    }
+  ]
+}

@@ -287,6 +287,41 @@ vertices at 512, and work limits combine input size with the iteration budget.
 · [Native Chan–Vese API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.chan_vese)
 · [Runnable comparison](<../examples/skimage tools/active_contours/README.md>)
 
+## Morphological active contours
+
+**Morphological Chan–Vese** (`skimage.morphological_chan_vese`) moves the
+boundary based on intensities inside and outside. It accepts an editable
+region, a binary mask, or a disk or checkerboard initializer. Set the two
+region weights, iteration count, and smoothing operations per iteration.
+
+**Morphological geodesic active contour**
+(`skimage.morphological_geodesic_active_contour`) uses the gradient of an
+edge indicator. Supply an aligned grayscale indicator with low values at
+edges and high values in flat areas, or let the block prepare one with an
+inverse Gaussian gradient. It returns the indicator for inspection or reuse.
+Set the balloon force to expand, shrink, or disable that term, and choose an
+automatic 40th-percentile or manual threshold for it. The balloon uses the
+threshold divided by the magnitude of the force.
+
+Both 2D blocks retain the source image, emit a uint8 mask with values 0 and
+255, and draw the final boundary on the source. Color inputs use luminance
+without alpha. Integer intensity images are scaled by their dtype range.
+Floating-point intensities keep their input values. A supplied edge indicator
+must be in `[0, 1]` after integer scaling.
+
+The corresponding `_volume` blocks use scalar 3D SimpleITK volumes with an
+optional aligned initial mask. They emit labels 0 and 1 and copy the source
+spacing, origin, and direction. Evolution and Gaussian sigma use voxel
+indices, so smoothing can span different physical distances on each axis of
+an anisotropic grid. **Physical grid** permits independently loaded masks and
+indicators that share the same geometry. Both dimensions have size and work
+limits that account for the iteration and smoothing settings.
+
+[Native morphological Chan–Vese](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.morphological_chan_vese)
+· [Native geodesic active contour](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.morphological_geodesic_active_contour)
+· [2D comparison](<../examples/skimage tools/morphological_contours/README.md>)
+· [Volume comparison](<../examples/SimpleITK Tools/morphological_contour_volume/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

@@ -1019,6 +1019,12 @@ def builtin_registry():
     from .simpleitk_blocks import SIMPLEITK_BLOCKS
     from .skeleton import PruneSkeleton, Skeletonize
     from .active_contours import ActiveContour, ChanVese
+    from .morphological_contours import (
+        MorphologicalChanVese,
+        MorphologicalChanVeseVolume,
+        MorphologicalGeodesic,
+        MorphologicalGeodesicVolume,
+    )
     from .random_walker import RandomWalker, RandomWalkerVolume
     from .skimage_deconvolution import RichardsonLucy, UnsupervisedWiener, WienerHunt
     from .skimage_inpainting import InpaintBiharmonic
@@ -1390,6 +1396,10 @@ def builtin_registry():
         RandomWalkerVolume,
         ActiveContour,
         ChanVese,
+        MorphologicalChanVese,
+        MorphologicalChanVeseVolume,
+        MorphologicalGeodesic,
+        MorphologicalGeodesicVolume,
         ChromaticModel,
         LoadChromaticModel,
         CorrectChromaticAberration,

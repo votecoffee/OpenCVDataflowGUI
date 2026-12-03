@@ -40,6 +40,27 @@ def _color_samples(source, samples):
     return samples[..., :3]
 
 
+def _luminance(source, samples):
+    if samples.ndim == 2:
+        return samples
+    weights = (0.299, 0.587, 0.114)
+    if image_format(source).startswith("bgr"):
+        weights = weights[::-1]
+    return np.einsum("ijk,k->ij", samples, weights)
+
+
+def _boundary_drawing(mask):
+    contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+    # Bound display complexity on high-frequency checkerboard-like results.
+    largest = sorted(contours, key=cv2.contourArea, reverse=True)[:128]
+    return GraphicDrawing(
+        tuple(
+            graphic_object("polyline", points.reshape(-1, 2), ACCEPTED, closed=True)
+            for points in largest
+        )
+    )
+
+
 def _check_initializer(block, inputs, name, *, pixel_grid=False):
     if pixel_grid:
         return
@@ -354,12 +375,7 @@ class ChanVese(Block):
 
     def process(self, inputs):
         p, source = self.parameters, inputs["image"]
-        samples = _color_samples(source, _image_samples(source))
-        if samples.ndim == 3:
-            weights = (0.299, 0.587, 0.114)
-            if image_format(source).startswith("bgr"):
-                weights = weights[::-1]
-            samples = np.einsum("ijk,k->ij", samples, weights)
+        samples = _luminance(source, _color_samples(source, _image_samples(source)))
         max_iterations = int(p["max_num_iter"])
         if samples.size * max_iterations > _MAX_LEVEL_SET_WORK:
             raise ValidationError(
@@ -386,17 +402,7 @@ class ChanVese(Block):
             "foreground_pixels": int(np.count_nonzero(mask)),
             "reached_iteration_limit": len(energy) == max_iterations,
         }
-        drawings = {}
-        if self.generate_graphics:
-            contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
-            # Bound display complexity on high-frequency checkerboard-like results.
-            largest = sorted(contours, key=cv2.contourArea, reverse=True)[:128]
-            drawings["boundary"] = GraphicDrawing(
-                tuple(
-                    graphic_object("polyline", points.reshape(-1, 2), ACCEPTED, closed=True)
-                    for points in largest
-                )
-            )
+        drawings = {"boundary": _boundary_drawing(mask)} if self.generate_graphics else {}
         return Result(
             {
                 "image": source,

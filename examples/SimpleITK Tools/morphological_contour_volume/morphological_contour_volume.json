@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "image",
+      "type": "input.simpleitk",
+      "name": "Anisotropic ellipsoid",
+      "parameters": {
+        "path": "assets/target.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "seed",
+      "type": "input.simpleitk",
+      "name": "Small initial ellipsoid",
+      "parameters": {
+        "path": "assets/seed.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        222
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Independent reference",
+      "parameters": {
+        "path": "assets/truth.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        444
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "chan",
+      "type": "skimage.morphological_chan_vese_volume",
+      "name": "Fit voxel regions",
+      "parameters": {
+        "iterations": 24,
+        "smoothing": 1,
+        "initializer": "disk",
+        "seed_alignment": "physical_grid",
+        "lambda1": 1.0,
+        "lambda2": 1.0
+      },
+      "position": [
+        345,
+        -68
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "geodesic",
+      "type": "skimage.morphological_geodesic_active_contour_volume",
+      "name": "Grow to edge stops in 3D",
+      "parameters": {
+        "iterations": 24,
+        "smoothing": 1,
+        "initializer": "disk",
+        "seed_alignment": "physical_grid",
+        "alpha": 70.0,
+        "sigma": 1.0,
+        "threshold_mode": "manual",
+        "threshold": 0.47,
+        "balloon": 1.0
+      },
+      "position": [
+        345,
+        215
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "edge_indicator"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "info",
+        "edge_indicator"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "chan_score",
+      "type": "sitk.label_overlap",
+      "name": "Measure reference overlap",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.98,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        696,
+        -68
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "geodesic_score",
+      "type": "sitk.label_overlap",
+      "name": "Measure reference overlap",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.95,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        696,
+        215
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice",
+      "type": "sitk.to_opencv",
+      "name": "Review edge-driven center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 12,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        696,
+        492
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Morphological active contours",
+      "description": "Original synthetic data and reference by OpenCVDataflowGUI contributors (MIT). Compare region-driven and edge-driven evolution starting from the same seed.",
+      "parameters": {},
+      "position": [
+        0,
+        -324
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "image",
+      "output": "image",
+      "target": "chan",
+      "input": "image"
+    },
+    {
+      "source": "seed",
+      "output": "image",
+      "target": "chan",
+      "input": "mask"
+    },
+    {
+      "source": "chan",
+      "output": "mask",
+      "target": "chan_score",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "chan_score",
+      "input": "reference"
+    },
+    {
+      "source": "image",
+      "output": "image",
+      "target": "geodesic",
+      "input": "image"
+    },
+    {
+      "source": "seed",
+      "output": "image",
+      "target": "geodesic",
+      "input": "mask"
+    },
+    {
+      "source": "geodesic",
+      "output": "mask",
+      "target": "geodesic_score",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "geodesic_score",
+      "input": "reference"
+    },
+    {
+      "source": "geodesic",
+      "output": "mask",
+      "target": "slice",
+      "input": "image"
+    }
+  ]
+}
