@@ -4861,7 +4861,7 @@ Input `region` — Select output pixels to replace, intersected with the mask.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `backend` | `"auto"` | `auto`, `scipy`, `opencv` Auto uses OpenCV with Eigen when the guide and confidence permit it. |
+| `backend` | `"auto"` | `auto`, `scipy`, `opencv` Auto uses Eigen-enabled OpenCV for supported guide bins and SciPy otherwise. |
 | `alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Pixel grid accepts independently loaded, preregistered images. |
 | `sigma_spatial` | `8.0` | Value must be a finite number between 1 and 8192. Size of a spatial bin in pixels. |
 | `sigma_luma` | `8.0` | Value must be a finite number between 1 and 255. Size of a luma bin in 8-bit guide levels. |

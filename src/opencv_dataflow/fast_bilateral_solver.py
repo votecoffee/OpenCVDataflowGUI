@@ -150,7 +150,7 @@ class FastBilateralSolver(ImageTool):
         "max_tolerance": NumericRange(1e-8, 1),
     }
     parameter_help = {
-        "backend": "Auto uses OpenCV with Eigen when the guide and confidence permit it.",
+        "backend": "Auto uses Eigen-enabled OpenCV for supported guide bins and SciPy otherwise.",
         "alignment": "Pixel grid accepts independently loaded, preregistered images.",
         "sigma_spatial": "Size of a spatial bin in pixels.",
         "sigma_luma": "Size of a luma bin in 8-bit guide levels.",
@@ -213,7 +213,8 @@ class FastBilateralSolver(ImageTool):
         bins, adjacency, native_safe = _bilateral_grid(guide8, *sigmas)
         totals = np.bincount(bins, weights=weights.ravel(), minlength=adjacency.shape[0])
         active = _supported_bins(adjacency, totals, strength)
-        replace = selected & active[bins].reshape(selected.shape)
+        supported = active[bins].reshape(selected.shape)
+        replace = selected & supported
         backend, reason, converged, residuals = "none", None, None, None
         output = image.copy()
         factory = _opencv_factory() if p["backend"] != "scipy" else None
@@ -222,8 +223,6 @@ class FastBilateralSolver(ImageTool):
                 reason = "OpenCV fast bilateral solver requires an Eigen-enabled build"
             elif not native_safe:
                 reason = "Guide bins exceed the native OpenCV coordinate range"
-            elif not active.all():
-                reason = "Some guide components have no confidence observations"
             if reason is not None and p["backend"] == "opencv":
                 raise ValidationError(reason, "backend")
         if replace.any():
@@ -233,10 +232,16 @@ class FastBilateralSolver(ImageTool):
                 try:
                     solver = factory(guide8, *sigmas, strength, iterations, tolerance)
                     normalized = signal.astype(np.float64)
+                    confidence32 = weights.astype(np.float32)
+                    if not active.all():
+                        # Native CG needs a nonsingular system. Zero-valued anchors stabilize
+                        # disconnected bins, which are excluded from the emitted prediction.
+                        normalized[~supported] = 0
+                        confidence32[~supported] = 1
                     amplitude = max(float(np.abs(normalized).max()), 1.0)
                     prediction = (
                         solver.filter(
-                            (normalized / amplitude).astype(np.float32), weights.astype(np.float32)
+                            (normalized / amplitude).astype(np.float32), confidence32
                         ).astype(np.float64)
                         * amplitude
                     )

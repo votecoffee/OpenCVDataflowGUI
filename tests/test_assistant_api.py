@@ -396,7 +396,12 @@ def test_cli_new_run_reports_previews_exports_and_json_only(tmp_path, capsys):
 
 def test_plugin_stdout_does_not_corrupt_cli_json(tmp_path):
     plugin = tmp_path / "plugin.py"
-    plugin.write_text("print('plugin loaded')\ndef register(registry):\n    pass\n")
+    plugin.write_text(
+        "import os\nprint('plugin loaded')\n"
+        "os.write(1, b'native diagnostic\\n')\n"
+        "def register(registry):\n    pass\n",
+        encoding="utf-8",
+    )
     result = subprocess.run(
         [
             sys.executable,
@@ -414,6 +419,7 @@ def test_plugin_stdout_does_not_corrupt_cli_json(tmp_path):
     )
     assert json.loads(result.stdout)["ok"]
     assert "plugin loaded" in result.stderr
+    assert "native diagnostic" in result.stderr
 
 
 def test_example_index_omits_private_data_and_does_not_execute(tmp_path):

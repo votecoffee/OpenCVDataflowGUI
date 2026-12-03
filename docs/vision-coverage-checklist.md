@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 99 | 3 | 0 | 102 | 97.1% |
-| **Overall** | 467 | 3 | 0 | 470 | 99.4% |
+| 4. Selected contrib | 100 | 2 | 0 | 102 | 98.0% |
+| **Overall** | 468 | 2 | 0 | 470 | 99.6% |
 
 <!-- coverage-summary:end -->
 
@@ -643,7 +643,7 @@ fixture or result needed to close the item.
 | S4-33 | LSBP adaptive foreground | bgsegm.createBackgroundSubtractorLSBP | Complete | sequence.lsbp_background. Verify learning, warmup and motion detection on replay. |
 | S4-34 | Detect color charts in a camera image | mcc.CCheckerDetector | Complete | calibration.detect_color_chart. Detect the target and return its ordered patch locations. |
 | S4-35 | Apply a fitted color correction model | ccm.ColorCorrectionModel inference | Complete | calibration.apply_ccm. Verify source encodings and corrected chart samples with a reusable model. |
-| S4-36 | Fast bilateral solver | ximgproc.createFastBilateralSolverFilter, SciPy sparse CG | Partial | cv.fast_bilateral_solver reconstructs known bands with sparse confidence and preserves an unobserved component on the installed wheel through SciPy. The wheel lacks Eigen and exposes native stubs. OpenCV mode is available on Eigen-enabled builds and still needs native parity qualification. |
+| S4-36 | Fast bilateral solver | ximgproc.createFastBilateralSolverFilter, SciPy sparse CG | Complete | cv.fast_bilateral_solver now qualifies native OpenCV 5.0.0 with Eigen 3.4.1 against the SciPy path and a dense reference. Both recover the same sparse bands and keep the unobserved component. Signed RGBA, masks, fractional confidence and zero smoothness have native parity checks. Standard contrib wheels without Eigen use SciPy. |
 | S4-37 | Adaptive manifold filtering | ximgproc.createAMFilter, ximgproc.AdaptiveManifoldFilter.filter | Complete | cv.adaptive_manifold_filter exposes the Python factory controls and verifies native output, typed alpha, masks and region selection. A registered noisy target preserves the step at 8,262 levels against an 8,200-level truth, with RMSE 113.9 versus 146.4 for the configured bilateral baseline. |
 | S4-38 | Weighted median filtering | ximgproc.weightedMedianFilter | Complete | cv.weighted_median_filter exposes six native weighting modes and separates sample exclusion from output selection. The synthetic control retains all known edge pixels with Gaussian weighting and exactly recovers the target when damaged samples are excluded. |
 | S4-39 | Anisotropic diffusion | ximgproc.anisotropicDiffusion | Complete | cv.anisotropic_diffusion verifies one-pass native parity, replicated borders across repeated passes, full-range and higher-depth diffusion, and region selection. Ten passes reduced fixture RMSE from 11.43 to 1.75 and preserved the 121-level step at 120.90. |
