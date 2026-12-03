@@ -5321,10 +5321,10 @@ and contained errors. Both public examples also passed installed CLI runs in
 Debug and Lean profiles. No broad regression run was needed for this increment.
 
 The [scikit-image roadmap](scikit-image-roadmap.md) tracks 101 requested tool
-and dimension contracts across seven milestones. It records 21 available,
-4 to extend, and 76 planned. A label cleanup example compacts sparse IDs,
-clears edge components, and measures the retained objects. Label expansion
-and join are next.
+and dimension contracts across seven milestones. It records 23 available,
+4 to extend, and 74 planned. The label examples cover sparse relabeling,
+border clearing, anisotropic expansion, and joins with source ID recovery.
+Random walker segmentation is next.
 Volume work shares physical-grid and sample data contracts with the SimpleITK track.
 
 The [optional vision backend roadmap](optional-vision-backends-roadmap.md)

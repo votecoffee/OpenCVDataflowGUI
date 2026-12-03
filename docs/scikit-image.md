@@ -191,6 +191,34 @@ foreground pixels. Both blocks support up to 10,000 foreground IDs and
 · [Clear border API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.clear_border)
 · [Runnable label cleanup](<../examples/skimage tools/label_cleanup/README.md>)
 
+## Label expansion and segmentation join
+
+**Expand labels** (`skimage.expand_labels`) fills background from the
+nearest foreground seed up to **Distance**. **Spacing Y** and **Spacing X**
+define the units of distance along rows and columns. Existing labels and
+excluded pixels are preserved. A mask or region limits where the block
+writes new labels. Seeds anywhere on the image grid can influence selected
+pixels. Equal-distance ties follow the installed SciPy distance transform.
+**Added mask** marks the newly labeled pixels.
+
+**Join segmentations** (`skimage.join_segmentations`) assigns one joined
+label to each observed pair of source labels. Where both inputs are
+background the output is zero. Where one input is excluded, the output is
+-1 and the pair is omitted from the mappings. Enable **Return mapping** for
+`[joined ID, original ID]` pairs for each input. Both planes must have equal
+dimensions. The default also checks known coordinate frames and tickets.
+**Pixel grid** permits inputs that were aligned independently, with the
+output carrying A's spatial frame and ticket.
+
+Both tools accept 2D uint8, uint16, int16, or int32 labels and emit int32.
+Set an input's background to -1 when zero is a foreground class. Otherwise
+-1 remains excluded. Both tools support up to 2.1 million pixels. The join
+allows 10,000 foreground IDs per input and 10,000 foreground pairs.
+
+[Expand labels API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.expand_labels)
+· [Join segmentations API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.join_segmentations)
+· [Runnable expansion and join](<../examples/skimage tools/label_expansion_join/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

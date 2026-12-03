@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "seeds",
+      "type": "input.file",
+      "name": "Sparse seed IDs",
+      "parameters": {
+        "path": "assets/seeds.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bands",
+      "type": "input.file",
+      "name": "Two-band segmentation",
+      "parameters": {
+        "path": "assets/bands.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        300,
+        240
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "grow",
+      "type": "skimage.expand_labels",
+      "name": "Grow seeds by 6 units",
+      "parameters": {
+        "background_label": 0,
+        "distance": 6.0,
+        "spacing_y": 2.0,
+        "spacing_x": 1.0,
+        "mask_alignment": "same_frame"
+      },
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "labels",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "added_mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "join",
+      "type": "skimage.join_segmentations",
+      "name": "Join expanded seeds with bands",
+      "parameters": {
+        "background_a": 0,
+        "background_b": 0,
+        "alignment": "pixel_grid",
+        "return_mapping": true
+      },
+      "position": [
+        600,
+        0
+      ],
+      "exposed_inputs": [
+        "labels_a",
+        "labels_b"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "map_to_a",
+        "map_to_b"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "measure",
+      "type": "inspect.measure_label_regions",
+      "name": "Measure joined regions",
+      "parameters": {
+        "ignored_labels": [
+          -1,
+          0
+        ],
+        "preview_count": 25
+      },
+      "position": [
+        900,
+        0
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity_image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "count",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Grow seeds and refine label regions",
+      "description": "Original label planes by OpenCVDataflowGUI contributors (MIT). Row spacing is twice column spacing. Each grown seed crosses two bands. The join maps its six foreground IDs back to the original sparse IDs.",
+      "parameters": {},
+      "position": [
+        0,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "seeds",
+      "output": "image",
+      "target": "grow",
+      "input": "labels"
+    },
+    {
+      "source": "grow",
+      "output": "labels",
+      "target": "join",
+      "input": "labels_a"
+    },
+    {
+      "source": "bands",
+      "output": "image",
+      "target": "join",
+      "input": "labels_b"
+    },
+    {
+      "source": "join",
+      "output": "labels",
+      "target": "measure",
+      "input": "labels"
+    }
+  ]
+}
