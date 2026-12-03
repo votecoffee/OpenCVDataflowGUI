@@ -1,0 +1,328 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Calibrate from measured references",
+      "description": "Run Once. Fit one simulated camera chart using D50 Lab and linear Adobe RGB. Compare both corrections on six colors that were not used for fitting.",
+      "parameters": {},
+      "position": [
+        20,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "camera_chart",
+      "type": "input.file",
+      "name": "Camera chart",
+      "parameters": {
+        "path": "assets/camera_chart.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        160
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "camera_holdout",
+      "type": "input.file",
+      "name": "Holdout colors",
+      "parameters": {
+        "path": "assets/camera_holdout.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        590
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "chart",
+      "type": "calibration.detect_color_chart",
+      "name": "Read camera patches",
+      "parameters": {
+        "chart": "macbeth",
+        "maximum_charts": 1,
+        "minimum_charts": 1,
+        "maximum_detection_error": 0.1,
+        "minimum_image_size": 1000,
+        "draw_overlay": true
+      },
+      "position": [
+        275,
+        150
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "charts",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "lab_ref",
+      "type": "calibration.load_ccm_reference",
+      "name": "D50 Lab",
+      "parameters": {
+        "path": "assets/lab_d50_2.json"
+      },
+      "position": [
+        275,
+        330
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "reference",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "lab_fit",
+      "type": "calibration.fit_ccm",
+      "name": "Fit from D50 Lab",
+      "parameters": {
+        "chart_index": 0,
+        "reference_chart": "auto",
+        "reference_rgb": [],
+        "reference_encoding": "srgb",
+        "reference_gamut_policy": "preserve",
+        "matrix_type": "linear",
+        "distance": "linear_rgb",
+        "linearization": "gamma",
+        "gamma": 2.2,
+        "polynomial_degree": 3,
+        "initial": "least_squares",
+        "saturation_low": 0.0,
+        "saturation_high": 0.98,
+        "weights": [],
+        "lightness_weight_exponent": 0.0,
+        "maximum_iterations": 5000,
+        "epsilon": 1e-12
+      },
+      "position": [
+        545,
+        30
+      ],
+      "exposed_inputs": [
+        "patches",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "model",
+        "matrix",
+        "statistics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "lab",
+      "type": "calibration.apply_ccm",
+      "name": "Apply D50 Lab fit",
+      "parameters": {
+        "model": {}
+      },
+      "position": [
+        815,
+        30
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "model"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "adobe_ref",
+      "type": "calibration.load_ccm_reference",
+      "name": "Linear Adobe RGB",
+      "parameters": {
+        "path": "assets/linear_adobe_rgb.json"
+      },
+      "position": [
+        275,
+        620
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "reference",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "adobe_fit",
+      "type": "calibration.fit_ccm",
+      "name": "Fit from Linear Adobe RGB",
+      "parameters": {
+        "chart_index": 0,
+        "reference_chart": "auto",
+        "reference_rgb": [],
+        "reference_encoding": "srgb",
+        "reference_gamut_policy": "preserve",
+        "matrix_type": "linear",
+        "distance": "linear_rgb",
+        "linearization": "gamma",
+        "gamma": 2.2,
+        "polynomial_degree": 3,
+        "initial": "least_squares",
+        "saturation_low": 0.0,
+        "saturation_high": 0.98,
+        "weights": [],
+        "lightness_weight_exponent": 0.0,
+        "maximum_iterations": 5000,
+        "epsilon": 1e-12
+      },
+      "position": [
+        545,
+        320
+      ],
+      "exposed_inputs": [
+        "patches",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "model",
+        "matrix",
+        "statistics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "adobe",
+      "type": "calibration.apply_ccm",
+      "name": "Apply Linear Adobe RGB fit",
+      "parameters": {
+        "model": {}
+      },
+      "position": [
+        815,
+        320
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "model"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "camera_chart",
+      "output": "image",
+      "target": "chart",
+      "input": "image"
+    },
+    {
+      "source": "chart",
+      "output": "charts",
+      "target": "lab_fit",
+      "input": "patches"
+    },
+    {
+      "source": "lab_ref",
+      "output": "reference",
+      "target": "lab_fit",
+      "input": "reference"
+    },
+    {
+      "source": "lab_fit",
+      "output": "model",
+      "target": "lab",
+      "input": "model"
+    },
+    {
+      "source": "camera_holdout",
+      "output": "image",
+      "target": "lab",
+      "input": "image"
+    },
+    {
+      "source": "chart",
+      "output": "charts",
+      "target": "adobe_fit",
+      "input": "patches"
+    },
+    {
+      "source": "adobe_ref",
+      "output": "reference",
+      "target": "adobe_fit",
+      "input": "reference"
+    },
+    {
+      "source": "adobe_fit",
+      "output": "model",
+      "target": "adobe",
+      "input": "model"
+    },
+    {
+      "source": "camera_holdout",
+      "output": "image",
+      "target": "adobe",
+      "input": "image"
+    }
+  ]
+}

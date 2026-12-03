@@ -39,6 +39,10 @@ BINDINGS = {
     "3d.reconstruct_sparse_views": "undistortPoints projectPoints",
     "input.bundler_reconstruction": "projectPoints",
     "calibration.generate_random_pattern": "resize circle fillConvexPoly",
+    "calibration.fit_ccm": (
+        "ccm.ColorCorrectionModel ccm.ColorCorrectionModel.compute "
+        "ccm.ColorCorrectionModel.getRefLinearRGB ccm.ColorCorrectionModel.getMask"
+    ),
     "calibration.detect_random_pattern": (
         "SIFT_create Feature2D.detectAndCompute BFMatcher DescriptorMatcher.knnMatch "
         "DescriptorMatcher.match findHomography convexHull contourArea"

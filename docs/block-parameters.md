@@ -2943,12 +2943,17 @@ Calibration / Color
 
 Inputs: `patches` (data), `reference` (data, optional).
 
+Input `patches` — Detected charts, normalized RGB rows, or a color_patch_samples_v1 record.
+
+Input `reference` — Triplets in sample order or a color_reference_v1 record paired by patch ID.
+
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `chart_index` | `0` | Zero-based index of a detected chart, ordered by detection cost. |
 | `reference_chart` | `"auto"` | `auto`, `macbeth`, `digital_sg`, `vinyl`, `custom` Auto uses the detected chart type, or Macbeth for raw patches. |
-| `reference_rgb` | `[]` | Custom [R,G,B] values in [0, 1], in the same order as the samples. |
-| `reference_encoding` | `"srgb"` | `srgb`, `linear_srgb` |
+| `reference_rgb` | `[]` | Custom triplets in the selected encoding, in sample order. |
+| `reference_encoding` | `"srgb"` | `srgb`, `linear_srgb`, `lab_d50_2`, `lab_d65_2`, `adobe_rgb`, `linear_adobe_rgb`, `rec2020`, `linear_rec2020` Encoding for positional triplets. A named record declares its own. |
+| `reference_gamut_policy` | `"preserve"` | `preserve`, `reject` Preserve target values or reject retained patches outside sRGB. |
 | `matrix_type` | `"linear"` | `linear`, `affine` |
 | `distance` | `"ciede2000"` | `ciede2000`, `cie76`, `cie94_graphic_arts`, `cie94_textiles`, `cmc_1_to_1`, `cmc_2_to_1`, `rgb`, `linear_rgb` |
 | `linearization` | `"gamma"` | `identity`, `gamma`, `color_polynomial` |
@@ -3213,6 +3218,14 @@ Inputs: `calibration` (data).
 | `center_principal_point` | `false` | Center the principal point in optimal mode. |
 | `rotation_vector` | `[0.0, 0.0, 0.0]` | Optional rectification rotation as a Rodrigues vector in radians. |
 | `max_rms_pixels` | `1.0` | Value must be a finite number at least 1e-09. Maximum source calibration reprojection RMS in pixels. |
+
+## Load measured color reference (`calibration.load_ccm_reference`)
+
+Calibration / Color
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | JSON record with the encoding, patch IDs, and measured triplets. |
 
 ## Detect marked checkerboard (`calibration.marked_checkerboard`)
 
