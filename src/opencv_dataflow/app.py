@@ -64,6 +64,13 @@ from .core import DISPLAY_RESULT_FIELDS, Graph, block_display_title
 from .diagnostic_viewer import DiagnosticViewer
 from .diagnostics import exception_message
 from .documentation_editor import DocumentationEditor
+from .editor_history import (
+    EditorHistory,
+    EditorState,
+    restore_presentation,
+    restore_viewports,
+    viewports,
+)
 from .examples import starter_graph
 from .filmstrip_viewer import FilmstripViewer
 from .graphics_layers import RESULT_GRAPHICS, GraphicsBundle
@@ -1875,6 +1882,7 @@ class MainWindow(QMainWindow):
         self._builtin_template_count = len(self.toolblock_templates)
         self.path = None
         self.dirty = False
+        self.history = None
         if recovery_directory is None:
             location = QStandardPaths.StandardLocation.GenericDataLocation
             data_dir = QStandardPaths.writableLocation(location)
@@ -1965,9 +1973,11 @@ class MainWindow(QMainWindow):
         self.scene.selected_block.connect(self.select_block)
         self.scene.edited.connect(self.mark_dirty)
         self.scene.layout_changed.connect(self.mark_layout_dirty)
+        self.scene.viewport_changed.connect(self.mark_view_dirty)
         self.scene.warning.connect(self.warn)
         self.scene.open_block.connect(self.open_block_editor)
         self.make_actions()
+        self.reset_editor_history()
         self.run_state = QLabel("Idle")
         self.run_state.setAccessibleName("Execution state")
         self.statusBar().addPermanentWidget(self.run_state)
@@ -2090,6 +2100,12 @@ class MainWindow(QMainWindow):
             self.edit_actions.append(action)
             if title in ("New", "Open…", "Save"):
                 toolbar.addAction(action)
+        edit_menu = self.menuBar().addMenu("&Edit")
+        self.undo_action = edit_menu.addAction("Undo", lambda: self.step_editor_history(-1))
+        self.undo_action.setShortcuts(QKeySequence.StandardKey.Undo)
+        self.redo_action = edit_menu.addAction("Redo", lambda: self.step_editor_history(1))
+        self.redo_action.setShortcuts(QKeySequence.StandardKey.Redo)
+        self.edit_actions.extend((self.undo_action, self.redo_action))
         toolbar.addSeparator()
         self.run_action = toolbar.addAction("Run once", lambda: self.start_run(False))
         self.run_action.setShortcut("F5")
@@ -2416,10 +2432,81 @@ class MainWindow(QMainWindow):
         self.mark_layout_dirty()
 
     def mark_layout_dirty(self):
-        self.dirty = True
-        if not self.recovery_timer.isActive():
+        try:
+            state = EditorState.capture(self.root_graph)
+            if self.history is None:
+                self.history = EditorHistory(state, clean=False)
+            else:
+                self.history.record(state)
+        except (Exception, SystemExit) as exc:
+            self.history = None
+            self.statusBar().showMessage(f"Could not record undo history · {exception_message(exc)}")
+        self.update_history_actions()
+        self.update_editor_dirty()
+
+    def reset_editor_history(self, *, clean=True):
+        try:
+            self.history = EditorHistory(EditorState.capture(self.root_graph), clean=clean)
+        except (Exception, SystemExit) as exc:
+            self.history = None
+            self.statusBar().showMessage(f"Could not start undo history · {exception_message(exc)}")
+        self.update_history_actions()
+
+    def update_history_actions(self):
+        for direction, action in ((-1, self.undo_action), (1, self.redo_action)):
+            action.setEnabled(
+                not self.runner and not self.closing
+                and self.history is not None and self.history.adjacent(direction) is not None
+            )
+
+    def editor_scope(self):
+        return tuple(getattr(owner, "_parent_node_id", owner.id) for _, owner in self.graph_stack)
+
+    def mark_view_dirty(self):
+        if self.history is not None:
+            self.history.current.views[self.editor_scope()] = copy.deepcopy(self.graph.viewport)
+        self.update_editor_dirty()
+
+    def update_editor_dirty(self):
+        dirty = self.history is None or not self.history.is_saved(self.root_graph)
+        if dirty and not self.recovery_timer.isActive():
             self.recovery_timer.start()
+        elif self.dirty and not dirty:
+            self.clear_autosaves()
+        self.dirty = dirty
         self.update_title()
+
+    def step_editor_history(self, direction):
+        if self.runner or self.closing:
+            return
+        self.scene.finish_layout_drag()
+        target = self.history.adjacent(direction) if self.history is not None else None
+        if target is None:
+            return
+        selected = self.inspector.block.id if self.inspector.block else None
+        try:
+            previous = EditorState.capture(self.root_graph)
+            if restore_presentation(self.root_graph, previous, target):
+                self.scene.rebuild(selected)
+                self.inspector.refresh_image_popouts()
+            else:
+                current = self.root_graph
+                graph = Graph.from_dict(
+                    json.loads(target.content), self.registry, project_dir=current.project_dir
+                )
+                restore_viewports(graph, target, viewports(current))
+                graph.bind_ticket_results(current.ticket_results)
+                graph.bind_activity(current.activity)
+                graph.filmstrip = current.filmstrip
+                graph.adopt_program_runtime(current)
+                self.bind_editor_graph(graph, self.editor_scope(), selected)
+        except (Exception, SystemExit) as exc:
+            self.warn(f"Could not restore the edit · {exception_message(exc)}")
+            return
+        self.history.index += direction
+        self.update_history_actions()
+        self.update_editor_dirty()
+        self.statusBar().showMessage("Edit undone" if direction < 0 else "Edit redone", 3000)
 
     def write_autosave(self):
         if self.dirty:
@@ -2462,16 +2549,23 @@ class MainWindow(QMainWindow):
             return self.save_project(preserve_autosave=preserve_autosave)
         return response == QMessageBox.StandardButton.Discard
 
-    def replace_graph(self, graph, path=None, *, recovered=None):
+    def bind_editor_graph(self, graph, scope=(), selected=None):
         self.inspector.close_image_popouts()
+        self.inspector.stop_previews(wait=True)
         self.root_graph.close()
         self.graph_stack = []
-        self.show_graph(graph)
-        self.populate_library()
-        self.path, self.dirty = path, False
-        self.clear_autosaves(recovered.snapshot if recovered else None)
-        recovered_source = recovered.source if recovered else path
-        self.recovery = ProjectRecovery(self.recovery.directory, recovered_source)
+        current = graph
+        for key in scope:
+            owner = current.blocks.get(key)
+            if isinstance(owner, ParallelInspect):
+                owner = owner.inspection
+                owner._parent_node_id = key
+            if not isinstance(owner, ToolBlock):
+                selected = None
+                break
+            self.graph_stack.append((current, owner))
+            current = owner.graph
+        self.show_graph(current, selected)
         self.profile_choice.blockSignals(True)
         self.profile_choice.setCurrentText(graph.run_profile.name)
         self.profile_choice.blockSignals(False)
@@ -2481,8 +2575,18 @@ class MainWindow(QMainWindow):
         )
         self.project_graphics_choice.blockSignals(False)
         self.filmstrip_view.capture.setChecked(graph.run_profile.name != "lean")
+        self.filmstrip_view.refresh()
+        self.refresh_production()
+
+    def replace_graph(self, graph, path=None, *, recovered=None):
+        self.bind_editor_graph(graph)
+        self.populate_library()
+        self.path, self.dirty = path, False
+        self.clear_autosaves(recovered.snapshot if recovered else None)
+        recovered_source = recovered.source if recovered else path
+        self.recovery = ProjectRecovery(self.recovery.directory, recovered_source)
+        self.reset_editor_history(clean=recovered is None)
         self.update_title()
-        self.view.restore_view()
         self.statusBar().showMessage(f"Job ready · {len(graph.blocks)} blocks")
 
     def new_project(self):
@@ -2534,7 +2638,7 @@ class MainWindow(QMainWindow):
             recovered.graph.close()
             return
         self.replace_graph(recovered.graph, recovered=recovered)
-        self.mark_layout_dirty()
+        self.update_editor_dirty()
         message = (
             "Recovered an earlier autosave" if recovered.snapshot != selected_path
             else "Recovered autosaved project"
@@ -2560,8 +2664,14 @@ class MainWindow(QMainWindow):
             self.path, self.dirty = path, False
             self.clear_autosaves(preserve_autosave)
             self.recovery = ProjectRecovery(self.recovery.directory, path)
-            if self.root_graph.project_dir != previous_directory:
+            directory_changed = self.root_graph.project_dir != previous_directory
+            if directory_changed:
                 self.inspector.close_plugin_dialog()
+            if self.history is None or (directory_changed and previous_directory is not None):
+                self.reset_editor_history()
+            else:
+                self.history.mark_saved(EditorState.capture(self.root_graph))
+                self.update_history_actions()
             self.update_title()
             return True
         except Exception as exc:
@@ -2806,6 +2916,7 @@ class MainWindow(QMainWindow):
         self.project_graphics_choice.setEnabled(True)
         self.branch_workers_choice.setEnabled(True)
         self.update_navigation()
+        self.update_history_actions()
         if error is not None:
             self.warn(error)
         if self.closing:

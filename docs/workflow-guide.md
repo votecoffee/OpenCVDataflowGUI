@@ -105,6 +105,25 @@ exposed graphics to a separate public terminal.
 
 ## Project exports and workspace
 
+### Undo and redo project edits
+
+Use **Edit → Undo** and **Edit → Redo** to step through applied block
+configurations, connections, node moves, grouping, and edits inside
+ToolBlocks. A canvas drag counts as one edit. Pan and zoom stay where you
+left them. In an inspector text field, the keyboard shortcuts edit the
+draft text until you leave the field or apply the configuration.
+
+On Windows, use **Ctrl+Z** to undo and **Ctrl+Y** to redo with canvas focus.
+Undo and redo pause while the job runs. Moving, resizing, and grouping nodes
+preserve block results. After undoing a processing edit, run the job to
+refresh its results. The ticket and filmstrip history remain available
+during the session.
+
+The editor keeps up to 50 undo steps in memory and prunes older steps when
+snapshots exceed 32 MiB. Saving in the same folder keeps your undo history.
+Opening another job, recovering a job, or saving a previously located job
+to another folder starts a new history.
+
 ### Recover unsaved edits
 
 The editor writes an autosave about 15 seconds after an applied configuration

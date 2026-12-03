@@ -490,6 +490,7 @@ class CanvasScene(QGraphicsScene):
     open_block = Signal(object)
     edited = Signal()
     layout_changed = Signal()
+    viewport_changed = Signal()
     warning = Signal(str)
 
     def __init__(self, graph):
@@ -499,6 +500,8 @@ class CanvasScene(QGraphicsScene):
         self.wires = []
         self.groups = {}
         self._moving_nodes = False
+        self._dragging_layout = False
+        self._layout_pending = False
         self.locked = False
         self.drag_socket = None
         self.drag_path = None
@@ -530,6 +533,7 @@ class CanvasScene(QGraphicsScene):
         super().helpEvent(event)
 
     def rebuild(self, selected=None):
+        self._dragging_layout = self._layout_pending = False
         self.drag_socket = None
         self.drag_path = None
         self.clear()
@@ -571,7 +575,28 @@ class CanvasScene(QGraphicsScene):
         for group in self.groups.values():
             group.refresh()
         self.expand_workspace()
-        self.layout_changed.emit()
+        if self._dragging_layout:
+            self._layout_pending = True
+        else:
+            self.layout_changed.emit()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.finish_layout_drag()
+        super().mousePressEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._dragging_layout = isinstance(self.mouseGrabberItem(), (Node, NodeGroup))
+
+    def mouseReleaseEvent(self, event):
+        super().mouseReleaseEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.finish_layout_drag()
+
+    def finish_layout_drag(self):
+        self._dragging_layout = False
+        if self._layout_pending:
+            self._layout_pending = False
+            self.layout_changed.emit()
 
     def auto_arrange(self):
         if self.locked or not self.nodes:
@@ -821,11 +846,13 @@ class CanvasView(QGraphicsView):
         if self._restoring or not self.isVisible():
             return
         center = self.mapToScene(self.viewport().rect().center())
-        self.scene().graph.viewport = {
+        viewport = {
             "center": [center.x(), center.y()],
             "zoom": max(0.005, min(3.0, self.transform().m11())),
         }
-        self.scene().layout_changed.emit()
+        if viewport != self.scene().graph.viewport:
+            self.scene().graph.viewport = viewport
+            self.scene().viewport_changed.emit()
 
     def restore_view(self):
         saved = self.scene().graph.viewport

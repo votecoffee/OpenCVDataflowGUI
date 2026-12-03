@@ -897,6 +897,18 @@ class Graph:
         self._program_runtime = owner._ensure_program_runtime()
         self._owns_program_runtime = False
 
+    def adopt_program_runtime(self, previous):
+        """Preserve owned services when rebuilding an unchanged program."""
+        if (
+            previous is not self and previous._owns_program_runtime and self._owns_program_runtime
+            and self._program_runtime is None and self.program == previous.program
+            and self.project_dir == previous.project_dir
+        ):
+            self._program_runtime = previous._program_runtime
+            self._program_last_status = previous._program_last_status
+            previous._program_runtime = None
+            previous._program_last_status = None
+
     def stop_program(self):
         if self._program_runtime is not None and self._owns_program_runtime:
             for block in self.blocks.values():
