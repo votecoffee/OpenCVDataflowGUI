@@ -5326,6 +5326,11 @@ available, 4 to extend, and 87 planned. Start with rolling-ball restoration,
 TV denoising, and label utilities. Volume work shares physical-grid and sample
 data contracts with the SimpleITK track.
 
+The [optional vision backend roadmap](optional-vision-backends-roadmap.md)
+adds `pytesseract`, `pyzbar`, `pupil-apriltags`, `mahotas`, and `insightface`.
+Each entry identifies the existing workflow to reuse and the native runtime,
+asset, and result checks needed before release.
+
 Work through older [LearnOpenCV tutorials](https://github.com/spmallick/learnopencv)
 that teach reusable OpenCV workflows. Build and run a graph for each selected
 topic. Use a known result or a before-and-after measurement to verify it. Add a
@@ -5822,6 +5827,7 @@ the viewer. [Completed milestone](https://github.com/votecoffee/OpenCVDataflowGU
 | --- | --- | --- |
 | [SimpleITK medical imaging](simpleitk-roadmap.md) | M1 foundation shipped in `dcc8c5a`: twelve blocks and nine labeled MRI examples. Continue DICOM/metadata persistence, volumetric processing/review and registration in [#19](https://github.com/votecoffee/OpenCVDataflowGUI/issues/19). | Physical geometry, tags and ticket provenance remain explicit; public ground truth and native/independent checks qualify each path. Separate from OpenCV coverage. |
 | [scikit-image inspection and volumes](scikit-image-roadmap.md) | Restoration, segmentation, morphology, features, registration/tomography, color/intensity, and native volume operations. | Runnable examples cover native parity, known geometry or intensity truth, payload preservation, and supported dimensions. |
+| [Optional vision backends](optional-vision-backends-roadmap.md) | Additional OCR, barcode, AprilTag, texture, and local face analysis backends. | Each library has a qualified runtime path, a runnable example, and result checks against fixtures or an existing backend. |
 | [Reliable acquisition and replay](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/3) | Independent camera workers, bounded queues, timestamp-window matching, backend enumeration and triggers, multi-source recordings and validation bundles. [#5](https://github.com/votecoffee/OpenCVDataflowGUI/issues/5), [#6](https://github.com/votecoffee/OpenCVDataflowGUI/issues/6) | A stalled source cannot stall another source or coordination deadlines. Replay reproduces ticket outcomes and failure reasons. Physical synchronization needs separate backend and trigger evidence. |
 | [Editor and reusable jobs](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/4) | Recoverable autosaves, editor undo/redo, and versioned project migration satisfy [#7](https://github.com/votecoffee/OpenCVDataflowGUI/issues/7). ToolBlocks now expose typed processing parameters. Continue explicit boundaries, dynamic bindings, and versioned plugin contracts in [#8](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8). | Existing and nested jobs round-trip with their layout and interfaces. Interrupted saves can be recovered. Start alongside acquisition. |
 | [Production runtime and validation](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/5) | Program lifecycle scripts and owned services now provide first-run startup and program/application-close cleanup. The [Windows operator runtime](operator-runtime.md) adds an offline installer, operator/CLI parity, process-tree deadlines and durable SQLite ticket history with retention. Continue portable job/asset manifests, richer routing and hardware pilot acceptance. [#9](https://github.com/votecoffee/OpenCVDataflowGUI/issues/9), [#10](https://github.com/votecoffee/OpenCVDataflowGUI/issues/10), [#11](https://github.com/votecoffee/OpenCVDataflowGUI/issues/11) | Operator and headless runs agree on the same package. An unattended replay pilot survives restart and sink failures, preserves decision provenance, and reports latency, throughput and memory. Depends on replay and compatible job files. |
