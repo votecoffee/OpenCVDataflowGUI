@@ -45,6 +45,31 @@ and the signed residual range.
 [Native rolling-ball API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.rolling_ball)
 · [Runnable 16-bit fixture](<../examples/skimage tools/rolling_ball/README.md>)
 
+## Total variation denoising
+
+**TV denoise (Chambolle)** and **TV denoise (Bregman)** preserve the image grid
+and channel order. Choose a weight, stopping tolerance, iteration limit, and
+channel-axis mode. With **Auto**, the solver treats 2D inputs as grayscale and
+denoises the final RGB or BGR channels independently on color input. Alpha
+passes through. Bregman adds a choice of isotropic or anisotropic variation
+and runs a fresh solve per color plane to avoid channel-order dependence.
+Larger Chambolle weights and smaller Bregman weights increase smoothing.
+
+Both blocks accept finite uint8, uint16, int16, float32, or float64 images.
+The solver divides integers by their dtype maximum and works directly in
+original float intensity units. Both emit the source dtype by default.
+Integer outputs are scaled back, rounded, and clipped to their dtype range.
+Choose **float64** to retain fractional results in original source units.
+Mask and region select which pixels to replace using the full-frame solution.
+
+Both image axes must be at least two pixels. The limits are 2.1 million pixels,
+16,384 pixels per axis, and 400 million input intensity samples multiplied by
+maximum iterations. Float samples must be within ±1e6.
+
+[Chambolle API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.denoise_tv_chambolle)
+· [Bregman API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.denoise_tv_bregman)
+· [Runnable comparison with OpenCV TV-L1](<../examples/skimage tools/tv_denoising/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

@@ -1,14 +1,24 @@
 """Bounded scikit-image restoration for 2D inspection images."""
 
 import math
+from abc import abstractmethod
 
 import numpy as np
 
 from .core import Block, Port, Result
 from .images import DepthArray, image_format
 from .parameter_validation import NumericRange, ValidationError
-from .selection import selection_mask
+from .processing import encoded_result, image_value
+from .selection import RegionalOperation, selection_mask
 from .skimage_regions import INSTALL
+
+
+def _restoration_module():
+    try:
+        from skimage import restoration
+    except ImportError as exc:
+        raise RuntimeError(INSTALL) from exc
+    return restoration
 
 
 class RollingBall(Block):
@@ -126,10 +136,7 @@ class RollingBall(Block):
         if not valid.any():
             raise ValidationError("Rolling-ball selection has no finite image samples")
 
-        try:
-            from skimage import restoration
-        except ImportError as exc:
-            raise RuntimeError(INSTALL) from exc
+        restoration = _restoration_module()
         kernel = (
             restoration.ellipsoid_kernel(kernel_shape, float(p["kernel_intensity"]))
             if ellipsoid
@@ -176,3 +183,136 @@ class RollingBall(Block):
             },
             message=f"Rolling-ball background · {valid_pixels} valid pixels",
         )
+
+
+class _TotalVariation(RegionalOperation, Block):
+    category = block_type = "Image processing"
+    subtype = "Restoration"
+    inputs = (
+        Port("image"),
+        Port("mask", required=False, required_when_connected=True),
+        Port("region", "data", required=False, required_when_connected=True),
+    )
+    outputs = (Port("image"),)
+    preview_safe = parallel_safe = True
+    defaults = {"iterations": 60, "channel_axis": "auto", "output_depth": "preserve"}
+    parameter_choices = {
+        "channel_axis": ("auto", "none", "last"),
+        "output_depth": ("preserve", "float64"),
+    }
+    parameter_ranges = {
+        "weight": NumericRange(1e-6, 1e4),
+        "tolerance": NumericRange(1e-12, 1),
+        "iterations": NumericRange(1, 200, whole=True),
+    }
+    parameter_help = {
+        "iterations": "Maximum solver iterations. The image sample count multiplied by iterations "
+        "must fit within 400 million.",
+        "channel_axis": "Auto detects the layout. None expects 2D grayscale. Last expects color "
+        "channels on the final axis and processes them independently.",
+        "output_depth": "Preserve the input dtype or return float64 in original intensity units.",
+    }
+    input_help = {
+        "image": "Finite grayscale or RGB/BGR(A) in uint8, uint16, int16, float32 or float64. "
+        "Alpha is copied. Integer samples are scaled by their dtype maximum inside the solver.",
+        "mask": "Select pixels to replace. The solver uses the full image and keeps the original "
+        "pixels outside the selection.",
+        "region": "Select a rectangle, circle or polygon. Intersects a wired mask.",
+    }
+
+    def process(self, inputs):
+        source = inputs["image"]
+        rows, cols = source.shape[:2]
+        if min(rows, cols) < 2 or max(rows, cols) > 16384 or rows * cols > 2_100_000:
+            raise ValidationError(
+                "TV denoise needs at least 2×2 pixels and supports up to "
+                "2.1M pixels and 16384 pixels per axis"
+            )
+        array = image_value(source)
+        color = array.ndim == 3
+        encoding = image_format(source)
+        if color and encoding not in ("rgb", "bgr", "rgba", "bgra"):
+            raise ValidationError("Convert HSV/Lab to grayscale or RGB/BGR before TV denoising")
+        p = self.parameters
+        if p["channel_axis"] not in ("auto", "last" if color else "none"):
+            raise ValidationError("Channel axis disagrees with image layout", "channel_axis")
+        samples = array[..., :3] if color else array
+        if samples.size * p["iterations"] > 400_000_000:
+            raise ValidationError("TV denoising work exceeds the limit. Reduce image or iterations")
+        limits = np.iinfo(array.dtype) if array.dtype.kind in "iu" else None
+        if limits is None and np.any(np.abs(samples) > 1e6):
+            raise ValidationError("Float TV denoising intensities must be within +/-1e6")
+        image = samples.astype(np.float64)
+        if limits is not None:
+            image /= limits.max
+        options = {
+            "weight": float(p["weight"]),
+            "eps": float(p["tolerance"]),
+            "max_num_iter": int(p["iterations"]),
+            "channel_axis": -1 if color else None,
+        }
+        output = self._denoise(_restoration_module(), image, options)
+        if limits is not None:
+            output *= limits.max
+        if not np.isfinite(output).all():
+            raise ValidationError("TV denoising did not produce finite results")
+        if p["output_depth"] == "preserve":
+            if limits is not None:
+                output = np.clip(np.rint(output), limits.min, limits.max)
+            output = output.astype(array.dtype, copy=False)
+        if color and array.shape[2] == 4:
+            output = np.concatenate((output, array[..., 3:]), axis=2)
+        return encoded_result(output, source, message=f"Denoised {cols}×{rows} pixels")
+
+    @abstractmethod
+    def _denoise(self, restoration, image, options):
+        raise NotImplementedError
+
+
+class TVChambolle(_TotalVariation):
+    type_id, title = "skimage.denoise_tv_chambolle", "TV denoise (Chambolle)"
+    process_inputs_readonly = True
+    defaults = {**_TotalVariation.defaults, "weight": 0.1, "tolerance": 2e-4}
+    parameter_help = {
+        **_TotalVariation.parameter_help,
+        "weight": "Larger values smooth more. Uses scaled integer or original float samples.",
+        "tolerance": "Stop when the energy change is smaller than this fraction of initial energy.",
+    }
+
+    def _denoise(self, restoration, image, options):
+        return restoration.denoise_tv_chambolle(image, **options)
+
+
+class TVBregman(_TotalVariation):
+    type_id, title = "skimage.denoise_tv_bregman", "TV denoise (Bregman)"
+    process_inputs_readonly = True
+    defaults = {
+        **_TotalVariation.defaults,
+        "weight": 5.0,
+        "tolerance": 1e-3,
+        "variation": "isotropic",
+    }
+    parameter_choices = {
+        **_TotalVariation.parameter_choices,
+        "variation": ("isotropic", "anisotropic"),
+    }
+    parameter_help = {
+        **_TotalVariation.parameter_help,
+        "weight": "Smaller values smooth more. Uses scaled integer or original float samples.",
+        "tolerance": "Stop when the solver's L2 change measure falls below this tolerance.",
+        "variation": "Isotropic combines gradients by magnitude. Anisotropic penalizes each "
+        "spatial direction separately.",
+    }
+
+    def _denoise(self, restoration, image, options):
+        solve = restoration.denoise_tv_bregman
+        settings = {**options, "isotropic": self.parameters["variation"] == "isotropic"}
+        if settings["channel_axis"] is None:
+            return solve(image, **settings)
+        # scikit-image 0.26 reuses work buffers across channels, making this
+        # native color path sensitive to channel order. Solve fresh per plane.
+        settings["channel_axis"] = None
+        output = np.empty_like(image)
+        for channel in range(image.shape[-1]):
+            output[..., channel] = solve(image[..., channel], **settings)
+        return output

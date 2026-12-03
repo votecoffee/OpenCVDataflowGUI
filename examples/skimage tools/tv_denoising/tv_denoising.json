@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "clean",
+      "type": "input.file",
+      "name": "Clean reference",
+      "parameters": {
+        "path": "assets/clean.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        360,
+        -250
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "noisy",
+      "type": "input.file",
+      "name": "Noisy observation",
+      "parameters": {
+        "path": "assets/noisy.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        250
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "chambolle",
+      "type": "skimage.denoise_tv_chambolle",
+      "name": "TV Chambolle",
+      "parameters": {
+        "iterations": 60,
+        "channel_axis": "auto",
+        "output_depth": "preserve",
+        "weight": 0.04,
+        "tolerance": 0.0002
+      },
+      "position": [
+        360,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "chambolle_mse",
+      "type": "inspect.image_quality",
+      "name": "TV Chambolle error",
+      "parameters": {
+        "metric": "mse",
+        "mask_alignment": "same_frame",
+        "check_threshold": false,
+        "threshold": 0.95,
+        "peak_value": 255.0
+      },
+      "position": [
+        720,
+        0
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bregman",
+      "type": "skimage.denoise_tv_bregman",
+      "name": "TV Bregman",
+      "parameters": {
+        "iterations": 60,
+        "channel_axis": "auto",
+        "output_depth": "preserve",
+        "weight": 8.0,
+        "tolerance": 0.001,
+        "variation": "isotropic"
+      },
+      "position": [
+        360,
+        245
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bregman_mse",
+      "type": "inspect.image_quality",
+      "name": "TV Bregman error",
+      "parameters": {
+        "metric": "mse",
+        "mask_alignment": "same_frame",
+        "check_threshold": false,
+        "threshold": 0.95,
+        "peak_value": 255.0
+      },
+      "position": [
+        720,
+        245
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tvl1",
+      "type": "cv.denoise_tvl1",
+      "name": "OpenCV TV-L1",
+      "parameters": {
+        "lambda_weight": 1.0,
+        "iterations": 60
+      },
+      "position": [
+        360,
+        490
+      ],
+      "exposed_inputs": [
+        "image",
+        "observations",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "observation_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tvl1_mse",
+      "type": "inspect.image_quality",
+      "name": "OpenCV TV-L1 error",
+      "parameters": {
+        "metric": "mse",
+        "mask_alignment": "same_frame",
+        "check_threshold": false,
+        "threshold": 0.95,
+        "peak_value": 255.0
+      },
+      "position": [
+        720,
+        490
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare TV denoisers on a noisy target",
+      "description": "Original synthetic target by OpenCVDataflowGUI contributors (MIT). Three branches suppress the same seeded noise. Compare their images and mean squared error against the clean reference.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "noisy",
+      "output": "image",
+      "target": "chambolle",
+      "input": "image"
+    },
+    {
+      "source": "chambolle",
+      "output": "image",
+      "target": "chambolle_mse",
+      "input": "image_a"
+    },
+    {
+      "source": "clean",
+      "output": "image",
+      "target": "chambolle_mse",
+      "input": "image_b"
+    },
+    {
+      "source": "noisy",
+      "output": "image",
+      "target": "bregman",
+      "input": "image"
+    },
+    {
+      "source": "bregman",
+      "output": "image",
+      "target": "bregman_mse",
+      "input": "image_a"
+    },
+    {
+      "source": "clean",
+      "output": "image",
+      "target": "bregman_mse",
+      "input": "image_b"
+    },
+    {
+      "source": "noisy",
+      "output": "image",
+      "target": "tvl1",
+      "input": "image"
+    },
+    {
+      "source": "tvl1",
+      "output": "image",
+      "target": "tvl1_mse",
+      "input": "image_a"
+    },
+    {
+      "source": "clean",
+      "output": "image",
+      "target": "tvl1_mse",
+      "input": "image_b"
+    }
+  ]
+}
