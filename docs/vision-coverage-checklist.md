@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 173 | 1 | 1 | 175 | 98.9% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 96 | 5 | 1 | 102 | 94.1% |
-| **Overall** | 462 | 6 | 2 | 470 | 98.3% |
+| 4. Selected contrib | 97 | 5 | 0 | 102 | 95.1% |
+| **Overall** | 463 | 6 | 1 | 470 | 98.5% |
 
 <!-- coverage-summary:end -->
 
@@ -742,7 +742,7 @@ fixture or result needed to close the item.
 | --- | --- | --- | --- | --- |
 | S4-98 | Preserve local contrast in unevenly lit images | bioinspired.Retina.applyFastToneMapping | Complete | cv.tonemap_retina qualifies native gray and color parity, source-aligned mask/region output and stateless execution. A lossless 16-bit plate compares contrast, clipping and false-edge response against linear conversion. |
 | S4-99 | Register low-texture views from line correspondences | line_descriptor matches and robust affine fitting from supporting lines | Complete | inspect.register_line_matches qualifies disjoint reversed fragments, false matches, line degeneracy, source-to-reference transfer and withheld transforms on weak consensus. The saved two-view example retains 21 of 24 matches and transfers five held-out marks within 0.15 px. |
-| S4-100 | Recover masked image samples with explicit restoration support | ft.FT02D_iteration and its output support mask | Planned | Restore holes on a known image and report which samples each iteration can support. Verify convergence or bounded stop, unchanged measured samples, and unsupported regions when valid neighbors are insufficient. |
+| S4-100 | Recover masked image samples with explicit restoration support | ft.FT02D_iteration and its output support mask | Complete | cv.fuzzy_inpaint qualifies native coverage, repaired and unsupported masks, repair pass, bounded stopping, and unchanged measured pixels. A saved graph hands off the 35 pixels left unsupported after one pass of a 49-pixel repair. |
 
 ### Reference spaces and color profile verification
 

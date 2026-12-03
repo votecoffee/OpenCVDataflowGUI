@@ -428,6 +428,8 @@ with pinned language data and compares word geometry and confidence against the 
 source-to-normalized transforms and aligns independently drawn affine-equivalent silhouettes.
 [Fuzzy restoration](<../examples/opencv tools/fuzzy_restoration/README.md>) measures noise
 suppression and selected repairs by native one-step and bounded adaptive transforms.
+[Fuzzy restoration with support masks](<../examples/opencv tools/fuzzy_support/README.md>)
+tracks the validity of each output pixel and resumes a bounded partial repair.
 [Hierarchical feature-selection segmentation](<../examples/opencv tools/hfs_segmentation/README.md>)
 qualifies CPU region IDs and boundaries and feeds them to label measurements.
 [Multiscale image registration](<../examples/opencv tools/mapper_registration/README.md>)

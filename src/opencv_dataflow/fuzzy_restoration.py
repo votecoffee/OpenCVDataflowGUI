@@ -54,7 +54,7 @@ def _native():
     return api
 
 
-def _signal(source):
+def _signal(source, known=None):
     image = image_value(source, _DEPTHS)
     encoding = image_format(source)
     channels = image.shape[2] if image.ndim == 3 else 1
@@ -65,6 +65,8 @@ def _signal(source):
     if channels == 4 and metadata(source).get("alpha_representation", "straight") != "straight":
         raise ValidationError("Unassociate premultiplied alpha before fuzzy restoration")
     colors = image[..., :3] if image.ndim == 3 else image
+    if known is not None:
+        colors = np.where(known[..., None] if colors.ndim == 3 else known, colors, 0)
     scale = max(1.0, float(np.abs(colors).max())) if colors.dtype == np.float32 else 1.0
     return image, encoding, np.ascontiguousarray(colors, dtype=np.float32) / scale, scale
 
@@ -173,9 +175,25 @@ class FuzzyInpaint(ImageTool):
     type_id, title, subtype = "cv.fuzzy_inpaint", "Fuzzy inpainting", "Filters"
     description = "Repair selected pixels with fuzzy transforms and a bounded radius search."
     inputs = _INPUTS
-    outputs = (Port("image"), Port("repair_mask", visual_type="mask"), Port("report", "data"))
-    defaults = {"algorithm": "iterative", "radius": 2, "maximum_radius": 16}
-    parameter_choices = {"algorithm": ("one_step", "multi_step", "iterative")}
+    outputs = (
+        Port("image"),
+        Port("repair_mask", visual_type="mask"),
+        Port("report", "data"),
+        Port("support_mask", visual_type="mask"),
+        Port("unsupported_mask", visual_type="mask"),
+        Port("repair_pass"),
+        Port("complete", "boolean"),
+    )
+    defaults = {
+        "algorithm": "iterative",
+        "radius": 2,
+        "maximum_radius": 16,
+        "incomplete_policy": "error",
+    }
+    parameter_choices = {
+        "algorithm": ("one_step", "multi_step", "iterative"),
+        "incomplete_policy": ("error", "emit_partial"),
+    }
     parameter_ranges = {
         "radius": NumericRange(1, 64, whole=True),
         "maximum_radius": NumericRange(1, 64, whole=True),
@@ -185,18 +203,33 @@ class FuzzyInpaint(ImageTool):
         "Iterative also reuses completed estimates.",
         "radius": "Starting radius of the triangular membership kernel in pixels.",
         "maximum_radius": "Inclusive upper radius for the adaptive methods.",
+        "incomplete_policy": "Report an error, or emit supported repairs with a failed result.",
     }
     input_help = {
         "image": "uint8, uint16 or float32 intensity or color. Straight alpha is preserved.",
         "mask": "Nonzero pixels are missing. The rest are measured context.",
-        "region": "Select a repair area. With a mask, their intersection is repaired.",
+        "region": "Limit writes to this area. Missing samples outside it remain unsupported.",
     }
     output_help = {
         "repair_mask": "Synthesized pixels on the source grid.",
-        "report": "Algorithm, successful radius and number of passes.",
+        "support_mask": "Known input pixels plus successfully synthesized pixels.",
+        "unsupported_mask": "Missing pixels still unsupported, including holes outside the region.",
+        "repair_pass": "One-based pass that produced each repair. Other pixels are zero.",
+        "report": "Requested, repaired and unresolved counts, pass history, and stopping reason.",
+        "complete": "True when every requested repair has support.",
     }
     payload_reference = "image"
     preview_safe = parallel_safe = process_inputs_readonly = True
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.exposed_outputs = [
+            "image",
+            "repair_mask",
+            "report",
+            "support_mask",
+            "unsupported_mask",
+        ]
 
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
@@ -206,7 +239,7 @@ class FuzzyInpaint(ImageTool):
                 "Maximum radius must be at least the start radius", "radius", "maximum_radius"
             )
 
-    def _reconstruct(self, signal, known):
+    def _reconstruct(self, signal, known, requested, repair_pass, report):
         p, api = self.parameters, _native()
         method = p["algorithm"]
         first = int(p["radius"])
@@ -215,63 +248,144 @@ class FuzzyInpaint(ImageTool):
             raise ValidationError("Radius one has no neighboring support for inpainting", "radius")
         channels = signal.shape[2] if signal.ndim == 3 else 1
         h, w = signal.shape[:2]
-        cost = 0
-        passes = 0
+        work_mask = known.astype(np.uint8)
+        cost = repaired = 0
+        estimates = signal
+        trace = report["pass_history"]
+        report["stop_reason"] = "one_step" if method == "one_step" else "maximum_radius"
         for radius in range(max(first, 2), last + 1):
+            if self._cancelled():
+                raise InterruptedError("Fuzzy restoration cancelled")
             bottom, right, work = _padding_and_work(signal, radius, radius)
+            if cost + work > _TAP_BUDGET:
+                report["stop_reason"] = "work_budget"
+                break
             cost += work
-            if cost > _TAP_BUDGET:
-                raise ValidationError(
-                    "Crop the image or reduce the adaptive radius budget", "maximum_radius"
-                )
-            passes += 1
             extended = _extend(signal, bottom, right)
-            mask = _extend(known, bottom, right)
-            if method == "one_step":
-                output = api.inpaint(extended, mask, radius, api.LINEAR, api.ONE_STEP)[:h, :w]
-                if not np.isfinite(output).all():
-                    raise ValidationError(
-                        "One-step support is incomplete. Increase the radius.", "radius"
-                    )
-                return output, radius, passes
+            mask = _extend(work_mask, bottom, right)
             kernel = api.createKernel(api.LINEAR, radius, channels)
             missing, result, coverage = api.FT02D_iteration(extended, kernel, mask, False)
+            if (
+                type(missing) is not int
+                or missing < 0
+                or result is None
+                or result.shape != extended.shape
+                or result.dtype != np.float32
+                or coverage is None
+                or coverage.shape != mask.shape
+                or coverage.dtype != np.uint8
+            ):
+                raise ValidationError("OpenCV returned invalid fuzzy estimates or support")
             output = result[:h, :w]
+            available = requested & (coverage[:h, :w] != 0)
+            if not np.isfinite(output[available]).all():
+                raise ValidationError("OpenCV returned nonfinite supported estimates")
+            step = len(trace) + 1
             if method == "iterative":
-                signal[known == 0] = output[known == 0]
-                known = np.ascontiguousarray(coverage[:h, :w])
-            if missing == 0:
-                return signal if method == "iterative" else output, radius, passes
-        raise ValidationError(
-            "Fuzzy repair still lacks support at the maximum radius", "maximum_radius"
-        )
+                available &= repair_pass == 0
+                added = int(np.count_nonzero(available))
+                signal[available] = output[available]
+                work_mask[available] = 1
+                repair_pass[available] = step
+                proposed = repaired + added
+            else:
+                proposed = int(np.count_nonzero(available))
+                if proposed > repaired:
+                    estimates = output
+                    repair_pass.fill(0)
+                    repair_pass[available] = step
+            if proposed > repaired:
+                repaired = proposed
+                report["used_radius"] = radius
+            trace.append(
+                {
+                    "radius": radius,
+                    "supported_requested_pixels": proposed,
+                    "retained_repairs": repaired,
+                    "undefined_components": missing,
+                }
+            )
+            if repaired == report["requested_pixels"]:
+                report["stop_reason"] = "complete"
+                break
+        return estimates
 
     def process(self, inputs):
         source = inputs["image"]
-        image, encoding, signal, scale = _signal(source)
         mask = selection_mask(inputs, source)
         if mask is None:
             raise ValidationError("Connect a mask or region to repair")
-        selected = mask != 0
-        count = int(np.count_nonzero(selected))
+        requested = mask != 0
+        known = inputs.get("mask", mask) == 0
+        image, encoding, signal, scale = _signal(source, known)
+        count = int(np.count_nonzero(requested))
         report = {
             "algorithm": self.parameters["algorithm"],
-            "repaired_pixels": count,
+            "requested_pixels": count,
             "used_radius": None,
-            "passes": 0,
+            "stop_reason": "empty_selection",
+            "pass_history": [],
         }
-        if count == mask.size:
-            raise ValidationError("Fuzzy repair requires known pixels outside the selection")
-        output = ImageArray(image.copy(), encoding)
+        repair_pass = np.zeros(mask.shape, np.uint8)
         if count:
-            known = (~selected).astype(np.uint8)
-            predicted, report["used_radius"], report["passes"] = self._reconstruct(signal, known)
-            output = _publish(image, encoding, predicted, scale, selected)
+            if known.any():
+                signal = self._reconstruct(signal, known, requested, repair_pass, report)
+            else:
+                report["stop_reason"] = "no_known_pixels"
+
+        repaired = repair_pass != 0
+        supported = known | repaired
+        repaired_count = int(np.count_nonzero(repaired))
+        remaining = count - repaired_count
+        complete = remaining == 0
+        if not complete and self.parameters["incomplete_policy"] == "error":
+            message, field = {
+                "no_known_pixels": (
+                    "Fuzzy repair requires known pixels outside the selection",
+                    "mask",
+                ),
+                "work_budget": (
+                    "Crop the image or reduce the adaptive radius budget",
+                    "maximum_radius",
+                ),
+                "one_step": ("One-step support is incomplete. Increase the radius.", "radius"),
+                "maximum_radius": (
+                    "Fuzzy repair still lacks support at the maximum radius",
+                    "maximum_radius",
+                ),
+            }[report["stop_reason"]]
+            raise ValidationError(message, field)
+        report.update(
+            complete=complete,
+            passes=len(report["pass_history"]),
+            repaired_pixels=repaired_count,
+            unresolved_requested_pixels=remaining,
+            unsupported_pixels=int(np.count_nonzero(~supported)),
+        )
+        masks = {"repair_mask": repaired, "support_mask": supported, "unsupported_mask": ~supported}
+        output = (
+            _publish(image, encoding, signal, scale, repaired)
+            if repaired_count
+            else ImageArray(image.copy(), encoding)
+        )
+        message = f"Repaired {repaired_count:,}/{count:,} selected pixels"
+        if not complete:
+            message += f" · {remaining:,} unsupported"
         return Result(
             {
                 "image": output,
-                "repair_mask": ImageArray(mask, "gray"),
+                **{
+                    key: ImageArray(value.astype(np.uint8) * 255, "gray")
+                    for key, value in masks.items()
+                },
+                "repair_pass": ImageArray(repair_pass, "gray"),
+                "complete": complete,
                 "report": report,
             },
-            message=f"Repaired {count:,} selected pixels",
+            passed=complete,
+            score=repaired_count / count if count else 1.0,
+            message=message,
+            fail_reasons=[]
+            if complete
+            else [{"code": "fuzzy_support_incomplete", "message": message}],
         )

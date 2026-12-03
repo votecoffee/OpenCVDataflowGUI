@@ -351,6 +351,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Tesseract OCR](<opencv tools/tesseract_ocr/README.md>) | Read six words across three detected label lines and verify confidence and source-grid boxes. |
 | [Pei–Lin shape normalization](<opencv tools/peilin_normalization/README.md>) | Align two independently rasterized affine-equivalent silhouettes and compare their overlap. |
 | [Fuzzy image restoration](<opencv tools/fuzzy_restoration/README.md>) | Compare smoothing and three bounded repair methods on a ramp with known noise and missing pixels. |
+| [Fuzzy restoration with support masks](<opencv tools/fuzzy_support/README.md>) | Emit the supported part of a repair and send its remaining holes to a second block. |
 | [Hierarchical feature-selection segmentation](<opencv tools/hfs_segmentation/README.md>) | Separate two textured panels and measure the resulting pixel regions. |
 | [Multiscale image registration](<opencv tools/mapper_registration/README.md>) | Refine a coarse similarity map and compare the residual on valid shared pixels. |
 | [Low-light enhancement](<opencv tools/low_light_enhancement/README.md>) | Compare automatic and explicit BIMEF with gamma on a noisy chart with dark and bright patches. |

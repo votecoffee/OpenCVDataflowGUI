@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Keep track of unsupported pixels",
+      "description": "Run Once. One pass repairs only part of the hole. The next block uses its unsupported mask to finish, and the lower branch shows the equivalent iterative repair.",
+      "parameters": {},
+      "position": [
+        20,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Ramp with a 7 \u00d7 7 hole",
+      "parameters": {
+        "path": "assets/damaged.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        100
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "region",
+      "type": "region.shape",
+      "name": "Known hole",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          36,
+          25,
+          7,
+          7
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        260,
+        365
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "region"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "partial",
+      "type": "cv.fuzzy_inpaint",
+      "name": "One pass \u00b7 partial repair",
+      "description": "Repair selected pixels with fuzzy transforms and a bounded radius search.",
+      "parameters": {
+        "algorithm": "one_step",
+        "radius": 2,
+        "maximum_radius": 16,
+        "incomplete_policy": "emit_partial"
+      },
+      "position": [
+        520,
+        50
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "unsupported_mask",
+        "repair_mask",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "resume",
+      "type": "cv.fuzzy_inpaint",
+      "name": "Finish the remaining holes",
+      "description": "Repair selected pixels with fuzzy transforms and a bounded radius search.",
+      "parameters": {
+        "algorithm": "iterative",
+        "radius": 3,
+        "maximum_radius": 4,
+        "incomplete_policy": "error"
+      },
+      "position": [
+        805,
+        50
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "repair_mask",
+        "report",
+        "support_mask",
+        "unsupported_mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "full",
+      "type": "cv.fuzzy_inpaint",
+      "name": "All passes in one block",
+      "description": "Repair selected pixels with fuzzy transforms and a bounded radius search.",
+      "parameters": {
+        "algorithm": "iterative",
+        "radius": 2,
+        "maximum_radius": 4,
+        "incomplete_policy": "error"
+      },
+      "position": [
+        520,
+        380
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "repair_mask",
+        "report",
+        "support_mask",
+        "unsupported_mask",
+        "repair_pass",
+        "complete"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "region",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "partial",
+      "input": "image"
+    },
+    {
+      "source": "region",
+      "output": "region",
+      "target": "partial",
+      "input": "region"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "full",
+      "input": "image"
+    },
+    {
+      "source": "region",
+      "output": "region",
+      "target": "full",
+      "input": "region"
+    },
+    {
+      "source": "partial",
+      "output": "image",
+      "target": "resume",
+      "input": "image"
+    },
+    {
+      "source": "partial",
+      "output": "unsupported_mask",
+      "target": "resume",
+      "input": "mask"
+    }
+  ]
+}

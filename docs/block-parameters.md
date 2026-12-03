@@ -5058,13 +5058,14 @@ Input `image` — uint8, uint16 or float32 intensity or color. Straight alpha is
 
 Input `mask` — Nonzero pixels are missing. The rest are measured context.
 
-Input `region` — Select a repair area. With a mask, their intersection is repaired.
+Input `region` — Limit writes to this area. Missing samples outside it remain unsupported.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `algorithm` | `"iterative"` | `one_step`, `multi_step`, `iterative` One step uses one linear radius. Multi-step searches for full support. Iterative also reuses completed estimates. |
 | `radius` | `2` | Value must be a whole number between 1 and 64. Starting radius of the triangular membership kernel in pixels. |
 | `maximum_radius` | `16` | Value must be a whole number between 1 and 64. Inclusive upper radius for the adaptive methods. |
+| `incomplete_policy` | `"error"` | `error`, `emit_partial` Report an error, or emit supported repairs with a failed result. |
 
 ## Gabor orientation bank (`cv.gabor_bank`)
 
