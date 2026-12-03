@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **24 available**, **4 to extend**,
-and **73 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **26 available**, **4 to extend**,
+and **71 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -56,7 +56,9 @@ Record when an operation normalizes values, clips them, or produces signed outpu
 
 Sequential relabeling, border clearing, expansion, and join feed existing
 region measurements. Random walker covers seeded 2D images and scalar
-calibrated volumes. Continue with active contours using known boundaries.
+calibrated volumes. Active contour and Chan–Vese compare edge-driven and
+region-driven refinement on the same 16-bit target. Continue with
+morphological active contours and geodesic edge preparation.
 Preserve label IDs or publish a mapping when labels change, with explicit
 treatment of background, inactive seeds, and valid class zero.
 [Segmentation API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html)
@@ -68,8 +70,8 @@ treatment of background, inactive seeds, and valid class zero.
 | SK-018 | `segmentation.expand_labels` | Available | `skimage.expand_labels` grows labels into selected background with a distance and per-axis spacing. The example and native checks exercise an exact tie. |
 | SK-019 | `segmentation.join_segmentations` | Available | `skimage.join_segmentations` emits the common refinement and optional mappings to both original label sets. Grid and ticket checks guard default alignment. |
 | SK-020 | `segmentation.random_walker` | Available | `skimage.random_walker` consumes editable 2D markers, while `skimage.random_walker_volume` uses matched scalar SimpleITK volumes and physical spacing. Both expose solver and convergence controls, preserve class IDs and inactive regions, and can emit per-class probabilities. |
-| SK-021 | `segmentation.active_contour` | Planned | Accept an initial snake from points or a polygon. Output a refined contour and rasterize closed contours. Expose energy, boundary, and convergence controls. |
-| SK-022 | `segmentation.chan_vese` | Planned | Use a 2D initial level set with region weights and stopping controls. Return the mask and optional energy diagnostics. |
+| SK-021 | `segmentation.active_contour` | Available | `skimage.active_contour` refines ordered points or an editable circle, rectangle, or polygon, emits subpixel points and a closed-curve mask, and exposes force, endpoint, sampling, and stopping controls. |
+| SK-022 | `segmentation.chan_vese` | Available | `skimage.chan_vese` initializes from a signed field, an editable region or mask, or a native preset. It exposes region weights, contour penalty, and stopping controls, and can emit the final level set and energy trace. |
 | SK-023 | `segmentation.morphological_chan_vese` | Planned | Accept an initial mask and expose smoothing, region weights, and iteration count for supported grids. |
 | SK-024 | `segmentation.morphological_geodesic_active_contour` | Planned | Accept an edge-indicator image and initial mask. Add optional inverse-Gaussian-gradient preparation and expose balloon force and threshold. |
 | SK-025 | `segmentation.slic` | Planned | Add native scikit-image SLIC with optional mask and supported 3D spacing. Reuse label outputs and previews from `cv.slic_superpixels`. |

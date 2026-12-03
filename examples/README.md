@@ -580,6 +580,7 @@ Measurements, thresholding, restoration, morphology and mesh extraction using sc
 | [Label cleanup](<skimage tools/label_cleanup/README.md>) | Compact sparse segmentation IDs and remove border components before measurement. |
 | [Label expansion and join](<skimage tools/label_expansion_join/README.md>) | Grow with per-axis spacing, refine a segmentation, and look up both source labels. |
 | [Random walker segmentation](<skimage tools/random_walker/README.md>) | Segment a noisy target from editable marker points and inspect class probabilities. |
+| [Active contours](<skimage tools/active_contours/README.md>) | Refine an editable outline around a 16-bit target using edges or region intensities. |
 | [scikit-image region measurements](<skimage tools/skimage_region_properties/README.md>) | Measure shape, topology, moments and channel intensities; select a ring and reconstruct its mask. |
 | [Skeletonization and spur pruning](<skimage tools/skeleton_pruning/README.md>) | Extract a binary centerline and visualize the short branches removed from it. |
 | [TSDF mesh extraction](<skimage tools/tsdf_mesh/README.md>) | Fuse posed depth into metric triangles while preserving holes in the observed surface. |

@@ -257,6 +257,36 @@ class-by-sample values. Direct solves allow up to 30,000 unknown pixels or
 · [Runnable 2D example](<../examples/skimage tools/random_walker/README.md>)
 · [Runnable 3D example](<../examples/SimpleITK Tools/random_walker_volume/README.md>)
 
+## Active contours and Chan–Vese
+
+**Active contour (snake)** (`skimage.active_contour`) refines an ordered
+`[x,y]` path using image intensity, edges, and curve smoothness. Connect
+points or a Shape Region. **Periodic** uses a closed outline and emits a
+binary, subpixel-rasterized mask. The free and fixed endpoint choices use open
+paths with at least four points. All choices emit refined subpixel coordinates
+in the source frame, along with drawable starting and refined paths. An
+initial path needs to be near the feature, especially when edges are weak.
+
+**Chan–Vese segmentation** (`skimage.chan_vese`) moves the boundary based on
+the intensities inside and outside it. It accepts a signed float level set,
+a uint8 mask or editable region converted to a signed distance field, or a
+checkerboard or disk preset. Positive field values are inside. The initial mask
+can grow or shrink across the image. Tune the two region weights, curve
+penalty, time step, and stopping tolerance. **Diagnostics** emits the final
+signed field and the native energy history. **Info** reports the number of
+iterations and whether the solver used the full iteration budget.
+
+Both tools keep the original image unchanged and place masks and coordinates
+on its pixel grid. They accept 2D grayscale and RGB/BGR(A). The snake uses the
+three color planes and Chan–Vese uses luminance. Use **Pixel grid** on
+Chan–Vese only for intentionally prealigned masks or signed fields loaded
+separately. The tools cap image size at 2.1 million pixels, the snake caps
+vertices at 512, and work limits combine input size with the iteration budget.
+
+[Native snake API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.active_contour)
+· [Native Chan–Vese API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.chan_vese)
+· [Runnable comparison](<../examples/skimage tools/active_contours/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

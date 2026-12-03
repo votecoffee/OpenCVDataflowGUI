@@ -5321,9 +5321,9 @@ and contained errors. Both public examples also passed installed CLI runs in
 Debug and Lean profiles. No broad regression run was needed for this increment.
 
 The [scikit-image roadmap](scikit-image-roadmap.md) tracks 101 requested tool
-and dimension contracts across seven milestones. It records 24 available,
-4 to extend, and 73 planned. Random walker segmentation has examples for
-editable 2D markers and calibrated scalar volumes. Active contours are next.
+and dimension contracts across seven milestones. It records 26 available,
+4 to extend, and 71 planned. An active contour example compares snakes and
+Chan–Vese on a shared 16-bit fixture. Morphological active contours are next.
 Volume work shares physical-grid and sample data contracts with the SimpleITK track.
 
 The [optional vision backend roadmap](optional-vision-backends-roadmap.md)
