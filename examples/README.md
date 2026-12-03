@@ -583,6 +583,7 @@ Measurements, thresholding, restoration, morphology and mesh extraction using sc
 | [Active contours](<skimage tools/active_contours/README.md>) | Refine an editable outline around a 16-bit target using edges or region intensities. |
 | [Morphological active contours](<skimage tools/morphological_contours/README.md>) | Grow an editable seed using intensity statistics or an edge indicator. |
 | [SLIC superpixels](<skimage tools/slic_superpixels/README.md>) | Fit and measure superpixels inside an editable selection on a 16-bit color panel. |
+| [Superpixel comparison](<skimage tools/superpixel_comparison/README.md>) | Compare SLICO, Felzenszwalb, and Quickshift and inspect Quickshift hierarchy outputs. |
 | [scikit-image region measurements](<skimage tools/skimage_region_properties/README.md>) | Measure shape, topology, moments and channel intensities; select a ring and reconstruct its mask. |
 | [Skeletonization and spur pruning](<skimage tools/skeleton_pruning/README.md>) | Extract a binary centerline and visualize the short branches removed from it. |
 | [TSDF mesh extraction](<skimage tools/tsdf_mesh/README.md>) | Fuse posed depth into metric triangles while preserving holes in the observed surface. |

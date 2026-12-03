@@ -1031,7 +1031,12 @@ def builtin_registry():
     from .skimage_labels import ClearBorder, ExpandLabels, JoinSegmentations, RelabelSequential
     from .skimage_regions import RegionProperties
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
-    from .skimage_superpixels import SLICSuperpixels, SLICVolume
+    from .skimage_superpixels import (
+        FelzenszwalbSuperpixels,
+        QuickshiftSuperpixels,
+        SLICSuperpixels,
+        SLICVolume,
+    )
     from .skimage_thresholds import GlobalThreshold, MultiOtsu
     from .skimage_thresholds import LocalThreshold as SkimageLocalThreshold
     from .slanted_edge import MeasureSlantedEdge
@@ -1403,6 +1408,8 @@ def builtin_registry():
         MorphologicalGeodesicVolume,
         SLICSuperpixels,
         SLICVolume,
+        FelzenszwalbSuperpixels,
+        QuickshiftSuperpixels,
         ChromaticModel,
         LoadChromaticModel,
         CorrectChromaticAberration,

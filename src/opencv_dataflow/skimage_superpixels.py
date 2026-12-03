@@ -1,6 +1,7 @@
-"""Native SLIC on masked images and calibrated scalar volumes."""
+"""scikit-image superpixels on images and SLIC on calibrated scalar volumes."""
 
-from math import prod
+from abc import ABC, abstractmethod
+from math import ceil, prod
 
 import numpy as np
 from scipy.ndimage import label as connected_labels
@@ -9,11 +10,28 @@ from .active_contours import _boundary_drawing
 from .core import Block, Port, Result
 from .images import image_format, label_color_map
 from .parameter_validation import NumericRange, ValidationError
+from .payloads import NO_VALUE
 from .processing import image_value
 from .selection import selection_mask
 from .simpleitk_image import MedicalImage, require_medical, same_geometry, sitk_module
 from .skimage_labels import _segmentation_module
 from .tickets import ticket_key
+
+_IMAGE_INPUTS = (
+    Port("image"),
+    Port("mask", required=False, visual_type="mask", required_when_connected=True),
+    Port("region", "data", required=False, visual_type="region", required_when_connected=True),
+)
+_IMAGE_OUTPUTS = (
+    Port("labels"),
+    Port("boundaries", visual_type="mask"),
+    Port("count", "integer"),
+    Port("image"),
+    Port("preview"),
+    Port("info", "data"),
+)
+_BOUNDARY_CHOICES = ("thick", "inner", "outer")
+_MASK_CHOICES = ("same_frame", "pixel_grid")
 
 
 def _check_grid(shape):
@@ -26,7 +44,44 @@ def _check_mask_ticket(block):
     image = block.input_payloads["image"].get("ticket")
     mask = block.input_payloads["mask"].get("ticket")
     if image is not None and mask is not None and ticket_key(image) != ticket_key(mask):
-        raise ValidationError("SLIC mask belongs to a different ticket")
+        raise ValidationError("Segmentation mask belongs to a different ticket")
+
+
+def _selection(block, inputs):
+    same_frame = block.parameters["mask_alignment"] == "same_frame"
+    if same_frame and "mask" in inputs:
+        _check_mask_ticket(block)
+    selection = selection_mask(inputs, inputs["image"], match_mask_frame=same_frame)
+    return selection != 0 if selection is not None else None
+
+
+def _image_planes(source):
+    _check_grid(source.shape[:2])
+    samples = image_value(source, require_finite=False)
+    if samples.ndim == 2:
+        return samples
+    encoding = image_format(source)
+    if encoding not in ("rgb", "rgba", "bgr", "bgra"):
+        raise ValidationError("Convert HSV/Lab to RGB or extract a grayscale channel")
+    return samples[..., :3] if encoding.startswith("rgb") else samples[..., 2::-1]
+
+
+def _image_result(block, source, labels, boundaries, count, info, *, extras=None):
+    preview = label_color_map(labels - info["background_label"])
+    drawings = {"boundaries": _boundary_drawing(boundaries)} if block.generate_graphics else {}
+    return Result(
+        dict(
+            labels=labels,
+            boundaries=boundaries,
+            count=count,
+            image=source,
+            preview=preview,
+            info=info,
+            **(extras or {}),
+        ),
+        drawings=drawings,
+        message=f"{count} superpixels in {info['active_samples']} pixels",
+    )
 
 
 def _slic_maps(samples, mask, spacing, p, *, channel_axis=None, convert2lab=False):
@@ -148,7 +203,7 @@ class _SLIC(Block):
         "algorithm": ("slic", "slico"),
         "sigma_mode": ("physical", "per_axis"),
         "start_label": (1, 0),
-        "boundary_mode": ("thick", "inner", "outer"),
+        "boundary_mode": _BOUNDARY_CHOICES,
     }
     parameter_ranges = {
         "n_segments": NumericRange(1, 10_000, whole=True),
@@ -189,19 +244,7 @@ class _SLIC(Block):
 
 class SLICSuperpixels(_SLIC):
     type_id, title = "skimage.slic", "SLIC superpixels (scikit-image)"
-    inputs = (
-        Port("image"),
-        Port("mask", required=False, visual_type="mask", required_when_connected=True),
-        Port("region", "data", required=False, visual_type="region", required_when_connected=True),
-    )
-    outputs = (
-        Port("labels"),
-        Port("boundaries", visual_type="mask"),
-        Port("count", "integer"),
-        Port("image"),
-        Port("preview"),
-        Port("info", "data"),
-    )
+    inputs, outputs = _IMAGE_INPUTS, _IMAGE_OUTPUTS
     defaults = {
         **_SLIC.defaults,
         "color_space": "auto",
@@ -212,7 +255,7 @@ class SLICSuperpixels(_SLIC):
     parameter_choices = {
         **_SLIC.parameter_choices,
         "color_space": ("auto", "lab", "rgb"),
-        "mask_alignment": ("same_frame", "pixel_grid"),
+        "mask_alignment": _MASK_CHOICES,
     }
     parameter_ranges = {
         **_SLIC.parameter_ranges,
@@ -238,46 +281,20 @@ class SLICSuperpixels(_SLIC):
 
     def process(self, inputs):
         source, p = inputs["image"], self.parameters
-        _check_grid(source.shape[:2])
-        samples = image_value(source, require_finite=False)
+        samples = _image_planes(source)
         color = samples.ndim == 3
-        if color:
-            order = image_format(source)
-            if order not in ("rgb", "rgba", "bgr", "bgra"):
-                raise ValidationError("Convert HSV/Lab to RGB or extract a grayscale channel")
-            samples = samples[..., :3]
-            if order.startswith("bgr"):
-                samples = samples[..., ::-1]
-        elif p["color_space"] != "auto":
+        if not color and p["color_space"] != "auto":
             raise ValidationError("Use Auto color space on a grayscale input", "color_space")
 
-        same_frame = p["mask_alignment"] == "same_frame"
-        if same_frame and "mask" in inputs:
-            _check_mask_ticket(self)
-        selection = selection_mask(inputs, source, match_mask_frame=same_frame)
-        mask = selection != 0 if selection is not None else None
         labels, boundaries, count, info = _slic_maps(
             samples,
-            mask,
+            _selection(self, inputs),
             (p["spacing_y"], p["spacing_x"]),
             p,
             channel_axis=-1 if color else None,
             convert2lab=color and p["color_space"] != "rgb",
         )
-        preview = label_color_map(labels - info["background_label"])
-        drawings = {"boundaries": _boundary_drawing(boundaries)} if self.generate_graphics else {}
-        return Result(
-            dict(
-                labels=labels,
-                boundaries=boundaries,
-                count=count,
-                image=source,
-                preview=preview,
-                info=info,
-            ),
-            drawings=drawings,
-            message=f"{count} superpixels in {info['active_samples']} pixels",
-        )
+        return _image_result(self, source, labels, boundaries, count, info)
 
 
 def _scalar_volume(value):
@@ -348,3 +365,186 @@ class SLICVolume(_SLIC):
             dict(labels=wrap(labels), boundaries=wrap(boundaries), count=count, info=info),
             message=f"{count} supervoxels in {info['active_samples']} voxels",
         )
+
+
+class _FullImageSuperpixels(Block, ABC):
+    category = block_type = "Image processing"
+    subtype = "Segmentation"
+    inputs, outputs = _IMAGE_INPUTS, _IMAGE_OUTPUTS
+    parallel_safe = preview_safe = process_inputs_readonly = True
+    payload_reference = "image"
+    defaults = {
+        "sigma": 0.0,
+        "color_space": "auto",
+        "boundary_mode": "thick",
+        "mask_alignment": "same_frame",
+    }
+    parameter_choices = {
+        "color_space": ("auto", "luminance"),
+        "boundary_mode": _BOUNDARY_CHOICES,
+        "mask_alignment": _MASK_CHOICES,
+    }
+    parameter_ranges = {"sigma": NumericRange(0, 16)}
+    parameter_help = {
+        "sigma": "Gaussian standard deviation in pixels before segmentation. Zero skips smoothing.",
+        "color_space": "Auto uses RGB channels for color images and intensities for grayscale.",
+        "boundary_mode": "Boundary placement on the native full-image labels before selection.",
+        "mask_alignment": "Pixel grid accepts an independently loaded, aligned output mask.",
+    }
+    input_help = {
+        "image": "Grayscale or RGB/BGR(A). Alpha is excluded from fitting.",
+        "mask": "Optional uint8 output selection. Segmentation uses the full frame.",
+        "region": "Optional output selection, intersected with a wired mask.",
+    }
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.exposed_outputs = ["labels", "boundaries", "count"]
+
+    @abstractmethod
+    def _segment(self, segmentation, samples):
+        """Return native zero-based labels and any optional outputs."""
+
+    def process(self, inputs):
+        source, p = inputs["image"], self.parameters
+        samples = _image_planes(source)
+        mask = _selection(self, inputs)
+        active = int(np.count_nonzero(mask)) if mask is not None else prod(samples.shape[:2])
+        if not active:
+            raise ValidationError("Superpixel output selection contains no pixels")
+        if (
+            not np.isfinite(samples).all()
+            or float(samples.min()) < -1e12
+            or float(samples.max()) > 1e12
+        ):
+            raise ValidationError("Full-frame intensities must be finite and within ±1e12")
+        if p["sigma"] * samples.size > 55_000_000:
+            raise ValidationError("Reduce the frame size or Gaussian sigma to fit the work limit")
+        segmentation = _segmentation_module()
+        if samples.ndim == 3 and p["color_space"] == "luminance":
+            from skimage.color import rgb2gray
+
+            samples = rgb2gray(samples)
+        native, extras = self._segment(segmentation, samples)
+        labels = native.astype(np.int32, copy=False) + 1
+        boundaries = segmentation.find_boundaries(labels, mode=p["boundary_mode"], background=0)
+        if mask is not None:
+            labels[~mask] = 0
+            boundaries &= mask
+        count = int(np.count_nonzero(np.unique(labels)))
+        return _image_result(
+            self,
+            source,
+            labels,
+            boundaries.astype(np.uint8) * 255,
+            count,
+            {"active_samples": active, "background_label": 0},
+            extras=extras,
+        )
+
+
+class FelzenszwalbSuperpixels(_FullImageSuperpixels):
+    type_id, title = "skimage.felzenszwalb", "Felzenszwalb superpixels"
+    defaults = {**_FullImageSuperpixels.defaults, "sigma": 0.8, "scale": 1.0, "min_size": 20}
+    parameter_ranges = {
+        **_FullImageSuperpixels.parameter_ranges,
+        "scale": NumericRange(1e-6, 100_000),
+        "min_size": NumericRange(1, 2_100_000, whole=True),
+    }
+    parameter_help = {
+        **_FullImageSuperpixels.parameter_help,
+        "scale": "Graph merge scale. Higher values generally produce fewer, larger segments.",
+        "min_size": "Minimum segment size in the native merge pass before clipping.",
+    }
+
+    def _segment(self, segmentation, samples):
+        p = self.parameters
+        labels = segmentation.felzenszwalb(
+            samples,
+            scale=p["scale"],
+            sigma=p["sigma"],
+            min_size=int(p["min_size"]),
+            channel_axis=-1 if samples.ndim == 3 else None,
+        )
+        return labels, {}
+
+
+class QuickshiftSuperpixels(_FullImageSuperpixels):
+    type_id, title = "skimage.quickshift", "Quickshift superpixels"
+    outputs = (
+        *_FullImageSuperpixels.outputs,
+        Port("parents", required=False),
+        Port("link_distances", required=False),
+    )
+    defaults = {
+        **_FullImageSuperpixels.defaults,
+        "ratio": 1.0,
+        "kernel_size": 5.0,
+        "max_dist": 10.0,
+        "seed": 42,
+        "return_tree": False,
+    }
+    parameter_choices = {
+        **_FullImageSuperpixels.parameter_choices,
+        "color_space": ("auto", "lab", "rgb", "luminance"),
+    }
+    parameter_ranges = {
+        **_FullImageSuperpixels.parameter_ranges,
+        "ratio": NumericRange(0.0, 1.0),
+        "kernel_size": NumericRange(1.0, 32.0),
+        "max_dist": NumericRange(0.0, 1000.0),
+        "seed": NumericRange(0, 2**31 - 1, whole=True),
+    }
+    parameter_help = {
+        **_FullImageSuperpixels.parameter_help,
+        "color_space": "Auto uses Lab for RGB/BGR(A) and a single intensity plane for grayscale.",
+        "ratio": "Weight of color or intensity relative to position in the joint distance.",
+        "kernel_size": "Density kernel width in pixels. Larger values smooth over more neighbors.",
+        "max_dist": "Drop hierarchy edges longer than this joint color and position distance.",
+        "seed": "Seed for reproducible tie-breaking inside the native algorithm.",
+        "return_tree": "Emit full-frame parent indices and link distances before the distance cut. "
+        "Parent indices use zero-based row-major order. Self-parent roots have distance zero.",
+    }
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        if type(p["return_tree"]) is not bool:
+            raise ValidationError("Return tree must be on or off", "return_tree")
+
+    def _segment(self, segmentation, samples):
+        p = self.parameters
+        rows, columns = samples.shape[:2]
+        side = 2 * ceil(3 * p["kernel_size"]) + 1
+        if rows * columns * min(rows, side) * min(columns, side) > 300_000_000:
+            raise ValidationError(
+                "Reduce frame size or kernel size to fit the Quickshift work limit"
+            )
+        if p["return_tree"] and rows * columns > 1_000_000:
+            raise ValidationError("Quickshift hierarchy output supports at most one million pixels")
+
+        color = samples.ndim == 3
+        if not color and p["color_space"] in ("lab", "rgb"):
+            raise ValidationError("Use Auto or Luminance for grayscale input", "color_space")
+        lab = color and p["color_space"] in ("auto", "lab")
+        if lab and (samples.min() < 0 or (samples.dtype.kind == "f" and samples.max() > 1)):
+            raise ValidationError("Lab needs nonnegative integer colors or float RGB in [0, 1]")
+        native = segmentation.quickshift(
+            samples,
+            ratio=p["ratio"],
+            kernel_size=p["kernel_size"],
+            max_dist=p["max_dist"],
+            return_tree=p["return_tree"],
+            sigma=p["sigma"],
+            convert2lab=lab,
+            rng=int(p["seed"]),
+            channel_axis=-1,
+        )
+        if not p["return_tree"]:
+            return native, {"parents": NO_VALUE, "link_distances": NO_VALUE}
+        labels, parents, distances = map(np.asarray, native)
+        parents = parents.astype(np.int32, copy=False)
+        link_distances = distances.copy()
+        roots = parents.ravel() == np.arange(parents.size, dtype=np.int32)
+        link_distances.ravel()[roots] = 0
+        return labels, {"parents": parents, "link_distances": link_distances}

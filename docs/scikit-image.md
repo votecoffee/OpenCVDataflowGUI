@@ -355,6 +355,39 @@ receive separate IDs when connectivity is enabled.
 · [Image example](<../examples/skimage tools/slic_superpixels/README.md>)
 · [Volume example](<../examples/SimpleITK Tools/slic_volume/README.md>)
 
+## Felzenszwalb and Quickshift
+
+**Felzenszwalb superpixels** (`skimage.felzenszwalb`) merges neighboring
+pixels using their intensity or color differences. Set the merge scale,
+Gaussian sigma, and minimum component size. Auto uses all RGB channels on a
+color image. Luminance uses one grayscale plane. A larger scale generally
+produces fewer regions.
+
+**Quickshift superpixels** (`skimage.quickshift`) groups pixels by density
+in joint color and position space. Set the color weight, density kernel,
+maximum link distance, Gaussian sigma, and seed. Auto uses Lab for color
+images and a single plane for grayscale. Lab conversion uses nonnegative
+integer colors or floating-point RGB in `[0, 1]`. An explicit RGB mode uses
+the original color coordinates.
+
+Both algorithms fit the full frame. An optional mask or region clips the
+label and boundary outputs. Count reports the distinct labels that remain
+inside the selection. Foreground IDs start at one, with zero outside the
+selection. The source image, colored label preview, and drawable boundaries
+are available for review.
+
+Enable **Return tree** on Quickshift to expose its full-frame hierarchy before
+applying **Maximum distance**. Each parent is a zero-based row-major index
+`row × width + column`. A root points to itself and has zero link distance.
+Labels use the selected cut distance. The two hierarchy maps keep their
+full-frame indices when a mask clips the labels. The block caps hierarchy
+output at one million pixels and also bounds work based on the frame and
+the density kernel width.
+
+[Native Felzenszwalb API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.felzenszwalb)
+· [Native Quickshift API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.quickshift)
+· [Runnable comparison](<../examples/skimage tools/superpixel_comparison/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "image",
+      "type": "input.file",
+      "name": "Textured 16-bit panel",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "roi",
+      "type": "region.shape",
+      "name": "Editable shared region",
+      "parameters": {
+        "shape": "polygon",
+        "rectangle": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            12,
+            12
+          ],
+          [
+            132,
+            12
+          ],
+          [
+            129,
+            84
+          ],
+          [
+            14,
+            83
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slic",
+      "type": "skimage.slic",
+      "name": "SLICO",
+      "parameters": {
+        "n_segments": 68,
+        "algorithm": "slico",
+        "compactness": 8.0,
+        "max_num_iter": 10,
+        "sigma_mode": "physical",
+        "sigma": 0.0,
+        "sigma_x": 0.0,
+        "sigma_y": 0.0,
+        "enforce_connectivity": true,
+        "min_size_factor": 0.5,
+        "max_size_factor": 3.0,
+        "start_label": 1,
+        "boundary_mode": "thick",
+        "color_space": "auto",
+        "spacing_x": 1.0,
+        "spacing_y": 1.0,
+        "mask_alignment": "same_frame"
+      },
+      "position": [
+        665,
+        -210
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "boundaries",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "felz",
+      "type": "skimage.felzenszwalb",
+      "name": "Felzenszwalb",
+      "parameters": {
+        "sigma": 0.65,
+        "color_space": "auto",
+        "boundary_mode": "thick",
+        "mask_alignment": "same_frame",
+        "scale": 110.0,
+        "min_size": 26
+      },
+      "position": [
+        665,
+        58
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "boundaries",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "quick",
+      "type": "skimage.quickshift",
+      "name": "Quickshift",
+      "parameters": {
+        "sigma": 0.35,
+        "color_space": "auto",
+        "boundary_mode": "thick",
+        "mask_alignment": "same_frame",
+        "ratio": 0.65,
+        "kernel_size": 3,
+        "max_dist": 7.5,
+        "seed": 42,
+        "return_tree": true
+      },
+      "position": [
+        665,
+        326
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "boundaries",
+        "count",
+        "parents",
+        "link_distances"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare three superpixel methods",
+      "description": "Original 16-bit panel by OpenCVDataflowGUI contributors (MIT). Compare labels and boundaries, and adjust the shared polygon to see how selection affects each result.",
+      "parameters": {},
+      "position": [
+        0,
+        -281
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "image",
+      "output": "image",
+      "target": "roi",
+      "input": "image"
+    },
+    {
+      "source": "image",
+      "output": "image",
+      "target": "slic",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "slic",
+      "input": "region"
+    },
+    {
+      "source": "image",
+      "output": "image",
+      "target": "felz",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "felz",
+      "input": "region"
+    },
+    {
+      "source": "image",
+      "output": "image",
+      "target": "quick",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "quick",
+      "input": "region"
+    }
+  ]
+}

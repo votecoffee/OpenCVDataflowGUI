@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **29 available**, **4 to extend**,
-and **68 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **31 available**, **4 to extend**,
+and **66 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -60,7 +60,8 @@ calibrated volumes. Active contour and Chan–Vese compare edge-driven and
 region-driven refinement on the same 16-bit target. The morphological tools
 provide region-driven and geodesic comparisons on 2D and calibrated 3D grids.
 SLIC applies selection during fitting and uses the stored spacing for
-supervoxels. Continue with Felzenszwalb and Quickshift superpixels.
+supervoxels. The shared comparison adds Felzenszwalb and Quickshift, including
+Quickshift's optional hierarchy. Continue with morphological reconstruction.
 Preserve label IDs or publish a mapping when labels change, with explicit
 treatment of background, inactive seeds, and valid class zero.
 [Segmentation API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html)
@@ -77,8 +78,8 @@ treatment of background, inactive seeds, and valid class zero.
 | SK-023 | `segmentation.morphological_chan_vese` | Available | The 2D and scalar SimpleITK volume blocks accept initial masks, expose smoothing, region weights, and iteration count, and return binary masks on the source grid. |
 | SK-024 | `segmentation.morphological_geodesic_active_contour` | Available | The 2D and volume blocks accept an edge indicator or generate one with inverse Gaussian gradient. Both expose balloon force and automatic or manual thresholds. |
 | SK-025 | `segmentation.slic` | Available | `skimage.slic` fits SLIC or SLICO inside an optional 2D mask or editable region. `skimage.slic_volume` produces supervoxels on the scalar SimpleITK grid using stored spacing. Both emit signed labels, a boundary map, and the actual segment count. |
-| SK-026 | `segmentation.felzenszwalb` | Planned | Expose graph scale, pre-smoothing, minimum component size, and channel handling. |
-| SK-027 | `segmentation.quickshift` | Planned | Expose kernel size, distance cap, color weighting, and seed. Bound optional hierarchy storage. |
+| SK-026 | `segmentation.felzenszwalb` | Available | `skimage.felzenszwalb` exposes graph scale, Gaussian sigma, minimum component size, and RGB or luminance processing. It emits measurable label maps and boundaries. |
+| SK-027 | `segmentation.quickshift` | Available | `skimage.quickshift` exposes color weighting, kernel size, cut distance, Gaussian sigma, color space, and seed. Its optional, bounded hierarchy emits parent indices and pre-cut link distances. |
 
 ## 3. Morphology and region measurements
 
