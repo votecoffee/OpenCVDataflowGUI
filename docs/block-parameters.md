@@ -11431,6 +11431,26 @@ Inputs: `query` (data), `train` (data).
 | `max_distance` | `48` | Value must be a whole number between 0 and 256. Largest accepted Hamming distance, in differing bits. |
 | `min_matches` | `0` | Value must be a whole number between 0 and 1024. Fewest accepted matches needed to pass. Zero permits empty results. |
 
+## LOGOS visual-word matches (`inspect.match_logos`)
+
+Inspection / Matching
+
+Inputs: `query` (data), `train` (data), `model` (data).
+
+Input `query` — Visual local features with positions, sizes, and orientations on the query grid.
+
+Input `train` — Visual local features extracted with the same settings on the reference grid.
+
+Input `model` — A trained visual-word codebook shared by both feature sets.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `max_word_distance` | `-1.0` | Value must be a finite number at least -1. Inclusive distance to the nearest word in native units. -1 disables. |
+| `min_matches` | `1` | Value must be a whole number between 1 and 20000. Require this many spatially supported pairs to pass. |
+| `max_candidates` | `20000` | Value must be a whole number between 1 and 20000. Cap same-word candidate pairs before calling the native matcher. |
+| `max_work` | `128000000` | Value must be a whole number between 1 and 1e+09. Estimated word assignment and spatial verification work. |
+| `max_bytes_mb` | `128.0` | Value must be a finite number between 0.01 and 4096. Estimated numeric workspace allowance, not process RSS. |
+
 ## Match ORB descriptors (`inspect.match_orb`)
 
 Inspection / Matching

@@ -959,6 +959,7 @@ def builtin_registry():
     from .edge_boxes import EdgeBoxProposals
     from .line_descriptors import LineDescriptors, MatchLineDescriptors
     from .grid_motion import GridMotionFilter
+    from .logos_match import LogosVisualMatch
     from .harris_laplace import HarrisLaplaceInterestPoints
     from .tbmr import TreeMorseRegions
     from .hausdorff_distance import HausdorffContourDistance
@@ -1265,6 +1266,7 @@ def builtin_registry():
         LineDescriptors,
         MatchLineDescriptors,
         GridMotionFilter,
+        LogosVisualMatch,
         HarrisLaplaceInterestPoints,
         TreeMorseRegions,
         ShapeContextDistance,

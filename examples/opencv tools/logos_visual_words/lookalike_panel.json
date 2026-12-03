@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Verify visual words with LOGOS",
+      "description": "Run Once. A codebook trained from a separate synthetic panel assigns visual words to SIFT keypoints. LOGOS verifies their scale, orientation, and neighbors. Open Review matches to see the surviving pairs. Original MIT fixtures.",
+      "parameters": {},
+      "position": [
+        10,
+        -220
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "query",
+      "type": "input.file",
+      "name": "Query panel",
+      "parameters": {
+        "path": "assets/query.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        10,
+        40
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "query_features",
+      "type": "ml.visual_features",
+      "name": "Query SIFT",
+      "parameters": {
+        "method": "sift",
+        "max_features": 180,
+        "sift_octave_layers": 3,
+        "sift_contrast_threshold": 0.04,
+        "sift_edge_threshold": 10.0,
+        "sift_sigma": 1.6,
+        "sift_precise_upscale": false,
+        "orb_scale_factor": 1.2,
+        "orb_levels": 8,
+        "orb_edge_threshold": 31,
+        "orb_first_level": 0,
+        "orb_wta_k": "2",
+        "orb_score": "harris",
+        "orb_patch_size": 31,
+        "orb_fast_threshold": 20
+      },
+      "position": [
+        275,
+        40
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features",
+        "count",
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "train",
+      "type": "input.file",
+      "name": "Distractor panel",
+      "parameters": {
+        "path": "assets/distractor.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        10,
+        365
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "train_features",
+      "type": "ml.visual_features",
+      "name": "Train SIFT",
+      "parameters": {
+        "method": "sift",
+        "max_features": 180,
+        "sift_octave_layers": 3,
+        "sift_contrast_threshold": 0.04,
+        "sift_edge_threshold": 10.0,
+        "sift_sigma": 1.6,
+        "sift_precise_upscale": false,
+        "orb_scale_factor": 1.2,
+        "orb_levels": 8,
+        "orb_edge_threshold": 31,
+        "orb_first_level": 0,
+        "orb_wta_k": "2",
+        "orb_score": "harris",
+        "orb_patch_size": 31,
+        "orb_fast_threshold": 20
+      },
+      "position": [
+        275,
+        365
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features",
+        "count",
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "codebook",
+      "type": "ml.bow_load",
+      "name": "Load pinned vocabulary",
+      "parameters": {
+        "path": "assets/codebook.json"
+      },
+      "position": [
+        275,
+        675
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "model"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "logos",
+      "type": "inspect.match_logos",
+      "name": "Verify spatial support",
+      "description": "Match visual words whose keypoint orientations and local geometry agree.",
+      "parameters": {
+        "max_word_distance": -1.0,
+        "min_matches": 40,
+        "max_candidates": 20000,
+        "max_work": 128000000,
+        "max_bytes_mb": 128.0
+      },
+      "position": [
+        550,
+        260
+      ],
+      "exposed_inputs": [
+        "query",
+        "train",
+        "model"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Judge panel match",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1100,
+        260
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "value",
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "inspect.review_matches",
+      "name": "Review matches",
+      "parameters": {
+        "show": "all",
+        "max_pairs": 120,
+        "gap": 16,
+        "line_width": 1,
+        "endpoints": true
+      },
+      "position": [
+        1100,
+        -60
+      ],
+      "exposed_inputs": [
+        "query_image",
+        "train_image",
+        "matches",
+        "fit"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "canvas",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "query",
+      "output": "image",
+      "target": "query_features",
+      "input": "image"
+    },
+    {
+      "source": "train",
+      "output": "image",
+      "target": "train_features",
+      "input": "image"
+    },
+    {
+      "source": "query_features",
+      "output": "features",
+      "target": "logos",
+      "input": "query"
+    },
+    {
+      "source": "train_features",
+      "output": "features",
+      "target": "logos",
+      "input": "train"
+    },
+    {
+      "source": "codebook",
+      "output": "model",
+      "target": "logos",
+      "input": "model"
+    },
+    {
+      "source": "logos",
+      "output": "count",
+      "target": "judgment",
+      "input": "value"
+    },
+    {
+      "source": "query",
+      "output": "image",
+      "target": "review",
+      "input": "query_image"
+    },
+    {
+      "source": "train",
+      "output": "image",
+      "target": "review",
+      "input": "train_image"
+    },
+    {
+      "source": "logos",
+      "output": "matches",
+      "target": "review",
+      "input": "matches"
+    }
+  ]
+}

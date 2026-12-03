@@ -163,7 +163,7 @@ IMPLEMENTATION_MODULES = {
         "fast_bilateral_solver fast_lines local_threshold peilin_normalization "
         "region_proposals ridge_response scan_superpixels superpixels"
     ),
-    "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion harris_laplace pct_signatures tbmr texture_descriptors",
+    "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion harris_laplace logos_match pct_signatures tbmr texture_descriptors",
     "line_descriptor": "line_descriptors",
     "shape": "shape_context hausdorff_distance thin_plate_spline",
     "saliency": "static_saliency motion_saliency",
@@ -261,6 +261,7 @@ _MODULE_BY_BLOCK = {
     type_id: module for module, types in BLOCK_MODULES.items() for type_id in types.split()
 }
 _NATIVE_NAMES = {
+    "inspect.match_logos": ("matchLOGOS", "visual words", "spatial verification"),
     "inspect.pct_signature": ("PCTSignatures", "patch texture", "Lab contrast entropy"),
     "inspect.pct_sqfd": ("PCTSignaturesSQFD", "signature quadratic form distance", "texture matching"),
     "cv.spatial_texture_covariance": ("patch covariance", "covarianceEstimation", "texture inspection"),

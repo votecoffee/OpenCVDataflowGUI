@@ -392,6 +392,10 @@ compares patch covariance while separating texture direction changes from bright
 compare repeatably sampled Lab and texture distributions with native SQFD.
 Region and mask support, saved feature settings, and a ticketed distance gate
 are checked on normal and defective patches.
+[LOGOS visual-word matches](<../examples/opencv tools/logos_visual_words/README.md>)
+verify local geometry after assignment to a pinned codebook. A repeated-part
+fixture improves correspondence precision from 3.9% to 95.2% and recovers
+the known translation.
 [Percentile white balance](<../examples/opencv tools/percentile_white_balance/README.md>) compares
 exact ranks and native histogram fitting on gray steps with bright and dark outliers.
 [Learned white balance](<../examples/opencv tools/learned_white_balance/README.md>) verifies
