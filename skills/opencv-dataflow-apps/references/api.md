@@ -57,6 +57,19 @@ and known private-directory exclusions.
 validation and `revision` (SHA-256 of exact loaded bytes). The project format is
 version 1, revision 1. The API protocol version is independent of the project schema.
 
+The `ports` entry for an instance with promoted ToolBlock settings includes
+`promoted_parameters`, keyed by public name. It reports each child block ID,
+child parameter name, default, choices and numeric range. The instance's
+applied values are in its `parameters` object. Edit them with a normal `update`
+operation. Use `ToolBlock(..., parameter_bindings=...)` with `ParameterBinding`
+to author the mapping in Python, then insert or replace the persisted instance.
+
+```json
+[
+  {"op":"update","id":"inspect","fields":{"parameters":{"cutoff":115}}}
+]
+```
+
 `migrate <project.json>` reports the source hash and upgrades by nested scope.
 `--output <new-project.json>` writes a separate copy using the usual asset relocation
 and atomic publication rules. Both forms validate loading without executing the

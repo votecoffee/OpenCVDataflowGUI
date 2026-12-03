@@ -9,6 +9,7 @@ import pytest
 
 from opencv_dataflow.assistant_api import ProjectSession, block_schema, make_registry
 from opencv_dataflow.core import Graph
+from opencv_dataflow.project_schema import migrate_project
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "examples/user_tools/assistant_workflow"
@@ -27,7 +28,8 @@ def test_portable_plugin_matches_builder_pass_and_negative_example():
     with ProjectSession(registry) as session:
         session.apply(module(EXAMPLE / "build_example.py").operations())
         saved = json.loads((EXAMPLE / "assistant_workflow.json").read_text())
-        assert session.graph.to_dict() == saved
+        canonical, _ = migrate_project(saved)
+        assert session.graph.to_dict() == canonical
         assert session.run()["passed"]
         mean = session.graph.blocks["mean"].last_result
         assert 20 < mean.outputs["mean"] < 100

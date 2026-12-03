@@ -13,7 +13,8 @@ from .graphics_layers import RESULT_GRAPHICS
 from .outcomes import rejected_inputs
 from .parameter_validation import ValidationError
 from .payloads import NO_VALUE, ValuePacket, compatible
-from .project_schema import TOOLBLOCK_VERSION, require_toolblock_version
+from .project_paths import STANDARD_FIELDS
+from .project_schema import PROMOTED_TOOLBLOCK_VERSION, TOOLBLOCK_VERSION, require_toolblock_version
 
 
 @dataclass(frozen=True)
@@ -22,10 +23,35 @@ class Binding:
     port: str
 
 
+@dataclass(frozen=True)
+class ParameterBinding:
+    block: str
+    parameter: str
+
+
+def promotable_parameters(block):
+    if (
+        block.layout_only or block.ticket_source
+        or block.type_id.startswith(("flow.", "recipe.", "output."))
+        or block.block_type in ("Input", "Output") or block.category in ("Input", "Output")
+    ):
+        return ()
+    if isinstance(block, ToolBlock):
+        return tuple(block.parameter_bindings)
+    paths = {*STANDARD_FIELDS, "path_base", *block.project_path_parameters,
+             *block.project_asset_parameters}
+    return tuple(
+        key for key, value in block.defaults.items()
+        if key not in paths and not key.endswith("_path")
+        and type(value) in (bool, int, float, str, list, dict)
+    )
+
+
 class ToolBlock(Block):
     outcome_passthrough = True
     per_packet_outcomes = True
     preserve_image_sets = True
+    project_asset_parameters = ()
     type_id, title, category = "core.toolblock", "ToolBlock", "ToolBlocks"
     block_type, subtype = "ToolBlocks", "Reusable"
 
@@ -85,12 +111,97 @@ class ToolBlock(Block):
             in getattr(self.graph.blocks[binding.block], "flow_primary", (binding.port,))
         )
 
-    def __init__(self, graph, input_bindings, output_bindings, **kwargs):
+    def __init__(
+        self, graph, input_bindings, output_bindings, *, parameter_bindings=None,
+        parameters=None, **kwargs,
+    ):
         self.graph = graph
         self.input_bindings = dict(input_bindings)
         self.output_bindings = dict(output_bindings)
+        self.parameter_bindings = dict(parameter_bindings or {})
         self.inputs, self.outputs = self.validate_interface()
-        super().__init__(**kwargs)
+        if parameters is not None and not isinstance(parameters, dict):
+            raise ValueError("ToolBlock parameters must be an object")
+        initial = self._parameter_values()
+        initial.update(copy.deepcopy(parameters or {}))
+        super().__init__(parameters=initial, **kwargs)
+
+    def _parameter_targets(self):
+        seen = set()
+        for name, binding in self.parameter_bindings.items():
+            if not isinstance(name, str) or not name.strip() or name.strip() != name:
+                raise ValueError("Public parameter names must be nonempty and trimmed")
+            if not isinstance(binding, ParameterBinding) or not all(
+                isinstance(value, str) for value in (binding.block, binding.parameter)
+            ):
+                raise ValueError(f"Invalid target for public parameter {name!r}")
+            child = self.graph.blocks.get(binding.block)
+            if child is None or binding.parameter not in promotable_parameters(child):
+                raise ValueError(f"Public parameter {name!r} has a missing or unsupported target")
+            if binding in seen:
+                raise ValueError("An internal parameter can have only one public name")
+            seen.add(binding)
+            yield name, binding, child
+
+    def _parameter_metadata(self, attribute):
+        result = {}
+        for name, binding, child in self._parameter_targets():
+            metadata = getattr(child, attribute)
+            if binding.parameter in metadata:
+                result[name] = metadata[binding.parameter]
+        return result
+
+    @property
+    def defaults(self):
+        return self._parameter_metadata("defaults")
+
+    @property
+    def parameter_choices(self):
+        return self._parameter_metadata("parameter_choices")
+
+    @property
+    def parameter_ranges(self):
+        return self._parameter_metadata("parameter_ranges")
+
+    @property
+    def parameter_help(self):
+        return self._parameter_metadata("parameter_help")
+
+    def _parameter_values(self, previous=None):
+        previous = previous or {}
+        return {
+            name: copy.deepcopy(previous.get(binding, child.parameters[binding.parameter]))
+            for name, binding, child in self._parameter_targets()
+        }
+
+    def _parameter_overrides(self, values):
+        overrides = {}
+        if not isinstance(values, dict) or values.keys() != self.parameter_bindings.keys():
+            raise ValidationError("ToolBlock values must match its public parameters")
+        for name, binding, child in self._parameter_targets():
+            value = values[name]
+            expected = type(child.defaults[binding.parameter])
+            allowed = (int, float) if expected is float else (expected,)
+            if type(value) not in allowed:
+                raise ValidationError(f"{name} must be {expected.__name__}", name)
+            overrides.setdefault(child.id, {})[binding.parameter] = value
+        return overrides
+
+    def validate_parameters(self, parameters=None):
+        values = self.parameters if parameters is None else parameters
+        overrides = self._parameter_overrides(values)
+        super().validate_parameters(values)
+        for key, fields in overrides.items():
+            child = self.graph.blocks[key]
+            try:
+                child.validate_parameters(copy.deepcopy({**child.parameters, **fields}))
+            except ValueError as exc:
+                invalid = set(getattr(exc, "fields", ())) & fields.keys()
+                public = [
+                    name for name, binding in self.parameter_bindings.items()
+                    if binding.block == key and (not invalid or binding.parameter in invalid)
+                ]
+                raise ValidationError(f"{child.name}: {exc}", *public) from exc
 
     def validate_interface(self):
         ports = []
@@ -151,11 +262,20 @@ class ToolBlock(Block):
                 packet for packet in packets if not rejected_inputs(self, {name: packet})
             )
         self.graph._inherit_graphics_from(self)
-        self.graph.run(
-            self._cancelled, injected,
-            filmstrip_capture=getattr(self, "_filmstrip_capture", None),
-            end_of_input=getattr(self, "end_of_input", False),
-        )
+        configured = {}
+        try:
+            for key, fields in self._parameter_overrides(self.parameters).items():
+                child = self.graph.blocks[key]
+                configured[key] = child.parameters
+                child.parameters = copy.deepcopy({**child.parameters, **fields})
+            self.graph.run(
+                self._cancelled, injected,
+                filmstrip_capture=getattr(self, "_filmstrip_capture", None),
+                end_of_input=getattr(self, "end_of_input", False),
+            )
+        finally:
+            for key, parameters in configured.items():
+                self.graph.blocks[key].parameters = parameters
         children = list(self.graph.processing_blocks())
         unavailable = [b for b in children if b.state in ("error", "skipped")]
         if unavailable:
@@ -208,17 +328,34 @@ class ToolBlock(Block):
     def close(self):
         self.graph.close()
 
-    def update_interface(self, inputs, outputs, parent, owner=None):
+    def update_interface(self, inputs, outputs, parent, owner=None, *, parameter_bindings=None):
         """Rename/remap terminals atomically; preserve the meaning of existing wires."""
         candidate = copy.copy(self)
         candidate.input_bindings, candidate.output_bindings = dict(inputs), dict(outputs)
         candidate.inputs, candidate.outputs = candidate.validate_interface()
+        for setting in ("input_failure_policies", "input_levels"):
+            previous = getattr(self, setting)
+            setattr(candidate, setting, {
+                new_name: previous[old_name]
+                for new_name, binding in inputs.items()
+                for old_name, old_binding in self.input_bindings.items()
+                if binding == old_binding and old_name in previous
+            })
+        if parameter_bindings is not None:
+            candidate.parameter_bindings = dict(parameter_bindings)
+            previous = {
+                binding: self.parameters[name] for name, binding in self.parameter_bindings.items()
+            }
+            candidate.parameters = candidate._parameter_values(previous)
+        candidate.validate_parameters()
 
-        def mapped(name, old, new):
+        def mapped(name, old, new, kind="terminal"):
             if name in new and new[name] == old[name]:
                 return name
             replacement = next((n for n, binding in new.items() if binding == old[name]), None)
             if replacement is None:
+                if kind == "parameter":
+                    raise ValueError(f"Remove the enclosing promotion of {name!r} first")
                 raise ValueError(f"Disconnect public terminal '{name}' before removing its binding")
             return replacement
 
@@ -252,21 +389,29 @@ class ToolBlock(Block):
                 else b
                 for n, b in owner.output_bindings.items()
             }
+            owner_parameters = {
+                n: ParameterBinding(self.id, mapped(
+                    b.parameter, self.parameter_bindings, candidate.parameter_bindings, "parameter"
+                )) if b.block == self.id else b
+                for n, b in owner.parameter_bindings.items()
+            }
             parent_copy = Graph()
             parent_copy.blocks = {**parent.blocks, self.id: candidate}
             parent_copy.connections = connections
             owner_copy = copy.copy(owner)
             owner_copy.graph = parent_copy
             owner_copy.input_bindings, owner_copy.output_bindings = owner_inputs, owner_outputs
+            owner_copy.parameter_bindings = owner_parameters
             owner_copy.validate_interface()
+            owner_copy.validate_parameters()
             owner.input_bindings, owner.output_bindings = owner_inputs, owner_outputs
-        self.input_failure_policies = {
-            new_name: self.input_failure_policies[old_name]
-            for new_name, binding in inputs.items()
-            for old_name, old_binding in self.input_bindings.items()
-            if binding == old_binding and old_name in self.input_failure_policies
-        }
+            owner.parameter_bindings = owner_parameters
+        self.input_failure_policies, self.input_levels = (
+            candidate.input_failure_policies, candidate.input_levels
+        )
         self.input_bindings, self.output_bindings = dict(inputs), dict(outputs)
+        self.parameter_bindings = candidate.parameter_bindings
+        self.parameters = candidate.parameters
         self.inputs, self.outputs = candidate.inputs, candidate.outputs
         self.exposed_inputs = list(inputs)
         exposed_graphics = RESULT_GRAPHICS in self.exposed_outputs
@@ -283,18 +428,25 @@ class ToolBlock(Block):
         for key, block in self.graph.blocks.items():
             block.copy_results_from(other.graph.blocks[key])
 
-    def definition(self, include_recipes=True):
+    def definition(self, include_recipes=True, *, include_parameters=True):
         self.validate_interface()
+        self._parameter_overrides(self.parameters)
+        promoted = self.parameter_bindings
         return {
             "block_type": self.block_type,
             "subtype": self.subtype,
-            "toolblock_version": TOOLBLOCK_VERSION,
+            "toolblock_version": PROMOTED_TOOLBLOCK_VERSION if promoted else TOOLBLOCK_VERSION,
             "name": self.name,
             **({"description": self.description} if self.description else {}),
             **({"documentation": self.documentation} if self.documentation else {}),
             "graph": self.graph.to_dict(include_recipes=include_recipes),
             "inputs": {n: asdict(b) for n, b in self.input_bindings.items()},
             "outputs": {n: asdict(b) for n, b in self.output_bindings.items()},
+            **(
+                {"parameter_bindings": {n: asdict(b) for n, b in promoted.items()}}
+                if promoted else {}
+            ),
+            **({"parameters": self.parameters} if promoted and include_parameters else {}),
             **(
                 {"input_failure_policies": self.input_failure_policies}
                 if self.input_failure_policies
@@ -303,26 +455,34 @@ class ToolBlock(Block):
         }
 
     def serialize_extra(self):
-        return {"toolblock": self.definition(include_recipes=False)}
+        return {"toolblock": self.definition(include_recipes=False, include_parameters=False)}
 
     @classmethod
     def from_definition(cls, data, registry, depth=0, **kwargs):
         require_toolblock_version(data)
         graph = Graph.from_dict(copy.deepcopy(data["graph"]), registry, depth)
-        block = cls(
-            graph,
-            {n: Binding(**b) for n, b in data["inputs"].items()},
-            {n: Binding(**b) for n, b in data["outputs"].items()},
-            **kwargs,
-        )
-        block.name = data["name"]
-        block.description = data.get("description", "")
-        block.documentation = data.get("documentation", "")
-        block.block_type = data.get("block_type", "ToolBlocks")
-        block.subtype = data.get("subtype", "Reusable")
-        block.input_failure_policies = copy.deepcopy(data.get("input_failure_policies", {}))
-        block.validate_parameters()
-        return block
+        try:
+            block = cls(
+                graph,
+                {n: Binding(**b) for n, b in data["inputs"].items()},
+                {n: Binding(**b) for n, b in data["outputs"].items()},
+                parameter_bindings={
+                    n: ParameterBinding(**b) for n, b in data.get("parameter_bindings", {}).items()
+                },
+                parameters=kwargs.pop("parameters", data.get("parameters", {})),
+                **kwargs,
+            )
+            block.name = data["name"]
+            block.description = data.get("description", "")
+            block.documentation = data.get("documentation", "")
+            block.block_type = data.get("block_type", "ToolBlocks")
+            block.subtype = data.get("subtype", "Reusable")
+            block.input_failure_policies = copy.deepcopy(data.get("input_failure_policies", {}))
+            block.validate_parameters()
+            return block
+        except BaseException:
+            graph.close()
+            raise
 
     def export(self, path):
         path = Path(path)
@@ -391,7 +551,11 @@ def encapsulate(graph, selected, name, registry, owner=None):
                 terminal = public_name(block, port.name, outs)
                 outs[terminal] = Binding(block.id, port.name)
                 output_names[block.id, port.name] = terminal
-    composite = ToolBlock(inner, ins, outs)
+    promoted = {
+        name: binding for name, binding in owner.parameter_bindings.items()
+        if binding.block in selected
+    } if owner is not None else {}
+    composite = ToolBlock(inner, ins, outs, parameter_bindings=promoted)
     composite.name = name.strip()
     composite.position = list(next(iter(inner.blocks.values())).position)
     replacements = []
@@ -421,10 +585,17 @@ def encapsulate(graph, selected, name, registry, owner=None):
             n: Binding(composite.id, output_names[b.block, b.port]) if b.block in selected else b
             for n, b in owner.output_bindings.items()
         }
+        parameters = {
+            n: ParameterBinding(composite.id, n) if n in promoted else b
+            for n, b in owner.parameter_bindings.items()
+        }
         shadow = copy.copy(owner)
         shadow.graph, shadow.input_bindings, shadow.output_bindings = candidate, inputs, outputs
+        shadow.parameter_bindings = parameters
         shadow.validate_interface()
+        shadow.validate_parameters()
         owner.input_bindings, owner.output_bindings = inputs, outputs
+        owner.parameter_bindings = parameters
     graph.blocks, graph.connections = candidate.blocks, replacements
     graph.groups = [
         {**g, "members": [m for m in g["members"] if m not in selected]}

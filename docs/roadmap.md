@@ -180,6 +180,12 @@ Native Paillou gradients (S4-41) advance it to **16/20**.
 Editor autosave recovery advances it to **17/20**.
 Editor undo and redo advance it to **18/20**.
 Versioned project migration advances it to **19/20**.
+Promoted ToolBlock parameters close the targeted cycle at **20/20**.
+
+This cycle's offscreen checkpoint recorded **856 passed** and **10 skipped**
+across the editor, project persistence, runtime, plugin API, and recent vision
+work. Optional local examples were excluded. A focused follow-up covered
+Save As with promoted names that resemble asset fields.
 
 A full-suite checkpoint ran on committed source `9b3f11dc` in four
 offscreen workers. It completed all **10,066 collected tests** in
@@ -5810,7 +5816,7 @@ the viewer. [Completed milestone](https://github.com/votecoffee/OpenCVDataflowGU
 | --- | --- | --- |
 | [SimpleITK medical imaging](simpleitk-roadmap.md) | M1 foundation shipped in `dcc8c5a`: twelve blocks and nine labeled MRI examples. Continue DICOM/metadata persistence, volumetric processing/review and registration in [#19](https://github.com/votecoffee/OpenCVDataflowGUI/issues/19). | Physical geometry, tags and ticket provenance remain explicit; public ground truth and native/independent checks qualify each path. Separate from OpenCV coverage. |
 | [Reliable acquisition and replay](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/3) | Independent camera workers, bounded queues, timestamp-window matching, backend enumeration and triggers, multi-source recordings and validation bundles. [#5](https://github.com/votecoffee/OpenCVDataflowGUI/issues/5), [#6](https://github.com/votecoffee/OpenCVDataflowGUI/issues/6) | A stalled source cannot stall another source or coordination deadlines. Replay reproduces ticket outcomes and failure reasons. Physical synchronization needs separate backend and trigger evidence. |
-| [Editor and reusable jobs](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/4) | Recoverable autosaves, editor undo/redo, and versioned project migration satisfy [#7](https://github.com/votecoffee/OpenCVDataflowGUI/issues/7). Continue promoted parameters, dynamic bindings and versioned ToolBlock/plugin contracts in [#8](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8). | Existing and nested jobs round-trip with their layout and interfaces. Interrupted saves can be recovered. Start alongside acquisition. |
+| [Editor and reusable jobs](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/4) | Recoverable autosaves, editor undo/redo, and versioned project migration satisfy [#7](https://github.com/votecoffee/OpenCVDataflowGUI/issues/7). ToolBlocks now expose typed processing parameters. Continue explicit boundaries, dynamic bindings, and versioned plugin contracts in [#8](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8). | Existing and nested jobs round-trip with their layout and interfaces. Interrupted saves can be recovered. Start alongside acquisition. |
 | [Production runtime and validation](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/5) | Program lifecycle scripts and owned services now provide first-run startup and program/application-close cleanup. The [Windows operator runtime](operator-runtime.md) adds an offline installer, operator/CLI parity, process-tree deadlines and durable SQLite ticket history with retention. Continue portable job/asset manifests, richer routing and hardware pilot acceptance. [#9](https://github.com/votecoffee/OpenCVDataflowGUI/issues/9), [#10](https://github.com/votecoffee/OpenCVDataflowGUI/issues/10), [#11](https://github.com/votecoffee/OpenCVDataflowGUI/issues/11) | Operator and headless runs agree on the same package. An unattended replay pilot survives restart and sink failures, preserves decision provenance, and reports latency, throughput and memory. Depends on replay and compatible job files. |
 | [Measured execution and browser feasibility](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/8) | Opt-in compiled ToolBlocks and a scoped OpenCV.js/WebAssembly viewer study. [#4](https://github.com/votecoffee/OpenCVDataflowGUI/issues/4), [#16](https://github.com/votecoffee/OpenCVDataflowGUI/issues/16) | Compilation preserves output semantics and selected diagnostics and shows a repeatable end-to-end benefit after amortization. The browser study ends in a go/no-go decision based on module coverage, transport, latency and memory. [Benchmark criteria](opencv-backend.md#compiled-toolblocks-future). |
 
@@ -5831,6 +5837,11 @@ reports and optional separate destination copies. Compatibility fixtures include
 an original published inspection project and a nested ToolBlock. The migration
 checks retain layout, validation paths, and sealed assets across Save As.
 [Migration workflow](workflow-guide.md#open-older-projects)
+
+Promoted parameters expose typed instance settings in the parent inspector and
+saved project API. Promotion mappings survive nesting, renames, XML presets,
+and standalone definition copies. Child recipes retain precedence over the
+promoted default. [ToolBlock contract](toolblocks.md#promoted-parameters)
 
 Continue reusable jobs in [#8](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8)
 and acquisition/replay in [#5](https://github.com/votecoffee/OpenCVDataflowGUI/issues/5)

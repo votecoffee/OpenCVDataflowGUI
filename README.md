@@ -94,7 +94,7 @@ groups with per-page tickets and coordinate metadata through graph connections.
 - **Branching and merging.** One output can feed multiple consumers. Split and
   decision blocks route work, while Join and input coordination can match
   ticketed results before a downstream block runs. A ToolBlock packages a
-  subgraph behind reusable public ports.
+  subgraph with public ports and selected child settings.
 - **Connections and failures.** The editor checks port compatibility and rejects
   cycles and duplicate incoming wires. Supported conversions are applied
   automatically, with runtime checks for constraints such as numeric range or

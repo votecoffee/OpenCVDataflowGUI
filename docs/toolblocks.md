@@ -43,6 +43,7 @@ Block
         graph: Graph containing Block instances
         input_bindings: public name -> Binding(child id, input name)
         output_bindings: public name -> Binding(child id, output name)
+        parameter_bindings: public name -> ParameterBinding(child id, parameter name)
         definition / export / from_definition
 ```
 
@@ -61,10 +62,39 @@ bindings are remapped. Nested terminal renames preserve their enclosing mappings
 Deleting an internal port used by the public interface requires repairing/removing
 that binding in Public terminals before the job can be saved or run.
 
+## Promoted parameters
+
+In **Public terminals**, choose **Promote parameter**, name the setting, and
+select a child parameter. For example, expose the Threshold tool's `value`
+as `cutoff`. Select the ToolBlock in its parent graph, set **Cutoff** in
+the Parameters tab, and apply the configuration. Each instance keeps its own
+value. Its editor reuses the child's choices, limits, and related-field
+validation. To expose a deeply nested setting, promote it at each boundary.
+
+A promotion supplies the child's default for that invocation. An enclosing
+ToolBlock can override a nested public value. The child's recipe then applies,
+followed by an existing wired parameter override when the child tool supports
+one. The saved child settings remain available when the promotion is removed.
+Rename a promotion to keep its value and any enclosing mapping. Remove an
+enclosing promotion before dropping the child setting it refers to.
+
+Eligible settings include numbers, switches, choices, text, and JSON list or
+object parameters on processing tools. Configure acquisition, output, scheduling,
+and project asset paths inside the child graph.
+
+Python callers can supply `parameter_bindings` and `parameters` when constructing
+a ToolBlock, or edit its mapping with `update_interface`. The assistant API lists
+the mappings and validation metadata in `inspect`. Use a regular `update` to
+apply values to a saved ToolBlock instance.
+
+Promoted ToolBlock definitions use version 2. Definitions without promotions
+continue to use version 1. The loader accepts both versions. Older versions of
+the editor report an unsupported definition when opening a version 2 ToolBlock.
+
 Definitions and embedded projects contain JSON configuration only. Import creates
 independent graph instances; native resources and prior execution histories are not
 copied. Library entries are session snapshots, not shared live definitions, and
-there is no automatic update propagation. Versioned shared libraries, parameter
-promotion, explicit boundary nodes, and an operator job manager are future work.
+there is no automatic update propagation. Versioned shared libraries, dynamic
+bindings, explicit boundary nodes, and an operator job manager are future work.
 The loader limits nesting to 16 levels. Cancellation and resource cleanup recurse
 through nested ToolBlocks, subject to the same cooperative-stop limits as other tools.

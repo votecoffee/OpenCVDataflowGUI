@@ -496,6 +496,7 @@ class CanvasScene(QGraphicsScene):
     def __init__(self, graph):
         super().__init__()
         self.graph = graph
+        self.toolblock_owner = None
         self.nodes = {}
         self.wires = []
         self.groups = {}
@@ -715,6 +716,16 @@ class CanvasScene(QGraphicsScene):
         if self.locked:
             return
         selected = list(self.selectedItems())
+        if self.toolblock_owner is not None:
+            nodes = {item.block.id for item in selected if isinstance(item, Node)}
+            promoted = [
+                name for name, binding in self.toolblock_owner.parameter_bindings.items()
+                if binding.block in nodes
+            ]
+            if promoted:
+                names = ", ".join(promoted)
+                self.warning.emit(f"Remove the public parameters before deleting ({names})")
+                return
         for item in selected:
             if isinstance(item, Wire) and item.connection in self.graph.connections:
                 self.graph.connections.remove(item.connection)

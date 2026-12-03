@@ -193,9 +193,9 @@ The current project format is version 1, revision 1. A missing
 ordered upgrades to every nested project before constructing blocks, including
 the inspection graph inside a parallel block. The revision 0 upgrade exposes
 `reasons` on Final Judgment blocks with the original pair of exposed inputs.
-Revision 1 preserves the selected ports across saves. Standalone ToolBlock
-envelopes remain version 1, and block XML presets record their project revision
-in an optional attribute. Unsupported versions or revisions report the affected
+Revision 1 preserves the selected ports across saves. ToolBlock envelopes use
+version 2 when they include promoted parameters. Block XML presets record their
+project revision in an optional attribute. Unsupported versions report the affected
 scope. Opening and inspecting a legacy file leaves its bytes intact.
 [Migration workflow](workflow-guide.md#open-older-projects)
 

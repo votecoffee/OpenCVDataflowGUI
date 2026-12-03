@@ -342,7 +342,7 @@ def test_project_json_xml_and_toolbox_group_roundtrip(tmp_path):
             assert block_entry(cls).path[0] == "SimpleITK"
             items.append(block.to_project_item())
     assert len(items) == 12
-    data = {"schema_version": 1, "blocks": items, "connections": []}
+    data = {**Graph().to_dict(), "blocks": items}
     restored = Graph.from_dict(json.loads(json.dumps(data)), registry)
     assert restored.to_dict() == data
     path = tmp_path / "medical.xml"

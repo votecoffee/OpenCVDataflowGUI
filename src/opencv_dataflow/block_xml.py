@@ -62,6 +62,8 @@ def load_block_xml(graph, block_id, path, registry, *, owner=None, confirm_disco
             preview.graph.connections = remaining
             if preview.validate_interface() != (owner.inputs, owner.outputs):
                 raise ValueError("Block XML would change the containing ToolBlock's public ports")
+            if owner.parameter_bindings:
+                preview.validate_parameters()
         if broken:
             if confirm_disconnect is None:
                 raise ValueError("Loading this block requires approval to disconnect wires")

@@ -597,7 +597,7 @@ class Inspector(QWidget):
                 field.hide()
                 button.clicked.connect(self.choose_result_graphics)
                 self.form.addRow("Graphic layers", button)
-            elif key in (
+            elif not isinstance(block, ToolBlock) and key in (
                 "path", "model_path", "range_path", "weights_path", "vocabulary_path",
                 "background_path", "object_path",
             ):
@@ -1050,6 +1050,11 @@ class Inspector(QWidget):
         self.validation_label.setVisible(bool(message))
         if self.block is None:
             return
+        owner = self.window.graph_stack[-1][1] if self.window.graph_stack else None
+        promoted = {
+            binding.parameter: name for name, binding in owner.parameter_bindings.items()
+            if binding.block == self.block.id
+        } if owner is not None else {}
         for key, field in self.fields.items():
             invalid = key in keys
             field.setStyleSheet("border: 1px solid #ffac70;" if invalid else "")
@@ -1058,7 +1063,8 @@ class Inspector(QWidget):
             detail = f"Value must be {limits.describe()}." if limits else ""
             if invalid:
                 detail = message
-            field.setToolTip("\n".join(part for part in (help_text, detail) if part))
+            public = f"Default from {owner.name} / {promoted[key]}." if key in promoted else ""
+            field.setToolTip("\n".join(part for part in (help_text, detail, public) if part))
         if self.kernel_parameters:
             invalid = any(key in self.kernel_parameters for key in keys)
             self.kernel_button.setStyleSheet("border: 1px solid #ffac70;" if invalid else "")
@@ -2368,6 +2374,7 @@ class MainWindow(QMainWindow):
         )
         self.branch_workers_choice.blockSignals(False)
         self.scene.graph = graph
+        self.scene.toolblock_owner = self.graph_stack[-1][1] if self.graph_stack else None
         self.inspector.select(None)
         self.scene.rebuild(selected)
         self.update_navigation()
@@ -2440,7 +2447,8 @@ class MainWindow(QMainWindow):
                 self.history.record(state)
         except (Exception, SystemExit) as exc:
             self.history = None
-            self.statusBar().showMessage(f"Could not record undo history · {exception_message(exc)}")
+            info = exception_message(exc)
+            self.statusBar().showMessage(f"Could not record undo history · {info}")
         self.update_history_actions()
         self.update_editor_dirty()
 
@@ -2609,7 +2617,8 @@ class MainWindow(QMainWindow):
             graph = Graph.from_dict(data, self.registry, project_dir=directory)
             self.replace_graph(graph, path)
             if graph.project_migrations:
-                self.statusBar().showMessage(f"{path.name} opened · Project format upgraded in memory")
+                message = f"{path.name} opened · Project format upgraded in memory"
+                self.statusBar().showMessage(message)
 
     def open_project(self):
         if self.runner or not self.confirm_discard():

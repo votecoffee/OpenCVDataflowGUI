@@ -876,6 +876,10 @@ its binding. Exposed-port checkboxes then choose which public ports appear on th
 The outer block aggregates child pass/fail status, minimum available score, graphics,
 and errors. Internal run records remain inspectable by opening the block after a run.
 
+Choose **Promote parameter** in **Public terminals** to expose an internal
+processing setting in the ToolBlock's Parameters tab. Set a value there and
+apply it to the selected instance. [Promoted parameters](toolblocks.md#promoted-parameters)
+
 **Export ToolBlock** writes a `.toolblock.json` definition; **Import ToolBlock**
 adds an instance and a session library entry. Creation and export also add reusable
 library snapshots. Drag or double-click a library entry to add another independent instance.

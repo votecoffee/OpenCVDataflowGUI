@@ -5,6 +5,7 @@ from dataclasses import dataclass
 PROJECT_SCHEMA_VERSION = 1
 PROJECT_SCHEMA_REVISION = 1
 TOOLBLOCK_VERSION = 1
+PROMOTED_TOOLBLOCK_VERSION = 2
 MAX_TOOLBLOCK_DEPTH = 16
 _NESTED_GRAPHS = {"core.toolblock": "toolblock", "flow.inspect_each": "inspection"}
 
@@ -37,11 +38,17 @@ def project_revision(data, location="Job"):
 
 def require_toolblock_version(data, location="ToolBlock"):
     version = data.get("toolblock_version") if isinstance(data, dict) else None
-    if type(version) is not int or version != TOOLBLOCK_VERSION:
+    if type(version) is not int or version not in (TOOLBLOCK_VERSION, PROMOTED_TOOLBLOCK_VERSION):
         raise ValueError(
             f"{location}: Unsupported ToolBlock definition version {version!r}. "
-            f"This application reads version {TOOLBLOCK_VERSION}."
+            f"This application reads versions {TOOLBLOCK_VERSION} and {PROMOTED_TOOLBLOCK_VERSION}."
         )
+    if version == TOOLBLOCK_VERSION and "parameter_bindings" in data:
+        raise ValueError(f"{location}: Promoted parameters require ToolBlock version 2")
+    if version == PROMOTED_TOOLBLOCK_VERSION and (
+        not isinstance(data.get("parameter_bindings"), dict) or not data["parameter_bindings"]
+    ):
+        raise ValueError(f"{location}: ToolBlock version 2 requires public parameter bindings")
 
 
 def _upgrade_revision_zero(project):
