@@ -612,7 +612,7 @@ class TrackPointsSequence(SequenceBlock):
 
     def extra_context(self, inputs):
         if self.parameters["pyramid_backend"] == "native_cache":
-            return lk_pyramid.bridge_path()
+            return lk_pyramid.prepare_bridge()
         return super().extra_context(inputs)
 
     def _pyramid_settings(self):

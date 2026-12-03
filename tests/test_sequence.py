@@ -10,6 +10,7 @@ import pytest
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QInputDialog
 
+from opencv_dataflow import lk_pyramid
 from opencv_dataflow.app import MainWindow
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
@@ -326,6 +327,27 @@ def test_native_pyramid_tracks_like_direct_across_streams_and_resets(metric):
     too_small.execute({"image": inverse})
     assert "memory byte limit" in too_small.error
     assert not too_small.memory["streams"]
+
+
+def test_native_bridge_load_time_does_not_count_as_a_stream_gap(monkeypatch):
+    if not bridge_path():
+        pytest.skip("native LK bridge is optional")
+    clock = [0.0]
+    original = lk_pyramid._load
+
+    def load_with_cold_start(path):
+        if clock[0] == 0.0:
+            clock[0] = 2.0
+        return original(path)
+
+    monkeypatch.setattr(lk_pyramid, "_load", load_with_cold_start)
+    block = make("track_points", pyramid_backend="native_cache")
+    monkeypatch.setattr(block, "now", lambda: clock[0])
+    image = texture()
+    assert frame(block, image)["activations"] == 1
+    clock[0] += 0.25
+    second = frame(block, image)
+    assert second["activations"] == 2 and second["ready"]
 
 
 def test_featureless_tracking_does_not_become_ready_from_count_alone():

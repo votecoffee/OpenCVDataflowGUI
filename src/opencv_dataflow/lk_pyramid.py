@@ -95,3 +95,10 @@ class Pyramid:
 
 def bridge_path():
     return os.environ.get(BRIDGE_ENV, "")
+
+
+def prepare_bridge():
+    """Resolve and load before the sequence starts measuring frame gaps."""
+    path = bridge_path()
+    _load(path)
+    return path
