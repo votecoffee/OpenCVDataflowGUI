@@ -788,6 +788,7 @@ def builtin_registry():
     from .image_colorize import ColorizeScalar
     from .image_correlation import CompareAlignedImages
     from .image_hash import CompareImageHashes, ComparePerceptualDescriptors, ComputeImageHash
+    from .image_hash_catalog import IMAGE_HASH_CATALOG_BLOCKS
     from .image_layout import JoinImages, PasteImagePatch, TileImage
     from .image_mixtures import IMAGE_EM_BLOCKS
     from .image_noise import AddImageNoise, RandomImage
@@ -1402,6 +1403,7 @@ def builtin_registry():
         ComputeImageHash,
         CompareImageHashes,
         ComparePerceptualDescriptors,
+        *IMAGE_HASH_CATALOG_BLOCKS,
         MeasureBRISQUE,
         CompareHistograms,
         *COLOR_MEASUREMENT_BLOCKS,

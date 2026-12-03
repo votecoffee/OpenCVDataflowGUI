@@ -582,6 +582,13 @@ can accept near-duplicate frames. Crop upstream to compare one region,
 and choose the bit limit using examples from the job.
 [OpenCV image hashing API](https://docs.opencv.org/5.0/extra_modules/img_hash.html)
 
+**Build, Save, Load, and Search image hash catalog** retain stable
+reference IDs and verify the contents on reload. The query and references
+share a hash method and settings. Search returns ranked Hamming distances,
+native Color Moment distances, or Radial Variance similarities. It supports
+an inclusive threshold, top-k results, and an optional source-image label.
+[Saved image hash catalog examples](<../examples/opencv tools/image_hash_catalog/README.md>)
+
 **Measure BRISQUE quality** uses a local OpenCV SVM model and its matching
 range file. It reports a 0–100 score, with lower values indicating better
 quality according to the model. An optional maximum score checks the

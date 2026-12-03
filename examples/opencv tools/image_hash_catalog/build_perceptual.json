@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Build a perceptual hash catalog",
+      "description": "Select Run All to process the three reference images. Batch emits a group once, then the writer saves built-image-hashes.json. Choose a new path for another run.",
+      "parameters": {},
+      "position": [
+        20,
+        -235
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Reference files",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/bracket.png",
+          "assets/valve.png",
+          "assets/flange.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        30
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "hash",
+      "type": "cv.image_hash",
+      "name": "Hash",
+      "parameters": {
+        "method": "perceptual",
+        "block_mode": "0",
+        "marr_alpha": 2.0,
+        "marr_scale": 1.0,
+        "radial_sigma": 1.0,
+        "radial_angle_lines": 180
+      },
+      "position": [
+        270,
+        30
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "hash"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "batch",
+      "type": "flow.batch",
+      "name": "Group three hashes",
+      "parameters": {
+        "size": 3,
+        "stride": 0,
+        "distinct_sources": false,
+        "max_pending": 64,
+        "max_bytes_mb": 128.0
+      },
+      "position": [
+        510,
+        30
+      ],
+      "exposed_inputs": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "exposed_outputs": [
+        "group",
+        "queued"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "build",
+      "type": "inspect.build_image_hash_catalog",
+      "name": "Build catalog",
+      "description": "Build a sealed reference catalog from hashes computed with one method and settings.",
+      "parameters": {
+        "image_ids": []
+      },
+      "position": [
+        760,
+        30
+      ],
+      "exposed_inputs": [
+        "hashes",
+        "image_ids"
+      ],
+      "exposed_outputs": [
+        "catalog",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "save",
+      "type": "output.save_image_hash_catalog",
+      "name": "Save a new file",
+      "parameters": {
+        "path": "built-image-hashes.json"
+      },
+      "position": [
+        1015,
+        30
+      ],
+      "exposed_inputs": [
+        "catalog"
+      ],
+      "exposed_outputs": [
+        "path"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "hash",
+      "input": "image"
+    },
+    {
+      "source": "hash",
+      "output": "hash",
+      "target": "batch",
+      "input": "item_1"
+    },
+    {
+      "source": "batch",
+      "output": "group",
+      "target": "build",
+      "input": "hashes"
+    },
+    {
+      "source": "build",
+      "output": "catalog",
+      "target": "save",
+      "input": "catalog"
+    }
+  ]
+}

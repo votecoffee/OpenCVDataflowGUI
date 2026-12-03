@@ -155,7 +155,7 @@ IMPLEMENTATION_MODULES = {
     ),
     "ccm": "color_calibration",
     "quality": "image_quality",
-    "img_hash": "image_hash",
+    "img_hash": "image_hash image_hash_catalog",
     "rgbd": "ptcloud3d rgbd_registration",
     "tracking": "native_trackers",
     "features": "native_lightglue native_index",
@@ -261,6 +261,9 @@ _MODULE_BY_BLOCK = {
     type_id: module for module, types in BLOCK_MODULES.items() for type_id in types.split()
 }
 _NATIVE_NAMES = {
+    "inspect.search_image_hash_catalog": (
+        "image retrieval", "perceptual hash catalog", "near duplicates"
+    ),
     "inspect.shape_context_appearance": ("shape context", "setImages", "appearance distance"),
     "cv.recognize_text_hmm": ("OCRHMMDecoder", "Viterbi", "word lexicon"),
     "cv.text_swt": ("detectTextSWT", "stroke width", "text grouping"),

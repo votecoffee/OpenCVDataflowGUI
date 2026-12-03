@@ -9752,6 +9752,20 @@ Input `image` — An 8-bit grayscale or color image. Crop upstream to score a sm
 | `check_threshold` | `false` |  |
 | `maximum_score` | `50.0` | Value must be a finite number between 0 and 100. Pass at or below this score when threshold checking is enabled. |
 
+## Build image hash catalog (`inspect.build_image_hash_catalog`)
+
+Inspection / Image hashes
+
+Inputs: `hashes` (any), `image_ids` (data, optional).
+
+Input `hashes` — A hash, list of hashes, or a FlowGroup from Batch serial entries.
+
+Input `image_ids` — Optional explicit list of stable image IDs. Use one per entry.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `image_ids` | `[]` | One unique ID per hash, in input order. A wired list overrides this setting. |
+
 ## Monitor camera health (`inspect.camera_health`)
 
 Inspection / Camera monitoring
@@ -11192,6 +11206,14 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `density_threshold` | `0.7` |  |
 | `bins` | `1024` |  |
 
+## Load image hash catalog (`inspect.load_image_hash_catalog`)
+
+Input / Image hashes
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` |  |
+
 ## Local binary patterns (`inspect.local_binary_patterns`)
 
 Inspection / Texture
@@ -12139,6 +12161,23 @@ Input `reference_region` — Reference-grid region intersected with Reference ma
 | `maximum_row_step` | `2.0` | Value must be a finite number between 0.001 and 100. Reject excessive change of displacement between neighboring supported rows. |
 | `minimum_vertical_jacobian` | `0.25` | Value must be a finite number between 0.001 and 1. Minimum 1 + vertical flow step; protects against row folds. |
 | `maximum_work` | `64000000` | Value must be a whole number between 1 and 5.12e+08. Preflight max_features * tracking_window squared * (pyramid level + 1) * 30. |
+
+## Search image hash catalog (`inspect.search_image_hash_catalog`)
+
+Inspection / Image hashes
+
+Inputs: `query` (data), `catalog` (data), `image` (image, optional).
+
+Input `image` — Optional review image from the same grid and ticket as the query.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `top_k` | `5` | Value must be a whole number between 1 and 128. Keep up to this many matches after applying any threshold. |
+| `minimum_results` | `1` | Value must be a whole number between 1 and 128. Require this many retained matches to pass. |
+| `check_threshold` | `false` |  |
+| `maximum_hamming_distance` | `8` | Value must be a whole number between 0 and 961. Inclusive limit in differing bits for binary hashes. |
+| `maximum_color_distance` | `1.0` | Value must be a finite number at least 0. Inclusive maximum native Color Moment distance. |
+| `minimum_radial_similarity` | `0.8` | Value must be a finite number between 0 and 1. Inclusive minimum Radial Variance correlation. |
 
 ## Select pick candidate (`inspect.select_pick`)
 
@@ -15616,6 +15655,16 @@ Inputs: `data` (data).
 | --- | --- | --- |
 | `path` | `"results.csv"` |  |
 | `format` | `"csv"` | `csv`, `xml`, `sqlite` |
+
+## Save image hash catalog (`output.save_image_hash_catalog`)
+
+Output / Image hashes
+
+Inputs: `catalog` (data).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `"image-hashes.json"` |  |
 
 ## Write medical image (`output.simpleitk`)
 

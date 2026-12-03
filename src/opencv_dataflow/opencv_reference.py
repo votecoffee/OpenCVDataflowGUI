@@ -480,6 +480,9 @@ BINDINGS = {
     "inspect.teblid_descriptor": "xfeatures2d.TEBLID_create",
     "inspect.daisy_descriptor": "xfeatures2d.DAISY_create",
     "inspect.compare_contours": "matchShapes",
+    "inspect.search_image_hash_catalog": (
+        "norm img_hash.ColorMomentHash.compare img_hash.RadialVarianceHash.compare"
+    ),
     "inspect.shape_context_distance": "createShapeContextDistanceExtractor",
     "inspect.shape_context_appearance": (
         "createShapeContextDistanceExtractor ShapeContextDistanceExtractor.setImages "

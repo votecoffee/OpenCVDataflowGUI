@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Search a pinned image hash catalog",
+      "description": "Run Once. Compare the query against three saved reference hashes. Review ranking and the threshold in Results. Original synthetic images.",
+      "parameters": {},
+      "position": [
+        25,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "query",
+      "type": "input.file",
+      "name": "Query panel",
+      "parameters": {
+        "path": "assets/bracket-query.jpg",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        25,
+        45
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "hash",
+      "type": "cv.image_hash",
+      "name": "Hash the query",
+      "parameters": {
+        "method": "color_moment",
+        "block_mode": "0",
+        "marr_alpha": 2.0,
+        "marr_scale": 1.0,
+        "radial_sigma": 1.0,
+        "radial_angle_lines": 180
+      },
+      "position": [
+        280,
+        45
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "hash"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "load",
+      "type": "inspect.load_image_hash_catalog",
+      "name": "Load saved hashes",
+      "parameters": {
+        "path": "assets/color_moment-catalog.json"
+      },
+      "position": [
+        280,
+        265
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "catalog",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "search",
+      "type": "inspect.search_image_hash_catalog",
+      "name": "Find nearest image",
+      "description": "Rank saved image hashes by the query's matching native metric.",
+      "parameters": {
+        "top_k": 3,
+        "minimum_results": 1,
+        "check_threshold": true,
+        "maximum_hamming_distance": 4,
+        "maximum_color_distance": 3.0,
+        "minimum_radial_similarity": 0.95
+      },
+      "position": [
+        550,
+        145
+      ],
+      "exposed_inputs": [
+        "query",
+        "catalog",
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "image_id",
+        "count",
+        "results"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Judge image match",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        850,
+        180
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "value",
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "query",
+      "output": "image",
+      "target": "hash",
+      "input": "image"
+    },
+    {
+      "source": "query",
+      "output": "image",
+      "target": "search",
+      "input": "image"
+    },
+    {
+      "source": "hash",
+      "output": "hash",
+      "target": "search",
+      "input": "query"
+    },
+    {
+      "source": "load",
+      "output": "catalog",
+      "target": "search",
+      "input": "catalog"
+    },
+    {
+      "source": "search",
+      "output": "count",
+      "target": "judgment",
+      "input": "value"
+    }
+  ]
+}
