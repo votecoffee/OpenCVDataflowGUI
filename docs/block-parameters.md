@@ -7076,6 +7076,28 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | --- | --- | --- |
 | `border` | `"reflect_101"` | `reflect_101`, `replicate` |
 
+## Spatial texture covariance (`cv.spatial_texture_covariance`)
+
+Image processing / Statistics
+
+Inputs: `image` (image), `imaginary` (image, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Real image intensity. Color inputs are converted to grayscale.
+
+Input `imaginary` — Optional monochrome imaginary samples on the same source grid.
+
+Input `mask` — Only complete patches inside this mask contribute.
+
+Input `region` — Intersect this region with the optional patch selection mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `window_rows` | `5` | Value must be a whole number between 1 and 256. Patch height in source pixels. |
+| `window_cols` | `5` | Value must be a whole number between 1 and 256. Patch width in source pixels. |
+| `stride_x` | `1` | Value must be a whole number between 1 and 2.1e+06. Horizontal step between candidate window origins. |
+| `stride_y` | `1` | Value must be a whole number between 1 and 2.1e+06. Vertical step between candidate window origins. |
+| `statistic` | `"population_covariance"` | `population_covariance`, `sample_covariance`, `second_moment` Centered covariance divided by N or N−1, or uncentered second moment divided by N. |
+
 ## Split four channels (alpha) (`cv.split_alpha_channels`)
 
 Image processing / Channels

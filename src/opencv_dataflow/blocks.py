@@ -1036,6 +1036,7 @@ def builtin_registry():
     from .multi_frame_super_resolution import MultiFrameSuperResolution
     from .superpixels import SuperpixelsLSC, SuperpixelsSEEDS, SuperpixelsSLIC
     from .scan_superpixels import SuperpixelsScan
+    from .spatial_covariance import SpatialTextureCovariance
     from .superpoint_features import SuperPointONNXFeatures
     from .svm_blocks import SVM_BLOCKS
     from .table_sort import SortNumericTable
@@ -1368,6 +1369,7 @@ def builtin_registry():
         SuperpixelsLSC,
         SuperpixelsSEEDS,
         SuperpixelsScan,
+        SpatialTextureCovariance,
         SelectiveSearchProposals,
         Skeletonize,
         PruneSkeleton,

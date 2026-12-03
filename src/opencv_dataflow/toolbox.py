@@ -261,6 +261,7 @@ _MODULE_BY_BLOCK = {
     type_id: module for module, types in BLOCK_MODULES.items() for type_id in types.split()
 }
 _NATIVE_NAMES = {
+    "cv.spatial_texture_covariance": ("patch covariance", "covarianceEstimation", "texture inspection"),
     "cv.bilateral_texture": ("bilateralTextureFilter", "texture attenuation", "structure preserving"),
     "inspect.radon_projection": ("RadonTransform", "sinogram", "angular projection profiles"),
     "cv.local_contrast_edges": ("BrightEdges equivalent", "local contrast", "uneven lighting", "multiscale edges"),
