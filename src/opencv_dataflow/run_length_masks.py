@@ -285,6 +285,7 @@ class MorphologyMaskRuns(Block):
     payload_reference = "runs"
     parallel_safe = preview_safe = process_inputs_readonly = True
     supports_kernel_editor = True
+    kernel_matrix = staticmethod(Morphology.kernel_matrix)
     defaults = {
         key: value for key, value in Morphology.defaults.items() if key not in ("border", "border_value")
     } | {"erosion_border": "foreground"}
