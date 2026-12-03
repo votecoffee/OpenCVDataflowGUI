@@ -29,6 +29,9 @@ and version used in run receipts. Track these milestones independently of
 | VB-16 | `multical` | Import and validate a multi-camera rig calibration from ChArUco or AprilGrid observations. |
 | VB-17 | `@numba.njit` | Benchmark compiled numeric kernels in existing blocks. |
 | VB-18 | `picamera2` | Add a Raspberry Pi OS camera source with libcamera controls and per-frame sensor metadata. |
+| VB-19 | `shapely` | Add polygon operations and calibrated clearance measurements for 2D inspection regions. |
+| VB-20 | `thermal-parser` | Read per-pixel temperatures from supported FLIR and DJI radiometric JPEGs. |
+| VB-21 | `astropy` | Read and write 2D FITS images with units, validity masks, uncertainty, and world coordinates. |
 
 Start with OCR, barcode decoding, and fiducials. They can reuse existing result
 contracts and fixtures. Qualify each entry with a runnable project using the
@@ -264,3 +267,46 @@ Raspberry Pi OS, Python, libcamera, and camera module combination. Evaluate
 raw Bayer output separately with explicit packing, bit depth, and pixel order.
 [Raspberry Pi camera documentation](https://www.raspberrypi.com/documentation/accessories/camera-software.html#picamera2)
 · [Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf)
+
+## VB-19 — Shapely
+
+Convert [vector regions](regions.md) and closed contours into planar polygons.
+Start with intersection, union, difference, buffer, and minimum distance for
+clearance and overlap checks. Require a common coordinate frame and report the
+units of distance and area. Preserve holes and multipart results when converting
+back to regions and masks. Surface invalid input geometry and make any repair
+an explicit option.
+
+Qualify the Windows GEOS runtime. Verify known pixel and calibrated distances
+and areas, touching and disjoint shapes, holes, and self-intersecting contours.
+[Shapely manual](https://shapely.readthedocs.io/en/stable/manual.html)
+
+## VB-20 — thermal-parser
+
+Qualify SanNianYiSi's `thermal_parser` for saved radiometric JPEGs from supported
+FLIR and DJI cameras. Publish a floating-point temperature plane, its units,
+validity, and available camera and radiometry settings. Keep pseudocolor as a
+separate preview. Reuse region and mask selection for hotspot thresholds and
+temperature measurements. Preserve the thermal sensor grid for overlays.
+
+Compare selected pixels and region statistics with vendor reference exports
+using matching radiometry settings. Cover unsupported camera files and missing
+metadata. Verify native runtime loading and check redistribution terms for the
+vendor libraries separately from the Python wrapper.
+[thermal_parser upstream](https://github.com/SanNianYiSi/thermal_parser)
+
+## VB-21 — Astropy
+
+Start with 2D FITS image input and output with explicit HDU selection.
+Preserve calibrated sample values, physical units, selected header metadata,
+and any supplied mask, uncertainty, and WCS using the `CCDData` contract.
+Expose an image for existing graph blocks and carry its scientific metadata
+alongside it. Verify metadata reattachment after intensity processing and
+update WCS for supported crops. Mark WCS unavailable when a spatial transform
+cannot be represented by the adapter.
+
+Use generated FITS fixtures to check scaling, mask polarity, uncertainty
+round-trips, and pixel-to-world coordinates before and after a crop.
+[Astropy FITS documentation](https://docs.astropy.org/en/stable/io/fits/)
+· [CCDData contract](https://docs.astropy.org/en/stable/nddata/ccddata.html)
+· [Astropy WCS documentation](https://docs.astropy.org/en/stable/wcs/)

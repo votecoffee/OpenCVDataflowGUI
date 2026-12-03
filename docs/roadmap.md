@@ -5327,10 +5327,11 @@ lighting correction example. TV Chambolle and TV Bregman denoising are next.
 Volume work shares physical-grid and sample data contracts with the SimpleITK track.
 
 The [optional vision backend roadmap](optional-vision-backends-roadmap.md)
-tracks 18 entries for recognition, geospatial and medical imaging, model
-execution, point clouds, acquisition, calibration, diagnostics, and kernel
-acceleration. Each entry identifies the existing workflow to reuse and the
-runtime, asset, and result checks needed for qualification.
+tracks 21 entries spanning recognition, model execution, imaging formats,
+acquisition, geometry, calibration, diagnostics, and kernel acceleration.
+Shapely covers planar geometry, thermal-parser covers radiometric images, and
+Astropy covers FITS imaging. Each entry identifies the checks needed to qualify
+the backend.
 
 Work through older [LearnOpenCV tutorials](https://github.com/spmallick/learnopencv)
 that teach reusable OpenCV workflows. Build and run a graph for each selected
