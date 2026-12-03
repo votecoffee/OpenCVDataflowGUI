@@ -321,6 +321,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Radon angular projection profiles](<opencv tools/radon_projection/README.md>) | Recover stripe angles and signed offsets and map a tilted edge back to source pixels. |
 | [Structured forest edges](<opencv tools/structured_edges/README.md>) | Compare thinned edge responses with known boundaries after preparing the pinned OpenCV forest. |
 | [EdgeBoxes object proposals](<opencv tools/edge_boxes/README.md>) | Rank and filter candidate part rectangles using Canny strengths and Sobel angles. |
+| [BING objectness proposals](<opencv tools/bing_objectness/README.md>) | Compare native proposal order with raw score order on an annotated three-part scene. |
 | [Edge Drawing paths and primitives](<opencv tools/edge_drawing/README.md>) | Trace ordered paths, filter linked lines and inspect circle and ellipse fits on a known plate. |
 | [Local-contrast edges](<opencv tools/local_contrast_edges/README.md>) | Trace faint plate outlines under uneven lighting and score localization against known boundaries. |
 | [Binary line descriptors](<opencv tools/line_descriptors/README.md>) | Match part edges across a known image rotation and translation and review both segments. |

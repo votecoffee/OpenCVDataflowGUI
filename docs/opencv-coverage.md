@@ -343,6 +343,10 @@ OpenCV forest to emit response, orientation and thinned edges verified against m
 [EdgeBoxes proposals](<../examples/opencv tools/edge_boxes/README.md>) ranks
 source-frame rectangles from oriented edge maps and measures their overlap
 with known part bounds.
+[BING objectness proposals](<../examples/opencv tools/bing_objectness/README.md>)
+uses the bundled OpenCV model to return source rectangles with their original
+rank and native score. The example measures both model and score ordering
+against marked parts.
 [Local-contrast edges](<../examples/opencv tools/local_contrast_edges/README.md>)
 trace faint boundaries under broad illumination changes and compare localization with known outlines.
 [Edge Drawing](<../examples/opencv tools/edge_drawing/README.md>) traces ordered paths and

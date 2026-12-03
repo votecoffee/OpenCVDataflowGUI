@@ -664,7 +664,7 @@ a working backend and reproducible graph result.
 | `cv2.bgsegm.SyntheticSequenceGenerator.getNextFrame`, `cv2.bgsegm.createSyntheticSequenceGenerator` | Replay the native deterministic trajectory with ticketed reference masks for controlled segmentation and tracking fixtures. | S4-76 |
 | `cv2.saliency.Saliency`, `cv2.saliency.StaticSaliency`, `cv2.saliency.StaticSaliencyFineGrained`, `cv2.saliency.StaticSaliencySpectralResidual` | S4-53 verifies both native maps and repeatable fixed, Otsu and percentile masks on a known silhouette. | S4-53 |
 | `cv2.saliency.MotionSaliency`, `cv2.saliency.MotionSaliencyBinWangApr2014` | S4-54 verifies warmup, reset and source-grid motion masks on timestamped footage. It bounds prolonged foreground promotion work. | S4-54 |
-| `cv2.saliency.Objectness`, `cv2.saliency.ObjectnessBING` | Qualify ranked proposals and their training assets separately from saliency maps. | S4-97 |
+| `cv2.saliency.Objectness`, `cv2.saliency.ObjectnessBING` | Bounded model-ordered or score-ordered boxes with paired native values and pinned BING training assets. | S4-97 |
 
 #### Super-resolution
 

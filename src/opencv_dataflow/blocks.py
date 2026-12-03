@@ -971,6 +971,7 @@ def builtin_registry():
     from .shape_context import ShapeContextDistance
     from .thin_plate_spline import RegisterThinPlateSpline
     from .static_saliency import StaticSaliencyMap
+    from .bing_objectness import BingObjectness
     from .motion_saliency import MotionSaliency
     from .retina_preprocessing import RetinaPreprocessing
     from .motion_history import MotionHistory
@@ -1280,6 +1281,7 @@ def builtin_registry():
         FitFourierContours,
         RegisterThinPlateSpline,
         StaticSaliencyMap,
+        BingObjectness,
         MotionSaliency,
         RetinaPreprocessing,
         MotionHistory,

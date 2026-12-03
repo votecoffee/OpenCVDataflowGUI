@@ -166,7 +166,7 @@ IMPLEMENTATION_MODULES = {
     "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion harris_laplace logos_match pct_signatures tbmr texture_descriptors",
     "line_descriptor": "line_descriptors",
     "shape": "shape_context shape_appearance hausdorff_distance thin_plate_spline",
-    "saliency": "static_saliency motion_saliency",
+    "saliency": "static_saliency motion_saliency bing_objectness",
     "bioinspired": "retina_preprocessing",
     "motempl": "motion_history",
     "optflow": "deepflow dense_rlof dual_tvl1_flow sparse_rlof sparse_to_dense_flow pca_simple_flow",

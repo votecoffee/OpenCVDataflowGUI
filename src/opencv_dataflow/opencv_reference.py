@@ -408,6 +408,10 @@ BINDINGS = {
     "cv.unsharp": "GaussianBlur addWeighted",
     "cv.warp_affine": "warpAffine",
     "cv.peilin_normalization": "ximgproc.PeiLinNormalization moments warpAffine",
+    "inspect.bing_objectness": (
+        "saliency.ObjectnessBING_create saliency.ObjectnessBING.computeSaliency "
+        "saliency.ObjectnessBING.getobjectnessValues"
+    ),
     "cv.static_saliency": (
         "saliency.StaticSaliencySpectralResidual_create saliency.StaticSaliencyFineGrained_create "
         "saliency.StaticSaliencySpectralResidual.computeSaliency "

@@ -9648,6 +9648,28 @@ Input `region` — Describe keypoints whose centers are inside the region and an
 | `descriptor_bits` | `"512"` | `256`, `512` Select the native 256-bit or 512-bit pattern. |
 | `scale_factor` | `1.0` | Value must be a finite number between 0.01 and 32. Scale the patch relative to the keypoint's size. Use 1 for ORB, 6.75 for SIFT, 6.25 for KAZE, or 5 for FAST and BRISK. |
 
+## BING objectness proposals (`inspect.bing_objectness`)
+
+Inspection / Segmentation
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — 8-bit gray or color image, 16–4096 pixels per axis and at most 1,048,576 pixels.
+
+Input `mask` — Keep proposals centered in the selected pixels.
+
+Input `region` — Keep proposals centered in this region and any connected mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `training_path` | `""` | Leave blank for the bundled model, or supply the same nine OpenCV 5.0.0 model files in a local folder. |
+| `suppression_radius` | `2` | Value must be a whole number between 0 and 16. Native NSS radius in feature-window cells. |
+| `ordering` | `"model_order"` | `model_order`, `native_score` Model order preserves OpenCV's proposal sequence. Native score sorts the paired scores from high to low. These are rank-derived values. |
+| `minimum_native_score` | `0.0` | Value must be a finite number at least 0. Keep windows at or above this raw BING score. |
+| `max_boxes` | `128` | Value must be a whole number between 1 and 2048. Return up to this many boxes after the selection and score filters. |
+| `preview_count` | `12` | Value must be a whole number between 0 and 100. Draw up to this many accepted boxes. Zero hides proposal graphics. |
+| `timeout_seconds` | `15.0` | Value must be a finite number between 0.05 and 120. Maximum wait for the isolated OpenCV worker. |
+
 ## Find blobs (`inspect.blobs`)
 
 Inspection / Shapes
