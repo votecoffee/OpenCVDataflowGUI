@@ -1,0 +1,48 @@
+{
+  "dark_text": {
+    "text": "CODE 314",
+    "glyph_bounds": [
+      59,
+      71,
+      331,
+      50
+    ],
+    "working_rectangle": [
+      40,
+      35,
+      380,
+      112
+    ],
+    "polarity": "dark on light",
+    "drawing_thickness_px": 5
+  },
+  "bright_text": {
+    "text": "PORT",
+    "glyph_bounds": [
+      81,
+      221,
+      175,
+      50
+    ],
+    "working_rectangle": [
+      60,
+      185,
+      380,
+      112
+    ],
+    "polarity": "light on dark",
+    "drawing_thickness_px": 7
+  },
+  "non_text": {
+    "text": "",
+    "glyph_bounds": null,
+    "working_rectangle": [
+      50,
+      340,
+      380,
+      112
+    ],
+    "polarity": "both",
+    "drawing_thickness_px": null
+  }
+}

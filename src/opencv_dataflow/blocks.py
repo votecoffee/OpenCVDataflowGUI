@@ -864,6 +864,7 @@ def builtin_registry():
     from .ocr import OCR_BLOCKS
     from .tesseract_ocr import TesseractOCR
     from .text_er import TextExtremalRegions
+    from .text_swt import StrokeWidthText
     from .ocr_batch import RecognizeTextBatch
     from .ocr_constraints import RecognizeConstrainedText
     from .offline_stabilization import StabilizeRecordedSequence
@@ -1512,6 +1513,7 @@ def builtin_registry():
         *IMAGE_EM_BLOCKS,
         *OCR_BLOCKS,
         TextExtremalRegions,
+        StrokeWidthText,
         TesseractOCR,
         RecognizeTextBatch,
         RecognizeConstrainedText,

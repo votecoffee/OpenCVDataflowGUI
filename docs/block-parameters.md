@@ -7392,6 +7392,25 @@ Input `region` — Retain boxes whose centers lie inside this region and any wir
 | `minimum_count` | `1` | Value must be a whole number between 0 and 256. Fail when fewer OCR regions remain after selection. Zero allows none. |
 | `maximum_regions` | `256` | Value must be a whole number between 1 and 256. Keep up to this many regions. Truncation marks the result as failed. |
 
+## Detect stroke-width text (`cv.text_swt`)
+
+Inspection / Text inspection
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Gray or color, converted to BGR8. Source pixels are preserved.
+
+Input `mask` — Limit work to the selection bounds. Retain boxes fully supported by the mask.
+
+Input `region` — Intersect with the mask and retain boxes fully inside the resulting selection.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `polarity` | `"dark on light"` | `dark on light`, `light on dark`, `both` Choose foreground contrast. Both runs one detector pass for each polarity. |
+| `minimum_count` | `1` | Value must be a whole number between 0 and 256. Fewest grouped regions required to pass. Zero allows an empty result. |
+| `maximum_regions` | `128` | Value must be a whole number between 1 and 256. Maximum rows per box output. Truncation fails the inspection. |
+| `timeout_seconds` | `8.0` | Value must be a finite number between 0.2 and 60. Time allowed for the isolated detection worker. |
+
 ## Flatten selected texture (`cv.texture_flattening`)
 
 Image processing / Illumination and texture

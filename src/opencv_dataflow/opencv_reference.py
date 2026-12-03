@@ -542,6 +542,7 @@ BINDINGS = {
     "inspect.match_color_template": "ximgproc.colorMatchTemplate",
     "inspect.radon_projection": "ximgproc.RadonTransform",
     "cv.bilateral_texture": "ximgproc.bilateralTextureFilter",
+    "cv.text_swt": "text.detectTextSWT",
     "inspect.mser": "MSER_create MSER.detectRegions",
     "cv.text_extremal_regions": (
         "text.createERFilterNM1 text.createERFilterNM2 text.detectRegions text.erGrouping "

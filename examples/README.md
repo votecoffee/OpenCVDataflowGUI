@@ -341,6 +341,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Percentile white balance](<opencv tools/percentile_white_balance/README.md>) | Compare native and exact tail trimming on cast gray steps with bright and dark outliers. |
 | [Learned white balance](<opencv tools/learned_white_balance/README.md>) | Replay three illuminants and measure where the embedded OpenCV forest improves or worsens neutral color. |
 | [Native text regions](<opencv tools/native_text_regions/README.md>) | Compare extremal components and horizontal groups on three independently labeled words. |
+| [Stroke-width text detection](<opencv tools/stroke_width_text/README.md>) | Detect labeled light and dark text in bounded regions and reject isolated non-text strokes. |
 | [Tesseract OCR](<opencv tools/tesseract_ocr/README.md>) | Read six words across three detected label lines and verify confidence and source-grid boxes. |
 | [Pei–Lin shape normalization](<opencv tools/peilin_normalization/README.md>) | Align two independently rasterized affine-equivalent silhouettes and compare their overlap. |
 | [Fuzzy image restoration](<opencv tools/fuzzy_restoration/README.md>) | Compare smoothing and three bounded repair methods on a ramp with known noise and missing pixels. |
