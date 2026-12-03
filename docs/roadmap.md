@@ -5327,7 +5327,7 @@ TV denoising, and label utilities. Volume work shares physical-grid and sample
 data contracts with the SimpleITK track.
 
 The [optional vision backend roadmap](optional-vision-backends-roadmap.md)
-tracks 17 entries for recognition, geospatial and medical imaging, model
+tracks 18 entries for recognition, geospatial and medical imaging, model
 execution, point clouds, acquisition, calibration, diagnostics, and kernel
 acceleration. Each entry identifies the existing workflow to reuse and the
 runtime, asset, and result checks needed for qualification.

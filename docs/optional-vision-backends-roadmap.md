@@ -1,10 +1,11 @@
 # Optional vision backend roadmap
 
 These planned integrations add vision libraries, acquisition backends, file
-formats, diagnostics, and performance tooling. Qualify native runtimes on
-Windows x64 with the project's Python 3.14 and NumPy environment. Load optional packages at
-execution time, preserve existing project defaults, and report the backend and
-version used in run receipts. Track these milestones independently of
+formats, diagnostics, and performance tooling. Qualify desktop backends on
+Windows x64 with the project's Python 3.14 and NumPy environment. Qualify
+device-specific backends on their supported targets. Load optional packages at
+execution time, preserve existing project defaults, and report the backend
+and version used in run receipts. Track these milestones independently of
 [OpenCV coverage](vision-coverage-checklist.md) and
 [scikit-image coverage](scikit-image-roadmap.md).
 
@@ -27,6 +28,7 @@ version used in run receipts. Track these milestones independently of
 | VB-15 | `camcal` | Resolve the upstream project and qualify import of its camera calibration results. |
 | VB-16 | `multical` | Import and validate a multi-camera rig calibration from ChArUco or AprilGrid observations. |
 | VB-17 | `@numba.njit` | Benchmark compiled numeric kernels in existing blocks. |
+| VB-18 | `picamera2` | Add a Raspberry Pi OS camera source with libcamera controls and per-frame sensor metadata. |
 
 Start with OCR, barcode decoding, and fiducials. They can reuse existing result
 contracts and fixtures. Qualify each entry with a runnable project using the
@@ -246,3 +248,19 @@ and end-to-end graph throughput. Exercise representative dtypes, shapes,
 and strides. Set cache and thread policies for each qualified kernel and
 expand the approach when measured graph performance improves.
 [Numba compilation options](https://numba.readthedocs.io/en/stable/user/jit.html)
+
+## VB-18 — picamera2
+
+Add a headless Raspberry Pi OS acquisition source using Picamera2 and
+libcamera. Reuse the [bounded camera queues](input-queues.md) and ticket
+contract. Start with processed color frames, camera selection, stream size
+and frame rate, and supported exposure, gain, and focus controls. Take
+metadata from the same capture request as the image. Preserve the sensor
+timestamp, its clock domain, and the applied exposure and gain.
+
+Verify capture request cleanup, timeout and stop behavior, and frame metadata
+with simulated or recorded inputs first. Qualify live capture on a pinned
+Raspberry Pi OS, Python, libcamera, and camera module combination. Evaluate
+raw Bayer output separately with explicit packing, bit depth, and pixel order.
+[Raspberry Pi camera documentation](https://www.raspberrypi.com/documentation/accessories/camera-software.html#picamera2)
+· [Picamera2 manual](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf)
