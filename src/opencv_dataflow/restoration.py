@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 from .core import Block, Port, Result
-from .deblur import WienerDeblur
+from .deblur import PointSpreadFunction, WienerDeblur
 from .images import ImageArray, convert_depth, format_image, image_format
 from .parameter_validation import NumericRange, ValidationError
 from .parameters import BORDERS
@@ -883,6 +883,7 @@ RESTORATION_BLOCKS = (
     TemporalNonLocalMeans,
     DenoiseTVL1,
     WienerDeblur,
+    PointSpreadFunction,
     Inpaint,
     GuidedFilter,
     DomainTransformFilter,

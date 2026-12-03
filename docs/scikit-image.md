@@ -99,6 +99,45 @@ million sample-iterations.
 · [Cycle spinning API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.cycle_spin)
 · [Runnable wavelet comparison](<../examples/skimage tools/wavelet_denoising/README.md>)
 
+## Deconvolution
+
+**Richardson–Lucy deconvolution**, **Wiener–Hunt deconvolution**, and
+**Unsupervised Wiener–Hunt** accept a centered spatial PSF. Configure a
+Gaussian, motion, defocus, or custom kernel in the block, or wire in a matrix
+from **Point-spread function**, **Wiener deblur**, or **Estimate linear motion
+blur**. The kernel must be odd-sized, nonnegative, and fit the image. The
+blocks normalize it to unit sum.
+
+- **Richardson–Lucy** accepts nonnegative samples and uses zero-extended
+  convolution. Choose the iteration limit and optional filter epsilon in
+  original intensity units.
+- **Wiener–Hunt** models circular convolution. Set the balance between
+  restoration and regularization and choose a Laplacian, identity, or centered
+  signed regularizer. A wired regularizer overrides the selected mode.
+- **Unsupervised Wiener–Hunt** uses the same regularizers, with Gibbs sampling
+  controlled by the seed, burn-in, tolerance and iteration bounds. The
+  `chains` output reports noise and prior precision samples, the seed, and
+  the iteration count for each processed channel. It includes the initial
+  precision values and reports precisions in solver units.
+
+All three keep the input grid, channel order, and alpha. They process grayscale
+or color planes independently. Output is in original intensity units and
+preserves the input dtype by default. Choose **float64** for signed or
+fractional estimates from integer inputs. Optional **Clip** limits the
+internal output to [-1, 1]. Integers use their dtype maximum as the scale,
+and floats use their original scale. Mask and region restrict pixel
+replacement after full-image restoration.
+
+Both image axes must be at least three pixels and at most 16,384. The overall
+input limit is 2.1 million pixels. Richardson–Lucy limits padded
+sample-iterations to 120 million. Unsupervised Wiener limits sample-iterations
+to 80 million.
+
+[Richardson–Lucy API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.richardson_lucy)
+· [Wiener–Hunt API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.wiener)
+· [Unsupervised Wiener API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.unsupervised_wiener)
+· [Runnable deconvolution comparison](<../examples/skimage tools/deconvolution/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

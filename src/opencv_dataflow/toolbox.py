@@ -439,7 +439,7 @@ def block_entry(block):
         path = ("scikit-image", subtype)
     elif file == "skimage_regions":
         path = ("scikit-image", "Measurements")
-    elif file == "skimage_restoration":
+    elif file in ("skimage_restoration", "skimage_deconvolution"):
         path = ("scikit-image", subtype)
     elif file == "skimage_thresholds":
         path = ("scikit-image", "Thresholding")

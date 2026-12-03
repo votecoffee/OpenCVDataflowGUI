@@ -9,6 +9,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Rolling-ball background subtraction](rolling_ball/README.md) | Estimate uneven 16-bit illumination and recover three bright defects with a fixed residual threshold. |
 | [Total variation denoising](tv_denoising/README.md) | Compare Chambolle, Bregman, and OpenCV TV-L1 against a clean reference. |
 | [Wavelet denoising and cycle spinning](wavelet_denoising/README.md) | Compare BayesShrink, VisuShrink, and spatially shifted averaging against a clean reference. |
+| [Deconvolution](deconvolution/README.md) | Use one PSF to compare Richardson–Lucy, Wiener–Hunt, and unsupervised Wiener–Hunt. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

@@ -1,0 +1,486 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "clean",
+      "type": "input.file",
+      "name": "Clean reference",
+      "parameters": {
+        "path": "assets/clean.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        360,
+        -250
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "blurred",
+      "type": "input.file",
+      "name": "Blurred observation",
+      "parameters": {
+        "path": "assets/blurred.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        20
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "psf",
+      "type": "cv.point_spread_function",
+      "name": "Known Gaussian PSF",
+      "parameters": {
+        "model": "gaussian",
+        "kernel_width": 9,
+        "kernel_height": 9,
+        "sigma_x": 1.8,
+        "sigma_y": 1.8,
+        "motion_length": 8.0,
+        "motion_angle": 0.0,
+        "defocus_radius": 3.0,
+        "custom_psf": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "position": [
+        0,
+        290
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "psf"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "lucy",
+      "type": "skimage.richardson_lucy",
+      "name": "Richardson\u2013Lucy",
+      "parameters": {
+        "model": "gaussian",
+        "kernel_width": 9,
+        "kernel_height": 9,
+        "sigma_x": 2.0,
+        "sigma_y": 2.0,
+        "motion_length": 8.0,
+        "motion_angle": 0.0,
+        "defocus_radius": 3.0,
+        "custom_psf": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "clip": false,
+        "output_depth": "preserve",
+        "iterations": 24,
+        "filter_epsilon": 0.0
+      },
+      "position": [
+        360,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "psf"
+      ],
+      "exposed_outputs": [
+        "image",
+        "psf"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "lucy_mse",
+      "type": "inspect.image_quality",
+      "name": "Richardson\u2013Lucy error",
+      "parameters": {
+        "metric": "mse",
+        "mask_alignment": "same_frame",
+        "check_threshold": false,
+        "threshold": 0.95,
+        "peak_value": 255.0
+      },
+      "position": [
+        720,
+        0
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "wiener",
+      "type": "skimage.wiener",
+      "name": "Wiener\u2013Hunt",
+      "parameters": {
+        "model": "gaussian",
+        "kernel_width": 9,
+        "kernel_height": 9,
+        "sigma_x": 2.0,
+        "sigma_y": 2.0,
+        "motion_length": 8.0,
+        "motion_angle": 0.0,
+        "defocus_radius": 3.0,
+        "custom_psf": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "clip": false,
+        "output_depth": "preserve",
+        "regularizer_mode": "laplacian",
+        "custom_regularizer": [
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            -1,
+            4,
+            -1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "balance": 0.003
+      },
+      "position": [
+        360,
+        245
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "psf",
+        "regularizer"
+      ],
+      "exposed_outputs": [
+        "image",
+        "psf"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "wiener_mse",
+      "type": "inspect.image_quality",
+      "name": "Wiener\u2013Hunt error",
+      "parameters": {
+        "metric": "mse",
+        "mask_alignment": "same_frame",
+        "check_threshold": false,
+        "threshold": 0.95,
+        "peak_value": 255.0
+      },
+      "position": [
+        720,
+        245
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gibbs",
+      "type": "skimage.unsupervised_wiener",
+      "name": "Unsupervised Wiener\u2013Hunt",
+      "parameters": {
+        "model": "gaussian",
+        "kernel_width": 9,
+        "kernel_height": 9,
+        "sigma_x": 2.0,
+        "sigma_y": 2.0,
+        "motion_length": 8.0,
+        "motion_angle": 0.0,
+        "defocus_radius": 3.0,
+        "custom_psf": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "clip": false,
+        "output_depth": "preserve",
+        "regularizer_mode": "laplacian",
+        "custom_regularizer": [
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            -1,
+            4,
+            -1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "tolerance": 0.0001,
+        "burnin": 15,
+        "minimum_iterations": 30,
+        "maximum_iterations": 70,
+        "seed": 81
+      },
+      "position": [
+        360,
+        490
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "psf",
+        "regularizer"
+      ],
+      "exposed_outputs": [
+        "image",
+        "psf",
+        "chains"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gibbs_mse",
+      "type": "inspect.image_quality",
+      "name": "Unsupervised Wiener\u2013Hunt error",
+      "parameters": {
+        "metric": "mse",
+        "mask_alignment": "same_frame",
+        "check_threshold": false,
+        "threshold": 0.95,
+        "peak_value": 255.0
+      },
+      "position": [
+        720,
+        490
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Restore a target with known blur",
+      "description": "Original synthetic target by OpenCVDataflowGUI contributors (MIT). Three solvers receive the same blurred image and centered Gaussian PSF. Compare their error against the clean reference.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "blurred",
+      "output": "image",
+      "target": "lucy",
+      "input": "image"
+    },
+    {
+      "source": "psf",
+      "output": "psf",
+      "target": "lucy",
+      "input": "psf"
+    },
+    {
+      "source": "lucy",
+      "output": "image",
+      "target": "lucy_mse",
+      "input": "image_a"
+    },
+    {
+      "source": "clean",
+      "output": "image",
+      "target": "lucy_mse",
+      "input": "image_b"
+    },
+    {
+      "source": "blurred",
+      "output": "image",
+      "target": "wiener",
+      "input": "image"
+    },
+    {
+      "source": "psf",
+      "output": "psf",
+      "target": "wiener",
+      "input": "psf"
+    },
+    {
+      "source": "wiener",
+      "output": "image",
+      "target": "wiener_mse",
+      "input": "image_a"
+    },
+    {
+      "source": "clean",
+      "output": "image",
+      "target": "wiener_mse",
+      "input": "image_b"
+    },
+    {
+      "source": "blurred",
+      "output": "image",
+      "target": "gibbs",
+      "input": "image"
+    },
+    {
+      "source": "psf",
+      "output": "psf",
+      "target": "gibbs",
+      "input": "psf"
+    },
+    {
+      "source": "gibbs",
+      "output": "image",
+      "target": "gibbs_mse",
+      "input": "image_a"
+    },
+    {
+      "source": "clean",
+      "output": "image",
+      "target": "gibbs_mse",
+      "input": "image_b"
+    }
+  ]
+}

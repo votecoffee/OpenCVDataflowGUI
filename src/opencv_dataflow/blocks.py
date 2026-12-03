@@ -1018,6 +1018,7 @@ def builtin_registry():
     from .simple_classifier.dataflow import ClassifyImage
     from .simpleitk_blocks import SIMPLEITK_BLOCKS
     from .skeleton import PruneSkeleton, Skeletonize
+    from .skimage_deconvolution import RichardsonLucy, UnsupervisedWiener, WienerHunt
     from .skimage_regions import RegionProperties
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_thresholds import GlobalThreshold, MultiOtsu
@@ -1369,6 +1370,9 @@ def builtin_registry():
         MeasureLabelRegions,
         RegionProperties,
         RollingBall,
+        RichardsonLucy,
+        WienerHunt,
+        UnsupervisedWiener,
         TVChambolle,
         TVBregman,
         WaveletDenoise,

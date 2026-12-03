@@ -5,7 +5,7 @@ import math
 import cv2
 import numpy as np
 
-from .core import Port, Result
+from .core import Block, Port, Result
 from .images import ImageArray, image_format
 from .parameter_validation import NumericRange, ValidationError
 from .processing import ImageTool, image_value
@@ -45,11 +45,10 @@ def defocus_psf(radius):
     return coverage / coverage.sum()
 
 
-class WienerDeblur(RegionalOperation, ImageTool):
-    type_id, title, subtype = "cv.wiener_deblur", "Wiener deblur", "Filters"
-    inputs = (*SELECTION_INPUTS, Port("psf", "data", required=False, required_when_connected=True))
-    outputs = (Port("image"), Port("psf", "data"))
-    defaults = {
+class _PointSpread:
+    """Shared PSF parameters and centered-kernel contract."""
+
+    psf_defaults = {
         "model": "gaussian",
         "kernel_width": 9,
         "kernel_height": 9,
@@ -59,16 +58,11 @@ class WienerDeblur(RegionalOperation, ImageTool):
         "motion_angle": 0.0,
         "defocus_radius": 3.0,
         "custom_psf": [[0, 0, 0], [0, 1, 0], [0, 0, 0]],
-        "noise_to_signal": 0.002,
-        "boundary": "reflect_101",
-        "output_depth": "same",
     }
-    parameter_choices = {
+    psf_choices = {
         "model": ("gaussian", "motion", "defocus", "custom"),
-        "boundary": ("reflect_101", "circular"),
-        "output_depth": ("same", "float32", "float64"),
     }
-    parameter_ranges = {
+    psf_ranges = {
         "kernel_width": NumericRange(1, 127, whole=True, odd=True),
         "kernel_height": NumericRange(1, 127, whole=True, odd=True),
         "sigma_x": NumericRange(0.01, 100),
@@ -76,9 +70,8 @@ class WienerDeblur(RegionalOperation, ImageTool):
         "motion_length": NumericRange(0, 126),
         "motion_angle": NumericRange(),
         "defocus_radius": NumericRange(0, 63),
-        "noise_to_signal": NumericRange(1e-12, 1e3),
     }
-    parameter_help = {
+    psf_help = {
         "model": "Model of the blur. A wired PSF overrides this setting.",
         "custom_psf": "Odd-sized, nonnegative convolution kernel with the origin at its center.",
         "sigma_x": "Gaussian blur standard deviation along X, in pixels.",
@@ -86,11 +79,7 @@ class WienerDeblur(RegionalOperation, ImageTool):
         "motion_length": "Length of the centered motion path, in pixels.",
         "motion_angle": "Degrees clockwise from horizontal.",
         "defocus_radius": "Radius of the circular blur disk, in pixels.",
-        "noise_to_signal": "Noise-to-signal power ratio. Increase to suppress noise amplification.",
-        "boundary": "Reflect before deblurring or treat opposite edges as adjacent.",
-        "output_depth": "Floating output preserves signed values in the original sample units.",
     }
-    input_help = {"psf": "Optional centered point-spread function as a numeric table."}
 
     def point_spread(self, inputs):
         p = self.parameters
@@ -118,6 +107,53 @@ class WienerDeblur(RegionalOperation, ImageTool):
             raise ValidationError(message, "custom_psf")
         scaled = kernel / kernel.max()
         return scaled / scaled.sum()
+
+
+class PointSpreadFunction(_PointSpread, Block):
+    type_id, title = "cv.point_spread_function", "Point-spread function"
+    category = block_type = "Image processing"
+    subtype = "Restoration"
+    outputs = (Port("psf", "data"),)
+    parallel_safe = preview_safe = True
+    defaults = _PointSpread.psf_defaults
+    parameter_choices = _PointSpread.psf_choices
+    parameter_ranges = _PointSpread.psf_ranges
+    parameter_help = {
+        **_PointSpread.psf_help,
+        "model": "Choose a Gaussian, centered motion path, defocus disk, or custom matrix.",
+    }
+
+    def process(self, inputs):
+        kernel = self.point_spread(inputs)
+        return Result({"psf": kernel.tolist()})
+
+
+class WienerDeblur(_PointSpread, RegionalOperation, ImageTool):
+    type_id, title, subtype = "cv.wiener_deblur", "Wiener deblur", "Filters"
+    inputs = (*SELECTION_INPUTS, Port("psf", "data", required=False, required_when_connected=True))
+    outputs = (Port("image"), Port("psf", "data"))
+    defaults = {
+        **_PointSpread.psf_defaults,
+        "noise_to_signal": 0.002,
+        "boundary": "reflect_101",
+        "output_depth": "same",
+    }
+    parameter_choices = {
+        **_PointSpread.psf_choices,
+        "boundary": ("reflect_101", "circular"),
+        "output_depth": ("same", "float32", "float64"),
+    }
+    parameter_ranges = {
+        **_PointSpread.psf_ranges,
+        "noise_to_signal": NumericRange(1e-12, 1e3),
+    }
+    parameter_help = {
+        **_PointSpread.psf_help,
+        "noise_to_signal": "Noise-to-signal power ratio. Increase to suppress noise amplification.",
+        "boundary": "Reflect before deblurring or treat opposite edges as adjacent.",
+        "output_depth": "Floating output preserves signed values in the original sample units.",
+    }
+    input_help = {"psf": "Optional centered point-spread function as a numeric table."}
 
     def process(self, inputs):
         source = inputs["image"]

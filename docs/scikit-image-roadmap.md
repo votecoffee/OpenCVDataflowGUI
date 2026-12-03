@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **15 available**, **4 to extend**,
-and **82 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **18 available**, **4 to extend**,
+and **79 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -26,8 +26,9 @@ work limits for iterative, sparse, or memory-intensive operations.
 Rolling-ball subtraction covers grayscale and high-bit-depth inspection inputs
 with a known uneven background fixture. The TV denoising example compares three
 solvers on a reference image with seeded noise. A wavelet example compares
-two shrinkage methods and cycle spinning. Continue with restoration using
-synthetic blur with a known point spread function (PSF).
+two shrinkage methods and cycle spinning. The deconvolution example compares
+three solvers using the same point-spread function (PSF) and a clean reference.
+Continue with biharmonic inpainting.
 Record when an operation normalizes values, clips them, or produces signed output.
 [Restoration API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html)
 · [Filters API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html)
@@ -39,9 +40,9 @@ Record when an operation normalizes values, clips them, or produces signed outpu
 | SK-003 | `restoration.denoise_tv_bregman` | Available | `skimage.denoise_tv_bregman` exposes weight, stopping tolerance, isotropic/anisotropic mode, iterations, and channel axis for grayscale and color images. |
 | SK-004 | `restoration.denoise_wavelet` | Available | `skimage.denoise_wavelet` exposes BayesShrink and VisuShrink, orthogonal wavelets, levels, shrinkage mode, estimated or manual noise sigma, and channel-wise or YCbCr processing. PyWavelets was verified on Windows/Python 3.14. |
 | SK-005 | `restoration.cycle_spin` | Available | `skimage.cycle_spin` averages circular spatial shifts with wavelet or TV Chambolle denoising. It exposes per-axis shifts and steps, with bounded serial or threaded execution and verified zero-shift parity. |
-| SK-006 | `restoration.richardson_lucy` | Planned | Accept a normalized spatial PSF. Expose iteration count, clipping, and filter epsilon. Check reprojection and ringing on known blur. |
-| SK-007 | `restoration.wiener` | Planned | Add Wiener–Hunt with regularization, balance, and clipping. Reuse PSF wiring where compatible with `cv.wiener_deblur`. |
-| SK-008 | `restoration.unsupervised_wiener` | Planned | Expose convergence controls and a reproducible seed. Return the restoration and available noise/prior diagnostics. |
+| SK-006 | `restoration.richardson_lucy` | Available | `skimage.richardson_lucy` accepts a normalized spatial PSF and exposes iterations, clipping, and filter epsilon. The example checks restoration and reprojection against known blur. |
+| SK-007 | `restoration.wiener` | Available | `skimage.wiener` exposes Wiener–Hunt balance, clipping, and Laplacian, identity, or custom regularization. It shares PSF wiring with `cv.wiener_deblur`. |
+| SK-008 | `restoration.unsupervised_wiener` | Available | `skimage.unsupervised_wiener` exposes the regularizer, sampler tolerance, iteration bounds, burn-in, and seed. It returns per-channel noise and prior precision chains. |
 | SK-009 | `restoration.inpaint_biharmonic` | Planned | Accept an unknown-pixel mask and expose region splitting and channel axis. Verify treatment of known pixels and disconnected holes. |
 | SK-010 | `filters.threshold_multiotsu` | Available | `skimage.multi_otsu` emits class labels, cutoffs, counts, a histogram, and a selectable binary mask. |
 | SK-011 | `filters.threshold_li` | Available | Li mode in `skimage.global_threshold`, with initial estimate, tolerance, and iteration controls. |
