@@ -47,7 +47,8 @@ def build(output):
         note.description = (
             "Run Once. Compare Gaussian blur and two L0 weights on the same textured 16-bit "
             "signal. The weaker L0 setting retains a thin stripe. The rectangle branch "
-            "keeps source pixels outside the region. Original MIT assets."
+            "keeps source pixels outside the region. The backend comparison checks that "
+            "the OpenCV transform path agrees within two intensity levels. Original MIT assets."
         )
         add(
             "input.file",
@@ -82,9 +83,19 @@ def build(output):
             )
         ):
             add("cv.l0_smoothing", key, name, 495, 145 + index * 202, lambda_weight=weight)
-        for key in ("gaussian", "moderate", "strong", "selected"):
+        add(
+            "cv.l0_smoothing", "opencv", "L0 with OpenCV transforms", 495, 755,
+            lambda_weight=0.001, backend="opencv_dct",
+        )
+        for key in ("gaussian", "moderate", "strong", "selected", "opencv"):
             graph.connect("textured", "image", key, "image")
         graph.connect("region", "region", "selected", "region")
+        add(
+            "inspect.image_quality", "backend_error", "Maximum backend difference", 830, 570,
+            metric="max_absolute_error", check_threshold=True, threshold=2,
+        )
+        graph.connect("moderate", "image", "backend_error", "image_a")
+        graph.connect("opencv", "image", "backend_error", "image_b")
         check = validate_graph(graph)
         if not check["valid"]:
             raise RuntimeError(check["issues"])

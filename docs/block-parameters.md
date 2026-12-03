@@ -5684,6 +5684,7 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | --- | --- | --- |
 | `lambda_weight` | `0.02` | Value must be zero or a finite number between 1e-06 and 1. Penalty for keeping a nonzero gradient. Zero copies the input. |
 | `kappa` | `2.0` | Value must be a finite number between 1.01 and 16. Factor that increases the gradient-fit weight between solver steps. |
+| `backend` | `"scipy"` | `scipy`, `opencv_dct` SciPy or OpenCV cosine transforms with the same zero-outward boundary. |
 
 ## Laplacian image pyramid set (`cv.laplacian_pyramid`)
 

@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 100 | 2 | 0 | 102 | 98.0% |
-| **Overall** | 468 | 2 | 0 | 470 | 99.6% |
+| 4. Selected contrib | 101 | 1 | 0 | 102 | 99.0% |
+| **Overall** | 469 | 1 | 0 | 470 | 99.8% |
 
 <!-- coverage-summary:end -->
 
@@ -647,7 +647,7 @@ fixture or result needed to close the item.
 | S4-37 | Adaptive manifold filtering | ximgproc.createAMFilter, ximgproc.AdaptiveManifoldFilter.filter | Complete | cv.adaptive_manifold_filter exposes the Python factory controls and verifies native output, typed alpha, masks and region selection. A registered noisy target preserves the step at 8,262 levels against an 8,200-level truth, with RMSE 113.9 versus 146.4 for the configured bilateral baseline. |
 | S4-38 | Weighted median filtering | ximgproc.weightedMedianFilter | Complete | cv.weighted_median_filter exposes six native weighting modes and separates sample exclusion from output selection. The synthetic control retains all known edge pixels with Gaussian weighting and exactly recovers the target when damaged samples are excluded. |
 | S4-39 | Anisotropic diffusion | ximgproc.anisotropicDiffusion | Complete | cv.anisotropic_diffusion verifies one-pass native parity, replicated borders across repeated passes, full-range and higher-depth diffusion, and region selection. Ten passes reduced fixture RMSE from 11.43 to 1.75 and preserved the 121-level step at 120.90. |
-| S4-40 | L0 image smoothing | ximgproc.l0Smooth, SciPy DCT | Partial | cv.l0_smoothing verifies L0 minimization against independent dense systems and reduces 16-bit texture while preserving the main step. The installed OpenCV 5.0.0 native filter collapsed a two-level byte target to zero. Native qualification remains open. |
+| S4-40 | L0 image smoothing | dct, idct, SciPy DCT | Complete | cv.l0_smoothing qualifies OpenCV cosine transforms and SciPy against independent dense systems on even, odd and singleton inputs. The native branch preserves the matched border condition and agrees within two levels on the 16-bit target. Direct ximgproc.l0Smooth returned zeros on the grayscale step in both OpenCV 5.0.0 builds. |
 | S4-41 | Extended gradient operators | ximgproc.GradientDericheX/Y, SciPy Paillou recurrence | Partial | Native Deriche and a separately qualified Paillou recurrence locate rising and falling steps on both axes within 0.5 pixels. The OpenCV 5.0.0 wheel lacks Paillou Python bindings. Native Paillou qualification remains open. |
 | S4-42 | Contour ellipse detection | ximgproc.findEllipses | Complete | inspect.find_ellipses finds three rotated ellipses in a cluttered image with centers within 2 pixels, full diameters within 4 pixels and orientations within 2 degrees. Fits retain source geometry and support collection filtering and fitted regions. |
 | S4-43 | Fast Hough line transform | ximgproc.FastHoughTransform, HoughPoint2Line | Complete | inspect.fast_hough_lines matches the native accumulator and recovers known endpoints and offsets in nine angle ranges and both bin layouts. Selected votes, separate bin geometry, and sortable source-frame lines are verified. |

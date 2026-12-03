@@ -17,15 +17,33 @@ Stripe contrast compares the mean of columns 121–123 with columns 116–118 ov
 rows 26–60. The region branch uses the weaker smoothing strength inside the
 rectangle and retains the original pixels outside it.
 
-The block appears in **Custom → Image processing → Filters**. It uses SciPy
-cosine transforms to solve the L0 gradient problem with zero outward
-differences at the image borders. **Lambda weight** sets the cost of retaining
-a gradient. **Kappa** controls how quickly the solver increases the gradient-fit
-penalty. The block preserves sample depth and alpha. [Original L0 smoothing method](https://jiaya.me/file/archive/projects/L0smoothing/)
+The block appears in **Custom → Image processing → Filters**. Both backends
+solve the same L0 gradient problem with zero outward differences at the
+image borders. **Lambda weight** sets the cost of retaining a gradient.
+**Kappa** controls how quickly the solver increases the gradient-fit penalty.
+The block preserves sample depth and alpha. [Original L0 smoothing method](https://jiaya.me/file/archive/projects/L0smoothing/)
 
-The native `ximgproc.l0Smooth` path for S4-40 remains open. The tested
-OpenCV 5.0.0 wheel turned a simple two-level 8-bit step into an all-zero
-image. The saved project uses the independently checked SciPy implementation.
+**Backend** defaults to `scipy`. Choose `opencv_dct` to run the cosine
+transforms in OpenCV. Symmetric extension on odd axes gives the same
+cosine modes, and the block counts the reflected workspace against its
+transform budget. Both backends support single rows and columns. The
+OpenCV branch in the example uses lambda 0.001 and checks agreement with
+SciPy within two 16-bit intensity levels. SciPy ran faster on the tested
+raster sizes, especially on odd axes.
+
+The direct `ximgproc.l0Smooth` call returned an all-zero grayscale step
+on both the OpenCV 5.0.0 contrib wheel and an isolated source build.
+Its spatial gradient and divergence use different border conditions
+with a periodic frequency-domain solve. The qualified backend uses
+OpenCV's `dct` and `idct` with the block's matched gradient and adjoint.
+[OpenCV L0 source](https://github.com/opencv/opencv_contrib/blob/5.0.0/modules/ximgproc/src/l0_smooth.cpp)
+and [OpenCV cosine transform API](https://docs.opencv.org/5.0/main_modules/core_array.html).
+
+Both engines matched a separately assembled dense reference with even,
+odd, singleton and color inputs. The native backend recovered the
+27,900-level step at about 27,893 levels in both builds. The maximum
+difference from SciPy on the 16-bit target was one level on the contrib
+wheel and two on the isolated build.
 
 The graph, builder and synthetic images are original MIT assets. Regenerate
 them from the repository root with the example builder.

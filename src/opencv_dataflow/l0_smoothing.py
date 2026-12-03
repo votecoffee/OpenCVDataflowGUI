@@ -1,7 +1,9 @@
 """L0 gradient smoothing with a consistent boundary condition."""
 
 import math
+from functools import partial
 
+import cv2
 import numpy as np
 from scipy.fft import dctn, idctn
 
@@ -21,13 +23,47 @@ def _penalty_steps(weight, growth):
     return math.ceil(math.log(_MAX_PENALTY / (2 * weight)) / math.log(growth))
 
 
-def _l0_smooth(work, weight, growth, steps):
+def _opencv_padding(shape):
+    return tuple(size if size > 1 and size % 2 else 0 for size in shape[:2])
+
+
+def _opencv_dct(work, *, inverse=False):
+    """Use orthonormal OpenCV DCTs on even grids and symmetric extensions."""
+    rows, cols, channels = work.shape
+    bottom, right = _opencv_padding(work.shape)
+    shape = (rows + bottom, cols + right)
+    even_modes = (slice(None, None, 2 if bottom else 1), slice(None, None, 2 if right else 1))
+    scale = math.sqrt((2 if bottom else 1) * (2 if right else 1))
+    output = np.empty(work.shape, dtype=work.dtype)
+    for channel in range(channels):
+        plane = np.ascontiguousarray(work[..., channel])
+        if not (bottom or right):
+            output[..., channel] = (cv2.idct if inverse else cv2.dct)(plane)
+        elif inverse:
+            # Reflection leaves only the even modes along each extended axis.
+            expanded = np.zeros(shape, dtype=work.dtype)
+            np.multiply(plane, scale, out=expanded[even_modes])
+            output[..., channel] = cv2.idct(expanded)[:rows, :cols]
+        else:
+            expanded = cv2.copyMakeBorder(plane, 0, bottom, 0, right, cv2.BORDER_REFLECT)
+            np.divide(cv2.dct(expanded)[even_modes], scale, out=output[..., channel])
+    return output
+
+
+_TRANSFORMS = {
+    "scipy": (partial(dctn, **_DCT), partial(idctn, **_DCT)),
+    "opencv_dct": (_opencv_dct, partial(_opencv_dct, inverse=True)),
+}
+
+
+def _l0_smooth(work, weight, growth, steps, backend):
     """Alternate gradient thresholding with a Neumann least-squares solve."""
     rows, cols = work.shape[:2]
     row_eigenvalues = 4 * np.sin(np.pi * np.arange(rows) / (2 * rows)) ** 2
     col_eigenvalues = 4 * np.sin(np.pi * np.arange(cols) / (2 * cols)) ** 2
     laplacian = (row_eigenvalues[:, None] + col_eigenvalues).astype(work.dtype)
-    data = dctn(work, **_DCT)
+    transform, inverse = _TRANSFORMS[backend]
+    data = transform(work)
     estimate = work
     horizontal, vertical, adjoint = (np.zeros_like(work) for _ in range(3))
     penalty = 2 * weight
@@ -44,13 +80,13 @@ def _l0_smooth(work, weight, growth, steps):
         adjoint[:, 1:] += horizontal[:, :-1]
         adjoint[:-1] -= vertical[:-1]
         adjoint[1:] += vertical[:-1]
-        spectrum = dctn(adjoint, **_DCT)
+        spectrum = transform(adjoint)
         # The adjoint sums to zero. Keep roundoff out of the preserved DC coefficient.
         spectrum[0, 0] = 0
         spectrum *= penalty
         spectrum += data
         spectrum /= (1 + penalty * laplacian)[..., None]
-        estimate = idctn(spectrum, **_DCT)
+        estimate = inverse(spectrum)
         penalty *= growth
     return estimate
 
@@ -58,7 +94,8 @@ def _l0_smooth(work, weight, growth, steps):
 class L0Smoothing(RegionalOperation, ImageTool):
     type_id, title, subtype = "cv.l0_smoothing", "L0 image smoothing", "Filters"
     description = "Suppress small gradients with a global fit that preserves larger boundaries."
-    defaults = {"lambda_weight": 0.02, "kappa": 2.0}
+    defaults = {"lambda_weight": 0.02, "kappa": 2.0, "backend": "scipy"}
+    parameter_choices = {"backend": tuple(_TRANSFORMS)}
     parameter_ranges = {
         "lambda_weight": NumericRange(1e-6, 1, zero_allowed=True),
         "kappa": NumericRange(1.01, 16),
@@ -66,6 +103,7 @@ class L0Smoothing(RegionalOperation, ImageTool):
     parameter_help = {
         "lambda_weight": "Penalty for keeping a nonzero gradient. Zero copies the input.",
         "kappa": "Factor that increases the gradient-fit weight between solver steps.",
+        "backend": "SciPy or OpenCV cosine transforms with the same zero-outward boundary.",
     }
     input_help = {
         "image": "Mono or RGB/BGR(A), uint8, uint16 or normalized float. Keeps depth and alpha.",
@@ -105,10 +143,15 @@ class L0Smoothing(RegionalOperation, ImageTool):
             work = convert_depth(signal, "float32")
         if work.min() < 0 or work.max() > 1:
             raise ValidationError("Floating-point intensity samples must be within [0, 1]")
-        if signal.size * (work.itemsize // 4) * steps > _MAX_TRANSFORM_SAMPLE_STEPS:
+        backend = self.parameters["backend"]
+        samples = signal.size
+        if backend == "opencv_dct":
+            bottom, right = _opencv_padding(work.shape)
+            samples = (height + bottom) * (width + right) * (signal.size // (height * width))
+        if samples * (work.itemsize // 4) * steps > _MAX_TRANSFORM_SAMPLE_STEPS:
             raise ValidationError("L0 smoothing work exceeds the limit. Increase kappa or crop.")
         mono = signal.ndim == 2
-        fitted = _l0_smooth(work[..., None] if mono else work, weight, growth, steps)
+        fitted = _l0_smooth(work[..., None] if mono else work, weight, growth, steps, backend)
         if not np.isfinite(fitted).all():
             raise ValidationError("L0 smoothing produced nonfinite samples")
         fitted = np.clip(fitted[..., 0] if mono else fitted, 0, 1)
