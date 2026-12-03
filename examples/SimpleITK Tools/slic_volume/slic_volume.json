@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "image",
+      "type": "input.simpleitk",
+      "name": "Two-material volume",
+      "parameters": {
+        "path": "assets/two_materials.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        -35
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "roi",
+      "type": "input.simpleitk",
+      "name": "Ellipsoid selection",
+      "parameters": {
+        "path": "assets/roi.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        190
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slic",
+      "type": "skimage.slic_volume",
+      "name": "Fit with physical spacing",
+      "parameters": {
+        "n_segments": 32,
+        "algorithm": "slic",
+        "compactness": 0.057,
+        "max_num_iter": 10,
+        "sigma_mode": "physical",
+        "sigma": 0.0,
+        "sigma_x": 0.0,
+        "sigma_y": 0.0,
+        "enforce_connectivity": true,
+        "min_size_factor": 0.5,
+        "max_size_factor": 3.0,
+        "start_label": 1,
+        "boundary_mode": "thick",
+        "sigma_z": 0.0,
+        "mask_alignment": "physical_grid"
+      },
+      "position": [
+        330,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "boundaries",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "labels",
+      "type": "sitk.to_opencv",
+      "name": "Center label slice",
+      "parameters": {
+        "axis": "y",
+        "slice_index": 12,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        660,
+        -42
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "boundaries",
+      "type": "sitk.to_opencv",
+      "name": "Center boundary slice",
+      "parameters": {
+        "axis": "y",
+        "slice_index": 12,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        660,
+        210
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Masked SLIC",
+      "description": "Original synthetic data by OpenCVDataflowGUI contributors (MIT). The label grid is limited to the selected area and can feed region measurements.",
+      "parameters": {},
+      "position": [
+        0,
+        -275
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "image",
+      "output": "image",
+      "target": "slic",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "image",
+      "target": "slic",
+      "input": "mask"
+    },
+    {
+      "source": "slic",
+      "output": "labels",
+      "target": "labels",
+      "input": "image"
+    },
+    {
+      "source": "slic",
+      "output": "boundaries",
+      "target": "boundaries",
+      "input": "image"
+    }
+  ]
+}

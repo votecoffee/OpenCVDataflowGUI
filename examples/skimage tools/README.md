@@ -16,6 +16,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Random walker segmentation](random_walker/README.md) | Edit marker points, segment a noisy target, and inspect its foreground probability. |
 | [Active contours](active_contours/README.md) | Compare an edge-driven snake and Chan–Vese from the same editable outline. |
 | [Morphological active contours](morphological_contours/README.md) | Grow an editable seed to a blurred target with intensity statistics or an edge indicator. |
+| [SLIC superpixels](slic_superpixels/README.md) | Fit superpixels in an editable region on a 16-bit panel and measure their labels. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

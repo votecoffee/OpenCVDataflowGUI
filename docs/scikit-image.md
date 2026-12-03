@@ -322,6 +322,39 @@ limits that account for the iteration and smoothing settings.
 · [2D comparison](<../examples/skimage tools/morphological_contours/README.md>)
 · [Volume comparison](<../examples/SimpleITK Tools/morphological_contour_volume/README.md>)
 
+## SLIC superpixels and supervoxels
+
+**SLIC superpixels (scikit-image)** (`skimage.slic`) clusters neighboring
+pixels by location and intensity or color. Connect a mask, an editable region,
+or both to limit initial seeds and label assignments. Use SLIC for fixed
+compactness or SLICO for adaptive compactness. Set the approximate segment
+count, iteration limit, Gaussian smoothing, and connectivity size factors.
+Auto color space uses Lab for RGB/BGR(A) and intensity for grayscale.
+
+**SLIC supervoxels** (`skimage.slic_volume`) uses the stored voxel spacing
+for distances on a scalar 3D SimpleITK grid. A wired mask must have matching
+size, spacing, origin, and direction. Enable **Physical grid** when loading
+an already aligned mask from a different source ticket. The label and
+boundary volumes preserve the original spatial geometry.
+
+Both blocks emit int32 labels, a uint8 boundary map, and the actual segment
+count. With the default **Start label** of 1, excluded samples are 0.
+Selecting 0 makes it a valid segment ID and reserves -1 for excluded samples.
+Remove 0 from **Ignored labels** in a downstream Measure Label Regions block
+when working with zero-based IDs. The 2D block also provides a colored label
+preview and drawable boundary graphics on the source image.
+
+A shared Gaussian sigma uses the same units as spacing. Per-axis sigma
+values are in pixels or voxels. Gaussian smoothing reads the full grid and
+requires finite input on that grid. With zero sigma, nonfinite samples are
+allowed outside the selection. Grid size, iterations, and masked seed counts are
+bounded. With one requested segment in a masked grid, connected components
+receive separate IDs when connectivity is enabled.
+
+[Native SLIC API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.slic)
+· [Image example](<../examples/skimage tools/slic_superpixels/README.md>)
+· [Volume example](<../examples/SimpleITK Tools/slic_volume/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

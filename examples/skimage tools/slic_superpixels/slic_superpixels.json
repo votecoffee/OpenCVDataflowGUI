@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "image",
+      "type": "input.file",
+      "name": "Two-tone 16-bit panel",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "roi",
+      "type": "region.shape",
+      "name": "Editable panel region",
+      "parameters": {
+        "shape": "polygon",
+        "rectangle": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            13,
+            18
+          ],
+          [
+            110,
+            9
+          ],
+          [
+            123,
+            77
+          ],
+          [
+            20,
+            80
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        -95
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slic",
+      "type": "skimage.slic",
+      "name": "Fit superpixels inside region",
+      "parameters": {
+        "n_segments": 54,
+        "algorithm": "slico",
+        "compactness": 6.0,
+        "max_num_iter": 10,
+        "sigma_mode": "physical",
+        "sigma": 0.0,
+        "sigma_x": 0.0,
+        "sigma_y": 0.0,
+        "enforce_connectivity": true,
+        "min_size_factor": 0.5,
+        "max_size_factor": 3.0,
+        "start_label": 1,
+        "boundary_mode": "thick",
+        "color_space": "auto",
+        "spacing_x": 1.0,
+        "spacing_y": 1.0,
+        "mask_alignment": "same_frame"
+      },
+      "position": [
+        640,
+        20
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "boundaries",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "measure",
+      "type": "inspect.measure_label_regions",
+      "name": "Measure superpixels",
+      "parameters": {
+        "ignored_labels": [
+          -1,
+          0
+        ],
+        "preview_count": 25
+      },
+      "position": [
+        990,
+        20
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity_image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "count",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Masked SLIC",
+      "description": "Original synthetic data by OpenCVDataflowGUI contributors (MIT). The label grid is limited to the selected area and can feed region measurements.",
+      "parameters": {},
+      "position": [
+        0,
+        -275
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "image",
+      "output": "image",
+      "target": "roi",
+      "input": "image"
+    },
+    {
+      "source": "image",
+      "output": "image",
+      "target": "slic",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "slic",
+      "input": "region"
+    },
+    {
+      "source": "slic",
+      "output": "labels",
+      "target": "measure",
+      "input": "labels"
+    }
+  ]
+}
