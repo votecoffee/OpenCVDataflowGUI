@@ -5,6 +5,8 @@ import struct
 import cv2
 import numpy as np
 
+from .exr_codec import EXR_MAGIC, decode_exr, native_exr_available
+
 METADATA_NAMES = {
     cv2.IMAGE_METADATA_EXIF: "exif",
     cv2.IMAGE_METADATA_XMP: "xmp",
@@ -88,10 +90,13 @@ def orient_image(image, orientation):
     return image
 
 
-def decode_image_metadata(buffer, apply_orientation, *, include_chunks=False):
-    image, types, chunks = cv2.imdecodeWithMetadata(
-        np.frombuffer(buffer, np.uint8), cv2.IMREAD_UNCHANGED
-    )
+def decode_image_metadata(buffer, apply_orientation, *, include_chunks=False, fallback=None):
+    if fallback is None:
+        image, types, chunks = cv2.imdecodeWithMetadata(
+            np.frombuffer(buffer, np.uint8), cv2.IMREAD_UNCHANGED
+        )
+    else:
+        image, types, chunks = fallback, (), ()
     summary = {"chunks": [], "exif": {}, "orientation_applied": False}
     if image is None or not image.size:
         return (image, summary, None) if include_chunks else (image, summary)
@@ -122,10 +127,17 @@ def decode_image_metadata(buffer, apply_orientation, *, include_chunks=False):
     return image, summary
 
 
-def decode_file_image(buffer, metadata_mode, *, include_chunks=False):
+def decode_file_image(buffer, metadata_mode, *, include_chunks=False, expected_size=None):
+    fallback = None
+    if buffer.startswith(EXR_MAGIC) and not native_exr_available():
+        fallback = decode_exr(buffer, expected_size)
     if metadata_mode == "off":
-        image = cv2.imdecode(np.frombuffer(buffer, np.uint8), cv2.IMREAD_UNCHANGED)
+        image = (
+            cv2.imdecode(np.frombuffer(buffer, np.uint8), cv2.IMREAD_UNCHANGED)
+            if fallback is None else fallback
+        )
         return (image, None, None) if include_chunks else (image, None)
     return decode_image_metadata(
-        buffer, metadata_mode == "apply_orientation", include_chunks=include_chunks
+        buffer, metadata_mode == "apply_orientation", include_chunks=include_chunks,
+        fallback=fallback,
     )

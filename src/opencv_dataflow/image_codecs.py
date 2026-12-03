@@ -7,6 +7,7 @@ import numpy as np
 
 from .codec_metadata import ImageMetadata, native_chunks, verify_metadata
 from .core import Block, Port, Result
+from .exr_codec import EXR_MAGIC, encode_exr, native_exr_available
 from .float_codecs import (
     FLOAT_CODEC_CHOICES,
     FLOAT_CODEC_DEFAULTS,
@@ -15,11 +16,12 @@ from .float_codecs import (
     float_codec_options,
     validate_float_codec,
 )
-from .image_metadata import decode_image_metadata
+from .image_metadata import decode_file_image
 from .images import COLOR_FORMATS, PIXEL_DEPTHS, format_image, image_format
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, ValuePacket, moved_payload, require_same_frame
 from .processing import ImageTool, image_value, integer
+from .tiff_directory import complete_alpha_directories
 
 CODEC_DEFAULTS = {
     "jpeg_quality": -1,
@@ -159,7 +161,7 @@ MAGIC_BYTES = {
     "jpeg": b"\xff\xd8\xff",
     "tiff": (b"II*\0", b"MM\0*", b"II+\0", b"MM\0+"),
     "hdr": (b"#?RADIANCE", b"#?RGBE"),
-    "exr": b"\x76\x2f\x31\x01",
+    "exr": EXR_MAGIC,
     "jpeg2000": b"\x00\x00\x00\x0cjP  \r\n\x87\n",
 }
 MAX_ENCODED_BYTES = 128 * 1024 * 1024
@@ -199,6 +201,8 @@ def codec_image(source, extension, p, *, allow_signed_tiff=False):
     if extension in (".webp", ".bmp") and image.dtype != np.uint8:
         raise ValidationError("This image codec requires explicit conversion to uint8")
     validate_float_codec(image, extension, p)
+    if extension == ".exr":
+        return image
     try:
         available = cv2.haveImageWriter(extension)
     except cv2.error as exc:
@@ -213,10 +217,14 @@ def codec_image(source, extension, p, *, allow_signed_tiff=False):
 def encode_image_buffer(source, extension, p, *, allow_signed_tiff=False, metadata=None):
     image = codec_image(source, extension, p, allow_signed_tiff=allow_signed_tiff)
     try:
-        if metadata is None:
+        if metadata is not None:
+            types, chunks = native_chunks(metadata, extension, image)
+        if extension == ".exr" and not native_exr_available():
+            encoded = encode_exr(image, p)
+            ok = True
+        elif metadata is None:
             ok, encoded = cv2.imencode(extension, image, codec_options(extension, p))
         else:
-            types, chunks = native_chunks(metadata, extension, image)
             ok, encoded = cv2.imencodeWithMetadata(
                 extension, image, types, chunks, codec_options(extension, p)
             )
@@ -224,6 +232,8 @@ def encode_image_buffer(source, extension, p, *, allow_signed_tiff=False, metada
         raise ValidationError(f"OpenCV could not encode {extension}: {exc}") from exc
     if not ok or encoded.size == 0:
         raise ValidationError("OpenCV could not encode the image")
+    if extension in (".tif", ".tiff") and image.dtype.kind == "f" and image.shape[2:] == (4,):
+        encoded = np.frombuffer(complete_alpha_directories(encoded.tobytes(), (True,)), np.uint8)
     if encoded.nbytes > MAX_ENCODED_BYTES:
         raise ValidationError("Encoded image exceeds the 128 MiB codec limit")
     if metadata is not None:
@@ -340,13 +350,9 @@ class DecodeImage(ImageTool):
     def process(self, inputs):
         packet = inputs["encoded"]
         p = self.parameters
-        chunks, summary = None, None
-        if p["metadata_mode"] == "off":
-            decoded = cv2.imdecode(np.frombuffer(packet.buffer, np.uint8), cv2.IMREAD_UNCHANGED)
-        else:
-            decoded, summary, chunks = decode_image_metadata(
-                packet.buffer, p["metadata_mode"] == "apply_orientation", include_chunks=True
-            )
+        decoded, summary, chunks = decode_file_image(
+            packet.buffer, p["metadata_mode"], include_chunks=True, expected_size=packet.image_size
+        )
         if decoded is None or decoded.size == 0:
             raise ValidationError("OpenCV could not decode the image packet")
         stored_size = summary["decoded_size"] if summary else [decoded.shape[1], decoded.shape[0]]

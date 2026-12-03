@@ -62,6 +62,56 @@ class TiffPage:
         }
 
 
+def complete_alpha_directories(data, rgba_pages):
+    """Declare straight alpha on OpenCV-generated TIFF pages missing ExtraSamples.
+
+    OpenCV writes classic TIFF under our 128 MiB limit. Append replacements
+    for incomplete IFDs so existing strips and out-of-line values keep their
+    offsets. This is for our encoder's output.
+    """
+    if not any(rgba_pages):
+        return data
+    prefix = data[:4]
+    if prefix not in (b"II*\0", b"MM\0*"):
+        raise ValidationError("Native TIFF encoder returned an unexpected directory format")
+    order = "<" if prefix[:2] == b"II" else ">"
+    pointer = struct.Struct(order + "I")
+    short = struct.Struct(order + "H")
+    entry = struct.Struct(order + "HHI4s")
+    offset = pointer.unpack_from(data, 4)[0]
+    previous_link = 4
+    patched = None
+    for is_rgba in rgba_pages:
+        if offset < 8 or offset + short.size > len(data):
+            raise ValidationError("Truncated native TIFF directory")
+        count = short.unpack_from(data, offset)[0]
+        start = offset + short.size
+        link = start + count * entry.size
+        if not 1 <= count < 256 or link + pointer.size > len(data):
+            raise ValidationError("Invalid native TIFF directory size")
+        next_offset = pointer.unpack_from(data, link)[0]
+        if is_rgba:
+            values = list(entry.iter_unpack(data[start:link]))
+            if all(tag != 338 for tag, *_ in values):
+                # SampleFormat and RGB photometric are already set by the encoder.
+                values.append((338, 3, 1, short.pack(2) + b"\0\0"))
+                if patched is None:
+                    patched = bytearray(data)
+                if len(patched) % 2:
+                    patched.append(0)
+                pointer.pack_into(patched, previous_link, len(patched))
+                patched.extend(short.pack(count + 1))
+                for value in sorted(values):
+                    patched.extend(entry.pack(*value))
+                link = len(patched)
+                patched.extend(pointer.pack(next_offset))
+        previous_link = link
+        offset = next_offset
+    if offset != 0:
+        raise ValidationError("Native TIFF directory count differs from encoded page count")
+    return bytes(patched) if patched is not None else data
+
+
 def directory(data):
     """Accept baseline top-left contiguous gray/RGB(A), integer8/16 or float32/64.
 

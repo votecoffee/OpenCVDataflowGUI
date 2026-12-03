@@ -32,6 +32,8 @@ On macOS or Linux, create the environment with `python3.14 -m venv .venv`,
 install with `.venv/bin/python -m pip install -e .`, and launch
 `.venv/bin/opencv-dataflow`.
 
+Optional [OpenEXR image I/O](docs/openexr-codecs.md) supports floating-point EXR files and buffers.
+
 Optional [scikit-image measurements and thresholding](docs/scikit-image.md)
 use `python -m pip install -e ".[skimage]"` in the application environment.
 
