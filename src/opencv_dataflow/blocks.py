@@ -1019,6 +1019,7 @@ def builtin_registry():
     from .simpleitk_blocks import SIMPLEITK_BLOCKS
     from .skeleton import PruneSkeleton, Skeletonize
     from .skimage_regions import RegionProperties
+    from .skimage_restoration import RollingBall
     from .skimage_thresholds import GlobalThreshold, MultiOtsu
     from .skimage_thresholds import LocalThreshold as SkimageLocalThreshold
     from .slanted_edge import MeasureSlantedEdge
@@ -1367,6 +1368,7 @@ def builtin_registry():
         *SEGMENTATION_BLOCKS,
         MeasureLabelRegions,
         RegionProperties,
+        RollingBall,
         ChromaticModel,
         LoadChromaticModel,
         CorrectChromaticAberration,

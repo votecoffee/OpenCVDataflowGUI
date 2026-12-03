@@ -7,12 +7,43 @@ Install the optional tools with the application's Python environment:
 ```
 
 These blocks use scikit-image **0.26.x**, alongside OpenCV 5. They are under
-**scikit-image → Measurements** and **scikit-image → Thresholding** in the
-toolbox. Dependencies load when a block runs; a missing package produces a
+**scikit-image → Measurements**, **Thresholding**, and **Restoration** in the
+toolbox. Dependencies load when a block runs. A missing package produces a
 contained block error. Existing skeleton and ridge tools remain available.
 
 See the [scikit-image roadmap](scikit-image-roadmap.md) for requested additions,
 existing overlap, priorities, and the separate volume processing milestone.
+
+## Rolling-ball background subtraction
+
+**Rolling-ball background subtraction** (`skimage.rolling_ball`) estimates
+uneven 2D illumination with a ball or ellipsoid kernel. The ball uses a single
+radius. The ellipsoid lets you choose odd spatial dimensions and a separate
+height in intensity units, useful with normalized floats or high-bit-depth
+images. Set spatial dimensions larger than the foreground features of interest.
+Use **bright** for light features on a darker background and **dark** for the
+reverse.
+
+Grayscale input stays in source intensity units. RGB/BGR(A) is converted to
+weighted luminance, excluding alpha. The `image` output is source luminance
+minus the estimated `background`. Both are float64, so dark features retain
+negative residuals. The separate `preview` scales residual magnitude to 8-bit
+for that frame. Use `image` for thresholds that must be comparable across frames.
+
+Mask and region inputs intersect to scope the outputs. The estimate still uses
+full source neighborhoods. The default rejects NaNs. **Propagate NaN** uses the
+native NaN-aware estimate and reflects nonfinite samples and affected estimates
+in `valid_mask`. Infinite source intensities are invalid in either mode.
+The mask is 255 for valid selected pixels. The residual and background are zero
+elsewhere. An empty selection or one without a valid estimate fails the block.
+
+The block supports up to 2.1 million pixels and 16,384 pixels per axis. Image
+pixels multiplied by kernel sites must fit within 400 million. Choose 1–8 native
+workers. `statistics` reports kernel dimensions, selection and validity counts,
+and the signed residual range.
+
+[Native rolling-ball API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.rolling_ball)
+· [Runnable 16-bit fixture](<../examples/skimage tools/rolling_ball/README.md>)
 
 ## Region properties
 

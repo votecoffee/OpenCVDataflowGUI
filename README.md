@@ -34,7 +34,7 @@ install with `.venv/bin/python -m pip install -e .`, and launch
 
 Optional [OpenEXR image I/O](docs/openexr-codecs.md) supports floating-point EXR files and buffers.
 
-Optional [scikit-image measurements and thresholding](docs/scikit-image.md)
+Optional [scikit-image inspection tools](docs/scikit-image.md)
 use `python -m pip install -e ".[skimage]"` in the application environment.
 
 Optional [SimpleITK medical images and metadata](docs/simpleitk.md) use

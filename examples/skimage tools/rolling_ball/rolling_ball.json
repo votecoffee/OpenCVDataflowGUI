@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "16-bit fixture",
+      "parameters": {
+        "path": "assets/uneven_lighting.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "restore",
+      "type": "skimage.rolling_ball",
+      "name": "Estimate uneven background",
+      "parameters": {
+        "kernel": "ellipsoid",
+        "radius": 6.0,
+        "kernel_height": 25,
+        "kernel_width": 25,
+        "kernel_intensity": 400.0,
+        "foreground_polarity": "bright",
+        "missing_pixels": "reject",
+        "workers": 1
+      },
+      "position": [
+        330,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "background",
+        "valid_mask"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "raw",
+      "type": "cv.threshold",
+      "name": "Threshold raw image",
+      "parameters": {
+        "value": 13500.0,
+        "invert": false,
+        "max_value": 255.0,
+        "mode": "binary"
+      },
+      "position": [
+        690,
+        -245
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "corrected",
+      "type": "cv.threshold",
+      "name": "Threshold corrected image",
+      "parameters": {
+        "value": 1000.0,
+        "invert": false,
+        "max_value": 255.0,
+        "mode": "binary"
+      },
+      "position": [
+        690,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Uneven lighting and bright defects",
+      "description": "Original fixture by OpenCVDataflowGUI contributors (MIT). Three bright spots sit on a sloped 16-bit background. Compare the raw threshold with a threshold on the signed residual.",
+      "parameters": {},
+      "position": [
+        0,
+        -270
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "restore",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "raw",
+      "input": "image"
+    },
+    {
+      "source": "restore",
+      "output": "image",
+      "target": "corrected",
+      "input": "image"
+    }
+  ]
+}

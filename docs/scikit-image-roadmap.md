@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **10 available**, **4 to extend**,
-and **87 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **11 available**, **4 to extend**,
+and **86 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -23,16 +23,17 @@ work limits for iterative, sparse, or memory-intensive operations.
 
 ## 1. Restoration and thresholding
 
-Start with rolling-ball subtraction and TV denoising on grayscale and high-bit-depth
-inspection inputs. Use a known uneven background, synthetic blur with a known
-point spread function (PSF), and clean reference images with seeded noise.
+Rolling-ball subtraction covers grayscale and high-bit-depth inspection inputs
+with a known uneven background fixture. Continue with TV denoising on clean
+reference images with seeded noise, then restoration using synthetic blur
+with a known point spread function (PSF).
 Record when an operation normalizes values, clips them, or produces signed output.
 [Restoration API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html)
 · [Filters API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html)
 
 | ID | Tool | Status | Work or existing coverage |
 | --- | --- | --- | --- |
-| SK-001 | `restoration.rolling_ball` | Planned | Emit the estimated background and signed foreground residual. Expose radius or a ball/ellipsoid kernel, polarity, missing-value policy, and worker limit. |
+| SK-001 | `restoration.rolling_ball` | Available | `skimage.rolling_ball` emits the estimated 2D background, signed foreground residual and validity mask. Configure ball radius or ellipsoid dimensions and height, polarity, NaN policy, and worker limit. |
 | SK-002 | `restoration.denoise_tv_chambolle` | Planned | Expose weight, tolerance, iterations, and channel axis. Compare edge retention with the existing TV-L1 block. |
 | SK-003 | `restoration.denoise_tv_bregman` | Planned | Expose weight, stopping tolerance, isotropic/anisotropic mode, iterations, and channel axis. |
 | SK-004 | `restoration.denoise_wavelet` | Planned | Expose BayesShrink and VisuShrink, wavelet family and levels, shrinkage mode, noise sigma, and optional color handling. Qualify the optional PyWavelets dependency. |
