@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "noisy",
+      "type": "input.simpleitk",
+      "name": "Noisy volume",
+      "parameters": {
+        "path": "assets/noisy.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "markers",
+      "type": "input.simpleitk",
+      "name": "Aligned sparse markers",
+      "parameters": {
+        "path": "assets/markers.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        225
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Known ellipsoid labels",
+      "parameters": {
+        "path": "assets/truth.mha",
+        "path_base": "project"
+      },
+      "position": [
+        340,
+        270
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "walk",
+      "type": "skimage.random_walker_volume",
+      "name": "Segment calibrated volume",
+      "parameters": {
+        "mode": "bf",
+        "beta": 180.0,
+        "tolerance": 1e-05,
+        "probability_tolerance": 0.001,
+        "probabilities": true,
+        "marker_alignment": "physical_grid"
+      },
+      "position": [
+        340,
+        25
+      ],
+      "exposed_inputs": [
+        "image",
+        "markers"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "probabilities",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice",
+      "type": "sitk.to_opencv",
+      "name": "Review center label slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        690,
+        -30
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "score",
+      "type": "sitk.label_overlap",
+      "name": "Measure ellipsoid overlap",
+      "parameters": {
+        "label": 700,
+        "minimum_dice": 0.99,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        690,
+        240
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Anisotropic random walker",
+      "description": "Original synthetic volumes by OpenCVDataflowGUI contributors (MIT). The ellipsoid reference has 825 voxels. The solver uses the stored physical spacing and preserves the complete voxel grid.",
+      "parameters": {},
+      "position": [
+        0,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "noisy",
+      "output": "image",
+      "target": "walk",
+      "input": "image"
+    },
+    {
+      "source": "markers",
+      "output": "image",
+      "target": "walk",
+      "input": "markers"
+    },
+    {
+      "source": "walk",
+      "output": "labels",
+      "target": "slice",
+      "input": "image"
+    },
+    {
+      "source": "walk",
+      "output": "labels",
+      "target": "score",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "score",
+      "input": "reference"
+    }
+  ]
+}

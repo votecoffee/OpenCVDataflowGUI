@@ -1018,6 +1018,7 @@ def builtin_registry():
     from .simple_classifier.dataflow import ClassifyImage
     from .simpleitk_blocks import SIMPLEITK_BLOCKS
     from .skeleton import PruneSkeleton, Skeletonize
+    from .random_walker import RandomWalker, RandomWalkerVolume
     from .skimage_deconvolution import RichardsonLucy, UnsupervisedWiener, WienerHunt
     from .skimage_inpainting import InpaintBiharmonic
     from .skimage_labels import ClearBorder, ExpandLabels, JoinSegmentations, RelabelSequential
@@ -1384,6 +1385,8 @@ def builtin_registry():
         ClearBorder,
         ExpandLabels,
         JoinSegmentations,
+        RandomWalker,
+        RandomWalkerVolume,
         ChromaticModel,
         LoadChromaticModel,
         CorrectChromaticAberration,

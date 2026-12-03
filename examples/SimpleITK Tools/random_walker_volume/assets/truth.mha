@@ -1,0 +1,16 @@
+ObjectType = Image
+NDims = 3
+BinaryData = True
+BinaryDataByteOrderMSB = False
+CompressedData = True
+CompressedDataSize = 416
+TransformMatrix = 0 1 0 -1 0 0 0 0 1
+Offset = 11 -4 2.5
+CenterOfRotation = 0 0 0
+AnatomicalOrientation = ALI
+ElementSpacing = 0.5 0.80000000000000004 1.5
+DimSize = 28 22 12
+ElementType = MET_SHORT
+ElementDataFile = LOCAL
+x^í”[Ž!W¹ÁÜÿ*9Ü
+Y–í€MCVL²jåºxT€ëçâh€h€h€h€hàŸx>ô·¶3¥ž‡¸µÕ1M4ð·äÆ¯i¯D«¡l¤P²§0ò4wfÜ3ƒR’“}®1LÓÀg°Û‹¯Ó­!¬fc9#cÚ·jÒ'c½âbòµµGVÔè-ÓYk.#gTë×¬D(Éì0øèLÒÀ;ìt¶6Rd´5c5×—Ù§ý—œô©¾þýÜèMÒ}æ»“ÍÅrFXŒaŠö /’ŽOtkiOUöBŽ©™S5¹ÇÕT5cMæ6w¹{Þ³~µùÎF=Øù‘üFˆxB"»I36Îä[és}='û¬ÿòý\ö/´]æ»“oÂê3jÄbS4pÎÀê‰n+3FkÈz5ËÓ¾U“>ë“¯­=²¢F.uÖšËÈÕúu+J2;>:“4p—9Ùk³Ûmh5”JöFžæÞy_âZQŸ’vašhàNvã×Vqš[[Ó4@4@4p_œ¢

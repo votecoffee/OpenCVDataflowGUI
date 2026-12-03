@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Noisy 16-bit ellipse",
+      "parameters": {
+        "path": "assets/noisy.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "seeds",
+      "type": "inspect.watershed_point_seeds",
+      "name": "Edit class markers",
+      "parameters": {
+        "foreground_points": [
+          [
+            40,
+            32
+          ]
+        ],
+        "background_points": [
+          [
+            10,
+            10
+          ],
+          [
+            70,
+            10
+          ],
+          [
+            10,
+            52
+          ],
+          [
+            70,
+            52
+          ],
+          [
+            40,
+            10
+          ],
+          [
+            40,
+            55
+          ]
+        ],
+        "radius": 4,
+        "background_mode": "points"
+      },
+      "position": [
+        330,
+        -20
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "foreground_points",
+        "background_points"
+      ],
+      "exposed_outputs": [
+        "markers",
+        "seeds",
+        "preview",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "walk",
+      "type": "skimage.random_walker",
+      "name": "Segment from markers",
+      "parameters": {
+        "mode": "bf",
+        "beta": 180.0,
+        "tolerance": 1e-05,
+        "probability_tolerance": 0.001,
+        "probabilities": true,
+        "spacing_y": 1.0,
+        "spacing_x": 1.0,
+        "marker_alignment": "same_frame",
+        "channel_axis": "auto"
+      },
+      "position": [
+        660,
+        85
+      ],
+      "exposed_inputs": [
+        "image",
+        "markers",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "probabilities",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "probability",
+      "type": "flow.select_entry",
+      "name": "Foreground probability",
+      "parameters": {
+        "index": 1
+      },
+      "position": [
+        980,
+        85
+      ],
+      "exposed_inputs": [
+        "group"
+      ],
+      "exposed_outputs": [
+        "value"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Random walker on a noisy target",
+      "description": "Original image and reference mask by OpenCVDataflowGUI contributors (MIT). Edit the foreground and background markers on the seed block. Review the segmentation and foreground probability after running.",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "seeds",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "walk",
+      "input": "image"
+    },
+    {
+      "source": "seeds",
+      "output": "markers",
+      "target": "walk",
+      "input": "markers"
+    },
+    {
+      "source": "walk",
+      "output": "probabilities",
+      "target": "probability",
+      "input": "group"
+    }
+  ]
+}

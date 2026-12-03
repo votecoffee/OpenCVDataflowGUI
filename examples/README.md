@@ -579,6 +579,7 @@ Measurements, thresholding, restoration, morphology and mesh extraction using sc
 | [Biharmonic inpainting](<skimage tools/biharmonic_inpainting/README.md>) | Reconstruct masked gaps on a 16-bit surface while preserving known pixels. |
 | [Label cleanup](<skimage tools/label_cleanup/README.md>) | Compact sparse segmentation IDs and remove border components before measurement. |
 | [Label expansion and join](<skimage tools/label_expansion_join/README.md>) | Grow with per-axis spacing, refine a segmentation, and look up both source labels. |
+| [Random walker segmentation](<skimage tools/random_walker/README.md>) | Segment a noisy target from editable marker points and inspect class probabilities. |
 | [scikit-image region measurements](<skimage tools/skimage_region_properties/README.md>) | Measure shape, topology, moments and channel intensities; select a ring and reconstruct its mask. |
 | [Skeletonization and spur pruning](<skimage tools/skeleton_pruning/README.md>) | Extract a binary centerline and visualize the short branches removed from it. |
 | [TSDF mesh extraction](<skimage tools/tsdf_mesh/README.md>) | Fuse posed depth into metric triangles while preserving holes in the observed surface. |
@@ -595,6 +596,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |
+| [Random walker volume](<SimpleITK Tools/random_walker_volume/README.md>) | Segment a calibrated volume from sparse markers and check overlap with synthetic ground truth. |
 
 ## Custom tools
 

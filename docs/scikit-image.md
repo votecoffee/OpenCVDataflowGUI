@@ -219,6 +219,44 @@ allows 10,000 foreground IDs per input and 10,000 foreground pairs.
 · [Join segmentations API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.join_segmentations)
 · [Runnable expansion and join](<../examples/skimage tools/label_expansion_join/README.md>)
 
+## Random walker segmentation
+
+**Random walker segmentation** (`skimage.random_walker`) accepts a grayscale
+or RGB/BGR(A) image and an integer marker plane. Positive markers are fixed
+class IDs. Zero is unknown. Negative markers and samples outside a wired
+mask or region are inactive. Connect **Watershed seeds from points** to edit
+markers on an image. The default checks the marker frame and known ticket.
+Choose **Pixel grid** for independently saved, already aligned markers.
+
+**Random walker volume** (`skimage.random_walker_volume`) takes scalar 3D
+SimpleITK intensity and integer marker volumes with matching physical grids.
+It uses the input's physical spacing and keeps its size, spacing, origin,
+and direction. **Physical grid** mode allows independently loaded inputs
+while requiring the same geometry.
+
+Both blocks retain original positive IDs and mark unreachable or inactive
+samples with -1. Enable **Probabilities** to emit one float32 map per class,
+ordered by ascending marker ID. Use **Select group entry** to review a
+specific class. Active probabilities sum to one and inactive probabilities
+are zero.
+
+Choose direct LU (`bf`), plain conjugate gradient (`cg`), Jacobi-preconditioned
+CG (`cg_j`), or multigrid CG (`cg_mg`). Multigrid requires an additional
+`pyamg` installation in the application's environment. **Beta** controls
+the effect of gradients. **Tolerance** controls iterative convergence, and
+**Probability tolerance** bounds permitted excursions from [0, 1].
+2D spacing is configurable per axis. Volume spacing comes from the input.
+
+Solves are limited to 250,000 grid samples, 16 classes, and two million
+class-by-sample values. Direct solves allow up to 30,000 unknown pixels or
+10,000 unknown voxels. Iterative solves allow 120,000 unknown pixels or
+60,000 unknown voxels.
+
+[Native random walker API](https://scikit-image.org/docs/0.26.x/api/skimage.segmentation.html#skimage.segmentation.random_walker)
+· [PyAMG](https://pypi.org/project/pyamg/)
+· [Runnable 2D example](<../examples/skimage tools/random_walker/README.md>)
+· [Runnable 3D example](<../examples/SimpleITK Tools/random_walker_volume/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
