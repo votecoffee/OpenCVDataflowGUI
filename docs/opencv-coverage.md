@@ -353,6 +353,9 @@ trace faint boundaries under broad illumination changes and compare localization
 qualifies linked lines and round primitives on a geometry plate.
 [Binary line descriptors](<../examples/opencv tools/line_descriptors/README.md>)
 match line segments across known view motion and retain endpoints and Hamming distances.
+[Registration from matched lines](<../examples/opencv tools/line_registration/README.md>)
+fits an affine map from the matched lines, rejects geometric outliers, and
+qualifies point transfer on held-out marks.
 [Grid motion match filtering](<../examples/opencv tools/grid_motion/README.md>)
 filters nearest ORB pairs by neighborhood motion and compares a held-out affine fit
 against the unfiltered branch.

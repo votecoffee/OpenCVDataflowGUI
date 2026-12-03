@@ -164,7 +164,7 @@ IMPLEMENTATION_MODULES = {
         "region_proposals ridge_response scan_superpixels superpixels"
     ),
     "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion harris_laplace logos_match pct_signatures tbmr texture_descriptors",
-    "line_descriptor": "line_descriptors",
+    "line_descriptor": "line_descriptors line_registration",
     "shape": "shape_context shape_appearance hausdorff_distance thin_plate_spline",
     "saliency": "static_saliency motion_saliency bing_objectness",
     "bioinspired": "retina_preprocessing retina_tonemap",
@@ -261,6 +261,7 @@ _MODULE_BY_BLOCK = {
     type_id: module for module, types in BLOCK_MODULES.items() for type_id in types.split()
 }
 _NATIVE_NAMES = {
+    "inspect.register_line_matches": ("line correspondences", "affine registration", "line RANSAC"),
     "cv.tonemap_retina": ("applyFastToneMapping", "local luminance", "HDR"),
     "inspect.search_image_hash_catalog": (
         "image retrieval", "perceptual hash catalog", "near duplicates"

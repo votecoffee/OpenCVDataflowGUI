@@ -1,0 +1,394 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Register the partially occluded plate",
+      "description": "Run Once. The Train view has affine distortion, an occlusion, and added edges. Review the accepted and rejected line pairs, then inspect the warped Query view. The five small dots are held-out marks.",
+      "parameters": {},
+      "position": [
+        20,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "query",
+      "type": "input.file",
+      "name": "Query view",
+      "parameters": {
+        "path": "assets/query.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        35
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "query_lines",
+      "type": "inspect.line_descriptors",
+      "name": "Query line features",
+      "description": "Detect line segments and compute one binary Line Band Descriptor per segment.",
+      "parameters": {
+        "band_width": 7,
+        "min_length": 22,
+        "max_features": 96,
+        "preview_count": 80
+      },
+      "position": [
+        300,
+        35
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "features"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "train",
+      "type": "input.file",
+      "name": "Train view",
+      "parameters": {
+        "path": "assets/train.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        310
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "train_lines",
+      "type": "inspect.line_descriptors",
+      "name": "Train line features",
+      "description": "Detect line segments and compute one binary Line Band Descriptor per segment.",
+      "parameters": {
+        "band_width": 7,
+        "min_length": 22,
+        "max_features": 96,
+        "preview_count": 80
+      },
+      "position": [
+        300,
+        310
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "features"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "match",
+      "type": "inspect.match_line_descriptors",
+      "name": "Match candidate lines",
+      "description": "Match binary line descriptors and retain endpoints and native Hamming distances.",
+      "parameters": {
+        "mode": "ratio",
+        "ratio": 0.94,
+        "max_distance": 112,
+        "min_matches": 0
+      },
+      "position": [
+        565,
+        125
+      ],
+      "exposed_inputs": [
+        "query",
+        "train"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fit",
+      "type": "inspect.register_line_matches",
+      "name": "Fit Query to Train",
+      "description": "Fit a Query-to-Train affine map from partially visible line correspondences.",
+      "parameters": {
+        "ransac_pixels": 2.0,
+        "min_inliers": 4,
+        "min_inlier_ratio": 0.6,
+        "maximum_trials": 512,
+        "random_seed": 0
+      },
+      "position": [
+        805,
+        120
+      ],
+      "exposed_inputs": [
+        "matches"
+      ],
+      "exposed_outputs": [
+        "transform",
+        "fit",
+        "inliers"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "inspect.review_matches",
+      "name": "Review line inliers",
+      "parameters": {
+        "show": "all",
+        "max_pairs": 160,
+        "gap": 16,
+        "line_width": 1,
+        "endpoints": true
+      },
+      "position": [
+        1060,
+        -110
+      ],
+      "exposed_inputs": [
+        "query_image",
+        "train_image",
+        "matches",
+        "fit"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "canvas",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "warp",
+      "type": "cv.warp_affine",
+      "name": "Warp Query to Train",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "width": 368,
+        "height": 266,
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 26,
+        "inverse_map": false
+      },
+      "position": [
+        1060,
+        165
+      ],
+      "exposed_inputs": [
+        "image",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "marks",
+      "type": "cv.transform_points",
+      "name": "Transfer held-out marks",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "pixel_points": [
+          [
+            151,
+            100
+          ],
+          [
+            85,
+            132
+          ],
+          [
+            278,
+            127
+          ],
+          [
+            324,
+            178
+          ],
+          [
+            181,
+            231
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        1060,
+        425
+      ],
+      "exposed_inputs": [
+        "transform",
+        "points"
+      ],
+      "exposed_outputs": [
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "query",
+      "output": "image",
+      "target": "query_lines",
+      "input": "image"
+    },
+    {
+      "source": "train",
+      "output": "image",
+      "target": "train_lines",
+      "input": "image"
+    },
+    {
+      "source": "query_lines",
+      "output": "features",
+      "target": "match",
+      "input": "query"
+    },
+    {
+      "source": "query_lines",
+      "output": "image",
+      "target": "review",
+      "input": "query_image"
+    },
+    {
+      "source": "train_lines",
+      "output": "features",
+      "target": "match",
+      "input": "train"
+    },
+    {
+      "source": "train_lines",
+      "output": "image",
+      "target": "review",
+      "input": "train_image"
+    },
+    {
+      "source": "match",
+      "output": "matches",
+      "target": "fit",
+      "input": "matches"
+    },
+    {
+      "source": "match",
+      "output": "matches",
+      "target": "review",
+      "input": "matches"
+    },
+    {
+      "source": "fit",
+      "output": "fit",
+      "target": "review",
+      "input": "fit"
+    },
+    {
+      "source": "fit",
+      "output": "transform",
+      "target": "warp",
+      "input": "transform"
+    },
+    {
+      "source": "fit",
+      "output": "transform",
+      "target": "marks",
+      "input": "transform"
+    },
+    {
+      "source": "query",
+      "output": "image",
+      "target": "warp",
+      "input": "image"
+    }
+  ]
+}

@@ -12089,6 +12089,22 @@ Input `background_region` — Region on the image grid, used only with Explicit 
 | `minimum_value` | `3.0` | Value must be a finite number at least 0. |
 | `polarity` | `"either"` | `either`, `bright`, `dark` Bright/dark checks the sign of signal minus background. Equal means satisfy only Either. |
 
+## Register images from matched lines (`inspect.register_line_matches`)
+
+Inspection / Registration
+
+Inputs: `matches` (data).
+
+Input `matches` — Binary line matches, or paired Query and Train endpoints and image sizes.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `ransac_pixels` | `2.0` | Value must be a finite number between 0.001 and 100. Inclusive maximum perpendicular residual across both images, in pixels. |
+| `min_inliers` | `4` | Value must be a whole number between 3 and 1024. Fewest matched lines required to publish a transform. |
+| `min_inlier_ratio` | `0.6` | Value must be a finite number between 0 and 1. Required inlier fraction of the original match list. |
+| `maximum_trials` | `512` | Value must be a whole number between 1 and 2048. Maximum candidate samples considered before consensus refinement. |
+| `random_seed` | `0` | Value must be a whole number between 0 and 4.29497e+09. Seed for reproducible sampling when the candidate count exceeds the limit. |
+
 ## Review feature matches (`inspect.review_matches`)
 
 Inspection / Registration

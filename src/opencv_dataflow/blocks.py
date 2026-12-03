@@ -961,6 +961,7 @@ def builtin_registry():
     from .structured_edges import StructuredEdges
     from .edge_boxes import EdgeBoxProposals
     from .line_descriptors import LineDescriptors, MatchLineDescriptors
+    from .line_registration import RegisterLineMatches
     from .grid_motion import GridMotionFilter
     from .logos_match import LogosVisualMatch
     from .harris_laplace import HarrisLaplaceInterestPoints
@@ -1271,6 +1272,7 @@ def builtin_registry():
         EdgeBoxProposals,
         LineDescriptors,
         MatchLineDescriptors,
+        RegisterLineMatches,
         GridMotionFilter,
         LogosVisualMatch,
         HarrisLaplaceInterestPoints,

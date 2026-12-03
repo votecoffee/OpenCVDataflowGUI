@@ -325,6 +325,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Edge Drawing paths and primitives](<opencv tools/edge_drawing/README.md>) | Trace ordered paths, filter linked lines and inspect circle and ellipse fits on a known plate. |
 | [Local-contrast edges](<opencv tools/local_contrast_edges/README.md>) | Trace faint plate outlines under uneven lighting and score localization against known boundaries. |
 | [Binary line descriptors](<opencv tools/line_descriptors/README.md>) | Match part edges across a known image rotation and translation and review both segments. |
+| [Registration from matched lines](<opencv tools/line_registration/README.md>) | Register an occluded affine view, review inliers and outliers, and transfer independent marks. |
 | [Grid motion match filtering](<opencv tools/grid_motion/README.md>) | Compare raw and filtered ORB matches and affine fits on an occluded image pair. |
 | [Binary patch descriptors](<opencv tools/binary_patch_descriptors/README.md>) | Compare LATCH, BEBLID and TEBLID on the same transformed ORB keypoints. |
 | [Harris–Laplace interest points](<opencv tools/harris_laplace/README.md>) | Compare detected corner sizes and repeatability on the original and doubled image. |
