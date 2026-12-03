@@ -5,10 +5,11 @@ whose samples exceed one. The TIFF encode/decode branch must report **maximum
 absolute error 0**. The Radiance HDR branch must pass a **0.0625** error limit
 for this fixture, while showing a nonzero error from RGBE quantization.
 `float64.json` separately verifies exact float64 RGBA TIFF storage, including
-negative values and channel precision beyond float32. On the current build,
-multichannel float64 TIFF decoding emits a native photometric/ExtraSamples
-warning. Samples and channel order pass exact OpenCV readback checks; TIFF
-metadata interpretation by other readers remains unqualified.
+negative values, alpha and channel precision beyond float32. Independent TIFF
+readback verifies both samples and the alpha declaration. Open `exr.json` for
+a lossless float32 EXR round trip after [enabling EXR support](../../../docs/openexr-codecs.md).
+Open the filmstrip result to see the decoded image. The normalized display and raw numeric
+inspection both use the round-tripped data.
 
 The fixtures, projects and generator are original content under the repository's
 MIT license. Regenerate from the repository root with
@@ -26,11 +27,10 @@ MIT license. Regenerate from the repository root with
   RGBE values. Dim channels can lose precision beside bright channels, and
   values below approximately `1e-32` can become zero. Use TIFF for signed or
   exact floating data.
-- EXR configuration is available for a capable OpenCV build, with float32 or
-  quantized float16 storage and compression controls. **The current OpenCV 5
-  build reports OpenEXR: NO**, so EXR execution fails clearly without creating
-  a file. Native EXR round-trip qualification remains open; the app does not
-  enable codecs through global environment changes.
+- EXR supports signed float32 gray, RGB and RGBA, with float32 or quantized
+  float16 storage. The EXR example uses lossless ZIP and checks for zero
+  absolute error. Use the OpenCV codec or install the optional `exr` extra
+  for the standard contrib wheel.
 
 **Decode image from memory** restores the packet's channel order. Use
 `pixel_depth=unchanged` in **Load image** to preserve file samples. Float64

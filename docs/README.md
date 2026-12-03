@@ -31,6 +31,7 @@
 | Pixel formats and high-depth images | [Image formats](image-formats.md) |
 | Ordered multipage buffers, typed page metadata and decode limits | [Multipage TIFF in memory](multipage-memory.md) |
 | Random TIFF pages, bounded LRU caching and snapshot refresh | [On-demand TIFF pages](tiff-page-access.md) |
+| Floating-point EXR file and memory I/O and TIFF alpha | [OpenEXR and floating-point TIFF](openexr-codecs.md) |
 | Reader/encoder availability and native image page inventory | [Codec preflight](codec-preflight.md) |
 | Stored optical-flow fields, native I/O and verified image-pair association | [Flow files](flow-files.md) |
 | Detection association, appearance, prediction, expiry and identity metrics | [Image tracking](image-tracking.md) |

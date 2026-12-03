@@ -3278,7 +3278,7 @@ Input `metadata` — Optional ImageMetadata chunks for PNG/JPEG; readback verifi
 | `tiff_predictor` | `"native"` | `native`, `none`, `horizontal`, `floating` TIFF LZW/deflate only. Floating prediction requires floating samples; horizontal requires integer samples. |
 | `tiff_rows_per_strip` | `0` | Value must be a whole number between 0 and 1.67772e+07. TIFF strip height; zero keeps the native default. |
 | `hdr_compression` | `"rle"` | `rle`, `none` Radiance HDR RLE or no compression. Both use lossy shared-exponent RGBE samples. |
-| `exr_storage` | `"float32"` | `float32`, `float16` EXR needs a capable OpenCV build. Float32 retains sample precision; float16 quantizes and requires values within Â±65504. |
+| `exr_storage` | `"float32"` | `float32`, `float16` EXR uses OpenCV or the optional OpenEXR library. Float32 retains sample precision. Float16 quantizes and requires values within ±65504. |
 | `exr_compression` | `"zip"` | `no`, `rle`, `zips`, `zip`, `piz`, `pxr24`, `b44`, `b44a`, `dwaa`, `dwab` EXR codec. PXR24, B44/B44A and DWA variants can be lossy; ZIP is the default. |
 | `exr_dwa_level` | `45` | Value must be a whole number between 0 and 1000. EXR DWAA/DWAB compression level; unused by other compression modes. |
 
@@ -12717,7 +12717,7 @@ Input `metadata` — PNG/JPEG ImageMetadata; verified before publishing, existin
 | `tiff_predictor` | `"native"` | `native`, `none`, `horizontal`, `floating` TIFF LZW/deflate only. Floating prediction requires floating samples; horizontal requires integer samples. |
 | `tiff_rows_per_strip` | `0` | Value must be a whole number between 0 and 1.67772e+07. TIFF strip height; zero keeps the native default. |
 | `hdr_compression` | `"rle"` | `rle`, `none` Radiance HDR RLE or no compression. Both use lossy shared-exponent RGBE samples. |
-| `exr_storage` | `"float32"` | `float32`, `float16` EXR needs a capable OpenCV build. Float32 retains sample precision; float16 quantizes and requires values within Â±65504. |
+| `exr_storage` | `"float32"` | `float32`, `float16` EXR uses OpenCV or the optional OpenEXR library. Float32 retains sample precision. Float16 quantizes and requires values within ±65504. |
 | `exr_compression` | `"zip"` | `no`, `rle`, `zips`, `zip`, `piz`, `pxr24`, `b44`, `b44a`, `dwaa`, `dwab` EXR codec. PXR24, B44/B44A and DWA variants can be lossy; ZIP is the default. |
 | `exr_dwa_level` | `45` | Value must be a whole number between 0 and 1000. EXR DWAA/DWAB compression level; unused by other compression modes. |
 

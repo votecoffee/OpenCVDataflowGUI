@@ -1,5 +1,7 @@
 """Exact floating TIFF samples, bounded RGBE loss and explicit optional EXR support."""
 
+import io
+import sys
 from pathlib import Path
 
 import cv2
@@ -8,6 +10,8 @@ import pytest
 
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
+from opencv_dataflow.exr_codec import native_exr_available
+from opencv_dataflow.image_codecs import EncodedImage
 from opencv_dataflow.images import ImageArray, format_image
 from opencv_dataflow.payloads import FlowGroup, ValuePacket, frame, packet_for
 from opencv_dataflow.tickets import TicketClock
@@ -178,6 +182,7 @@ def test_file_saver_keeps_existing_signed_tiff_support(tmp_path):
 
 
 def test_unavailable_exr_fails_without_creating_a_file(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "OpenEXR", None)
     native = cv2.haveImageWriter
     monkeypatch.setattr(
         cv2,
@@ -194,37 +199,109 @@ def test_unavailable_exr_fails_without_creating_a_file(tmp_path, monkeypatch):
     assert not path.exists()
 
 
+@pytest.mark.parametrize("backend", ["opencv", "openexr"])
 @pytest.mark.parametrize("storage", ["float32", "float16"])
-def test_optional_native_exr_roundtrip(storage):
+@pytest.mark.parametrize("layout", ["gray", "rgb", "rgba"])
+def test_optional_exr_roundtrip(tmp_path, monkeypatch, backend, storage, layout):
     try:
         available = cv2.haveImageWriter(".exr")
     except cv2.error:
         available = False
-    if not available:
+    if backend == "openexr":
+        pytest.importorskip("OpenEXR")
+        monkeypatch.setattr(cv2, "haveImageWriter", lambda _: False)
+    elif not available:
         pytest.skip("The installed OpenCV build has no enabled OpenEXR codec")
-    source = ImageArray(
-        np.random.default_rng(5).uniform(-2, 8, (17, 23, 4)).astype(np.float32), "rgba"
+    shape = (17, 23) if layout == "gray" else (17, 23, len(layout))
+    source = ImageArray(np.random.default_rng(5).uniform(-2, 8, shape).astype(np.float32), layout)
+    frame_info = frame([23, 17], "exr-camera")
+    ticket = TicketClock().issue("inspection")
+    wrapped = ValuePacket(source, {"spatial": frame_info, "ticket": ticket})
+    encoded = execute("cv.encode_image", {"image": wrapped}, codec="exr", exr_storage=storage)
+    decoded = execute(
+        "cv.decode_image", {"encoded": packet_for(encoded, "encoded")}, metadata_mode="read"
     )
-    encoded = execute("cv.encode_image", {"image": source}, codec="exr", exr_storage=storage)
-    decoded = execute("cv.decode_image", {"encoded": encoded.outputs["encoded"]}).outputs["image"]
     expected = (
         np.asarray(source).astype(np.float16).astype(np.float32) if storage == "float16" else source
     )
-    np.testing.assert_array_equal(decoded, expected)
+    image = decoded.outputs["image"]
+    assert image.color_format == layout
+    assert decoded.payloads["image"]["ticket"] == ticket
+    assert decoded.payloads["image"]["spatial"] == frame_info
+    np.testing.assert_array_equal(image, expected)
+    path = tmp_path / "signed-exr.exr"
+    execute("output.image", {"image": source}, path=str(path), exr_storage=storage)
+    assert path.read_bytes() == encoded.outputs["encoded"].buffer
+    loaded = execute("input.file", path=str(path), color_format=layout, pixel_depth="unchanged")
+    np.testing.assert_array_equal(loaded.outputs["image"], expected)
 
 
-@pytest.mark.parametrize("project", ["project.json", "float64.json"])
+def test_exr_fallback_checks_packet_size_and_channel_layout(tmp_path, monkeypatch):
+    exr = pytest.importorskip("OpenEXR")
+    monkeypatch.setattr(cv2, "haveImageWriter", lambda _: False)
+    image = np.ones((8, 9), np.float32)
+    encoded = execute("cv.encode_image", {"image": image}, codec="exr").outputs["encoded"]
+    packet = EncodedImage("exr", encoded.buffer, (9, 10), "gray")
+    decoder = builtin_registry().create("cv.decode_image")
+    assert decoder.execute({"encoded": packet}) is None
+    assert "size differs from the packet" in decoder.error
+    path = tmp_path / "non-image-channel.exr"
+    with exr.File({}, {"depth": image}) as output:
+        output.write(str(path))
+    reader = builtin_registry().create("input.file", parameters={"path": str(path)})
+    try:
+        assert reader.execute({}) is None
+        assert "Y, RGB or RGBA" in reader.error
+    finally:
+        reader.close()
+
+
+def test_floating_tiff_alpha_with_an_independent_reader(tmp_path):
+    tifffile = pytest.importorskip("tifffile")
+    rng = np.random.default_rng(125)
+    rgba = ImageArray(rng.normal(0.5, 0.3, (9, 13, 4)).astype(np.float64), "rgba")
+    rgb = ImageArray(rng.normal(0.5, 0.3, (9, 13, 3)).astype(np.float32), "rgb")
+    gray = rng.normal(0.5, 0.3, (6, 9)).astype(np.float32)
+    images = (gray, rgba, rgb, rgba)
+    group = FlowGroup(tuple(ValuePacket(x, {}) for x in images), ("mono", "rgba", "rgb", "alpha"))
+    memory = execute("cv.encode_pages", {"pages": group}, compression="none").outputs["encoded"]
+    file_path = tmp_path / "mixed-color-alpha.tiff"
+    execute("output.tiff_file", {"pages": group}, path=str(file_path), compression="none")
+    single = execute("cv.encode_image", {"image": rgba}, codec="tiff").outputs["encoded"]
+    single_path = tmp_path / "float-rgba.tiff"
+    execute("output.image", {"image": rgba}, path=str(single_path))
+    for data, expected in (
+        (single.buffer, (rgba,)),
+        (single_path.read_bytes(), (rgba,)),
+        (memory.buffer, images),
+        (file_path.read_bytes(), images),
+    ):
+        with tifffile.TiffFile(io.BytesIO(data)) as file:
+            for page, image in zip(file.pages, expected, strict=True):
+                assert tuple(page.extrasamples) == ((2,) if image.shape[2:] == (4,) else ())
+                np.testing.assert_array_equal(page.asarray(), image)
+
+
+@pytest.mark.parametrize("project", ["project.json", "float64.json", "exr.json"])
 def test_public_float_codec_examples(project):
+    if project == "exr.json" and not native_exr_available():
+        pytest.importorskip("OpenEXR")
     path = (
         Path(__file__).resolve().parents[1] / "examples/opencv tools/float_image_codecs" / project
     )
     graph = Graph.load(path, builtin_registry())
     try:
+        graph.filmstrip_enabled = project == "exr.json"
         graph.run()
         assert all(
             block.state == "pass" for block in graph.blocks.values() if not block.layout_only
         )
-        assert graph.blocks["verify_tiff"].last_result.outputs["value"] == 0
+        verified = "verify_exr" if project == "exr.json" else "verify_tiff"
+        assert graph.blocks[verified].last_result.outputs["value"] == 0
+        if project == "exr.json":
+            (row,) = graph.filmstrip.snapshot()
+            assert row["override"].thumbnail
+            assert row["ticket"]["value"] == "float32-color.tiff"
         if "verify_hdr" in graph.blocks:
             error = graph.blocks["verify_hdr"].last_result.outputs["value"]
             assert 0 < error <= 0.0625

@@ -13,7 +13,7 @@ from .images import format_image, image_format, opencv_image
 from .parameter_validation import ValidationError
 from .payloads import FlowGroup, ValuePacket, check_spatial, frame, metadata, validate_payload
 from .processing import image_value
-from .tiff_directory import MAX_BYTES, MAX_PAGES, MAX_PIXELS, directory
+from .tiff_directory import MAX_BYTES, MAX_PAGES, MAX_PIXELS, complete_alpha_directories, directory
 
 MAX_CONTEXT_BYTES = 2 * 1024**2
 FORMATS = {1: ("gray",), 3: ("bgr", "rgb"), 4: ("bgra", "rgba")}
@@ -182,7 +182,10 @@ def encode(group, p):
         raise ValidationError(f"Cannot encode multipage TIFF: {exc}") from exc
     if not ok or encoded.size == 0 or encoded.nbytes > MAX_BYTES:
         raise ValidationError("Native multipage encoding failed or exceeds 128 MiB")
-    data = encoded.tobytes()
+    data = complete_alpha_directories(
+        encoded.tobytes(),
+        tuple(image.dtype.kind == "f" and image.shape[2:] == (4,) for image in images),
+    )
     pages = directory(data)
     if len(pages) != len(images):
         raise ValidationError("Native encoder changed the page count")

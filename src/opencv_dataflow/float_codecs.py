@@ -53,8 +53,8 @@ FLOAT_CODEC_HELP = {
         "Radiance HDR RLE or no compression. Both use lossy shared-exponent RGBE samples."
     ),
     "exr_storage": (
-        "EXR needs a capable OpenCV build. Float32 retains sample precision; float16 "
-        "quantizes and requires values within Â±65504."
+        "EXR uses OpenCV or the optional OpenEXR library. Float32 retains sample precision. "
+        "Float16 quantizes and requires values within ±65504."
     ),
     "exr_compression": (
         "EXR codec. PXR24, B44/B44A and DWA variants can be lossy; ZIP is the default."

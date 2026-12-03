@@ -240,7 +240,7 @@
       "id": "fixture_note",
       "type": "layout.comment",
       "name": "Original floating-point fixtures \u2014 MIT",
-      "description": "Original synthetic assets, generator and projects under the repository's MIT license. Run once: TIFF must have zero error. The float32 project also checks the bounded loss of Radiance HDR. Normalization is on a display branch only. OpenEXR is not required; the current supported OpenCV build has no OpenEXR codec.",
+      "description": "Original synthetic assets, generator and projects under the repository's MIT license. Use the verification blocks to compare restored samples. Normalization is on a separate display branch.",
       "parameters": {},
       "position": [
         0.0,

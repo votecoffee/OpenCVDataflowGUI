@@ -15,6 +15,7 @@ from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, FlowGroup, frame
 from .processing import image_value
 from .replay import ReplaySource
+from .tiff_directory import complete_alpha_directories
 
 TIFF_SIGNATURES = (b"II*\0", b"MM\0*", b"II+\0", b"MM\0+")
 MAX_FILE_BYTES = 128 * 1024 * 1024
@@ -307,7 +308,11 @@ class WriteTiffFile(Block):
         ok, encoded = cv2.imencodemulti(".tiff", [opencv_image(page) for page in images], options)
         if not ok or encoded.size == 0:
             raise ValidationError("OpenCV could not encode the TIFF pages")
-        if encoded.nbytes > MAX_FILE_BYTES:
+        data = complete_alpha_directories(
+            encoded.tobytes(),
+            tuple(image.dtype.kind == "f" and image.shape[2:] == (4,) for image in images),
+        )
+        if len(data) > MAX_FILE_BYTES:
             raise ValidationError("Encoded TIFF exceeds the 128 MiB replay limit")
 
         # Publish only a complete file, with an atomic guard against replacing another writer.
@@ -315,7 +320,7 @@ class WriteTiffFile(Block):
         temporary = Path(stream.name)
         try:
             with stream:
-                stream.write(memoryview(encoded).cast("B"))
+                stream.write(data)
             if os.name == "nt":
                 temporary.rename(path)
             else:
@@ -325,10 +330,10 @@ class WriteTiffFile(Block):
         info = {
             "path": str(path),
             "page_count": len(images),
-            "byte_count": encoded.nbytes,
+            "byte_count": len(data),
             "compression": p["compression"],
         }
         return Result(
-            {"info": info, "page_count": len(images), "byte_count": encoded.nbytes},
+            {"info": info, "page_count": len(images), "byte_count": len(data)},
             message=f"Saved {len(images)} pages to {path.name}",
         )

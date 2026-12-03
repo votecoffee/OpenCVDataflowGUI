@@ -280,7 +280,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Find nearest rows](<opencv tools/nearest_rows/README.md>) | Compare scaled measurements with masked candidates and mutual nearest-neighbor matching. |
 | [Find nonzero pixels](<opencv tools/nonzero_pixels/README.md>) | Extract a bounded set of coordinates and full bounds from a texture mask. |
 | [FLANN feature registration](<opencv tools/flann_registration/README.md>) | Match SIFT descriptors through a KD-tree and recover a known translation. |
-| [Floating-point image codecs](<opencv tools/float_image_codecs/README.md>) | Verify exact float32/64 TIFF storage and bounded Radiance HDR loss while preserving raw sample units and channel order. |
+| [Floating-point image codecs](<opencv tools/float_image_codecs/README.md>) | Verify lossless EXR and float32/64 TIFF alongside bounded Radiance HDR quantization. |
 | [Focus stacking](<opencv tools/focus_stack/README.md>) | Fuse complementary focal captures, inspect level/coverage maps and verify sharp truth after optional ECC registration. |
 | [Fourier component reconstruction](<opencv tools/fourier_components/README.md>) | Compare full, phase-only and magnitude-only color reconstruction, verify independent impulse truth, and inspect typed spectral diagnostics. |
 | [Fourier correlation](<opencv tools/fourier_correlation/README.md>) | Recover a known signed shift and inspect the lag map. |
