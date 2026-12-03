@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Read one printed word with a native HMM",
+      "description": "Run Once. The printed word is ZEBRA. The recognizer uses a pinned KNN classifier and a case-sensitive lexicon. Inspect the text, source box and native path score. Original synthetic plate.",
+      "parameters": {},
+      "position": [
+        20,
+        -230
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Read control plate",
+      "parameters": {
+        "path": "assets/word_plate.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        130
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "roi",
+      "type": "region.shape",
+      "name": "Crop ZEBRA",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          30,
+          224,
+          310,
+          78
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        290,
+        40
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "region"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "recognize",
+      "type": "cv.recognize_text_hmm",
+      "name": "Read word",
+      "description": "Recognize a word per crop with a pinned OpenCV KNN classifier and Viterbi prior.",
+      "parameters": {
+        "classifier_path": "assets/OCRHMM_knn_model_data.xml.gz",
+        "classifier_sha256": "bb23f7b84917963ae7e5133edf4ae2f6d9b3d1aa50a94c622ed6885bf058c290",
+        "lexicon": [
+          "PORT",
+          "LOT5",
+          "CODE",
+          "BOLT",
+          "FILL",
+          "INLET"
+        ],
+        "transition_smoothing": 0.4,
+        "transition_sha256": "98054ec3857ecb9f3a70461527d20b1e56dcfce0444775908209af90eb8a5bb3",
+        "strict_lexicon": true,
+        "polarity": "dark on light",
+        "padding": 8,
+        "minimum_confidence": 0.0,
+        "minimum_reads": 1,
+        "timeout_seconds": 12.0
+      },
+      "position": [
+        570,
+        150
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "text",
+        "reads",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Judge word",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        875,
+        250
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "value",
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "roi",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "recognize",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "recognize",
+      "input": "region"
+    },
+    {
+      "source": "recognize",
+      "output": "count",
+      "target": "judgment",
+      "input": "value"
+    }
+  ]
+}

@@ -405,6 +405,10 @@ extremal components with horizontal native grouping on contrast-varied printed l
 [Stroke-width text detection](<../examples/opencv tools/stroke_width_text/README.md>)
 returns native character and group boxes for light and dark text from selected
 regions. The saved plate verifies glyph bounds and rejects isolated strokes.
+[Native HMM OCR](<../examples/opencv tools/native_hmm_ocr/README.md>) reads
+selected single-word crops with a pinned KNN file, explicit transitions, and
+source-grid bounds. It qualifies the native Viterbi score and strict lexicon
+rejection on labeled crops.
 [Tesseract OCR](<../examples/opencv tools/tesseract_ocr/README.md>) reads detected label crops
 with pinned language data and compares word geometry and confidence against the native OpenCV adapter.
 [Pei–Lin normalization](<../examples/opencv tools/peilin_normalization/README.md>) returns reusable

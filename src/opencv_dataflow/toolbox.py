@@ -144,7 +144,7 @@ IMPLEMENTATION_MODULES = {
     "reg": "mapper_registration",
     "intensity_transform": "low_light",
     "xphoto": "white_balance xphoto_denoising xphoto_inpainting bm3d_denoising durand_tonemap oil_painting percentile_white_balance learned_white_balance",
-    "text": "text_er text_swt tesseract_ocr",
+    "text": "text_er text_hmm text_swt tesseract_ocr",
     "ml": "svm_blocks image_mixtures visual_words",
     "stitching": "image_stitching scan_stitching tiled_mosaic mosaic_layout_io registered_replay "
     "rotating_panorama panorama_points",
@@ -261,6 +261,7 @@ _MODULE_BY_BLOCK = {
     type_id: module for module, types in BLOCK_MODULES.items() for type_id in types.split()
 }
 _NATIVE_NAMES = {
+    "cv.recognize_text_hmm": ("OCRHMMDecoder", "Viterbi", "word lexicon"),
     "cv.text_swt": ("detectTextSWT", "stroke width", "text grouping"),
     "inspect.match_logos": ("matchLOGOS", "visual words", "spatial verification"),
     "inspect.pct_signature": ("PCTSignatures", "patch texture", "Lab contrast entropy"),

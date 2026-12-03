@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 173 | 1 | 1 | 175 | 98.9% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 90 | 6 | 6 | 102 | 88.2% |
-| **Overall** | 456 | 7 | 7 | 470 | 97.0% |
+| 4. Selected contrib | 91 | 6 | 5 | 102 | 89.2% |
+| **Overall** | 457 | 7 | 6 | 470 | 97.2% |
 
 <!-- coverage-summary:end -->
 
@@ -731,7 +731,7 @@ fixture or result needed to close the item.
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
 | S4-93 | Detect text by stroke width | text.detectTextSWT | Complete | cv.text_swt verifies native character and group boxes, dark/bright polarity, mask support, source coordinates, and rejection of isolated strokes. A bounded worker contains timeouts and native failures. |
-| S4-94 | Recognize text with native HMM or beam search | text.OCRHMMDecoder and text.OCRBeamSearchDecoder with compatible classifiers | Planned | Pin classifiers, alphabet and transition data. Verify ambiguous characters and out-of-vocabulary text on labeled crops, and preserve per-read confidence, source boxes and method provenance. |
+| S4-94 | Recognize text with native HMM or beam search | text.OCRHMMDecoder with native KNN and generated transitions | Complete | cv.recognize_text_hmm pins the classifier and transitions and uses the native 62-class alphabet. Labeled crops verify ambiguous characters, strict lexicon rejection, native path scores, source bounds, and decoder provenance. |
 | S4-95 | Use image appearance to distinguish similar contours | ShapeContextDistanceExtractor.setImages and appearance weighting | Planned | Rank otherwise similar outlines that have different markings or texture. Verify contour and image coordinate alignment, configured appearance and geometry weights, and ranking on known deformation. |
 | S4-96 | Search a saved image hash catalog | Versioned perceptual hashes and method-specific ranking | Partial | cv.image_hash and inspect.compare_image_hashes compute and compare binary hashes. Build and reload a reference catalog with stable image IDs. Verify near-duplicate ranking, score direction, settings compatibility and rejection thresholds for each supported hash family. |
 | S4-97 | Propose image regions using objectness scores | saliency.ObjectnessBING and pinned training assets | Planned | Return ranked source-grid boxes with their native scores. Verify proposal recall, score order and clipping on cluttered images with known parts, and diagnose missing or incompatible model assets. |

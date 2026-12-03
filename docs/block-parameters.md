@@ -6335,6 +6335,32 @@ Inputs: `image` (image).
 | `output_width` | `0` | 0 uses native sizing. Explicit dimensions apply to the final level. |
 | `output_height` | `0` |  |
 
+## Recognize text (native HMM) (`cv.recognize_text_hmm`)
+
+Inspection / Text inspection
+
+Inputs: `image` (image), `regions` (data, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `regions` — Up to 16 OCR regions, with one word per source-grid crop.
+
+Input `mask` — Exclude pixels during foreground binarization.
+
+Input `region` — Restrict the word crop or intersect it with the mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `classifier_path` | `""` | OpenCV text HMM KNN classifier XML or XML.GZ. |
+| `classifier_sha256` | `""` | Expected hash of the classifier file. Required for recognition. |
+| `lexicon` | `[]` | Case-sensitive expected words used to learn character-pair transitions. |
+| `transition_smoothing` | `0.4` | Value must be a finite number between 0.0001 and 1. Fraction of uniform prior mixed into observed transitions. |
+| `transition_sha256` | `""` | Optional hash of the generated transitions and classifier alphabet. |
+| `strict_lexicon` | `false` | Reject decoded words outside the configured lexicon. |
+| `polarity` | `"dark on light"` | `dark on light`, `light on dark` Foreground contrast used to create the binary character mask. |
+| `padding` | `8` | Value must be a whole number between 0 and 32. Background border added around the foreground before native recognition. |
+| `minimum_confidence` | `0.0` | Value must be a finite number between 0 and 1. Inclusive minimum native Viterbi path score for accepted reads. |
+| `minimum_reads` | `1` | Value must be a whole number between 0 and 16. Fewest accepted crops required to pass. Zero allows no accepted reads. |
+| `timeout_seconds` | `12.0` | Value must be a finite number between 0.2 and 60. Time limit for loading and recognizing all the crops. |
+
 ## Reconstruct Fourier image components (`cv.reconstruct_fourier_image`)
 
 Image processing / Spectral

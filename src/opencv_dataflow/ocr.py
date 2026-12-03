@@ -15,7 +15,9 @@ from .onnx_loading import load_onnx_snapshot
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, ValuePacket, require_same_frame
 from .processing import finite, gray_image, image_value, integer
+from .recipes import unique_ref
 from .selection import SELECTION_INPUTS, contains, selection_mask
+from .tickets import ticket_key
 
 
 def unit_value(value, label):
@@ -36,6 +38,42 @@ def text_rectangle(corners):
     ):
         raise ValueError("Text region needs four cyclically ordered corners enclosing an area")
     return corners
+
+
+def rectangular_ocr_crops(inputs, selection, payloads, maximum):
+    """Return source-grid crop rectangles and optional OCR region IDs."""
+    height, width = inputs["image"].shape[:2]
+    regions = inputs.get("regions")
+    if regions is None:
+        rect = (0, 0, width, height) if selection is None else cv2.boundingRect(selection)
+        return [(rect, None)] if min(rect[2:]) > 0 else []
+    if (
+        not isinstance(regions, dict)
+        or regions.get("model") != "ocr_regions_v1"
+        or not isinstance(regions.get("items"), list)
+        or len(regions["items"]) > maximum
+        or regions.get("image_size", [width, height]) != [width, height]
+    ):
+        raise ValidationError(f"Connect up to {maximum} OCR regions on the source image grid")
+    contexts = (payloads["image"], payloads["regions"], regions.get("context", {}))
+    packets = [ValuePacket(None, context) for context in contexts]
+    require_same_frame(packets)
+    unique_ref(packets)
+    if len({ticket_key(context["ticket"]) for context in contexts if "ticket" in context}) > 1:
+        raise ValidationError("OCR regions belong to another ticket")
+    crops = []
+    for row in regions["items"]:
+        if not isinstance(row, dict):
+            raise ValidationError("OCR region entries must contain corners")
+        corners = text_rectangle(row.get("corners"))
+        if not contains(selection, corners.mean(axis=0)):
+            continue
+        x, y, w, h = cv2.boundingRect(corners)
+        left, top = max(0, x), max(0, y)
+        right, bottom = min(width, x + w), min(height, y + h)
+        if right > left and bottom > top:
+            crops.append(((left, top, right - left, bottom - top), row.get("id")))
+    return crops
 
 
 class TextRegions(Block):
