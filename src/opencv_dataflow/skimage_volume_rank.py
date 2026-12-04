@@ -39,10 +39,10 @@ _OPERATIONS = (
 _FLOAT_OUTPUT = {"sum", "pop", "entropy"}
 
 
-def _rank_footprint(p):
+def _rank_footprint(p, morphology=None):
     # Centering lets the native backend use zero shifts. Its 3D shift_x
     # follows the first array axis (Z), while these settings use XYZ order.
-    footprint, shape, anchors = centered_volume_footprint(p)
+    footprint, shape, anchors = centered_volume_footprint(p, morphology)
     active = int(np.count_nonzero(footprint))
     if p["operation"] == "noise_filter":
         center = tuple(size // 2 for size in footprint.shape)
@@ -94,16 +94,17 @@ class VolumeRankFilter(Block):
             raise ValidationError("Rank filtering requires a uint8 or uint16 scalar volume")
         neighbors = _volume_selection(inputs.get("mask"), source, sitk)
         selection = _volume_selection(inputs.get("output_mask"), source, sitk)
-        footprint, shape, anchors, active = _rank_footprint(p)
+        try:
+            from skimage import morphology
+            from skimage.filters import rank
+        except ImportError as exc:
+            raise RuntimeError(INSTALL) from exc
+        footprint, shape, anchors, active = _rank_footprint(p, morphology)
         bins = 256 if values.dtype == np.uint8 else max(3, int(values.max())) + 1
         work = values.size * (bins + footprint.size)
         if work > _MAX_HISTOGRAM_WORK:
             raise ValidationError("Volume, footprint and histogram bins exceed the rank work limit")
 
-        try:
-            from skimage.filters import rank
-        except ImportError as exc:
-            raise RuntimeError(INSTALL) from exc
         operation = p["operation"]
         output = np.empty(values.shape, dtype=np.float64) if operation in _FLOAT_OUTPUT else None
         # The Cython input buffer requires writable memory. Keep SimpleITK pixels private.
@@ -122,6 +123,7 @@ class VolumeRankFilter(Block):
         set_information(native, image_metadata(source))
         info = {
             "operation": operation,
+            "footprint": p["footprint"],
             "footprint_size_xyz": list(shape),
             "anchor_xyz": list(anchors),
             "shift_xyz": [anchor - size // 2 for anchor, size in zip(anchors, shape, strict=True)],

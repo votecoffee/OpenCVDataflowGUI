@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **94 available**, **3 to extend**,
-and **4 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **97 available**, **3 to extend**,
+and **1 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -251,9 +251,9 @@ the Frangi and Hessian alpha parameter using both tubes and sheet-like structure
 | SK-093 | `morphology.opening` | Available | The native opening removes an isolated bright voxel in the saved 3D example. |
 | SK-094 | `morphology.closing` | Available | The native closing fills a dark voxel gap in the saved 3D example. |
 | SK-095 | `morphology.skeletonize` on volumes | Available | `skimage.skeletonize_volume` thins scalar volumes using Lee with optional same-grid input selection. It emits a calibrated binary volume and voxel counts. The saved example checks a branch spanning multiple slices. |
-| SK-096 | `morphology.ball` | Planned | Add a ball footprint with strict-radius and decomposition controls where supported. |
-| SK-097 | `morphology.octahedron` | Planned | Add an octahedral footprint with an explicit voxel radius. |
-| SK-098 | Cube footprint | Planned | Implement cube and cuboid presets with `morphology.footprint_rectangle` in 0.26. |
+| SK-096 | `morphology.ball` | Available | Volume rank and morphology share native strict and relaxed ball footprints. Morphology also exposes the approximate native sequence. |
+| SK-097 | `morphology.octahedron` | Available | Both volume blocks support a native equal-radius octahedron and retain anisotropic radii. Morphology supports the native equal-radius sequence. |
+| SK-098 | Cube footprint | Available | Both blocks use `morphology.footprint_rectangle` for boxes and explicit XYZ cuboids, including even edge lengths. Morphology supports native rectangle decompositions. |
 | SK-099 | `measure.label` on volumes | Extend | The region properties block labels binary planes today. Add standalone 3D labeling with selectable connectivity and a stable label contract. |
 | SK-100 | `measure.regionprops` on volumes | Extend | Extend the 2D workflow to volumetric regions, including volume, 3D bounding boxes, centroids, and inertia tensors. Qualify per-property spacing and units. |
 | SK-101 | `measure.mesh_surface_area` | Planned | Measure triangular surfaces from volume labels or compatible meshes. Verify physical spacing, border policy, and agreement on simple geometries. |

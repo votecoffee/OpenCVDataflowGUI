@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load one bright voxel",
+      "parameters": {
+        "path": "assets/center_impulse.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        275
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "strict_ball",
+      "type": "skimage.morphology_volume",
+      "name": "Strict ball \u00b7 123",
+      "description": "Erode, dilate, open or close a scalar calibrated volume with a flat footprint.",
+      "parameters": {
+        "footprint": "ball",
+        "radius": 3,
+        "radius_xyz": [],
+        "size_xyz": [
+          3,
+          3,
+          3
+        ],
+        "strict_radius": true,
+        "custom_footprint": [],
+        "shift_xyz": [
+          0,
+          0,
+          0
+        ],
+        "decomposition": "none",
+        "operation": "dilation",
+        "input_mode": "binary",
+        "mode": "ignore",
+        "cval": 0.0,
+        "outside_selection": "preserve"
+      },
+      "position": [
+        355,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_strict_ball",
+      "type": "sitk.to_opencv",
+      "name": "View center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        725,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ball_sequence",
+      "type": "skimage.morphology_volume",
+      "name": "Ball sequence \u00b7 171",
+      "description": "Erode, dilate, open or close a scalar calibrated volume with a flat footprint.",
+      "parameters": {
+        "footprint": "ball",
+        "radius": 3,
+        "radius_xyz": [],
+        "size_xyz": [
+          3,
+          3,
+          3
+        ],
+        "strict_radius": true,
+        "custom_footprint": [],
+        "shift_xyz": [
+          0,
+          0,
+          0
+        ],
+        "decomposition": "sequence",
+        "operation": "dilation",
+        "input_mode": "binary",
+        "mode": "ignore",
+        "cval": 0.0,
+        "outside_selection": "preserve"
+      },
+      "position": [
+        355,
+        210
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_ball_sequence",
+      "type": "sitk.to_opencv",
+      "name": "View center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        725,
+        210
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "octahedron",
+      "type": "skimage.rank_volume",
+      "name": "Octahedron rank max \u00b7 25",
+      "description": "Compute statistics of local voxel histograms with a configurable footprint.",
+      "parameters": {
+        "footprint": "octahedron",
+        "radius": 2,
+        "radius_xyz": [],
+        "size_xyz": [
+          3,
+          3,
+          3
+        ],
+        "strict_radius": true,
+        "custom_footprint": [],
+        "shift_xyz": [
+          0,
+          0,
+          0
+        ],
+        "operation": "maximum"
+      },
+      "position": [
+        355,
+        420
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_octahedron",
+      "type": "sitk.to_opencv",
+      "name": "View center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        725,
+        420
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cuboid",
+      "type": "skimage.morphology_volume",
+      "name": "Separable cuboid \u00b7 105",
+      "description": "Erode, dilate, open or close a scalar calibrated volume with a flat footprint.",
+      "parameters": {
+        "footprint": "cuboid",
+        "radius": 1,
+        "radius_xyz": [],
+        "size_xyz": [
+          7,
+          3,
+          5
+        ],
+        "strict_radius": true,
+        "custom_footprint": [],
+        "shift_xyz": [
+          0,
+          0,
+          0
+        ],
+        "decomposition": "separable",
+        "operation": "dilation",
+        "input_mode": "binary",
+        "mode": "ignore",
+        "cval": 0.0,
+        "outside_selection": "preserve"
+      },
+      "position": [
+        355,
+        630
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_cuboid",
+      "type": "sitk.to_opencv",
+      "name": "View center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        725,
+        630
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare four 3D footprints",
+      "description": "Original synthetic volume by OpenCVDataflowGUI contributors (MIT). Dilation and a local maximum spread one bright voxel to reveal each footprint. Open the Info output for the voxel count and effective decomposition.",
+      "parameters": {},
+      "position": [
+        0,
+        -135
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "strict_ball",
+      "input": "image"
+    },
+    {
+      "source": "strict_ball",
+      "output": "image",
+      "target": "slice_strict_ball",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "ball_sequence",
+      "input": "image"
+    },
+    {
+      "source": "ball_sequence",
+      "output": "image",
+      "target": "slice_ball_sequence",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "octahedron",
+      "input": "image"
+    },
+    {
+      "source": "octahedron",
+      "output": "image",
+      "target": "slice_octahedron",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "cuboid",
+      "input": "image"
+    },
+    {
+      "source": "cuboid",
+      "output": "image",
+      "target": "slice_cuboid",
+      "input": "image"
+    }
+  ]
+}

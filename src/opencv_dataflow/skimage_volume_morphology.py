@@ -13,6 +13,8 @@ from .volume_footprints import (
     FOOTPRINT_HELP,
     FOOTPRINT_RANGES,
     centered_volume_footprint,
+    native_footprint_sequence,
+    volume_decomposition,
 )
 
 _OPERATIONS = ("erosion", "dilation", "opening", "closing")
@@ -44,6 +46,7 @@ class VolumeMorphology(Block):
     outputs = (Port("image", "sitk"), Port("info", "data"))
     defaults = {
         **FOOTPRINT_DEFAULTS,
+        "decomposition": "none",
         "operation": "erosion",
         "input_mode": "grayscale",
         "mode": "reflect",
@@ -52,6 +55,7 @@ class VolumeMorphology(Block):
     }
     parameter_choices = {
         **FOOTPRINT_CHOICES,
+        "decomposition": ("none", "sequence", "separable"),
         "operation": _OPERATIONS,
         "input_mode": ("grayscale", "binary"),
         "mode": _BORDERS,
@@ -60,6 +64,11 @@ class VolumeMorphology(Block):
     parameter_ranges = {**FOOTPRINT_RANGES, "cval": NumericRange()}
     parameter_help = {
         **FOOTPRINT_HELP,
+        "decomposition": (
+            "Sequence for ball or equal-radius octahedron. Both modes for box or cuboid. "
+            "Use zero anchor shift. Even cuboids use separable. A ball sequence approximates "
+            "the shape and ignores Strict radius."
+        ),
         "input_mode": "Grayscale retains voxel intensities. Binary treats nonzero as foreground.",
         "mode": "Native scikit-image boundary handling for all passes.",
         "cval": "Outside sample for constant boundaries. Nonzero means foreground in binary mode.",
@@ -78,27 +87,40 @@ class VolumeMorphology(Block):
 
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
-        centered_volume_footprint(self.parameters if parameters is None else parameters)
+        p = self.parameters if parameters is None else parameters
+        _, shape, _ = centered_volume_footprint(p)
+        volume_decomposition(p, shape)
 
     def process(self, inputs):
         p = self.parameters
         sitk = sitk_module()
         source, values = _volume_array(inputs["image"], sitk)
         selected = _volume_selection(inputs.get("mask"), source, sitk)
-        footprint, shape, anchors = centered_volume_footprint(p)
-        operation = p["operation"]
-        passes = 2 if operation in ("opening", "closing") else 1
-        if values.size * footprint.size * passes > _MAX_MORPHOLOGY_WORK:
-            raise ValidationError("Reduce the volume or footprint to fit the morphology work limit")
         try:
             from skimage import morphology
         except ImportError as exc:
             raise RuntimeError(INSTALL) from exc
+        footprint, shape, anchors = centered_volume_footprint(p, morphology)
+        mode = volume_decomposition(p, shape)
+        sequence = (
+            native_footprint_sequence(morphology, p["footprint"], shape, mode)
+            if mode != "none"
+            else ()
+        )
+        operation = p["operation"]
+        passes = 2 if operation in ("opening", "closing") else 1
+        work = (
+            sum(kernel.size * count for kernel, count in sequence) if sequence else footprint.size
+        )
+        if values.size * work * passes > _MAX_MORPHOLOGY_WORK:
+            raise ValidationError("Reduce the volume or footprint to fit the morphology work limit")
 
         binary = p["input_mode"] == "binary"
         working = values != 0 if binary else values
         cval = _border_value(p, working.dtype)
-        output = getattr(morphology, operation)(working, footprint, mode=p["mode"], cval=cval)
+        output = getattr(morphology, operation)(
+            working, sequence or footprint, mode=p["mode"], cval=cval
+        )
         if selected is not None:
             outside = ~selected
             output[outside] = working[outside] if p["outside_selection"] == "preserve" else 0
@@ -111,14 +133,21 @@ class VolumeMorphology(Block):
             output = output.astype(np.uint8) * 255
         native = sitk.GetImageFromArray(output, isVector=False)
         set_information(native, image_metadata(source))
+        effective = (
+            morphology.footprint_from_sequence(sequence)
+            if p["footprint"] == "ball" and sequence
+            else footprint
+        )
         info = {
             "operation": operation,
+            "footprint": p["footprint"],
+            "decomposition": mode if sequence else "none",
             "input_mode": p["input_mode"],
             "mode": p["mode"],
             "cval": cval if p["mode"] == "constant" else None,
             "footprint_size_xyz": list(shape),
             "anchor_xyz": list(anchors),
-            "active_footprint_cells": int(np.count_nonzero(footprint)),
+            "active_footprint_cells": int(np.count_nonzero(effective)),
             "output_depth": output.dtype.name,
             "selected_voxels": values.size if selected is None else int(selected.sum()),
             "changed_voxels": changed,

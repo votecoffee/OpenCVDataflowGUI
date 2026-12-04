@@ -1304,8 +1304,9 @@ population. Sum and population use float64 storage to hold the full count
 or sum. Entropy is float64 in bits. Other operations retain source depth
 and native rank conventions.
 
-Choose an ellipsoid, box, octahedron, cross, or custom 0/1 footprint. Preset
-radii and anchor shifts use X, Y, Z order. Custom footprints are nested
+Choose a ball, ellipsoid, box, cuboid, octahedron, cross, or custom 0/1
+footprint. Preset radii, cuboid lengths, and anchor shifts use X, Y, Z
+order. Custom footprints are nested
 arrays in Z, Y, X order. The default anchor is at the floor center of each
 axis. The block centers each shifted footprint before native execution
 to keep those XYZ semantics consistent.
@@ -1328,9 +1329,22 @@ erosion, dilation, opening, and closing on scalar 3D SimpleITK images.
 Grayscale mode preserves sample depth. Binary mode treats nonzero samples
 as foreground and emits a uint8 mask with values of 0 or 255.
 
-The block shares the volume rank filter's ellipsoid, box, octahedron, cross,
-and custom footprints. Radii and shifts are specified in XYZ voxel order.
-Custom arrays use ZYX order. The operation uses the native boundary mode
+The block shares the volume rank filter's footprints. Choose **Ball** with
+one voxel radius. Turn off **Strict radius** to add half a voxel to the
+ball's distance cutoff. Choose **Octahedron** with one radius or individual
+XYZ radii. **Box** takes voxel radii and **Cuboid** takes XYZ edge lengths.
+Equal lengths give a cube. Custom arrays use ZYX order.
+
+**Decomposition** applies to morphology. **Sequence** uses native smaller
+footprints for balls, equal-radius octahedra, and boxes or cuboids.
+**Separable** uses one footprint per axis for boxes or cuboids.
+For even lengths, cuboids use separable components. A ball sequence uses
+an approximation with its own voxel support. **Strict radius** applies
+when decomposition is **None**. Decomposition uses the default anchor.
+Use a single footprint for a shifted anchor or a rank neighborhood. The
+Info output reports the effective decomposition and active voxel count.
+
+The operation uses the native boundary mode
 on each pass, including **ignore** for neutral boundaries, or **constant**
 with a value in the source storage range. Integer grayscale constant values
 are whole samples. A nonzero binary constant means foreground.
@@ -1343,6 +1357,7 @@ The input limit is 2,097,152 voxels with a separate footprint work limit.
 
 [Native morphology API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.erosion)
 · [Runnable 3D morphology example](<../examples/skimage tools/volume_morphology/README.md>)
+· [Compare 3D footprints](<../examples/skimage tools/volume_footprints/README.md>)
 
 ## Volume skeletonization
 
