@@ -788,6 +788,33 @@ verification and the existing ambiguity gates.
 · [Translation example](<../examples/skimage tools/phase_cross_correlation/README.md>)
 · [Rotation and scale example](<../examples/skimage tools/logpolar_similarity/README.md>)
 
+## Dense optical flow
+
+**TV-L1 optical flow (scikit-image)** (`skimage.optical_flow_tvl1`) and
+**Iterative Lucas–Kanade flow** (`skimage.optical_flow_ilk`) estimate how
+each reference pixel moves in a same-size image. TV-L1 exposes attachment,
+tightness, solver iterations, and tolerance. iLK exposes the integration
+radius and uniform or Gaussian neighborhood weights. Both expose warp
+count, median prefiltering, and working precision.
+
+The field is indexed on the reference grid and stores **dx, dy** in
+pixels. The flow record binds both input images. In pull mode, wire
+**Moving** as the warp's image and **Reference** as its target. To warp
+the reference forward, select **Source to target** on both blocks and
+reverse those image roles. Masks and regions restrict output on the
+reference grid. The solver uses the full images. **Support** marks the
+selected pixels whose donors lie inside the moving image.
+
+**Optical flow on volumes** (`skimage.optical_flow_volume`) runs either
+solver on scalar SimpleITK inputs sharing a physical grid. It emits an
+XYZ vector image in voxel units or physical units and a scalar support
+image. The physical vectors apply the grid's spacing and direction
+matrix. Use the support image to distinguish the valid donor region.
+
+[TV-L1 API](https://scikit-image.org/docs/0.26.x/api/skimage.registration.html#skimage.registration.optical_flow_tvl1)
+· [Iterative Lucas–Kanade API](https://scikit-image.org/docs/0.26.x/api/skimage.registration.html#skimage.registration.optical_flow_ilk)
+· [Known-displacement example](<../examples/skimage tools/dense_optical_flow/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

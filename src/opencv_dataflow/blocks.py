@@ -1051,6 +1051,7 @@ def builtin_registry():
     from .skimage_blobs import BlobDoG, BlobDoH, BlobLoG, VolumeBlobs
     from .skimage_corners import FoerstnerCorner, KitchenRosenfeldCorner, LocalPeaks
     from .skimage_daisy import DenseDaisy
+    from .skimage_flow import IterativeLKFlow, TVL1Flow, VolumeFlow
     from .skimage_frequency import ButterworthFilter, FaridGradient, FFTWindow
     from .skimage_haar import HaarLikeFeature
     from .skimage_phase import PhaseCrossCorrelation
@@ -1483,6 +1484,9 @@ def builtin_registry():
         HaarLikeFeature,
         DenseDaisy,
         PhaseCrossCorrelation,
+        TVL1Flow,
+        IterativeLKFlow,
+        VolumeFlow,
         SuperpixelsSLIC,
         SuperpixelsLSC,
         SuperpixelsSEEDS,

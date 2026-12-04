@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "reference",
+      "type": "input.file",
+      "name": "Reference texture",
+      "parameters": {
+        "path": "assets/reference.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "moving",
+      "type": "input.file",
+      "name": "Texture shifted by subpixels",
+      "parameters": {
+        "path": "assets/moving.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        285
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tvl1",
+      "type": "skimage.optical_flow_tvl1",
+      "name": "TV-L1 displacement",
+      "parameters": {
+        "num_warp": 5,
+        "prefilter": false,
+        "precision": "float32",
+        "warp_direction": "target_to_source",
+        "visual_max_motion": 10.0,
+        "attachment": 15.0,
+        "tightness": 0.3,
+        "num_iter": 10,
+        "tol": 0.0001
+      },
+      "position": [
+        375,
+        -60
+      ],
+      "exposed_inputs": [
+        "reference",
+        "moving",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "flow",
+        "support",
+        "visualization",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tvl1_warp",
+      "type": "cv.warp_flow",
+      "name": "Pull moving onto reference",
+      "parameters": {
+        "direction": "target_to_source",
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0,
+        "invalid_fill": "constant",
+        "consistency": "if_connected",
+        "consistency_tolerance": 1.0,
+        "maximum_motion": 4096.0,
+        "inverse_iterations": 12,
+        "inverse_tolerance": 0.1,
+        "maximum_work": 64000000,
+        "minimum_coverage": 0.0
+      },
+      "position": [
+        755,
+        -60
+      ],
+      "exposed_inputs": [
+        "image",
+        "flow",
+        "mask",
+        "region",
+        "target",
+        "flow_support"
+      ],
+      "exposed_outputs": [
+        "image",
+        "coverage",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ilk",
+      "type": "skimage.optical_flow_ilk",
+      "name": "Iterative Lucas\u2013Kanade displacement",
+      "parameters": {
+        "num_warp": 10,
+        "prefilter": false,
+        "precision": "float32",
+        "warp_direction": "target_to_source",
+        "visual_max_motion": 10.0,
+        "radius": 7,
+        "gaussian": false
+      },
+      "position": [
+        375,
+        265
+      ],
+      "exposed_inputs": [
+        "reference",
+        "moving",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "flow",
+        "support",
+        "visualization",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ilk_warp",
+      "type": "cv.warp_flow",
+      "name": "Pull moving onto reference",
+      "parameters": {
+        "direction": "target_to_source",
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0,
+        "invalid_fill": "constant",
+        "consistency": "if_connected",
+        "consistency_tolerance": 1.0,
+        "maximum_motion": 4096.0,
+        "inverse_iterations": 12,
+        "inverse_tolerance": 0.1,
+        "maximum_work": 64000000,
+        "minimum_coverage": 0.0
+      },
+      "position": [
+        755,
+        265
+      ],
+      "exposed_inputs": [
+        "image",
+        "flow",
+        "mask",
+        "region",
+        "target",
+        "flow_support"
+      ],
+      "exposed_outputs": [
+        "image",
+        "coverage",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare two subpixel flow estimates",
+      "description": "Original synthetic 16-bit fixture by OpenCVDataflowGUI contributors (MIT). The moving image is shifted 2.25 pixels right and 1.75 pixels up. Both fields sample the moving image on the reference grid.",
+      "parameters": {},
+      "position": [
+        0,
+        -290
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "tvl1",
+      "input": "reference"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "tvl1",
+      "input": "moving"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "tvl1_warp",
+      "input": "target"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "tvl1_warp",
+      "input": "image"
+    },
+    {
+      "source": "tvl1",
+      "output": "flow",
+      "target": "tvl1_warp",
+      "input": "flow"
+    },
+    {
+      "source": "tvl1",
+      "output": "support",
+      "target": "tvl1_warp",
+      "input": "flow_support"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "ilk",
+      "input": "reference"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "ilk",
+      "input": "moving"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "ilk_warp",
+      "input": "target"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "ilk_warp",
+      "input": "image"
+    },
+    {
+      "source": "ilk",
+      "output": "flow",
+      "target": "ilk_warp",
+      "input": "flow"
+    },
+    {
+      "source": "ilk",
+      "output": "support",
+      "target": "ilk_warp",
+      "input": "flow_support"
+    }
+  ]
+}

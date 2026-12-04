@@ -36,6 +36,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Dense DAISY descriptor matching](dense_daisy/README.md) | Match and verify 63 dense texture descriptors across a known translation. |
 | [Phase cross-correlation](phase_cross_correlation/README.md) | Verify the direction of subpixel and masked transforms by warping the moving image. |
 | [Log-polar rotation and scale](logpolar_similarity/README.md) | Verify a scikit-image log-polar rotation and scale proposal on a known 16-bit fixture. |
+| [Dense optical flow](dense_optical_flow/README.md) | Verify TV-L1 and iterative Lucas–Kanade flow on a subpixel translation. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

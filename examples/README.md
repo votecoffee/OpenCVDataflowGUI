@@ -602,6 +602,7 @@ Measurements, thresholding, restoration, morphology and mesh extraction using sc
 | [Dense DAISY descriptor matching](<skimage tools/dense_daisy/README.md>) | Match 63 selected grid positions across a known translation of a 16-bit texture. |
 | [Phase cross-correlation](<skimage tools/phase_cross_correlation/README.md>) | Align subpixel and partly obscured 16-bit inputs with moving-to-reference transforms. |
 | [Log-polar rotation and scale](<skimage tools/logpolar_similarity/README.md>) | Use the scikit-image log-polar backend to recover the inverse of a known similarity transform. |
+| [Dense optical flow](<skimage tools/dense_optical_flow/README.md>) | Compare TV-L1 and iterative Lucas–Kanade, and warp a 16-bit image across a known subpixel shift. |
 | [scikit-image region measurements](<skimage tools/skimage_region_properties/README.md>) | Measure shape, topology, moments and channel intensities; select a ring and reconstruct its mask. |
 | [Skeletonization and spur pruning](<skimage tools/skeleton_pruning/README.md>) | Extract a binary centerline and visualize the short branches removed from it. |
 | [TSDF mesh extraction](<skimage tools/tsdf_mesh/README.md>) | Fuse posed depth into metric triangles while preserving holes in the observed surface. |
