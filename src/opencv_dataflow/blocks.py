@@ -1048,6 +1048,7 @@ def builtin_registry():
         RemoveSmallObjects,
     )
     from .skimage_regions import RegionProperties
+    from .skimage_frequency import ButterworthFilter, FaridGradient, FFTWindow
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_superpixels import (
         FelzenszwalbSuperpixels,
@@ -1461,6 +1462,9 @@ def builtin_registry():
         FrangiRidges,
         MeijeringRidges,
         HessianRidges,
+        FaridGradient,
+        ButterworthFilter,
+        FFTWindow,
         SuperpixelsSLIC,
         SuperpixelsLSC,
         SuperpixelsSEEDS,

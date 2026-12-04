@@ -8,7 +8,7 @@ Install the optional tools with the application's Python environment:
 
 These blocks use scikit-image **0.26.x**, alongside OpenCV 5. They are under
 **scikit-image → Measurements**, **Thresholding**, **Segmentation**, **Morphology**,
-**Filtering**, and **Restoration** in the toolbox. Dependencies load when a
+**Filtering**, **Edges**, **Spectral**, and **Restoration** in the toolbox. Dependencies load when a
 block runs. A missing package produces a contained block error.
 
 See the [scikit-image roadmap](scikit-image-roadmap.md) for requested additions,
@@ -583,6 +583,34 @@ pixels. Frangi, Meijering and hybrid Hessian emit float32 scores in [0, 1].
 · [Sato API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.sato)
 · [Hybrid Hessian API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.hessian)
 · [Runnable comparison](<../examples/skimage tools/ridge_comparison/README.md>)
+
+## Edge gradients and frequency filtering
+
+**Farid gradient** (`skimage.farid`) emits signed X or Y derivatives or the
+native RMS magnitude over both axes. It operates on grayscale or luminance
+in the original intensity units. An optional mask or region uses the native
+one-pixel erosion at the output boundary. Filtering uses full-image
+neighborhoods. Constant padding uses the configured intensity.
+
+**Butterworth frequency filter** (`skimage.butterworth`) provides low-pass,
+high-pass, and band-pass in cycles per pixel, with adjustable order and
+squared or traditional gain. Band-pass applies a high-pass at the lower
+cutoff and a low-pass at the upper cutoff on the same padded grid. Filtered
+values remain signed floating-point samples in source intensity units.
+Color channels are filtered independently and alpha is preserved. Masks
+and regions limit output writes.
+
+**FFT window** (`skimage.window`) generates tapered coefficients such as Hann,
+Hamming, Kaiser, Tukey, and Gaussian. Use the native radial window, one
+spatial axis, or the product of the two independent axis tapers. Interpolation
+controls the radial window. Supply dimensions to generate coefficients on
+their own, or wire an image to use its grid and emit the weighted image with
+its alpha preserved. Coherent gain is the mean coefficient.
+
+[Farid API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.farid)
+· [Butterworth API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.butterworth)
+· [Window API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.window)
+· [Runnable comparison](<../examples/skimage tools/edges_and_frequency/README.md>)
 
 ## Region properties
 

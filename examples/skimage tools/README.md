@@ -26,6 +26,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Component tree and area opening](area_opening/README.md) | Reuse a single max-tree to remove small bright features at two area cutoffs. |
 | [Area closing and diameter filters](component_attribute_filters/README.md) | Share a dark tree across closing filters and preserve thin streaks by their extent. |
 | [Ridge filter comparison](ridge_comparison/README.md) | Compare three normalized ridge responses with Sato strength and winning scale. |
+| [Farid edges and frequency filtering](edges_and_frequency/README.md) | Detect rotated edges, keep a middle spatial frequency, and taper a scan with a Hamming window. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **48 available**, **4 to extend**,
-and **49 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **51 available**, **4 to extend**,
+and **46 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -121,7 +121,9 @@ parent/traversal arrays to the input image, connectivity, and inversion policy.
 Reuse feature collection geometry and mask-aware measurement where applicable.
 Qualify scale and location units, polarity, sampling support, and stable ordering.
 The 2D ridge comparison verifies native responses and the strongest Sato scale
-on a panel with narrow, broad, and curved ridges. Continue with Farid gradients.
+on a panel with narrow, broad, and curved ridges. The frequency example covers
+rotated edges, band selection, and tapering. Continue with co-occurrence
+distance/angle parameterization.
 Native blob detectors report centers and filter scales. Radius needs a
 method- and dimension-specific conversion. Any subpixel refinement should be an
 explicit option with its own accuracy test. [Feature API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html)
@@ -133,9 +135,9 @@ explicit option with its own accuracy test. [Feature API](https://scikit-image.o
 | SK-045 | `filters.meijering` on 2D images | Available | `skimage.meijering` exposes scales, polarity, automatic or fixed eigenvalue weighting, and border controls. |
 | SK-046 | `filters.sato` on 2D images | Available | `inspect.multiscale_ridges` calls Sato and emits the strongest response and its scale. |
 | SK-047 | `filters.hessian` on 2D images | Available | `skimage.hessian` exposes scales, polarity, beta and gamma, and preserves native zero-to-one response mapping. |
-| SK-048 | `filters.farid` | Planned | Expose rotation-consistent gradient magnitude and native axis selection. Verify rotated synthetic edges. |
-| SK-049 | `filters.butterworth` | Planned | Expose native low-pass and high-pass modes, order, cutoff and padding. Define band-pass as a two-cutoff composition. |
-| SK-050 | `filters.window` | Planned | Generate Hann, Hamming, and other supported FFT windows for explicit spatial axes. Emit coefficients and optionally the windowed image. |
+| SK-048 | `filters.farid` on 2D images | Available | `skimage.farid` emits signed X/Y derivatives or native RMS magnitude. It exposes border controls and native mask support. |
+| SK-049 | `filters.butterworth` on 2D images | Available | `skimage.butterworth` exposes low, high and two-cutoff band-pass modes with order, padding, and squared or traditional gain. |
+| SK-050 | `filters.window` on 2D images | Available | `skimage.window` emits native radial or axis-aligned coefficients, coherent gain, and the windowed image when wired. |
 | SK-051 | `feature.graycomatrix` | Extend | `inspect.gray_level_cooccurrence` already accumulates mask-aware pairs using integer offsets. Add native distance/angle parameterization and verify its unmasked parity. |
 | SK-052 | `feature.graycoprops` | Available | The co-occurrence block calls native `graycoprops` for contrast, dissimilarity, homogeneity, energy, correlation, and ASM. |
 | SK-053 | `feature.blob_log` | Planned | Emit scale-space centers and sizes for LoG, with 2D and supported volume cases checked separately. |

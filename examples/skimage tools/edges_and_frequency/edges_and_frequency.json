@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "edges",
+      "type": "input.file",
+      "name": "Rectangles at two angles",
+      "parameters": {
+        "path": "assets/edges.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        -110
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "frequencies",
+      "type": "input.file",
+      "name": "Three spatial frequencies",
+      "parameters": {
+        "path": "assets/frequencies.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        215
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "farid",
+      "type": "skimage.farid",
+      "name": "Farid gradient magnitude",
+      "parameters": {
+        "axis": "magnitude",
+        "border": "reflect",
+        "border_value": 0.0
+      },
+      "position": [
+        384,
+        -110
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "band_pass",
+      "type": "skimage.butterworth",
+      "name": "Keep the middle frequency",
+      "parameters": {
+        "mode": "band_pass",
+        "cutoff": 0.06,
+        "upper_cutoff": 0.18,
+        "order": 4.0,
+        "squared": true,
+        "padding": 0
+      },
+      "position": [
+        384,
+        120
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "window",
+      "type": "skimage.window",
+      "name": "Hamming taper across columns",
+      "parameters": {
+        "window": "hamming",
+        "axes": "x",
+        "width": 640,
+        "height": 480,
+        "interpolation": "linear",
+        "kaiser_beta": 8.0,
+        "tukey_alpha": 0.5,
+        "gaussian_std": 8.0
+      },
+      "position": [
+        384,
+        395
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "window",
+        "image",
+        "coherent_gain"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Edge orientation and spatial frequency",
+      "description": "Original synthetic 16-bit images by OpenCVDataflowGUI contributors (MIT). The frequency fixture has equal-amplitude tones of 4, 18, and 62 cycles per row.",
+      "parameters": {},
+      "position": [
+        0,
+        -376
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "farid",
+      "input": "image"
+    },
+    {
+      "source": "frequencies",
+      "output": "image",
+      "target": "band_pass",
+      "input": "image"
+    },
+    {
+      "source": "frequencies",
+      "output": "image",
+      "target": "window",
+      "input": "image"
+    }
+  ]
+}
