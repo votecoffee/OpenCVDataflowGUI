@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **76 available**, **4 to extend**,
-and **21 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **79 available**, **4 to extend**,
+and **18 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -208,9 +208,9 @@ requirements. [Color API](https://scikit-image.org/docs/0.26.x/api/skimage.color
 | --- | --- | --- | --- |
 | SK-076 | `color.separate_stains` | Available | `skimage.separate_stains` emits three unscaled float64 concentration planes with named bases, optional region/mask selection, and explicit RGB intensity and stain metadata. |
 | SK-077 | `color.combine_stains` | Available | `skimage.combine_stains` checks channel order, basis, frame and ticket. The saved HDX workflow measures the round-trip error with Compare image quality. |
-| SK-078 | `color.deltaE_cie76` | Planned | Add native Lab distance for aligned per-pixel maps or paired Lab samples. Compare with Euclidean mode in `inspect.compare_lab`. |
-| SK-079 | `color.deltaE_ciede94` | Planned | Expose reference/sample direction and weighting presets for Lab pairs or maps. |
-| SK-080 | `color.deltaE_ciede2000` | Planned | Add native paired Lab maps and weighting controls. Compare with the existing CIEDE2000 scalar measurement. |
+| SK-078 | `color.deltaE_cie76` | Available | `skimage.delta_e` computes Lab Euclidean distance against an aligned reference image or swatch, with selection and raw map outputs. |
+| SK-079 | `color.deltaE_ciede94` | Available | The same block uses reference-first CIE94 with Graphic Arts, Textiles and custom kL/kC/kH/k1/k2 factors. |
+| SK-080 | `color.deltaE_ciede2000` | Available | The same block computes weighted CIEDE2000 maps and reports the fraction of selected pixels over the tolerance. The saved swatch example checks the affected area. |
 | SK-081 | `color.label2rgb` | Planned | Emit preview overlays with alpha, colormap, and background controls while retaining the original label output. |
 | SK-082 | `exposure.match_histograms` | Planned | Match a source to a reference with explicit channel rules and an intensity-range policy. Qualify images and supported volumes. |
 | SK-083 | `exposure.rescale_intensity` | Planned | Expose input and output ranges, percentile-derived endpoints, and a flat-image policy. Preserve the mapping in diagnostics. |

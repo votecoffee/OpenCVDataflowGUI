@@ -26,9 +26,11 @@ def lab_value(value):
 
 
 def image_lab(source):
-    depths = (np.uint8, np.uint16, np.float32)
+    depths = (np.uint8, np.uint16, np.float32, np.float64)
     if image_format(source) == "lab":
-        image = image_value(source, (np.uint8, np.float32))
+        image = image_value(source, (np.uint8, np.float32, np.float64))
+        if image.ndim != 3 or image.shape[2] != 3:
+            raise ValidationError("Lab images require three channels")
         if image.dtype == np.uint8:
             lab = image.astype(np.float32)
             lab[..., 0] *= 100 / 255

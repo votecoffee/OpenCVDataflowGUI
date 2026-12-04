@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "chart",
+      "type": "input.file",
+      "name": "Load paired swatch chart",
+      "parameters": {
+        "path": "assets/paired_swatches.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "cv.crop",
+      "name": "Reference swatches",
+      "parameters": {
+        "x": 0,
+        "y": 0,
+        "width": 144,
+        "height": 96
+      },
+      "position": [
+        340,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample",
+      "type": "cv.crop",
+      "name": "Sample swatches",
+      "parameters": {
+        "x": 144,
+        "y": 0,
+        "width": 144,
+        "height": 96
+      },
+      "position": [
+        340,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compare",
+      "type": "skimage.delta_e",
+      "name": "Inspect color agreement",
+      "description": "Compare a sample to an aligned image or Lab swatch using CIE color distance.",
+      "parameters": {
+        "metric": "ciede2000",
+        "reference_lab": [
+          50.0,
+          0.0,
+          0.0
+        ],
+        "alignment": "pixel_grid",
+        "ciede94_preset": "graphic_arts",
+        "lightness_weight": 1.0,
+        "chroma_weight": 1.0,
+        "hue_weight": 1.0,
+        "ciede94_k1": 0.045,
+        "ciede94_k2": 0.015,
+        "maximum_delta_e": 2.0,
+        "check_threshold": true,
+        "maximum_failed_fraction": 0.05
+      },
+      "position": [
+        710,
+        125
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "map",
+        "over_limit_mask",
+        "maximum",
+        "statistics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Paired color swatches",
+      "description": "Original synthetic chart by OpenCVDataflowGUI contributors (MIT). Compare aligned reference and sample crops using a Delta E tolerance of 2. The larger shift covers 576 pixels and the smaller shift remains within tolerance.",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "chart",
+      "output": "image",
+      "target": "reference",
+      "input": "image"
+    },
+    {
+      "source": "chart",
+      "output": "image",
+      "target": "sample",
+      "input": "image"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "compare",
+      "input": "reference"
+    },
+    {
+      "source": "sample",
+      "output": "image",
+      "target": "compare",
+      "input": "image"
+    }
+  ]
+}

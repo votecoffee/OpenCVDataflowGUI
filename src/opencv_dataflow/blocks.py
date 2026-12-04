@@ -1064,6 +1064,7 @@ def builtin_registry():
     from .skimage_radon import FilteredBackProjection, SkimageRadonProjection
     from .skimage_sart import SkimageSartReconstruction
     from .skimage_stains import CombineStains, SeparateStains
+    from .skimage_delta_e import SkimageDeltaE
     from .skimage_hessian import HessianDeterminant, VolumeHessianDeterminant
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_superpixels import (
@@ -1507,6 +1508,7 @@ def builtin_registry():
         SkimageSartReconstruction,
         SeparateStains,
         CombineStains,
+        SkimageDeltaE,
         TVL1Flow,
         IterativeLKFlow,
         VolumeFlow,

@@ -1095,6 +1095,30 @@ measure it on the aligned grids.
 · [Native stain recombination](https://scikit-image.org/docs/0.26.x/api/skimage.color.html#skimage.color.combine_stains)
 · [Runnable HDX example](<../examples/skimage tools/stain_separation/README.md>)
 
+## Lab color difference maps
+
+**Lab color difference map** (`skimage.delta_e`) compares each sample pixel
+with an aligned reference image or a fixed Lab swatch. Wire a swatch from
+**Measure Lab color** or enter its `[L, a, b]` values. Image inputs use the
+application's Lab conversion. Tagged floating-point Lab uses L in [0, 100]
+and signed a and b. Color input floats use normalized intensity.
+
+The method dropdown offers **CIE76**, **CIE94**, and **CIEDE2000**. CIE94 uses
+the reference color first. Graphic Arts and Textiles supply kL, k1 and k2
+with adjustable kC and kH. Custom makes all five factors adjustable.
+CIEDE2000 exposes kL, kC and kH.
+
+Images must have the same width and height. The default checks known frames.
+Select **pixel_grid** to align registered reference images and masks by index.
+A region and mask intersect when both are wired. The raw Delta E map and
+over-limit mask retain the sample coordinates and ticket with zeros outside
+the selection. The result preview displays a heatmap. Enable the optional
+inspection judgment to limit the fraction of selected pixels above the
+configured Delta E tolerance.
+
+[Native color difference APIs](https://scikit-image.org/docs/0.26.x/api/skimage.color.html#skimage.color.deltaE_cie76)
+· [Runnable color swatch example](<../examples/skimage tools/delta_e_inspection/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
