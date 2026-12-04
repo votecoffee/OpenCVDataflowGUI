@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "Load 16-bit panel",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        50
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "roi",
+      "type": "region.shape",
+      "name": "Mark source inspection area",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          63,
+          33,
+          21,
+          24
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        270,
+        270
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "swirl",
+      "type": "skimage.swirl",
+      "name": "Twist the panel",
+      "description": "Apply a radial twist and emit its inverse sampling coordinates.",
+      "parameters": {
+        "center": [
+          61.5,
+          43.0
+        ],
+        "strength": 3.1,
+        "radius": 71.0,
+        "rotation_degrees": 14.0,
+        "width": 132,
+        "height": 104,
+        "interpolation": "nearest",
+        "border": "constant",
+        "border_value": 1200,
+        "clip": true
+      },
+      "position": [
+        270,
+        -10
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "valid_mask",
+        "map_x",
+        "map_y",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "selection",
+      "type": "cv.remap_selection",
+      "name": "Carry the inspection area",
+      "description": "Carry a whole selection through the image's remap.",
+      "documentation": "<p>Image and selection share the same remap. Border fills never add inspection support. Exact raster regions preserve holes. See docs/selection-remap.md for coverage, conservative negative-kernel support, frames and resource bounds.</p>",
+      "parameters": {
+        "interpolation": "nearest",
+        "border": "constant",
+        "border_value": 1200,
+        "border_values": [],
+        "selection_rule": "complete_footprint",
+        "selection_sampling": "nearest",
+        "minimum_coverage": 0.5,
+        "emit_region": true,
+        "minimum_selected_pixels": 1,
+        "maximum_region_runs": 100000,
+        "maximum_graphics_points": 4096,
+        "maximum_pixels": 16000000,
+        "maximum_working_bytes": 536870912
+      },
+      "position": [
+        620,
+        110
+      ],
+      "exposed_inputs": [
+        "image",
+        "map_x",
+        "map_y",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "region",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Follow a warped inspection area",
+      "description": "Original 16-bit panel by OpenCVDataflowGUI contributors (MIT). The source rectangle and its warped inspection outline cover the same feature. Change the twist or rotation to see how the outline follows the panel.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "roi",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "swirl",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "selection",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "selection",
+      "input": "region"
+    },
+    {
+      "source": "swirl",
+      "output": "map_x",
+      "target": "selection",
+      "input": "map_x"
+    },
+    {
+      "source": "swirl",
+      "output": "map_y",
+      "target": "selection",
+      "input": "map_y"
+    }
+  ]
+}

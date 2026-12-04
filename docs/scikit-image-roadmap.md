@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **65 available**, **4 to extend**,
-and **32 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **66 available**, **4 to extend**,
+and **31 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -161,8 +161,9 @@ Phase cross-correlation verifies subpixel translation and masked registration,
 and the log-polar workflow checks rotation and scale with spatial verification.
 TV-L1 and iterative Lucas–Kanade publish displacement on image and calibrated
 volume grids. Phase unwrapping covers masked image and volume grids. Piecewise
-affine registration fits and replays a triangulated control-point warp. Continue
-with swirl warps.
+affine registration fits and replays a triangulated control-point warp.
+Swirl publishes donor coordinates for carrying inspection selections.
+Continue with the Hough transform variants.
 Validate synthetic translations, control-point warps, displacement fields, and
 analytic or labeled reconstruction phantoms. Preserve transform direction, flow
 component order, pixel-center convention, and validity masks through downstream
@@ -178,7 +179,7 @@ warps and measurements. Keep sinogram detector and angle axes explicit.
 | SK-064 | `registration.optical_flow_ilk` | Available | `skimage.optical_flow_ilk` exposes radius, warp count, Gaussian weighting and median prefiltering. The image example verifies endpoint error and the volume tests verify physical components. |
 | SK-065 | `restoration.unwrap_phase` | Extend | `skimage.unwrap_phase` and `skimage.unwrap_phase_volume` unwrap masked or dense phase into radians, with per-axis wrap-around and validity masks. Add configurable seeds after the native RNG handling is fixed. |
 | SK-066 | `transform.PiecewiseAffineTransform` | Available | `skimage.piecewise_affine` fits paired landmarks on the target grid and emits framed pull maps, the warped image, validity, and fit and coverage diagnostics. The example replays the maps through OpenCV Remap. |
-| SK-067 | `transform.swirl` | Planned | Expose center, strength, radius and interpolation. Report source-coordinate mapping for inspection overlays. |
+| SK-067 | `transform.swirl` | Available | `skimage.swirl` exposes center, radius, strength, rotation, output size, spline order, padding, and clipping. It emits framed donor coordinates and a validity mask for remapping inspection selections. |
 | SK-068 | `transform.hough_ellipse` | Planned | Accept a binary edge image and emit ranked center, axes and orientation with a bounded accumulator. |
 | SK-069 | `transform.hough_line` | Planned | Emit the angle-distance accumulator, peak parameters and drawable lines. Reuse line collection contracts where compatible. |
 | SK-070 | `transform.probabilistic_hough_line` | Planned | Emit line segments with threshold, length, gap and seed controls. |

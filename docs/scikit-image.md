@@ -866,6 +866,29 @@ product of target pixels and triangle count.
 [Native transform](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.PiecewiseAffineTransform)
 · [Runnable registration example](<../examples/skimage tools/piecewise_affine/README.md>)
 
+## Swirl warp
+
+**Swirl image** (`skimage.swirl`) warps a monochrome or color image around
+a source-pixel center. The automatic center uses half the source width and
+height, as in scikit-image. Strength controls the twist in radians at the
+center and radius controls its decay. Additional rotation uses degrees.
+Set the output dimensions, spline order from nearest through quintic, padding
+mode, constant fill, and intensity clipping. The output retains the source
+dtype and stored color encoding and uses raw intensity units. Integer interpolation
+results are rounded and saturated to the source dtype.
+
+Map X and Map Y describe where each output pixel samples the source before
+padding. They carry the source and output frames and work with
+`cv.remap_selection` to carry source inspection regions onto the warped
+grid. The validity mask describes donor-center coverage. OpenCV and
+scikit-image apply their own interpolation and border rules.
+
+Source and output grids each support 2–8192 pixels per axis, up to 2,097,152
+pixels and 4,194,304 channel samples.
+
+[Native swirl API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.swirl)
+· [Runnable selection example](<../examples/skimage tools/swirl_selection/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
