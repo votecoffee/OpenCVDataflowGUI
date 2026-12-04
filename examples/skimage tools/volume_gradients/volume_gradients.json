@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load stepped calibration ramp",
+      "parameters": {
+        "path": "assets/stepped_ramp.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sobel",
+      "type": "skimage.gradient_volume",
+      "name": "Sobel physical magnitude",
+      "description": "Measure 3D edges along the source axes or combine their magnitude.",
+      "parameters": {
+        "method": "sobel",
+        "response": "magnitude",
+        "magnitude_norm": "rms",
+        "derivative_units": "physical",
+        "mode": "reflect",
+        "cval": 0.0,
+        "mask_mode": "output",
+        "preserve_range": true,
+        "output_depth": "auto"
+      },
+      "position": [
+        345,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "response",
+        "info",
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_sobel",
+      "type": "sitk.to_opencv",
+      "name": "Review center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        700,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "scharr",
+      "type": "skimage.gradient_volume",
+      "name": "Scharr signed X",
+      "description": "Measure 3D edges along the source axes or combine their magnitude.",
+      "parameters": {
+        "method": "scharr",
+        "response": "x",
+        "magnitude_norm": "rms",
+        "derivative_units": "physical",
+        "mode": "reflect",
+        "cval": 0.0,
+        "mask_mode": "output",
+        "preserve_range": true,
+        "output_depth": "auto"
+      },
+      "position": [
+        345,
+        255
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "response",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_scharr",
+      "type": "sitk.to_opencv",
+      "name": "Review center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        700,
+        255
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "prewitt",
+      "type": "skimage.gradient_volume",
+      "name": "Prewitt signed Y",
+      "description": "Measure 3D edges along the source axes or combine their magnitude.",
+      "parameters": {
+        "method": "prewitt",
+        "response": "y",
+        "magnitude_norm": "rms",
+        "derivative_units": "physical",
+        "mode": "reflect",
+        "cval": 0.0,
+        "mask_mode": "output",
+        "preserve_range": true,
+        "output_depth": "auto"
+      },
+      "position": [
+        345,
+        510
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "response",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_prewitt",
+      "type": "sitk.to_opencv",
+      "name": "Review center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        700,
+        510
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Inspect slopes in physical units",
+      "description": "Original synthetic 3D ramp by OpenCVDataflowGUI contributors (MIT). The X slope is zero on the left and 2 on the right. The Y and Z slopes are -3 and 4 physical intensity units per unit distance.",
+      "parameters": {},
+      "position": [
+        0,
+        -270
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "sobel",
+      "input": "image"
+    },
+    {
+      "source": "sobel",
+      "output": "response",
+      "target": "slice_sobel",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "scharr",
+      "input": "image"
+    },
+    {
+      "source": "scharr",
+      "output": "response",
+      "target": "slice_scharr",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "prewitt",
+      "input": "image"
+    },
+    {
+      "source": "prewitt",
+      "output": "response",
+      "target": "slice_prewitt",
+      "input": "image"
+    }
+  ]
+}

@@ -1224,6 +1224,31 @@ sigma conventions, kernel radii, and output depth. The input is bounded to
 [Native Gaussian filtering API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.gaussian)
 · [Runnable anisotropic grid example](<../examples/skimage tools/calibrated_volume_gaussian/README.md>)
 
+## Volume gradients
+
+**Volume gradient** (`skimage.gradient_volume`) runs the scikit-image Sobel,
+Scharr, or Prewitt operator on a scalar 3D SimpleITK image. Choose a signed
+X, Y, or Z response or a magnitude. Expose `dx`, `dy`, and `dz` to wire
+additional signed components. Component names follow the source image axes
+while the native array is ordered Z, Y, X. The output keeps the source
+physical geometry and ticket.
+
+**Native** responses use each operator's centered difference. **Physical**
+divides each signed response by twice that axis's voxel spacing to express
+the derivative per physical unit along the source axis. RMS magnitude uses
+scikit-image's convention, and Euclidean magnitude gives the length of the
+three components. Select native float precision, float32, or float64 output.
+Turning Preserve range off applies native scikit-image integer normalization.
+
+An optional mask on the source physical grid zeros responses outside the
+selected area. **valid_neighborhood** also requires the full 3 × 3 × 3
+footprint to fit inside the mask and image, matching the native mask erosion.
+The block exposes native border modes and the constant border sample. The
+source volume is limited to 2,097,152 voxels.
+
+[Sobel, Scharr, and Prewitt filter APIs](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.sobel)
+· [Runnable stepped ramp example](<../examples/skimage tools/volume_gradients/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
