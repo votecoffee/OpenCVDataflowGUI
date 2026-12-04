@@ -1300,6 +1300,7 @@ _PATCH_DESCRIPTOR_WIDTHS = {
     "BEBLID": (32, 64),
     "TEBLID": (32, 64),
     "DAISY": range(1, 513),
+    "DAISY-skimage": range(1, 513),
 }
 
 
@@ -1353,14 +1354,16 @@ def radius_data(data):
             or not isinstance(settings, dict)
         ):
             raise ValidationError(f"Invalid {family} descriptor width or settings")
-        if family == "DAISY":
-            descriptors, points = descriptor_arrays(data, width, 0, 1_000_000, False)
+        if family in ("DAISY", "DAISY-skimage"):
+            # Raw scikit-image histograms can retain a much larger floating-point scale.
+            maximum = 1e17 if family == "DAISY-skimage" else 1_000_000
+            descriptors, points = descriptor_arrays(data, width, 0, maximum, False)
             return descriptors.astype(np.float32), points, (family, width, settings), cv2.NORM_L2
         descriptors, points = descriptor_arrays(data, width, 0, 255, True)
         return descriptors.astype(np.uint8), points, (family, width, settings), cv2.NORM_HAMMING
     raise ValidationError(
         "Connect ORB, BRISK, AKAZE, SIFT, KAZE, BRIEF, FREAK, LATCH, BEBLID, TEBLID, "
-        "DAISY, BoostDesc, VGG, or LUCID descriptors"
+        "DAISY, DAISY-skimage, BoostDesc, VGG, or LUCID descriptors"
     )
 
 

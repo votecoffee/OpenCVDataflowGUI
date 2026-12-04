@@ -741,6 +741,28 @@ rectangles on the input image.
 · [Native coordinates API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.haar_like_feature_coord)
 · [Reusable layout example](<../examples/skimage tools/haar_like_descriptors/README.md>)
 
+## Dense DAISY descriptors
+
+**Dense DAISY descriptors** (`skimage.daisy`) describes local gradients
+on a regular image grid. Configure the spacing, outer radius, ring count,
+histograms per ring, orientation bins, and normalization. Custom ring
+radii set the outer radius and count. Custom sigma values set the Gaussian
+smoothing of each ring. The center histogram shares the first ring's sigma.
+
+The grid starts one outer radius inside the image. A mask or region keeps
+selected centers while descriptors use full-image neighborhoods. The
+**Features** record contains the grid origin, shape, spacing, and original
+row index of each retained point. The radius matcher checks the backend
+and descriptor settings. Use **Show histograms** with **Preview index** to
+draw the ring histograms for one selected descriptor.
+
+The block bounds its descriptor width, output grid, and native histogram
+workspace. Reduce the cropped image size or the histogram settings if the
+workspace limit is reached. Increase **Step** if the output grid is too large.
+
+[scikit-image DAISY API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.daisy)
+· [Known-translation example](<../examples/skimage tools/dense_daisy/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

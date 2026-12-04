@@ -599,6 +599,7 @@ Measurements, thresholding, restoration, morphology and mesh extraction using sc
 | [Corner response and local peaks](<skimage tools/corner_peaks/README.md>) | Compare Förstner and Kitchen–Rosenfeld peaks on bright and dark rectangles. |
 | [Hessian determinant](<skimage tools/hessian_determinant/README.md>) | Compare exact and box-filter determinant signs on a quadratic bowl and saddle. |
 | [Haar-like descriptors](<skimage tools/haar_like_descriptors/README.md>) | Reuse rectangle features on two ramps and verify the response to twice the slope. |
+| [Dense DAISY descriptor matching](<skimage tools/dense_daisy/README.md>) | Match 63 selected grid positions across a known translation of a 16-bit texture. |
 | [scikit-image region measurements](<skimage tools/skimage_region_properties/README.md>) | Measure shape, topology, moments and channel intensities; select a ring and reconstruct its mask. |
 | [Skeletonization and spur pruning](<skimage tools/skeleton_pruning/README.md>) | Extract a binary centerline and visualize the short branches removed from it. |
 | [TSDF mesh extraction](<skimage tools/tsdf_mesh/README.md>) | Fuse posed depth into metric triangles while preserving holes in the observed surface. |

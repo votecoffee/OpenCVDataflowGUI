@@ -1050,6 +1050,7 @@ def builtin_registry():
     from .skimage_regions import RegionProperties
     from .skimage_blobs import BlobDoG, BlobDoH, BlobLoG, VolumeBlobs
     from .skimage_corners import FoerstnerCorner, KitchenRosenfeldCorner, LocalPeaks
+    from .skimage_daisy import DenseDaisy
     from .skimage_frequency import ButterworthFilter, FaridGradient, FFTWindow
     from .skimage_haar import HaarLikeFeature
     from .skimage_hessian import HessianDeterminant, VolumeHessianDeterminant
@@ -1479,6 +1480,7 @@ def builtin_registry():
         HessianDeterminant,
         VolumeHessianDeterminant,
         HaarLikeFeature,
+        DenseDaisy,
         SuperpixelsSLIC,
         SuperpixelsLSC,
         SuperpixelsSEEDS,

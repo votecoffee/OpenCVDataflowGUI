@@ -1,0 +1,419 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "match",
+      "type": "inspect.match_descriptor_radius",
+      "name": "Match DAISY rows by L2",
+      "parameters": {
+        "max_distance": 0.001,
+        "max_neighbors": 1
+      },
+      "position": [
+        950,
+        -65
+      ],
+      "exposed_inputs": [
+        "query",
+        "train"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "evaluate",
+      "type": "inspect.evaluate_features",
+      "name": "Verify the known translation",
+      "parameters": {
+        "reference_transform": [
+          [
+            1,
+            0,
+            12
+          ],
+          [
+            0,
+            1,
+            12
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "reprojection_tolerance": 0.1,
+        "border_margin": 0.0,
+        "ranking": "distance",
+        "match_threshold": 0.001,
+        "minimum_correspondences": 63,
+        "minimum_repeatability": 0.0,
+        "minimum_precision": 1.0,
+        "minimum_recall": 1.0,
+        "maximum_features": 2000,
+        "maximum_pairs": 4000000,
+        "maximum_geometry_edges": 100000,
+        "maximum_matches": 10000,
+        "maximum_curve_points": 64,
+        "maximum_image_pixels": 8388608,
+        "preview_width": 1200,
+        "preview_height": 600,
+        "maximum_graphic_matches": 200
+      },
+      "position": [
+        1270,
+        -65
+      ],
+      "exposed_inputs": [
+        "query_image",
+        "train_image",
+        "query",
+        "train",
+        "transform",
+        "matches",
+        "query_mask",
+        "train_mask",
+        "query_region",
+        "train_region"
+      ],
+      "exposed_outputs": [
+        "metrics",
+        "repeatability",
+        "precision",
+        "recall",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "query_image",
+      "type": "input.file",
+      "name": "Query texture",
+      "parameters": {
+        "path": "assets/query.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        -180
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "query_region",
+      "type": "region.shape",
+      "name": "Interior grid support",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          32,
+          32,
+          97,
+          73
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        -180
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "query",
+      "type": "skimage.daisy",
+      "name": "Query descriptors",
+      "parameters": {
+        "step": 12,
+        "radius": 8,
+        "rings": 2,
+        "histograms": 6,
+        "orientations": 6,
+        "normalization": "l2",
+        "ring_radii": [],
+        "ring_sigmas": [],
+        "show_histograms": true,
+        "preview_index": 31
+      },
+      "position": [
+        638,
+        -180
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "features",
+        "points",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "train_image",
+      "type": "input.file",
+      "name": "Train texture",
+      "parameters": {
+        "path": "assets/train.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "train_region",
+      "type": "region.shape",
+      "name": "Interior grid support",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          44,
+          44,
+          97,
+          73
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        200
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "train",
+      "type": "skimage.daisy",
+      "name": "Train descriptors",
+      "parameters": {
+        "step": 12,
+        "radius": 8,
+        "rings": 2,
+        "histograms": 6,
+        "orientations": 6,
+        "normalization": "l2",
+        "ring_radii": [],
+        "ring_sigmas": [],
+        "show_histograms": true,
+        "preview_index": 31
+      },
+      "position": [
+        638,
+        200
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "features",
+        "points",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Match a 12-pixel shift on both axes",
+      "description": "Original synthetic 16-bit texture by OpenCVDataflowGUI contributors (MIT). The train texture and its selected region are shifted 12 pixels right and down.",
+      "parameters": {},
+      "position": [
+        0,
+        -460
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "query_image",
+      "output": "image",
+      "target": "query_region",
+      "input": "image"
+    },
+    {
+      "source": "query_image",
+      "output": "image",
+      "target": "query",
+      "input": "image"
+    },
+    {
+      "source": "query_region",
+      "output": "region",
+      "target": "query",
+      "input": "region"
+    },
+    {
+      "source": "query",
+      "output": "features",
+      "target": "match",
+      "input": "query"
+    },
+    {
+      "source": "query",
+      "output": "features",
+      "target": "evaluate",
+      "input": "query"
+    },
+    {
+      "source": "query_image",
+      "output": "image",
+      "target": "evaluate",
+      "input": "query_image"
+    },
+    {
+      "source": "train_image",
+      "output": "image",
+      "target": "train_region",
+      "input": "image"
+    },
+    {
+      "source": "train_image",
+      "output": "image",
+      "target": "train",
+      "input": "image"
+    },
+    {
+      "source": "train_region",
+      "output": "region",
+      "target": "train",
+      "input": "region"
+    },
+    {
+      "source": "train",
+      "output": "features",
+      "target": "match",
+      "input": "train"
+    },
+    {
+      "source": "train",
+      "output": "features",
+      "target": "evaluate",
+      "input": "train"
+    },
+    {
+      "source": "train_image",
+      "output": "image",
+      "target": "evaluate",
+      "input": "train_image"
+    },
+    {
+      "source": "match",
+      "output": "matches",
+      "target": "evaluate",
+      "input": "matches"
+    }
+  ]
+}
