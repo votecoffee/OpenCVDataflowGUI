@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "Two 16-bit ramps",
+      "parameters": {
+        "path": "assets/ramps.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference_region",
+      "type": "region.shape",
+      "name": "24 \u00d7 16 patch",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          12,
+          20,
+          24,
+          16
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        -118
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "skimage.haar_like_feature",
+      "name": "Build the feature layout",
+      "parameters": {
+        "rectangle": [],
+        "family": "type-2-x",
+        "features_per_family": 8,
+        "feature_index": 3
+      },
+      "position": [
+        670,
+        -118
+      ],
+      "exposed_inputs": [
+        "image",
+        "region",
+        "layout"
+      ],
+      "exposed_outputs": [
+        "descriptor",
+        "layout",
+        "value",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "inspection_region",
+      "type": "region.shape",
+      "name": "24 \u00d7 16 patch",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          62,
+          20,
+          24,
+          16
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        186
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "inspection",
+      "type": "skimage.haar_like_feature",
+      "name": "Reuse the layout",
+      "parameters": {
+        "rectangle": [],
+        "family": "type-2-x",
+        "features_per_family": 8,
+        "feature_index": 3
+      },
+      "position": [
+        670,
+        186
+      ],
+      "exposed_inputs": [
+        "image",
+        "region",
+        "layout"
+      ],
+      "exposed_outputs": [
+        "descriptor",
+        "layout",
+        "value",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare identical Haar rectangles",
+      "description": "Original synthetic 16-bit panel by OpenCVDataflowGUI contributors (MIT). The right ramp has twice the horizontal slope of the left ramp.",
+      "parameters": {},
+      "position": [
+        0,
+        -280
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "reference_region",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "reference",
+      "input": "image"
+    },
+    {
+      "source": "reference_region",
+      "output": "region",
+      "target": "reference",
+      "input": "region"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "inspection_region",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "inspection",
+      "input": "image"
+    },
+    {
+      "source": "inspection_region",
+      "output": "region",
+      "target": "inspection",
+      "input": "region"
+    },
+    {
+      "source": "reference",
+      "output": "layout",
+      "target": "inspection",
+      "input": "layout"
+    }
+  ]
+}

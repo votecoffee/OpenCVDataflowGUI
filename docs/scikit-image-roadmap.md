@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **59 available**, **3 to extend**,
-and **39 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **60 available**, **3 to extend**,
+and **38 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -128,7 +128,8 @@ and DoH report native grid centers and scale-derived radii. The separate
 volume example verifies a physical center on a rotated, anisotropic grid.
 The corner comparison connects Förstner and Kitchen–Rosenfeld responses to
 local peak selection. The Hessian determinant example compares the curvature
-sign of a bowl and a saddle. Continue with Haar-like descriptors. Qualify
+sign of a bowl and a saddle. Haar-like feature layouts can be reused on
+equally sized patches. Continue with dense DAISY descriptors. Qualify
 subpixel refinement with its own accuracy test. [Feature API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html)
 · [Filters API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html)
 
@@ -150,7 +151,7 @@ subpixel refinement with its own accuracy test. [Feature API](https://scikit-ima
 | SK-057 | `feature.corner_foerstner` | Available | `skimage.corner_foerstner` exposes Gaussian sigma and emits weight, roundness, and a configurable candidate mask for peak selection. |
 | SK-058 | `feature.corner_kitchen_rosenfeld` | Available | `skimage.corner_kitchen_rosenfeld` emits a signed response map with native border controls and composes with the local peak block. |
 | SK-059 | `feature.hessian_matrix_det` | Available | `skimage.hessian_matrix_det` emits signed maps in exact or 2D box-filter mode. `skimage.hessian_matrix_det_volume` computes exact maps with voxel or physical curvature units. |
-| SK-060 | `feature.haar_like_feature` | Planned | Accept an image/ROI, expose feature families, and publish bounded descriptor vectors with stable coordinates and ordering. |
+| SK-060 | `feature.haar_like_feature` | Available | `skimage.haar_like_feature` measures the five native families in a rectangular ROI, samples large banks in native order, and emits a descriptor plus a reusable ROI-relative layout. |
 | SK-061 | `feature.daisy` | Planned | Emit a dense grid of descriptors and optional visualization. Verify the grid layout and feature budget alongside the existing OpenCV DAISY path. |
 
 ## 5. Geometry, registration, and tomography

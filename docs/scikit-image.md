@@ -717,6 +717,30 @@ An optional scalar mask must share the volume grid.
 [Hessian determinant API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.hessian_matrix_det)
 · [Bowl and saddle example](<../examples/skimage tools/hessian_determinant/README.md>)
 
+## Haar-like descriptors
+
+**Haar-like descriptors** (`skimage.haar_like_feature`) measures signed
+rectangle sums on an integral image. Select horizontal or vertical
+two-rectangle or three-rectangle features, four-rectangle checkerboard
+features, or all families. Choose an input rectangle, wire a rectangle
+region, or use the full image. Color inputs use luminance. Values retain
+the source intensity scale. Native three-rectangle responses can shift
+when the entire patch brightens because their added and subtracted areas
+differ.
+
+The block reports all native coordinates in order when a family fits the
+configured limit. For larger families it samples evenly through that
+ordering. **Layout** records the window size, family and inclusive rectangle
+coordinates for each descriptor column. Coordinates are relative to the
+selected rectangle. Wire the layout to measure exactly those columns on
+another patch with the same dimensions. **Feature index** selects a
+column for the **Value** output and draws its added and subtracted
+rectangles on the input image.
+
+[Haar feature API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.haar_like_feature)
+· [Native coordinates API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.haar_like_feature_coord)
+· [Reusable layout example](<../examples/skimage tools/haar_like_descriptors/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
