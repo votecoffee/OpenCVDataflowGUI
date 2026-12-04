@@ -54,6 +54,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Color histogram matching](histogram_matching/README.md) | Correct independent 16-bit channel drifts and verify the result against a known reference. |
 | [Volume histogram matching](histogram_matching_volume/README.md) | Match synthetic signed voxel intensities to a reference volume with a different shape and review a source-grid slice. |
 | [Intensity rescaling](intensity_rescaling/README.md) | Compare full-range and percentile scaling of a 16-bit ramp with hot and dark outliers. |
+| [Calibrated volume Gaussian](calibrated_volume_gaussian/README.md) | Blur the same impulse in voxel units and physical units on a rotated anisotropic grid. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

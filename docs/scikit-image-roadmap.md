@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **82 available**, **4 to extend**,
-and **15 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **83 available**, **4 to extend**,
+and **14 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -239,7 +239,7 @@ the Frangi and Hessian alpha parameter using both tubes and sheet-like structure
 
 | ID | Tool | Status | Work or existing coverage |
 | --- | --- | --- | --- |
-| SK-084 | `filters.gaussian` | Planned | Apply n-dimensional Gaussian filtering with per-axis sigma and an explicit voxel-to-physical sigma conversion. |
+| SK-084 | `filters.gaussian` | Available | `skimage.gaussian_volume` filters calibrated scalar volumes with XYZ voxel or physical sigma, native border/truncation controls and optional masked output. It reports the effective sigma and kernel radius on each axis. |
 | SK-085 | `filters.sobel` | Planned | Emit 3D gradient magnitude or a selected signed axis in a documented component order. |
 | SK-086 | `filters.scharr` | Planned | Qualify native 3D axis responses on synthetic planes. |
 | SK-087 | `filters.prewitt` | Planned | Expose native magnitude and axis outputs for scalar voxel grids. |

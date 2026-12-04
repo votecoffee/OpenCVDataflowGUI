@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load calibrated impulse",
+      "parameters": {
+        "path": "assets/anisotropic_impulse.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "physical",
+      "type": "skimage.gaussian_volume",
+      "name": "Blur by 2 physical units",
+      "description": "Smooth a scalar volume with per-axis Gaussian kernels on its physical grid.",
+      "parameters": {
+        "sigma": 2.0,
+        "sigma_axes": [],
+        "sigma_units": "physical",
+        "mode": "nearest",
+        "cval": 0.0,
+        "truncate": 4.0,
+        "preserve_range": true,
+        "output_depth": "auto",
+        "outside_selection": "preserve"
+      },
+      "position": [
+        350,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_physical",
+      "type": "sitk.to_opencv",
+      "name": "Review center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 8,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        705,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "voxels",
+      "type": "skimage.gaussian_volume",
+      "name": "Blur by 2 voxels",
+      "description": "Smooth a scalar volume with per-axis Gaussian kernels on its physical grid.",
+      "parameters": {
+        "sigma": 2.0,
+        "sigma_axes": [],
+        "sigma_units": "voxels",
+        "mode": "nearest",
+        "cval": 0.0,
+        "truncate": 4.0,
+        "preserve_range": true,
+        "output_depth": "auto",
+        "outside_selection": "preserve"
+      },
+      "position": [
+        350,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_voxels",
+      "type": "sitk.to_opencv",
+      "name": "Review center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 8,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        705,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare Gaussian scale units",
+      "description": "Original synthetic calibrated impulse by OpenCVDataflowGUI contributors (MIT). The source spacing is 0.5, 1, and 2 physical units in X, Y, Z. Compare the slices and the effective sigma on each Info connector.",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "physical",
+      "input": "image"
+    },
+    {
+      "source": "physical",
+      "output": "image",
+      "target": "slice_physical",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "voxels",
+      "input": "image"
+    },
+    {
+      "source": "voxels",
+      "output": "image",
+      "target": "slice_voxels",
+      "input": "image"
+    }
+  ]
+}

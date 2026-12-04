@@ -1068,6 +1068,7 @@ def builtin_registry():
     from .skimage_label_colors import SkimageLabelColors
     from .skimage_histogram_match import HistogramMatch, VolumeHistogramMatch
     from .skimage_rescale import RescaleIntensity, RescaleVolumeIntensity
+    from .skimage_volume_gaussian import VolumeGaussian
     from .skimage_hessian import HessianDeterminant, VolumeHessianDeterminant
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_superpixels import (
@@ -1517,6 +1518,7 @@ def builtin_registry():
         VolumeHistogramMatch,
         RescaleIntensity,
         RescaleVolumeIntensity,
+        VolumeGaussian,
         TVL1Flow,
         IterativeLKFlow,
         VolumeFlow,

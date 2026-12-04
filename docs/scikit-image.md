@@ -1198,6 +1198,32 @@ Each block supports up to 2,097,152 pixels or voxels.
 [Native intensity rescaling API](https://scikit-image.org/docs/0.26.x/api/skimage.exposure.html#skimage.exposure.rescale_intensity)
 · [Runnable percentile example](<../examples/skimage tools/intensity_rescaling/README.md>)
 
+## Calibrated volume Gaussian
+
+**Calibrated volume Gaussian** (`skimage.gaussian_volume`) smooths a scalar
+3D SimpleITK image. Enter a common sigma or three values in X, Y, Z order
+along the source image axes. Physical sigma uses the same units as the
+image spacing. Each physical deviation is divided by that axis's spacing
+before filtering the Z, Y, X sample array. A zero sigma skips that axis.
+The output keeps the source spacing, origin, direction, tags, and ticket.
+
+The block exposes the native border modes, the constant border sample, and
+kernel truncation. Raw intensities are preserved by default. With Preserve
+range off, integer inputs use scikit-image float normalization, and the
+constant border sample is in those normalized units. Choose native float
+precision, float32, float64, or the source storage depth. Normalized integer
+inputs use floating output. Raw integer output in source depth is rounded and
+clipped to its storage range.
+
+Filter neighborhoods span the full image. An optional mask on the source
+physical grid controls where the block writes filtered values. Outside the
+mask it keeps the working intensities or writes zero. Info reports both
+sigma conventions, kernel radii, and output depth. The input is bounded to
+2,097,152 voxels, and large kernels have a separate work limit.
+
+[Native Gaussian filtering API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.gaussian)
+· [Runnable anisotropic grid example](<../examples/skimage tools/calibrated_volume_gaussian/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
