@@ -815,6 +815,31 @@ matrix. Use the support image to distinguish the valid donor region.
 · [Iterative Lucas–Kanade API](https://scikit-image.org/docs/0.26.x/api/skimage.registration.html#skimage.registration.optical_flow_ilk)
 · [Known-displacement example](<../examples/skimage tools/dense_optical_flow/README.md>)
 
+## Spatial phase unwrapping
+
+**Unwrap phase (scikit-image)** (`skimage.unwrap_phase`) accepts a 2D float
+monochrome image of wrapped radians in [−π, π]. A region and a binary mask
+can be combined. Choose **pixel grid** alignment for a separately loaded mask
+that shares pixel positions with the phase image. When both inputs carry
+tickets, configure the sources to share a ticket. **Unwrap phase on volumes**
+(`skimage.unwrap_phase_volume`) accepts a scalar float SimpleITK volume and
+an optional mask on its physical grid. Both exclude nonfinite input samples.
+
+Enable wrap-around along any periodic axis to connect its opposite faces.
+The result contains float64 phase in radians and a binary validity mask on
+the input grid. Excluded samples are NaN. Each connected area has an
+undetermined whole-turn offset. Use `3d.unwrap_phase` when a fringe workflow
+needs to anchor an absolute cycle using known phase references.
+
+The image block accepts up to 1,048,576 pixels and the volume block up to
+250,000 voxels. The app serializes the native solve across the two blocks
+because the C implementations share random state. In scikit-image 0.26, both
+wrappers initialize that state through the default `rng=None` path.
+
+[Native API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.unwrap_phase)
+· [Pinned native seed handling](https://github.com/scikit-image/scikit-image/blob/v0.26.0/src/skimage/restoration/_unwrap_2d.pyx)
+· [Runnable phase example](<../examples/skimage tools/phase_unwrap/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

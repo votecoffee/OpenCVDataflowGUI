@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **64 available**, **3 to extend**,
-and **34 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **64 available**, **4 to extend**,
+and **33 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -160,7 +160,8 @@ subpixel refinement with its own accuracy test. [Feature API](https://scikit-ima
 Phase cross-correlation verifies subpixel translation and masked registration,
 and the log-polar workflow checks rotation and scale with spatial verification.
 TV-L1 and iterative Lucas–Kanade publish displacement on image and calibrated
-volume grids. Continue with phase unwrapping.
+volume grids. Phase unwrapping covers masked image and volume grids. Continue
+with triangulated control-point warps.
 Validate synthetic translations, control-point warps, displacement fields, and
 analytic or labeled reconstruction phantoms. Preserve transform direction, flow
 component order, pixel-center convention, and validity masks through downstream
@@ -174,7 +175,7 @@ warps and measurements. Keep sinogram detector and angle axes explicit.
 | SK-062 | `registration.phase_cross_correlation` | Available | `skimage.phase_cross_correlation` returns a moving-to-reference affine transform and native diagnostics when unmasked. Masks expose native overlap control. A separate similarity example uses scikit-image `warp_polar` in the existing verified rotation/scale workflow. |
 | SK-063 | `registration.optical_flow_tvl1` | Available | `skimage.optical_flow_tvl1` exposes native solver controls and emits paired-grid flow and warp support. `skimage.optical_flow_volume` emits calibrated 3D vectors. |
 | SK-064 | `registration.optical_flow_ilk` | Available | `skimage.optical_flow_ilk` exposes radius, warp count, Gaussian weighting and median prefiltering. The image example verifies endpoint error and the volume tests verify physical components. |
-| SK-065 | `restoration.unwrap_phase` | Planned | Unwrap masked or dense phase into radians with seed and wrap-around controls on supported dimensions. Compare with `3d.unwrap_phase` for fringe workflows. |
+| SK-065 | `restoration.unwrap_phase` | Extend | `skimage.unwrap_phase` and `skimage.unwrap_phase_volume` unwrap masked or dense phase into radians, with per-axis wrap-around and validity masks. Add configurable seeds after the native RNG handling is fixed. |
 | SK-066 | `transform.PiecewiseAffineTransform` | Planned | Fit paired control points with triangulated warping. Report invalid coverage and preserve the inverse map, interpolation, and output grid. |
 | SK-067 | `transform.swirl` | Planned | Expose center, strength, radius and interpolation. Report source-coordinate mapping for inspection overlays. |
 | SK-068 | `transform.hough_ellipse` | Planned | Accept a binary edge image and emit ranked center, axes and orientation with a bounded accumulator. |

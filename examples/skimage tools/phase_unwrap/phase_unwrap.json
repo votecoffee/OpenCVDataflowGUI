@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "wrapped",
+      "type": "input.file",
+      "name": "Wrapped phase in radians",
+      "parameters": {
+        "path": "assets/wrapped.tiff",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shadow",
+      "type": "region.shape",
+      "name": "Exclude circular shadow",
+      "parameters": {
+        "shape": "circle",
+        "rectangle": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "center": [
+          57,
+          35
+        ],
+        "radius": 12,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": true
+      },
+      "position": [
+        270,
+        220
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "unwrap",
+      "type": "skimage.unwrap_phase",
+      "name": "Recover phase across wraps",
+      "parameters": {
+        "wrap_x": false,
+        "wrap_y": false,
+        "mask_alignment": "same_frame"
+      },
+      "position": [
+        555,
+        0
+      ],
+      "exposed_inputs": [
+        "wrapped_phase",
+        "region"
+      ],
+      "exposed_outputs": [
+        "unwrapped_phase",
+        "valid_mask",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Synthetic phase ramp",
+      "description": "Original fixture by OpenCVDataflowGUI contributors (MIT). A smooth phase crosses several full turns. An editable circular shadow excludes unreliable samples before spatial unwrapping.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "wrapped",
+      "output": "image",
+      "target": "shadow",
+      "input": "image"
+    },
+    {
+      "source": "wrapped",
+      "output": "image",
+      "target": "unwrap",
+      "input": "wrapped_phase"
+    },
+    {
+      "source": "shadow",
+      "output": "region",
+      "target": "unwrap",
+      "input": "region"
+    }
+  ]
+}
