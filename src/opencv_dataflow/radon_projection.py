@@ -258,6 +258,7 @@ class RadonProjection(Block):
             "distance_step_pixels": 1,
             "origin": list(origin),
             "source_size": list(size),
+            "source_spatial": self.input_payloads["image"]["spatial"],
             "circle_crop": self.parameters["circle_crop"],
         }
         peaks, lines = projection_peaks(raw, angles, origin, size, domain, self.parameters)
@@ -280,7 +281,10 @@ class RadonProjection(Block):
                 "peaks": {"model": "radon_peaks_v1", "items": peaks},
                 "collection": collection("lines", lines, source, self.input_payloads["image"]),
             },
-            payloads={name: {"radon_axes": axes} for name in ("projection", "preview")},
+            payloads={
+                "projection": {"radon_axes": axes, "radon_samples": "sums"},
+                "preview": {"radon_axes": axes, "radon_samples": "preview"},
+            },
             drawings=drawings,
             message=note,
         )

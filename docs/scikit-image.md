@@ -1022,6 +1022,29 @@ two backends can give different sums.
 [Native Radon API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.radon)
 · [Runnable forward-projection comparison](<../examples/skimage tools/radon_projection/README.md>)
 
+## Filtered back projection
+
+**Filtered back projection** (`skimage.iradon`) consumes raw sinograms
+from the scikit-image or OpenCV Radon blocks. It reads attached angles
+in column order. For an imported sinogram, wire an **Axes** record or
+set the angle list. With no angle information the block samples a
+regular half-turn. The native algorithm weights the views equally.
+
+Choose the frequency filter, interpolation, support, square output
+size, and whether to preserve the input sample range. Automatic support
+follows the source Radon setting. A zero output size uses the detector
+count for circular support and the longer source dimension for tagged full
+support. Untagged full support uses the native detector-based estimate.
+
+The reconstructed center maps to the rotation origin recorded in the
+axes, including when the requested output is a different size. The support
+mask marks the geometric reconstruction domain. The preview stretches the
+display range while retaining the raw signed samples at the image output.
+The block checks the attached axes and rejects a tagged sinogram preview.
+
+[Native inverse Radon API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.iradon)
+· [Runnable reconstruction example](<../examples/skimage tools/filtered_back_projection/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

@@ -46,6 +46,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Gaussian pyramid coordinates](gaussian_pyramid/README.md) | Find a centroid on a smaller level of an odd-sized image and map it back to source pixels. |
 | [Laplacian scale-space bands](laplacian_scale_space/README.md) | Compare signed detail on two levels of a 16-bit panel and measure the retained values. |
 | [Radon projection comparison](radon_projection/README.md) | Project a 16-bit phantom with both backends and inspect the angle and detector axes. |
+| [Filtered back projection](filtered_back_projection/README.md) | Reconstruct a known phantom from its sinogram and measure pixel error on the recovered grid. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

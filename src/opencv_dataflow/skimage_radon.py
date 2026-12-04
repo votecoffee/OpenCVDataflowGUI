@@ -1,17 +1,36 @@
-"""Scikit-image forward Radon projections with an explicit sinogram frame."""
+"""Scikit-image Radon projections and filtered back projection."""
 
 import math
+from copy import deepcopy
 
+import cv2
 import numpy as np
 
-from .parameter_validation import ValidationError
-from .payloads import frame
+from .core import Block, Port, Result
+from .images import ImageArray, image_format
+from .parameter_validation import NumericRange, ValidationError
+from .payloads import check_spatial, frame, moved_payload
+from .processing import image_value
 from .radon_projection import MAX_ROTATED_PIXELS, MAX_SIDE, RadonProjection, projection_intensity
 from .remap_maps import _signature
 from .selection import selection_mask
 from .skimage_regions import INSTALL
 
 _MAX_ANGLES = 1440
+_MAX_FFT_CELLS = 4_194_304
+_FILTERS = ("ramp", "shepp-logan", "cosine", "hamming", "hann", "none")
+
+
+def _angle_array(values):
+    if (
+        not isinstance(values, list)
+        or not 1 <= len(values) <= _MAX_ANGLES
+        or any(type(angle) not in (int, float) or not -360 <= angle <= 360 for angle in values)
+    ):
+        raise ValidationError(
+            "Use 1 to 1,440 angles in degrees within [-360, 360]", "angle_degrees"
+        )
+    return np.asarray(values, dtype=np.float64)
 
 
 def _circular_input(pixels, selected, side):
@@ -59,16 +78,7 @@ class SkimageRadonProjection(RadonProjection):
         values = parameters["angle_degrees"]
         if isinstance(values, list) and not values:
             return super().angles(parameters)
-        if (
-            not isinstance(values, list)
-            or not 1 <= len(values) <= _MAX_ANGLES
-            or any(type(angle) not in (int, float) or not -360 <= angle <= 360 for angle in values)
-        ):
-            raise ValidationError(
-                "Use 1 to 1,440 angles in degrees within [-360, 360], or an empty list for a sweep",
-                "angle_degrees",
-            )
-        return np.asarray(values, dtype=np.float64)
+        return _angle_array(values)
 
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
@@ -106,11 +116,217 @@ class SkimageRadonProjection(RadonProjection):
         axes = result.outputs["axes"]
         axes.update(
             backend="skimage",
-            source_spatial=self.input_payloads["image"]["spatial"],
             preserve_range=p["preserve_range"],
         )
         root = f"skimage-radon:{_signature(axes)}"
         spatial = frame([raw.shape[1], raw.shape[0]], root)
         for name in ("projection", "preview", "axes"):
-            result.payloads[name] = {"spatial": spatial, "radon_axes": axes}
+            result.payloads.setdefault(name, {}).update(
+                spatial=spatial, radon_axes=axes, radon_grid=deepcopy(spatial)
+            )
         return result
+
+
+def _sinogram_axes(inputs, payload, size, requested):
+    rows, columns = size
+    if payload.get("radon_samples") == "preview":
+        raise ValidationError("Connect the raw Projection output instead of the Radon preview")
+    grid = payload.get("radon_grid")
+    if grid is not None and grid != payload.get("spatial"):
+        raise ValidationError("Sinogram detector and angle axes no longer match the original grid")
+    attached = payload.get("radon_axes")
+    axes = inputs.get("axes", attached)
+    if attached is not None and attached != axes:
+        raise ValidationError("Wired axes differ from the sinogram's attached axes")
+    if "axes" in inputs and axes is None:
+        raise ValidationError("Connect a Radon axes record")
+    explicit = None if isinstance(requested, list) and not requested else _angle_array(requested)
+    if axes is None:
+        angles = np.linspace(0, 180, columns, endpoint=False) if explicit is None else explicit
+    else:
+        if (
+            not isinstance(axes, dict)
+            or axes.get("model") != "radon_axes_v1"
+            or axes.get("distance_count") != rows
+            or axes.get("distance_start_pixels") != -(rows // 2)
+            or axes.get("distance_step_pixels") != 1
+            or type(axes.get("circle_crop")) is not bool
+        ):
+            raise ValidationError("Expected a centered, unit-spaced Radon detector axis")
+        angles = _angle_array(axes.get("angle_degrees"))
+        if explicit is not None and not np.array_equal(angles, explicit):
+            raise ValidationError(
+                "Configured angles differ from the sinogram axes", "angle_degrees"
+            )
+    if len(angles) != columns:
+        raise ValidationError("Provide one angle per sinogram column", "angle_degrees")
+    return axes, angles
+
+
+def _source_geometry(axes):
+    if axes is None:
+        return None, None, None
+    size = axes.get("source_size")
+    origin = axes.get("origin")
+    if (
+        not isinstance(size, list)
+        or len(size) != 2
+        or any(type(n) is not int or not 1 <= n <= MAX_SIDE for n in size)
+        or not isinstance(origin, list)
+        or len(origin) != 2
+        or any(
+            type(value) is not int or not 0 <= value < length
+            for value, length in zip(origin, size, strict=True)
+        )
+    ):
+        raise ValidationError("Radon axes need a source size and an in-grid rotation center")
+    spatial = axes.get("source_spatial")
+    if spatial is None:
+        spatial = frame(size)
+    check_spatial({"spatial": spatial}, size)
+    return size, origin, spatial
+
+
+class FilteredBackProjection(Block):
+    type_id, title = "skimage.iradon", "Filtered back projection"
+    category = block_type = "Inspection"
+    subtype = "Measurements"
+    description = "Reconstruct a floating-point image from a centered, angle-sampled sinogram."
+    inputs = (
+        Port("sinogram"),
+        Port("axes", "data", required=False, required_when_connected=True),
+    )
+    outputs = (Port("image"), Port("support_mask", visual_type="mask"), Port("info", "data"))
+    defaults = {
+        "angle_degrees": [],
+        "filter": "ramp",
+        "interpolation": "linear",
+        "support": "auto",
+        "output_size": 0,
+        "preserve_range": True,
+    }
+    parameter_choices = {
+        "filter": _FILTERS,
+        "interpolation": ("linear", "nearest", "cubic"),
+        "support": ("auto", "circle", "full"),
+    }
+    parameter_ranges = {"output_size": NumericRange(0, MAX_SIDE, whole=True)}
+    parameter_help = {
+        "angle_degrees": "One angle per column. Empty uses the axes or a regular half-turn.",
+        "filter": "Frequency-domain filter. None uses unfiltered back projection.",
+        "interpolation": "Sampling method along each detector profile.",
+        "support": "Auto follows the sinogram axes. Untagged input defaults to circular support.",
+        "output_size": "Side of the square image. Zero follows the detector or source geometry.",
+        "preserve_range": "Keep raw units. Off applies native integer-to-float scaling.",
+    }
+    input_help = {
+        "sinogram": "Raw projection values, one detector row per pixel and one angle per column.",
+        "axes": "Optional Radon axis record for an imported raw sinogram.",
+    }
+    output_help = {
+        "image": "Signed floating reconstruction with the recovered source coordinate frame.",
+        "support_mask": "Geometric reconstruction domain, with zero outside circular support.",
+        "info": "Used angles, filter, support, and reconstruction placement on the source grid.",
+    }
+    payload_reference = "sinogram"
+    flow_primary = ("image",)
+    parallel_safe = preview_safe = process_inputs_readonly = True
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        values = p["angle_degrees"]
+        if not isinstance(values, list) or values:
+            _angle_array(values)
+        if type(p["preserve_range"]) is not bool:
+            raise ValidationError("Preserve range must be on or off", "preserve_range")
+
+    def process(self, inputs):
+        source, p = inputs["sinogram"], self.parameters
+        sinogram = image_value(
+            source,
+            (np.uint8, np.uint16, np.int16, np.int32, np.float32, np.float64),
+            require_finite=False,
+        )
+        if (
+            sinogram.ndim != 2
+            or image_format(source) != "gray"
+            or not 2 <= sinogram.shape[0] <= MAX_SIDE
+            or not 1 <= sinogram.shape[1] <= _MAX_ANGLES
+        ):
+            raise ValidationError("Use a scalar sinogram with 2–4,096 detectors and 1–1,440 angles")
+        rows, columns = sinogram.shape
+        axes, angles = _sinogram_axes(
+            inputs, self.input_payloads["sinogram"], sinogram.shape, p["angle_degrees"]
+        )
+        source_size, origin, spatial = _source_geometry(axes)
+        circle = p["support"] == "circle" or (
+            p["support"] == "auto" and (axes is None or axes["circle_crop"])
+        )
+        if circle:
+            default_size = rows
+        elif source_size is not None:
+            default_size = max(source_size)
+        else:
+            default_size = math.isqrt(rows * rows // 2)
+        side = int(p["output_size"]) or default_size
+        working_rows = math.ceil(math.sqrt(2) * rows) if circle else rows
+        fft_rows = max(64, 1 << (2 * working_rows - 1).bit_length())
+        if fft_rows * columns > _MAX_FFT_CELLS or side * side * columns > MAX_ROTATED_PIXELS:
+            raise ValidationError(
+                "Back projection exceeds the work limit. Use fewer angles or pixels."
+            )
+        if p["interpolation"] == "cubic" and working_rows < 4:
+            raise ValidationError("Cubic reconstruction requires at least four working detectors")
+        if not np.isfinite(sinogram).all():
+            raise ValidationError("Sinogram samples must be finite")
+        try:
+            from skimage.transform import iradon
+        except ImportError as exc:
+            raise RuntimeError(INSTALL) from exc
+        output = iradon(
+            sinogram,
+            theta=angles,
+            output_size=side,
+            filter_name=None if p["filter"] == "none" else p["filter"],
+            interpolation=p["interpolation"],
+            circle=circle,
+            preserve_range=p["preserve_range"],
+        )
+        if not np.isfinite(output).all():
+            raise ValidationError("Back projection returned nonfinite values")
+        center = side // 2
+        support = np.full((side, side), 255, np.uint8)
+        if circle:
+            y, x = np.ogrid[:side, :side]
+            support[(x - center) ** 2 + (y - center) ** 2 > center**2] = 0
+        if spatial is None:
+            context, offset = {"spatial": frame([side, side], f"{self.id}:reconstruction")}, None
+        else:
+            offset = [origin[0] - center, origin[1] - center]
+            placement = np.eye(3)
+            placement[:2, 2] = offset
+            context = moved_payload({"spatial": spatial}, placement, [side, side])
+        outputs = {
+            "image": ImageArray(output, "gray"),
+            "support_mask": ImageArray(support, "gray"),
+            "info": {
+                "angle_degrees": angles.tolist(),
+                "filter": p["filter"],
+                "interpolation": p["interpolation"],
+                "circle": circle,
+                "output_size": side,
+                "source_offset": offset,
+            },
+        }
+        graphics = {}
+        if self.capture_graphics:
+            graphics["Reconstruction"] = cv2.normalize(
+                output, None, 0, 255, cv2.NORM_MINMAX, dtype=cv2.CV_8U
+            )
+        return Result(
+            outputs,
+            payloads={name: context for name in outputs},
+            graphics=graphics,
+            message=f"{side} × {side} reconstruction from {columns} projections",
+        )
