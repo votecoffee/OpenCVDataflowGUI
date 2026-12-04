@@ -1059,7 +1059,7 @@ def builtin_registry():
     from .skimage_piecewise_affine import PiecewiseAffineWarp
     from .skimage_swirl import SwirlWarp
     from .skimage_hough_ellipse import HoughEllipse
-    from .skimage_hough_line import SkimageHoughLine
+    from .skimage_hough_line import SkimageHoughLine, SkimageProbabilisticHoughLine
     from .skimage_hessian import HessianDeterminant, VolumeHessianDeterminant
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_superpixels import (
@@ -1495,6 +1495,7 @@ def builtin_registry():
         SwirlWarp,
         HoughEllipse,
         SkimageHoughLine,
+        SkimageProbabilisticHoughLine,
         TVL1Flow,
         IterativeLKFlow,
         VolumeFlow,

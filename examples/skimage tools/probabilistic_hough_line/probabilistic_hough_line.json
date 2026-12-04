@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "edges",
+      "type": "input.file",
+      "name": "Load broken horizontal edge",
+      "parameters": {
+        "path": "assets/edges.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "roi",
+      "type": "region.shape",
+      "name": "Keep the edge under inspection",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          13,
+          28,
+          111,
+          24
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        280,
+        225
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "separate",
+      "type": "skimage.probabilistic_hough_line",
+      "name": "Allow 5 missing pixels",
+      "description": "Trace finite segments with a reproducible vote order and a configurable gap.",
+      "parameters": {
+        "threshold": 5,
+        "line_length": 20,
+        "line_gap": 5,
+        "angle_bins": 1,
+        "theta_start_degrees": -90.0,
+        "theta_span_degrees": 180.0,
+        "seed": 0,
+        "maximum_lines": 64,
+        "minimum_lines": 1
+      },
+      "position": [
+        610,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "segments",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "joined",
+      "type": "skimage.probabilistic_hough_line",
+      "name": "Allow 6 missing pixels",
+      "description": "Trace finite segments with a reproducible vote order and a configurable gap.",
+      "parameters": {
+        "threshold": 5,
+        "line_length": 20,
+        "line_gap": 6,
+        "angle_bins": 1,
+        "theta_start_degrees": -90.0,
+        "theta_span_degrees": 180.0,
+        "seed": 0,
+        "maximum_lines": 64,
+        "minimum_lines": 1
+      },
+      "position": [
+        610,
+        280
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "segments",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Check an edge break",
+      "description": "Original fixture by OpenCVDataflowGUI contributors (MIT). Six missing pixels separate the two parts of the upper edge. Both blocks search the same row orientation and use the same seed.",
+      "parameters": {},
+      "position": [
+        0,
+        -255
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "roi",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "separate",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "separate",
+      "input": "region"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "joined",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "joined",
+      "input": "region"
+    }
+  ]
+}

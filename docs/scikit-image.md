@@ -937,6 +937,26 @@ Separate limits bound the accumulator size, voting work, and peak suppression.
 [Native Hough transform and peak API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.hough_line)
 · [Runnable line example](<../examples/skimage tools/hough_line/README.md>)
 
+## Probabilistic Hough line segments
+
+**Probabilistic Hough line segments** (`skimage.probabilistic_hough_line`)
+traces 8-bit edge maps, with a mask or region to restrict participating
+edges. Set the vote threshold, endpoint separation, maximum consecutive
+missing pixels, and random seed. The native length test uses the larger X
+or Y endpoint displacement. The collection's **Length** metric is Euclidean.
+
+Set the first normal angle, sweep, and bin count to target a direction. One
+bin searches only the first angle. For example, −90° searches horizontal
+lines. Gaps created by a mask or region count toward **Line Gap**. Set the
+same seed to repeat the search on the same edge map.
+
+Outputs include `[x0,y0,x1,y1]` endpoint rows in the source frame and a line
+collection. The result cap retains the longest segments. Separate limits
+bound the native accumulator, voting work, and line tracing.
+
+[Native probabilistic transform](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.probabilistic_hough_line)
+· [Runnable broken-edge example](<../examples/skimage tools/probabilistic_hough_line/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

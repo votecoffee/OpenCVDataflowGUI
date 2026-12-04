@@ -9,7 +9,7 @@ from .core import Block, Port, Result
 from .graphics_layers import GraphicDrawing, graphic_object
 from .hough_geometry import supported_lines
 from .images import DepthArray, ImageArray
-from .objects import collection
+from .objects import collection, line_item
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import frame
 from .result_graphics import ACCEPTED
@@ -22,6 +22,36 @@ _MAX_EDGES = 1_000_000
 _MAX_CELLS = 4_194_304
 _MAX_VOTE_WORK = 64_000_000
 _MAX_PEAK_WORK = 64_000_000
+_MAX_TRACE_WORK = 128_000_000
+
+
+def _selected_edges(inputs):
+    image = inputs["image"]
+    if isinstance(image, DepthArray) or image.ndim != 2 or image.dtype != np.uint8:
+        raise ValidationError("Hough line detection requires an 8-bit monochrome edge map")
+    if not image.size or max(image.shape) > _MAX_AXIS or image.size > _MAX_PIXELS:
+        raise ValidationError("Use a nonempty edge map up to 16,384 per axis and 8,388,608 pixels")
+    selected = selection_mask(inputs, image)
+    edges = np.asarray(image) if selected is None else cv2.bitwise_and(image, image, mask=selected)
+    count = cv2.countNonZero(edges)
+    if count > _MAX_EDGES:
+        raise ValidationError("Hough line detection accepts up to one million voting edges")
+    return image, edges, count
+
+
+def _normal_angles(p, span=180.0):
+    start = float(p["theta_start_degrees"])
+    return np.deg2rad(np.linspace(start, start + span, int(p["angle_bins"]), endpoint=False))
+
+
+def _line_drawings(items, title):
+    if not items:
+        return {}
+    lines = tuple(
+        graphic_object("polyline", item["geometry"]["points"], ACCEPTED, thickness=1)
+        for item in items
+    )
+    return {title: GraphicDrawing(lines)}
 
 
 def _peak_bins(accumulator, angles, distances, native_peaks, rho_radius, theta_radius):
@@ -56,8 +86,7 @@ def _line_transform(edges, edge_count, parameters):
         raise ValidationError("Hough accumulator exceeds 4,194,304 cells. Reduce angle bins.")
     if edge_count * (bins + limit) > _MAX_VOTE_WORK:
         raise ValidationError("Hough vote work limit exceeded. Narrow the edge selection.")
-    start = float(p["theta_start_degrees"])
-    theta = np.deg2rad(np.linspace(start, start + 180, bins, endpoint=False))
+    theta = _normal_angles(p)
     try:
         from skimage.transform import hough_line, hough_line_peaks
     except ImportError as exc:
@@ -166,20 +195,7 @@ class SkimageHoughLine(Block):
             raise ValidationError("Minimum lines exceeds maximum lines", "minimum_lines")
 
     def process(self, inputs):
-        image = inputs["image"]
-        if isinstance(image, DepthArray) or image.ndim != 2 or image.dtype != np.uint8:
-            raise ValidationError("Hough line peaks requires an 8-bit monochrome edge map")
-        if not image.size or max(image.shape) > _MAX_AXIS or image.size > _MAX_PIXELS:
-            raise ValidationError(
-                "Use a nonempty edge map up to 16,384 per axis and 8,388,608 pixels"
-            )
-        selected = selection_mask(inputs, image)
-        edges = (
-            np.asarray(image) if selected is None else cv2.bitwise_and(image, image, mask=selected)
-        )
-        count = cv2.countNonZero(edges)
-        if count > _MAX_EDGES:
-            raise ValidationError("Hough line peaks accepts up to one million voting edges")
+        image, edges, count = _selected_edges(inputs)
         p = self.parameters
         native, rho, peaks = _line_transform(edges, count, p)
         items, polar = [], []
@@ -204,13 +220,6 @@ class SkimageHoughLine(Block):
         root = f"{self.id}:hough-line:{rows}:{cols}:{axes['theta_start_degrees']}"
         context = {"spatial": frame([cols, rows], root), "hough_axes": axes}
         votes = ImageArray(native.astype(np.float32), "gray")
-        drawings = {}
-        if self.generate_graphics and items:
-            lines = tuple(
-                graphic_object("polyline", item["geometry"]["points"], ACCEPTED, thickness=1)
-                for item in items
-            )
-            drawings["Hough line spans"] = GraphicDrawing(lines)
         passed = len(items) >= p["minimum_lines"]
         return Result(
             {
@@ -224,8 +233,135 @@ class SkimageHoughLine(Block):
             },
             payloads={"accumulator": context, "axes": context},
             graphics={"Vote heatmap": _vote_heatmap(votes)} if self.capture_graphics else {},
-            drawings=drawings,
+            drawings=_line_drawings(items, "Hough line spans") if self.generate_graphics else {},
             passed=passed,
             fail_reasons=[] if passed else ["skimage_hough_line_below_minimum"],
             message=f"{len(items)} supported lines from {count} voting edges",
+        )
+
+
+def _probabilistic_segments(edges, count, p):
+    threshold = int(p["threshold"])
+    line_length = int(p["line_length"])
+    if count < threshold or line_length >= max(edges.shape):
+        return []
+    angle_bins = int(p["angle_bins"])
+    if 2 * math.ceil(math.hypot(*edges.shape)) * angle_bins > _MAX_CELLS:
+        raise ValidationError("Hough accumulator exceeds 4,194,304 cells. Reduce angle bins.")
+    if count * angle_bins > _MAX_VOTE_WORK:
+        raise ValidationError("Hough vote work limit exceeded. Narrow the edge selection.")
+    # Each voting point can walk in both directions, then repeat to clear accepted support.
+    if 2 * count * (max(edges.shape) + 1) > _MAX_TRACE_WORK:
+        raise ValidationError("Hough trace work limit exceeded. Tighten the selection or crop.")
+    try:
+        from skimage.transform import probabilistic_hough_line
+    except ImportError as exc:
+        raise RuntimeError(INSTALL) from exc
+    return probabilistic_hough_line(
+        edges,
+        threshold=threshold,
+        line_length=line_length,
+        line_gap=int(p["line_gap"]),
+        theta=_normal_angles(p, float(p["theta_span_degrees"])),
+        rng=int(p["seed"]),
+    )
+
+
+class SkimageProbabilisticHoughLine(Block):
+    type_id = "skimage.probabilistic_hough_line"
+    title = "Probabilistic Hough line segments"
+    category = block_type = "Inspection"
+    subtype = "Features"
+    description = "Trace finite segments with a reproducible vote order and a configurable gap."
+    inputs = SELECTION_INPUTS
+    outputs = (
+        Port("image"),
+        Port("segments", "data"),
+        Port("collection", "data"),
+        Port("count", "number"),
+        Port("report", "data"),
+    )
+    defaults = {
+        "threshold": 10,
+        "line_length": 50,
+        "line_gap": 10,
+        "angle_bins": 180,
+        "theta_start_degrees": -90.0,
+        "theta_span_degrees": 180.0,
+        "seed": 0,
+        "maximum_lines": 64,
+        "minimum_lines": 1,
+    }
+    parameter_ranges = {
+        "threshold": NumericRange(1, _MAX_EDGES, whole=True),
+        "line_length": NumericRange(1, _MAX_AXIS, whole=True),
+        "line_gap": NumericRange(0, _MAX_AXIS, whole=True),
+        "angle_bins": NumericRange(1, 1440, whole=True),
+        "theta_start_degrees": NumericRange(-180, 180),
+        "theta_span_degrees": NumericRange(0.1, 180),
+        "seed": NumericRange(0, 2**32 - 1, whole=True),
+        "maximum_lines": NumericRange(1, 512, whole=True),
+        "minimum_lines": NumericRange(0, 512, whole=True),
+    }
+    parameter_help = {
+        "threshold": "Minimum accumulated votes before a candidate segment is traced.",
+        "line_length": "Minimum endpoint separation along X or Y in pixels.",
+        "line_gap": "Maximum consecutive missing pixels along the native line trace.",
+        "angle_bins": "Number of uniformly spaced normals. One searches only the first angle.",
+        "theta_start_degrees": "First normal direction. Zero is the normal of a vertical line.",
+        "theta_span_degrees": "Searched angle span in degrees, excluding its upper endpoint.",
+        "seed": "Seed for the native random point order. Repeated inputs reproduce the search.",
+        "maximum_lines": "Return at most this many segments, longest first.",
+        "minimum_lines": "Fewest retained segments needed to pass. Zero allows an empty result.",
+    }
+    input_help = {
+        "image": "8-bit monochrome edge map. Nonzero pixels participate in the search.",
+        "mask": "Exclude voting edges outside the mask.",
+        "region": "Exclude voting edges outside this region. Intersects a wired mask.",
+    }
+    output_help = {
+        "image": "Original edge map on its source grid.",
+        "segments": "Endpoint rows [x0,y0,x1,y1] in source pixels, longest first.",
+        "collection": "Line collection with Euclidean length, orientation and support endpoints.",
+        "report": "Voting edge count, seed and native segment count before limiting the output.",
+    }
+    payload_reference = "image"
+    flow_primary = ("image",)
+    preview_safe = parallel_safe = process_inputs_readonly = True
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        if p["minimum_lines"] > p["maximum_lines"]:
+            raise ValidationError("Minimum lines exceeds maximum lines", "minimum_lines")
+
+    def process(self, inputs):
+        image, edges, edge_count = _selected_edges(inputs)
+        p = self.parameters
+        native = _probabilistic_segments(edges, edge_count, p)
+        ordered = sorted(native, key=lambda line: -math.dist(*line))[: int(p["maximum_lines"])]
+        segments = [[int(v) for point in line for v in point] for line in ordered]
+        items = [line_item(line, index) for index, line in enumerate(segments)]
+        count = len(items)
+        passed = count >= p["minimum_lines"]
+        return Result(
+            {
+                "image": image,
+                "segments": segments,
+                "collection": collection("lines", items, image, self.input_payloads["image"]),
+                "count": count,
+                "report": {
+                    "edge_pixel_count": edge_count,
+                    "seed": int(p["seed"]),
+                    "native_line_count": len(native),
+                },
+            },
+            drawings=(
+                _line_drawings(items, "Probabilistic Hough segments")
+                if self.generate_graphics
+                else {}
+            ),
+            passed=passed,
+            fail_reasons=[] if passed else ["probabilistic_hough_line_below_minimum"],
+            message=f"{count} line segments from {edge_count} voting edges",
         )
