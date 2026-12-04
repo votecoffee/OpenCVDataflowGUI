@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load calibrated cuboids",
+      "parameters": {
+        "path": "assets/calibrated_cuboids.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        190
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "labels",
+      "type": "skimage.label_volume",
+      "name": "Label the two cuboids",
+      "description": "Label connected foreground components on a calibrated 3D voxel grid.",
+      "parameters": {
+        "input_mode": "binary",
+        "connectivity": 26,
+        "background_value": 0
+      },
+      "position": [
+        340,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "measure",
+      "type": "skimage.region_properties_volume",
+      "name": "Measure both regions",
+      "description": "Measure size, location, and inertia of labeled 3D regions in calibrated units.",
+      "parameters": {
+        "ignored_labels": [
+          -1,
+          0
+        ],
+        "units": "mm",
+        "intensity_alignment": "same_ticket",
+        "maximum_regions": 1000,
+        "cache": true
+      },
+      "position": [
+        690,
+        190
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity_image"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "measurements",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_1",
+      "type": "sitk.to_opencv",
+      "name": "Inspect label 1 plane",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 3,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1030,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_2",
+      "type": "sitk.to_opencv",
+      "name": "Inspect label 2 plane",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 8,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1030,
+        210
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Calibrated volume measurements",
+      "description": "Synthetic cuboids by OpenCVDataflowGUI contributors (MIT). The Measurements output lists volumes of 90 and 54 mm\u00b3, plus physical centroids and inertia on the rotated grid.",
+      "parameters": {},
+      "position": [
+        0,
+        -120
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "labels",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "labels",
+      "target": "measure",
+      "input": "labels"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "measure",
+      "input": "intensity_image"
+    },
+    {
+      "source": "measure",
+      "output": "labels",
+      "target": "slice_1",
+      "input": "image"
+    },
+    {
+      "source": "measure",
+      "output": "labels",
+      "target": "slice_2",
+      "input": "image"
+    }
+  ]
+}

@@ -1399,6 +1399,33 @@ plane's original IDs available for measurements.
 [Native labeling API](https://scikit-image.org/docs/0.26.x/api/skimage.measure.html#skimage.measure.label)
 · [Compare 3D connectivity](<../examples/skimage tools/volume_connected_components/README.md>)
 
+## Volume region measurements
+
+**Measure volume regions** (`skimage.region_properties_volume`) measures
+each 3D integer label ID. Use **Label connected volume components** upstream
+to measure components of a binary volume. By default, IDs -1 and 0 are
+excluded. An optional same-grid mask limits which voxels contribute. Disjoint
+voxels with the same ID are measured together. The original label volume is
+also passed through.
+
+The measurement report contains the source grid and one row per label.
+**Units** names the existing calibration and leaves physical values in that
+calibration. XYZ box minima are inclusive and stops are exclusive voxel
+indices. Physical box lengths follow the grid axes. **Centroid index** is a
+continuous voxel coordinate. **Centroid physical** includes the source
+spacing, origin, and direction. Volume uses cubic length units, and inertia
+uses squared length units. The normalized inertia tensor is expressed in
+physical XYZ axes. The report includes its principal values, equivalent
+ellipsoid axis lengths, and the portion of the box occupied by the label.
+
+Connect an optional scalar intensity volume to measure the minimum, maximum,
+mean, median, and standard deviation in raw intensity units. Its grid must
+match the label volume. **Same ticket** also compares known tickets.
+**Physical grid** accepts aligned volumes from separate tickets.
+
+[Native regionprops API](https://scikit-image.org/docs/0.26.x/api/skimage.measure.html#skimage.measure.regionprops)
+· [Calibrated boxes example](<../examples/skimage tools/volume_region_measurements/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
