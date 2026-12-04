@@ -913,6 +913,30 @@ requested histogram exceeds those limits.
 [Native Hough ellipse API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.hough_ellipse)
 · [Runnable ellipse example](<../examples/skimage tools/hough_ellipse/README.md>)
 
+## Hough line peaks
+
+**Hough line peaks (scikit-image)** (`skimage.hough_line`) accepts an 8-bit
+edge map and optional mask or region. Choose the first normal angle and the
+number of equally spaced angle bins across a half-turn. Set the vote minimum
+and the native suppression radii in angle and distance bins. A vote minimum
+of zero uses peaks above half the strongest response.
+
+The accumulator stores exact vote counts as float32 in its own frame.
+Rows represent signed normal distance in one-pixel steps. Columns represent
+normal angles in degrees. The **Axes** output describes the bin origins
+and spacing. A vertical line has a 0° normal. At −90°, a horizontal line
+at row 28 has rho −28 pixels.
+
+The line collection spans the first to last supporting edge projected onto
+each peak, so it can cover gaps between those edges. **Strength** is the vote
+count and **Length** is the span in pixels. When a native peak centroid lands
+beside its reported vote count, the block uses the nearest bin with that count.
+The example filters short spans and sorts the remaining lines left to right.
+Separate limits bound the accumulator size, voting work, and peak suppression.
+
+[Native Hough transform and peak API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.hough_line)
+· [Runnable line example](<../examples/skimage tools/hough_line/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

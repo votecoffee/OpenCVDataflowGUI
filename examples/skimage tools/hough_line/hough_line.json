@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "edges",
+      "type": "input.file",
+      "name": "Load single-pixel edges",
+      "parameters": {
+        "path": "assets/edges.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "roi",
+      "type": "region.shape",
+      "name": "Exclude right-hand distractor",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          10,
+          6,
+          105,
+          80
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        260,
+        235
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "peaks",
+      "type": "skimage.hough_line",
+      "name": "Find angle-distance peaks",
+      "description": "Vote in angle and distance space, then recover finite lines from the peaks.",
+      "parameters": {
+        "angle_bins": 180,
+        "theta_start_degrees": -90.0,
+        "minimum_votes": 22,
+        "min_distance": 5,
+        "min_angle": 6,
+        "maximum_lines": 12,
+        "minimum_lines": 1,
+        "support_distance": 0.0
+      },
+      "position": [
+        560,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "accumulator",
+        "axes",
+        "polar_lines",
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "long_lines",
+      "type": "collection.filter",
+      "name": "Keep spans \u2265 60 px",
+      "parameters": {
+        "metric": "length",
+        "custom_metric": "",
+        "use_minimum": true,
+        "minimum": 60.0,
+        "include_minimum": true,
+        "use_maximum": false,
+        "maximum": 0.0,
+        "include_maximum": true,
+        "invert_range": false,
+        "missing": "reject",
+        "reference_point": [
+          0.0,
+          0.0
+        ]
+      },
+      "position": [
+        865,
+        0
+      ],
+      "exposed_inputs": [
+        "collection"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "count",
+        "points",
+        "rejected",
+        "rejected_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ordered",
+      "type": "collection.sort",
+      "name": "Sort left to right",
+      "parameters": {
+        "metric": "center_x",
+        "custom_metric": "",
+        "direction": "ascending",
+        "secondary_metric": "none",
+        "secondary_custom_metric": "",
+        "secondary_direction": "ascending",
+        "missing": "last",
+        "reference_point": [
+          0.0,
+          0.0
+        ]
+      },
+      "position": [
+        1165,
+        0
+      ],
+      "exposed_inputs": [
+        "collection"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "count",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Measure straight edges",
+      "description": "Original edge fixture by OpenCVDataflowGUI contributors (MIT). The search region excludes the far-right edge. The length filter rejects the short diagonal. The final collection orders the two remaining lines by X.",
+      "parameters": {},
+      "position": [
+        0,
+        -255
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "roi",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "peaks",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "peaks",
+      "input": "region"
+    },
+    {
+      "source": "peaks",
+      "output": "collection",
+      "target": "long_lines",
+      "input": "collection"
+    },
+    {
+      "source": "long_lines",
+      "output": "collection",
+      "target": "ordered",
+      "input": "collection"
+    }
+  ]
+}

@@ -41,6 +41,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Piecewise affine registration](piecewise_affine/README.md) | Correct a displaced landmark on a 16-bit panel and replay the fitted coordinates. |
 | [Swirl and remap a selection](swirl_selection/README.md) | Follow a source inspection rectangle through a nonlinear warp on a 16-bit panel. |
 | [Hough ellipse detection](hough_ellipse/README.md) | Find a rotated ellipse in a selected edge map and build a region from the strongest hypothesis. |
+| [Hough line peaks](hough_line/README.md) | Inspect angle–distance votes, filter out a short span, and sort the remaining lines by position. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

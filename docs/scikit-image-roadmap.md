@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **67 available**, **4 to extend**,
-and **30 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **68 available**, **4 to extend**,
+and **29 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -164,7 +164,8 @@ volume grids. Phase unwrapping covers masked image and volume grids. Piecewise
 affine registration fits and replays a triangulated control-point warp.
 Swirl publishes donor coordinates for carrying inspection selections.
 Hough ellipse detection ranks hypotheses from a sparse edge map and feeds
-their geometry into inspection regions. Continue with Hough line peaks.
+their geometry into inspection regions. Hough line peaks emit an accumulator
+and finite support spans. Continue with probabilistic line segments.
 Validate synthetic translations, control-point warps, displacement fields, and
 analytic or labeled reconstruction phantoms. Preserve transform direction, flow
 component order, pixel-center convention, and validity masks through downstream
@@ -182,7 +183,7 @@ warps and measurements. Keep sinogram detector and angle axes explicit.
 | SK-066 | `transform.PiecewiseAffineTransform` | Available | `skimage.piecewise_affine` fits paired landmarks on the target grid and emits framed pull maps, the warped image, validity, and fit and coverage diagnostics. The example replays the maps through OpenCV Remap. |
 | SK-067 | `transform.swirl` | Available | `skimage.swirl` exposes center, radius, strength, rotation, output size, spline order, padding, and clipping. It emits framed donor coordinates and a validity mask for remapping inspection selections. |
 | SK-068 | `transform.hough_ellipse` | Available | `skimage.hough_ellipse` uses masked or regional edge votes, bounds the native search, and emits ranked ellipse geometry, a sortable collection and a best fit for downstream regions. |
-| SK-069 | `transform.hough_line` | Planned | Emit the angle-distance accumulator, peak parameters and drawable lines. Reuse line collection contracts where compatible. |
+| SK-069 | `transform.hough_line`, `hough_line_peaks` | Available | `skimage.hough_line` emits exact angle–distance votes, framed axes, ranked peaks, and finite support spans that can be sorted and filtered as a line collection. |
 | SK-070 | `transform.probabilistic_hough_line` | Planned | Emit line segments with threshold, length, gap and seed controls. |
 | SK-071 | `transform.pyramid_gaussian` | Planned | Reuse the pyramid payload with explicit downscale, smoothing, border, and per-level transforms. Existing OpenCV pyramids use a different backend. |
 | SK-072 | `transform.pyramid_laplacian` | Planned | Emit signed scale-space layers with native downsampling controls and level provenance. |
