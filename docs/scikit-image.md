@@ -835,9 +835,13 @@ The image block accepts up to 1,048,576 pixels and the volume block up to
 250,000 voxels. The app serializes the native solve across the two blocks
 because the C implementations share random state. In scikit-image 0.26, both
 wrappers initialize that state through the default `rng=None` path.
+On 0.26.0, repeated calls with an identical integer seed produced different
+results on ambiguous 2D and 3D inputs. The blocks use the verified repeatable
+default, with explicit seed control pending release qualification.
 
 [Native API](https://scikit-image.org/docs/0.26.x/api/skimage.restoration.html#skimage.restoration.unwrap_phase)
 · [Pinned native seed handling](https://github.com/scikit-image/scikit-image/blob/v0.26.0/src/skimage/restoration/_unwrap_2d.pyx)
+· [Development RNG handling](https://github.com/scikit-image/scikit-image/blob/main/src/_skimage2/restoration/_unwrap_2d.pyx)
 · [Runnable phase example](<../examples/skimage tools/phase_unwrap/README.md>)
 
 ## Piecewise affine registration

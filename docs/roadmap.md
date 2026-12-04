@@ -5321,8 +5321,8 @@ and contained errors. Both public examples also passed installed CLI runs in
 Debug and Lean profiles. No broad regression run was needed for this increment.
 
 The [scikit-image roadmap](scikit-image-roadmap.md) tracks 101 requested tool
-and dimension contracts across seven milestones. It records 64 available,
-3 to extend, and 34 planned. Grayscale area and diameter filters reuse
+and dimension contracts across seven milestones. It records 100 available
+and one to extend. Grayscale area and diameter filters reuse
 source-bound component trees. Frangi, Meijering, Sato and hybrid Hessian
 cover 2D ridge filtering. Farid gradients, Butterworth filtering and FFT
 windows have a shared comparison example. Co-occurrence accepts distance
@@ -5335,8 +5335,11 @@ Dense scikit-image DAISY descriptors feed the existing radius matcher.
 Phase cross-correlation covers masked and subpixel translation. The
 rotation/scale workflow can sample spectra with scikit-image log-polar warp.
 TV-L1 and iterative Lucas–Kanade emit image and calibrated volume flow.
-Phase unwrapping is next.
-Volume work shares physical-grid and sample data contracts with the SimpleITK track.
+The volume path includes morphology, skeletonization, connected labels,
+region measurements, and surface area on calibrated meshes. Explicit
+phase-unwrapping seed control awaits qualification on a released backend
+with the updated RNG handling. Volume work shares physical-grid and sample
+data contracts with the SimpleITK track.
 
 The [optional vision backend roadmap](optional-vision-backends-roadmap.md)
 tracks 21 entries spanning recognition, model execution, imaging formats,
