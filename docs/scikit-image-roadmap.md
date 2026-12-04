@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **52 available**, **3 to extend**,
-and **46 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **55 available**, **3 to extend**,
+and **43 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -123,11 +123,11 @@ Qualify scale and location units, polarity, sampling support, and stable orderin
 The 2D ridge comparison verifies native responses and the strongest Sato scale
 on a panel with narrow, broad, and curved ridges. The frequency example covers
 rotated edges, band selection, and tapering. Co-occurrence supports
-distance/angle sweeps and verifies pair counts on a stripe target. Continue
-with scale-space blob detection.
-Native blob detectors report centers and filter scales. Radius needs a
-method- and dimension-specific conversion. Any subpixel refinement should be an
-explicit option with its own accuracy test. [Feature API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html)
+distance/angle sweeps and verifies pair counts on a stripe target. LoG, DoG
+and DoH report native grid centers and scale-derived radii. The separate
+volume example verifies a physical center on a rotated, anisotropic grid.
+Continue with local peaks and corner responses. Qualify subpixel refinement
+with its own accuracy test. [Feature API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html)
 · [Filters API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html)
 
 | ID | Tool | Status | Work or existing coverage |
@@ -141,9 +141,9 @@ explicit option with its own accuracy test. [Feature API](https://scikit-image.o
 | SK-050 | `filters.window` on 2D images | Available | `skimage.window` emits native radial or axis-aligned coefficients, coherent gain, and the windowed image when wired. |
 | SK-051 | `feature.graycomatrix` | Available | `inspect.gray_level_cooccurrence` uses the native distance/angle grid for full-frame counting and matching raster offsets for masked pairs. It emits probabilities or raw counts for the selected row. |
 | SK-052 | `feature.graycoprops` | Available | The block calls native `graycoprops` for contrast, dissimilarity, homogeneity, energy, correlation, ASM, mean, variance, standard deviation, and entropy. |
-| SK-053 | `feature.blob_log` | Planned | Emit scale-space centers and sizes for LoG, with 2D and supported volume cases checked separately. |
-| SK-054 | `feature.blob_dog` | Planned | Expose scale ratio, threshold and overlap suppression for DoG. |
-| SK-055 | `feature.blob_doh` | Planned | Qualify native 2D determinant-of-Hessian detection, including the minimum usable scale. |
+| SK-053 | `feature.blob_log` | Available | `skimage.blob_log` returns circles or ellipses with native centers and sigma. `skimage.volume_blobs` also reports physical centers and per-axis radius estimates on a SimpleITK grid. |
+| SK-054 | `feature.blob_dog` | Available | `skimage.blob_dog` exposes scale ratio, threshold, polarity, and overlap suppression. Volume mode verifies native centers on a calibrated grid. |
+| SK-055 | `feature.blob_doh` | Available | `skimage.blob_doh` runs 2D determinant-of-Hessian detection at scales of 3 pixels and above. The example measures center offset and radius on known disks. |
 | SK-056 | `feature.peak_local_max` | Planned | Emit feature coordinates and scores with neighborhood size, label constraints, border policy, and peak counts. |
 | SK-057 | `feature.corner_foerstner` | Planned | Emit corner weight and roundness maps and pair with peak selection. |
 | SK-058 | `feature.corner_kitchen_rosenfeld` | Planned | Emit a corner response map with native border controls and optional peak selection downstream. |

@@ -594,6 +594,8 @@ Measurements, thresholding, restoration, morphology and mesh extraction using sc
 | [Ridge filter comparison](<skimage tools/ridge_comparison/README.md>) | Compare Frangi, Meijering, Sato and hybrid Hessian on narrow and broad ridges in a 16-bit panel. |
 | [Farid edges and frequency filtering](<skimage tools/edges_and_frequency/README.md>) | Detect rotated edges, keep a middle spatial frequency, and taper a scan with a Hamming window. |
 | [Co-occurrence by distance and angle](<skimage tools/cooccurrence_angles/README.md>) | Measure how stripes change by direction and distance, and compare full-frame and region pair counts. |
+| [Scale-space blob detection](<skimage tools/scale_space_blobs/README.md>) | Compare LoG, DoG, and DoH centers and radii on three reference disks. |
+| [Scale-space volume blobs](<skimage tools/volume_blobs/README.md>) | Detect a feature with LoG and DoG and recover its physical center on a rotated volume grid. |
 | [scikit-image region measurements](<skimage tools/skimage_region_properties/README.md>) | Measure shape, topology, moments and channel intensities; select a ring and reconstruct its mask. |
 | [Skeletonization and spur pruning](<skimage tools/skeleton_pruning/README.md>) | Extract a binary centerline and visualize the short branches removed from it. |
 | [TSDF mesh extraction](<skimage tools/tsdf_mesh/README.md>) | Fuse posed depth into metric triangles while preserving holes in the observed surface. |

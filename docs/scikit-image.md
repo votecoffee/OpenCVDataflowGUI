@@ -8,7 +8,7 @@ Install the optional tools with the application's Python environment:
 
 These blocks use scikit-image **0.26.x**, alongside OpenCV 5. They are under
 **scikit-image → Measurements**, **Thresholding**, **Segmentation**, **Morphology**,
-**Filtering**, **Edges**, **Spectral**, **Texture**, and **Restoration** in the
+**Filtering**, **Edges**, **Spectral**, **Texture**, **Features**, and **Restoration** in the
 toolbox. Dependencies load when a block runs. A missing package produces a
 contained block error.
 
@@ -636,6 +636,36 @@ and probability outputs by default.
 [Co-occurrence API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.graycomatrix)
 · [Properties API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.graycoprops)
 · [Runnable stripe example](<../examples/skimage tools/cooccurrence_angles/README.md>)
+
+## Scale-space blob detection
+
+**Laplacian of Gaussian blobs** (`skimage.blob_log`) and **Difference of
+Gaussians blobs** (`skimage.blob_dog`) use isotropic or per-axis sigma bounds.
+LoG samples linear or logarithmic scales. DoG uses a ratio between
+successive scales. Both support bright or dark features, absolute and
+relative thresholding, overlap suppression, and border margins.
+**Determinant of Hessian blobs** (`skimage.blob_doh`) uses a box-filter
+approximation for both polarities and starts at a scale of 3 pixels.
+
+The 2D blocks emit source-grid centers and a circle or ellipse collection
+with the native sigma. LoG and DoG estimate radius as √2 times sigma on
+each axis. DoH uses its native sigma as the radius estimate. Centers are
+native pixel indices. Radii and areas represent the detected scale.
+Masks and regions select centers after full-image detection and overlap
+suppression. A minimum count can drive the block judgment.
+
+**Scale-space volume blobs** (`skimage.volume_blobs`) runs LoG or DoG on a
+scalar SimpleITK volume. Sigma is in voxels. It reports XYZ index centers,
+physical centers using the input grid, and radius estimates of √3 times
+sigma along the image axes in voxel and physical units. A volume mask
+must share the input grid. Integer inputs are converted with scikit-image's
+floating-point intensity scaling before detection.
+
+[LoG API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.blob_log)
+· [DoG API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.blob_dog)
+· [DoH API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.blob_doh)
+· [2D disk example](<../examples/skimage tools/scale_space_blobs/README.md>)
+· [Calibrated volume example](<../examples/skimage tools/volume_blobs/README.md>)
 
 ## Region properties
 

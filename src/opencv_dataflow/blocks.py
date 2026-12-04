@@ -1048,6 +1048,7 @@ def builtin_registry():
         RemoveSmallObjects,
     )
     from .skimage_regions import RegionProperties
+    from .skimage_blobs import BlobDoG, BlobDoH, BlobLoG, VolumeBlobs
     from .skimage_frequency import ButterworthFilter, FaridGradient, FFTWindow
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_superpixels import (
@@ -1465,6 +1466,10 @@ def builtin_registry():
         FaridGradient,
         ButterworthFilter,
         FFTWindow,
+        BlobLoG,
+        BlobDoG,
+        BlobDoH,
+        VolumeBlobs,
         SuperpixelsSLIC,
         SuperpixelsLSC,
         SuperpixelsSEEDS,

@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "Three 16-bit reference disks",
+      "parameters": {
+        "path": "assets/disks.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "log",
+      "type": "skimage.blob_log",
+      "name": "Laplacian of Gaussian",
+      "parameters": {
+        "min_sigma": 3,
+        "max_sigma": 17,
+        "threshold": 0.21,
+        "threshold_rel": 0.0,
+        "overlap": 0.5,
+        "minimum_count": 3,
+        "sigma_mode": "isotropic",
+        "min_sigma_axes": [
+          1,
+          1
+        ],
+        "max_sigma_axes": [
+          20,
+          20
+        ],
+        "num_sigma": 15,
+        "log_scale": false,
+        "polarity": "bright",
+        "exclude_border": 0,
+        "exclude_border_axes": []
+      },
+      "position": [
+        365,
+        -260
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "points",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "dog",
+      "type": "skimage.blob_dog",
+      "name": "Difference of Gaussians",
+      "parameters": {
+        "min_sigma": 3,
+        "max_sigma": 17,
+        "threshold": 0.2,
+        "threshold_rel": 0.0,
+        "overlap": 0.5,
+        "minimum_count": 3,
+        "sigma_mode": "isotropic",
+        "min_sigma_axes": [
+          1,
+          1
+        ],
+        "max_sigma_axes": [
+          20,
+          20
+        ],
+        "sigma_ratio": 1.18,
+        "polarity": "bright",
+        "exclude_border": 0,
+        "exclude_border_axes": []
+      },
+      "position": [
+        365,
+        10
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "points",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "doh",
+      "type": "skimage.blob_doh",
+      "name": "Determinant of Hessian",
+      "parameters": {
+        "min_sigma": 4,
+        "max_sigma": 26,
+        "threshold": 0.008,
+        "threshold_rel": 0.0,
+        "overlap": 0.5,
+        "minimum_count": 3,
+        "num_sigma": 23,
+        "log_scale": false
+      },
+      "position": [
+        365,
+        280
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "points",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare scale and position on known disks",
+      "description": "Original synthetic 16-bit fixture by OpenCVDataflowGUI contributors (MIT). Reference disk radii are 7, 12, and 20 pixels.",
+      "parameters": {},
+      "position": [
+        0,
+        -365
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "log",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "dog",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "doh",
+      "input": "image"
+    }
+  ]
+}

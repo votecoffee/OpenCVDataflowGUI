@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "volume",
+      "type": "input.simpleitk",
+      "name": "Read calibrated volume",
+      "parameters": {
+        "path": "assets/gaussian.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "log",
+      "type": "skimage.volume_blobs",
+      "name": "Volume LOG",
+      "parameters": {
+        "min_sigma": 1,
+        "max_sigma": 5,
+        "threshold": 0.13,
+        "threshold_rel": 0.0,
+        "overlap": 0.5,
+        "minimum_count": 1,
+        "sigma_mode": "isotropic",
+        "min_sigma_axes": [
+          1,
+          1,
+          1
+        ],
+        "max_sigma_axes": [
+          20,
+          20,
+          20
+        ],
+        "num_sigma": 10,
+        "log_scale": false,
+        "polarity": "bright",
+        "exclude_border": 0,
+        "exclude_border_axes": [],
+        "method": "blob_log",
+        "sigma_ratio": 1.6
+      },
+      "position": [
+        350,
+        -252
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "blobs",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "dog",
+      "type": "skimage.volume_blobs",
+      "name": "Volume DOG",
+      "parameters": {
+        "min_sigma": 1,
+        "max_sigma": 5,
+        "threshold": 0.13,
+        "threshold_rel": 0.0,
+        "overlap": 0.5,
+        "minimum_count": 1,
+        "sigma_mode": "isotropic",
+        "min_sigma_axes": [
+          1,
+          1,
+          1
+        ],
+        "max_sigma_axes": [
+          20,
+          20,
+          20
+        ],
+        "num_sigma": 10,
+        "log_scale": false,
+        "polarity": "bright",
+        "exclude_border": 0,
+        "exclude_border_axes": [],
+        "method": "blob_dog",
+        "sigma_ratio": 1.6
+      },
+      "position": [
+        350,
+        5
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "blobs",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice",
+      "type": "sitk.to_opencv",
+      "name": "Review the center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 12,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        350,
+        258
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Locate a calibrated volume feature",
+      "description": "Original synthetic 16-bit Gaussian by OpenCVDataflowGUI contributors (MIT). The data uses a rotated frame and voxel spacings of 0.4, 0.7 and 1.8.",
+      "parameters": {},
+      "position": [
+        0,
+        -300
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "volume",
+      "output": "image",
+      "target": "log",
+      "input": "image"
+    },
+    {
+      "source": "volume",
+      "output": "image",
+      "target": "dog",
+      "input": "image"
+    },
+    {
+      "source": "volume",
+      "output": "image",
+      "target": "slice",
+      "input": "image"
+    }
+  ]
+}
