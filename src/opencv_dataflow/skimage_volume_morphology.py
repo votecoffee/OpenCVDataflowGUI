@@ -1,4 +1,4 @@
-"""Native flat morphology for scalar calibrated volumes."""
+"""Native flat morphology and thinning for scalar calibrated volumes."""
 
 import numpy as np
 
@@ -128,4 +128,58 @@ class VolumeMorphology(Block):
         return Result(
             {"image": MedicalImage(native, self.input_payloads["image"]), "info": info},
             message=f"{operation.title()} · {changed:,} changed voxels",
+        )
+
+
+class VolumeSkeletonize(Block):
+    type_id, title = "skimage.skeletonize_volume", "Skeletonize volume"
+    category = block_type = "Image processing"
+    subtype = "Morphology"
+    description = "Thin foreground throughout a calibrated 3D volume using the Lee algorithm."
+    inputs = (
+        Port("image", "sitk"),
+        Port("mask", "sitk", required=False, required_when_connected=True),
+    )
+    outputs = (Port("mask", "sitk"), Port("voxel_count", "number"), Port("info", "data"))
+    input_help = {
+        "image": "Scalar 3D SimpleITK volume. Nonzero voxels are foreground.",
+        "mask": "Optional same-grid mask. Excluded voxels become background before thinning.",
+    }
+    output_help = {
+        "mask": "Binary skeleton on the source grid, with uint8 values of 0 and 255.",
+        "voxel_count": "Number of foreground voxels in the skeleton.",
+        "info": "Method, selected voxel count, and foreground counts before and after thinning.",
+    }
+    payload_reference = "image"
+    parallel_safe = preview_safe = process_inputs_readonly = True
+
+    def process(self, inputs):
+        try:
+            from skimage.morphology import skeletonize
+        except ImportError as exc:
+            raise RuntimeError(INSTALL) from exc
+
+        sitk = sitk_module()
+        source, values = _volume_array(inputs["image"], sitk)
+        selected = _volume_selection(inputs.get("mask"), source, sitk)
+        foreground = values != 0
+        if selected is not None:
+            foreground &= selected
+        skeleton = skeletonize(foreground, method="lee")
+        count = int(np.count_nonzero(skeleton))
+        native = sitk.GetImageFromArray(skeleton.astype(np.uint8) * 255, isVector=False)
+        set_information(native, image_metadata(source))
+        info = {
+            "method": "lee",
+            "selected_voxels": values.size if selected is None else int(np.count_nonzero(selected)),
+            "foreground_voxels": int(np.count_nonzero(foreground)),
+            "skeleton_voxels": count,
+        }
+        return Result(
+            {
+                "mask": MedicalImage(native, self.input_payloads["image"]),
+                "voxel_count": count,
+                "info": info,
+            },
+            message=f"Lee · {count:,} skeleton voxels",
         )

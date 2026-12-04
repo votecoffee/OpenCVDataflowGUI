@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load branched tube",
+      "parameters": {
+        "path": "assets/branched_tube.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        195
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "skeleton",
+      "type": "skimage.skeletonize_volume",
+      "name": "Thin with Lee",
+      "description": "Thin foreground throughout a calibrated 3D volume using the Lee algorithm.",
+      "parameters": {},
+      "position": [
+        345,
+        195
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "voxel_count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "mask"
+    },
+    {
+      "id": "before",
+      "type": "sitk.to_opencv",
+      "name": "Tube center slice",
+      "parameters": {
+        "axis": "y",
+        "slice_index": 10,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        690,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "after",
+      "type": "sitk.to_opencv",
+      "name": "Skeleton center slice",
+      "parameters": {
+        "axis": "y",
+        "slice_index": 10,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        690,
+        195
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare tube and skeleton",
+      "description": "Original synthetic tube by OpenCVDataflowGUI contributors (MIT). Lee thinning reduces 1,050 foreground voxels to a connected skeleton of 39. Both previews show the same XZ slice.",
+      "parameters": {},
+      "position": [
+        0,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "before",
+      "input": "image"
+    },
+    {
+      "source": "skeleton",
+      "output": "mask",
+      "target": "after",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "skeleton",
+      "input": "image"
+    }
+  ]
+}

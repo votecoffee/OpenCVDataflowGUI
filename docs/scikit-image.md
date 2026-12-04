@@ -1344,6 +1344,22 @@ The input limit is 2,097,152 voxels with a separate footprint work limit.
 [Native morphology API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.erosion)
 · [Runnable 3D morphology example](<../examples/skimage tools/volume_morphology/README.md>)
 
+## Volume skeletonization
+
+**Skeletonize volume** (`skimage.skeletonize_volume`) runs Lee thinning
+throughout a scalar 3D SimpleITK volume of up to 2,097,152 voxels. Nonzero
+samples are foreground. To restrict the input, connect a mask on the same
+physical grid. Excluded voxels become background before thinning, so a
+mask that cuts across a branch can change its skeleton.
+
+The output is a uint8 mask with values of 0 or 255. It retains the input
+geometry, metadata and ticket. Lee thinning works in voxel coordinates.
+The voxel count reports the size of the skeleton in samples. Extract
+matching source and output slices to inspect the result.
+
+[Native skeletonization API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.skeletonize)
+· [Runnable 3D skeleton example](<../examples/skimage tools/volume_skeletonization/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

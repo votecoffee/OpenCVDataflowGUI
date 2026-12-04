@@ -1,7 +1,7 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **93 available**, **4 to extend**,
+scikit-image 0.26 integration. The audit records **94 available**, **3 to extend**,
 and **4 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
@@ -250,7 +250,7 @@ the Frangi and Hessian alpha parameter using both tubes and sheet-like structure
 | SK-092 | `morphology.dilation` | Available | The same block applies dilation using the shared volume footprint and XYZ anchor contract. |
 | SK-093 | `morphology.opening` | Available | The native opening removes an isolated bright voxel in the saved 3D example. |
 | SK-094 | `morphology.closing` | Available | The native closing fills a dark voxel gap in the saved 3D example. |
-| SK-095 | `morphology.skeletonize` on volumes | Extend | `inspect.skeletonize` uses Lee for 2D masks today. Add a volume block or typed volume path that runs Lee over the full voxel grid. |
+| SK-095 | `morphology.skeletonize` on volumes | Available | `skimage.skeletonize_volume` thins scalar volumes using Lee with optional same-grid input selection. It emits a calibrated binary volume and voxel counts. The saved example checks a branch spanning multiple slices. |
 | SK-096 | `morphology.ball` | Planned | Add a ball footprint with strict-radius and decomposition controls where supported. |
 | SK-097 | `morphology.octahedron` | Planned | Add an octahedral footprint with an explicit voxel radius. |
 | SK-098 | Cube footprint | Planned | Implement cube and cuboid presets with `morphology.footprint_rectangle` in 0.26. |
