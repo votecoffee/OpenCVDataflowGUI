@@ -1062,6 +1062,7 @@ def builtin_registry():
     from .skimage_hough_line import SkimageHoughLine, SkimageProbabilisticHoughLine
     from .skimage_pyramids import SkimageGaussianPyramid, SkimageLaplacianPyramid
     from .skimage_radon import FilteredBackProjection, SkimageRadonProjection
+    from .skimage_sart import SkimageSartReconstruction
     from .skimage_hessian import HessianDeterminant, VolumeHessianDeterminant
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_superpixels import (
@@ -1502,6 +1503,7 @@ def builtin_registry():
         SkimageLaplacianPyramid,
         SkimageRadonProjection,
         FilteredBackProjection,
+        SkimageSartReconstruction,
         TVL1Flow,
         IterativeLKFlow,
         VolumeFlow,

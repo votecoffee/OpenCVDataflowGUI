@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **73 available**, **4 to extend**,
-and **24 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **74 available**, **4 to extend**,
+and **23 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -170,7 +170,8 @@ with a configurable gap and seed. Gaussian pyramids and Laplacian detail
 bands preserve pixel-center transforms at fractional scales. Radon projections
 publish sampled angles and detector coordinates. Filtered back projection
 reconstructs on the source coordinate frame and verifies against a known
-phantom. Continue with iterative SART reconstruction.
+phantom. SART adds iterative refinement with optional detector shifts and
+forward-projection residuals.
 Validate synthetic translations, control-point warps, displacement fields, and
 analytic or labeled reconstruction phantoms. Preserve transform direction, flow
 component order, pixel-center convention, and validity masks through downstream
@@ -194,7 +195,7 @@ warps and measurements. Keep sinogram detector and angle axes explicit.
 | SK-072 | `transform.pyramid_laplacian` | Available | `skimage.pyramid_laplacian` emits signed detail at each scale, with padding and sample-unit controls, per-level geometry, and a zero-centered preview. |
 | SK-073 | `transform.radon` | Available | `skimage.radon` emits a framed sinogram, sampled angles, detector coordinates and source-grid peak lines. The shared phantom validates both scikit-image and OpenCV at cardinal angles. |
 | SK-074 | `transform.iradon` | Available | `skimage.iradon` reconstructs raw sinograms with configurable filters, interpolation, support and size. It reads attached angles, places the reconstruction on the source frame, and emits a geometric support mask. |
-| SK-075 | `transform.iradon_sart` | Planned | Support a bounded number of SART updates with relaxation, initial image and projection shifts. Record iteration and reprojection diagnostics. |
+| SK-075 | `transform.iradon_sart` | Available | `skimage.iradon_sart` runs bounded SART passes with relaxation, clipping, an optional initial image and detector shifts. It emits an iteration history and optional forward projection and residual. |
 
 ## 6. Color and intensity
 

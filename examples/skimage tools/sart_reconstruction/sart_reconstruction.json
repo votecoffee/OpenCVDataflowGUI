@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "phantom",
+      "type": "input.file",
+      "name": "Load reference phantom",
+      "parameters": {
+        "path": "assets/phantom.tiff",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "radon",
+      "type": "skimage.radon",
+      "name": "Sample 30 projections",
+      "description": "Build a sinogram with explicit angle and detector-bin coordinates.",
+      "parameters": {
+        "start_angle": 0.0,
+        "end_angle": 180.0,
+        "angle_step": 6,
+        "circle_crop": true,
+        "peak_polarity": "positive",
+        "maximum_peaks": 0,
+        "minimum_strength": 0.0,
+        "angle_separation": 5.0,
+        "distance_separation": 4,
+        "angle_degrees": [],
+        "preserve_range": true
+      },
+      "position": [
+        305,
+        235
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "projection",
+        "preview",
+        "axes"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "sart",
+      "type": "skimage.iradon_sart",
+      "name": "Reconstruct in four passes",
+      "description": "Run iterative reconstruction and measure its agreement with the sinogram.",
+      "parameters": {
+        "angle_degrees": [],
+        "iterations": 4,
+        "relaxation": 0.15,
+        "projection_shifts": [],
+        "clip": [
+          0.0,
+          25000.0
+        ],
+        "working_depth": "auto",
+        "reprojection": "each_iteration",
+        "initial_alignment": "same_frame"
+      },
+      "position": [
+        646,
+        235
+      ],
+      "exposed_inputs": [
+        "sinogram"
+      ],
+      "exposed_outputs": [
+        "image",
+        "support_mask",
+        "reprojection",
+        "residual",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "error",
+      "type": "inspect.image_quality",
+      "name": "Check phantom RMSE",
+      "parameters": {
+        "metric": "rmse",
+        "mask_alignment": "same_frame",
+        "check_threshold": true,
+        "threshold": 850.0,
+        "peak_value": 255.0
+      },
+      "position": [
+        965,
+        0
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Sparse-view reconstruction",
+      "description": "Original synthetic phantom by OpenCVDataflowGUI contributors (MIT). Sample 30 projections, reconstruct in four passes and compare the recovered image with the known phantom inside its circular support.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "phantom",
+      "output": "image",
+      "target": "radon",
+      "input": "image"
+    },
+    {
+      "source": "radon",
+      "output": "projection",
+      "target": "sart",
+      "input": "sinogram"
+    },
+    {
+      "source": "phantom",
+      "output": "image",
+      "target": "error",
+      "input": "image_a"
+    },
+    {
+      "source": "sart",
+      "output": "image",
+      "target": "error",
+      "input": "image_b"
+    },
+    {
+      "source": "sart",
+      "output": "support_mask",
+      "target": "error",
+      "input": "mask"
+    }
+  ]
+}

@@ -187,6 +187,44 @@ def _source_geometry(axes):
     return size, origin, spatial
 
 
+def _read_sinogram(source):
+    sinogram = image_value(
+        source,
+        (np.uint8, np.uint16, np.int16, np.int32, np.float32, np.float64),
+        require_finite=False,
+    )
+    if (
+        sinogram.ndim != 2
+        or image_format(source) != "gray"
+        or not 2 <= sinogram.shape[0] <= MAX_SIDE
+        or not 1 <= sinogram.shape[1] <= _MAX_ANGLES
+    ):
+        raise ValidationError("Use a scalar sinogram with 2–4,096 detectors and 1–1,440 angles")
+    return sinogram
+
+
+def _reconstruction_grid(block_id, side, origin, spatial):
+    if spatial is None:
+        return {"spatial": frame([side, side], f"{block_id}:reconstruction")}, None
+    offset = [origin[0] - side // 2, origin[1] - side // 2]
+    placement = np.eye(3)
+    placement[:2, 2] = offset
+    return moved_payload({"spatial": spatial}, placement, [side, side]), offset
+
+
+def _reconstruction_support(side, circle):
+    mask = np.full((side, side), 255, np.uint8)
+    if circle:
+        center = side // 2
+        y, x = np.ogrid[:side, :side]
+        mask[(x - center) ** 2 + (y - center) ** 2 > center**2] = 0
+    return mask
+
+
+def _reconstruction_preview(image):
+    return {"Reconstruction": cv2.normalize(image, None, 0, 255, cv2.NORM_MINMAX, dtype=cv2.CV_8U)}
+
+
 class FilteredBackProjection(Block):
     type_id, title = "skimage.iradon", "Filtered back projection"
     category = block_type = "Inspection"
@@ -242,19 +280,8 @@ class FilteredBackProjection(Block):
             raise ValidationError("Preserve range must be on or off", "preserve_range")
 
     def process(self, inputs):
-        source, p = inputs["sinogram"], self.parameters
-        sinogram = image_value(
-            source,
-            (np.uint8, np.uint16, np.int16, np.int32, np.float32, np.float64),
-            require_finite=False,
-        )
-        if (
-            sinogram.ndim != 2
-            or image_format(source) != "gray"
-            or not 2 <= sinogram.shape[0] <= MAX_SIDE
-            or not 1 <= sinogram.shape[1] <= _MAX_ANGLES
-        ):
-            raise ValidationError("Use a scalar sinogram with 2–4,096 detectors and 1–1,440 angles")
+        p = self.parameters
+        sinogram = _read_sinogram(inputs["sinogram"])
         rows, columns = sinogram.shape
         axes, angles = _sinogram_axes(
             inputs, self.input_payloads["sinogram"], sinogram.shape, p["angle_degrees"]
@@ -295,18 +322,8 @@ class FilteredBackProjection(Block):
         )
         if not np.isfinite(output).all():
             raise ValidationError("Back projection returned nonfinite values")
-        center = side // 2
-        support = np.full((side, side), 255, np.uint8)
-        if circle:
-            y, x = np.ogrid[:side, :side]
-            support[(x - center) ** 2 + (y - center) ** 2 > center**2] = 0
-        if spatial is None:
-            context, offset = {"spatial": frame([side, side], f"{self.id}:reconstruction")}, None
-        else:
-            offset = [origin[0] - center, origin[1] - center]
-            placement = np.eye(3)
-            placement[:2, 2] = offset
-            context = moved_payload({"spatial": spatial}, placement, [side, side])
+        support = _reconstruction_support(side, circle)
+        context, offset = _reconstruction_grid(self.id, side, origin, spatial)
         outputs = {
             "image": ImageArray(output, "gray"),
             "support_mask": ImageArray(support, "gray"),
@@ -319,14 +336,9 @@ class FilteredBackProjection(Block):
                 "source_offset": offset,
             },
         }
-        graphics = {}
-        if self.capture_graphics:
-            graphics["Reconstruction"] = cv2.normalize(
-                output, None, 0, 255, cv2.NORM_MINMAX, dtype=cv2.CV_8U
-            )
         return Result(
             outputs,
             payloads={name: context for name in outputs},
-            graphics=graphics,
+            graphics=_reconstruction_preview(output) if self.capture_graphics else {},
             message=f"{side} × {side} reconstruction from {columns} projections",
         )

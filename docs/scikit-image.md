@@ -1045,6 +1045,27 @@ The block checks the attached axes and rejects a tagged sinogram preview.
 [Native inverse Radon API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.iradon)
 · [Runnable reconstruction example](<../examples/skimage tools/filtered_back_projection/README.md>)
 
+## SART reconstruction
+
+**SART reconstruction** (`skimage.iradon_sart`) takes raw sinograms from a
+projection block or imported detector samples with one angle per column. It
+runs 1–16 passes, with controls for relaxation, clip bounds, working precision
+and signed shifts in detector pixels. A wired shift list takes precedence over
+the saved list. The optional initial estimate must be monochrome and match the
+detector-sized square grid. Choose **pixel_grid** to align an independent
+image by pixel index. The block works on a private copy of the estimate.
+
+The floating-point reconstruction keeps the source frame and ticket when
+available. The block can measure the agreement with the sinogram after each
+pass or only after the last pass. It projects the image inside the circular
+support with scikit-image Radon, samples the prediction at the shifted
+detector positions, and reports the RMSE of measured minus predicted samples.
+The final prediction and signed residual use the input detector grid. Select
+**off** to skip forward projections while retaining the per-pass update RMSE.
+
+[Native SART API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.iradon_sart)
+· [Runnable SART example](<../examples/skimage tools/sart_reconstruction/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
