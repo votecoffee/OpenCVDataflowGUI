@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "16-bit panel",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "frangi",
+      "type": "skimage.frangi",
+      "name": "Frangi vesselness",
+      "parameters": {
+        "sigmas": [
+          1,
+          2,
+          4
+        ],
+        "polarity": "dark",
+        "border": "reflect",
+        "border_value": 0.0,
+        "beta": 0.5,
+        "gamma_mode": "auto",
+        "gamma": 15.0
+      },
+      "position": [
+        390,
+        -312
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "meijering",
+      "type": "skimage.meijering",
+      "name": "Meijering curvilinear response",
+      "parameters": {
+        "sigmas": [
+          1,
+          2,
+          4
+        ],
+        "polarity": "dark",
+        "border": "reflect",
+        "border_value": 0.0,
+        "alpha_mode": "auto",
+        "alpha": 0.3333333333333333
+      },
+      "position": [
+        390,
+        -84
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sato",
+      "type": "inspect.multiscale_ridges",
+      "name": "Sato strength and scale",
+      "parameters": {
+        "sigmas": [
+          1,
+          2,
+          4
+        ],
+        "polarity": "dark",
+        "border": "reflect",
+        "border_value": 0.0
+      },
+      "position": [
+        390,
+        144
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "scale"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "hessian",
+      "type": "skimage.hessian",
+      "name": "Hybrid Hessian convention",
+      "parameters": {
+        "sigmas": [
+          1,
+          2,
+          4
+        ],
+        "polarity": "dark",
+        "border": "reflect",
+        "border_value": 0.0,
+        "beta": 0.5,
+        "gamma_mode": "fixed",
+        "gamma": 1200.0
+      },
+      "position": [
+        390,
+        372
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare ridge responses",
+      "description": "Original synthetic 16-bit image by OpenCVDataflowGUI contributors (MIT). Two straight dark ridges of equal contrast have different widths. A bright curved ridge provides an opposite-polarity feature.",
+      "parameters": {},
+      "position": [
+        0,
+        -320
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "frangi",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "meijering",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "sato",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "hessian",
+      "input": "image"
+    }
+  ]
+}

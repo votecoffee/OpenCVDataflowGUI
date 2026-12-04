@@ -853,7 +853,7 @@ def builtin_registry():
         ValidateMulticameraRig,
     )
     from .multipage_blocks import MULTIPAGE_BLOCKS
-    from .multiscale_ridges import MultiscaleRidges
+    from .multiscale_ridges import FrangiRidges, HessianRidges, MeijeringRidges, MultiscaleRidges
     from .multiscale_super_resolution import MultiScaleSuperResolution
     from .adaptive_foreground import ADAPTIVE_FOREGROUND_BLOCKS
     from .native_background import NATIVE_BACKGROUND_BLOCKS
@@ -1458,6 +1458,9 @@ def builtin_registry():
         RidgeResponse,
         StructureTensor,
         MultiscaleRidges,
+        FrangiRidges,
+        MeijeringRidges,
+        HessianRidges,
         SuperpixelsSLIC,
         SuperpixelsLSC,
         SuperpixelsSEEDS,

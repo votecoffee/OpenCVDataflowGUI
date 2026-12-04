@@ -25,6 +25,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Convex hull masks](convex_hull_masks/README.md) | Compare a global hull and a per-object union with an explicit overlap mask. |
 | [Component tree and area opening](area_opening/README.md) | Reuse a single max-tree to remove small bright features at two area cutoffs. |
 | [Area closing and diameter filters](component_attribute_filters/README.md) | Share a dark tree across closing filters and preserve thin streaks by their extent. |
+| [Ridge filter comparison](ridge_comparison/README.md) | Compare three normalized ridge responses with Sato strength and winning scale. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **45 available**, **4 to extend**,
-and **52 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **48 available**, **4 to extend**,
+and **49 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -120,6 +120,8 @@ parent/traversal arrays to the input image, connectivity, and inversion policy.
 
 Reuse feature collection geometry and mask-aware measurement where applicable.
 Qualify scale and location units, polarity, sampling support, and stable ordering.
+The 2D ridge comparison verifies native responses and the strongest Sato scale
+on a panel with narrow, broad, and curved ridges. Continue with Farid gradients.
 Native blob detectors report centers and filter scales. Radius needs a
 method- and dimension-specific conversion. Any subpixel refinement should be an
 explicit option with its own accuracy test. [Feature API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html)
@@ -127,10 +129,10 @@ explicit option with its own accuracy test. [Feature API](https://scikit-image.o
 
 | ID | Tool | Status | Work or existing coverage |
 | --- | --- | --- | --- |
-| SK-044 | `filters.frangi` | Planned | Expose scales, polarity, and vesselness controls. Compare response on tubes and sheet-like structures. |
-| SK-045 | `filters.meijering` | Planned | Expose scales and polarity for thin curvilinear structures. |
+| SK-044 | `filters.frangi` on 2D images | Available | `skimage.frangi` exposes Gaussian scales, polarity, beta, automatic or fixed gamma, and border controls. |
+| SK-045 | `filters.meijering` on 2D images | Available | `skimage.meijering` exposes scales, polarity, automatic or fixed eigenvalue weighting, and border controls. |
 | SK-046 | `filters.sato` on 2D images | Available | `inspect.multiscale_ridges` calls Sato and emits the strongest response and its scale. |
-| SK-047 | `filters.hessian` | Planned | Add the hybrid Hessian ridge response with native range and polarity controls. |
+| SK-047 | `filters.hessian` on 2D images | Available | `skimage.hessian` exposes scales, polarity, beta and gamma, and preserves native zero-to-one response mapping. |
 | SK-048 | `filters.farid` | Planned | Expose rotation-consistent gradient magnitude and native axis selection. Verify rotated synthetic edges. |
 | SK-049 | `filters.butterworth` | Planned | Expose native low-pass and high-pass modes, order, cutoff and padding. Define band-pass as a two-cutoff composition. |
 | SK-050 | `filters.window` | Planned | Generate Hann, Hamming, and other supported FFT windows for explicit spatial axes. Emit coefficients and optionally the windowed image. |
@@ -207,6 +209,8 @@ Rank filtering supports 3D operation by operation. The installed 0.26.0 probe
 accepted 3D mean, median, minimum, maximum, entropy and gradient, and rejected
 3D bilateral mean. Qualify the supported operations independently. Lee thinning
 provides a 3D skeleton. The 2D medial-axis distance output has its own contract.
+For volumetric ridge filtering, qualify Gaussian scale on anisotropic grids and
+the Frangi and Hessian alpha parameter using both tubes and sheet-like structures.
 [Filters API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html)
 · [Rank API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.rank.html)
 · [Morphology API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html)

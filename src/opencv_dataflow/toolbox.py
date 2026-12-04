@@ -363,6 +363,9 @@ _NATIVE_NAMES = {
     "cv.adaptive_threshold": ("adaptiveThreshold",),
     "cv.local_threshold": ("niBlackThreshold", "Sauvola", "Wolf", "NICK"),
     "inspect.multiscale_ridges": ("Sato", "tubeness", "Hessian", "crack"),
+    "skimage.frangi": ("vesselness", "tubeness", "Hessian", "crack"),
+    "skimage.meijering": ("tubeness", "Hessian", "crack"),
+    "skimage.hessian": ("vesselness", "tubeness", "crack"),
     "cv.ridge_response": ("RidgeDetectionFilter_create", "Hessian", "crack"),
     "cv.slic_superpixels": ("createSuperpixelSLIC", "SLICO", "MSLIC"),
     "cv.lsc_superpixels": ("createSuperpixelLSC", "Linear Spectral Clustering"),
@@ -444,6 +447,8 @@ def block_entry(block):
     elif file == "skimage_thresholds":
         path = ("scikit-image", "Thresholding")
     elif file in ("skimage_labels", "random_walker"):
+        path = ("scikit-image", subtype)
+    elif type_id.startswith("skimage."):
         path = ("scikit-image", subtype)
     elif file == "skeleton":
         family = "Graph" if type_id == "inspect.prune_skeleton" else "Morphology"

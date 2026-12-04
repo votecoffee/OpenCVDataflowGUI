@@ -5321,9 +5321,10 @@ and contained errors. Both public examples also passed installed CLI runs in
 Debug and Lean profiles. No broad regression run was needed for this increment.
 
 The [scikit-image roadmap](scikit-image-roadmap.md) tracks 101 requested tool
-and dimension contracts across seven milestones. It records 45 available,
-4 to extend, and 52 planned. Grayscale area and diameter filters reuse
-source-bound component trees. The next milestone starts with ridge filters.
+and dimension contracts across seven milestones. It records 48 available,
+4 to extend, and 49 planned. Grayscale area and diameter filters reuse
+source-bound component trees. Frangi, Meijering, Sato and hybrid Hessian
+cover 2D ridge filtering. Farid gradients are next.
 Volume work shares physical-grid and sample data contracts with the SimpleITK track.
 
 The [optional vision backend roadmap](optional-vision-backends-roadmap.md)

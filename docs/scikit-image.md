@@ -8,8 +8,8 @@ Install the optional tools with the application's Python environment:
 
 These blocks use scikit-image **0.26.x**, alongside OpenCV 5. They are under
 **scikit-image → Measurements**, **Thresholding**, **Segmentation**, **Morphology**,
-and **Restoration** in the toolbox. Dependencies load when a block runs. A
-missing package produces a contained block error. Existing skeleton and ridge tools remain available.
+**Filtering**, and **Restoration** in the toolbox. Dependencies load when a
+block runs. A missing package produces a contained block error.
 
 See the [scikit-image roadmap](scikit-image-roadmap.md) for requested additions,
 existing overlap, priorities, and the separate volume processing milestone.
@@ -555,6 +555,34 @@ inversion. The blocks accept finite grayscale images with axes of 3 to
 · [Native diameter closing API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.diameter_closing)
 · [Area opening example](<../examples/skimage tools/area_opening/README.md>)
 · [Area closing and diameter filters example](<../examples/skimage tools/component_attribute_filters/README.md>)
+
+## Ridge response filters
+
+**Frangi ridge response** (`skimage.frangi`) compares Hessian eigenvalues across
+Gaussian scales. Beta controls sensitivity to blob-like structures. Automatic
+gamma uses half the maximum Hessian norm at the first listed scale, so its
+position in the list matters. Fixed gamma uses the configured intensity scale.
+**Hybrid Hessian response** (`skimage.hessian`) uses the same controls and
+defaults to fixed gamma at 15. The native hybrid maps zero Frangi responses
+to one. A flat background can therefore return one.
+
+**Meijering ridge response** (`skimage.meijering`) normalizes curvilinear
+response at each scale and combines scales by maximum. Alpha sets the weight
+of the other Hessian eigenvalue. Automatic mode uses one third on 2D images.
+**Multiscale ridge response** (`inspect.multiscale_ridges`) uses native Sato
+with dark, bright, or both polarities. It emits response in grayscale intensity
+units and the strongest Gaussian scale in pixels.
+
+All four blocks use 2D image grids and support masking the output with a
+region or mask. Full-source neighborhoods still contribute to the result,
+including the automatic normalization. Sigma values are Gaussian settings in
+pixels. Frangi, Meijering and hybrid Hessian emit float32 scores in [0, 1].
+
+[Frangi API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.frangi)
+· [Meijering API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.meijering)
+· [Sato API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.sato)
+· [Hybrid Hessian API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.hessian)
+· [Runnable comparison](<../examples/skimage tools/ridge_comparison/README.md>)
 
 ## Region properties
 
