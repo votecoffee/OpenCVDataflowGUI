@@ -486,6 +486,37 @@ Connect the mask to Connected Components for one measurement per region.
 · [Native local minima](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.local_minima)
 · [Runnable comparison](<../examples/skimage tools/local_extrema/README.md>)
 
+## Convex hull masks
+
+**Convex hull of mask** (`skimage.convex_hull_image`) fits one 2D hull
+around the foreground of an integer mask, including gaps between objects.
+Use half-pixel offsets to include pixel extent or fit centers only. The
+**Include borders** switch controls samples exactly on the hull boundary.
+Center-only fitting returns an empty raster for collinear foreground.
+
+**Convex hulls of connected objects** (`skimage.convex_hull_object`) uses
+4- or 8-neighbor connectivity to find the input objects. It fits each hull
+within its object's bounding box and unions the results. The **Overlap**
+output shows positions covered by two or more hulls. Both 2D blocks can use
+an optional mask or region to select input samples. **Clip to selection**
+also applies that selection to the output raster.
+
+**Convex hull of volume mask** (`skimage.convex_hull_volume`) fits one 3D
+hull to a scalar integer SimpleITK image with noncoplanar foreground
+centers. It exposes half-voxel offsets and a facet tolerance in voxel
+coordinates. It returns an empty mask with a degenerate result flag if
+the foreground lies in a plane or line. The hull and added voxels keep
+the source spacing, origin, and direction.
+
+All three blocks report area or volume in sample counts. **Added** marks
+the output samples outside the contributing foreground. Grid size, object
+count, and hull work are bounded.
+
+[Native global hull](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.convex_hull_image)
+· [Native per-object hull](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.convex_hull_object)
+· [2D comparison](<../examples/skimage tools/convex_hull_masks/README.md>)
+· [Volume example](<../examples/SimpleITK Tools/convex_hull_volume/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

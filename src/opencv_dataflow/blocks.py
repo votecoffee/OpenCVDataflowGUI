@@ -1027,6 +1027,7 @@ def builtin_registry():
     )
     from .random_walker import RandomWalker, RandomWalkerVolume
     from .skimage_deconvolution import RichardsonLucy, UnsupervisedWiener, WienerHunt
+    from .skimage_hulls import ConvexHullImage, ConvexHullObjects, ConvexHullVolume
     from .skimage_inpainting import InpaintBiharmonic
     from .skimage_labels import ClearBorder, ExpandLabels, JoinSegmentations, RelabelSequential
     from .skimage_morphology import (
@@ -1428,6 +1429,9 @@ def builtin_registry():
         HMinima,
         LocalMaxima,
         LocalMinima,
+        ConvexHullImage,
+        ConvexHullObjects,
+        ConvexHullVolume,
         ChromaticModel,
         LoadChromaticModel,
         CorrectChromaticAberration,

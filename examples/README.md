@@ -588,6 +588,7 @@ Measurements, thresholding, restoration, morphology and mesh extraction using sc
 | [Small objects and holes](<skimage tools/size_cleanup/README.md>) | Compare connectivity when removing small objects and filling holes on a binary plate. |
 | [Height-based extrema](<skimage tools/height_extrema/README.md>) | Compare bright peaks and dark basins with known contrast on a 16-bit fixture. |
 | [Local maxima and minima](<skimage tools/local_extrema/README.md>) | Compare plateau masks and coordinates when diagonal neighbors and border settings change. |
+| [Convex hull masks](<skimage tools/convex_hull_masks/README.md>) | Compare a global hull with the union and overlap of per-object hulls. |
 | [scikit-image region measurements](<skimage tools/skimage_region_properties/README.md>) | Measure shape, topology, moments and channel intensities; select a ring and reconstruct its mask. |
 | [Skeletonization and spur pruning](<skimage tools/skeleton_pruning/README.md>) | Extract a binary centerline and visualize the short branches removed from it. |
 | [TSDF mesh extraction](<skimage tools/tsdf_mesh/README.md>) | Fuse posed depth into metric triangles while preserving holes in the observed surface. |
@@ -608,6 +609,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Morphological active contour volume](<SimpleITK Tools/morphological_contour_volume/README.md>) | Compare two active contour methods against a known ellipsoid and review a mask slice. |
 | [SLIC supervoxels](<SimpleITK Tools/slic_volume/README.md>) | Segment a masked scalar volume using physical spacing and review the label and boundary slices. |
 | [Morphological reconstruction volume](<SimpleITK Tools/reconstruction_volume/README.md>) | Use 6 or 26 neighbors to reconstruct a seeded volume and compare the reconstructed slices. |
+| [Convex hull volume](<SimpleITK Tools/convex_hull_volume/README.md>) | Fill the span between two blocks and inspect the hull and added voxel slices. |
 
 ## Custom tools
 

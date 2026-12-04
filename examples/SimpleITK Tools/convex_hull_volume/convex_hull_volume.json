@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Two disjoint 3D blocks",
+      "parameters": {
+        "path": "assets/two_blocks.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "hull",
+      "type": "skimage.convex_hull_volume",
+      "name": "Fill between blocks",
+      "parameters": {
+        "offset_coordinates": true,
+        "tolerance": 1e-10
+      },
+      "position": [
+        330,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "added",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice",
+      "type": "sitk.to_opencv",
+      "name": "Hull center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        660,
+        -65
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "added_slice",
+      "type": "sitk.to_opencv",
+      "name": "Added voxel slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        660,
+        190
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Convex hull masks",
+      "description": "Original synthetic fixtures by OpenCVDataflowGUI contributors (MIT). The added mask shows how the hull extends beyond the source foreground.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "hull",
+      "input": "image"
+    },
+    {
+      "source": "hull",
+      "output": "mask",
+      "target": "slice",
+      "input": "image"
+    },
+    {
+      "source": "hull",
+      "output": "added",
+      "target": "added_slice",
+      "input": "image"
+    }
+  ]
+}

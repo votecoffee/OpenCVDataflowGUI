@@ -5321,9 +5321,9 @@ and contained errors. Both public examples also passed installed CLI runs in
 Debug and Lean profiles. No broad regression run was needed for this increment.
 
 The [scikit-image roadmap](scikit-image-roadmap.md) tracks 101 requested tool
-and dimension contracts across seven milestones. It records 38 available,
-4 to extend, and 59 planned. Local maxima and minima expose plateau masks,
-coordinates, connectivity, and border handling. Convex hull masks are next.
+and dimension contracts across seven milestones. It records 40 available,
+4 to extend, and 57 planned. Convex hulls cover global and per-object masks
+in 2D and global hulls on calibrated volumes. Component trees are next.
 Volume work shares physical-grid and sample data contracts with the SimpleITK track.
 
 The [optional vision backend roadmap](optional-vision-backends-roadmap.md)

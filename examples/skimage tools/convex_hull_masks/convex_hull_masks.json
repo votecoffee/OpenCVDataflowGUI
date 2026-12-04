@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "silhouette",
+      "type": "input.file",
+      "name": "Three objects, one inside a U",
+      "parameters": {
+        "path": "assets/silhouette.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "global",
+      "type": "skimage.convex_hull_image",
+      "name": "Hull across all objects",
+      "parameters": {
+        "clip_to_selection": false,
+        "offset_coordinates": true,
+        "include_borders": true
+      },
+      "position": [
+        335,
+        -91
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "added",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "objects",
+      "type": "skimage.convex_hull_object",
+      "name": "Hull per connected object",
+      "parameters": {
+        "clip_to_selection": false,
+        "connectivity": "4"
+      },
+      "position": [
+        335,
+        172
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "added",
+        "info",
+        "overlap"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Convex hull masks",
+      "description": "Original synthetic fixtures by OpenCVDataflowGUI contributors (MIT). The added mask shows how the hull extends beyond the source foreground.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "silhouette",
+      "output": "image",
+      "target": "global",
+      "input": "image"
+    },
+    {
+      "source": "silhouette",
+      "output": "image",
+      "target": "objects",
+      "input": "image"
+    }
+  ]
+}
