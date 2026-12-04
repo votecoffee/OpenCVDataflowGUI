@@ -589,6 +589,7 @@ Measurements, thresholding, restoration, morphology and mesh extraction using sc
 | [Height-based extrema](<skimage tools/height_extrema/README.md>) | Compare bright peaks and dark basins with known contrast on a 16-bit fixture. |
 | [Local maxima and minima](<skimage tools/local_extrema/README.md>) | Compare plateau masks and coordinates when diagonal neighbors and border settings change. |
 | [Convex hull masks](<skimage tools/convex_hull_masks/README.md>) | Compare a global hull with the union and overlap of per-object hulls. |
+| [Component tree and area opening](<skimage tools/area_opening/README.md>) | Reuse a component tree across two area filters on a 16-bit panel. |
 | [scikit-image region measurements](<skimage tools/skimage_region_properties/README.md>) | Measure shape, topology, moments and channel intensities; select a ring and reconstruct its mask. |
 | [Skeletonization and spur pruning](<skimage tools/skeleton_pruning/README.md>) | Extract a binary centerline and visualize the short branches removed from it. |
 | [TSDF mesh extraction](<skimage tools/tsdf_mesh/README.md>) | Fuse posed depth into metric triangles while preserving holes in the observed surface. |

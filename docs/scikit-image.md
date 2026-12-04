@@ -517,6 +517,33 @@ count, and hull work are bounded.
 · [2D comparison](<../examples/skimage tools/convex_hull_masks/README.md>)
 · [Volume example](<../examples/SimpleITK Tools/convex_hull_volume/README.md>)
 
+## Component trees and area opening
+
+**Build component tree** (`skimage.max_tree`) records how connected regions
+merge as the grayscale threshold changes. It emits a parent-index image and
+a reusable **Tree** packet containing the parent map and traversal. Both hold
+zero-based, row-major pixel indices. Every parent precedes its children in
+the traversal. The packet holds the source raster digest, 4- or 8-neighbor
+connectivity, and polarity. Bright builds on source intensities. Dark builds
+on scikit-image's inversion of the source.
+
+**Grayscale area opening** (`skimage.area_opening`) lowers bright components
+smaller than **Area threshold** to their surrounding intensity level. It
+keeps components equal to the cutoff, and it retains the source dtype and
+pixel grid. Connect a bright tree built with the same connectivity and exact
+source pixel values and dtype to reuse it. Compare **tree_reused** in the
+information output. The block also builds a tree when its tree input is
+unwired.
+
+A mask or region limits where area opening writes changes. It measures
+component size on the full image. The **Changed** mask identifies lowered
+pixels. The blocks accept finite grayscale images of at least 3×3 pixels
+and up to 2.1 million pixels.
+
+[Native max-tree API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.max_tree)
+· [Native area opening API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.area_opening)
+· [Runnable comparison](<../examples/skimage tools/area_opening/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

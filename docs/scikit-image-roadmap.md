@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **40 available**, **4 to extend**,
-and **57 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **42 available**, **4 to extend**,
+and **55 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -87,8 +87,9 @@ Reconstruction preserves the boundaries of seeded structures in images and
 calibrated volumes. The size cleanup example compares inclusive cutoffs and
 connectivity for objects and holes. The extrema examples measure bright and
 dark plateaus by intensity difference or local topology. Convex hulls cover
-global and per-object image masks and calibrated volume masks. Continue
-with component trees.
+global and per-object image masks and calibrated volume masks. Area opening
+reuses one component tree across branches. Continue with area closing and
+diameter filters.
 Use fixtures with known holes, edge-touching objects, intensity extrema, and
 touching or disconnected labels. Record connectivity and whether a size limit
 includes components equal to the cutoff. For a reusable max-tree, bind any cached
@@ -109,8 +110,8 @@ parent/traversal arrays to the input image, connectivity, and inversion policy.
 | SK-036 | `morphology.convex_hull_image` | Available | `skimage.convex_hull_image` rasterizes a 2D global hull with pixel extent and border controls. `skimage.convex_hull_volume` rasterizes a scalar 3D hull and preserves the SimpleITK grid. |
 | SK-037 | `morphology.convex_hull_object` | Available | `skimage.convex_hull_object` uses 4- or 8-neighbor input labeling and unions per-object 2D hulls. It exposes the overlap mask and overlap pixel count. |
 | SK-038 | `morphology.medial_axis` | Available | `inspect.skeletonize` has a 2D Medial axis mode with seeded tie-breaking and a distance output. |
-| SK-039 | `morphology.max_tree` | Planned | Return a bounded component-tree parent image and traversal with reusable input identity. |
-| SK-040 | `morphology.area_opening` | Planned | Remove small bright components by area and permit compatible max-tree reuse. |
+| SK-039 | `morphology.max_tree` | Available | `skimage.max_tree` builds a bounded 2D parent map and traversal with source digest, connectivity, and bright or dark polarity. |
+| SK-040 | `morphology.area_opening` | Available | `skimage.area_opening` lowers bright structures below the area cutoff, retains source units and depth, and accepts a compatible bright max-tree. |
 | SK-041 | `morphology.area_closing` | Planned | Remove small dark components by area and verify inverted-tree compatibility. |
 | SK-042 | `morphology.diameter_opening` | Planned | Remove bright structures by bounding-box extent and check narrow elongated features. |
 | SK-043 | `morphology.diameter_closing` | Planned | Remove dark structures by bounding-box extent and check narrow elongated features. |

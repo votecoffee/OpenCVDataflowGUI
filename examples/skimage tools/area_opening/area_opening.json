@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "Four bright features",
+      "parameters": {
+        "path": "assets/plate.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tree",
+      "type": "skimage.max_tree",
+      "name": "Build one bright tree",
+      "parameters": {
+        "connectivity": "4",
+        "polarity": "bright"
+      },
+      "position": [
+        330,
+        -125
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "tree",
+        "parent",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "opening_12",
+      "type": "skimage.area_opening",
+      "name": "Keep areas of 12 or more",
+      "parameters": {
+        "area_threshold": 12,
+        "connectivity": "4"
+      },
+      "position": [
+        659,
+        -55
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "tree"
+      ],
+      "exposed_outputs": [
+        "image",
+        "changed",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "opening_21",
+      "type": "skimage.area_opening",
+      "name": "Keep areas of 21 or more",
+      "parameters": {
+        "area_threshold": 21,
+        "connectivity": "4"
+      },
+      "position": [
+        659,
+        217
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "tree"
+      ],
+      "exposed_outputs": [
+        "image",
+        "changed",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Reuse a tree across area settings",
+      "description": "Original synthetic 16-bit image by OpenCVDataflowGUI contributors (MIT). The bright features have areas of 6, 12, 20, and 25 pixels.",
+      "parameters": {},
+      "position": [
+        0,
+        -290
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "tree",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "opening_12",
+      "input": "image"
+    },
+    {
+      "source": "tree",
+      "output": "tree",
+      "target": "opening_12",
+      "input": "tree"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "opening_21",
+      "input": "image"
+    },
+    {
+      "source": "tree",
+      "output": "tree",
+      "target": "opening_21",
+      "input": "tree"
+    }
+  ]
+}

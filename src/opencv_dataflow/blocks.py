@@ -1026,6 +1026,7 @@ def builtin_registry():
         MorphologicalGeodesicVolume,
     )
     from .random_walker import RandomWalker, RandomWalkerVolume
+    from .skimage_component_tree import AreaOpening, MaxTree
     from .skimage_deconvolution import RichardsonLucy, UnsupervisedWiener, WienerHunt
     from .skimage_hulls import ConvexHullImage, ConvexHullObjects, ConvexHullVolume
     from .skimage_inpainting import InpaintBiharmonic
@@ -1432,6 +1433,8 @@ def builtin_registry():
         ConvexHullImage,
         ConvexHullObjects,
         ConvexHullVolume,
+        MaxTree,
+        AreaOpening,
         ChromaticModel,
         LoadChromaticModel,
         CorrectChromaticAberration,
