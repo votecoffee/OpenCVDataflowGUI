@@ -1119,6 +1119,27 @@ configured Delta E tolerance.
 [Native color difference APIs](https://scikit-image.org/docs/0.26.x/api/skimage.color.html#skimage.color.deltaE_cie76)
 · [Runnable color swatch example](<../examples/skimage tools/delta_e_inspection/README.md>)
 
+## Label coloring
+
+**Colorize segmentation labels** (`skimage.label2rgb`) accepts a 2D integer
+label plane and an optional gray or color underlay. **overlay** cycles the
+native, high-contrast, or custom palette across foreground IDs in numeric
+order. It exposes label opacity, underlay opacity, saturation, and the
+background ID and color. A custom palette lists RGB triplets in [0, 1].
+With an underlay, overlay mode blends a painted background at the label
+opacity. Without an underlay, it renders opaque colors. **avg** requires an
+underlay and fills each label with its mean color. Its background can retain
+the underlay or use a solid color.
+
+Choose RGB or BGR and the output sample depth. Floating output uses [0, 1].
+The rendering and original label plane retain the label grid and ticket.
+An underlay must match the label dimensions. Select **pixel_grid** to align
+separately loaded images by pixel index. Signed and sparse IDs remain intact
+at the label output.
+
+[Native label coloring API](https://scikit-image.org/docs/0.26.x/api/skimage.color.html#skimage.color.label2rgb)
+· [Runnable label coloring example](<../examples/skimage tools/label_coloring/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

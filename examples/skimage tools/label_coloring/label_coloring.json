@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "labels",
+      "type": "input.file",
+      "name": "Load sparse label IDs",
+      "parameters": {
+        "path": "assets/labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "underlay",
+      "type": "input.file",
+      "name": "Load the grayscale underlay",
+      "parameters": {
+        "path": "assets/underlay.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        255
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "overlay",
+      "type": "skimage.label2rgb",
+      "name": "Overlay the label palette",
+      "description": "Overlay label colors or show each segment in its mean underlay color.",
+      "parameters": {
+        "mode": "overlay",
+        "palette": "high_contrast",
+        "custom_colors": [
+          [
+            1.0,
+            0.42,
+            0.12
+          ],
+          [
+            0.22,
+            0.72,
+            0.95
+          ]
+        ],
+        "label_opacity": 0.45,
+        "image_opacity": 1.0,
+        "saturation": 1.0,
+        "background_label": 0,
+        "background_mode": "underlay",
+        "background_color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alignment": "pixel_grid",
+        "color_order": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "position": [
+        350,
+        0
+      ],
+      "exposed_inputs": [
+        "labels",
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "labels",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "average",
+      "type": "skimage.label2rgb",
+      "name": "Fill with mean intensity",
+      "description": "Overlay label colors or show each segment in its mean underlay color.",
+      "parameters": {
+        "mode": "avg",
+        "palette": "native",
+        "custom_colors": [
+          [
+            1.0,
+            0.42,
+            0.12
+          ],
+          [
+            0.22,
+            0.72,
+            0.95
+          ]
+        ],
+        "label_opacity": 0.45,
+        "image_opacity": 1.0,
+        "saturation": 1.0,
+        "background_label": 0,
+        "background_mode": "underlay",
+        "background_color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alignment": "pixel_grid",
+        "color_order": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "position": [
+        350,
+        255
+      ],
+      "exposed_inputs": [
+        "labels",
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "labels",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "measure",
+      "type": "inspect.measure_label_regions",
+      "name": "Measure the original labels",
+      "parameters": {
+        "ignored_labels": [
+          -1,
+          0
+        ],
+        "preview_count": 25
+      },
+      "position": [
+        700,
+        0
+      ],
+      "exposed_inputs": [
+        "labels"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "count",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Two ways to render a label plane",
+      "description": "Original synthetic images by OpenCVDataflowGUI contributors (MIT). Overlay a palette or fill each of the three labels with the mean underlay intensity. The palette branch also passes the source IDs to the measurement block.",
+      "parameters": {},
+      "position": [
+        0,
+        -255
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "overlay",
+      "input": "labels"
+    },
+    {
+      "source": "underlay",
+      "output": "image",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "average",
+      "input": "labels"
+    },
+    {
+      "source": "underlay",
+      "output": "image",
+      "target": "average",
+      "input": "image"
+    },
+    {
+      "source": "overlay",
+      "output": "labels",
+      "target": "measure",
+      "input": "labels"
+    }
+  ]
+}

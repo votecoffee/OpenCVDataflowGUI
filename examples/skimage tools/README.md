@@ -50,6 +50,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [SART reconstruction](sart_reconstruction/README.md) | Reconstruct a phantom from 30 views, inspect the forward-projection residual per pass and check the recovered image against the source. |
 | [Histology stain separation](stain_separation/README.md) | Separate hematoxylin and DAB in a microscopy image, recombine the HDX planes and measure the RGB error. |
 | [Lab color difference map](delta_e_inspection/README.md) | Compare aligned synthetic color swatches, view a Delta E heatmap and measure the area over tolerance. |
+| [Label coloring](label_coloring/README.md) | Overlay three sparse segmentation labels, fill them with their mean intensities and pass the original IDs to measurements. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 
