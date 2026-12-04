@@ -1,0 +1,398 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load three contact pairs",
+      "parameters": {
+        "path": "assets/contact_pairs.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        220
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "label_6",
+      "type": "skimage.label_volume",
+      "name": "Faces \u00b7 5 components",
+      "description": "Label connected foreground components on a calibrated 3D voxel grid.",
+      "parameters": {
+        "input_mode": "binary",
+        "connectivity": 6,
+        "background_value": 0
+      },
+      "position": [
+        345,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_6",
+      "type": "sitk.to_opencv",
+      "name": "Extract shared XY plane",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 4,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        680,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color_6",
+      "type": "skimage.label2rgb",
+      "name": "Show component colors",
+      "description": "Overlay label colors or show each segment in its mean underlay color.",
+      "parameters": {
+        "mode": "overlay",
+        "palette": "high_contrast",
+        "custom_colors": [
+          [
+            1.0,
+            0.42,
+            0.12
+          ],
+          [
+            0.22,
+            0.72,
+            0.95
+          ]
+        ],
+        "label_opacity": 0.45,
+        "image_opacity": 1.0,
+        "saturation": 1.0,
+        "background_label": 0,
+        "background_mode": "underlay",
+        "background_color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alignment": "same_frame",
+        "color_order": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "position": [
+        1015,
+        0
+      ],
+      "exposed_inputs": [
+        "labels"
+      ],
+      "exposed_outputs": [
+        "image",
+        "labels",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "label_18",
+      "type": "skimage.label_volume",
+      "name": "Faces and edges \u00b7 4",
+      "description": "Label connected foreground components on a calibrated 3D voxel grid.",
+      "parameters": {
+        "input_mode": "binary",
+        "connectivity": 18,
+        "background_value": 0
+      },
+      "position": [
+        345,
+        220
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_18",
+      "type": "sitk.to_opencv",
+      "name": "Extract shared XY plane",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 4,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        680,
+        220
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color_18",
+      "type": "skimage.label2rgb",
+      "name": "Show component colors",
+      "description": "Overlay label colors or show each segment in its mean underlay color.",
+      "parameters": {
+        "mode": "overlay",
+        "palette": "high_contrast",
+        "custom_colors": [
+          [
+            1.0,
+            0.42,
+            0.12
+          ],
+          [
+            0.22,
+            0.72,
+            0.95
+          ]
+        ],
+        "label_opacity": 0.45,
+        "image_opacity": 1.0,
+        "saturation": 1.0,
+        "background_label": 0,
+        "background_mode": "underlay",
+        "background_color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alignment": "same_frame",
+        "color_order": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "position": [
+        1015,
+        220
+      ],
+      "exposed_inputs": [
+        "labels"
+      ],
+      "exposed_outputs": [
+        "image",
+        "labels",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "label_26",
+      "type": "skimage.label_volume",
+      "name": "All contacts \u00b7 3",
+      "description": "Label connected foreground components on a calibrated 3D voxel grid.",
+      "parameters": {
+        "input_mode": "binary",
+        "connectivity": 26,
+        "background_value": 0
+      },
+      "position": [
+        345,
+        440
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_26",
+      "type": "sitk.to_opencv",
+      "name": "Extract shared XY plane",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 4,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        680,
+        440
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color_26",
+      "type": "skimage.label2rgb",
+      "name": "Show component colors",
+      "description": "Overlay label colors or show each segment in its mean underlay color.",
+      "parameters": {
+        "mode": "overlay",
+        "palette": "high_contrast",
+        "custom_colors": [
+          [
+            1.0,
+            0.42,
+            0.12
+          ],
+          [
+            0.22,
+            0.72,
+            0.95
+          ]
+        ],
+        "label_opacity": 0.45,
+        "image_opacity": 1.0,
+        "saturation": 1.0,
+        "background_label": 0,
+        "background_mode": "underlay",
+        "background_color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alignment": "same_frame",
+        "color_order": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "position": [
+        1015,
+        440
+      ],
+      "exposed_inputs": [
+        "labels"
+      ],
+      "exposed_outputs": [
+        "image",
+        "labels",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Face, edge, and corner contacts",
+      "description": "Original synthetic volume by OpenCVDataflowGUI contributors (MIT). The left pair touches by a face, the middle pair by edges, and the right pair at one corner across two slices. Compare the colors and component counts.",
+      "parameters": {},
+      "position": [
+        0,
+        -135
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "label_6",
+      "input": "image"
+    },
+    {
+      "source": "label_6",
+      "output": "labels",
+      "target": "slice_6",
+      "input": "image"
+    },
+    {
+      "source": "slice_6",
+      "output": "image",
+      "target": "color_6",
+      "input": "labels"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "label_18",
+      "input": "image"
+    },
+    {
+      "source": "label_18",
+      "output": "labels",
+      "target": "slice_18",
+      "input": "image"
+    },
+    {
+      "source": "slice_18",
+      "output": "image",
+      "target": "color_18",
+      "input": "labels"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "label_26",
+      "input": "image"
+    },
+    {
+      "source": "label_26",
+      "output": "labels",
+      "target": "slice_26",
+      "input": "image"
+    },
+    {
+      "source": "slice_26",
+      "output": "image",
+      "target": "color_26",
+      "input": "labels"
+    }
+  ]
+}

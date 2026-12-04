@@ -1375,6 +1375,30 @@ matching source and output slices to inspect the result.
 [Native skeletonization API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.skeletonize)
 · [Runnable 3D skeleton example](<../examples/skimage tools/volume_skeletonization/README.md>)
 
+## Volume connected-component labeling
+
+**Label connected volume components** (`skimage.label_volume`) labels
+objects across a scalar 3D SimpleITK volume of up to 2,097,152 voxels.
+Choose **6** to join face neighbors, **18** to include edge neighbors, or
+**26** to include corner neighbors. The default is **26**.
+
+**Binary** mode joins any connected samples that differ from the configured
+background. **Equal values** mode groups connected samples with the same
+integer value. Set **Background value** to the exact input value to exclude.
+An optional same-grid mask excludes voxels before labeling, so it can split
+a component. Labeling uses voxel adjacency and preserves the original
+spacing, origin, direction, metadata, and ticket.
+
+The output is signed int32 with background zero and consecutive component
+IDs starting at one. The same inputs and settings produce the same IDs.
+IDs can change when the input, selection, or connectivity changes. The
+**Count** output can feed downstream logic. Extract a plane and connect
+**Colorize segmentation labels** for a color preview with the selected
+plane's original IDs available for measurements.
+
+[Native labeling API](https://scikit-image.org/docs/0.26.x/api/skimage.measure.html#skimage.measure.label)
+· [Compare 3D connectivity](<../examples/skimage tools/volume_connected_components/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

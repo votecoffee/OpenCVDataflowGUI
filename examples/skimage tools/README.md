@@ -62,6 +62,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Volume morphology](volume_morphology/README.md) | Shrink and grow a binary object, remove a bright speck, and fill an interior dark gap. |
 | [Volume footprints](volume_footprints/README.md) | Compare two ball supports, an octahedron, and a cuboid on one voxel. |
 | [Volume skeletonization](volume_skeletonization/README.md) | Thin a calibrated branched tube and compare matching slice previews. |
+| [Volume connected components](volume_connected_components/README.md) | Compare face, edge, and corner connectivity on a calibrated volume. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

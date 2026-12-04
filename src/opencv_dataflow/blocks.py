@@ -1073,6 +1073,7 @@ def builtin_registry():
     from .skimage_roberts import RobertsEdges, RobertsVolume
     from .skimage_laplace import LaplaceEdges, LaplaceVolume
     from .skimage_volume_rank import VolumeRankFilter
+    from .skimage_volume_labels import LabelVolume
     from .skimage_volume_morphology import VolumeMorphology, VolumeSkeletonize
     from .skimage_hessian import HessianDeterminant, VolumeHessianDeterminant
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
@@ -1532,6 +1533,7 @@ def builtin_registry():
         VolumeRankFilter,
         VolumeMorphology,
         VolumeSkeletonize,
+        LabelVolume,
         TVL1Flow,
         IterativeLKFlow,
         VolumeFlow,
