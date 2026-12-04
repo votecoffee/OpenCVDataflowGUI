@@ -1,16 +1,18 @@
-"""scikit-image morphological reconstruction on images and scalar volumes."""
+"""scikit-image reconstruction and binary or labeled morphology."""
 
 from dataclasses import replace
 from math import prod
 
 import numpy as np
-from scipy.ndimage import generate_binary_structure
+from scipy.ndimage import binary_propagation, generate_binary_structure
 
 from .active_contours import _boundary_drawing
 from .core import Block, Port, Result
+from .label_measurement import MAX_LABEL_PIXELS, check_label_plane
 from .parameter_validation import NumericRange, ValidationError
-from .payloads import require_same_frame
+from .payloads import NO_VALUE, require_same_frame
 from .processing import Morphology, image_value
+from .selection import selection_mask
 from .simpleitk_image import MedicalImage, require_medical, same_geometry, sitk_module
 from .skimage_regions import INSTALL
 from .tickets import ticket_key
@@ -278,4 +280,164 @@ class ReconstructionVolume(_Reconstruction):
         return Result(
             {"image": wrap(image), "changed": wrap(changed.astype(np.uint8)), "info": info},
             message=f"Reconstructed {info['changed_samples']} voxels",
+        )
+
+
+class _SizeCleanup(Block):
+    category = block_type = "Image processing"
+    subtype = "Morphology"
+    payload_reference = "image"
+    process_inputs_readonly = preview_safe = parallel_safe = True
+    inputs = (
+        Port("image"),
+        Port("mask", required=False, visual_type="mask", required_when_connected=True),
+        Port("region", "data", required=False, visual_type="region", required_when_connected=True),
+    )
+    defaults = {
+        "input_mode": "binary",
+        "background_label": 0,
+        "max_size": 64,
+        "connectivity": "4",
+    }
+    parameter_choices = {"input_mode": ("binary", "labels"), "connectivity": ("4", "8")}
+    parameter_ranges = {
+        "background_label": NumericRange(-(2**31), 2**31 - 1, whole=True),
+        "max_size": NumericRange(0, MAX_LABEL_PIXELS, whole=True),
+    }
+    parameter_help = {
+        "input_mode": "Binary uses nonzero pixels as foreground. Labels uses the configured "
+        "background ID and ignores excluded -1 pixels.",
+        "background_label": "Label mode only. Set to -1 when zero is a foreground ID.",
+        "max_size": "Change components with this many pixels or fewer. Zero makes no changes.",
+        "connectivity": "4 joins edge-adjacent pixels. 8 also joins diagonals.",
+    }
+    input_help = {
+        "image": "A single-channel integer mask or label plane. Choose how to interpret it.",
+        "mask": "Optional area allowed to change. Sizes and connectivity use the full input.",
+        "region": "Optional area allowed to change, intersected with a wired mask.",
+    }
+
+    def _read(self, inputs):
+        source = inputs["image"]
+        values = np.asarray(source)
+        if values.dtype == np.bool_:
+            values = values.astype(np.uint8)
+        check_label_plane(values)
+        if self.parameters["input_mode"] == "labels":
+            background = int(self.parameters["background_label"])
+            excluded = values == -1 if background != -1 else np.zeros(values.shape, dtype=bool)
+            foreground = (values != background) & ~excluded
+        else:
+            foreground, excluded = values != 0, np.zeros(values.shape, dtype=bool)
+        selected = selection_mask(inputs, source)
+        return values, foreground, excluded, selected
+
+    @staticmethod
+    def _stats(foreground, changed):
+        return {
+            "foreground_pixels": int(np.count_nonzero(foreground)),
+            "changed_pixels": int(np.count_nonzero(changed)),
+        }
+
+
+class RemoveSmallObjects(_SizeCleanup):
+    type_id, title = "skimage.remove_small_objects", "Remove small objects"
+    outputs = (
+        Port("mask", visual_type="mask"),
+        Port("removed", visual_type="mask"),
+        Port("labels", required=False),
+        Port("info", "data"),
+    )
+    parameter_help = {
+        **_SizeCleanup.parameter_help,
+        "input_mode": "Binary finds connected objects. Labels counts all pixels with each ID "
+        "together and preserves retained IDs.",
+        "connectivity": "Binary objects use 4 or 8 neighbors. Label mode groups by ID.",
+    }
+
+    def process(self, inputs):
+        values, foreground, _, selection = self._read(inputs)
+        p, morphology = self.parameters, _morphology_module()
+        labeled = p["input_mode"] == "labels"
+        if labeled:
+            # Native bincount indexes by ID. Compact only the working IDs, keeping originals
+            # for output. Start at 2 to avoid its single-label ambiguity diagnostic.
+            _, inverse = np.unique(values[foreground], return_inverse=True)
+            native = np.zeros(values.shape, dtype=np.int32)
+            native[foreground] = inverse + 2
+        else:
+            native = foreground
+        cleaned = morphology.remove_small_objects(
+            native, max_size=int(p["max_size"]), connectivity=1 if p["connectivity"] == "4" else 2
+        )
+        removed = foreground & (cleaned == 0)
+        if selection is not None:
+            removed &= selection != 0
+        kept = foreground & ~removed
+        labels = (
+            np.where(removed, int(p["background_label"]), values.astype(np.int32))
+            if labeled
+            else NO_VALUE
+        )
+        removed_image = removed.astype(np.uint8) * 255
+        info = self._stats(kept, removed)
+        return Result(
+            {
+                "mask": kept.astype(np.uint8) * 255,
+                "removed": removed_image,
+                "labels": labels,
+                "info": info,
+            },
+            drawings={"removed": _boundary_drawing(removed_image)}
+            if self.generate_graphics
+            else {},
+            message=f"Removed {info['changed_pixels']} object pixels",
+        )
+
+
+class RemoveSmallHoles(_SizeCleanup):
+    type_id, title = "skimage.remove_small_holes", "Fill small holes (scikit-image)"
+    outputs = (
+        Port("mask", visual_type="mask"),
+        Port("filled", visual_type="mask"),
+        Port("info", "data"),
+    )
+    defaults = {**_SizeCleanup.defaults, "border_policy": "enclosed"}
+    parameter_choices = {
+        **_SizeCleanup.parameter_choices,
+        "border_policy": ("enclosed", "include_border"),
+    }
+    parameter_help = {
+        **_SizeCleanup.parameter_help,
+        "input_mode": "Convert an integer mask or label image to binary foreground before filling.",
+        "connectivity": "Connectivity of background pixels determines each hole's size.",
+        "border_policy": "Enclosed protects background connected to the image border or excluded "
+        "pixels. Include border lets small edge-connected components qualify too.",
+    }
+
+    def process(self, inputs):
+        _, foreground, excluded, selection = self._read(inputs)
+        p = self.parameters
+        connectivity = 1 if p["connectivity"] == "4" else 2
+        background = ~foreground
+        candidate = _morphology_module().remove_small_holes(
+            foreground, max_size=int(p["max_size"]), connectivity=connectivity
+        )
+        filled = candidate & background & ~excluded
+        if p["border_policy"] == "enclosed" and filled.any():
+            exterior = excluded.copy()
+            exterior[[0, -1], :] = background[[0, -1], :]
+            exterior[:, [0, -1]] = background[:, [0, -1]]
+            filled &= ~binary_propagation(
+                exterior, structure=generate_binary_structure(2, connectivity), mask=background
+            )
+        if selection is not None:
+            filled &= selection != 0
+        output = foreground | filled
+        filled_image = filled.astype(np.uint8) * 255
+        info = self._stats(output, filled)
+        return Result(
+            {"mask": output.astype(np.uint8) * 255, "filled": filled_image, "info": info},
+            drawings={"filled": _boundary_drawing(filled_image)} if self.generate_graphics else {},
+            message=f"Filled {info['changed_pixels']} background pixels",
         )

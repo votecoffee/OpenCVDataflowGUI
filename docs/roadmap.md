@@ -5321,10 +5321,10 @@ and contained errors. Both public examples also passed installed CLI runs in
 Debug and Lean profiles. No broad regression run was needed for this increment.
 
 The [scikit-image roadmap](scikit-image-roadmap.md) tracks 101 requested tool
-and dimension contracts across seven milestones. It records 32 available,
-4 to extend, and 65 planned. Morphological reconstruction examples compare
-dilation, erosion, and voxel connectivity. Small-object removal and hole
-filling are next.
+and dimension contracts across seven milestones. It records 34 available,
+4 to extend, and 63 planned. The size cleanup example compares object removal
+and hole filling under the same inclusive cutoff. Height-based maxima and
+minima are next.
 Volume work shares physical-grid and sample data contracts with the SimpleITK track.
 
 The [optional vision backend roadmap](optional-vision-backends-roadmap.md)

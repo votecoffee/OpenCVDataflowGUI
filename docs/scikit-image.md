@@ -417,6 +417,32 @@ loaded seed. Grid and footprint sizes are bounded.
 · [2D opening and closing by reconstruction](<../examples/skimage tools/morphological_reconstruction/README.md>)
 · [3D connectivity comparison](<../examples/SimpleITK Tools/reconstruction_volume/README.md>)
 
+## Small-object removal and hole filling
+
+**Remove small objects** (`skimage.remove_small_objects`) removes 2D
+components with area less than or equal to **Max size**. In Binary mode,
+zero is background and the block groups nonzero pixels by 4- or 8-neighbor
+connectivity. In Labels mode, all pixels with an ID count as one object.
+It emits a binary mask, a removed-pixel mask, and, in Labels mode, the
+retained int32 IDs with removed pixels set to the configured background ID.
+
+**Fill small holes** (`skimage.remove_small_holes`) uses the same inclusive
+cutoff for connected background pixels. **Enclosed** protects components
+that reach the image edge or an exclusion. **Include border** allows small
+edge-connected components to fill. The block emits a binary mask and a
+filled-pixel mask. Label mode uses the selected background ID to form the
+binary foreground.
+
+With a selected background other than -1, both label modes treat -1 as
+excluded. Set the background to -1 for zero-based labels. A cutoff of zero
+leaves the foreground unchanged. An optional mask or region restricts where
+the blocks write changes, while component size and connectivity are measured
+on the full image.
+
+[Native small-object API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.remove_small_objects)
+· [Native small-hole API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.remove_small_holes)
+· [Runnable comparison](<../examples/skimage tools/size_cleanup/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

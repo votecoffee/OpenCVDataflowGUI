@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "plate",
+      "type": "input.file",
+      "name": "Binary plate with spots and holes",
+      "parameters": {
+        "path": "assets/plate.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "objects_4",
+      "type": "skimage.remove_small_objects",
+      "name": "Remove with 4 neighbors",
+      "parameters": {
+        "input_mode": "binary",
+        "background_label": 0,
+        "max_size": 4,
+        "connectivity": "4"
+      },
+      "position": [
+        320,
+        -55
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "removed",
+        "labels",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "holes_4",
+      "type": "skimage.remove_small_holes",
+      "name": "Fill with 4 neighbors",
+      "parameters": {
+        "input_mode": "binary",
+        "background_label": 0,
+        "max_size": 4,
+        "connectivity": "4",
+        "border_policy": "enclosed"
+      },
+      "position": [
+        648,
+        -55
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "filled",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "objects_8",
+      "type": "skimage.remove_small_objects",
+      "name": "Remove with 8 neighbors",
+      "parameters": {
+        "input_mode": "binary",
+        "background_label": 0,
+        "max_size": 4,
+        "connectivity": "8"
+      },
+      "position": [
+        320,
+        215
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "removed",
+        "labels",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "holes_8",
+      "type": "skimage.remove_small_holes",
+      "name": "Fill with 8 neighbors",
+      "parameters": {
+        "input_mode": "binary",
+        "background_label": 0,
+        "max_size": 4,
+        "connectivity": "8",
+        "border_policy": "enclosed"
+      },
+      "position": [
+        648,
+        215
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "filled",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare a four-pixel cutoff",
+      "description": "Original synthetic mask by OpenCVDataflowGUI contributors (MIT). Each 2\u00d72 square qualifies independently. Diagonal pairs form a larger component in the 8-neighbor branch.",
+      "parameters": {},
+      "position": [
+        0,
+        -267
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "plate",
+      "output": "image",
+      "target": "objects_4",
+      "input": "image"
+    },
+    {
+      "source": "objects_4",
+      "output": "mask",
+      "target": "holes_4",
+      "input": "image"
+    },
+    {
+      "source": "plate",
+      "output": "image",
+      "target": "objects_8",
+      "input": "image"
+    },
+    {
+      "source": "objects_8",
+      "output": "mask",
+      "target": "holes_8",
+      "input": "image"
+    }
+  ]
+}
