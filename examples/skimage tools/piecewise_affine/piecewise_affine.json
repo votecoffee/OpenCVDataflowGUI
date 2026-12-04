@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "Load 16-bit panel",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fit",
+      "type": "skimage.piecewise_affine",
+      "name": "Register five landmarks",
+      "description": "Warp a source image onto a target grid using corresponding control landmarks.",
+      "parameters": {
+        "source_points": [
+          [
+            4,
+            4
+          ],
+          [
+            84,
+            4
+          ],
+          [
+            84,
+            68
+          ],
+          [
+            4,
+            68
+          ],
+          [
+            55,
+            38
+          ]
+        ],
+        "target_points": [
+          [
+            12,
+            10
+          ],
+          [
+            92,
+            10
+          ],
+          [
+            92,
+            74
+          ],
+          [
+            12,
+            74
+          ],
+          [
+            52,
+            42
+          ]
+        ],
+        "width": 106,
+        "height": 86,
+        "interpolation": "linear",
+        "border_value": 2000,
+        "minimum_valid_fraction": 0.0
+      },
+      "position": [
+        310,
+        165
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "valid_mask",
+        "map_x",
+        "map_y",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "replay",
+      "type": "cv.remap",
+      "name": "Replay fitted coordinates",
+      "parameters": {
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 2000
+      },
+      "position": [
+        650,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "map_x",
+        "map_y"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Landmark-based panel registration",
+      "description": "Original 16-bit fixture by OpenCVDataflowGUI contributors (MIT). Four corners define the inspection area and a displaced center creates local deformation. Map X and Map Y reproduce the warp in an ordinary Remap block.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "fit",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "replay",
+      "input": "image"
+    },
+    {
+      "source": "fit",
+      "output": "map_x",
+      "target": "replay",
+      "input": "map_x"
+    },
+    {
+      "source": "fit",
+      "output": "map_y",
+      "target": "replay",
+      "input": "map_y"
+    }
+  ]
+}

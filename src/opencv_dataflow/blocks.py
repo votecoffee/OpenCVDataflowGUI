@@ -1056,6 +1056,7 @@ def builtin_registry():
     from .skimage_haar import HaarLikeFeature
     from .skimage_phase import PhaseCrossCorrelation
     from .skimage_phase_unwrap import SkimageUnwrapPhase, SkimageUnwrapPhaseVolume
+    from .skimage_piecewise_affine import PiecewiseAffineWarp
     from .skimage_hessian import HessianDeterminant, VolumeHessianDeterminant
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_superpixels import (
@@ -1487,6 +1488,7 @@ def builtin_registry():
         PhaseCrossCorrelation,
         SkimageUnwrapPhase,
         SkimageUnwrapPhaseVolume,
+        PiecewiseAffineWarp,
         TVL1Flow,
         IterativeLKFlow,
         VolumeFlow,

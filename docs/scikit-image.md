@@ -840,6 +840,32 @@ wrappers initialize that state through the default `rng=None` path.
 · [Pinned native seed handling](https://github.com/scikit-image/scikit-image/blob/v0.26.0/src/skimage/restoration/_unwrap_2d.pyx)
 · [Runnable phase example](<../examples/skimage tools/phase_unwrap/README.md>)
 
+## Piecewise affine registration
+
+**Register image (piecewise affine)** (`skimage.piecewise_affine`) fits
+3–128 ordered pairs of `[x,y]` landmarks. Set them in the block or wire data
+connectors with the point lists. A wired target image or target point frame
+defines the output grid. You can also specify the output dimensions. The fit
+uses scikit-image to triangulate target points and locate source donors.
+Pairs that yield ill-conditioned triangles or mixed orientations raise an
+input error.
+
+The warp preserves the source dtype, color encoding and ticket. Its validity
+mask marks target pixels with mapped source centers within the fitted hull.
+Choose nearest, linear, cubic, or Lanczos4 sampling and a constant fill.
+Use nearest for label-like values and linear for float64 images. Set a
+minimum valid fraction to issue an inspection failure when coverage is low.
+
+Map X and Map Y are float32 output-to-input coordinates tagged with their
+source and target frames. To replay on the same source grid, connect both to
+`cv.remap` and use the fit's interpolation and constant border value.
+Use the validity mask to exclude locations outside the hull from measurements.
+The block bounds each grid to 2,097,152 pixels, with a separate limit on the
+product of target pixels and triangle count.
+
+[Native transform](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.PiecewiseAffineTransform)
+· [Runnable registration example](<../examples/skimage tools/piecewise_affine/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
