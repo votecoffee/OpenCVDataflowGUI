@@ -36,6 +36,25 @@ Reading multi-line text in a particular layout may require cropping or grouping
 the detected regions first.
 
 
+## Recognize printed words with Tesseract
+
+Add **Recognize text (Tesseract)** to read an image or selected text
+regions. It returns words, confidence scores, and source-image boxes.
+Set the language and layout to match the label. Use **Executable path** or
+the application's Tesseract discovery settings to select the native engine.
+Set **Tessdata path** when the project supplies language files.
+
+The default adapter invokes Tesseract directly. Install `.[ocr]` and
+select the **pytesseract** backend to include runtime versions and available
+languages in the report. Enable **Detect orientation** for page orientation
+and script diagnostics when `osd.traineddata` is present. This reports a
+suggested rotation while recognition and its boxes continue to use the
+input image coordinates. A page with too little text can report orientation
+as unavailable while still producing recognized words.
+
+[Tesseract projects](<../examples/opencv tools/tesseract_ocr/README.md>)
+· [pytesseract](https://github.com/madmaze/pytesseract)
+
 ## Verify the decoded text
 
 Connect an OCR `text` or `reads` output, or a barcode reader's `codes`

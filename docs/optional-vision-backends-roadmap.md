@@ -11,7 +11,7 @@ and version used in run receipts. Track these milestones independently of
 
 | ID | Backend | First deliverable |
 | --- | --- | --- |
-| VB-01 | `pytesseract` | Add an optional OCR adapter with word data, language discovery, and orientation/script detection. |
+| VB-01 | `pytesseract` | Available in `cv.tesseract_ocr`. Select the optional adapter for word data, language discovery, and orientation/script detection. |
 | VB-02 | `pyzbar` | Add a ZBar-backed alternative for QR and linear barcode decoding. |
 | VB-03 | `pupil-apriltags` | Add native AprilTag detection and calibrated pose estimation. |
 | VB-04 | `mahotas` | Add Zernike and parameter-free threshold adjacency statistics, then evaluate complementary Haralick and LBP modes. |
@@ -47,16 +47,15 @@ and acceleration as development tooling with their own acceptance checks.
 
 ## VB-01 — pytesseract
 
-Reuse the crop, selection, word, confidence, and source-grid overlay contracts
-from `cv.tesseract_ocr`. The current block invokes the Tesseract executable
-directly. Add a selectable wrapper for `image_to_data`, language discovery,
-and optional `image_to_osd` for orientation and script. Keep the external
-executable and traineddata configuration visible. Isolate executable selection
-and enforce a deadline so parallel OCR blocks can use independent settings.
-Compare both adapters on the same executable and language data, including
-rotated text, multiple languages, missing data, timeouts, and crop-to-image
-coordinate mapping. [pytesseract documentation](https://github.com/madmaze/pytesseract)
-· [Existing OCR workflow](ocr.md)
+The `cv.tesseract_ocr` block uses the same crops, confidence filtering, output
+boxes, and language-data pins for both adapters. Select **pytesseract** after
+installing the `ocr` extra. An owned worker isolates its executable and
+tessdata settings under a single OCR deadline. The report includes available
+languages, runtime versions, and optional orientation and script diagnostics.
+
+[pytesseract documentation](https://github.com/madmaze/pytesseract)
+· [OCR workflow](ocr.md)
+· [Runnable comparison project](<../examples/opencv tools/tesseract_ocr/pytesseract_ocr.json>)
 
 ## VB-02 — pyzbar
 

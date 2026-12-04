@@ -38,7 +38,7 @@ def chart():
     return image, words
 
 
-def build(output):
+def build(output, backend="tesseract_cli"):
     assets = output / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     image, words = chart()
@@ -82,6 +82,7 @@ def build(output):
             "Read words and numbers",
             575,
             120,
+            backend=backend,
             layout="line",
             tessdata_path="assets/tessdata",
             language_sha256={"eng": LANGUAGE_SHA256},
@@ -94,7 +95,9 @@ def build(output):
         checked = validate_graph(graph)
         if not checked["valid"]:
             raise RuntimeError(checked["issues"])
-        graph.save(output / "tesseract_ocr.json")
+        graph.save(
+            output / ("pytesseract_ocr.json" if backend == "pytesseract" else "tesseract_ocr.json")
+        )
     finally:
         graph.close()
 
@@ -102,4 +105,8 @@ def build(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    build(parser.parse_args().output)
+    parser.add_argument(
+        "--backend", choices=("tesseract_cli", "pytesseract"), default="tesseract_cli"
+    )
+    args = parser.parse_args()
+    build(args.output, args.backend)

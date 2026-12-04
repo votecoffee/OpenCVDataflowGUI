@@ -34,6 +34,14 @@ The example pins SHA-256
 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`.
 The chart is original and MIT-licensed.
 
+## pytesseract variant
+
+Install the OCR extra with `python -m pip install ".[ocr]"`, then open
+[pytesseract_ocr.json](pytesseract_ocr.json). It reads the same chart with
+the same pinned English data and reports the Tesseract and pytesseract
+versions and the available languages. **Detect orientation** is optional
+and requires `osd.traineddata` in the configured tessdata folder.
+
 ## Native adapter qualification
 
 [qualify_native.cpp](qualify_native.cpp) exercises the C++ OpenCV 5.0.0
@@ -45,4 +53,5 @@ The harness accepts a tessdata directory and one or more binary 8-bit PGM crops.
 [OpenCV OCRTesseract reference](https://docs.opencv.org/5.0.0-alpha/d7/ddc/classcv_1_1text_1_1OCRTesseract.html)
 
 `python build_example.py --output <directory>` recreates the chart, truth
-and saved graph. Copy the `assets/tessdata` folder with the new project.
+and saved graph. Add `--backend pytesseract` to generate the alternate
+project. Copy the `assets/tessdata` folder with the new project.
