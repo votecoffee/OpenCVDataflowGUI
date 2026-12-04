@@ -67,13 +67,21 @@ def spectrum_polar(gray, p):
     if radius <= minimum + 1:
         raise ValidationError("Frequency radius must exceed Minimum radius by at least one")
     width, height = int(p["radial_bins"]), int(p["angular_bins"])
-    polar = cv2.warpPolar(
-        magnitude,
-        (width, height),
-        (n // 2, n // 2),
-        radius,
-        cv2.WARP_POLAR_LOG | cv2.WARP_FILL_OUTLIERS | cv2.INTER_LINEAR,
-    )[: height // 2]
+    if p["polar_backend"] == "scikit-image":
+        try:
+            from skimage.transform import warp_polar
+        except ImportError as exc:
+            raise RuntimeError("Install scikit-image with pip install .[skimage]") from exc
+        polar = warp_polar(
+            magnitude, center=(n // 2, n // 2), radius=radius, output_shape=(height, width),
+            scaling="log", order=1, preserve_range=True, clip=False,
+        )
+    else:
+        polar = cv2.warpPolar(
+            magnitude, (width, height), (n // 2, n // 2), radius,
+            cv2.WARP_POLAR_LOG | cv2.WARP_FILL_OUTLIERS | cv2.INTER_LINEAR,
+        )
+    polar = polar[: height // 2]
     klog = width / math.log(radius)
     cut = int(math.ceil(math.log(minimum) * klog))
     polar = polar[:, cut:].copy()
@@ -210,6 +218,7 @@ class LogPolarRegistration(Block):
         "minimum_radius": 3.0,
         "radius_fraction": 0.45,
         "spectrum": "log",
+        "polar_backend": "opencv",
         "spatial_window": True,
         "angular_centering": True,
         "radial_window": True,
@@ -240,6 +249,7 @@ class LogPolarRegistration(Block):
         "angular_bins": ("360", "720", "1440"),
         "radial_bins": ("128", "256", "512"),
         "spectrum": ("log", "magnitude"),
+        "polar_backend": ("opencv", "scikit-image"),
         "refinement_failure": ("reject", "coarse"),
         "interpolation": tuple(INTERPOLATION),
         "border": tuple(BORDERS),
@@ -275,6 +285,7 @@ class LogPolarRegistration(Block):
         "minimum_radius": "Inner frequency radius in working DFT bins, at least one.",
         "radius_fraction": "Outer frequency radius as a fraction of the square working canvas.",
         "spectrum": "Log-compressed or linear DFT magnitude for the polar proposal.",
+        "polar_backend": "Use OpenCV or scikit-image to sample the log-polar spectrum.",
         "spatial_window": "Apply Hann taper before DFT to reduce image-edge effects.",
         "angular_centering": "Subtract each radius column's angular mean.",
         "radial_window": "Apply radial Hann taper; angular coordinates remain periodic.",
@@ -575,6 +586,7 @@ class LogPolarRegistration(Block):
         info = {
             "model": "logpolar_registration_v1",
             "status": status,
+            "polar_backend": p["polar_backend"],
             "polar_response": float(polar_response)
             if polar_response is not None and np.isfinite(polar_response)
             else None,

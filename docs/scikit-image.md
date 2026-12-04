@@ -8,9 +8,9 @@ Install the optional tools with the application's Python environment:
 
 These blocks use scikit-image **0.26.x**, alongside OpenCV 5. They are under
 **scikit-image → Measurements**, **Thresholding**, **Segmentation**, **Morphology**,
-**Filtering**, **Edges**, **Spectral**, **Texture**, **Features**, and **Restoration** in the
-toolbox. Dependencies load when a block runs. A missing package produces a
-contained block error.
+**Filtering**, **Edges**, **Spectral**, **Texture**, **Features**, **Registration**,
+and **Restoration** in the toolbox. Dependencies load when a block runs. A
+missing package produces a contained block error.
 
 See the [scikit-image roadmap](scikit-image-roadmap.md) for requested additions,
 existing overlap, priorities, and the separate volume processing milestone.
@@ -762,6 +762,31 @@ workspace limit is reached. Increase **Step** if the output grid is too large.
 
 [scikit-image DAISY API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.daisy)
 · [Known-translation example](<../examples/skimage tools/dense_daisy/README.md>)
+
+## Phase cross-correlation and log-polar registration
+
+**Phase cross-correlation** (`skimage.phase_cross_correlation`) measures
+the translation to apply to the moving image. Outputs include an X/Y shift
+in pixels and an affine transform for **Warp affine**. The transform records
+both image coordinate frames. In unmasked mode, configure subpixel
+upsampling, normalization, and spatial disambiguation of wrapped shifts.
+The native normalized RMS error and phase difference are emitted in this mode.
+
+Wire a mask or region on either image grid to use masked correlation and
+its overlap ratio. The other side uses all pixels if unwired. Masked inputs
+can have different dimensions. The output translation maps pixel origins,
+including when the native masked result is centered on differently sized
+grids. Error and phase difference are unavailable in masked mode.
+
+**Register rotation and scale (log-polar)** (`inspect.logpolar_registration`)
+also offers a scikit-image **Polar backend** for its log-polar spectrum.
+It continues to evaluate the proposed rotations and scales through spatial
+verification and the existing ambiguity gates.
+
+[Phase cross-correlation API](https://scikit-image.org/docs/0.26.x/api/skimage.registration.html#skimage.registration.phase_cross_correlation)
+· [Polar warp API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.warp_polar)
+· [Translation example](<../examples/skimage tools/phase_cross_correlation/README.md>)
+· [Rotation and scale example](<../examples/skimage tools/logpolar_similarity/README.md>)
 
 ## Region properties
 

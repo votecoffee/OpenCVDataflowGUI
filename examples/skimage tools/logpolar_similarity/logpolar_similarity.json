@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "reference",
+      "type": "input.file",
+      "name": "Reference shape",
+      "parameters": {
+        "path": "assets/reference.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "moving",
+      "type": "input.file",
+      "name": "Rotated and scaled shape",
+      "parameters": {
+        "path": "assets/moving.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        255
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "register",
+      "type": "inspect.logpolar_registration",
+      "name": "Verify the scikit-image proposal",
+      "documentation": "<p>Estimate an orientation-preserving moving-to-reference similarity using Fourier magnitude, semilog polar remapping and phase proposals, then translation and spatial verification. Both 180-degree alternatives and additional polar peaks are evaluated. Optional affine ECC is projected to isotropic scale/rotation before verification. Distinct near-equal verified poses withhold primary geometry and aligned images.</p><p>Selections affect reference-grid verification. The Fourier seed sees the whole image; use upstream cropping/masking for unrelated clutter. Candidate uniqueness is conditional on the searched ranges and finite proposal budget. This is whole-image registration. It does not perform multi-part matching. Outputs keep moving depth/encoding and use the reference frame. The moving ticket and both source grids remain explicit. Scores are correlations, not probabilities.</p>",
+      "parameters": {
+        "work_size": 256,
+        "angular_bins": "720",
+        "radial_bins": "256",
+        "minimum_radius": 3.0,
+        "radius_fraction": 0.45,
+        "spectrum": "log",
+        "polar_backend": "scikit-image",
+        "spatial_window": true,
+        "angular_centering": true,
+        "radial_window": true,
+        "polar_peaks": 3,
+        "peak_radius": 7,
+        "minimum_scale": 0.5,
+        "maximum_scale": 2.0,
+        "minimum_angle": -180.0,
+        "maximum_angle": 180.0,
+        "maximum_translation": 0.0,
+        "minimum_polar_response": 0.05,
+        "minimum_score": 0.8,
+        "minimum_margin": 0.03,
+        "pose_separation": 3.0,
+        "minimum_overlap": 0.5,
+        "minimum_pixels": 64,
+        "minimum_stddev": 1e-05,
+        "ecc_iterations": 60,
+        "ecc_epsilon": 1e-06,
+        "ecc_gaussian": 5,
+        "maximum_anisotropy": 1.05,
+        "refinement_failure": "reject",
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0.0
+      },
+      "position": [
+        365,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "mask",
+        "region",
+        "moving_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "transform",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Recover rotation and scale",
+      "description": "Original synthetic 16-bit fixtures by OpenCVDataflowGUI contributors (MIT). The forward warp uses 145 degrees, scale 0.93, and offset (-3, 6). The scikit-image log-polar proposal is verified in image space.",
+      "parameters": {},
+      "position": [
+        0,
+        -285
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "register",
+      "input": "reference"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "register",
+      "input": "image"
+    }
+  ]
+}

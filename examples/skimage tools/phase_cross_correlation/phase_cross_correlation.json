@@ -1,0 +1,370 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "reference",
+      "type": "input.file",
+      "name": "Reference panel",
+      "parameters": {
+        "path": "assets/reference.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        -80
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fractional",
+      "type": "input.file",
+      "name": "Subpixel shifted panel",
+      "parameters": {
+        "path": "assets/fractional.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        175
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "obscured",
+      "type": "input.file",
+      "name": "Shifted and partly obscured",
+      "parameters": {
+        "path": "assets/obscured.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        455
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "valid",
+      "type": "region.shape",
+      "name": "Exclude the occluder",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          0,
+          0,
+          105,
+          115
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        300,
+        535
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "subpixel",
+      "type": "skimage.phase_cross_correlation",
+      "name": "Subpixel alignment",
+      "parameters": {
+        "upsample_factor": 20,
+        "normalization": "phase",
+        "disambiguate": false,
+        "overlap_ratio": 0.3
+      },
+      "position": [
+        630,
+        -10
+      ],
+      "exposed_inputs": [
+        "reference",
+        "moving",
+        "reference_mask",
+        "moving_mask",
+        "reference_region",
+        "moving_region"
+      ],
+      "exposed_outputs": [
+        "alignment_transform",
+        "shift",
+        "error",
+        "phase_difference",
+        "status"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "subpixel_warp",
+      "type": "cv.warp_affine",
+      "name": "Apply moving-to-reference transform",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "width": 0,
+        "height": 0,
+        "interpolation": "linear",
+        "border": "wrap",
+        "border_value": 0.0,
+        "inverse_map": false
+      },
+      "position": [
+        975,
+        -10
+      ],
+      "exposed_inputs": [
+        "image",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "masked",
+      "type": "skimage.phase_cross_correlation",
+      "name": "Masked alignment",
+      "parameters": {
+        "upsample_factor": 20,
+        "normalization": "phase",
+        "disambiguate": false,
+        "overlap_ratio": 0.3
+      },
+      "position": [
+        630,
+        325
+      ],
+      "exposed_inputs": [
+        "reference",
+        "moving",
+        "reference_mask",
+        "moving_mask",
+        "reference_region",
+        "moving_region"
+      ],
+      "exposed_outputs": [
+        "alignment_transform",
+        "shift",
+        "error",
+        "phase_difference",
+        "status"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "masked_warp",
+      "type": "cv.warp_affine",
+      "name": "Apply moving-to-reference transform",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "width": 0,
+        "height": 0,
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0.0,
+        "inverse_map": false
+      },
+      "position": [
+        975,
+        325
+      ],
+      "exposed_inputs": [
+        "image",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Check translation direction",
+      "description": "Original synthetic 16-bit fixtures by OpenCVDataflowGUI contributors (MIT). The unmasked warp must move right 4.70 px and up 2.35 px. The masked warp must move left 14 px and down 9 px.",
+      "parameters": {},
+      "position": [
+        0,
+        -355
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "obscured",
+      "output": "image",
+      "target": "valid",
+      "input": "image"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "subpixel",
+      "input": "reference"
+    },
+    {
+      "source": "fractional",
+      "output": "image",
+      "target": "subpixel",
+      "input": "moving"
+    },
+    {
+      "source": "fractional",
+      "output": "image",
+      "target": "subpixel_warp",
+      "input": "image"
+    },
+    {
+      "source": "subpixel",
+      "output": "alignment_transform",
+      "target": "subpixel_warp",
+      "input": "transform"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "masked",
+      "input": "reference"
+    },
+    {
+      "source": "obscured",
+      "output": "image",
+      "target": "masked",
+      "input": "moving"
+    },
+    {
+      "source": "obscured",
+      "output": "image",
+      "target": "masked_warp",
+      "input": "image"
+    },
+    {
+      "source": "masked",
+      "output": "alignment_transform",
+      "target": "masked_warp",
+      "input": "transform"
+    },
+    {
+      "source": "valid",
+      "output": "region",
+      "target": "masked",
+      "input": "moving_region"
+    }
+  ]
+}

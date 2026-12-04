@@ -1053,6 +1053,7 @@ def builtin_registry():
     from .skimage_daisy import DenseDaisy
     from .skimage_frequency import ButterworthFilter, FaridGradient, FFTWindow
     from .skimage_haar import HaarLikeFeature
+    from .skimage_phase import PhaseCrossCorrelation
     from .skimage_hessian import HessianDeterminant, VolumeHessianDeterminant
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_superpixels import (
@@ -1481,6 +1482,7 @@ def builtin_registry():
         VolumeHessianDeterminant,
         HaarLikeFeature,
         DenseDaisy,
+        PhaseCrossCorrelation,
         SuperpixelsSLIC,
         SuperpixelsLSC,
         SuperpixelsSEEDS,
