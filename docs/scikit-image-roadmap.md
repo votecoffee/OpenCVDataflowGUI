@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **74 available**, **4 to extend**,
-and **23 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **76 available**, **4 to extend**,
+and **21 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -206,8 +206,8 @@ requirements. [Color API](https://scikit-image.org/docs/0.26.x/api/skimage.color
 
 | ID | Tool | Status | Work or existing coverage |
 | --- | --- | --- | --- |
-| SK-076 | `color.separate_stains` | Planned | Emit stain concentration channels with named matrices such as HED and an explicit input RGB/optical density convention. |
-| SK-077 | `color.combine_stains` | Planned | Recombine stain channels with the paired matrix. Check preservation of matrix identity and round-trip residuals. |
+| SK-076 | `color.separate_stains` | Available | `skimage.separate_stains` emits three unscaled float64 concentration planes with named bases, optional region/mask selection, and explicit RGB intensity and stain metadata. |
+| SK-077 | `color.combine_stains` | Available | `skimage.combine_stains` checks channel order, basis, frame and ticket. The saved HDX workflow measures the round-trip error with Compare image quality. |
 | SK-078 | `color.deltaE_cie76` | Planned | Add native Lab distance for aligned per-pixel maps or paired Lab samples. Compare with Euclidean mode in `inspect.compare_lab`. |
 | SK-079 | `color.deltaE_ciede94` | Planned | Expose reference/sample direction and weighting presets for Lab pairs or maps. |
 | SK-080 | `color.deltaE_ciede2000` | Planned | Add native paired Lab maps and weighting controls. Compare with the existing CIEDE2000 scalar measurement. |

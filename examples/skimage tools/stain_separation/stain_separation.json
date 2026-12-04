@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "specimen",
+      "type": "input.file",
+      "name": "Load CMMI microscopy image",
+      "parameters": {
+        "path": "assets/immunohistochemistry.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "separate",
+      "type": "skimage.separate_stains",
+      "name": "Separate HDX stains",
+      "description": "Deconvolve brightfield RGB into three floating-point stain concentration planes.",
+      "parameters": {
+        "matrix": "hdx",
+        "mask_alignment": "same_frame"
+      },
+      "position": [
+        320,
+        235
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "channel_0",
+        "channel_1",
+        "channel_2",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "combine",
+      "type": "skimage.combine_stains",
+      "name": "Reconstruct from HDX",
+      "description": "Reconstruct a brightfield RGB image from three aligned stain concentration planes.",
+      "parameters": {
+        "matrix": "auto",
+        "color_order": "source",
+        "pixel_depth": "source"
+      },
+      "position": [
+        660,
+        235
+      ],
+      "exposed_inputs": [
+        "channel_0",
+        "channel_1",
+        "channel_2"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "error",
+      "type": "inspect.image_quality",
+      "name": "Check round-trip RMSE",
+      "parameters": {
+        "metric": "rmse",
+        "mask_alignment": "same_frame",
+        "check_threshold": true,
+        "threshold": 2.1,
+        "peak_value": 255.0
+      },
+      "position": [
+        1000,
+        0
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Microscopy image attribution",
+      "description": "Center for Microscopy and Molecular Imaging (CMMI) via scikit-image's immunohistochemistry sample. No known copyright restrictions. https://scikit-image.org/docs/0.26.x/api/skimage.data.html#skimage.data.immunohistochemistry",
+      "parameters": {},
+      "position": [
+        0,
+        -275
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "specimen",
+      "output": "image",
+      "target": "separate",
+      "input": "image"
+    },
+    {
+      "source": "separate",
+      "output": "channel_0",
+      "target": "combine",
+      "input": "channel_0"
+    },
+    {
+      "source": "separate",
+      "output": "channel_1",
+      "target": "combine",
+      "input": "channel_1"
+    },
+    {
+      "source": "separate",
+      "output": "channel_2",
+      "target": "combine",
+      "input": "channel_2"
+    },
+    {
+      "source": "specimen",
+      "output": "image",
+      "target": "error",
+      "input": "image_a"
+    },
+    {
+      "source": "combine",
+      "output": "image",
+      "target": "error",
+      "input": "image_b"
+    }
+  ]
+}

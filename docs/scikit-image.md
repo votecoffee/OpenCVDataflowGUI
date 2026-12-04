@@ -1066,6 +1066,35 @@ The final prediction and signed residual use the input detector grid. Select
 [Native SART API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.iradon_sart)
 · [Runnable SART example](<../examples/skimage tools/sart_reconstruction/README.md>)
 
+## Histology stain separation and recombination
+
+**Separate histology stains** (`skimage.separate_stains`) accepts RGB/BGR
+brightfield images, ignores alpha, and uses all 11 paired native presets.
+Choose HED for hematoxylin, eosin and DAB or HDX for hematoxylin and DAB
+with a third basis residual. The Info output names the planes in their wired
+order. Unsigned integer inputs use their full-scale intensity. Float inputs
+use transmission intensity in [0, 1]. Native separation floors transmission
+at 1e-6, applies a scaled logarithm and clips negative concentrations to zero.
+Each plane carries raw float64 concentrations and its basis and channel index.
+The native conversion derives normalized optical density from log-transmission,
+floors RGB transmission at 1e-6, and clamps negative concentrations to zero.
+A mask or region leaves the source grid intact and sets excluded samples to
+zero. Select **pixel_grid** to align a separately loaded mask by index. The
+result previews stretch each plane for display.
+
+**Combine histology stains** (`skimage.combine_stains`) uses the paired RGB
+matrix. It checks the order and basis of tagged planes and rejects differing
+known frames or tickets. Use the matching preset explicitly when all planes
+are imported without metadata. Source output settings restore the original
+RGB/BGR order and sample depth from the tags. Untagged planes default to RGB
+float32. Three zero concentrations produce white. Native clipping and output
+quantization can introduce round-trip error. Use Compare image quality to
+measure it on the aligned grids.
+
+[Native stain separation](https://scikit-image.org/docs/0.26.x/api/skimage.color.html#skimage.color.separate_stains)
+· [Native stain recombination](https://scikit-image.org/docs/0.26.x/api/skimage.color.html#skimage.color.combine_stains)
+· [Runnable HDX example](<../examples/skimage tools/stain_separation/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
