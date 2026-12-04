@@ -1,4 +1,4 @@
-"""Scikit-image Gaussian image sets with pixel-center provenance."""
+"""Scikit-image Gaussian and Laplacian sets with pixel-center provenance."""
 
 import math
 
@@ -6,6 +6,7 @@ import numpy as np
 
 from .core import Block, Port, Result
 from .images import ImageArray, image_format
+from .laplacian_pyramids import SKIMAGE_SCALE_SPACE_MODEL, laplacian_preview
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import ImagePyramid, moved_payload
 from .processing import image_value
@@ -33,15 +34,16 @@ def _level_sizes(shape, levels, downscale):
     return sizes
 
 
-def _gaussian_levels(image, sizes, p, sigma, settings):
+def _scale_space_levels(image, sizes, sigma, settings, detail):
     try:
-        from skimage.transform import pyramid_gaussian, resize
+        from skimage.transform import pyramid_gaussian, pyramid_laplacian, resize
     except ImportError as exc:
         raise RuntimeError(INSTALL) from exc
-    mode = p["border"]
+    mode = settings["mode"]
     channel = -1 if image.ndim == 3 else None
     if mode not in _PADDING:
-        yield from pyramid_gaussian(
+        build = pyramid_laplacian if detail else pyramid_gaussian
+        yield from build(
             image, max_layer=len(sizes) - 1, sigma=sigma, channel_axis=channel, **settings
         )
         return
@@ -55,8 +57,11 @@ def _gaussian_levels(image, sizes, p, sigma, settings):
         current = img_as_float(image)
     elif image.dtype.kind != "f":
         current = image.astype(np.float64)
-    yield current
-    for width, height in sizes[1:]:
+    for index in range(len(sizes)):
+        final = index + 1 == len(sizes)
+        if final and not detail:
+            yield current
+            break
         smoothed = gaussian(
             current,
             sigma=sigma,
@@ -65,16 +70,18 @@ def _gaussian_levels(image, sizes, p, sigma, settings):
             channel_axis=channel,
             preserve_range=True,
         )
-        current = resize(
-            smoothed,
-            (height, width, *current.shape[2:]),
-            order=settings["order"],
-            mode=mode,
-            cval=settings["cval"],
-            anti_aliasing=False,
-            preserve_range=True,
-        )
-        yield current
+        yield current - smoothed if detail else current
+        if not final:
+            width, height = sizes[index + 1]
+            current = resize(
+                smoothed,
+                (height, width, *current.shape[2:]),
+                order=settings["order"],
+                mode=mode,
+                cval=settings["cval"],
+                anti_aliasing=False,
+                preserve_range=True,
+            )
 
 
 def _pixel_centers(largest, level_size):
@@ -83,11 +90,9 @@ def _pixel_centers(largest, level_size):
     return np.array([[sx, 0, (sx - 1) / 2], [0, sy, (sy - 1) / 2], [0, 0, 1]])
 
 
-class SkimageGaussianPyramid(Block):
-    type_id, title = "skimage.pyramid_gaussian", "Gaussian pyramid (scikit-image)"
+class _SkimagePyramid(Block):
     category = block_type = "Image processing"
     subtype = "Pyramids"
-    description = "Build a Gaussian image set with configurable scale and level coordinates."
     inputs = (Port("image"),)
     outputs = (Port("images", "pyramid"), Port("image"), Port("info", "data"))
     defaults = {
@@ -133,7 +138,7 @@ class SkimageGaussianPyramid(Block):
     }
     payload_reference = "image"
     flow_primary = ("images",)
-    preview_safe = parallel_safe = process_inputs_readonly = True
+    representation = "gaussian"
 
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
@@ -143,23 +148,26 @@ class SkimageGaussianPyramid(Block):
 
     def process(self, inputs):
         source, p = inputs["image"], self.parameters
+        detail = self.representation == "laplacian_scale_space"
+        kind = "Laplacian" if detail else "Gaussian"
         image = image_value(source, require_finite=False)
         if not image.size or math.prod(image.shape[:2]) > _MAX_PIXELS:
-            raise ValidationError("Gaussian pyramid base must have 1 to 8,388,608 pixels")
+            raise ValidationError(f"{kind} pyramid base must have 1 to 8,388,608 pixels")
         encoding = image_format(source)
         if _CHANNELS.get(encoding) != image.shape[2:]:
-            raise ValidationError("Use gray, RGB, BGR, RGBA or BGRA for Gaussian pyramids")
+            raise ValidationError(f"Use gray, RGB, BGR, RGBA or BGRA for {kind} pyramids")
         downscale = float(p["downscale"])
         sizes = _level_sizes(image.shape, int(p["levels"]), downscale)
         channels = image.shape[2] if image.ndim == 3 else 1
         counts = [math.prod(size) * channels for size in sizes]
         if sum(counts) > _MAX_SAMPLES:
-            raise ValidationError("Gaussian pyramid exceeds 16,777,216 samples across levels")
+            raise ValidationError(f"{kind} pyramid exceeds 16,777,216 samples across levels")
         sigma = downscale / 3 if p["sigma_mode"] == "auto" else float(p["sigma"])
-        if 2 * sum(counts[:-1]) * (2 * math.ceil(4 * sigma) + 1) > _MAX_FILTER_WORK:
+        filtered = counts if detail else counts[:-1]
+        if 2 * sum(filtered) * (2 * math.ceil(4 * sigma) + 1) > _MAX_FILTER_WORK:
             raise ValidationError("Gaussian smoothing work limit exceeded. Reduce sigma or levels.")
         if not np.isfinite(image).all():
-            raise ValidationError("Gaussian pyramid requires finite source samples")
+            raise ValidationError(f"{kind} pyramid requires finite source samples")
         mode = p["sample_mode"]
         settings = {
             "downscale": downscale,
@@ -169,11 +177,11 @@ class SkimageGaussianPyramid(Block):
             "preserve_range": mode != "float_scaled",
         }
         source_context = self.input_payloads["image"].copy()
-        # A new Gaussian set has independent level provenance, even when built on a signed band.
+        # Each new set describes its own levels, including when built from an existing band.
         source_context.pop("laplacian_pyramid", None)
         source_context.pop("pyramid", None)
         largest = sizes[0]
-        layers = _gaussian_levels(image, sizes, p, sigma, settings)
+        layers = _scale_space_levels(image, sizes, sigma, settings, detail)
         levels, info = [], []
         for index, (level, size) in enumerate(zip(layers, sizes, strict=True)):
             if level.shape[1::-1] != size or not np.isfinite(level).all():
@@ -189,13 +197,52 @@ class SkimageGaussianPyramid(Block):
                 "largest_size": list(largest),
                 "to_largest": transform.tolist(),
                 "level_count": len(sizes),
-                "representation": "gaussian",
+                "representation": self.representation,
                 "backend": "skimage",
             }
+            entry = {"level": index, "size": list(size), "to_largest": transform.tolist()}
+            if detail:
+                payload["pyramid"]["band_kind"] = "detail"
+                payload["laplacian_pyramid"] = {
+                    "model": SKIMAGE_SCALE_SPACE_MODEL,
+                    "source_depth": str(image.dtype),
+                    "sample_mode": mode,
+                }
+                entry.update(minimum=float(level.min()), maximum=float(level.max()))
             levels.append(ImageArray(level, encoding, payload))
-            info.append({"level": index, "size": list(size), "to_largest": transform.tolist()})
+            info.append(entry)
         images = ImagePyramid(tuple(levels))
-        return Result(
+        result = Result(
             {"images": images, "image": images.largest, "info": info},
-            message=f"{len(levels)} Gaussian levels · source {largest[0]} × {largest[1]}",
+            message=f"{len(levels)} {kind} levels · source {largest[0]} × {largest[1]}",
         )
+        if detail and self.capture_graphics:
+            result.graphics["Signed detail (zero is gray)"] = laplacian_preview(images.largest)
+        return result
+
+
+class SkimageGaussianPyramid(_SkimagePyramid):
+    type_id, title = "skimage.pyramid_gaussian", "Gaussian pyramid (scikit-image)"
+    description = "Build a Gaussian image set with configurable scale and level coordinates."
+    preview_safe = parallel_safe = process_inputs_readonly = True
+
+
+class SkimageLaplacianPyramid(_SkimagePyramid):
+    type_id, title = "skimage.pyramid_laplacian", "Laplacian scale-space (scikit-image)"
+    description = "Build signed Gaussian detail bands at successive image scales."
+    representation = "laplacian_scale_space"
+    preview_safe = parallel_safe = process_inputs_readonly = True
+    defaults = {**_SkimagePyramid.defaults, "sample_mode": "float_raw"}
+    parameter_choices = {
+        **_SkimagePyramid.parameter_choices,
+        "sample_mode": ("float_raw", "float_scaled"),
+    }
+    parameter_help = {
+        **_SkimagePyramid.parameter_help,
+        "sample_mode": "Signed float bands in raw source units or native scaled integer units.",
+    }
+    output_help = {
+        "images": "Signed detail at each scale, with no coarse approximation band.",
+        "image": "Signed full-resolution detail band.",
+        "info": "Level sizes, pixel-center transforms and signed sample extrema.",
+    }

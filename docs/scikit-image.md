@@ -981,6 +981,24 @@ rounding at fractional scales and on odd image dimensions.
 [Native Gaussian pyramid API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.pyramid_gaussian)
 · [Runnable centroid example](<../examples/skimage tools/gaussian_pyramid/README.md>)
 
+## Laplacian scale-space bands
+
+**Laplacian scale-space (scikit-image)** (`skimage.pyramid_laplacian`) uses
+the same scale, sigma, spline order, and boundary settings as the Gaussian
+pyramid. Each level subtracts its Gaussian-smoothed image from the current
+image. The smoothed image is then resized for the next level. The output
+contains signed floating-point detail at every level, including the last.
+The OpenCV pyramid reconstructor requires a coarse approximation band.
+
+Choose raw or normalized integer sample units. Edge and symmetric padding
+use scikit-image's filter and resize functions with the corresponding
+smoothing modes for version 0.26. The standard pyramid selector provides
+a signed preview with zero displayed as gray. Selecting a level preserves
+its actual values and its pixel-center transform to the largest grid.
+
+[Native Laplacian pyramid API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.pyramid_laplacian)
+· [Runnable signed-band example](<../examples/skimage tools/laplacian_scale_space/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

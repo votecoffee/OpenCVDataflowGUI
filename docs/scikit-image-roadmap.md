@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **70 available**, **4 to extend**,
-and **27 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **71 available**, **4 to extend**,
+and **26 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -166,8 +166,9 @@ Swirl publishes donor coordinates for carrying inspection selections.
 Hough ellipse detection ranks hypotheses from a sparse edge map and feeds
 their geometry into inspection regions. Hough line peaks emit an accumulator
 and finite support spans. Probabilistic Hough tracing resolves broken segments
-with a configurable gap and seed. Gaussian pyramids preserve pixel-center
-transforms at fractional scales. Continue with Laplacian scale-space layers.
+with a configurable gap and seed. Gaussian pyramids and Laplacian detail
+bands preserve pixel-center transforms at fractional scales. Continue with
+Radon projections.
 Validate synthetic translations, control-point warps, displacement fields, and
 analytic or labeled reconstruction phantoms. Preserve transform direction, flow
 component order, pixel-center convention, and validity masks through downstream
@@ -188,7 +189,7 @@ warps and measurements. Keep sinogram detector and angle axes explicit.
 | SK-069 | `transform.hough_line`, `hough_line_peaks` | Available | `skimage.hough_line` emits exact angle–distance votes, framed axes, ranked peaks, and finite support spans that can be sorted and filtered as a line collection. |
 | SK-070 | `transform.probabilistic_hough_line` | Available | `skimage.probabilistic_hough_line` exposes threshold, projected length, gap, angle sweep, and seed. It emits source-grid endpoints and a line collection, with bounded voting and tracing. |
 | SK-071 | `transform.pyramid_gaussian` | Available | `skimage.pyramid_gaussian` exposes scale, Gaussian sigma, spline order, padding and sample units. Typed levels carry pixel-center transforms based on their actual sizes. |
-| SK-072 | `transform.pyramid_laplacian` | Planned | Emit signed scale-space layers with native downsampling controls and level provenance. |
+| SK-072 | `transform.pyramid_laplacian` | Available | `skimage.pyramid_laplacian` emits signed detail at each scale, with padding and sample-unit controls, per-level geometry, and a zero-centered preview. |
 | SK-073 | `transform.radon` | Planned | Emit a sinogram with angle samples and circular support settings. Compare forward projections with the existing Radon projection block. |
 | SK-074 | `transform.iradon` | Planned | Reconstruct with filtered back projection and expose filter, interpolation, support, and output size. |
 | SK-075 | `transform.iradon_sart` | Planned | Support a bounded number of SART updates with relaxation, initial image and projection shifts. Record iteration and reprojection diagnostics. |

@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "Load 16-bit detail panel",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "pyramid",
+      "type": "skimage.pyramid_laplacian",
+      "name": "Build four signed bands",
+      "description": "Build signed Gaussian detail bands at successive image scales.",
+      "parameters": {
+        "levels": 4,
+        "downscale": 1.7,
+        "sigma_mode": "auto",
+        "sigma": 1.0,
+        "interpolation": "linear",
+        "border": "reflect",
+        "border_value": 0.0,
+        "sample_mode": "float_raw"
+      },
+      "position": [
+        290,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "images",
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "level_0",
+      "type": "cv.pyramid_level",
+      "name": "View level 0 detail",
+      "parameters": {
+        "level": "0"
+      },
+      "position": [
+        600,
+        -100
+      ],
+      "exposed_inputs": [
+        "images"
+      ],
+      "exposed_outputs": [
+        "image",
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "level_2",
+      "type": "cv.pyramid_level",
+      "name": "View level 2 detail",
+      "parameters": {
+        "level": "2"
+      },
+      "position": [
+        600,
+        170
+      ],
+      "exposed_inputs": [
+        "images"
+      ],
+      "exposed_outputs": [
+        "image",
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "stats",
+      "type": "cv.image_statistics",
+      "name": "Measure signed level 2",
+      "parameters": {
+        "channel": "auto",
+        "statistic": "minimum",
+        "percentiles": [],
+        "value_percentile": 50.0,
+        "percentile_method": "linear",
+        "include_alpha": false
+      },
+      "position": [
+        900,
+        170
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "summary",
+        "value"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "input_levels": {
+        "image": "2"
+      }
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare detail across scales",
+      "description": "Original 16-bit fixture by OpenCVDataflowGUI contributors (MIT). Compare a thin bright strip, a dark slot, and a larger panel boundary at full resolution and level 2. The signed previews use gray for zero.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "pyramid",
+      "input": "image"
+    },
+    {
+      "source": "pyramid",
+      "output": "images",
+      "target": "level_0",
+      "input": "images"
+    },
+    {
+      "source": "pyramid",
+      "output": "images",
+      "target": "level_2",
+      "input": "images"
+    },
+    {
+      "source": "pyramid",
+      "output": "images",
+      "target": "stats",
+      "input": "image"
+    }
+  ]
+}

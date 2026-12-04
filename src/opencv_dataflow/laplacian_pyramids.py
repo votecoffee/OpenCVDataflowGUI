@@ -17,6 +17,7 @@ from .result_graphics import ACCEPTED
 _DEPTHS = (np.uint8, np.uint16, np.int16, np.float32, np.float64)
 _FORMATS = ("gray", "bgr", "rgb", "bgra", "rgba")
 _MODEL = "laplacian_pyramid_v1"
+SKIMAGE_SCALE_SPACE_MODEL = "skimage_laplacian_scale_space_v1"
 _LIMIT = 8_388_608
 
 
@@ -180,6 +181,8 @@ class BuildLaplacianPyramid(Block):
 
 def _read(images):
     header = metadata(images.largest).get("laplacian_pyramid")
+    if isinstance(header, dict) and header.get("model") == SKIMAGE_SCALE_SPACE_MODEL:
+        raise ValidationError("This scale-space pyramid has no coarse base for reconstruction")
     if not isinstance(header, dict) or header.get("model") != _MODEL:
         raise ValidationError(
             "Reconstruction requires a Laplacian pyramid, not a Gaussian image set"
