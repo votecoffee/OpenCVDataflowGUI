@@ -43,6 +43,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Hough ellipse detection](hough_ellipse/README.md) | Find a rotated ellipse in a selected edge map and build a region from the strongest hypothesis. |
 | [Hough line peaks](hough_line/README.md) | Inspect angle–distance votes, filter out a short span, and sort the remaining lines by position. |
 | [Probabilistic Hough line segments](probabilistic_hough_line/README.md) | Compare gap limits on the same broken edge with a fixed random seed. |
+| [Gaussian pyramid coordinates](gaussian_pyramid/README.md) | Find a centroid on a smaller level of an odd-sized image and map it back to source pixels. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

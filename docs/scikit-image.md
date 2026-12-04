@@ -957,6 +957,30 @@ bound the native accumulator, voting work, and line tracing.
 [Native probabilistic transform](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.probabilistic_hough_line)
 · [Runnable broken-edge example](<../examples/skimage tools/probabilistic_hough_line/README.md>)
 
+## Gaussian image pyramids
+
+**Gaussian pyramid (scikit-image)** (`skimage.pyramid_gaussian`) builds a
+largest-first image set from gray or RGB-family images. Set the total level
+count, or use zero to build up to nine distinct levels. Choose the scale
+factor, Gaussian sigma, spline order, and boundary padding. Automatic
+sigma is one third of the scale factor.
+
+By default the set preserves the input dtype. Gaussian steps run in
+floating point, and integer levels are rounded only when emitted. Choose
+raw float to retain fractional intensities or scaled float to use the
+native integer-to-float intensity convention. Edge and symmetric padding
+use scikit-image Gaussian filtering and resize with the corresponding
+smoothing aliases for scikit-image 0.26.
+
+The **Images** port works with the standard pyramid selector and with
+image inputs that choose a pyramid level. Smaller levels carry a transform
+to level zero using each axis's actual size ratio and half-pixel offset.
+The source frame is composed through the same transform. This accounts for
+rounding at fractional scales and on odd image dimensions.
+
+[Native Gaussian pyramid API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.pyramid_gaussian)
+· [Runnable centroid example](<../examples/skimage tools/gaussian_pyramid/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

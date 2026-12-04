@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "Load 97 \u00d7 65 panel",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "pyramid",
+      "type": "skimage.pyramid_gaussian",
+      "name": "Build four levels at 1.6\u00d7",
+      "description": "Build a Gaussian image set with configurable scale and level coordinates.",
+      "parameters": {
+        "levels": 4,
+        "downscale": 1.6,
+        "sigma_mode": "auto",
+        "sigma": 1.0,
+        "interpolation": "linear",
+        "border": "reflect",
+        "border_value": 0.0,
+        "sample_mode": "preserve_dtype"
+      },
+      "position": [
+        290,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "images",
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "threshold",
+      "type": "cv.threshold",
+      "name": "Threshold level 2",
+      "parameters": {
+        "value": 125,
+        "invert": false,
+        "max_value": 255.0,
+        "mode": "binary"
+      },
+      "position": [
+        590,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "input_levels": {
+        "image": "2"
+      }
+    },
+    {
+      "id": "component",
+      "type": "inspect.components",
+      "name": "Measure the centroid",
+      "parameters": {
+        "connectivity": 8,
+        "min_area": 5,
+        "max_area": 0,
+        "expected_count": 1,
+        "algorithm": "default",
+        "region_mode": "center"
+      },
+      "position": [
+        875,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "centroids",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "payload",
+      "type": "core.read_payload",
+      "name": "Read level coordinates",
+      "parameters": {
+        "reference": "largest"
+      },
+      "position": [
+        1160,
+        0
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "value",
+        "payload",
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mapped",
+      "type": "cv.transform_points",
+      "name": "Map centroid to level 0",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "pixel_points": [
+          [
+            0.0,
+            0.0
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        1450,
+        0
+      ],
+      "exposed_inputs": [
+        "transform",
+        "points"
+      ],
+      "exposed_outputs": [
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Measure on a smaller grid",
+      "description": "Original panel by OpenCVDataflowGUI contributors (MIT). The rectangle is centered at X 48, Y 32 in the 97 \u00d7 65 source. Measure it at level 2 and use the attached transform to recover source pixels.",
+      "parameters": {},
+      "position": [
+        0,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "pyramid",
+      "input": "image"
+    },
+    {
+      "source": "pyramid",
+      "output": "images",
+      "target": "threshold",
+      "input": "image"
+    },
+    {
+      "source": "threshold",
+      "output": "image",
+      "target": "component",
+      "input": "image"
+    },
+    {
+      "source": "component",
+      "output": "centroids",
+      "target": "payload",
+      "input": "value"
+    },
+    {
+      "source": "payload",
+      "output": "value",
+      "target": "mapped",
+      "input": "points"
+    },
+    {
+      "source": "payload",
+      "output": "transform",
+      "target": "mapped",
+      "input": "transform"
+    }
+  ]
+}
