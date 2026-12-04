@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "ramp",
+      "type": "input.file",
+      "name": "Load 16-bit ramp with outliers",
+      "parameters": {
+        "path": "assets/ramp_with_outliers.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "extrema",
+      "type": "skimage.rescale_intensity",
+      "name": "Stretch full image range",
+      "description": "Stretch or compress intensities using effective input and output ranges.",
+      "parameters": {
+        "input_range": "image",
+        "input_low": 0.0,
+        "input_high": 255.0,
+        "lower_percentile": 2.0,
+        "upper_percentile": 98.0,
+        "output_range": "dtype",
+        "output_low": 0.0,
+        "output_high": 1.0,
+        "output_depth": "uint8",
+        "flat_policy": "clip",
+        "outside_selection": "preserve",
+        "channel_mode": "joint"
+      },
+      "position": [
+        360,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "percentile",
+      "type": "skimage.rescale_intensity",
+      "name": "Stretch the middle 96%",
+      "description": "Stretch or compress intensities using effective input and output ranges.",
+      "parameters": {
+        "input_range": "percentile",
+        "input_low": 0.0,
+        "input_high": 255.0,
+        "lower_percentile": 2.0,
+        "upper_percentile": 98.0,
+        "output_range": "dtype",
+        "output_low": 0.0,
+        "output_high": 1.0,
+        "output_depth": "uint8",
+        "flat_policy": "clip",
+        "outside_selection": "preserve",
+        "channel_mode": "joint"
+      },
+      "position": [
+        360,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare two ways to stretch contrast",
+      "description": "Original synthetic ramp by OpenCVDataflowGUI contributors (MIT). The first and last rows are extreme outliers. Compare the two output images and the range and clipping counts on their Info connectors.",
+      "parameters": {},
+      "position": [
+        0,
+        -275
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "ramp",
+      "output": "image",
+      "target": "extrema",
+      "input": "image"
+    },
+    {
+      "source": "ramp",
+      "output": "image",
+      "target": "percentile",
+      "input": "image"
+    }
+  ]
+}

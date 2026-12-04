@@ -1171,6 +1171,33 @@ the maximum selected reference value.
 · [Image example](<../examples/skimage tools/histogram_matching/README.md>)
 · [Volume example](<../examples/skimage tools/histogram_matching_volume/README.md>)
 
+## Intensity rescaling
+
+**Rescale image intensity** (`skimage.rescale_intensity`) fits its input
+range from selected extrema, the input data type, explicit endpoints, or two
+percentiles. It clips values to the fitted input range before mapping to
+explicit output bounds, selected extrema, or the output data type's range.
+The data-type output follows scikit-image's nonnegative convention when the
+input lower bound is nonnegative. Source depth is the default. Integer
+storage is rounded and saturated. For color, fit one joint map or separate
+maps by channel. The block keeps source channel order and handles alpha
+independently of the intensity range.
+
+When both input endpoints coincide, choose native clipping, preservation of
+the selected raw values, midpoint fill, or an error. A mask or region restricts
+the fit and the write to the selected pixels. Outside the selection you can
+keep the raw intensities in the output depth or set them to zero. Info includes
+the applied input and output bounds, the stored range, and counts of samples
+clipped by the input bounds or by output storage.
+
+**Rescale volume intensity** (`skimage.rescale_intensity_volume`) uses the
+same policies for scalar 3D SimpleITK images and an optional mask on the
+source physical grid. It preserves source geometry, metadata, and ticket.
+Each block supports up to 2,097,152 pixels or voxels.
+
+[Native intensity rescaling API](https://scikit-image.org/docs/0.26.x/api/skimage.exposure.html#skimage.exposure.rescale_intensity)
+· [Runnable percentile example](<../examples/skimage tools/intensity_rescaling/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

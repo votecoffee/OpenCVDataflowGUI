@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **81 available**, **4 to extend**,
-and **16 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **82 available**, **4 to extend**,
+and **15 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -213,7 +213,7 @@ requirements. [Color API](https://scikit-image.org/docs/0.26.x/api/skimage.color
 | SK-080 | `color.deltaE_ciede2000` | Available | The same block computes weighted CIEDE2000 maps and reports the fraction of selected pixels over the tolerance. The saved swatch example checks the affected area. |
 | SK-081 | `color.label2rgb` | Available | `skimage.label2rgb` renders palette overlays or per-label mean colors. It exposes opacity, saturation, background and output encoding controls and passes the original label plane through. |
 | SK-082 | `exposure.match_histograms` | Available | `skimage.match_histograms` and `skimage.match_histograms_volume` transfer cumulative distributions with optional independent masks. Image matching supports per-channel or luminance adjustment. The blocks expose intensity units, output depth and clipping counts. |
-| SK-083 | `exposure.rescale_intensity` | Planned | Expose input and output ranges, percentile-derived endpoints, and a flat-image policy. Preserve the mapping in diagnostics. |
+| SK-083 | `exposure.rescale_intensity` | Available | Image and scalar volume rescaling expose explicit, data-type, extrema and percentile input ranges, configurable output ranges and flat-range behavior. The Info output records each applied map. |
 
 ## 7. Native volumes and n-dimensional processing
 
