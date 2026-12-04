@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **42 available**, **4 to extend**,
-and **55 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **45 available**, **4 to extend**,
+and **52 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -87,9 +87,9 @@ Reconstruction preserves the boundaries of seeded structures in images and
 calibrated volumes. The size cleanup example compares inclusive cutoffs and
 connectivity for objects and holes. The extrema examples measure bright and
 dark plateaus by intensity difference or local topology. Convex hulls cover
-global and per-object image masks and calibrated volume masks. Area opening
-reuses one component tree across branches. Continue with area closing and
-diameter filters.
+global and per-object image masks and calibrated volume masks. Area and diameter
+filters can share a component tree by polarity. The attribute-filter example
+shows how a diameter cutoff preserves thin streaks that an area cutoff removes.
 Use fixtures with known holes, edge-touching objects, intensity extrema, and
 touching or disconnected labels. Record connectivity and whether a size limit
 includes components equal to the cutoff. For a reusable max-tree, bind any cached
@@ -112,9 +112,9 @@ parent/traversal arrays to the input image, connectivity, and inversion policy.
 | SK-038 | `morphology.medial_axis` | Available | `inspect.skeletonize` has a 2D Medial axis mode with seeded tie-breaking and a distance output. |
 | SK-039 | `morphology.max_tree` | Available | `skimage.max_tree` builds a bounded 2D parent map and traversal with source digest, connectivity, and bright or dark polarity. |
 | SK-040 | `morphology.area_opening` | Available | `skimage.area_opening` lowers bright structures below the area cutoff, retains source units and depth, and accepts a compatible bright max-tree. |
-| SK-041 | `morphology.area_closing` | Planned | Remove small dark components by area and verify inverted-tree compatibility. |
-| SK-042 | `morphology.diameter_opening` | Planned | Remove bright structures by bounding-box extent and check narrow elongated features. |
-| SK-043 | `morphology.diameter_closing` | Planned | Remove dark structures by bounding-box extent and check narrow elongated features. |
+| SK-041 | `morphology.area_closing` | Available | `skimage.area_closing` raises dark components below an area cutoff and accepts a compatible inverted tree. |
+| SK-042 | `morphology.diameter_opening` | Available | `skimage.diameter_opening` lowers bright components whose longest bounding-box side is below the cutoff and accepts a bright tree. |
+| SK-043 | `morphology.diameter_closing` | Available | `skimage.diameter_closing` raises dark components whose longest bounding-box side is below the cutoff and accepts an inverted tree. |
 
 ## 4. Feature maps and descriptors
 

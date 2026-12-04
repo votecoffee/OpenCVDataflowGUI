@@ -1,4 +1,4 @@
-"""Native tree parity, bounded reuse, and grayscale area-opening graph replay."""
+"""Native component-tree parity, bounded reuse, and grayscale filter graph replay."""
 
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
@@ -17,6 +17,9 @@ from opencv_dataflow.tickets import TicketClock
 morphology = pytest.importorskip("skimage.morphology")
 PROJECT = (
     Path(__file__).resolve().parents[1] / "examples/skimage tools/area_opening/area_opening.json"
+)
+ATTRIBUTE_PROJECT = (
+    PROJECT.parent.parent / "component_attribute_filters/component_attribute_filters.json"
 )
 
 
@@ -178,6 +181,92 @@ def test_saved_graph_builds_one_tree_and_keeps_exact_threshold(profile, monkeypa
             expected[25:27, 25:28] = 19400
             if key == "opening_21":
                 expected[32:35, 40:44] = expected[47:48, 55:75] = 19400
+            np.testing.assert_array_equal(result.outputs["image"], expected)
+            assert result.outputs["info"] == {"changed_pixels": count, "tree_reused": True}
+    finally:
+        graph.close()
+
+
+@pytest.mark.parametrize(
+    ("kind", "parameter", "value", "polarity"),
+    [
+        ("area_closing", "area_threshold", 7, "dark"),
+        ("diameter_opening", "diameter_threshold", 5, "bright"),
+        ("diameter_closing", "diameter_threshold", 5, "dark"),
+    ],
+)
+def test_component_filters_match_native_inside_mask(kind, parameter, value, polarity):
+    source = np.asfortranarray(fixture().astype(np.float32) / 256)
+    source[9, 5:7] = source[8, 16:18] = -2
+    source.setflags(write=False)
+    mask = np.zeros(source.shape, dtype=np.uint8)
+    mask[:, 3:16] = 255
+    connectivity = "8"
+    options = {parameter: value}
+    native = getattr(morphology, kind)
+    full = native(source.copy(), connectivity=2, **options)
+    expected = np.where(mask, full, source)
+    if polarity == "dark":
+        assert np.any((full != source) & (mask == 0))
+    comparison = np.greater_equal if polarity == "dark" else np.less_equal
+    assert comparison(expected, source).all()
+    changed = (expected != source).astype(np.uint8) * 255
+    assert np.any(changed)
+    tree = block("max_tree", polarity=polarity, connectivity=connectivity)
+    built = tree.execute({"image": source})
+    assert built is not None, tree.error
+    tool = block(kind, connectivity=connectivity, **options)
+    for packet in ({}, {"tree": packet_for(built, "tree")}):
+        result = tool.execute({"image": source, "mask": mask, **packet})
+        assert result is not None, tool.error
+        assert result.outputs["image"].dtype == source.dtype
+        np.testing.assert_array_equal(result.outputs["image"], expected)
+        np.testing.assert_array_equal(result.outputs["changed"], changed)
+        assert result.outputs["info"] == {
+            "changed_pixels": np.count_nonzero(changed),
+            "tree_reused": bool(packet),
+        }
+
+
+def test_closings_reject_bright_trees():
+    source = fixture()
+    tree = block("max_tree").execute({"image": source}).outputs["tree"]
+    for kind in ("area_closing", "diameter_closing"):
+        tool = block(kind)
+        assert tool.execute({"image": source, "tree": tree}) is None
+        assert "requires a dark component tree" in tool.error
+
+
+@pytest.mark.parametrize("profile", ["debug", "lean"])
+def test_saved_attribute_graph_matches_panel_geometry(profile, monkeypatch):
+    native = morphology.max_tree
+    calls = []
+
+    def observed(*args, **kwargs):
+        calls.append(1)
+        return native(*args, **kwargs)
+
+    monkeypatch.setattr(morphology, "max_tree", observed)
+    monkeypatch.setitem(morphology.area_closing.__globals__, "max_tree", observed)
+    graph = Graph.load(ATTRIBUTE_PROJECT, builtin_registry())
+    try:
+        graph.set_run_profile(profile)
+        graph.run()
+        assert all(b.state == "pass" for b in graph.processing_blocks()), [
+            (b.id, b.error) for b in graph.processing_blocks()
+        ]
+        assert len(calls) == 2
+        source = graph.blocks["panel"].last_result.outputs["image"]
+        for kind, top, count in (
+            ("area_closing", 15, 48),
+            ("diameter_closing", 15, 22),
+            ("diameter_opening", 47, 22),
+        ):
+            result = graph.blocks[kind].last_result
+            expected = source.copy()
+            expected[top : top + 2, 15:18] = expected[top : top + 4, 35:39] = 23000
+            if kind == "area_closing":
+                expected[top, 54:72] = expected[top, 86:94] = 23000
             np.testing.assert_array_equal(result.outputs["image"], expected)
             assert result.outputs["info"] == {"changed_pixels": count, "tree_reused": True}
     finally:

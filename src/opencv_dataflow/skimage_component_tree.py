@@ -1,4 +1,4 @@
-"""Source-bound max-trees and grayscale area opening."""
+"""Source-bound max-trees and grayscale attribute filters."""
 
 from dataclasses import dataclass, field
 from math import prod
@@ -15,12 +15,13 @@ from .selection import selection_mask
 from .skimage_morphology import _IMAGE_SELECTION_INPUTS, _morphology_module
 
 _MAX_PIXELS = 2_100_000
+_MAX_AXIS = 8192
 _CONNECTIVITY = {"4": 1, "8": 2}
 _TREE = Port("tree", "any", required=False, required_when_connected=True)
 
 
 def _check_grid(shape):
-    if len(shape) != 2 or min(shape) < 3 or max(shape) > 8192 or prod(shape) > _MAX_PIXELS:
+    if len(shape) != 2 or min(shape) < 3 or max(shape) > _MAX_AXIS or prod(shape) > _MAX_PIXELS:
         raise ValidationError(
             "Component trees need a 2D image with axes of 3–8192 and up to 2.1M pixels"
         )
@@ -141,25 +142,25 @@ class MaxTree(Block):
         )
 
 
-class AreaOpening(Block):
-    type_id, title = "skimage.area_opening", "Grayscale area opening"
+class _ComponentFilter(Block):
+    operation: str
+    threshold_parameter: str
+    polarity = "bright"
     category = block_type = "Image processing"
     subtype = "Morphology"
     payload_reference = "image"
     process_inputs_readonly = preview_safe = parallel_safe = True
     inputs = (*_IMAGE_SELECTION_INPUTS, _TREE)
     outputs = (Port("image"), Port("changed", visual_type="mask"), Port("info", "data"))
-    defaults = {"area_threshold": 64, "connectivity": "4"}
     parameter_choices = {"connectivity": tuple(_CONNECTIVITY)}
-    parameter_ranges = {"area_threshold": NumericRange(0, _MAX_PIXELS, whole=True)}
     parameter_help = {
-        "area_threshold": "Keep bright components of this area or larger at each intensity level.",
         "connectivity": "4 joins edges and 8 also joins diagonals. Match any wired tree.",
     }
     input_help = {
         "image": "A finite 2D grayscale intensity image.",
-        "tree": "Optional bright tree built from the same source and connectivity.",
-        "mask": "Optional output selection. Component area is evaluated on the full image.",
+        "tree": "Optional tree from the same source and connectivity. Use bright for opening "
+        "and dark for closing.",
+        "mask": "Optional output selection. Component size is evaluated on the full image.",
         "region": "Optional output selection, intersected with a wired mask.",
     }
 
@@ -167,11 +168,14 @@ class AreaOpening(Block):
         tree = inputs["tree"]
         if type(tree) is not ComponentTree:
             raise ValidationError("Connect a tree from Build component tree")
-        if tree.polarity != "bright":
-            raise ValidationError("Area opening requires a bright component tree")
+        operation = self.operation.replace("_", " ")
+        if tree.polarity != self.polarity:
+            raise ValidationError(
+                f"{operation.capitalize()} requires a {self.polarity} component tree"
+            )
         if tree.connectivity != self.parameters["connectivity"]:
             raise ValidationError(
-                "Component tree connectivity must match area opening", "connectivity"
+                f"Component tree connectivity must match {operation}", "connectivity"
             )
         if tree.shape != samples.shape or tree.source_sha256 != raster_digest(samples):
             raise ValidationError("Component tree must come from the same source pixels and dtype")
@@ -191,16 +195,19 @@ class AreaOpening(Block):
         selection = selection_mask(inputs, source)
         p = self.parameters
         options = self._reuse(inputs, samples) if "tree" in inputs else {}
-        result = _morphology_module().area_opening(
+        native = getattr(_morphology_module(), self.operation)
+        result = native(
             samples,
-            area_threshold=int(p["area_threshold"]),
             connectivity=_CONNECTIVITY[p["connectivity"]],
+            **{self.threshold_parameter: int(p[self.threshold_parameter])},
             **options,
         )
         if selection is not None:
-            result[selection == 0] = samples[selection == 0]
+            outside = selection == 0
+            result[outside] = samples[outside]
         changed = (result != samples).astype(np.uint8) * 255
         count = int(np.count_nonzero(changed))
+        verb = "Changed" if self.polarity == "dark" else "Lowered"
         return Result(
             {
                 "image": result,
@@ -208,5 +215,53 @@ class AreaOpening(Block):
                 "info": {"changed_pixels": count, "tree_reused": bool(options)},
             },
             drawings={"changed": _boundary_drawing(changed)} if self.generate_graphics else {},
-            message=f"Lowered {count} pixels",
+            message=f"{verb} {count} pixels",
         )
+
+
+class AreaOpening(_ComponentFilter):
+    type_id, title = "skimage.area_opening", "Grayscale area opening"
+    operation, threshold_parameter = "area_opening", "area_threshold"
+    defaults = {"area_threshold": 64, "connectivity": "4"}
+    parameter_ranges = {"area_threshold": NumericRange(0, _MAX_PIXELS, whole=True)}
+    parameter_help = {
+        **_ComponentFilter.parameter_help,
+        "area_threshold": "Keep bright components of this area or larger at each intensity level.",
+    }
+
+
+class AreaClosing(_ComponentFilter):
+    type_id, title = "skimage.area_closing", "Grayscale area closing"
+    operation, threshold_parameter = "area_closing", "area_threshold"
+    polarity = "dark"
+    defaults = AreaOpening.defaults.copy()
+    parameter_ranges = AreaOpening.parameter_ranges.copy()
+    parameter_help = {
+        **_ComponentFilter.parameter_help,
+        "area_threshold": "Keep dark components of this area or larger at each intensity level.",
+    }
+
+
+class DiameterOpening(_ComponentFilter):
+    type_id, title = "skimage.diameter_opening", "Grayscale diameter opening"
+    operation, threshold_parameter = "diameter_opening", "diameter_threshold"
+    defaults = {"diameter_threshold": 8, "connectivity": "4"}
+    parameter_ranges = {"diameter_threshold": NumericRange(0, _MAX_AXIS, whole=True)}
+    parameter_help = {
+        **_ComponentFilter.parameter_help,
+        "diameter_threshold": "Keep bright components whose bounding box is at least this "
+        "wide or tall, in pixels.",
+    }
+
+
+class DiameterClosing(_ComponentFilter):
+    type_id, title = "skimage.diameter_closing", "Grayscale diameter closing"
+    operation, threshold_parameter = "diameter_closing", "diameter_threshold"
+    polarity = "dark"
+    defaults = DiameterOpening.defaults.copy()
+    parameter_ranges = DiameterOpening.parameter_ranges.copy()
+    parameter_help = {
+        **_ComponentFilter.parameter_help,
+        "diameter_threshold": "Keep dark components whose bounding box is at least this "
+        "wide or tall, in pixels.",
+    }

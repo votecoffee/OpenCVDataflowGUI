@@ -7,9 +7,9 @@ Install the optional tools with the application's Python environment:
 ```
 
 These blocks use scikit-image **0.26.x**, alongside OpenCV 5. They are under
-**scikit-image → Measurements**, **Thresholding**, **Segmentation**, and **Restoration** in the
-toolbox. Dependencies load when a block runs. A missing package produces a
-contained block error. Existing skeleton and ridge tools remain available.
+**scikit-image → Measurements**, **Thresholding**, **Segmentation**, **Morphology**,
+and **Restoration** in the toolbox. Dependencies load when a block runs. A
+missing package produces a contained block error. Existing skeleton and ridge tools remain available.
 
 See the [scikit-image roadmap](scikit-image-roadmap.md) for requested additions,
 existing overlap, priorities, and the separate volume processing milestone.
@@ -517,7 +517,7 @@ count, and hull work are bounded.
 · [2D comparison](<../examples/skimage tools/convex_hull_masks/README.md>)
 · [Volume example](<../examples/SimpleITK Tools/convex_hull_volume/README.md>)
 
-## Component trees and area opening
+## Component trees and attribute filters
 
 **Build component tree** (`skimage.max_tree`) records how connected regions
 merge as the grayscale threshold changes. It emits a parent-index image and
@@ -528,21 +528,33 @@ connectivity, and polarity. Bright builds on source intensities. Dark builds
 on scikit-image's inversion of the source.
 
 **Grayscale area opening** (`skimage.area_opening`) lowers bright components
-smaller than **Area threshold** to their surrounding intensity level. It
-keeps components equal to the cutoff, and it retains the source dtype and
-pixel grid. Connect a bright tree built with the same connectivity and exact
-source pixel values and dtype to reuse it. Compare **tree_reused** in the
-information output. The block also builds a tree when its tree input is
-unwired.
+smaller than **Area threshold** to their surrounding intensity level.
+**Grayscale area closing** (`skimage.area_closing`) raises dark components
+below the same kind of cutoff. **Grayscale diameter opening**
+(`skimage.diameter_opening`) and **Grayscale diameter closing**
+(`skimage.diameter_closing`) use the longest side of the axis-aligned bounding
+box. A long streak one pixel wide can survive a diameter cutoff. All four
+filters retain components equal to the cutoff.
 
-A mask or region limits where area opening writes changes. It measures
-component size on the full image. The **Changed** mask identifies lowered
-pixels. The blocks accept finite grayscale images of at least 3×3 pixels
-and up to 2.1 million pixels.
+Connect a bright tree for opening or a dark tree for closing. Tree reuse
+requires matching connectivity, exact source pixels and dtype, and compatible
+coordinate frames. Each filter builds its own tree when its tree input is
+unwired. See **tree_reused** in the **Info** output.
+
+A mask or region limits where filters write changes. Component size is
+measured on the full image. Filters preserve dtype and pixel grid. The
+**Changed** mask identifies samples whose output differs from the source.
+For floating-point closing, this can include rounding from the native
+inversion. The blocks accept finite grayscale images with axes of 3 to
+8192 pixels and up to 2.1 million pixels overall.
 
 [Native max-tree API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.max_tree)
 · [Native area opening API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.area_opening)
-· [Runnable comparison](<../examples/skimage tools/area_opening/README.md>)
+· [Native area closing API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.area_closing)
+· [Native diameter opening API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.diameter_opening)
+· [Native diameter closing API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.diameter_closing)
+· [Area opening example](<../examples/skimage tools/area_opening/README.md>)
+· [Area closing and diameter filters example](<../examples/skimage tools/component_attribute_filters/README.md>)
 
 ## Region properties
 

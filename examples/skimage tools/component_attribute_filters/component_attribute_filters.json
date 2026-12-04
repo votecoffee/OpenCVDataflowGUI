@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "16-bit inspection panel",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        100
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "dark_tree",
+      "type": "skimage.max_tree",
+      "name": "Build dark tree",
+      "parameters": {
+        "connectivity": "4",
+        "polarity": "dark"
+      },
+      "position": [
+        332,
+        -55
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "tree",
+        "parent",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bright_tree",
+      "type": "skimage.max_tree",
+      "name": "Build bright tree",
+      "parameters": {
+        "connectivity": "4",
+        "polarity": "bright"
+      },
+      "position": [
+        332,
+        366
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "tree",
+        "parent",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "area_closing",
+      "type": "skimage.area_closing",
+      "name": "Fill dark features under 19 pixels",
+      "parameters": {
+        "area_threshold": 19,
+        "connectivity": "4"
+      },
+      "position": [
+        672,
+        -154
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "tree"
+      ],
+      "exposed_outputs": [
+        "image",
+        "changed",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "diameter_closing",
+      "type": "skimage.diameter_closing",
+      "name": "Keep long dark features",
+      "parameters": {
+        "diameter_threshold": 8,
+        "connectivity": "4"
+      },
+      "position": [
+        672,
+        105
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "tree"
+      ],
+      "exposed_outputs": [
+        "image",
+        "changed",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "diameter_opening",
+      "type": "skimage.diameter_opening",
+      "name": "Keep long bright features",
+      "parameters": {
+        "diameter_threshold": 8,
+        "connectivity": "4"
+      },
+      "position": [
+        672,
+        366
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "tree"
+      ],
+      "exposed_outputs": [
+        "image",
+        "changed",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare area and extent",
+      "description": "Original synthetic 16-bit image by OpenCVDataflowGUI contributors (MIT). Each row contains a 2\u00d73 pit or bump, a 4\u00d74 square, and 1-pixel-wide streaks that are 18 and 8 pixels long.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "dark_tree",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "bright_tree",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "area_closing",
+      "input": "image"
+    },
+    {
+      "source": "dark_tree",
+      "output": "tree",
+      "target": "area_closing",
+      "input": "tree"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "diameter_closing",
+      "input": "image"
+    },
+    {
+      "source": "dark_tree",
+      "output": "tree",
+      "target": "diameter_closing",
+      "input": "tree"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "diameter_opening",
+      "input": "image"
+    },
+    {
+      "source": "bright_tree",
+      "output": "tree",
+      "target": "diameter_opening",
+      "input": "tree"
+    }
+  ]
+}

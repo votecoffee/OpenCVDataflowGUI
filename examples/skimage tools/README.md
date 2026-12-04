@@ -24,6 +24,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Local maxima and minima](local_extrema/README.md) | Compare diagonal neighbors and border handling for bright and dark plateaus. |
 | [Convex hull masks](convex_hull_masks/README.md) | Compare a global hull and a per-object union with an explicit overlap mask. |
 | [Component tree and area opening](area_opening/README.md) | Reuse a single max-tree to remove small bright features at two area cutoffs. |
+| [Area closing and diameter filters](component_attribute_filters/README.md) | Share a dark tree across closing filters and preserve thin streaks by their extent. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 
