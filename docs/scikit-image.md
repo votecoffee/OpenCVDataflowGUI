@@ -889,6 +889,30 @@ pixels and 4,194,304 channel samples.
 [Native swirl API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.swirl)
 · [Runnable selection example](<../examples/skimage tools/swirl_selection/README.md>)
 
+## Hough ellipse detection
+
+**Hough ellipse detection** (`skimage.hough_ellipse`) accepts an 8-bit
+monochrome edge map. Nonzero pixels vote. Connect a mask or region to limit
+which edges can vote. The block exposes the vote threshold, the squared
+minor-radius histogram step through **Accuracy**, minimum endpoint
+separation and the maximum minor radius. The native minimum size also
+excludes votes close to the candidate center.
+
+Each result has center `[x,y]`, full major and minor axis lengths, a
+clockwise major-axis angle from +X modulo 180°, and a vote count. The
+collection's **Strength** metric holds the vote count. Several hypotheses
+can describe the same physical ellipse. Connect **Best Fit** to **Region
+from fitted shape** to inspect the highest-vote ellipse.
+
+Use a thin edge map and a tight selection. The block accepts up to 512
+voting pixels on a grid of up to 2,097,152 pixels and 8192 per axis. It also
+bounds the number of histogram bins per endpoint pair and their combined
+work. Reduce the maximum minor radius or increase **Accuracy** if the
+requested histogram exceeds those limits.
+
+[Native Hough ellipse API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.hough_ellipse)
+· [Runnable ellipse example](<../examples/skimage tools/hough_ellipse/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "edges",
+      "type": "input.file",
+      "name": "Load single-pixel edges",
+      "parameters": {
+        "path": "assets/edges.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "roi",
+      "type": "region.shape",
+      "name": "Exclude distractor edges",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          35,
+          13,
+          75,
+          69
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        285,
+        245
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "detect",
+      "type": "skimage.hough_ellipse",
+      "name": "Find the rotated ellipse",
+      "description": "Detect and rank rotated ellipse hypotheses from sparse edges.",
+      "parameters": {
+        "minimum_votes": 10,
+        "accuracy": 2.0,
+        "minimum_size": 10,
+        "maximum_minor_radius": 26,
+        "maximum_results": 5,
+        "require_match": true
+      },
+      "position": [
+        560,
+        245
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "collection",
+        "best_fit",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "inspection_region",
+      "type": "region.fitted_shape",
+      "name": "Use the highest-vote ellipse",
+      "parameters": {
+        "margin": 0.0,
+        "invert": false
+      },
+      "position": [
+        875,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "fit"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Find a rotated ellipse",
+      "description": "Original fixture by OpenCVDataflowGUI contributors (MIT). The target is centered at X 70, Y 46 with full axes of 62 and 36 pixels and a 28-degree clockwise angle. The box excludes the other edges.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "roi",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "detect",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "detect",
+      "input": "region"
+    },
+    {
+      "source": "detect",
+      "output": "best_fit",
+      "target": "inspection_region",
+      "input": "fit"
+    },
+    {
+      "source": "detect",
+      "output": "image",
+      "target": "inspection_region",
+      "input": "image"
+    }
+  ]
+}
