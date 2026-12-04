@@ -1272,6 +1272,29 @@ input is limited to 2,097,152 pixels or voxels.
 [Native Roberts filter API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.roberts)
 · [Runnable image and slice comparison](<../examples/skimage tools/roberts_edges/README.md>)
 
+## Laplacian responses
+
+**Laplacian edges** (`skimage.laplace`) filters an image using the
+scikit-image spatial stencil. It converts color to luminance. **Volume
+Laplacian** (`skimage.laplace_volume`) applies the 3D stencil to a scalar
+SimpleITK image and retains the source geometry, metadata and ticket.
+
+The stencil uses the center and its two immediate neighbors on each axis.
+That gives five nonzero coefficients in 2D and seven in 3D. The native
+scikit-image sign is the negative Laplacian and gives a positive center
+coefficient. The **laplacian** sign reverses it. The native FFT support
+size leaves the spatial stencil fixed. In physical volume mode each axis
+has a weight of 1 divided by its squared voxel spacing.
+
+The blocks expose boundary modes, the constant border sample, float output
+precision, and raw or normalized intensity units. An optional mask restricts
+the responses. **valid_neighborhood** uses scikit-image's full neighborhood
+mask erosion. Info reports the coefficients and spacing weights used.
+Each input is limited to 2,097,152 pixels or voxels.
+
+[Native Laplace filter API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.laplace)
+· [Runnable quadratic field example](<../examples/skimage tools/volume_laplacian/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

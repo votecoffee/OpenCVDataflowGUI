@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load calibrated quadratic field",
+      "parameters": {
+        "path": "assets/quadratic_field.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "samples",
+      "type": "skimage.laplace_volume",
+      "name": "Laplacian in sample indices",
+      "description": "Apply a signed Laplacian stencil to a calibrated scalar volume.",
+      "parameters": {
+        "mode": "reflect",
+        "cval": 0.0,
+        "sign": "negative_laplacian",
+        "mask_mode": "output",
+        "preserve_range": true,
+        "output_depth": "auto",
+        "derivative_units": "samples"
+      },
+      "position": [
+        320,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "response",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_samples",
+      "type": "sitk.to_opencv",
+      "name": "Inspect center XY",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 7,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        640,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "crop_samples",
+      "type": "cv.crop",
+      "name": "Crop the interior",
+      "parameters": {
+        "x": 1,
+        "y": 1,
+        "width": 27,
+        "height": 19
+      },
+      "position": [
+        965,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "stats_samples",
+      "type": "cv.image_statistics",
+      "name": "Measure interior mean",
+      "parameters": {
+        "channel": "auto",
+        "statistic": "mean",
+        "percentiles": [],
+        "value_percentile": 50.0,
+        "percentile_method": "linear",
+        "include_alpha": false
+      },
+      "position": [
+        1290,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "summary",
+        "selected_count",
+        "value",
+        "minimum_location",
+        "maximum_location"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "physical",
+      "type": "skimage.laplace_volume",
+      "name": "Laplacian in physical units",
+      "description": "Apply a signed Laplacian stencil to a calibrated scalar volume.",
+      "parameters": {
+        "mode": "reflect",
+        "cval": 0.0,
+        "sign": "negative_laplacian",
+        "mask_mode": "output",
+        "preserve_range": true,
+        "output_depth": "auto",
+        "derivative_units": "physical"
+      },
+      "position": [
+        320,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "response",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_physical",
+      "type": "sitk.to_opencv",
+      "name": "Inspect center XY",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 7,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        640,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "crop_physical",
+      "type": "cv.crop",
+      "name": "Crop the interior",
+      "parameters": {
+        "x": 1,
+        "y": 1,
+        "width": 27,
+        "height": 19
+      },
+      "position": [
+        965,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "stats_physical",
+      "type": "cv.image_statistics",
+      "name": "Measure interior mean",
+      "parameters": {
+        "channel": "auto",
+        "statistic": "mean",
+        "percentiles": [],
+        "value_percentile": 50.0,
+        "percentile_method": "linear",
+        "include_alpha": false
+      },
+      "position": [
+        1290,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "summary",
+        "selected_count",
+        "value",
+        "minimum_location",
+        "maximum_location"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare Laplacian weights",
+      "description": "Original synthetic quadratic field by OpenCVDataflowGUI contributors (MIT). The native negative Laplacian is +1 in voxel indices and -8 in physical units. Both measurements exclude the boundary.",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "samples",
+      "input": "image"
+    },
+    {
+      "source": "samples",
+      "output": "response",
+      "target": "slice_samples",
+      "input": "image"
+    },
+    {
+      "source": "slice_samples",
+      "output": "image",
+      "target": "crop_samples",
+      "input": "image"
+    },
+    {
+      "source": "crop_samples",
+      "output": "image",
+      "target": "stats_samples",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "physical",
+      "input": "image"
+    },
+    {
+      "source": "physical",
+      "output": "response",
+      "target": "slice_physical",
+      "input": "image"
+    },
+    {
+      "source": "slice_physical",
+      "output": "image",
+      "target": "crop_physical",
+      "input": "image"
+    },
+    {
+      "source": "crop_physical",
+      "output": "image",
+      "target": "stats_physical",
+      "input": "image"
+    }
+  ]
+}

@@ -1071,6 +1071,7 @@ def builtin_registry():
     from .skimage_volume_gaussian import VolumeGaussian
     from .skimage_volume_gradient import VolumeGradient
     from .skimage_roberts import RobertsEdges, RobertsVolume
+    from .skimage_laplace import LaplaceEdges, LaplaceVolume
     from .skimage_hessian import HessianDeterminant, VolumeHessianDeterminant
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_superpixels import (
@@ -1524,6 +1525,8 @@ def builtin_registry():
         VolumeGradient,
         RobertsEdges,
         RobertsVolume,
+        LaplaceEdges,
+        LaplaceVolume,
         TVL1Flow,
         IterativeLKFlow,
         VolumeFlow,
