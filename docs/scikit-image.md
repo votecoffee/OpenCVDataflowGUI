@@ -695,6 +695,28 @@ when wired, and a binary peak mask.
 · [Kitchen–Rosenfeld API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.corner_kitchen_rosenfeld)
 · [Runnable corner comparison](<../examples/skimage tools/corner_peaks/README.md>)
 
+## Hessian determinant
+
+**Hessian determinant** (`skimage.hessian_matrix_det`) returns a signed
+float64 map. Exact mode uses the determinant of finite differences after
+Gaussian smoothing and supports separate X and Y sigma values. Approximate
+mode uses a box-filter approximation on a 2D integral image and requires a
+scalar sigma of at least three pixels. Both modes use scikit-image's
+floating-point intensity scaling for integer inputs. A mask or region
+zeros the output outside the selection. The signed preview uses red for
+positive values, blue for negative values, and gray for zero.
+
+**Volume Hessian determinant** (`skimage.hessian_matrix_det_volume`) uses
+the exact calculation on a scalar SimpleITK volume. Set sigma in voxel or
+physical units, with optional separate values along the image axes. The
+block preserves the input grid and reports the actual voxel sigma. When
+derivatives are requested in physical units, it divides the voxel
+determinant by the squared determinant of the voxel-to-physical Jacobian.
+An optional scalar mask must share the volume grid.
+
+[Hessian determinant API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.hessian_matrix_det)
+· [Bowl and saddle example](<../examples/skimage tools/hessian_determinant/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

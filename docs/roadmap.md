@@ -5321,15 +5321,16 @@ and contained errors. Both public examples also passed installed CLI runs in
 Debug and Lean profiles. No broad regression run was needed for this increment.
 
 The [scikit-image roadmap](scikit-image-roadmap.md) tracks 101 requested tool
-and dimension contracts across seven milestones. It records 58 available,
-3 to extend, and 40 planned. Grayscale area and diameter filters reuse
+and dimension contracts across seven milestones. It records 59 available,
+3 to extend, and 39 planned. Grayscale area and diameter filters reuse
 source-bound component trees. Frangi, Meijering, Sato and hybrid Hessian
 cover 2D ridge filtering. Farid gradients, Butterworth filtering and FFT
 windows have a shared comparison example. Co-occurrence accepts distance
 and angle sweeps. LoG, DoG and DoH detect 2D scale-space blobs, and LoG
 and DoG also report centers on physical volume grids. Local peak selection
-consumes Förstner and Kitchen–Rosenfeld corner maps. The Hessian determinant
-map is next.
+consumes Förstner and Kitchen–Rosenfeld corner maps. Signed Hessian
+determinants cover exact 2D and 3D evaluation and a 2D box-filter mode.
+Haar-like descriptors are next.
 Volume work shares physical-grid and sample data contracts with the SimpleITK track.
 
 The [optional vision backend roadmap](optional-vision-backends-roadmap.md)

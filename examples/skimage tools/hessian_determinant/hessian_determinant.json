@@ -1,0 +1,278 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "curvature",
+      "type": "input.file",
+      "name": "Bowl and saddle",
+      "parameters": {
+        "path": "assets/curvature.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "interiors",
+      "type": "region.combine",
+      "name": "Select both interiors",
+      "parameters": {
+        "operation": "union"
+      },
+      "position": [
+        632,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "region_a",
+        "region_b"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bowl",
+      "type": "region.shape",
+      "name": "Bowl interior",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          49,
+          54,
+          13,
+          13
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        317,
+        -135
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "saddle",
+      "type": "region.shape",
+      "name": "Saddle interior",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          159,
+          54,
+          13,
+          13
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        317,
+        135
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "exact",
+      "type": "skimage.hessian_matrix_det",
+      "name": "Finite-difference determinant",
+      "parameters": {
+        "method": "exact",
+        "sigma": 4,
+        "sigma_axes": []
+      },
+      "position": [
+        950,
+        -30
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "response"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "approximate",
+      "type": "skimage.hessian_matrix_det",
+      "name": "Box-filter determinant",
+      "parameters": {
+        "method": "approximate",
+        "sigma": 4,
+        "sigma_axes": []
+      },
+      "position": [
+        950,
+        255
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "response"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare signed curvature",
+      "description": "Original synthetic 16-bit panel by OpenCVDataflowGUI contributors (MIT). The interior mask selects a positive bowl on the left and a saddle on the right.",
+      "parameters": {},
+      "position": [
+        0,
+        -275
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "curvature",
+      "output": "image",
+      "target": "interiors",
+      "input": "image"
+    },
+    {
+      "source": "curvature",
+      "output": "image",
+      "target": "bowl",
+      "input": "image"
+    },
+    {
+      "source": "bowl",
+      "output": "region",
+      "target": "interiors",
+      "input": "region_a"
+    },
+    {
+      "source": "curvature",
+      "output": "image",
+      "target": "saddle",
+      "input": "image"
+    },
+    {
+      "source": "saddle",
+      "output": "region",
+      "target": "interiors",
+      "input": "region_b"
+    },
+    {
+      "source": "curvature",
+      "output": "image",
+      "target": "exact",
+      "input": "image"
+    },
+    {
+      "source": "interiors",
+      "output": "region",
+      "target": "exact",
+      "input": "region"
+    },
+    {
+      "source": "curvature",
+      "output": "image",
+      "target": "approximate",
+      "input": "image"
+    },
+    {
+      "source": "interiors",
+      "output": "region",
+      "target": "approximate",
+      "input": "region"
+    }
+  ]
+}

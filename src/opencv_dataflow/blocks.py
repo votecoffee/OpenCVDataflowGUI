@@ -1051,6 +1051,7 @@ def builtin_registry():
     from .skimage_blobs import BlobDoG, BlobDoH, BlobLoG, VolumeBlobs
     from .skimage_corners import FoerstnerCorner, KitchenRosenfeldCorner, LocalPeaks
     from .skimage_frequency import ButterworthFilter, FaridGradient, FFTWindow
+    from .skimage_hessian import HessianDeterminant, VolumeHessianDeterminant
     from .skimage_restoration import CycleSpin, RollingBall, TVBregman, TVChambolle, WaveletDenoise
     from .skimage_superpixels import (
         FelzenszwalbSuperpixels,
@@ -1474,6 +1475,8 @@ def builtin_registry():
         LocalPeaks,
         FoerstnerCorner,
         KitchenRosenfeldCorner,
+        HessianDeterminant,
+        VolumeHessianDeterminant,
         SuperpixelsSLIC,
         SuperpixelsLSC,
         SuperpixelsSEEDS,
