@@ -48,11 +48,14 @@ def circle_domain(width, height, side, origin, selection):
     return domain if selection is None else cv2.bitwise_and(domain, selection)
 
 
-def native_input(source, domain):
+def projection_intensity(source):
     if source.ndim == 2:
-        pixels = image_value(source, DEPTHS)
-    else:
-        pixels = gray_image(source, (np.uint8, np.uint16, np.float32, np.float64), auto_depth=True)
+        return image_value(source, DEPTHS)
+    return gray_image(source, (np.uint8, np.uint16, np.float32, np.float64), auto_depth=True)
+
+
+def native_input(source, domain):
+    pixels = projection_intensity(source)
     dtype = np.float64 if pixels.dtype in (np.uint16, np.int16) else pixels.dtype
     # The native transpose mutates the input buffer when it is square.
     pixels = np.array(pixels, dtype=dtype, order="C", copy=True)
@@ -212,7 +215,10 @@ class RadonProjection(Block):
         p = self.parameters if parameters is None else parameters
         if type(p["circle_crop"]) is not bool:
             raise ValidationError("Circle crop must be boolean", "circle_crop")
-        sampled_angles(p)
+        self.angles(p)
+
+    def angles(self, parameters):
+        return sampled_angles(parameters)
 
     def process(self, inputs):
         source = inputs["image"]
@@ -222,7 +228,7 @@ class RadonProjection(Block):
         size = (width, height)
         p = self.parameters
         crop = p["circle_crop"]
-        angles = sampled_angles(p)
+        angles = self.angles(p)
         side, origin = projection_geometry(width, height, crop)
         if side > MAX_SIDE or side * side * len(angles) > MAX_ROTATED_PIXELS:
             raise ValidationError("Radon projection exceeds the rotation budget. Crop the image or use fewer angles.")

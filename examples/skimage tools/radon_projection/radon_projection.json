@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "phantom",
+      "type": "input.file",
+      "name": "Load 16-bit phantom",
+      "parameters": {
+        "path": "assets/phantom.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "skimage",
+      "type": "skimage.radon",
+      "name": "scikit-image forward projection",
+      "description": "Build a sinogram with explicit angle and detector-bin coordinates.",
+      "parameters": {
+        "start_angle": 0.0,
+        "end_angle": 180.0,
+        "angle_step": 3.0,
+        "circle_crop": false,
+        "peak_polarity": "positive",
+        "maximum_peaks": 0,
+        "minimum_strength": 0.0,
+        "angle_separation": 5.0,
+        "distance_separation": 4,
+        "angle_degrees": [],
+        "preserve_range": true
+      },
+      "position": [
+        335,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "projection",
+        "preview",
+        "axes"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "opencv",
+      "type": "inspect.radon_projection",
+      "name": "OpenCV forward projection",
+      "description": "Sum intensity along angled lines and map strong projection peaks to the source image.",
+      "parameters": {
+        "start_angle": 0.0,
+        "end_angle": 180.0,
+        "angle_step": 3.0,
+        "circle_crop": false,
+        "peak_polarity": "positive",
+        "maximum_peaks": 0,
+        "minimum_strength": 0.0,
+        "angle_separation": 5.0,
+        "distance_separation": 4
+      },
+      "position": [
+        335,
+        280
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "projection",
+        "preview",
+        "axes"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare forward Radon projections",
+      "description": "Original phantom by OpenCVDataflowGUI contributors (MIT). At 0 and 90 degrees, the projections are column and reversed row sums. Use the axis records to locate these samples in either sinogram.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "phantom",
+      "output": "image",
+      "target": "skimage",
+      "input": "image"
+    },
+    {
+      "source": "phantom",
+      "output": "image",
+      "target": "opencv",
+      "input": "image"
+    }
+  ]
+}

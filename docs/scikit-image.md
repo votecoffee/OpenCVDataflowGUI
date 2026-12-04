@@ -999,6 +999,29 @@ its actual values and its pixel-center transform to the largest grid.
 [Native Laplacian pyramid API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.pyramid_laplacian)
 · [Runnable signed-band example](<../examples/skimage tools/laplacian_scale_space/README.md>)
 
+## Radon forward projection
+
+**Radon projection (scikit-image)** (`skimage.radon`) sums grayscale
+intensity along rotated lines. Set an ordered list of angles in degrees
+or a regular sweep. An optional mask and region zero excluded pixels
+before projection. **Preserve Range** keeps the source intensity units.
+Clear it to use scikit-image's integer-to-float intensity scaling.
+
+The projection stores a sinogram with one angle per column and one
+detector bin per row. **Axes** records the actual angles, one-pixel
+detector spacing, and rotation center in source pixels. The raw
+sinogram has a separate pixel frame from the source. **Circle Crop**
+uses the native square crop and zeros pixels beyond its inscribed
+circle around the effective rotation center.
+
+Projection peaks use the same source-grid line collection as the
+OpenCV Radon block. The comparison example verifies the axis-aligned
+sums with a known phantom. At oblique angles the interpolation in the
+two backends can give different sums.
+
+[Native Radon API](https://scikit-image.org/docs/0.26.x/api/skimage.transform.html#skimage.transform.radon)
+· [Runnable forward-projection comparison](<../examples/skimage tools/radon_projection/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
