@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **55 available**, **3 to extend**,
-and **43 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **58 available**, **3 to extend**,
+and **40 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -126,8 +126,9 @@ rotated edges, band selection, and tapering. Co-occurrence supports
 distance/angle sweeps and verifies pair counts on a stripe target. LoG, DoG
 and DoH report native grid centers and scale-derived radii. The separate
 volume example verifies a physical center on a rotated, anisotropic grid.
-Continue with local peaks and corner responses. Qualify subpixel refinement
-with its own accuracy test. [Feature API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html)
+The corner comparison connects Förstner and Kitchen–Rosenfeld responses to
+local peak selection. Continue with the Hessian determinant map. Qualify
+subpixel refinement with its own accuracy test. [Feature API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html)
 · [Filters API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html)
 
 | ID | Tool | Status | Work or existing coverage |
@@ -144,9 +145,9 @@ with its own accuracy test. [Feature API](https://scikit-image.org/docs/0.26.x/a
 | SK-053 | `feature.blob_log` | Available | `skimage.blob_log` returns circles or ellipses with native centers and sigma. `skimage.volume_blobs` also reports physical centers and per-axis radius estimates on a SimpleITK grid. |
 | SK-054 | `feature.blob_dog` | Available | `skimage.blob_dog` exposes scale ratio, threshold, polarity, and overlap suppression. Volume mode verifies native centers on a calibrated grid. |
 | SK-055 | `feature.blob_doh` | Available | `skimage.blob_doh` runs 2D determinant-of-Hessian detection at scales of 3 pixels and above. The example measures center offset and radius on known disks. |
-| SK-056 | `feature.peak_local_max` | Planned | Emit feature coordinates and scores with neighborhood size, label constraints, border policy, and peak counts. |
-| SK-057 | `feature.corner_foerstner` | Planned | Emit corner weight and roundness maps and pair with peak selection. |
-| SK-058 | `feature.corner_kitchen_rosenfeld` | Planned | Emit a corner response map with native border controls and optional peak selection downstream. |
+| SK-056 | `feature.peak_local_max` on 2D images | Available | `skimage.peak_local_max` exposes footprint, spacing norm, thresholds, border policy, labels, and peak limits. It emits scored points and a binary mask. |
+| SK-057 | `feature.corner_foerstner` | Available | `skimage.corner_foerstner` exposes Gaussian sigma and emits weight, roundness, and a configurable candidate mask for peak selection. |
+| SK-058 | `feature.corner_kitchen_rosenfeld` | Available | `skimage.corner_kitchen_rosenfeld` emits a signed response map with native border controls and composes with the local peak block. |
 | SK-059 | `feature.hessian_matrix_det` | Planned | Emit signed determinant maps and expose 2D approximate mode only for supported scales and dimensions. |
 | SK-060 | `feature.haar_like_feature` | Planned | Accept an image/ROI, expose feature families, and publish bounded descriptor vectors with stable coordinates and ordering. |
 | SK-061 | `feature.daisy` | Planned | Emit a dense grid of descriptors and optional visualization. Verify the grid layout and feature budget alongside the existing OpenCV DAISY path. |

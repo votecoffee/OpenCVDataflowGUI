@@ -30,6 +30,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Co-occurrence by distance and angle](cooccurrence_angles/README.md) | Measure stripe contrast across directions and distances, with exact full-frame and region pair counts. |
 | [Scale-space blob detection](scale_space_blobs/README.md) | Compare LoG, DoG, and DoH centers and radii on three reference disks. |
 | [Scale-space volume blobs](volume_blobs/README.md) | Find a feature with LoG and DoG on a calibrated SimpleITK volume. |
+| [Corner response and local peaks](corner_peaks/README.md) | Feed corner maps to peak selection and verify the centers on bright and dark rectangles. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

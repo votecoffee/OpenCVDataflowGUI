@@ -667,6 +667,34 @@ floating-point intensity scaling before detection.
 · [2D disk example](<../examples/skimage tools/scale_space_blobs/README.md>)
 · [Calibrated volume example](<../examples/skimage tools/volume_blobs/README.md>)
 
+## Corner responses and local peaks
+
+**Förstner corner response** (`skimage.corner_foerstner`) computes the
+structure tensor at the configured Gaussian sigma and emits weight and
+roundness. Its **Candidates** mask selects positive weights that meet the
+roundness cutoff. Wire **Weight** and **Candidates** to the peak block's
+image and mask inputs to select strong, round responses.
+
+**Kitchen–Rosenfeld corner response** (`skimage.corner_kitchen_rosenfeld`)
+emits a signed corner response with the configured derivative border mode
+and constant exterior value. Both corner blocks use source intensity units
+and return response maps on the input image grid. A mask or region zeros
+output samples outside the selection while preserving full-image
+neighborhoods for the calculation.
+
+**Find local peaks** (`skimage.peak_local_max`) accepts a monochrome
+response image. Configure the native distance, spacing norm, footprint,
+absolute and relative cutoffs, and border margins. A mask or region bounds
+the search. Optional aligned labels let the block select peaks within each
+positive label, with per-label and overall limits. Outputs include XY
+pixel centers in score order, source response scores, original label IDs
+when wired, and a binary peak mask.
+
+[Peak selection API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.peak_local_max)
+· [Förstner API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.corner_foerstner)
+· [Kitchen–Rosenfeld API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.corner_kitchen_rosenfeld)
+· [Runnable corner comparison](<../examples/skimage tools/corner_peaks/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

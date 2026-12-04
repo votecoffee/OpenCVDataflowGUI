@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "Bright and dark rectangles",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "foerstner",
+      "type": "skimage.corner_foerstner",
+      "name": "F\u00f6rstner weight and roundness",
+      "parameters": {
+        "sigma": 1.35,
+        "minimum_roundness": 0.35
+      },
+      "position": [
+        330,
+        -155
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "weight",
+        "roundness",
+        "candidates"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "kitchen",
+      "type": "skimage.corner_kitchen_rosenfeld",
+      "name": "Signed corner response",
+      "parameters": {
+        "border": "reflect",
+        "border_value": 0.0
+      },
+      "position": [
+        330,
+        160
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "response"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "foerstner_peaks",
+      "type": "skimage.peak_local_max",
+      "name": "Weight peaks within round candidates",
+      "parameters": {
+        "min_distance": 6,
+        "distance_norm": "chessboard",
+        "p_norm": 2.0,
+        "footprint": "square",
+        "footprint_radius": 3,
+        "custom_footprint": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "use_absolute_threshold": false,
+        "threshold_abs": 0.0,
+        "use_relative_threshold": true,
+        "threshold_rel": 0.2,
+        "border_mode": "distance",
+        "border_pixels": 0,
+        "border_axes": [
+          0,
+          0
+        ],
+        "maximum_peaks": 256,
+        "peaks_per_label": 0
+      },
+      "position": [
+        700,
+        -155
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "points",
+        "peaks",
+        "mask",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "kitchen_peaks",
+      "type": "skimage.peak_local_max",
+      "name": "Positive response peaks",
+      "parameters": {
+        "min_distance": 6,
+        "distance_norm": "chessboard",
+        "p_norm": 2.0,
+        "footprint": "square",
+        "footprint_radius": 3,
+        "custom_footprint": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "use_absolute_threshold": false,
+        "threshold_abs": 0.0,
+        "use_relative_threshold": true,
+        "threshold_rel": 0.2,
+        "border_mode": "distance",
+        "border_pixels": 0,
+        "border_axes": [
+          0,
+          0
+        ],
+        "maximum_peaks": 256,
+        "peaks_per_label": 0
+      },
+      "position": [
+        700,
+        160
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "points",
+        "peaks",
+        "mask",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare corner response and peak selection",
+      "description": "Original synthetic 16-bit panel by OpenCVDataflowGUI contributors (MIT). The two rectangles have independently known corner coordinates and opposite contrast.",
+      "parameters": {},
+      "position": [
+        0,
+        -295
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "foerstner",
+      "input": "image"
+    },
+    {
+      "source": "foerstner",
+      "output": "weight",
+      "target": "foerstner_peaks",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "kitchen",
+      "input": "image"
+    },
+    {
+      "source": "kitchen",
+      "output": "response",
+      "target": "kitchen_peaks",
+      "input": "image"
+    },
+    {
+      "source": "foerstner",
+      "output": "candidates",
+      "target": "foerstner_peaks",
+      "input": "mask"
+    }
+  ]
+}
