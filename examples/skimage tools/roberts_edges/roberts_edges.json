@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load calibrated stepped field",
+      "parameters": {
+        "path": "assets/stepped_field.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source_xy",
+      "type": "sitk.to_opencv",
+      "name": "Extract center XY",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 7,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        320,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "planar",
+      "type": "skimage.roberts",
+      "name": "Roberts on the extracted image",
+      "description": "Measure Roberts magnitude or signed diagonal edges in a 2D image.",
+      "parameters": {
+        "response": "magnitude",
+        "preserve_range": true,
+        "output_depth": "auto",
+        "mask_mode": "output"
+      },
+      "position": [
+        650,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "response",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "xy",
+      "type": "skimage.roberts_volume",
+      "name": "Roberts across XY planes",
+      "description": "Apply 2D Roberts filtering independently on every plane of a calibrated volume.",
+      "parameters": {
+        "response": "magnitude",
+        "preserve_range": true,
+        "output_depth": "auto",
+        "mask_mode": "output",
+        "plane": "xy"
+      },
+      "position": [
+        320,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "response",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_xy",
+      "type": "sitk.to_opencv",
+      "name": "Review XY response",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 7,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        650,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "xz",
+      "type": "skimage.roberts_volume",
+      "name": "Roberts across XZ planes",
+      "description": "Apply 2D Roberts filtering independently on every plane of a calibrated volume.",
+      "parameters": {
+        "response": "negative_diagonal",
+        "preserve_range": true,
+        "output_depth": "auto",
+        "mask_mode": "output",
+        "plane": "xz"
+      },
+      "position": [
+        320,
+        500
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "response",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_xz",
+      "type": "sitk.to_opencv",
+      "name": "Review XZ response",
+      "parameters": {
+        "axis": "y",
+        "slice_index": 12,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        650,
+        500
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "parity",
+      "type": "inspect.image_quality",
+      "name": "Check XY parity",
+      "parameters": {
+        "metric": "rmse",
+        "mask_alignment": "same_frame",
+        "check_threshold": true,
+        "threshold": 0.0,
+        "peak_value": 255.0
+      },
+      "position": [
+        980,
+        100
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare Roberts on images and slices",
+      "description": "Original synthetic volume by OpenCVDataflowGUI contributors (MIT). The center XY slice gives identical results whether filtering occurs before or after slice extraction. The XZ branch shows the signed negative diagonal.",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "source_xy",
+      "input": "image"
+    },
+    {
+      "source": "source_xy",
+      "output": "image",
+      "target": "planar",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "xy",
+      "input": "image"
+    },
+    {
+      "source": "xy",
+      "output": "response",
+      "target": "slice_xy",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "xz",
+      "input": "image"
+    },
+    {
+      "source": "xz",
+      "output": "response",
+      "target": "slice_xz",
+      "input": "image"
+    },
+    {
+      "source": "planar",
+      "output": "response",
+      "target": "parity",
+      "input": "image_a"
+    },
+    {
+      "source": "slice_xy",
+      "output": "image",
+      "target": "parity",
+      "input": "image_b"
+    }
+  ]
+}

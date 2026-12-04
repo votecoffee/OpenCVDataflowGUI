@@ -1249,6 +1249,29 @@ source volume is limited to 2,097,152 voxels.
 [Sobel, Scharr, and Prewitt filter APIs](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.sobel)
 · [Runnable stepped ramp example](<../examples/skimage tools/volume_gradients/README.md>)
 
+## Roberts cross edges
+
+**Roberts cross edges** (`skimage.roberts`) returns native Roberts magnitude
+or one of its two signed diagonal responses. It takes a grayscale image or
+computes luminance from a color image. Raw intensity units are preserved by
+default. Turn Preserve range off to use scikit-image integer normalization.
+The response uses native float precision, float32, or float64.
+
+**Roberts cross on volume slices** (`skimage.roberts_volume`) applies the
+same 2D operator to every plane of a scalar 3D SimpleITK image. Select **XY**,
+**XZ**, or **YZ** in the source image's local coordinates. Responses use
+in-plane sample differences. The output maintains the complete source grid,
+including its spacing, direction, origin, metadata, and ticket.
+
+An optional mask restricts the output in either block. The 2D block also
+accepts a region. Choose **valid_neighborhood** to apply scikit-image's
+mask erosion within each plane. Info reports the selected input count
+and, for a volume, the plane and the number of slices processed. Each
+input is limited to 2,097,152 pixels or voxels.
+
+[Native Roberts filter API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.roberts)
+· [Runnable image and slice comparison](<../examples/skimage tools/roberts_edges/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

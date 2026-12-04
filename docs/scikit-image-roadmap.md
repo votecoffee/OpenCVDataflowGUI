@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **86 available**, **4 to extend**,
-and **11 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **87 available**, **4 to extend**,
+and **10 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -243,7 +243,7 @@ the Frangi and Hessian alpha parameter using both tubes and sheet-like structure
 | SK-085 | `filters.sobel` | Available | `skimage.gradient_volume` emits Sobel magnitude or a signed source-axis derivative, with optional XYZ connectors and physical spacing correction. |
 | SK-086 | `filters.scharr` | Available | The same block offers 3D Scharr with native boundary controls and native or physical responses. Signed gradients are verified on a calibrated synthetic ramp. |
 | SK-087 | `filters.prewitt` | Available | The same block offers 3D Prewitt with RMS or Euclidean magnitude and a mask policy for the full filter footprint. |
-| SK-088 | `filters.roberts` | Planned | Support native 2D filtering and explicit per-slice processing of a chosen volume plane. |
+| SK-088 | `filters.roberts` | Available | `skimage.roberts` and `skimage.roberts_volume` expose native magnitude and signed diagonals on images and independent XY, XZ or YZ volume planes. |
 | SK-089 | `filters.laplace` | Planned | Qualify the n-dimensional Laplacian on signed synthetic fields with explicit border and kernel behavior. |
 | SK-090 | `filters.rank` | Planned | Wrap the verified 3D subset for uint8/uint16 volumes with explicit footprints and masks. |
 | SK-091 | `morphology.erosion` | Planned | Apply grayscale or binary erosion on volumes with documented boundary behavior. |

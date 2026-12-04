@@ -56,6 +56,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Intensity rescaling](intensity_rescaling/README.md) | Compare full-range and percentile scaling of a 16-bit ramp with hot and dark outliers. |
 | [Calibrated volume Gaussian](calibrated_volume_gaussian/README.md) | Blur the same impulse in voxel units and physical units on a rotated anisotropic grid. |
 | [Volume gradients](volume_gradients/README.md) | Measure signed physical slopes and 3D Sobel magnitude on a stepped ramp using Sobel, Scharr, and Prewitt. |
+| [Roberts cross edges](roberts_edges/README.md) | Check 2D and XY-slice parity and inspect a signed diagonal on XZ volume slices. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 
