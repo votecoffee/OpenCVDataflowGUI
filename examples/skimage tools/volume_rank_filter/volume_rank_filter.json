@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load noisy volume",
+      "parameters": {
+        "path": "assets/source.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mask",
+      "type": "input.simpleitk",
+      "name": "Load object mask",
+      "parameters": {
+        "path": "assets/mask.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        250
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "median",
+      "type": "skimage.rank_volume",
+      "name": "Remove the bright voxel",
+      "description": "Compute statistics of local voxel histograms with a configurable footprint.",
+      "parameters": {
+        "operation": "median",
+        "footprint": "ellipsoid",
+        "radius": 1,
+        "radius_xyz": [],
+        "custom_footprint": [],
+        "shift_xyz": [
+          0,
+          0,
+          0
+        ]
+      },
+      "position": [
+        340,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "output_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_median",
+      "type": "sitk.to_opencv",
+      "name": "Inspect center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        700,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "pop",
+      "type": "skimage.rank_volume",
+      "name": "Count contributing neighbors",
+      "description": "Compute statistics of local voxel histograms with a configurable footprint.",
+      "parameters": {
+        "operation": "pop",
+        "footprint": "ellipsoid",
+        "radius": 1,
+        "radius_xyz": [],
+        "custom_footprint": [],
+        "shift_xyz": [
+          0,
+          0,
+          0
+        ]
+      },
+      "position": [
+        340,
+        250
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "output_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_pop",
+      "type": "sitk.to_opencv",
+      "name": "Inspect center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 6,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        700,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Compare median and population",
+      "description": "Original synthetic volume and mask by OpenCVDataflowGUI contributors (MIT). The median returns 310 at the bright voxel. Population counts the selected neighbors, including the center when selected.",
+      "parameters": {},
+      "position": [
+        0,
+        -270
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "median",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "median",
+      "input": "mask"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "median",
+      "input": "output_mask"
+    },
+    {
+      "source": "median",
+      "output": "image",
+      "target": "slice_median",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "pop",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "pop",
+      "input": "mask"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "pop",
+      "input": "output_mask"
+    },
+    {
+      "source": "pop",
+      "output": "image",
+      "target": "slice_pop",
+      "input": "image"
+    }
+  ]
+}

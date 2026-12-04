@@ -1295,6 +1295,32 @@ Each input is limited to 2,097,152 pixels or voxels.
 [Native Laplace filter API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.laplace)
 · [Runnable quadratic field example](<../examples/skimage tools/volume_laplacian/README.md>)
 
+## Volume rank filtering
+
+**Volume rank filter** (`skimage.rank_volume`) accepts scalar 3D uint8 and
+uint16 SimpleITK images. The dropdown exposes 18 native 3D operations,
+including median, min/max, mean, local gradient, Otsu, entropy, sum and
+population. Sum and population use float64 storage to hold the full count
+or sum. Entropy is float64 in bits. Other operations retain source depth
+and native rank conventions.
+
+Choose an ellipsoid, box, octahedron, cross, or custom 0/1 footprint. Preset
+radii and anchor shifts use X, Y, Z order. Custom footprints are nested
+arrays in Z, Y, X order. The default anchor is at the floor center of each
+axis. The block centers each shifted footprint before native execution
+to keep those XYZ semantics consistent.
+
+The neighborhood mask selects contributing voxels. The independent output
+mask zeros the result outside its selection. Each mask shares the source
+physical grid. At the boundary, the native neighborhood uses in-grid
+voxels, and an empty neighborhood yields zero. The block keeps the
+source geometry, tags and ticket. Inputs are bounded to 2,097,152 voxels,
+with an additional work limit based on footprint size and histogram bins.
+Info reports the actual histogram bin count and footprint anchor.
+
+[Native rank filter API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.rank.html)
+· [Runnable masked rank example](<../examples/skimage tools/volume_rank_filter/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
