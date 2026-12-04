@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load color drift sample",
+      "parameters": {
+        "path": "assets/source.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        250
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "input.file",
+      "name": "Load reference chart",
+      "parameters": {
+        "path": "assets/reference.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "match",
+      "type": "skimage.match_histograms",
+      "name": "Match the reference histograms",
+      "description": "Map image intensities to the distribution of a reference image.",
+      "parameters": {
+        "range_policy": "raw",
+        "output_depth": "source",
+        "channel_mode": "per_channel"
+      },
+      "position": [
+        345,
+        250
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "quality",
+      "type": "inspect.image_quality",
+      "name": "Check matched image RMSE",
+      "parameters": {
+        "metric": "rmse",
+        "mask_alignment": "same_frame",
+        "check_threshold": true,
+        "threshold": 0.0,
+        "peak_value": 255.0
+      },
+      "position": [
+        695,
+        0
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Correct channel drift",
+      "description": "Original synthetic 16-bit charts by OpenCVDataflowGUI contributors (MIT). The reference and sample use distinct monotonic intensity responses. Independent channel matching reconstructs the reference values exactly.",
+      "parameters": {},
+      "position": [
+        0,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "match",
+      "input": "image"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "match",
+      "input": "reference"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "quality",
+      "input": "image_a"
+    },
+    {
+      "source": "match",
+      "output": "image",
+      "target": "quality",
+      "input": "image_b"
+    }
+  ]
+}

@@ -1140,6 +1140,37 @@ at the label output.
 [Native label coloring API](https://scikit-image.org/docs/0.26.x/api/skimage.color.html#skimage.color.label2rgb)
 · [Runnable label coloring example](<../examples/skimage tools/label_coloring/README.md>)
 
+## Histogram matching
+
+**Match image histogram** (`skimage.match_histograms`) remaps source values
+using the cumulative distribution of a reference image. Per-channel mode
+matches gray to gray or corresponding RGB/BGR channels. Luminance mode
+accepts gray and color references. It applies the same brightness change to
+each color component, which preserves component differences before clipping.
+The source channel order and any alpha samples are retained.
+
+Raw mode uses the reference sample values directly. **dtype_scaled** maps
+unsigned integer and unit-float ranges to the source scale. Use raw mode
+for signed samples or intensities with physical units. Source output rounds
+integers and clips values to its data type, or to [0, 1] for scaled float
+output. Select float64 to retain fractional mapped values without clipping
+to the source range. The Info output reports the fitted sample counts,
+matched range and how many components clipped.
+
+The inputs can have different sizes. Optional masks and regions select the
+samples used to fit each distribution. The fitted mapping updates only the
+selected source pixels. **Match volume histogram**
+(`skimage.match_histograms_volume`) applies the same operation to scalar 3D
+SimpleITK volumes. Each optional volume mask shares the physical grid of its
+own input. The output retains the source geometry, metadata, and ticket.
+Each input is limited to 2,097,152 pixels or voxels.
+With a flat source selection, the native CDF maps the sole source level to
+the maximum selected reference value.
+
+[Native histogram matching API](https://scikit-image.org/docs/0.26.x/api/skimage.exposure.html#skimage.exposure.match_histograms)
+· [Image example](<../examples/skimage tools/histogram_matching/README.md>)
+· [Volume example](<../examples/skimage tools/histogram_matching_volume/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

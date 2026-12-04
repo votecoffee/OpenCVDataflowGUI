@@ -1,0 +1,18 @@
+ObjectType = Image
+NDims = 3
+BinaryData = True
+BinaryDataByteOrderMSB = False
+CompressedData = True
+CompressedDataSize = 979
+TransformMatrix = 0 1 0 -1 0 0 0 0 1
+Offset = 10 20 30
+CenterOfRotation = 0 0 0
+AnatomicalOrientation = ALI
+ElementSpacing = 0.40000000000000002 0.69999999999999996 1.8
+fixture = synthetic histogram matching source
+DimSize = 18 12 9
+ElementType = MET_SHORT
+ElementDataFile = LOCAL
+x^…w´×s‡É…BY¡P(+##
+eed„B©{Ûã6n{ï½ë6n“BY¡P(+##ÊÈêõ8½ûœóþãs>ß¿Ÿózó<-ÕJyÊWkµQ[µS{uPGuRguQºª›º'Hª§z©÷ÿ6Nú¨¯ú©¿„·¨A¬!Þ|ãd˜†k„FjTx‹‘Ñ£±§ñáÍ7N&h¢&i²¦„·™ªiš®šÞ|ã¤H³4[s47¼ÅH±æi¾haxó“EZ¬Çõ„–„·Yª'õ”žÖ2k”¶šjÒVEÖ(mUlÒV‹¬QÚj©5J[-·F^Â}—ë=«çô¼^°Fq²B/ê%½¬W¬QîÆÉJ½ª×ôºÞo1²Joê-½­ÕáÍ7NÖè½«÷´6¼ÅÈ:½¯ô¡Öka¦Õ
+-É´Z©e™V«¬QÚj5J[­³Fi«ÖÈK¸ï}¤õ‰>ÕgÖ(N6ês}¡/õ•5ÊÝ8Ù¤¯õ¾Õwá-F6ë{ý µ%¼ùÆÉVý¤Ÿõ‹¶…·Ù®_õ›~×ZiµQk3­6i}¦Õfk”¶ÚjÒVÛ­QÚj‡5òî»Cê/ý­ô¯5Š“’ÐìÉ®F¹'%Ø‹½Ù‡}Ùý#%Ùý9€Rì~ó“ÒÈAL™ð#e9„C9ŒrlÉ´Ú©m™V%È¶*É®Fi«Òìj”¶*kÒVå­‘—pßòÎÉQmâ¤Çp,Çq¼5ÊÝ8©È	œÈIœÞb¤§p*§Q9¼ùÆINçÎ¤jx‹‘jœÅÙœCuJeZU L¦UEÊeZU²Fi«*Ö(mUÍ¥­jX#/á¾58—ó8Ÿ¸ÐÅIM.âb.áRk”»qR‹Ë¸œ+¸2¼ÅHm®âj®¡Nxó“º\Ëu\O½ð#õ¹¹‰TÎ´ªIÕL«ZTÏ´ªmÒVu­QÚª¾5J[5´F^Â}r3·p+·q»5Š“FÜÁÜÅÝÖ(wã¤1÷p/÷qx‹‘&<Àƒ<DÓðæ'Íx˜Gx”æá-FZð-iEu2­Q/Óª12­šX£´U3k”¶jaÒVùÖÈK¸o>­iC[ÚÑÞÅI:Ò‰Ît±F¹'t¥ÝéÞb¤žô¢7}Â›oœô¥ýÀÀð#ƒÌ†2Œ¦™VhžiU@^¦U¡5J[õµFi«AÖ(m5Üy	÷ÎF2ŠÑŒ±Fq2–qŒg­QîÆÉ$&3…©Lo12Ì¤ˆYáÍ7Nf3‡¹3/¼ÅÈ|°E,æ?"Ñ_6

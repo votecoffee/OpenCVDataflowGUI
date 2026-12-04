@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load rotated source grid",
+      "parameters": {
+        "path": "assets/source.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "input.simpleitk",
+      "name": "Load reference distribution",
+      "parameters": {
+        "path": "assets/reference.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        250
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "match",
+      "type": "skimage.match_histograms_volume",
+      "name": "Match signed voxel intensities",
+      "description": "Match scalar voxel intensities while preserving source volume geometry.",
+      "parameters": {
+        "range_policy": "raw",
+        "output_depth": "source"
+      },
+      "position": [
+        345,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "preview",
+      "type": "sitk.to_opencv",
+      "name": "Review the matched slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 4,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        690,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Histogram matching on a physical volume grid",
+      "description": "Original synthetic volumes by OpenCVDataflowGUI contributors (MIT). The source uses a rotated coordinate frame with anisotropic voxel spacing. The final slice is on that source grid.",
+      "parameters": {},
+      "position": [
+        0,
+        -275
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "match",
+      "input": "image"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "match",
+      "input": "reference"
+    },
+    {
+      "source": "match",
+      "output": "image",
+      "target": "preview",
+      "input": "image"
+    }
+  ]
+}

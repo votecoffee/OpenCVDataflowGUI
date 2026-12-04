@@ -51,6 +51,8 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Histology stain separation](stain_separation/README.md) | Separate hematoxylin and DAB in a microscopy image, recombine the HDX planes and measure the RGB error. |
 | [Lab color difference map](delta_e_inspection/README.md) | Compare aligned synthetic color swatches, view a Delta E heatmap and measure the area over tolerance. |
 | [Label coloring](label_coloring/README.md) | Overlay three sparse segmentation labels, fill them with their mean intensities and pass the original IDs to measurements. |
+| [Color histogram matching](histogram_matching/README.md) | Correct independent 16-bit channel drifts and verify the result against a known reference. |
+| [Volume histogram matching](histogram_matching_volume/README.md) | Match synthetic signed voxel intensities to a reference volume with a different shape and review a source-grid slice. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 
