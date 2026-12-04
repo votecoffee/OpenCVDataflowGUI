@@ -1321,6 +1321,29 @@ Info reports the actual histogram bin count and footprint anchor.
 [Native rank filter API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.rank.html)
 · [Runnable masked rank example](<../examples/skimage tools/volume_rank_filter/README.md>)
 
+## Volume morphology
+
+**Volume morphology** (`skimage.morphology_volume`) provides native
+erosion, dilation, opening, and closing on scalar 3D SimpleITK images.
+Grayscale mode preserves sample depth. Binary mode treats nonzero samples
+as foreground and emits a uint8 mask with values of 0 or 255.
+
+The block shares the volume rank filter's ellipsoid, box, octahedron, cross,
+and custom footprints. Radii and shifts are specified in XYZ voxel order.
+Custom arrays use ZYX order. The operation uses the native boundary mode
+on each pass, including **ignore** for neutral boundaries, or **constant**
+with a value in the source storage range. Integer grayscale constant values
+are whole samples. A nonzero binary constant means foreground.
+
+An optional mask on the source physical grid controls where results are
+written. Neighborhoods use the full input. Choose to preserve or zero
+unselected voxels. Results retain source geometry, metadata and ticket.
+Info reports the anchor, active footprint size, boundary and voxel counts.
+The input limit is 2,097,152 voxels with a separate footprint work limit.
+
+[Native morphology API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.erosion)
+· [Runnable 3D morphology example](<../examples/skimage tools/volume_morphology/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

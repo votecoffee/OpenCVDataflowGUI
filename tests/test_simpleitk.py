@@ -4,6 +4,8 @@ import copy
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 
 import numpy as np
 import pytest
@@ -266,6 +268,43 @@ def test_native_copies_and_typed_ports_isolate_buffers_and_fail_closed():
     )
     with pytest.raises(ValueError, match="Cannot connect"):
         graph.connect(source.id, "image", target.id, "image")
+
+
+@pytest.mark.parametrize("components", [None, 1, 3])
+def test_native_snapshot_keeps_tags_during_parallel_voxel_read(components, monkeypatch):
+    image = native()
+    values = sitk.GetArrayFromImage(image)
+    if components is not None:
+        values = np.repeat(values[..., None], components, axis=-1)
+        vector = sitk.GetImageFromArray(values, isVector=True)
+        vector.CopyInformation(image)
+        vector.SetMetaData("example:description", image.GetMetaData("example:description"))
+        image = vector
+    original = MedicalImage(image)
+    expected_metadata = image_metadata(image)
+    copying, read_finished = Event(), Event()
+    post_init = MedicalImage.__post_init__
+
+    def pause_snapshot(value):
+        if value is not original:
+            copying.set()
+            assert read_finished.wait(5)
+        post_init(value)
+
+    monkeypatch.setattr(MedicalImage, "__post_init__", pause_snapshot)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(copy.deepcopy, original)
+        try:
+            assert copying.wait(5)
+            actual = sitk.GetArrayFromImage(image)
+        finally:
+            read_finished.set()
+        snapshot = future.result()
+
+    expected = values[..., 0] if components == 1 else values
+    np.testing.assert_array_equal(actual, expected)
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(snapshot.image), expected)
+    assert image_metadata(image) == image_metadata(snapshot.image) == expected_metadata
 
 
 @pytest.mark.parametrize(

@@ -13,6 +13,7 @@ from .simpleitk_image import (
     MAX_BYTES,
     MedicalImage,
     check_allocation,
+    copy_native_image,
     from_opencv,
     geometry,
     image_metadata,
@@ -227,10 +228,10 @@ class ApplyMedicalMetadata(MedicalTool):
 
     def process(self, inputs):
         native = require_medical(inputs["image"])
-        output = sitk_module().Image(native)
         document = copy.deepcopy(inputs.get("metadata", image_metadata(native)))
         validate_metadata(document)
         document["tags"].update(self.parameters["tag_updates"])
+        output = copy_native_image(native)
         set_information(output, document, copy_geometry=self.parameters["apply_geometry"])
         for key in self.parameters["remove_tags"]:
             if output.HasMetaDataKey(key):

@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **89 available**, **4 to extend**,
-and **8 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **93 available**, **4 to extend**,
+and **4 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -246,10 +246,10 @@ the Frangi and Hessian alpha parameter using both tubes and sheet-like structure
 | SK-088 | `filters.roberts` | Available | `skimage.roberts` and `skimage.roberts_volume` expose native magnitude and signed diagonals on images and independent XY, XZ or YZ volume planes. |
 | SK-089 | `filters.laplace` | Available | `skimage.laplace` and `skimage.laplace_volume` use the native center-and-axis-neighbor stencil with explicit border and sign controls. Volume mode supports inverse-square spacing weights, verified against signed quadratic fields. |
 | SK-090 | `filters.rank` | Available | `skimage.rank_volume` wraps 18 native scalar 3D operations for uint8/uint16 volumes, with preset and custom footprints, XYZ anchors, and separate neighborhood and output masks. |
-| SK-091 | `morphology.erosion` | Planned | Apply grayscale or binary erosion on volumes with documented boundary behavior. |
-| SK-092 | `morphology.dilation` | Planned | Apply grayscale or binary dilation with the same volume footprint contract. |
-| SK-093 | `morphology.opening` | Planned | Verify 3D suppression of bright structures smaller than the selected footprint. |
-| SK-094 | `morphology.closing` | Planned | Verify 3D suppression of dark gaps with native boundary modes. |
+| SK-091 | `morphology.erosion` | Available | `skimage.morphology_volume` applies erosion in grayscale or binary mode with explicit boundary handling and calibrated output masks. |
+| SK-092 | `morphology.dilation` | Available | The same block applies dilation using the shared volume footprint and XYZ anchor contract. |
+| SK-093 | `morphology.opening` | Available | The native opening removes an isolated bright voxel in the saved 3D example. |
+| SK-094 | `morphology.closing` | Available | The native closing fills a dark voxel gap in the saved 3D example. |
 | SK-095 | `morphology.skeletonize` on volumes | Extend | `inspect.skeletonize` uses Lee for 2D masks today. Add a volume block or typed volume path that runs Lee over the full voxel grid. |
 | SK-096 | `morphology.ball` | Planned | Add a ball footprint with strict-radius and decomposition controls where supported. |
 | SK-097 | `morphology.octahedron` | Planned | Add an octahedral footprint with an explicit voxel radius. |

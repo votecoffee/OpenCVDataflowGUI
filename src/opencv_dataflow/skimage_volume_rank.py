@@ -3,14 +3,18 @@
 import numpy as np
 
 from .core import Block, Port, Result
-from .parameter_validation import NumericRange, ValidationError
+from .parameter_validation import ValidationError
 from .simpleitk_image import MedicalImage, image_metadata, set_information, sitk_module
 from .skimage_histogram_match import _volume_array, _volume_selection
 from .skimage_regions import INSTALL
+from .volume_footprints import (
+    FOOTPRINT_CHOICES,
+    FOOTPRINT_DEFAULTS,
+    FOOTPRINT_HELP,
+    FOOTPRINT_RANGES,
+    centered_volume_footprint,
+)
 
-_RADIUS = NumericRange(0, 15, whole=True)
-_SHIFT = NumericRange(-15, 15, whole=True)
-_MAX_AXIS = 31
 _MAX_HISTOGRAM_WORK = 640_000_000
 _OPERATIONS = (
     "median",
@@ -35,75 +39,17 @@ _OPERATIONS = (
 _FLOAT_OUTPUT = {"sum", "pop", "entropy"}
 
 
-def _xyz(values, field, limits):
-    if not isinstance(values, list) or len(values) != 3:
-        raise ValidationError("Use a list of three values in X, Y, Z order", field)
-    return tuple(limits.check(value, field.replace("_", " "), field) for value in values)
-
-
-def _footprint(p):
-    shape = p["footprint"]
-    if shape == "custom":
-        try:
-            footprint = np.asarray(p["custom_footprint"])
-        except (TypeError, ValueError) as exc:
-            raise ValidationError(
-                "Enter a rectangular Z, Y, X binary array", "custom_footprint"
-            ) from exc
-        if (
-            footprint.ndim != 3
-            or not all(1 <= size <= _MAX_AXIS for size in footprint.shape)
-            or footprint.dtype.kind not in "biuf"
-            or not np.isin(footprint, (0, 1)).all()
-            or not footprint.any()
-        ):
-            raise ValidationError(
-                "Enter an active 0/1 Z, Y, X footprint with up to 31 cells per axis",
-                "custom_footprint",
-            )
-        return footprint.astype(np.uint8)
-    radii = p["radius_xyz"]
-    if isinstance(radii, list) and not radii:
-        radius = _RADIUS.check(p["radius"], "Radius", "radius")
-        radii = (radius,) * 3
-    else:
-        radii = _xyz(radii, "radius_xyz", _RADIUS)
-    rx, ry, rz = radii
-    if shape == "box":
-        return np.ones((2 * rz + 1, 2 * ry + 1, 2 * rx + 1), dtype=np.uint8)
-    z, y, x = np.ogrid[-rz : rz + 1, -ry : ry + 1, -rx : rx + 1]
-    if shape == "cross":
-        active = ((z == 0) & (y == 0)) | ((z == 0) & (x == 0)) | ((y == 0) & (x == 0))
-    else:
-        distances = (z / max(rz, 1), y / max(ry, 1), x / max(rx, 1))
-        if shape == "octahedron":
-            active = sum(np.abs(axis) for axis in distances) <= 1.0 + 1e-12
-        else:
-            active = sum(axis**2 for axis in distances) <= 1.0 + 1e-12
-    return active.astype(np.uint8)
-
-
-def _centered_footprint(p):
-    footprint = _footprint(p)
-    shift = _xyz(p["shift_xyz"], "shift_xyz", _SHIFT)
-    anchors = tuple(
-        size // 2 + delta for size, delta in zip(footprint.shape, shift[::-1], strict=True)
-    )
-    if any(not 0 <= anchor < size for size, anchor in zip(footprint.shape, anchors, strict=True)):
-        raise ValidationError("Shift must keep the anchor inside the footprint", "shift_xyz")
+def _rank_footprint(p):
+    # Centering lets the native backend use zero shifts. Its 3D shift_x
+    # follows the first array axis (Z), while these settings use XYZ order.
+    footprint, shape, anchors = centered_volume_footprint(p)
     active = int(np.count_nonzero(footprint))
     if p["operation"] == "noise_filter":
-        active -= int(footprint[anchors])
+        center = tuple(size // 2 for size in footprint.shape)
+        active -= int(footprint[center])
         if active == 0:
             raise ValidationError("Noise filtering needs an active neighbor beyond the anchor")
-    # Pass zero shifts to the native backend. Its 3D shift_x follows the first
-    # array axis (Z), while this block exposes shifts in physical XYZ index order.
-    padding = []
-    for size, anchor in zip(footprint.shape, anchors, strict=True):
-        end = size - 1 - anchor
-        radius = max(anchor, end)
-        padding.append((radius - anchor, radius - end))
-    return np.pad(footprint, padding), footprint.shape[::-1], anchors[::-1], active
+    return footprint, shape, anchors, active
 
 
 class VolumeRankFilter(Block):
@@ -117,25 +63,12 @@ class VolumeRankFilter(Block):
         Port("output_mask", "sitk", required=False, required_when_connected=True),
     )
     outputs = (Port("image", "sitk"), Port("info", "data"))
-    defaults = {
-        "operation": "median",
-        "footprint": "ellipsoid",
-        "radius": 1,
-        "radius_xyz": [],
-        "custom_footprint": [],
-        "shift_xyz": [0, 0, 0],
-    }
-    parameter_choices = {
-        "operation": _OPERATIONS,
-        "footprint": ("ellipsoid", "box", "octahedron", "cross", "custom"),
-    }
-    parameter_ranges = {"radius": _RADIUS}
+    defaults = {**FOOTPRINT_DEFAULTS, "operation": "median"}
+    parameter_choices = {**FOOTPRINT_CHOICES, "operation": _OPERATIONS}
+    parameter_ranges = FOOTPRINT_RANGES
     parameter_help = {
+        **FOOTPRINT_HELP,
         "operation": "Native rank operator. Pop counts contributing samples.",
-        "radius": "Common footprint radius in voxels for a preset shape.",
-        "radius_xyz": "Optional integer radii in X, Y, Z voxel order for a preset.",
-        "custom_footprint": "Nested 0/1 array in Z, Y, X order, up to 31 cells per axis.",
-        "shift_xyz": "Offset from the floor-centered footprint anchor in X, Y, Z order.",
     }
     input_help = {
         "image": "Scalar 3D uint8 or uint16 SimpleITK image.",
@@ -151,7 +84,7 @@ class VolumeRankFilter(Block):
 
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
-        _centered_footprint(self.parameters if parameters is None else parameters)
+        _rank_footprint(self.parameters if parameters is None else parameters)
 
     def process(self, inputs):
         p = self.parameters
@@ -161,7 +94,7 @@ class VolumeRankFilter(Block):
             raise ValidationError("Rank filtering requires a uint8 or uint16 scalar volume")
         neighbors = _volume_selection(inputs.get("mask"), source, sitk)
         selection = _volume_selection(inputs.get("output_mask"), source, sitk)
-        footprint, shape, anchors, active = _centered_footprint(p)
+        footprint, shape, anchors, active = _rank_footprint(p)
         bins = 256 if values.dtype == np.uint8 else max(3, int(values.max())) + 1
         work = values.size * (bins + footprint.size)
         if work > _MAX_HISTOGRAM_WORK:

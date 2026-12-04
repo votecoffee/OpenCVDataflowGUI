@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load box with two defects",
+      "parameters": {
+        "path": "assets/box_with_defects.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "erosion",
+      "type": "skimage.morphology_volume",
+      "name": "Erode the binary foreground",
+      "description": "Erode, dilate, open or close a scalar calibrated volume with a flat footprint.",
+      "parameters": {
+        "footprint": "ellipsoid",
+        "radius": 1,
+        "radius_xyz": [],
+        "custom_footprint": [],
+        "shift_xyz": [
+          0,
+          0,
+          0
+        ],
+        "operation": "erosion",
+        "input_mode": "binary",
+        "mode": "ignore",
+        "cval": 0.0,
+        "outside_selection": "preserve"
+      },
+      "position": [
+        345,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_erosion",
+      "type": "sitk.to_opencv",
+      "name": "Inspect center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 8,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        700,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "dilation",
+      "type": "skimage.morphology_volume",
+      "name": "Dilate the binary foreground",
+      "description": "Erode, dilate, open or close a scalar calibrated volume with a flat footprint.",
+      "parameters": {
+        "footprint": "ellipsoid",
+        "radius": 1,
+        "radius_xyz": [],
+        "custom_footprint": [],
+        "shift_xyz": [
+          0,
+          0,
+          0
+        ],
+        "operation": "dilation",
+        "input_mode": "binary",
+        "mode": "ignore",
+        "cval": 0.0,
+        "outside_selection": "preserve"
+      },
+      "position": [
+        345,
+        230
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_dilation",
+      "type": "sitk.to_opencv",
+      "name": "Inspect center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 8,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        700,
+        230
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "opening",
+      "type": "skimage.morphology_volume",
+      "name": "Open the grayscale volume",
+      "description": "Erode, dilate, open or close a scalar calibrated volume with a flat footprint.",
+      "parameters": {
+        "footprint": "ellipsoid",
+        "radius": 1,
+        "radius_xyz": [],
+        "custom_footprint": [],
+        "shift_xyz": [
+          0,
+          0,
+          0
+        ],
+        "operation": "opening",
+        "input_mode": "grayscale",
+        "mode": "ignore",
+        "cval": 0.0,
+        "outside_selection": "preserve"
+      },
+      "position": [
+        345,
+        460
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_opening",
+      "type": "sitk.to_opencv",
+      "name": "Inspect center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 8,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        700,
+        460
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "closing",
+      "type": "skimage.morphology_volume",
+      "name": "Close the grayscale volume",
+      "description": "Erode, dilate, open or close a scalar calibrated volume with a flat footprint.",
+      "parameters": {
+        "footprint": "ellipsoid",
+        "radius": 1,
+        "radius_xyz": [],
+        "custom_footprint": [],
+        "shift_xyz": [
+          0,
+          0,
+          0
+        ],
+        "operation": "closing",
+        "input_mode": "grayscale",
+        "mode": "ignore",
+        "cval": 0.0,
+        "outside_selection": "preserve"
+      },
+      "position": [
+        345,
+        690
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice_closing",
+      "type": "sitk.to_opencv",
+      "name": "Inspect center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 8,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        700,
+        690
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Four volume morphology operations",
+      "description": "Original synthetic box by OpenCVDataflowGUI contributors (MIT). Binary erosion and dilation change the foreground size. Grayscale opening removes the isolated speck and closing fills the dim voxel.",
+      "parameters": {},
+      "position": [
+        0,
+        -140
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "erosion",
+      "input": "image"
+    },
+    {
+      "source": "erosion",
+      "output": "image",
+      "target": "slice_erosion",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "dilation",
+      "input": "image"
+    },
+    {
+      "source": "dilation",
+      "output": "image",
+      "target": "slice_dilation",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "opening",
+      "input": "image"
+    },
+    {
+      "source": "opening",
+      "output": "image",
+      "target": "slice_opening",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "closing",
+      "input": "image"
+    },
+    {
+      "source": "closing",
+      "output": "image",
+      "target": "slice_closing",
+      "input": "image"
+    }
+  ]
+}

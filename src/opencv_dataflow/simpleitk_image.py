@@ -158,6 +158,21 @@ def set_information(image, document, *, copy_geometry=True):
         image.SetMetaData(key, value)
 
 
+def copy_native_image(image):
+    """Copy a detached SimpleITK image without making its voxels shared."""
+    sitk = sitk_module()
+    # A shallow native copy lets a sibling's array read detach the source and lose its tags.
+    samples = sitk.GetArrayViewFromImage(image)
+    is_vector = "vector" in image.GetPixelIDTypeAsString()
+    if is_vector and samples.ndim == image.GetDimension():
+        samples = samples[..., None]
+    result = sitk.GetImageFromArray(samples, isVector=is_vector)
+    result.CopyInformation(image)
+    for key in image.GetMetaDataKeys():
+        result.SetMetaData(key, image.GetMetaData(key))
+    return result
+
+
 @dataclass
 class MedicalImage:
     """A native 2D/3D image that cannot accidentally enter an OpenCV image input."""
@@ -177,9 +192,8 @@ class MedicalImage:
                 self.image.SetMetaData(key, value)
 
     def __deepcopy__(self, memo):
-        # The constructor detaches the copy and restores its dictionary explicitly.
         result = MedicalImage(
-            sitk_module().Image(self.image), copy.deepcopy(self.metadata, memo), self.identity
+            copy_native_image(self.image), copy.deepcopy(self.metadata, memo), self.identity
         )
         memo[id(self)] = result
         return result
