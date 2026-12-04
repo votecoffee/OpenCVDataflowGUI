@@ -1426,6 +1426,30 @@ match the label volume. **Same ticket** also compares known tickets.
 [Native regionprops API](https://scikit-image.org/docs/0.26.x/api/skimage.measure.html#skimage.measure.regionprops)
 · [Calibrated boxes example](<../examples/skimage tools/volume_region_measurements/README.md>)
 
+## Mesh surface area from volume labels
+
+**Extract mesh from volume label** (`skimage.mesh_from_volume_label`)
+extracts one integer label with marching cubes at the midpoint between
+foreground and background samples. An optional same-grid mask excludes
+voxels before extraction. The output mesh is positioned using the source
+spacing, origin, and direction. **Units** names the existing calibration
+and **Frame** names its physical coordinates.
+
+At a volume face, **Pad background** adds a background layer to include
+a closing surface. **Open** uses only in-grid crossings. **Require
+interior** withholds the mesh when the label touches a volume face.
+The report records which policy was applied and whether the label touched
+the boundary. The extracted area depends on the voxel grid, boundary
+policy, and marching cubes triangulation.
+
+**Measure mesh surface area** (`skimage.mesh_surface_area`) accepts that
+mesh or another typed triangle mesh. It sums triangle areas in squared
+mesh units, including for open surfaces. Use **Inspect triangle mesh
+topology** where you also need to assess edges or qualify enclosed volume.
+
+[Native mesh surface area API](https://scikit-image.org/docs/0.26.x/api/skimage.measure.html#skimage.measure.mesh_surface_area)
+· [Calibrated label surfaces example](<../examples/skimage tools/volume_mesh_surface_area/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the

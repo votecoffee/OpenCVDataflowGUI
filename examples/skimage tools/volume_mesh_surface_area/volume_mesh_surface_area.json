@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Load two calibrated labels",
+      "parameters": {
+        "path": "assets/surface_labels.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        220
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "interior",
+      "type": "skimage.mesh_from_volume_label",
+      "name": "Extract interior label",
+      "description": "Extract a triangle mesh from a label at the half-voxel boundary.",
+      "parameters": {
+        "label": 1,
+        "method": "lewiner",
+        "boundary": "require_interior",
+        "units": "mm",
+        "frame": "example_volume",
+        "max_faces": 250000
+      },
+      "position": [
+        350,
+        0
+      ],
+      "exposed_inputs": [
+        "labels"
+      ],
+      "exposed_outputs": [
+        "mesh",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "area_interior",
+      "type": "skimage.mesh_surface_area",
+      "name": "Measure mesh area",
+      "description": "Sum the area of a triangle mesh in squared mesh units.",
+      "parameters": {
+        "max_faces": 250000
+      },
+      "position": [
+        710,
+        0
+      ],
+      "exposed_inputs": [
+        "mesh"
+      ],
+      "exposed_outputs": [
+        "area",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "padded",
+      "type": "skimage.mesh_from_volume_label",
+      "name": "Close edge label with padding",
+      "description": "Extract a triangle mesh from a label at the half-voxel boundary.",
+      "parameters": {
+        "label": 2,
+        "method": "lewiner",
+        "boundary": "pad_background",
+        "units": "mm",
+        "frame": "example_volume",
+        "max_faces": 250000
+      },
+      "position": [
+        350,
+        220
+      ],
+      "exposed_inputs": [
+        "labels"
+      ],
+      "exposed_outputs": [
+        "mesh",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "area_padded",
+      "type": "skimage.mesh_surface_area",
+      "name": "Measure mesh area",
+      "description": "Sum the area of a triangle mesh in squared mesh units.",
+      "parameters": {
+        "max_faces": 250000
+      },
+      "position": [
+        710,
+        220
+      ],
+      "exposed_inputs": [
+        "mesh"
+      ],
+      "exposed_outputs": [
+        "area",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "open",
+      "type": "skimage.mesh_from_volume_label",
+      "name": "Keep in-grid edge surface",
+      "description": "Extract a triangle mesh from a label at the half-voxel boundary.",
+      "parameters": {
+        "label": 2,
+        "method": "lewiner",
+        "boundary": "open",
+        "units": "mm",
+        "frame": "example_volume",
+        "max_faces": 250000
+      },
+      "position": [
+        350,
+        440
+      ],
+      "exposed_inputs": [
+        "labels"
+      ],
+      "exposed_outputs": [
+        "mesh",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "area_open",
+      "type": "skimage.mesh_surface_area",
+      "name": "Measure mesh area",
+      "description": "Sum the area of a triangle mesh in squared mesh units.",
+      "parameters": {
+        "max_faces": 250000
+      },
+      "position": [
+        710,
+        440
+      ],
+      "exposed_inputs": [
+        "mesh"
+      ],
+      "exposed_outputs": [
+        "area",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Measure three calibrated surfaces",
+      "description": "Original synthetic labels by OpenCVDataflowGUI contributors (MIT). The interior and padded edge surfaces measure 3.25 mm\u00b2 each. The in-grid edge surface measures 1.625 mm\u00b2.",
+      "parameters": {},
+      "position": [
+        0,
+        -125
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "interior",
+      "input": "labels"
+    },
+    {
+      "source": "interior",
+      "output": "mesh",
+      "target": "area_interior",
+      "input": "mesh"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "padded",
+      "input": "labels"
+    },
+    {
+      "source": "padded",
+      "output": "mesh",
+      "target": "area_padded",
+      "input": "mesh"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "open",
+      "input": "labels"
+    },
+    {
+      "source": "open",
+      "output": "mesh",
+      "target": "area_open",
+      "input": "mesh"
+    }
+  ]
+}

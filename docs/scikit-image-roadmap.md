@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **99 available**, **1 to extend**,
-and **1 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **100 available** and
+**1 to extend**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -256,4 +256,4 @@ the Frangi and Hessian alpha parameter using both tubes and sheet-like structure
 | SK-098 | Cube footprint | Available | Both blocks use `morphology.footprint_rectangle` for boxes and explicit XYZ cuboids, including even edge lengths. Morphology supports native rectangle decompositions. |
 | SK-099 | `measure.label` on volumes | Available | `skimage.label_volume` labels binary foreground or connected equal-value integer classes with 6, 18, or 26 neighbors. It emits calibrated int32 labels and a component count. |
 | SK-100 | `measure.regionprops` on volumes | Available | `skimage.region_properties_volume` reports voxel counts, physical volumes, grid-axis boxes, index and physical centroids, and physical XYZ inertia tensors. Optional same-grid inputs provide a selection and intensity statistics. |
-| SK-101 | `measure.mesh_surface_area` | Planned | Measure triangular surfaces from volume labels or compatible meshes. Verify physical spacing, border policy, and agreement on simple geometries. |
+| SK-101 | `measure.mesh_surface_area` | Available | `skimage.mesh_from_volume_label` emits calibrated meshes with explicit border handling. `skimage.mesh_surface_area` measures the resulting mesh or another compatible triangle mesh in squared mesh units. |

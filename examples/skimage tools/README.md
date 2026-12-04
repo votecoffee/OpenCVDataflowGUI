@@ -64,6 +64,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Volume skeletonization](volume_skeletonization/README.md) | Thin a calibrated branched tube and compare matching slice previews. |
 | [Volume connected components](volume_connected_components/README.md) | Compare face, edge, and corner connectivity on a calibrated volume. |
 | [Volume region measurements](volume_region_measurements/README.md) | Measure calibrated cuboid volumes, physical centroids, and intensities from 3D labels. |
+| [Mesh surface area](volume_mesh_surface_area/README.md) | Compare an interior label surface with padded and open versions of an edge label. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 
