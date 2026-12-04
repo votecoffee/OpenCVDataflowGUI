@@ -27,6 +27,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Area closing and diameter filters](component_attribute_filters/README.md) | Share a dark tree across closing filters and preserve thin streaks by their extent. |
 | [Ridge filter comparison](ridge_comparison/README.md) | Compare three normalized ridge responses with Sato strength and winning scale. |
 | [Farid edges and frequency filtering](edges_and_frequency/README.md) | Detect rotated edges, keep a middle spatial frequency, and taper a scan with a Hamming window. |
+| [Co-occurrence by distance and angle](cooccurrence_angles/README.md) | Measure stripe contrast across directions and distances, with exact full-frame and region pair counts. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

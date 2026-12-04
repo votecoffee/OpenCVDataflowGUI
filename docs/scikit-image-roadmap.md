@@ -1,7 +1,7 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **51 available**, **4 to extend**,
+scikit-image 0.26 integration. The audit records **52 available**, **3 to extend**,
 and **46 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
@@ -122,8 +122,9 @@ Reuse feature collection geometry and mask-aware measurement where applicable.
 Qualify scale and location units, polarity, sampling support, and stable ordering.
 The 2D ridge comparison verifies native responses and the strongest Sato scale
 on a panel with narrow, broad, and curved ridges. The frequency example covers
-rotated edges, band selection, and tapering. Continue with co-occurrence
-distance/angle parameterization.
+rotated edges, band selection, and tapering. Co-occurrence supports
+distance/angle sweeps and verifies pair counts on a stripe target. Continue
+with scale-space blob detection.
 Native blob detectors report centers and filter scales. Radius needs a
 method- and dimension-specific conversion. Any subpixel refinement should be an
 explicit option with its own accuracy test. [Feature API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html)
@@ -138,8 +139,8 @@ explicit option with its own accuracy test. [Feature API](https://scikit-image.o
 | SK-048 | `filters.farid` on 2D images | Available | `skimage.farid` emits signed X/Y derivatives or native RMS magnitude. It exposes border controls and native mask support. |
 | SK-049 | `filters.butterworth` on 2D images | Available | `skimage.butterworth` exposes low, high and two-cutoff band-pass modes with order, padding, and squared or traditional gain. |
 | SK-050 | `filters.window` on 2D images | Available | `skimage.window` emits native radial or axis-aligned coefficients, coherent gain, and the windowed image when wired. |
-| SK-051 | `feature.graycomatrix` | Extend | `inspect.gray_level_cooccurrence` already accumulates mask-aware pairs using integer offsets. Add native distance/angle parameterization and verify its unmasked parity. |
-| SK-052 | `feature.graycoprops` | Available | The co-occurrence block calls native `graycoprops` for contrast, dissimilarity, homogeneity, energy, correlation, and ASM. |
+| SK-051 | `feature.graycomatrix` | Available | `inspect.gray_level_cooccurrence` uses the native distance/angle grid for full-frame counting and matching raster offsets for masked pairs. It emits probabilities or raw counts for the selected row. |
+| SK-052 | `feature.graycoprops` | Available | The block calls native `graycoprops` for contrast, dissimilarity, homogeneity, energy, correlation, ASM, mean, variance, standard deviation, and entropy. |
 | SK-053 | `feature.blob_log` | Planned | Emit scale-space centers and sizes for LoG, with 2D and supported volume cases checked separately. |
 | SK-054 | `feature.blob_dog` | Planned | Expose scale ratio, threshold and overlap suppression for DoG. |
 | SK-055 | `feature.blob_doh` | Planned | Qualify native 2D determinant-of-Hessian detection, including the minimum usable scale. |

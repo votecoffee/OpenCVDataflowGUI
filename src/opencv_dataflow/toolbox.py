@@ -350,7 +350,7 @@ _NATIVE_NAMES = {
     "inspect.image_correlation": ("computeECC", "Pearson", "NCC", "reference comparison"),
     "inspect.slanted_edge": ("ESF", "LSF", "SFR", "MTF50", "MTF10", "edge spread", "sharpness"),
     "inspect.local_binary_patterns": ("LBP", "local_binary_pattern"),
-    "inspect.gray_level_cooccurrence": ("GLCM", "Haralick", "graycoprops"),
+    "inspect.gray_level_cooccurrence": ("GLCM", "Haralick", "graycomatrix", "graycoprops"),
     "cv.graph_segments": ("createGraphSegmentation",),
     "inspect.selective_search": ("createSelectiveSearchSegmentation",),
     "cv.calibrate_debevec": ("createCalibrateDebevec",),

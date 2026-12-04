@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "stripes",
+      "type": "input.file",
+      "name": "Alternating vertical stripes",
+      "parameters": {
+        "path": "assets/stripes.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "roi",
+      "type": "region.shape",
+      "name": "48 \u00d7 48 texture sample",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          24,
+          24,
+          48,
+          48
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        235
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "full",
+      "type": "inspect.gray_level_cooccurrence",
+      "name": "Full frame probabilities",
+      "parameters": {
+        "sampling": "distance_angle",
+        "offsets": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "distances": [
+          1,
+          2
+        ],
+        "angles_degrees": [
+          0,
+          90
+        ],
+        "levels": 8,
+        "range_mode": "dtype",
+        "range_min": 0,
+        "range_max": 255,
+        "symmetric": true,
+        "matrix_mode": "probability",
+        "offset_index": 0,
+        "metric": "contrast",
+        "check_threshold": false,
+        "threshold_mode": "maximum",
+        "threshold": 1.0
+      },
+      "position": [
+        650,
+        -30
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "matrix"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "selected",
+      "type": "inspect.gray_level_cooccurrence",
+      "name": "Selected patch counts",
+      "parameters": {
+        "sampling": "distance_angle",
+        "offsets": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "distances": [
+          1,
+          2
+        ],
+        "angles_degrees": [
+          0,
+          90
+        ],
+        "levels": 8,
+        "range_mode": "dtype",
+        "range_min": 0,
+        "range_max": 255,
+        "symmetric": true,
+        "matrix_mode": "counts",
+        "offset_index": 0,
+        "metric": "contrast",
+        "check_threshold": false,
+        "threshold_mode": "maximum",
+        "threshold": 1.0
+      },
+      "position": [
+        650,
+        235
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "matrix"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Measure how texture changes with direction",
+      "description": "Original synthetic fixture by OpenCVDataflowGUI contributors (MIT). The 100 \u00d7 96 image alternates black and white every column.",
+      "parameters": {},
+      "position": [
+        0,
+        -275
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "stripes",
+      "output": "image",
+      "target": "roi",
+      "input": "image"
+    },
+    {
+      "source": "stripes",
+      "output": "image",
+      "target": "full",
+      "input": "image"
+    },
+    {
+      "source": "stripes",
+      "output": "image",
+      "target": "selected",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "selected",
+      "input": "region"
+    }
+  ]
+}

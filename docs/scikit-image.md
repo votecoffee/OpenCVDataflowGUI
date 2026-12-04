@@ -8,8 +8,9 @@ Install the optional tools with the application's Python environment:
 
 These blocks use scikit-image **0.26.x**, alongside OpenCV 5. They are under
 **scikit-image → Measurements**, **Thresholding**, **Segmentation**, **Morphology**,
-**Filtering**, **Edges**, **Spectral**, and **Restoration** in the toolbox. Dependencies load when a
-block runs. A missing package produces a contained block error.
+**Filtering**, **Edges**, **Spectral**, **Texture**, and **Restoration** in the
+toolbox. Dependencies load when a block runs. A missing package produces a
+contained block error.
 
 See the [scikit-image roadmap](scikit-image-roadmap.md) for requested additions,
 existing overlap, priorities, and the separate volume processing milestone.
@@ -611,6 +612,30 @@ its alpha preserved. Coherent gain is the mean coefficient.
 · [Butterworth API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.butterworth)
 · [Window API](https://scikit-image.org/docs/0.26.x/api/skimage.filters.html#skimage.filters.window)
 · [Runnable comparison](<../examples/skimage tools/edges_and_frequency/README.md>)
+
+## Directional texture co-occurrence
+
+**Gray-level co-occurrence** (`inspect.gray_level_cooccurrence`) quantizes
+8-bit or 16-bit intensities over the source depth or a manual range. Color
+inputs are converted to grayscale. Choose direct pixel offsets or up to 16
+distance and angle combinations. Angles start at 0° to the right and
+increase clockwise on the image. The block measures each distance in
+configuration order and visits the angles for that distance in their
+configuration order.
+
+Full-frame distance/angle counting uses the native matrix. A mask or region
+counts pairs whose two endpoints are selected, using the same pixel offsets.
+**Measurements** reports the requested distance and angle when applicable,
+the actual integer offset, the undoubled pair count, and ten native texture
+properties for each row. Symmetric counting adds each pair in reverse order.
+Choose **Offset index** to send a specific row to the scalar output and its
+matrix to the **Matrix** output. The matrix supports normalized probabilities
+or raw integer counts. Existing projects continue to use their pixel offsets
+and probability outputs by default.
+
+[Co-occurrence API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.graycomatrix)
+· [Properties API](https://scikit-image.org/docs/0.26.x/api/skimage.feature.html#skimage.feature.graycoprops)
+· [Runnable stripe example](<../examples/skimage tools/cooccurrence_angles/README.md>)
 
 ## Region properties
 
