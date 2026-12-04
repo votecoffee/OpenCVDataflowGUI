@@ -587,6 +587,7 @@ Measurements, thresholding, restoration, morphology and mesh extraction using sc
 | [Morphological reconstruction](<skimage tools/morphological_reconstruction/README.md>) | Open and close a 16-bit plate by reconstruction and inspect which pixels changed from the seed. |
 | [Small objects and holes](<skimage tools/size_cleanup/README.md>) | Compare connectivity when removing small objects and filling holes on a binary plate. |
 | [Height-based extrema](<skimage tools/height_extrema/README.md>) | Compare bright peaks and dark basins with known contrast on a 16-bit fixture. |
+| [Local maxima and minima](<skimage tools/local_extrema/README.md>) | Compare plateau masks and coordinates when diagonal neighbors and border settings change. |
 | [scikit-image region measurements](<skimage tools/skimage_region_properties/README.md>) | Measure shape, topology, moments and channel intensities; select a ring and reconstruct its mask. |
 | [Skeletonization and spur pruning](<skimage tools/skeleton_pruning/README.md>) | Extract a binary centerline and visualize the short branches removed from it. |
 | [TSDF mesh extraction](<skimage tools/tsdf_mesh/README.md>) | Fuse posed depth into metric triangles while preserving holes in the observed surface. |

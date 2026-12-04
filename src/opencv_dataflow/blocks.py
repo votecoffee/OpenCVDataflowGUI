@@ -1032,6 +1032,8 @@ def builtin_registry():
     from .skimage_morphology import (
         HMaxima,
         HMinima,
+        LocalMaxima,
+        LocalMinima,
         Reconstruction,
         ReconstructionVolume,
         RemoveSmallHoles,
@@ -1424,6 +1426,8 @@ def builtin_registry():
         RemoveSmallObjects,
         HMaxima,
         HMinima,
+        LocalMaxima,
+        LocalMinima,
         ChromaticModel,
         LoadChromaticModel,
         CorrectChromaticAberration,

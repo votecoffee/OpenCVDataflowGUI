@@ -1,8 +1,8 @@
 # scikit-image roadmap
 
 This track covers **101 requested tool and dimension contracts** for the optional
-scikit-image 0.26 integration. The audit records **36 available**, **4 to extend**,
-and **61 planned**. A tool used both on 2D images and on volumes can have a
+scikit-image 0.26 integration. The audit records **38 available**, **4 to extend**,
+and **59 planned**. A tool used both on 2D images and on volumes can have a
 separate entry for each contract. A related OpenCV or SimpleITK block provides a
 starting point when applicable. scikit-image coverage is tracked independently
 of the OpenCV checklist. [Current scikit-image tools](scikit-image.md)
@@ -85,8 +85,9 @@ treatment of background, inactive seeds, and valid class zero.
 
 Reconstruction preserves the boundaries of seeded structures in images and
 calibrated volumes. The size cleanup example compares inclusive cutoffs and
-connectivity for objects and holes. The height and depth example measures
-bright and dark plateaus at a known cutoff. Continue with local extrema.
+connectivity for objects and holes. The extrema examples measure bright and
+dark plateaus by intensity difference or local topology. Continue with
+convex hull masks.
 Use fixtures with known holes, edge-touching objects, intensity extrema, and
 touching or disconnected labels. Record connectivity and whether a size limit
 includes components equal to the cutoff. For a reusable max-tree, bind any cached
@@ -102,8 +103,8 @@ parent/traversal arrays to the input image, connectivity, and inversion policy.
 | SK-031 | `morphology.remove_small_holes` | Available | `skimage.remove_small_holes` fills background components up to and including the size limit with selectable connectivity and border handling. Label inputs are explicitly converted to binary. |
 | SK-032 | `morphology.h_maxima` | Available | `skimage.h_maxima` emits a 2D peak-plateau mask and pixel count at an inclusive height in source units. Supports editable footprints and output selection. |
 | SK-033 | `morphology.h_minima` | Available | `skimage.h_minima` emits a 2D basin-plateau mask and pixel count at an inclusive depth for seed preparation. |
-| SK-034 | `morphology.local_maxima` | Planned | Return plateau masks with footprint, connectivity, and boundary controls. |
-| SK-035 | `morphology.local_minima` | Planned | Return basin masks with footprint, connectivity, and boundary controls. |
+| SK-034 | `morphology.local_maxima` | Available | `skimage.local_maxima` emits bright 2D plateau masks and optional coordinates with 4/8 connectivity or an editable symmetric footprint and a border toggle. |
+| SK-035 | `morphology.local_minima` | Available | `skimage.local_minima` provides the same controls for dark plateaus and preserves the source image grid. |
 | SK-036 | `morphology.convex_hull_image` | Planned | Emit a raster hull for a binary mask. Qualify pixel-boundary behavior and supported dimensions. |
 | SK-037 | `morphology.convex_hull_object` | Planned | Hull each connected object using explicit connectivity and document the behavior where hulls overlap. |
 | SK-038 | `morphology.medial_axis` | Available | `inspect.skeletonize` has a 2D Medial axis mode with seeded tie-breaking and a distance output. |

@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "panel",
+      "type": "input.file",
+      "name": "16-bit plateau chart",
+      "parameters": {
+        "path": "assets/plateaus.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "maxima_include",
+      "type": "skimage.local_maxima",
+      "name": "Bright plateaus, 4 neighbors",
+      "parameters": {
+        "shape": "rect",
+        "kernel": 3,
+        "kernel_y": 0,
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "custom_kernel": [],
+        "connectivity": "4",
+        "allow_borders": true,
+        "emit_points": true
+      },
+      "position": [
+        330,
+        -57
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "pixel_count",
+        "image",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "maxima_interior",
+      "type": "skimage.local_maxima",
+      "name": "Bright plateaus, 8 neighbors",
+      "parameters": {
+        "shape": "rect",
+        "kernel": 3,
+        "kernel_y": 0,
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "custom_kernel": [],
+        "connectivity": "8",
+        "allow_borders": false,
+        "emit_points": true
+      },
+      "position": [
+        330,
+        222
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "pixel_count",
+        "image",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "minima_include",
+      "type": "skimage.local_minima",
+      "name": "Dark plateaus, 4 neighbors",
+      "parameters": {
+        "shape": "rect",
+        "kernel": 3,
+        "kernel_y": 0,
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "custom_kernel": [],
+        "connectivity": "4",
+        "allow_borders": true,
+        "emit_points": true
+      },
+      "position": [
+        680,
+        -57
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "pixel_count",
+        "image",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "minima_interior",
+      "type": "skimage.local_minima",
+      "name": "Dark plateaus, 8 neighbors",
+      "parameters": {
+        "shape": "rect",
+        "kernel": 3,
+        "kernel_y": 0,
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "custom_kernel": [],
+        "connectivity": "8",
+        "allow_borders": false,
+        "emit_points": true
+      },
+      "position": [
+        680,
+        222
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "pixel_count",
+        "image",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Local plateaus and borders",
+      "description": "Original synthetic chart by OpenCVDataflowGUI contributors (MIT). Each pair of interior plateaus meets at one corner. A third plateau meets the edge.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "maxima_include",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "maxima_interior",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "minima_include",
+      "input": "image"
+    },
+    {
+      "source": "panel",
+      "output": "image",
+      "target": "minima_interior",
+      "input": "image"
+    }
+  ]
+}

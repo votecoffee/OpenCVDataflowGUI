@@ -1,5 +1,6 @@
 """scikit-image reconstruction, size cleanup, and intensity extrema."""
 
+from abc import ABC, abstractmethod
 from dataclasses import replace
 from math import ceil, prod
 
@@ -33,6 +34,7 @@ _KERNEL_RANGES = {
     "kernel": NumericRange(1, 31, whole=True),
     "kernel_y": NumericRange(0, 31, whole=True),
 }
+_MAX_EXTREMA_POINTS = 100_000
 
 
 def _morphology_module():
@@ -69,10 +71,10 @@ def _offset(value, shape):
 def _check_work(shape, footprint, neighbors):
     max_size, max_axis = (2_100_000, 8192) if len(shape) == 2 else (1_000_000, 1024)
     if min(shape) < 1 or max(shape) > max_axis or prod(shape) > max_size:
-        raise ValidationError(f"Reconstruction supports up to {max_size:,} samples on this grid")
+        raise ValidationError(f"Morphology supports up to {max_size:,} samples on this grid")
     padded = prod(size + support - 1 for size, support in zip(shape, footprint, strict=True))
     if padded > max_size * 1.15 or padded * neighbors > 100_000_000:
-        raise ValidationError("Reduce the grid or footprint to fit the reconstruction work limit")
+        raise ValidationError("Reduce the grid or footprint to fit the morphology work limit")
 
 
 def _operate(seed, mask, method, footprint, offset):
@@ -454,7 +456,15 @@ class RemoveSmallHoles(_SizeCleanup):
         )
 
 
-class _HeightExtrema(Block):
+def _extrema_neighbor_count(footprint):
+    center = tuple(size // 2 for size in footprint.shape)
+    neighbors = int(np.count_nonzero(footprint)) - int(footprint[center])
+    if not neighbors:
+        raise ValidationError("Extrema footprints need an active neighbor beyond center", "shape")
+    return neighbors
+
+
+class _Extrema(Block, ABC):
     category = block_type = "Image processing"
     subtype = "Morphology"
     payload_reference = "image"
@@ -470,18 +480,42 @@ class _HeightExtrema(Block):
         "region": "Optional output selection, intersected with a wired mask.",
     }
 
-    @staticmethod
-    def _neighborhood(parameters):
+    @abstractmethod
+    def _neighborhood(self, parameters):
+        """Return the footprint used by the extremum operator."""
+
+    @abstractmethod
+    def _detect(self, samples, footprint):
+        """Return a boolean or 0/1 image of qualifying plateau pixels."""
+
+    def process(self, inputs):
+        source = inputs["image"]
+        samples = image_value(source, require_finite=False)
+        if samples.ndim != 2:
+            raise ValidationError("Extrema require a grayscale image")
+        footprint = self._neighborhood(self.parameters)
+        _check_work(samples.shape, footprint.shape, _extrema_neighbor_count(footprint))
+        if not np.isfinite(samples).all():
+            raise ValidationError("Extrema intensities must be finite")
+        selection = selection_mask(inputs, source)
+        mask = self._detect(samples, footprint).astype(np.uint8, copy=False) * np.uint8(255)
+        if selection is not None:
+            mask[selection == 0] = 0
+        count = int(np.count_nonzero(mask))
+        drawings = {"extrema": _boundary_drawing(mask)} if self.generate_graphics else {}
+        return Result(
+            {"mask": mask, "pixel_count": count, "image": source},
+            drawings=drawings,
+            message=f"{count} pixels in qualifying plateaus",
+        )
+
+
+class _HeightExtrema(_Extrema):
+    def _neighborhood(self, parameters):
         footprint = _image_footprint(parameters)
         if any(size % 2 == 0 for size in footprint.shape):
             raise ValidationError("Extrema footprints need odd width and height", "shape")
-        center = tuple(size // 2 for size in footprint.shape)
-        neighbors = int(np.count_nonzero(footprint)) - int(footprint[center])
-        if not neighbors:
-            raise ValidationError(
-                "Extrema footprints need an active neighbor beyond center", "shape"
-            )
-        return footprint, neighbors
+        return footprint
 
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
@@ -490,18 +524,11 @@ class _HeightExtrema(Block):
             raise ValidationError(
                 "Use a positive minimum " + self.limit_parameter, self.limit_parameter
             )
-        self._neighborhood(p)
+        _extrema_neighbor_count(self._neighborhood(p))
 
-    def process(self, inputs):
-        source = inputs["image"]
-        samples = image_value(source, require_finite=False)
-        if samples.ndim != 2:
-            raise ValidationError("Height-based extrema require a grayscale image")
-        footprint, neighbors = self._neighborhood(self.parameters)
-        _check_work(samples.shape, footprint.shape, neighbors)
-        if not np.isfinite(samples).all() or samples.min() < -1e12 or samples.max() > 1e12:
-            raise ValidationError("Extrema intensities must be finite and within ±1e12")
-        selection = selection_mask(inputs, source)
+    def _detect(self, samples, footprint):
+        if samples.min() < -1e12 or samples.max() > 1e12:
+            raise ValidationError("Height-based extrema intensities must be within ±1e12")
         threshold = float(self.parameters[self.limit_parameter])
         morphology = _morphology_module()
         if samples.dtype.kind in "iu":
@@ -512,16 +539,7 @@ class _HeightExtrema(Block):
         else:
             work = samples.astype(np.float64, copy=False)
         operator = getattr(morphology, self.native_function)
-        mask = operator(work, threshold, footprint=footprint) * np.uint8(255)
-        if selection is not None:
-            mask[selection == 0] = 0
-        count = int(np.count_nonzero(mask))
-        drawings = {"extrema": _boundary_drawing(mask)} if self.generate_graphics else {}
-        return Result(
-            {"mask": mask, "pixel_count": count, "image": source},
-            drawings=drawings,
-            message=f"{count} pixels in qualifying plateaus",
-        )
+        return operator(work, threshold, footprint=footprint)
 
 
 class HMaxima(_HeightExtrema):
@@ -542,3 +560,74 @@ class HMinima(_HeightExtrema):
     parameter_help = {
         "depth": "Minimum positive basin depth in source intensity units, inclusive.",
     }
+
+
+class _LocalExtrema(_Extrema):
+    outputs = (*_Extrema.outputs, Port("points", "data", required=False))
+    defaults = {
+        **_KERNEL_DEFAULTS,
+        "connectivity": "8",
+        "allow_borders": True,
+        "emit_points": False,
+    }
+    parameter_choices = {
+        **_Extrema.parameter_choices,
+        "connectivity": ("4", "8", "footprint"),
+    }
+    parameter_ranges = _KERNEL_RANGES
+    parameter_help = {
+        "connectivity": "4 joins edge neighbors. 8 also joins diagonals. "
+        "Footprint uses the kernel editor's symmetric 3 × 3 neighborhood.",
+        "allow_borders": "Include qualifying plateaus that touch the image border.",
+        "emit_points": "Also emit row-major [x,y] coordinates, up to 100,000 selected pixels.",
+    }
+
+    def _neighborhood(self, parameters):
+        mode = parameters["connectivity"]
+        if mode != "footprint":
+            return generate_binary_structure(2, 1 if mode == "4" else 2)
+        footprint = _image_footprint(parameters)
+        if footprint.shape != (3, 3):
+            raise ValidationError("Local extrema need a 3 × 3 footprint", "shape")
+        if not np.array_equal(footprint, footprint[::-1, ::-1]):
+            raise ValidationError("Local extrema need a symmetric footprint", "shape")
+        return footprint
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        for name in ("allow_borders", "emit_points"):
+            if type(p[name]) is not bool:
+                raise ValidationError("Use an on/off value", name)
+        _extrema_neighbor_count(self._neighborhood(p))
+
+    def _detect(self, samples, footprint):
+        allow_borders = self.parameters["allow_borders"]
+        operator = getattr(_morphology_module(), self.native_function)
+        if not allow_borders and min(samples.shape) < 3:
+            return np.zeros(samples.shape, dtype=bool)
+        return operator(samples, footprint=footprint, allow_borders=allow_borders)
+
+    def process(self, inputs):
+        result = super().process(inputs)
+        points = NO_VALUE
+        if self.parameters["emit_points"]:
+            if result.outputs["pixel_count"] > _MAX_EXTREMA_POINTS:
+                raise ValidationError(
+                    "Narrow the selection or turn off points to fit the coordinate limit",
+                    "emit_points",
+                )
+            y, x = np.nonzero(result.outputs["mask"])
+            points = np.column_stack((x, y)).tolist()
+        result.outputs["points"] = points
+        return result
+
+
+class LocalMaxima(_LocalExtrema):
+    type_id, title = "skimage.local_maxima", "Local maxima (bright plateaus)"
+    native_function = "local_maxima"
+
+
+class LocalMinima(_LocalExtrema):
+    type_id, title = "skimage.local_minima", "Local minima (dark plateaus)"
+    native_function = "local_minima"

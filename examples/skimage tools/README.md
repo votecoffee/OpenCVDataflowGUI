@@ -21,6 +21,7 @@ Install `.[skimage]` in the application environment, then open a project:
 | [Morphological reconstruction](morphological_reconstruction/README.md) | Remove a bright speck and fill a dark pinhole while preserving the rest of a 16-bit plate. |
 | [Small objects and holes](size_cleanup/README.md) | Compare 4- and 8-neighbor cleanup under the same inclusive four-pixel cutoff. |
 | [Height-based extrema](height_extrema/README.md) | Keep bright peaks and dark basins at an inclusive cutoff and count their plateaus. |
+| [Local maxima and minima](local_extrema/README.md) | Compare diagonal neighbors and border handling for bright and dark plateaus. |
 | [TSDF mesh extraction](tsdf_mesh/README.md) | Recover a metric surface mesh from posed depth and preserve its missing-observation gap. |
 | [Skeletonization and pruning](skeleton_pruning/README.md) | Thin a binary shape using scikit-image and inspect the branches removed by pruning. |
 

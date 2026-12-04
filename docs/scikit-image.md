@@ -466,6 +466,26 @@ original grid. The search uses the full image. Connect **Mask** to
 · [Native H-minima](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.h_minima)
 · [Runnable comparison](<../examples/skimage tools/height_extrema/README.md>)
 
+## Local maxima and minima
+
+**Local maxima** (`skimage.local_maxima`) finds connected, equal-intensity
+plateaus brighter than every neighbor of the plateau. **Local minima**
+(`skimage.local_minima`) finds the corresponding dark plateaus. Both work
+on finite 2D grayscale data and keep the input image and coordinate frame.
+
+**Connectivity** can use four edge neighbors, eight neighbors including
+diagonals, or an editable symmetric 3×3 footprint. Turn off **Allow borders**
+to exclude any plateau that touches the image edge. An optional mask or
+region clips the resulting plateau mask after evaluating the full image.
+
+The blocks emit a binary mask and selected pixel count. Turn on **Emit
+points** to also receive up to 100,000 `[x,y]` coordinates in row-major order.
+Connect the mask to Connected Components for one measurement per region.
+
+[Native local maxima](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.local_maxima)
+· [Native local minima](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.local_minima)
+· [Runnable comparison](<../examples/skimage tools/local_extrema/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
