@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "plate",
+      "type": "input.file",
+      "name": "Plateaus at three contrasts",
+      "parameters": {
+        "path": "assets/plate.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "peaks",
+      "type": "skimage.h_maxima",
+      "name": "Bright peaks",
+      "parameters": {
+        "shape": "cross",
+        "kernel": 3,
+        "kernel_y": 0,
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "custom_kernel": [],
+        "height": 2400
+      },
+      "position": [
+        334,
+        -96
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "pixel_count",
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "peaks_count",
+      "type": "inspect.components",
+      "name": "Count bright peaks",
+      "parameters": {
+        "connectivity": "4",
+        "min_area": 1,
+        "max_area": 0,
+        "expected_count": 2,
+        "algorithm": "default",
+        "region_mode": "center"
+      },
+      "position": [
+        680,
+        -96
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "mask",
+        "count",
+        "centroids",
+        "data",
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "basins",
+      "type": "skimage.h_minima",
+      "name": "Dark basins",
+      "parameters": {
+        "shape": "cross",
+        "kernel": 3,
+        "kernel_y": 0,
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "custom_kernel": [],
+        "depth": 2400
+      },
+      "position": [
+        334,
+        180
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "pixel_count",
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "basins_count",
+      "type": "inspect.components",
+      "name": "Count dark basins",
+      "parameters": {
+        "connectivity": "4",
+        "min_area": 1,
+        "max_area": 0,
+        "expected_count": 2,
+        "algorithm": "default",
+        "region_mode": "center"
+      },
+      "position": [
+        680,
+        180
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "mask",
+        "count",
+        "centroids",
+        "data",
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Height and depth in source units",
+      "description": "Original synthetic panel by OpenCVDataflowGUI contributors (MIT). Both 2,400-unit cutoffs keep the middle and right plateaus.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "plate",
+      "output": "image",
+      "target": "peaks",
+      "input": "image"
+    },
+    {
+      "source": "peaks",
+      "output": "mask",
+      "target": "peaks_count",
+      "input": "image"
+    },
+    {
+      "source": "plate",
+      "output": "image",
+      "target": "basins",
+      "input": "image"
+    },
+    {
+      "source": "basins",
+      "output": "mask",
+      "target": "basins_count",
+      "input": "image"
+    }
+  ]
+}

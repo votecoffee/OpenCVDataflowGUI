@@ -1030,6 +1030,8 @@ def builtin_registry():
     from .skimage_inpainting import InpaintBiharmonic
     from .skimage_labels import ClearBorder, ExpandLabels, JoinSegmentations, RelabelSequential
     from .skimage_morphology import (
+        HMaxima,
+        HMinima,
         Reconstruction,
         ReconstructionVolume,
         RemoveSmallHoles,
@@ -1420,6 +1422,8 @@ def builtin_registry():
         ReconstructionVolume,
         RemoveSmallHoles,
         RemoveSmallObjects,
+        HMaxima,
+        HMinima,
         ChromaticModel,
         LoadChromaticModel,
         CorrectChromaticAberration,

@@ -1,7 +1,7 @@
-"""scikit-image reconstruction and binary or labeled morphology."""
+"""scikit-image reconstruction, size cleanup, and intensity extrema."""
 
 from dataclasses import replace
-from math import prod
+from math import ceil, prod
 
 import numpy as np
 from scipy.ndimage import binary_propagation, generate_binary_structure
@@ -17,6 +17,23 @@ from .simpleitk_image import MedicalImage, require_medical, same_geometry, sitk_
 from .skimage_regions import INSTALL
 from .tickets import ticket_key
 
+_IMAGE_SELECTION_INPUTS = (
+    Port("image"),
+    Port("mask", required=False, visual_type="mask", required_when_connected=True),
+    Port("region", "data", required=False, visual_type="region", required_when_connected=True),
+)
+_KERNEL_DEFAULTS = {
+    "shape": "rect",
+    "kernel": 3,
+    "kernel_y": 0,
+    "shape_anchor": [-1, -1],
+    "custom_kernel": [],
+}
+_KERNEL_RANGES = {
+    "kernel": NumericRange(1, 31, whole=True),
+    "kernel_y": NumericRange(0, 31, whole=True),
+}
+
 
 def _morphology_module():
     try:
@@ -24,6 +41,16 @@ def _morphology_module():
     except ImportError as exc:
         raise RuntimeError(INSTALL) from exc
     return morphology
+
+
+def _image_footprint(parameters):
+    try:
+        footprint = Morphology.kernel_matrix(parameters)
+    except (TypeError, ValueError) as exc:
+        raise ValidationError(str(exc), "shape") from exc
+    if max(footprint.shape) > 31:
+        raise ValidationError("Footprints support up to 31 × 31 cells", "shape")
+    return footprint
 
 
 def _offset(value, shape):
@@ -124,12 +151,8 @@ class Reconstruction(_Reconstruction):
     inputs = (Port("seed"), Port("mask"))
     outputs = (Port("image"), Port("changed", visual_type="mask"), Port("info", "data"))
     defaults = {
+        **_KERNEL_DEFAULTS,
         "method": "dilation",
-        "shape": "rect",
-        "kernel": 3,
-        "kernel_y": 0,
-        "shape_anchor": [-1, -1],
-        "custom_kernel": [],
         "offset": [],
         "alignment": "same_frame",
     }
@@ -138,10 +161,7 @@ class Reconstruction(_Reconstruction):
         "shape": Morphology.parameter_choices["shape"],
         "alignment": ("same_frame", "pixel_grid"),
     }
-    parameter_ranges = {
-        "kernel": NumericRange(1, 31, whole=True),
-        "kernel_y": NumericRange(0, 31, whole=True),
-    }
+    parameter_ranges = _KERNEL_RANGES
     parameter_help = {
         **_Reconstruction.parameter_help,
         "alignment": "Pixel grid accepts an independently loaded, pixel-aligned seed.",
@@ -152,12 +172,7 @@ class Reconstruction(_Reconstruction):
     }
 
     def _footprint(self, p):
-        try:
-            footprint = self.kernel_matrix(p)
-        except (TypeError, ValueError) as exc:
-            raise ValidationError(str(exc), "shape") from exc
-        if max(footprint.shape) > 31:
-            raise ValidationError("Reconstruction footprints support up to 31 × 31 cells", "shape")
+        footprint = _image_footprint(p)
         return footprint, _offset(p["offset"], footprint.shape)
 
     def validate_parameters(self, parameters=None):
@@ -288,11 +303,7 @@ class _SizeCleanup(Block):
     subtype = "Morphology"
     payload_reference = "image"
     process_inputs_readonly = preview_safe = parallel_safe = True
-    inputs = (
-        Port("image"),
-        Port("mask", required=False, visual_type="mask", required_when_connected=True),
-        Port("region", "data", required=False, visual_type="region", required_when_connected=True),
-    )
+    inputs = _IMAGE_SELECTION_INPUTS
     defaults = {
         "input_mode": "binary",
         "background_label": 0,
@@ -441,3 +452,93 @@ class RemoveSmallHoles(_SizeCleanup):
             drawings={"filled": _boundary_drawing(filled_image)} if self.generate_graphics else {},
             message=f"Filled {info['changed_pixels']} background pixels",
         )
+
+
+class _HeightExtrema(Block):
+    category = block_type = "Image processing"
+    subtype = "Morphology"
+    payload_reference = "image"
+    process_inputs_readonly = preview_safe = parallel_safe = True
+    supports_kernel_editor = True
+    kernel_matrix = staticmethod(Morphology.kernel_matrix)
+    inputs = _IMAGE_SELECTION_INPUTS
+    outputs = (Port("mask", visual_type="mask"), Port("pixel_count", "integer"), Port("image"))
+    parameter_choices = {"shape": Morphology.parameter_choices["shape"]}
+    input_help = {
+        "image": "A finite 2D grayscale intensity image. Intensities remain in source units.",
+        "mask": "Optional output selection. Extrema are evaluated on the full image.",
+        "region": "Optional output selection, intersected with a wired mask.",
+    }
+
+    @staticmethod
+    def _neighborhood(parameters):
+        footprint = _image_footprint(parameters)
+        if any(size % 2 == 0 for size in footprint.shape):
+            raise ValidationError("Extrema footprints need odd width and height", "shape")
+        center = tuple(size // 2 for size in footprint.shape)
+        neighbors = int(np.count_nonzero(footprint)) - int(footprint[center])
+        if not neighbors:
+            raise ValidationError(
+                "Extrema footprints need an active neighbor beyond center", "shape"
+            )
+        return footprint, neighbors
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        if float(p[self.limit_parameter]) <= 0:
+            raise ValidationError(
+                "Use a positive minimum " + self.limit_parameter, self.limit_parameter
+            )
+        self._neighborhood(p)
+
+    def process(self, inputs):
+        source = inputs["image"]
+        samples = image_value(source, require_finite=False)
+        if samples.ndim != 2:
+            raise ValidationError("Height-based extrema require a grayscale image")
+        footprint, neighbors = self._neighborhood(self.parameters)
+        _check_work(samples.shape, footprint.shape, neighbors)
+        if not np.isfinite(samples).all() or samples.min() < -1e12 or samples.max() > 1e12:
+            raise ValidationError("Extrema intensities must be finite and within ±1e12")
+        selection = selection_mask(inputs, source)
+        threshold = float(self.parameters[self.limit_parameter])
+        morphology = _morphology_module()
+        if samples.dtype.kind in "iu":
+            # Widen signed samples before the native intensity range and shift calculations.
+            # Integer prominence is discrete, so a fractional threshold rounds upward.
+            work = samples.astype(np.int32)
+            threshold = ceil(threshold)
+        else:
+            work = samples.astype(np.float64, copy=False)
+        operator = getattr(morphology, self.native_function)
+        mask = operator(work, threshold, footprint=footprint) * np.uint8(255)
+        if selection is not None:
+            mask[selection == 0] = 0
+        count = int(np.count_nonzero(mask))
+        drawings = {"extrema": _boundary_drawing(mask)} if self.generate_graphics else {}
+        return Result(
+            {"mask": mask, "pixel_count": count, "image": source},
+            drawings=drawings,
+            message=f"{count} pixels in qualifying plateaus",
+        )
+
+
+class HMaxima(_HeightExtrema):
+    type_id, title = "skimage.h_maxima", "H-maxima (peak height)"
+    native_function, limit_parameter = "h_maxima", "height"
+    defaults = {**_KERNEL_DEFAULTS, "height": 1.0}
+    parameter_ranges = {**_KERNEL_RANGES, "height": NumericRange(0, 2e12)}
+    parameter_help = {
+        "height": "Minimum positive peak height in source intensity units, inclusive.",
+    }
+
+
+class HMinima(_HeightExtrema):
+    type_id, title = "skimage.h_minima", "H-minima (basin depth)"
+    native_function, limit_parameter = "h_minima", "depth"
+    defaults = {**_KERNEL_DEFAULTS, "depth": 1.0}
+    parameter_ranges = {**_KERNEL_RANGES, "depth": NumericRange(0, 2e12)}
+    parameter_help = {
+        "depth": "Minimum positive basin depth in source intensity units, inclusive.",
+    }

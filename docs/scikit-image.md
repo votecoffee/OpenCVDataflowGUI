@@ -443,6 +443,29 @@ on the full image.
 · [Native small-hole API](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.remove_small_holes)
 · [Runnable comparison](<../examples/skimage tools/size_cleanup/README.md>)
 
+## Height-based extrema
+
+**H-maxima** (`skimage.h_maxima`) keeps bright plateaus with at least the
+specified height. **H-minima** (`skimage.h_minima`) keeps dark plateaus with
+at least the specified depth. The **Height** and **Depth** settings measure
+positive intensity differences in source units. For a peak linked to a
+higher peak, the relevant drop is measured to the connecting saddle.
+
+The blocks accept 2D grayscale integer or floating-point samples. Heights
+and depths exactly at the cutoff qualify. Fractional cutoffs on integer
+images round up to the next whole intensity step. The editable footprint
+defines neighbors, defaults to a 3×3 rectangle, and supports odd-sized
+standard or custom kernels. Choose a cross for 4-neighbor connectivity.
+
+The blocks return a binary mask of the qualifying plateaus, a pixel count,
+and the original image. An optional mask or region clips the result on the
+original grid. The search uses the full image. Connect **Mask** to
+**Connected Components** to measure individual plateaus.
+
+[Native H-maxima](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.h_maxima)
+· [Native H-minima](https://scikit-image.org/docs/0.26.x/api/skimage.morphology.html#skimage.morphology.h_minima)
+· [Runnable comparison](<../examples/skimage tools/height_extrema/README.md>)
+
 ## Region properties
 
 **Region properties (scikit-image)** (`skimage.region_properties`) wraps the
