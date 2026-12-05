@@ -14,7 +14,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-01 | `pytesseract` | Available in `cv.tesseract_ocr`. Select the optional adapter for word data, language discovery, and orientation/script detection. |
 | VB-02 | `pyzbar` | Available in `inspect.read_zbar`. Decode QR and linear symbols with native bytes, polygons, orientation when available, and quality. |
 | VB-03 | `pupil-apriltags` | Available in `inspect.pupil_apriltags`. Detect AprilTags and qualify calibrated tag-to-camera poses. |
-| VB-04 | `mahotas` | Add Zernike and parameter-free threshold adjacency statistics, then evaluate complementary Haralick and LBP modes. |
+| VB-04 | `mahotas` | Available for Zernike moments and parameter-free threshold adjacency on images and SimpleITK volumes. |
 | VB-05 | `insightface` | Qualify local face detection, alignment, and pairwise comparison with explicitly licensed models. |
 | VB-06 | `rasterio` | Add windowed geospatial raster input and GeoTIFF output with coordinate metadata. |
 | VB-07 | `cellpose` | Produce labeled cell and nucleus instances from microscopy images. |
@@ -94,15 +94,24 @@ practical in parallel graphs.
 
 ## VB-04 — mahotas
 
-Start with `zernike_moments` for shape descriptors and `pftas` for texture.
-Evaluate `haralick` and `lbp` against the app's existing co-occurrence and
-LBP blocks. Expose quantization, direction aggregation, radius, degree, or
-other applicable parameters. Record descriptor names and ordering so feature
-vectors remain comparable. Qualify the compiled extension against the pinned
-Python and NumPy versions. Verify rotated shapes, known texture patterns,
-and volume behavior where the selected operation supports it.
+`mahotas.zernike_moments` measures image-space shape on a fitted or
+fixed disk, with a measured or manual center and binary or intensity
+weights. `mahotas.pftas` and `mahotas.pftas_volume` compute 54 or 162
+adjacency features with Otsu or a fixed threshold. Selections are cropped
+to filled rectangles or cuboids so the native calculation sees real
+neighbors. Volume reports include the SimpleITK physical grid. All three
+emit numeric vectors, ordered feature names, and the backend version.
+Qualified Mahotas 1.4.19 on Windows x64, Python 3.14 and NumPy 2.5.4.
+
+Use the existing Gray-level co-occurrence and Local binary patterns blocks
+for offset-controlled 2D co-occurrence and mask-aware LBP histograms.
+Mahotas Haralick adds 13-direction volume texture and extra statistics.
+Mahotas LBP uses a compact rotation-group histogram that can be useful
+when reproducing an existing Mahotas feature vector. Track those as
+follow-ups for volume Haralick and Mahotas-compatible model interchange.
 [Mahotas feature reference](https://mahotas.readthedocs.io/en/latest/features.html)
 · [Mahotas source and license](https://github.com/luispedro/mahotas)
+· [Runnable shape and texture example](<../examples/custom tools/mahotas_descriptors/README.md>)
 
 ## VB-05 — insightface
 

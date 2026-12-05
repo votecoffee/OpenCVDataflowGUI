@@ -1,0 +1,420 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load feature chart",
+      "parameters": {
+        "path": "assets/shape_texture_chart.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        245
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shape_window",
+      "type": "region.shape",
+      "name": "Silhouette window",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          16,
+          8,
+          96,
+          96
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        310,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "region"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shape",
+      "type": "mahotas.zernike_moments",
+      "name": "Silhouette",
+      "description": "Measure rotation-invariant moment magnitudes on a selected pixel disk.",
+      "parameters": {
+        "weighting": "binary",
+        "minimum_intensity": 0.0,
+        "degree": 8,
+        "center_mode": "center_of_mass",
+        "center_x": 0.0,
+        "center_y": 0.0,
+        "radius_mode": "fit_foreground",
+        "radius": 64
+      },
+      "position": [
+        640,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "vector",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "turned_window",
+      "type": "region.shape",
+      "name": "Quarter-turn silhouette window",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          144,
+          8,
+          96,
+          96
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        310,
+        200
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "region"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "turned",
+      "type": "mahotas.zernike_moments",
+      "name": "Quarter-turn silhouette",
+      "description": "Measure rotation-invariant moment magnitudes on a selected pixel disk.",
+      "parameters": {
+        "weighting": "binary",
+        "minimum_intensity": 0.0,
+        "degree": 8,
+        "center_mode": "center_of_mass",
+        "center_x": 0.0,
+        "center_y": 0.0,
+        "radius_mode": "fit_foreground",
+        "radius": 64
+      },
+      "position": [
+        640,
+        200
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "vector",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "stripes_window",
+      "type": "region.shape",
+      "name": "Stripes window",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          16,
+          120,
+          96,
+          80
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        310,
+        400
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "region"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "stripes",
+      "type": "mahotas.pftas",
+      "name": "Stripes",
+      "description": "Describe 2D texture with six normalized neighbor-count histograms.",
+      "parameters": {
+        "threshold_mode": "otsu",
+        "threshold": 128
+      },
+      "position": [
+        640,
+        400
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "vector",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "checks_window",
+      "type": "region.shape",
+      "name": "Checkerboard window",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          144,
+          120,
+          96,
+          80
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        310,
+        600
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "region"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "checks",
+      "type": "mahotas.pftas",
+      "name": "Checkerboard",
+      "description": "Describe 2D texture with six normalized neighbor-count histograms.",
+      "parameters": {
+        "threshold_mode": "otsu",
+        "threshold": 128
+      },
+      "position": [
+        640,
+        600
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "vector",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "guide",
+      "type": "layout.comment",
+      "name": "Compare shape and texture",
+      "description": "Original synthetic chart by OpenCVDataflowGUI contributors (MIT). Compare both silhouette vectors after a quarter turn. The stripe and checkerboard windows have the same intensities and pixel counts but different texture descriptors.",
+      "parameters": {},
+      "position": [
+        0,
+        -185
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "shape_window",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "shape",
+      "input": "image"
+    },
+    {
+      "source": "shape_window",
+      "output": "region",
+      "target": "shape",
+      "input": "region"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "turned_window",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "turned",
+      "input": "image"
+    },
+    {
+      "source": "turned_window",
+      "output": "region",
+      "target": "turned",
+      "input": "region"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "stripes_window",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "stripes",
+      "input": "image"
+    },
+    {
+      "source": "stripes_window",
+      "output": "region",
+      "target": "stripes",
+      "input": "region"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "checks_window",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "checks",
+      "input": "image"
+    },
+    {
+      "source": "checks_window",
+      "output": "region",
+      "target": "checks",
+      "input": "region"
+    }
+  ]
+}

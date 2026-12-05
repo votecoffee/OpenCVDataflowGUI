@@ -202,6 +202,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Binary stereo cost diagnostics](<opencv tools/binary_stereo_costs/README.md>) | Plot candidate costs for a textured match, a flat tie and a masked right-view occlusion. |
 | [Binary Census stereo](<opencv tools/binary_stereo/README.md>) | Compare integer Census matching and native SGBM on a known shift, an exposure change and a masked patch. |
 | [Scan-to-mesh inspection](<custom tools/scan_mesh_comparison/README.md>) | Inspect exact offsets from a nominal panel, separating dimensional defects, boundary hits and unsupported rows. |
+| [Mahotas shape and texture descriptors](<custom tools/mahotas_descriptors/README.md>) | Compare a rotated silhouette and distinguish equal-histogram textures using pixel adjacency. |
 | [Cloud dimensional comparison](<custom tools/cloud_dimensional_comparison/README.md>) | Inspect known positive and negative scan deviations and distinguish dimensional defects from missing and extra points. |
 | [Registered scan merge](<custom tools/cloud_scan_merge/README.md>) | Combine mixed-unit scans in a common frame and trace retained rows after overlap suppression. |
 | [OBJ and PLY triangle mesh interchange](<custom tools/mesh_interchange/README.md>) | Compare two attributed meshes with the same triangles, normals, RGB and texture coordinates. |

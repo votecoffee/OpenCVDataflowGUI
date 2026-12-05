@@ -261,6 +261,9 @@ _MODULE_BY_BLOCK = {
     type_id: module for module, types in BLOCK_MODULES.items() for type_id in types.split()
 }
 _NATIVE_NAMES = {
+    "mahotas.zernike_moments": ("zernike_moments", "shape matching"),
+    "mahotas.pftas": ("pftas", "parameter-free threshold adjacency statistics"),
+    "mahotas.pftas_volume": ("pftas", "voxel texture"),
     "inspect.register_line_matches": ("line correspondences", "affine registration", "line RANSAC"),
     "cv.tonemap_retina": ("applyFastToneMapping", "local luminance", "HDR"),
     "inspect.search_image_hash_catalog": (

@@ -768,6 +768,7 @@ def builtin_registry():
     from .geometry3d import GEOMETRY3D_BLOCKS
     from .gram_matrix import GramMatrix
     from .gray_level_cooccurrence import GrayLevelCooccurrence
+    from .mahotas_descriptors import ThresholdAdjacency, VolumeThresholdAdjacency, ZernikeMoments
     from .hand_eye import HandEyeCalibration
     from .hash_tsdf import FuseHashedTSDF
     from .hdr import (
@@ -1285,6 +1286,9 @@ def builtin_registry():
         LocalThreshold,
         LocalBinaryPatterns,
         GrayLevelCooccurrence,
+        ZernikeMoments,
+        ThresholdAdjacency,
+        VolumeThresholdAdjacency,
         JoinImages,
         StitchImagePair,
         StitchScanSequence,
