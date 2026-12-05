@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pytest
 
 from opencv_dataflow.blocks import builtin_registry
-from opencv_dataflow.plugins import load_simple_integration
+from opencv_dataflow.plugins import SIMPLE_EXTRA_PROVIDERS, load_simple_integration
 from opencv_dataflow.simple_plugin_bundles import BUNDLE_DIRECTORY, BUNDLES, prepare_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +32,7 @@ def child(program, *arguments, timeout=60):
 
 
 def test_shipped_integrations_are_pinned_and_retain_their_licenses():
-    assert len(BUNDLES) == 13
+    assert {provider[0] for provider in SIMPLE_EXTRA_PROVIDERS.values()} <= BUNDLES.keys()
     for package, (name, digest) in BUNDLES.items():
         path = BUNDLE_DIRECTORY / name
         assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
