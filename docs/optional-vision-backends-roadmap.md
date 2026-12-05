@@ -179,7 +179,7 @@ compatibility with the existing point-cloud measurements.
 
 The [known-pose ICP project](<../examples/Optional packages/Open3D/registration/README.md>)
 compares Open3D point-to-point and point-to-plane with the existing `3d.icp`
-block. Each solver has the same search radius and independent pose checks.
+block. All three branches share the seed and verification radius.
 The runnable benchmark reports warm block timing and error against known truth.
 
 Extend the geometry bridge to triangle meshes before evaluating mesh cleanup

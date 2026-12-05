@@ -61,7 +61,8 @@ def build():
         note.name, note.node_size = "Known-pose local ICP comparison", "large"
         note.description = (
             "Original MIT curves from the OpenCVDataflowGUI ICP example. "
-            "All three solvers receive the same seed and 3 mm search radius. "
+            "All three branches share a seed and a 3 mm verification radius. "
+            "Open3D also uses that radius for its native correspondence search. "
             "Inspect each report for 288 reciprocal pairs and the accepted pose."
         )
         validation = validate_graph(graph)

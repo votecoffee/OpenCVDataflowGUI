@@ -2,7 +2,9 @@
 
 Open [compare_icp.json](compare_icp.json) and press **Run** with the Open3D
 extra installed. All three branches get the same curved source and target
-crops, the same approximate starting pose, and a 3 mm search radius.
+crops and approximate starting pose. The independent checks use a 3 mm
+verification radius for all branches. Open3D also uses it for its native
+correspondence search. OpenCV uses its native rejection scale during refinement.
 
 | Branch | Optimization |
 | --- | --- |
