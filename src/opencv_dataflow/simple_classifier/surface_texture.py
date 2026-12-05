@@ -87,13 +87,18 @@ class SurfaceModel:
             tuple(normalized[labels == index] for index in range(class_count)),
         )
 
-    def weights(self, features):
+    def class_distances(self, features):
         normalized = (features - self.center) / self.scale
-        distances = np.column_stack([
+        return np.column_stack([
             _neighbor_distances(normalized, exemplars, 1)[:, 0] for exemplars in self.classes
         ]).astype(np.float64)
+
+    def weights_from_distances(self, distances):
         gaps = distances - distances.min(axis=1, keepdims=True)
         return np.exp(-gaps / self.temperature)
+
+    def weights(self, features):
+        return self.weights_from_distances(self.class_distances(features))
 
     def save(self, path):
         np.savez_compressed(

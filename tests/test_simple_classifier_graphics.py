@@ -26,7 +26,9 @@ def test_classifier_preview_is_optional_and_has_its_own_spatial_grid(monkeypatch
 
     prediction = ranked_scores(["First", "Second"], [1, 1])
     monkeypatch.setattr(
-        adapter, "load_classifier", lambda *args: SimpleNamespace(predict=lambda im: prediction)
+        adapter, "load_classifier", lambda *args: SimpleNamespace(
+            predict=lambda im: prediction, predict_with_evidence=lambda im: (prediction, None),
+        )
     )
     block = adapter.ClassifyImage(parameters={"model": "saved/manifest.json"})
     block.project_dir = tmp_path

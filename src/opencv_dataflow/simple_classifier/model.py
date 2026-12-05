@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import math
 import tempfile
 import uuid
+from collections import OrderedDict
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from threading import Lock
 
 import cv2
 import numpy as np
 
 from .surface_texture import SurfaceModel, describe_surface
+from .training_split import GROUP_FIELDS, plan_split
 
 MODEL_SCHEMA = 1
 APPEARANCE = "appearance"
@@ -25,11 +29,20 @@ PROFILES = {APPEARANCE: "Color and layout", SURFACE_TEXTURE: "Surface texture"}
 class Example:
     path: Path
     validation: bool = False
+    specimen_id: str = ""
+    recording_id: str = ""
     display_name: str = ""
 
     @property
     def name(self):
         return self.display_name or self.path.name
+
+    def __post_init__(self):
+        for field_name, label in GROUP_FIELDS:
+            value = getattr(self, field_name)
+            if not isinstance(value, str) or any(ord(char) < 32 for char in value):
+                raise ValueError(f"{label} ID must be single-line text")
+            object.__setattr__(self, field_name, value.strip())
 
 
 def image_pixels(image):
@@ -63,11 +76,10 @@ def read_image(path):
     return image_pixels(pixels)
 
 
-def pixel_digest(pixels):
-    """Identify the canonical decoded pixels and their shape."""
+def decoded_fingerprint(pixels):
     digest = hashlib.sha256(str(pixels.shape).encode())
-    digest.update(pixels.tobytes())
-    return digest.digest()
+    digest.update(memoryview(np.ascontiguousarray(pixels)))
+    return digest.hexdigest()
 
 
 def image_features(image):
@@ -133,6 +145,7 @@ class TrainingHealth:
     split: str
     predictions: list[ValidationPrediction] = field(default_factory=list)
     profile: str = APPEARANCE
+    validation_fingerprints: tuple[str, ...] = field(default=(), compare=False, repr=False)
 
     @property
     def recalls(self):
@@ -163,11 +176,58 @@ class Classifier:
         row = _features(image, self.profile)[None, :]
         return ranked_scores(self.labels, self._weights(row)[0].tolist())
 
+    def predict_with_evidence(self, image):
+        """Return the usual prediction and the exact measures used to score it."""
+        row = _features(image, self.profile)[None, :]
+        if self.surface is None:
+            weights = self._weights(row)[0].tolist()
+            evidence = {
+                "measure": "tree_votes",
+                "values": dict(zip(self.labels, weights, strict=True)),
+            }
+        else:
+            distances = self.surface.class_distances(row)
+            weights = self.surface.weights_from_distances(distances)[0].tolist()
+            evidence = {
+                "measure": "nearest_mean_standardized_l1",
+                "temperature": self.surface.temperature,
+                "values": dict(zip(self.labels, distances[0].tolist(), strict=True)),
+            }
+        evidence["weights"] = dict(zip(self.labels, weights, strict=True))
+        return ranked_scores(self.labels, weights), evidence
+
 
 def _features(image, profile):
     if profile == SURFACE_TEXTURE:
         return describe_surface(image_pixels(image))
     return image_features(image)
+
+
+class TrainingDescriptorCache:
+    """Bounded cache of image-local descriptors for successive training runs."""
+
+    def __init__(self, *, max_entries=4096):
+        if type(max_entries) is not int or max_entries < 1:
+            raise ValueError("max_entries must be a positive integer")
+        self._limit = max_entries
+        self._rows = OrderedDict()
+        self._lock = Lock()
+
+    def _describe(self, pixels, fingerprint, profile):
+        key = (profile, fingerprint)
+        with self._lock:
+            row = self._rows.get(key)
+            if row is not None:
+                self._rows.move_to_end(key)
+                return row
+        row = _features(pixels, profile)
+        row.flags.writeable = False
+        with self._lock:
+            retained = self._rows.setdefault(key, row)
+            self._rows.move_to_end(key)
+            if len(self._rows) > self._limit:
+                self._rows.popitem(last=False)
+        return retained
 
 
 def _fit_classifier(labels, features, class_ids, profile):
@@ -182,8 +242,8 @@ def _fit_classifier(labels, features, class_ids, profile):
     return Classifier(labels, forest)
 
 
-def train_classifier(assignments, *, profile=APPEARANCE):
-    """Fit on training images and measure balanced accuracy on held-out images."""
+def train_classifier(assignments, *, profile=APPEARANCE, descriptor_cache=None):
+    """Fit and score the current split, optionally reusing image-local descriptors."""
     if profile not in PROFILES:
         raise ValueError(f"Unknown classifier profile: {profile}")
     labels = list(assignments)
@@ -191,36 +251,40 @@ def train_classifier(assignments, *, profile=APPEARANCE):
         raise ValueError("Create at least two uniquely named classes")
     if any(not label or label != label.strip() for label in labels):
         raise ValueError("Class labels must be nonempty and trimmed")
-    explicit = any(example.validation for samples in assignments.values() for example in samples)
     seen = {}
+    fingerprints, features = {}, {}
     train_x, train_y, val_x, val_y = [], [], [], []
     val_image_indices = []
     train_counts, val_counts = [], []
     for index, (label, samples) in enumerate(assignments.items()):
-        rows = []
         for image_index, example in enumerate(samples):
             pixels = read_image(example.path)
-            key = pixel_digest(pixels)
+            key = decoded_fingerprint(pixels)
             if key in seen:
                 raise ValueError(f"Duplicate image assignment in {label!r} and {seen[key]!r}")
             seen[key] = label
-            rows.append((key, example.validation, image_index, _features(pixels, profile)))
-        if explicit:
-            train = [row for row in rows if not row[1]]
-            valid = [row for row in rows if row[1]]
-        else:
-            holdout = max(1, len(rows) // 5)
-            ordered = sorted(rows, key=lambda row: row[0])
-            valid, train = ordered[:holdout], ordered[holdout:]
+            fingerprints[index, image_index] = key
+            features[index, image_index] = (
+                _features(pixels, profile) if descriptor_cache is None
+                else descriptor_cache._describe(pixels, key, profile)
+            )
+    split = plan_split(assignments, fingerprints)
+    if split.overlaps:
+        raise ValueError(split.overlaps[0].message)
+    if split.error:
+        raise ValueError(split.error)
+    for index, (label, train, valid) in enumerate(
+        zip(labels, split.training, split.validation, strict=True)
+    ):
         if not train or not valid:
             raise ValueError(f"{label!r} needs at least one training and one validation image")
         train_counts.append(len(train))
         val_counts.append(len(valid))
-        train_x.extend(row[3] for row in train)
+        train_x.extend(features[index, j] for j in train)
         train_y.extend([index] * len(train))
-        val_x.extend(row[3] for row in valid)
+        val_x.extend(features[index, j] for j in valid)
         val_y.extend([index] * len(valid))
-        val_image_indices.extend(row[2] for row in valid)
+        val_image_indices.extend(valid)
 
     model = _fit_classifier(labels, np.asarray(train_x), np.asarray(train_y, np.int32), profile)
     weights = model._weights(np.asarray(val_x))
@@ -236,8 +300,9 @@ def train_classifier(assignments, *, profile=APPEARANCE):
             actual, image_index, predicted, scores["score"], scores["confusion"]
         ))
     health = TrainingHealth(
-        train_counts, val_counts, matrix.tolist(), "explicit" if explicit else "automatic",
+        train_counts, val_counts, matrix.tolist(), split.mode,
         predictions, profile,
+        tuple(fingerprints[row.class_index, row.image_index] for row in predictions),
     )
     return model, health
 
@@ -275,6 +340,10 @@ def stage_classifier(project_dir, assignments, model, health, *, revision=None):
                 row = {"path": relative.as_posix(), "validation": example.validation}
                 if example.display_name:
                     row["display_name"] = example.display_name
+                for field_name, _ in GROUP_FIELDS:
+                    value = getattr(example, field_name)
+                    if value:
+                        row[field_name] = value
                 rows.append(row)
             classes.append({"label": label, "images": rows})
         if model.surface is not None:
@@ -288,6 +357,7 @@ def stage_classifier(project_dir, assignments, model, health, *, revision=None):
             (bundle / "forest.yml").write_text(storage.releaseAndGetString(), encoding="utf-8")
         report = asdict(health)
         profile = report.pop("profile")
+        report.pop("validation_fingerprints")
         manifest = {
             "schema": MODEL_SCHEMA, "profile": profile, "classes": classes, "health": report
         }
@@ -301,13 +371,18 @@ def stage_classifier(project_dir, assignments, model, health, *, revision=None):
 def read_manifest(project_dir, manifest):
     root = Path(project_dir).resolve()
     path = _project_path(root, manifest)
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = _manifest_data(path.read_bytes())
+    return path, root, data
+
+
+def _manifest_data(content):
+    data = json.loads(content)
     if data["schema"] != MODEL_SCHEMA:
         raise ValueError("Unsupported classifier model schema")
     data.setdefault("profile", APPEARANCE)
     if data["profile"] not in PROFILES:
         raise ValueError(f"Unknown classifier profile: {data['profile']}")
-    return path, root, data
+    return data
 
 
 def load_assignments(project_dir, manifest):
@@ -315,7 +390,9 @@ def load_assignments(project_dir, manifest):
     assignments = {
         entry["label"]: [
             Example(
-                _project_path(root, row["path"]), row["validation"], row.get("display_name", "")
+                _project_path(root, row["path"]), row["validation"],
+                display_name=row.get("display_name", ""),
+                **{name: row.get(name, "") for name, _ in GROUP_FIELDS},
             )
             for row in entry["images"]
         ]
@@ -329,18 +406,28 @@ def load_assignments(project_dir, manifest):
 
 
 def load_classifier(project_dir, manifest):
-    path, _, data = read_manifest(project_dir, manifest)
+    root = Path(project_dir).resolve()
+    path = _project_path(root, manifest)
+    original = path.read_bytes()
+    data = _manifest_data(original)
     labels = [entry["label"] for entry in data["classes"]]
+    filename = "surface.npz" if data["profile"] == SURFACE_TEXTURE else "forest.yml"
+    content = (path.parent / filename).read_bytes()
     if data["profile"] == SURFACE_TEXTURE:
-        surface = SurfaceModel.load(path.parent / "surface.npz", len(labels))
-        return Classifier(labels, surface=surface)
-    text = (path.parent / "forest.yml").read_text(encoding="utf-8")
-    storage = cv2.FileStorage(text, cv2.FILE_STORAGE_READ | cv2.FILE_STORAGE_MEMORY)
-    forest = cv2.ml.RTrees_create()
-    try:
-        forest.read(storage.getNode("forest"))
-    finally:
-        storage.release()
-    if not forest.isTrained():
-        raise ValueError("Classifier model has no trained forest")
-    return Classifier(labels, forest)
+        model = Classifier(labels, surface=SurfaceModel.load(io.BytesIO(content), len(labels)))
+    else:
+        storage = cv2.FileStorage(
+            content.decode("utf-8"), cv2.FILE_STORAGE_READ | cv2.FILE_STORAGE_MEMORY
+        )
+        forest = cv2.ml.RTrees_create()
+        try:
+            forest.read(storage.getNode("forest"))
+        finally:
+            storage.release()
+        if not forest.isTrained():
+            raise ValueError("Classifier model has no trained forest")
+        model = Classifier(labels, forest)
+    # Cache the exact bytes used to construct this revision, once per load.
+    # Completed review never reopens a potentially replaced recipe.
+    model.source_assets = (("manifest.json", original), (filename, content))
+    return model
