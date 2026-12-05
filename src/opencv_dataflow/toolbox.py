@@ -7,6 +7,7 @@ from PySide6.QtCore import QMimeData, Qt
 from PySide6.QtWidgets import QAbstractItemView, QTreeWidget, QTreeWidgetItem
 
 from .core import block_display_title
+from .optional_packages import OPTIONAL_PACKAGES, PACKAGE_BY_TOOL
 from .plugins import (
     BIN_PICKING_TYPES,
     GEOMETRIC_MATCHER_TYPES,
@@ -21,7 +22,16 @@ from .visual_style import INDUSTRIAL
 
 TOOL_MIME = "application/x-opencv-dataflow-tool"
 SIMPLE_PLUGINS = "Simple Plugins"
-TOOL_SOURCES = ("OpenCV", "scikit-image", "SimpleITK", INDUSTRIAL, "Custom", SIMPLE_PLUGINS, "User")
+TOOL_SOURCES = (
+    "OpenCV",
+    "scikit-image",
+    "SimpleITK",
+    OPTIONAL_PACKAGES,
+    INDUSTRIAL,
+    "Custom",
+    SIMPLE_PLUGINS,
+    "User",
+)
 _OPTIONAL_SIMPLE_FAMILIES = {
     **dict.fromkeys(GEOMETRIC_MATCHER_TYPES, "Pattern matching"),
     **dict.fromkeys(PIXEL_SEGMENTATION_TYPES, "Segmentation"),
@@ -144,7 +154,7 @@ IMPLEMENTATION_MODULES = {
     "reg": "mapper_registration",
     "intensity_transform": "low_light",
     "xphoto": "white_balance xphoto_denoising xphoto_inpainting bm3d_denoising durand_tonemap oil_painting percentile_white_balance learned_white_balance",
-    "text": "text_er text_hmm text_swt tesseract_ocr",
+    "text": "text_er text_hmm text_swt",
     "ml": "svm_blocks image_mixtures visual_words",
     "stitching": "image_stitching scan_stitching tiled_mosaic mosaic_layout_io registered_replay "
     "rotating_panorama panorama_points",
@@ -435,6 +445,8 @@ def block_entry(block):
         path = (SIMPLE_PLUGINS, _SIMPLE_FAMILIES[type_id])
     elif package.split(".")[0] != "opencv_dataflow":
         path = ("User", kind, subtype)
+    elif type_id in PACKAGE_BY_TOOL:
+        path = (OPTIONAL_PACKAGES, PACKAGE_BY_TOOL[type_id])
     elif kind == INDUSTRIAL:
         path = (INDUSTRIAL, subtype)
     elif file == "simpleitk_blocks":

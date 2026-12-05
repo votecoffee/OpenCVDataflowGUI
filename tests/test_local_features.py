@@ -25,7 +25,7 @@ from opencv_dataflow.project_xml import export_project_xml, read_project_xml
 from opencv_dataflow.run_profiles import profile
 from opencv_dataflow.tickets import TicketClock
 
-BASE = Path(__file__).resolve().parents[1] / "examples/custom tools/local_features"
+BASE = Path(__file__).resolve().parents[1] / "examples/Optional packages/LightGlue/local_features"
 WEIGHTS = Path(".local/models/superpoint_lightglue.pth")
 TRUTH = json.loads((BASE / "truth.json").read_bytes())
 

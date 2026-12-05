@@ -20,6 +20,7 @@ from .blocks import builtin_registry
 from .core import Graph, block_display_title
 from .diagnostics import exception_message
 from .opencv_reference import BINDINGS
+from .optional_packages import PACKAGE_BY_TOOL
 from .parameter_validation import ValidationError
 from .plugins import load_plugin
 from .port_types import connection_mode
@@ -71,6 +72,8 @@ def catalog(registry=None, query=""):
             "subtype": cls.subtype if cls else "",
             "opencv_functions": BINDINGS.get(type_id, "").split(),
         }
+        if type_id in PACKAGE_BY_TOOL:
+            record["package"] = PACKAGE_BY_TOOL[type_id]
         haystack = json.dumps(record).casefold()
         if all(term in haystack for term in terms):
             records.append(record)

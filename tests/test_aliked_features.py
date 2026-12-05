@@ -20,7 +20,7 @@ from opencv_dataflow.project_xml import export_project_xml, read_project_xml
 from opencv_dataflow.run_profiles import profile
 from opencv_dataflow.tickets import TicketClock
 
-BASE = Path(__file__).resolve().parents[1] / "examples/custom tools/aliked_matching"
+BASE = Path(__file__).resolve().parents[1] / "examples/Optional packages/LightGlue/aliked_matching"
 TRUTH = json.loads((BASE / "truth.json").read_bytes())
 WEIGHTS = {
     name: Path(".local/models") / f"aliked_{name}.pth"

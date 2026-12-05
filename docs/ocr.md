@@ -52,7 +52,7 @@ suggested rotation while recognition and its boxes continue to use the
 input image coordinates. A page with too little text can report orientation
 as unavailable while still producing recognized words.
 
-[Tesseract projects](<../examples/opencv tools/tesseract_ocr/README.md>)
+[Tesseract projects](<../examples/Optional packages/Tesseract/README.md>)
 · [pytesseract](https://github.com/madmaze/pytesseract)
 
 ## Verify the decoded text

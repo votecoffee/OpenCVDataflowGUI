@@ -137,7 +137,7 @@ This prepares the Apache-2.0 LightGlue matcher in ignored `.local/models`,
 records its source, size and SHA-256, and preserves existing files. Prepare
 the trained v6 detector separately when using the ONNX extraction path.
 
-The [seven controls](<../examples/custom tools/local_features/README.md>) use
+The [seven controls](<../examples/Optional packages/LightGlue/local_features/README.md>) use
 the same +8/+6 textured image pair as the SIFT regression. Original prescribed
 keypoints/descriptors qualify packing, matching and geometry without a detector.
 The comparison project also runs SIFT extraction on that pair. The separate

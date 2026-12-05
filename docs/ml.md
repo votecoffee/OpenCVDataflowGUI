@@ -250,10 +250,10 @@ reference/query coordinate contexts. Use the pose with existing pose-relative
 region/inspection blocks. This is one planar registration, not repeated-part
 multi-instance discovery.
 
-Try [LightGlue matcher](<../examples/custom tools/lightglue_match/lightglue_match.json>) after preparing its weights, or:
+Try [LightGlue matcher](<../examples/Optional packages/LightGlue/sift/lightglue_match.json>) after preparing its weights, or:
 
 ```powershell
-.\.venv\Scripts\opencv-dataflow-run "examples/custom tools/lightglue_match/lightglue_match.json"
+.\.venv\Scripts\opencv-dataflow-run "examples/Optional packages/LightGlue/sift/lightglue_match.json"
 ```
 
 The example captures a synthetic textured reference and locates it in a larger
@@ -291,10 +291,10 @@ and unloads it on close/reset. Optional prefault requests eager page loading.
 Training data does not have to travel through the graph after loading a file index.
 Opening a project does not load/map the index until it is run.
 
-Try [Annoy search](<../examples/custom tools/annoy_search/annoy_search.json>), or:
+Try [Annoy search](<../examples/Optional packages/Annoy/annoy_search.json>), or:
 
 ```powershell
-.\.venv\Scripts\opencv-dataflow-run "examples/custom tools/annoy_search/annoy_search.json" --repeat 3
+.\.venv\Scripts\opencv-dataflow-run "examples/Optional packages/Annoy/annoy_search.json" --repeat 3
 ```
 
 This connects the synthetic DNN's RGB embedding to labeled reference vectors.

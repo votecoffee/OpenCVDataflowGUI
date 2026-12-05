@@ -17,7 +17,7 @@ from opencv_dataflow.ml_common import selected_tensor
 from opencv_dataflow.model_contracts import export_contract
 from opencv_dataflow.payloads import NO_VALUE
 
-BASE = Path(__file__).resolve().parents[1] / "examples/custom tools/onnxruntime_cpu"
+BASE = Path(__file__).resolve().parents[1] / "examples/Optional packages/ONNX Runtime"
 IMAGE = np.full((8, 8, 3), [20, 40, 200], np.uint8)
 
 

@@ -81,5 +81,5 @@ returning bytes. The text field decodes UTF-8 and escapes invalid bytes.
 the library reports it. The overlay uses the native polygon and shows
 geometric axes when the support spans a two-dimensional area.
 
-[Runnable comparison chart](<../examples/opencv tools/zbar_reading/README.md>)
+[Runnable comparison chart](<../examples/Optional packages/ZBar/README.md>)
 · [pyzbar runtime and output fields](https://github.com/NaturalHistoryMuseum/pyzbar)

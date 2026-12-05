@@ -15,7 +15,7 @@ from opencv_dataflow.cellpose_worker import snapshot
 from opencv_dataflow.core import Graph
 from opencv_dataflow.payloads import NO_VALUE
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples/custom tools/cellpose_nuclei"
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples/Optional packages/Cellpose"
 
 
 def test_checkpoint_snapshot_checks_exact_bytes(tmp_path):

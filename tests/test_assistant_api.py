@@ -423,7 +423,7 @@ def test_plugin_stdout_does_not_corrupt_cli_json(tmp_path):
 
 
 def test_example_index_omits_private_data_and_does_not_execute(tmp_path):
-    for category in ("demos", "private", "custom tools"):
+    for category in ("demos", "private", "custom tools", "Optional packages/Mahotas"):
         directory = tmp_path / "examples" / category / "fixture"
         directory.mkdir(parents=True)
         (directory / "project.json").write_text(
@@ -437,8 +437,11 @@ def test_example_index_omits_private_data_and_does_not_execute(tmp_path):
         )
         (directory / "recipe.json").write_text('{"recipe": true}')
     index = example_index(tmp_path)
-    assert len(index) == 2
+    assert len(index) == 3
     assert all("private" not in record["project"] for record in index)
+    (optional,) = example_index(tmp_path, "mahotas")
+    assert optional["category"] == "Optional packages"
+    assert optional["package"] == "Mahotas"
 
 
 def test_invalid_parameter_error_is_structured(session, tmp_path, capsys):

@@ -86,7 +86,7 @@ processed image. Missing connected selections also prevent unmasked fallback.
 
 ## Qualified scope
 
-[Ten projects](<../examples/custom tools/disk_matching/README.md>) cover known
+[Ten projects](<../examples/Optional packages/LightGlue/disk_matching/README.md>) cover known
 translations, source resizing, ROI filtering, both detector variants, RGB16,
 empty/count failures, local inspection regions and SIFT comparison. Two separate
 attributed VisA PCB photographs provide independent approximate mounting-hole

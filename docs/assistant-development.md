@@ -54,6 +54,8 @@ Use the exact block ID from `catalog` in `describe`. Read its ports, defaults,
 constraints, and native functions before wiring it. For workflow instructions
 and expected results, open the topic guide in the [documentation map](README.md)
 and the README beside a matching project in the [example catalog](../examples/README.md).
+Optional integration records report their package name. Find their
+setup and projects in the [optional package index](<../examples/Optional packages/README.md>).
 When a guide is hard to locate, search the checkout's `docs` and `examples`
 for the exact block ID and the tool's display name. The
 [tool usage milestone](roadmap.md#tool-usage-documentation-milestone) tracks

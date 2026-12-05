@@ -18,6 +18,7 @@ dist/
 !/examples/industrial integration/
 !/examples/Simple Plugins/
 !/examples/opencv tools/
+!/examples/Optional packages/
 !/examples/skimage tools/
 !/examples/SimpleITK Tools/
 !/examples/user_tools/

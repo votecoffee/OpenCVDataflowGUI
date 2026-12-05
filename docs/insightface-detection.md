@@ -47,7 +47,7 @@ The block reads only the selected hash-pinned model and has no download path.
 InsightFace's library code uses MIT terms. Its upstream pretrained models have
 noncommercial research terms. [Upstream model terms](https://github.com/deepinsight/insightface/blob/master/python-package/docs/model_zoo.md)
 
-The [runnable geometry example](<../examples/custom tools/insightface_scrfd/README.md>)
+The [runnable geometry example](<../examples/Optional packages/InsightFace/README.md>)
 uses a repository-authored ONNX fixture with prescribed outputs to check execution,
 coordinate mapping, and drawing. Face alignment and pairwise comparison remain
 roadmap items. [Optional backend roadmap](optional-vision-backends-roadmap.md#vb-05--insightface)

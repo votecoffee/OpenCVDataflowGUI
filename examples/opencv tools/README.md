@@ -12,10 +12,8 @@ step and the local image remains excluded from Git.
 
 For a first introduction to running and editing graphs, use the
 [Demos guided tour](../demos/README.md). [Custom tools](<../custom tools/README.md>)
-contains project-defined inspection algorithms and other-library integrations.
-
-[ZBar barcode reading](zbar_reading/README.md) reads QR, rotated Code 128,
-EAN-13 and UPC-A on one chart.
+contains project-defined inspection algorithms. See
+[Optional packages](<../Optional packages/README.md>) for examples of external libraries.
 
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
@@ -25,9 +23,6 @@ and reloads a seeded dictionary and verifies correction of a damaged marker.
 
 [Planar fiducial targets](fiducial_targets/README.md) generates printable
 ArUco markers, ArUco grids and ChArUco boards and checks digital detection.
-
-[Calibrated AprilTag detection](pupil_apriltags/README.md) checks native
-corner order and metric pose on two tilted tags.
 
 [Recover planar camera motion](planar_camera_motion/README.md) compares
 image-only alternatives with motion resolved by a measured plane.

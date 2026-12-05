@@ -15,7 +15,7 @@ from opencv_dataflow.mahotas_descriptors import (
 from opencv_dataflow.parameter_validation import ValidationError
 from opencv_dataflow.simpleitk_image import MedicalImage
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples/custom tools/mahotas_descriptors"
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples/Optional packages/Mahotas"
 
 
 def test_saved_chart_distinguishes_texture_and_preserves_quarter_turn_shape():

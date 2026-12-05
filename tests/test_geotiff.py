@@ -11,7 +11,7 @@ from opencv_dataflow.geotiff import ReadGeoTiff, SaveGeoTiff
 from opencv_dataflow.parameter_validation import ValidationError
 from opencv_dataflow.processing import Resize
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples/custom tools/geotiff_window"
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples/Optional packages/Rasterio"
 
 
 def test_window_graph_exports_selected_bands_with_rotated_affine(tmp_path):

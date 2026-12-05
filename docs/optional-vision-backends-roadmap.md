@@ -55,7 +55,7 @@ languages, runtime versions, and optional orientation and script diagnostics.
 
 [pytesseract documentation](https://github.com/madmaze/pytesseract)
 · [OCR workflow](ocr.md)
-· [Runnable comparison project](<../examples/opencv tools/tesseract_ocr/pytesseract_ocr.json>)
+· [Runnable comparison project](<../examples/Optional packages/Tesseract/pytesseract_ocr.json>)
 
 ## VB-02 — pyzbar
 
@@ -70,7 +70,7 @@ The app declares the optional `zbar` extra. The upstream wheel supplies its
 own runtime and license notices.
 
 [Barcode contracts](barcode-reading.md)
-· [Runnable ZBar example](<../examples/opencv tools/zbar_reading/README.md>)
+· [Runnable ZBar example](<../examples/Optional packages/ZBar/README.md>)
 · [pyzbar runtime, outputs, and licensing](https://github.com/NaturalHistoryMuseum/pyzbar/blob/master/README.rst)
 
 ## VB-03 — pupil-apriltags
@@ -90,7 +90,7 @@ practical in parallel graphs.
 
 [pupil-apriltags API](https://pupil-apriltags.readthedocs.io/en/stable/api.html)
 · [AprilTag size convention](https://github.com/AprilRobotics/apriltag#pose-estimation)
-· [Runnable calibrated example](<../examples/opencv tools/pupil_apriltags/README.md>)
+· [Runnable calibrated example](<../examples/Optional packages/Pupil AprilTags/README.md>)
 
 ## VB-04 — mahotas
 
@@ -111,7 +111,7 @@ when reproducing an existing Mahotas feature vector. Track those as
 follow-ups for volume Haralick and Mahotas-compatible model interchange.
 [Mahotas feature reference](https://mahotas.readthedocs.io/en/latest/features.html)
 · [Mahotas source and license](https://github.com/luispedro/mahotas)
-· [Runnable shape and texture example](<../examples/custom tools/mahotas_descriptors/README.md>)
+· [Runnable shape and texture example](<../examples/Optional packages/Mahotas/README.md>)
 
 ## VB-05 — insightface
 
@@ -122,7 +122,7 @@ optional five-point landmarks. The isolation accommodates InsightFace's
 OpenCV dependency alongside the app's contrib wheel. Qualify the wire
 contract with a repository-authored ONNX fixture before selecting trained
 weights. [Tool guide](insightface-detection.md)
-· [Runnable geometry example](<../examples/custom tools/insightface_scrfd/README.md>)
+· [Runnable geometry example](<../examples/Optional packages/InsightFace/README.md>)
 
 Next, add face alignment and optional comparison of explicitly supplied face
 pairs. Keep embeddings tied to the model and preprocessing revision. Verify
@@ -139,7 +139,7 @@ nodata, and wired masks. A projected, rotated synthetic raster demonstrates
 metadata propagation through an additional crop. The Windows Python 3.14
 qualification uses Rasterio 1.5.2, GDAL 3.12.2, and PROJ 9.7.1.
 Explicit reprojection and resampling to a reference grid remain planned.
-[Tool guide](geotiff.md) · [Window and crop example](<../examples/custom tools/geotiff_window/README.md>)
+[Tool guide](geotiff.md) · [Window and crop example](<../examples/Optional packages/Rasterio/README.md>)
 
 ## VB-07 — cellpose
 
@@ -150,7 +150,7 @@ whole instances according to their overlap, and the label plane connects
 to the existing measurement blocks. On the BBBC039v1 example crop,
 28 detections matched 28 of 30 manual labels at IoU of at least 0.5.
 [Tool guide](cellpose.md)
-· [Runnable BBBC039 example](<../examples/custom tools/cellpose_nuclei/README.md>)
+· [Runnable BBBC039 example](<../examples/Optional packages/Cellpose/README.md>)
 
 Qualify other backbones, GPU execution, and calibrated 3D stacks separately.
 Record package, checkpoint, and training-data terms for each public use.
@@ -160,7 +160,7 @@ Record package, checkpoint, and training-data terms for each public use.
 
 The [CPU implementation](onnxruntime-cpu.md) reuses tensor preparation,
 [sealed model contracts](model-contracts.md), and execution receipts.
-The [runnable controls](<../examples/custom tools/onnxruntime_cpu/README.md>)
+The [runnable controls](<../examples/Optional packages/ONNX Runtime/README.md>)
 cover explicit binding, dynamic batch tails, and tensor agreement with
 known arithmetic and OpenCV DNN. Session creation and warm forward timings
 are recorded separately. OpenCV DNN remains the default for saved jobs.

@@ -50,7 +50,7 @@ offline. [Supported models and their settings](https://cellpose.readthedocs.io/e
    foreground scores. The diagnostics describe the inference before selection.
    They use the same pixel grid as **Labels**.
 
-The [BBBC039 example](<../examples/custom tools/cellpose_nuclei/README.md>)
+The [BBBC039 example](<../examples/Optional packages/Cellpose/README.md>)
 connects the result and a manual label map to separate measurement blocks.
 2D CPU inference is qualified. GPU execution, other backbones, and calibrated
 3D stacks are future roadmap work.

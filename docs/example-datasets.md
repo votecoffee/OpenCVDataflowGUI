@@ -53,7 +53,7 @@ Check terms for each selected subset before reuse. [Barcode collection](https://
 
 | Dataset | Capture and annotations | Example uses | Data license | Publisher and access |
 | --- | --- | --- | --- | --- |
-| BBBC039v1 | 200 grayscale fluorescence fields of human U2OS nuclei, with manual instance masks and published split membership. | Nuclei detection, counting, and instance overlap measurements. | CC0 1.0 | [Broad Bioimage Benchmark Collection](https://bbbc.broadinstitute.org/BBBC039) · [Cellpose example crop](<../examples/custom tools/cellpose_nuclei/README.md>) |
+| BBBC039v1 | 200 grayscale fluorescence fields of human U2OS nuclei, with manual instance masks and published split membership. | Nuclei detection, counting, and instance overlap measurements. | CC0 1.0 | [Broad Bioimage Benchmark Collection](https://bbbc.broadinstitute.org/BBBC039) · [Cellpose example crop](<../examples/Optional packages/Cellpose/README.md>) |
 
 ## Discovery indexes
 

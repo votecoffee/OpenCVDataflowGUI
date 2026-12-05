@@ -1766,7 +1766,7 @@ words and return identical boxes. Normalized confidences agree within
 example pins its English language model. Selected contrib coverage is
 **65/102 (63.7%)** and overall coverage is **431/470 (91.7%)**. Next is
 Pei–Lin image normalization (S4-69).
-[Example](<../examples/opencv tools/tesseract_ocr/README.md>)
+[Example](<../examples/Optional packages/Tesseract/README.md>)
 
 **Pei–Lin shape normalization (S4-69)** estimates spatial moments from
 intensity or a selected silhouette and publishes forward and inverse affine
@@ -3567,7 +3567,7 @@ core stayed **173/175 (98.9%)**, cycle **4/20**. Reusable clusters (S2-19)
 follow above; actual permitted SuperPoint extraction remains open. The CPU baseline does not qualify t16 matching, arbitrary exports,
 cross-version parity, accelerators, repeated-instance discovery or physical
 localization. See [contracts](aliked-features.md) and
-[thirteen examples](<../examples/custom tools/aliked_matching/README.md>).
+[thirteen examples](<../examples/Optional packages/LightGlue/aliked_matching/README.md>).
 
 **Real DISK extraction and matching (S2-16)** adds `ml.disk_features`
 and `ml.lightglue_disk` under Custom ML. Local depth/epipolar checkpoints run
@@ -3613,7 +3613,7 @@ Real permitted SuperPoint extraction remains open.
 The declared CPU baseline does not qualify arbitrary exports, cross-version
 repeatability, accelerators, repeated-part discovery or physical localization.
 See [contracts](disk-features.md) and
-[ten examples](<../examples/custom tools/disk_matching/README.md>).
+[ten examples](<../examples/Optional packages/LightGlue/disk_matching/README.md>).
 
 **External SuperPoint feature contracts (S2-15, Partial)** adds
 `ml.pack_superpoint_features` and `ml.lightglue_superpoint` under Custom ML.
@@ -3657,7 +3657,7 @@ native evidence was not rerun as part of this qualification.
 At S2-15, ML/DNN remained **18/62 (29.0%)** (nine Partial), overall
 **244/470 (51.9%)**; core **173/175 (98.9%)**, cycle **2/20**. Qualified DISK
 extraction/matching (S2-16) follows above; actual SuperPoint extraction remains open. See [contracts](local-features.md) and
-[seven controls](<../examples/custom tools/local_features/README.md>).
+[seven controls](<../examples/Optional packages/LightGlue/local_features/README.md>).
 
 **Ordered landmarks and local poses (S2-12)** adds `ml.decode_landmarks`
 and `ml.landmark_pose` under OpenCV DNN. Explicit single-object heatmaps and

@@ -84,7 +84,7 @@ optional painting. The base executor contains exceptions, records diagnostics/
 timing and allows recovery. Failed-input admission preserves the last processed
 image and performs no new native work.
 
-[Thirteen projects](<../examples/custom tools/aliked_matching/README.md>) cover
+[Thirteen projects](<../examples/Optional packages/LightGlue/aliked_matching/README.md>) cover
 all three presets, known source translations, resizing, RGB16, ROI/local poses,
 native threshold fallback, a strict score floor, empty/count failures, genuine
 SIFT comparison and separate attributed VisA PCB photographs. Public native API

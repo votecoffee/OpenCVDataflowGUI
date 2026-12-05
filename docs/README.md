@@ -131,6 +131,7 @@
 | PLC, robot and messaging interfaces | [Industrial integration](industrial-integration.md), [ROS 2 Lyrical / Fast DDS](ros2.md) |
 | scikit-image tools | [Current tools](scikit-image.md), [roadmap](scikit-image-roadmap.md) |
 | Planned vision libraries, file formats, hardware backends, and development tooling | [Optional vision backend roadmap](optional-vision-backends-roadmap.md) |
+| Find optional vision tools and their examples by package | [Optional package index](<../examples/Optional packages/README.md>) |
 | Medical images, physical geometry and SimpleITK | [SimpleITK](simpleitk.md), [medical roadmap](simpleitk-roadmap.md), [labeled MRI examples](<../examples/SimpleITK Tools/README.md>) |
 
 For narrower tools, search file names under `docs/` and the machine-readable block

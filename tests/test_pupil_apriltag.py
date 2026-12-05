@@ -14,7 +14,7 @@ from opencv_dataflow.geometry3d_common import camera_record
 from opencv_dataflow.payloads import NO_VALUE
 from opencv_dataflow.pupil_apriltag import DetectAprilTags, _detector
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples/opencv tools/pupil_apriltags"
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples/Optional packages/Pupil AprilTags"
 
 
 @pytest.fixture

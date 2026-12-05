@@ -23,6 +23,7 @@ from .assistant_api import (
     validate_graph,
 )
 from .diagnostics import exception_message
+from .optional_packages import OPTIONAL_PACKAGES
 from .port_types import connection_mode
 from .project_schema import PROJECT_SCHEMA_REVISION, PROJECT_SCHEMA_VERSION, project_revision
 
@@ -63,6 +64,7 @@ def example_index(root, query=""):
         "industrial integration",
         "Simple Plugins",
         "opencv tools",
+        OPTIONAL_PACKAGES,
         "custom tools",
         "control flow tools",
         "skimage tools",
@@ -118,6 +120,7 @@ def example_index(root, query=""):
                 {
                     "project": str(path),
                     "category": category,
+                    **({"package": relative.parts[2]} if category == OPTIONAL_PACKAGES else {}),
                     "readme": str(readme) if readme.is_file() else None,
                     "block_types": sorted({b["type"] for b in data["blocks"]}),
                 }

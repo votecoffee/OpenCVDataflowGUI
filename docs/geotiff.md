@@ -45,5 +45,5 @@ appropriate reprojection workflow.
 [Rasterio windows](https://rasterio.readthedocs.io/en/stable/topics/windowed-rw.html)
 · [Rasterio mask semantics](https://rasterio.readthedocs.io/en/stable/topics/masks.html)
 
-Run the [projected window example](<../examples/custom tools/geotiff_window/README.md>)
+Run the [projected window example](<../examples/Optional packages/Rasterio/README.md>)
 to see a rotated grid survive a window read and a second crop.

@@ -24,6 +24,7 @@ from opencv_dataflow.tickets import TicketClock
 
 ONNX = str(Path("examples/assets/rgb_average.onnx").resolve())
 WEIGHTS = Path(".local/models/sift_lightglue.pth")
+LIGHTGLUE_EXAMPLE = "Optional packages/LightGlue/sift/lightglue_match.json"
 
 
 def execute(block, inputs, expected="pass"):
@@ -247,17 +248,16 @@ def test_real_lightglue_local_weights_geometry_cache_and_no_download(monkeypatch
 
 @pytest.mark.local_examples
 @pytest.mark.parametrize(
-    "filename,factory",
+    "project,factory",
     [
-        ("dnn_embeddings.json", dnn_graph),
-        ("annoy_search.json", annoy_graph),
-        ("lightglue_match.json", lightglue_graph),
+        ("opencv tools/dnn_embeddings/dnn_embeddings.json", dnn_graph),
+        ("Optional packages/Annoy/annoy_search.json", annoy_graph),
+        (LIGHTGLUE_EXAMPLE, lightglue_graph),
     ],
 )
-def test_ml_examples_roundtrip_and_registry(filename, factory):
+def test_ml_examples_roundtrip_and_registry(project, factory):
     r = builtin_registry()
-    (project,) = Path("examples").glob(f"*/{Path(filename).stem}/{filename}")
-    graph = Graph.load(project, r)
+    graph = Graph.load(Path("examples") / project, r)
     assert graph.to_dict() == factory(r).to_dict()
     json.dumps(graph.to_dict(), allow_nan=False)
 
@@ -274,7 +274,7 @@ def test_ml_inspector_exposes_enums_paths_and_library(app, load_example, monkeyp
     window.inspector.browse_path(window.inspector.fields["model_path"])
     assert window.inspector.fields["model_path"].text() == ONNX
     assert window.scene.nodes["ml_net"].category == "ML"
-    load_example(window, "lightglue_match")
+    window.replace_graph(Graph.load(Path("examples") / LIGHTGLUE_EXAMPLE, window.registry))
     window.scene.nodes["lg_match"].setSelected(True)
     assert isinstance(window.inspector.fields["device"], QComboBox)
     assert "weights_path" in window.inspector.fields

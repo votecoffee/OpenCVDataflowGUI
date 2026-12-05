@@ -16,7 +16,7 @@ resize/crop/color changes. Credit the source in the README and on the canvas.
 Use a source that supports the demonstrated task; preserve relevant depth,
 intrinsics, timing and pose metadata.
 
-OpenCV tools, Custom tools, Control flow tools, skimage tools and user_tools may
+OpenCV tools, Custom tools, Optional packages, Control flow tools, skimage tools and user_tools may
 use synthetic inputs when they make a tool's behavior clear or give exact
 reference measurements. Original generated fixtures remain useful automated
 regressions. Data-only integration and controlled calibration/encoder examples
@@ -38,7 +38,8 @@ Classify examples by their primary learning goal:
 | `demos` | Guided introductions to application capabilities and the editor/runtime workflow. |
 | `opencv tools` | OpenCV operations and module workflows, including short processing chains. |
 | `skimage tools` | scikit-image measurements, thresholding, restoration, morphology and mesh extraction. |
-| `custom tools` | Our own inspection algorithms and tools, plus other-library integrations. |
+| [Optional packages](<Optional packages/README.md>) | Examples grouped by the optional library or backend they demonstrate. |
+| `custom tools` | Project-defined inspection algorithms and tools. |
 | `applications` | Complete inspection tasks such as picking parts, inspecting defects or reading labels. |
 | `control flow tools` | Splitting, joining, branching, queues, batching, recipes and ticket coordination. |
 | `industrial integration` | PLC, robot and industrial messaging interfaces, including [ROS 2 / Fast DDS](<industrial integration/ros2_fastdds/README.md>) and [self-starting ROS programs](<industrial integration/ros2_program_lifecycle/README.md>). |
@@ -185,7 +186,6 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Partial ArUco board recovery](<opencv tools/aruco_board_recovery/README.md>) | Recover an initially rejected board marker, exclude a foreign ID and compare the measured pose with known geometry. |
 | [Custom ArUco dictionaries](<opencv tools/custom_aruco_dictionary/README.md>) | Generate and reload a seeded dictionary, decode ordered markers and verify the configured bit-error budget. |
 | [Planar fiducial targets](<opencv tools/fiducial_targets/README.md>) | Generate and verify a single marker, an ID-ordered ArUco grid and a legacy ChArUco board with physical print dimensions. |
-| [Calibrated AprilTag detection](<opencv tools/pupil_apriltags/README.md>) | Detect two tilted tags and compare their camera-space poses with known geometry. |
 | [Recover planar camera motion](<opencv tools/planar_camera_motion/README.md>) | Compare unscaled motions and recover one metric pose with a plane prior. |
 | [Planar pose hypotheses](<opencv tools/planar_pose_hypotheses/README.md>) | Compare candidate poses on near-frontal and oblique views of the same target. |
 | [Epipolar match refinement](<opencv tools/epipolar_refinement/README.md>) | Score noisy stereo points, filter bad matches and validate each accepted correction against known projections. |
@@ -203,10 +203,6 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Binary stereo cost diagnostics](<opencv tools/binary_stereo_costs/README.md>) | Plot candidate costs for a textured match, a flat tie and a masked right-view occlusion. |
 | [Binary Census stereo](<opencv tools/binary_stereo/README.md>) | Compare integer Census matching and native SGBM on a known shift, an exposure change and a masked patch. |
 | [Scan-to-mesh inspection](<custom tools/scan_mesh_comparison/README.md>) | Inspect exact offsets from a nominal panel, separating dimensional defects, boundary hits and unsupported rows. |
-| [Mahotas shape and texture descriptors](<custom tools/mahotas_descriptors/README.md>) | Compare a rotated silhouette and distinguish equal-histogram textures using pixel adjacency. |
-| [InsightFace SCRFD geometry](<custom tools/insightface_scrfd/README.md>) | Check isolated CPU inference, padding rejection, and face landmark coordinates with an authored ONNX fixture. |
-| [GeoTIFF window and crop export](<custom tools/geotiff_window/README.md>) | Preserve a rotated projected grid, native raster depth, and per-band nodata through a window and crop. |
-| [Cellpose-SAM microscopy](<custom tools/cellpose_nuclei/README.md>) | Segment a real fluorescence crop on CPU and compare instance measurements with manual nuclei labels. |
 | [Cloud dimensional comparison](<custom tools/cloud_dimensional_comparison/README.md>) | Inspect known positive and negative scan deviations and distinguish dimensional defects from missing and extra points. |
 | [Registered scan merge](<custom tools/cloud_scan_merge/README.md>) | Combine mixed-unit scans in a common frame and trace retained rows after overlap suppression. |
 | [OBJ and PLY triangle mesh interchange](<custom tools/mesh_interchange/README.md>) | Compare two attributed meshes with the same triangles, normals, RGB and texture coordinates. |
@@ -356,8 +352,6 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Native text regions](<opencv tools/native_text_regions/README.md>) | Compare extremal components and horizontal groups on three independently labeled words. |
 | [Stroke-width text detection](<opencv tools/stroke_width_text/README.md>) | Detect labeled light and dark text in bounded regions and reject isolated non-text strokes. |
 | [Native HMM OCR](<opencv tools/native_hmm_ocr/README.md>) | Compare uniform and lexicon-guided word reads, with native scores, source boxes, and an out-of-lexicon control. |
-| [Tesseract OCR](<opencv tools/tesseract_ocr/README.md>) | Read six words across three detected label lines and verify confidence and source-grid boxes. |
-| [ZBar barcode reading](<opencv tools/zbar_reading/README.md>) | Read QR, rotated Code 128, EAN-13 and UPC-A with a native barcode adapter. |
 | [Pei–Lin shape normalization](<opencv tools/peilin_normalization/README.md>) | Align two independently rasterized affine-equivalent silhouettes and compare their overlap. |
 | [Fuzzy image restoration](<opencv tools/fuzzy_restoration/README.md>) | Compare smoothing and three bounded repair methods on a ramp with known noise and missing pixels. |
 | [Fuzzy restoration with support masks](<opencv tools/fuzzy_support/README.md>) | Emit the supported part of a repair and send its remaining holes to a second block. |
@@ -632,6 +626,11 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Morphological reconstruction volume](<SimpleITK Tools/reconstruction_volume/README.md>) | Use 6 or 26 neighbors to reconstruct a seeded volume and compare the reconstructed slices. |
 | [Convex hull volume](<SimpleITK Tools/convex_hull_volume/README.md>) | Fill the span between two blocks and inspect the hull and added voxel slices. |
 
+## Optional packages
+
+Find package-specific tools in the toolbox under **Optional packages** and open
+their projects from the [package example index](<Optional packages/README.md>).
+
 ## Custom tools
 
 Project-defined inspection algorithms, region/metrology tools and integrations with other libraries. See the [category guide](<custom tools/README.md>).
@@ -644,8 +643,6 @@ Project-defined inspection algorithms, region/metrology tools and integrations w
 | [Run-length binary morphology](<custom tools/run_length_morphology/README.md>) | Open sparse plate masks by processing foreground runs and verify exact agreement with dense OpenCV. |
 | [Spatial texture covariance](<custom tools/spatial_texture_covariance/README.md>) | Compare selected patch covariances and distinguish a texture direction defect from a brightness change. |
 | [Trimap alpha matting](<custom tools/trimap_matting/README.md>) | Recover soft opacity from a grayscale trimap and compare against analytic ground truth. |
-| [Annoy nearest neighbors](<custom tools/annoy_search/README.md>) | Turn synthetic image colors into an ONNX embedding and rank three labeled reference vectors with an Annoy index. |
-| [ONNX Runtime CPU](<custom tools/onnxruntime_cpu/README.md>) | Compare CPU tensors against OpenCV, bind two named inputs, and inspect session reuse across a dynamic batch tail. |
 | [Build flat-field references](<custom tools/flat_field_reference/README.md>) | Estimate bright/dark maps from repeated captures, compare mean/median handling and verify a held-out color image. |
 | [Camera health monitoring](<custom tools/camera_health/README.md>) | Train a frozen image history; check background/fiducial movement, per-region lighting and focus with warning/alarm limits on a real PCB photograph. |
 | [Clip line segments](<custom tools/clip_line_segments/README.md>) | Measure the portion of a long detected edge inside a rectangular inspection window. |
@@ -656,11 +653,7 @@ Project-defined inspection algorithms, region/metrology tools and integrations w
 | [Fitted ellipse inspection band](<custom tools/fitted_shape_region/README.md>) | Fit a rotated ellipse, subtract a smaller fitted region from a larger one, and measure the selected edge band. |
 | [Flat-field illumination correction](<custom tools/flat_field/README.md>) | Remove a lighting gradient using bright and dark references while retaining a synthetic defect. |
 | [Lens map files](<custom tools/lens_map_files/README.md>) | Reload a saved map pair and straighten a synthetic grid using the restored maps. |
-| [LightGlue feature matching](<custom tools/lightglue_match/README.md>) | Match a synthetic textured reference into a scene using SIFT features and LightGlue. |
 | [SuperPoint v6 extraction and matching](<custom tools/superpoint_v6/README.md>) | Run a pinned trained detector in OpenCV 5, filter a resized image by region, and check planar translation with LightGlue. |
-| [External local features](<custom tools/local_features/README.md>) | Pack exported feature tensors, test learned matching and compare SIFT on the same pair; prescribed controls do not qualify a SuperPoint detector. |
-| [DISK and LightGlue](<custom tools/disk_matching/README.md>) | Run real local-weight features on controlled pairs and separate VisA PCB photographs; inspect source poses, local regions and filmstrip graphics. |
-| [ALIKED and LightGlue](<custom tools/aliked_matching/README.md>) | Compare three learned presets, explicit threshold/score policies, original-image poses and real VisA PCB matching. |
 | [Line-pair metrology](<custom tools/line_pair_metrology/README.md>) | Detect cropped edges, align fitted lines to the original image, and judge corner angles or parallel gaps. |
 | [Minimum spanning tree](<custom tools/minimum_spanning_tree/README.md>) | Find and overlay the shortest network connecting five detected centers using Delaunay edges. |
 | [Motion deblur](<custom tools/motion_deblur/README.md>) | Restore a frame blurred by an eight-pixel horizontal motion path. |

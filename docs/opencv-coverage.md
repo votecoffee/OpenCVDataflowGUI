@@ -424,7 +424,7 @@ regions. The saved plate verifies glyph bounds and rejects isolated strokes.
 selected single-word crops with a pinned KNN file, explicit transitions, and
 source-grid bounds. It qualifies the native Viterbi score and strict lexicon
 rejection on labeled crops.
-[Tesseract OCR](<../examples/opencv tools/tesseract_ocr/README.md>) reads detected label crops
+[Tesseract OCR](<../examples/Optional packages/Tesseract/README.md>) reads detected label crops
 with pinned language data and compares word geometry and confidence against the native OpenCV adapter.
 [Pei–Lin normalization](<../examples/opencv tools/peilin_normalization/README.md>) returns reusable
 source-to-normalized transforms and aligns independently drawn affine-equivalent silhouettes.

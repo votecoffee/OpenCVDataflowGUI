@@ -34,7 +34,7 @@ OpenCV-integrated importer and still depends on the OpenCV build.
    time and forward wall time. A warm call records reuse and forward wall time.
    These figures exclude application preprocessing and output conversion.
 
-Open the [CPU comparison examples](<../examples/custom tools/onnxruntime_cpu/README.md>)
+Open the [CPU comparison examples](<../examples/Optional packages/ONNX Runtime/README.md>)
 for the same image on both runtimes, named inputs, and a two-image batch with
 a one-image tail that reuses the same session. For headless runs use the
 [assistant CLI](assistant-development.md) with a saved project. The Python API exposes

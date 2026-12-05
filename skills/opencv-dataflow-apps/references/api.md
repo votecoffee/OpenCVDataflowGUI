@@ -47,7 +47,9 @@ ordinary default block template.
 runtime scalar, shape, depth, frame or semantic data schema satisfies the receiver.
 `examples` indexes public runnable projects in the checkout's example categories,
 excluding private/CognexTools directories. It returns paths, adjacent README and
-block IDs without loading plugins or processing images. It is a content index,
+block IDs without loading plugins or processing images. Optional-package
+examples include a `package` field. `catalog` also identifies the package
+for dedicated optional blocks. The example index is a content index,
 not a license audit; read source/license notes before publishing reused images.
 In a Git checkout it also honors ignored local files, while including new public
 untracked examples. An archive without Git metadata uses the public categories

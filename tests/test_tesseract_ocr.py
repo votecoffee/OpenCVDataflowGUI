@@ -16,7 +16,7 @@ from opencv_dataflow.payloads import ValuePacket, frame
 from opencv_dataflow.tesseract_ocr import TesseractOCR, _executable, _tsv_words
 from opencv_dataflow.tickets import TicketClock
 
-EXAMPLE = Path(__file__).parents[1] / "examples/opencv tools/tesseract_ocr"
+EXAMPLE = Path(__file__).parents[1] / "examples/Optional packages/Tesseract"
 EXPECTED = "PUMP 7 VALVE 24 LOT 305"
 PIN = "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
 TSV = b"level\tleft\ttop\twidth\theight\tconf\ttext\n"

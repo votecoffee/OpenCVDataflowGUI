@@ -1199,7 +1199,7 @@ def lightglue_graph(registry):
             "ml.lightglue",
             block_id="lg_match",
             parameters={
-                "weights_path": "../../../.local/models/sift_lightglue.pth",
+                "weights_path": "../../../../.local/models/sift_lightglue.pth",
                 "max_features": 256,
             },
         )

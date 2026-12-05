@@ -13,7 +13,7 @@ from opencv_dataflow.code_readers import code_graphics
 from opencv_dataflow.core import Graph
 from opencv_dataflow.zbar_reader import ReadZBarBarcode, _backend, _record
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples/opencv tools/zbar_reading"
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples/Optional packages/ZBar"
 
 
 @pytest.fixture

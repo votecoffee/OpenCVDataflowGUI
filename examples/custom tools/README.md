@@ -1,10 +1,9 @@
 # Custom tools
 
-This category demonstrates project-defined algorithms, inspection/metrology
-tools and integrations with libraries other than OpenCV or scikit-image.
-Examples include flat-field/reference-shadow models, contrast and slanted-edge
-measurements, trained shape patterns, region construction/transforms, controlled
-distortion fixtures, LightGlue and Annoy. Check each README for dependencies.
+This category demonstrates project-defined inspection and metrology tools.
+Examples include flat-field and reference-shadow models, contrast and slanted-edge
+measurements, trained shape patterns, region transforms and distortion fixtures.
+Examples focused on external libraries are in [Optional packages](<../Optional packages/README.md>).
 
 The [complete custom-tool index](../README.md#custom-tools) lists these examples.
 Native OpenCV operations and module workflows are under
@@ -16,15 +15,8 @@ under [Demos](../demos/README.md). Python plugin authoring examples remain in
 
 [All examples](../README.md)
 
-For external descriptor tensors, learned matching and explicit detector limits,
-try [local features](local_features/README.md). The [SuperPoint v6 projects](superpoint_v6/README.md)
-show trained extraction and planar matching with a known shift.
-
-For real learned extraction, known transforms and separate PCB photographs,
-try [DISK and LightGlue](disk_matching/README.md).
-
-For ALIKED presets, native subpixel/fallback controls and matching local weights,
-try [ALIKED and LightGlue](aliked_matching/README.md).
+The [SuperPoint v6 projects](superpoint_v6/README.md) show trained extraction and
+planar matching with a known shift.
 
 For image measurements on a shared pixel or physical grid, try [profile resampling](profile_resampling/README.md).
 For conditional motion-kernel estimation, separate validation and gated restoration, try [motion blur estimation](motion_blur_estimation/README.md).

@@ -1080,7 +1080,7 @@ See [3D workflows and conventions](vision-3d.md).
 **OpenCV > Deep Neural Networks (dnn)** contains ONNX inference, classification
 and embedding tools. **Custom > ML** contains SIFT + LightGlue and Annoy. The Annoy
 index writer is under **Custom > Output > ML models**. Try [DNN embedding](<../examples/opencv tools/dnn_embeddings/dnn_embeddings.json>) with the
-included tiny synthetic ONNX model. [Annoy search](<../examples/custom tools/annoy_search/annoy_search.json>) and [LightGlue matcher](<../examples/custom tools/lightglue_match/lightglue_match.json>) use optional libraries. See [ML setup and workflows](ml.md)
+included tiny synthetic ONNX model. [Annoy search](<../examples/Optional packages/Annoy/annoy_search.json>) and [LightGlue matcher](<../examples/Optional packages/LightGlue/sift/lightglue_match.json>) use optional libraries. See [ML setup and workflows](ml.md)
 for installation, local weights and runnable examples. Graph execution never downloads
 learned weights or imports optional ML libraries until their blocks need them.
 

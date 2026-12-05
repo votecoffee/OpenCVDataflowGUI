@@ -40,6 +40,10 @@ use `python -m pip install -e ".[skimage]"` in the application environment.
 Optional [SimpleITK medical images and metadata](docs/simpleitk.md) use
 `python -m pip install -e ".[simpleitk]"` and a separate **SimpleITK** toolbox group.
 
+InsightFace, Mahotas, ZBar and other integrations have their own subgroups
+under **Optional packages**. Find setup and projects in the
+[optional package example index](<examples/Optional packages/README.md>).
+
 Optional [ROS 2 Lyrical / Fast DDS](docs/ros2.md) image, point-cloud and data blocks use a
 separately configured ROS Python runtime under **Industrial integration → ROS 2**.
 [CameraInfo conversion and ROI/binning-aware rectification](docs/ros2-rectification.md),

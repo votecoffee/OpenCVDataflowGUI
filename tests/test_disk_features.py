@@ -26,7 +26,7 @@ from opencv_dataflow.run_profiles import profile
 from opencv_dataflow.tickets import TicketClock
 from opencv_dataflow.timing import advance_timing, mark
 
-BASE = Path(__file__).resolve().parents[1] / "examples/custom tools/disk_matching"
+BASE = Path(__file__).resolve().parents[1] / "examples/Optional packages/LightGlue/disk_matching"
 TRUTH = json.loads((BASE / "truth.json").read_bytes())
 DEPTH = Path(".local/models/disk_depth.pth")
 EPIPOLAR = Path(".local/models/disk_epipolar.pth")

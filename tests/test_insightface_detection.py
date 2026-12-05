@@ -11,7 +11,7 @@ from opencv_dataflow.core import Graph
 from opencv_dataflow.insightface_detection import InsightFaceDetect, _interpreter
 from opencv_dataflow.parameter_validation import ValidationError
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples/custom tools/insightface_scrfd"
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples/Optional packages/InsightFace"
 
 
 def test_model_pin_is_checked_before_starting_worker(monkeypatch):
