@@ -684,6 +684,7 @@ def builtin_registry():
     from .cloud_section import MeasureCloudSection
     from .cloud_sampling import SampleCloud
     from .cloud_tools import CLOUD_BLOCKS
+    from .open3d_blocks import OPEN3D_BLOCKS
     from .cluster_models import CLUSTER_MODEL_BLOCKS
     from .clustering import KMeansImage, KMeansSamples
     from .code_readers import CODE_READER_BLOCKS
@@ -1770,6 +1771,7 @@ def builtin_registry():
         EvaluateDisparity,
         CalibrateWideStereo,
         *CLOUD_BLOCKS,
+        *OPEN3D_BLOCKS,
         SampleCloud,
         ScannerRangeImage,
         PerturbCloudFixture,

@@ -19,6 +19,8 @@ PACKAGE_BY_TOOL = {
     "mahotas.pftas": "Mahotas",
     "mahotas.pftas_volume": "Mahotas",
     "mahotas.zernike_moments": "Mahotas",
+    "open3d.cloud_normals": "Open3D",
+    "open3d.voxel_cloud": "Open3D",
     "inspect.pupil_apriltags": "Pupil AprilTags",
     "input.geotiff": "Rasterio",
     "output.geotiff": "Rasterio",

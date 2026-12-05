@@ -19,7 +19,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-06 | `rasterio` | Windowed GeoTIFF read and affine export are available. Target-grid reprojection remains planned. |
 | VB-07 | `cellpose` | 2D CPU Cellpose-SAM segmentation, instance labels, selection and diagnostics are available. |
 | VB-08 | `onnxruntime` | [Standalone CPU inference](onnxruntime-cpu.md) is available for single-image, named multi-input, and batched ONNX blocks, with provider, cold/warm timing, and contract evidence. |
-| VB-09 | `open3d` | Interoperate with existing point clouds and meshes, starting with registration and surface processing. |
+| VB-09 | `open3d` | [CPU point-cloud voxel sampling and normal estimation](open3d-cloud-tools.md) are available. Registration and triangle-mesh interoperability remain planned. |
 | VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
 | VB-11 | `pydicom` | Add DICOM inspection and selected-series loading into the existing medical image workflow. |
 | VB-12 | `pyrealsense2` | Add recorded and live RGB-D sources with stream calibration and timestamps. |
@@ -172,13 +172,14 @@ per-node timing and placement, and an explicit GPU provider/fallback policy.
 
 ## VB-09 — open3d
 
-Bridge the existing point-cloud and triangle-mesh types to Open3D while
-preserving coordinates, units, normals, colors, and frame identity. Start
-with voxel sampling, normal estimation, and point-cloud registration.
-Benchmark new registration modes against `3d.icp` using known transforms.
-Evaluate mesh cleanup and RGB-D integration once conversion parity is established.
-Keep the first path headless and use the existing point-cloud preview and
-measurement tools for results.
+[Voxel sampling and normal estimation](open3d-cloud-tools.md) use Open3D CPU
+from the existing point-cloud ports. The [headless plane project](<../examples/Optional packages/Open3D/README.md>)
+checks voxel membership, color and intensity averages, normal orientation and
+compatibility with the existing point-cloud measurements.
+
+Next, benchmark registration modes against `3d.icp` using known transforms.
+Extend the geometry bridge to triangle meshes before evaluating mesh cleanup
+and RGB-D integration.
 [Open3D tutorials and Python API](https://www.open3d.org/docs/latest/)
 · [Existing registration tools](registration-tools.md)
 

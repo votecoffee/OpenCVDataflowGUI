@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.cloud",
+      "name": "Load PLY / PCD point cloud",
+      "parameters": {
+        "path": "assets/plane.ply",
+        "units": "m",
+        "frame": "file",
+        "max_points": 1000000,
+        "track_source_rows": true
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "count",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample",
+      "type": "open3d.voxel_cloud",
+      "name": "Open3D voxel downsample",
+      "description": "Replace occupied voxels with their centroids and averaged color.",
+      "parameters": {
+        "voxel_size": 1.0,
+        "grid_alignment": "frame_origin",
+        "normal_policy": "discard",
+        "maximum_points": 250000
+      },
+      "position": [
+        330,
+        0
+      ],
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "count",
+        "report",
+        "voxel_counts"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "normals",
+      "type": "open3d.cloud_normals",
+      "name": "Open3D estimate cloud normals",
+      "description": "Estimate unit normals with a bounded neighborhood and orient them for inspection.",
+      "parameters": {
+        "search": "hybrid",
+        "neighbors": 12,
+        "radius": 1.6,
+        "orientation": "viewpoint",
+        "orientation_reference": [
+          0,
+          0,
+          30
+        ],
+        "fast_normal_computation": false,
+        "maximum_points": 250000
+      },
+      "position": [
+        660,
+        0
+      ],
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "count",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "measure",
+      "type": "3d.cloud_measure",
+      "name": "Measure point cloud",
+      "parameters": {},
+      "position": [
+        990,
+        0
+      ],
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "measurements"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "attribution",
+      "type": "layout.comment",
+      "name": "Colored plane in millimetres",
+      "description": "Original MIT fixture by OpenCVDataflowGUI contributors. Two points per voxel produce 81 centroids. Normals should face the viewpoint above the plane. Select Sample or Normals to inspect its preview and report.",
+      "parameters": {},
+      "position": [
+        0,
+        -230
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "cloud",
+      "target": "sample",
+      "input": "cloud"
+    },
+    {
+      "source": "sample",
+      "output": "cloud",
+      "target": "normals",
+      "input": "cloud"
+    },
+    {
+      "source": "normals",
+      "output": "cloud",
+      "target": "measure",
+      "input": "cloud"
+    }
+  ]
+}
