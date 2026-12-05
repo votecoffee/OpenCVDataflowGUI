@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load BBBC039 fluorescence crop",
+      "parameters": {
+        "path": "assets/nuclei.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        95
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.file",
+      "name": "Load manual labels",
+      "parameters": {
+        "path": "assets/labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        355
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "segment",
+      "type": "ml.cellpose_segment",
+      "name": "Segment nuclei on CPU",
+      "description": "Run local Cellpose-SAM on a 2D image and emit a source-grid label plane.",
+      "parameters": {
+        "model_path": "../../../.local/models/cellpose/cpsam_v2",
+        "model_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+        "channel": "auto",
+        "normalization": "percentile",
+        "normalize_low": 1.0,
+        "normalize_high": 99.0,
+        "diameter": 0.0,
+        "flow_threshold": 0.4,
+        "cell_score_threshold": 0.0,
+        "min_size": 15,
+        "max_size_fraction": 0.4,
+        "iterations": 0,
+        "tile_overlap": 0.1,
+        "batch_size": 1,
+        "threads": 4,
+        "precision": "float32",
+        "timeout_seconds": 240.0,
+        "minimum_overlap": 0.5,
+        "minimum_instances": 1,
+        "preview_count": 64,
+        "emit_diagnostics": true
+      },
+      "position": [
+        345,
+        95
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "mask",
+        "count",
+        "report",
+        "flow_color",
+        "cell_score"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "measured",
+      "type": "inspect.measure_label_regions",
+      "name": "Measure detected nuclei",
+      "parameters": {
+        "ignored_labels": [
+          -1,
+          0
+        ],
+        "preview_count": 25
+      },
+      "position": [
+        685,
+        95
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity_image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "count",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "inspect.measure_label_regions",
+      "name": "Measure manual labels",
+      "parameters": {
+        "ignored_labels": [
+          -1,
+          0
+        ],
+        "preview_count": 25
+      },
+      "position": [
+        685,
+        355
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity_image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "count",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "BBBC039v1 fluorescence nuclei",
+      "description": "BBBC039v1, Caicedo et al. 2018, Broad Bioimage Benchmark Collection (CC0). The crop has 30 manual labels. Compare the two measurement outputs.",
+      "parameters": {},
+      "position": [
+        0,
+        -135
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "segment",
+      "input": "image"
+    },
+    {
+      "source": "segment",
+      "output": "labels",
+      "target": "measured",
+      "input": "labels"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "reference",
+      "input": "labels"
+    }
+  ]
+}

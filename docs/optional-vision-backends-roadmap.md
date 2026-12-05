@@ -17,7 +17,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-04 | `mahotas` | Available for Zernike moments and parameter-free threshold adjacency on images and SimpleITK volumes. |
 | VB-05 | `insightface` | Local face detection and five-point landmarks are available in `ml.insightface_detect`. Alignment and pairwise comparison remain planned. |
 | VB-06 | `rasterio` | Windowed GeoTIFF read and affine export are available. Target-grid reprojection remains planned. |
-| VB-07 | `cellpose` | Produce labeled cell and nucleus instances from microscopy images. |
+| VB-07 | `cellpose` | 2D CPU Cellpose-SAM segmentation, instance labels, selection and diagnostics are available. |
 | VB-08 | `onnxruntime` | Add a CPU-first ONNX inference backend with provider selection and execution receipts. |
 | VB-09 | `open3d` | Interoperate with existing point clouds and meshes, starting with registration and surface processing. |
 | VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
@@ -143,16 +143,18 @@ Explicit reprojection and resampling to a reference grid remain planned.
 
 ## VB-07 — cellpose
 
-Start with 2D microscopy segmentation using an explicitly selected model
-revision and local weights. Expose the model's supported channel, diameter,
-and threshold settings. Emit integer instance labels and optional flow
-diagnostics on the source grid. Reuse the [instance segmentation contract](instance-segmentation.md)
-and region measurements. Qualify 3D stacks separately with explicit axes,
-voxel spacing, and anisotropy. Measure instance overlap and counts on licensed
-or synthetic labeled images. Record package, weights, and training-fixture
-terms separately when qualifying public examples and distribution.
+`ml.cellpose_segment` uses a hash-pinned local Cellpose-SAM checkpoint
+in a separate Python 3.14 CPU runtime. It emits int32 labels, mask, count,
+and optional cell score and flow-color outputs. Wired selections retain
+whole instances according to their overlap, and the label plane connects
+to the existing measurement blocks. On the BBBC039v1 example crop,
+28 detections matched 28 of 30 manual labels at IoU of at least 0.5.
+[Tool guide](cellpose.md)
+· [Runnable BBBC039 example](<../examples/custom tools/cellpose_nuclei/README.md>)
+
+Qualify other backbones, GPU execution, and calibrated 3D stacks separately.
+Record package, checkpoint, and training-data terms for each public use.
 [Cellpose project and model terms](https://github.com/MouseLand/cellpose)
-· [Cellpose settings](https://cellpose.readthedocs.io/en/latest/settings.html)
 
 ## VB-08 — onnxruntime
 

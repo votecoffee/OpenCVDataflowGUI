@@ -1,10 +1,8 @@
 """Pinned local SCRFD inference with ticketed boxes and landmark graphics."""
 
 import json
-import os
 import re
 import subprocess
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,6 +10,7 @@ import cv2
 import numpy as np
 
 from .core import Block, Port, Result
+from .external_python import isolated_python
 from .graphics_layers import GraphicDrawing, graphic_circle, graphic_object
 from .images import convert_depth
 from .ml_common import local_path
@@ -27,19 +26,7 @@ _COLOR = (60, 230, 120)
 
 
 def _interpreter():
-    configured = os.environ.get(RUNTIME_ENV)
-    executable = (
-        Path(configured)
-        if configured
-        else Path(sys.prefix).parent / ".local/runtimes/insightface-cpu/Scripts/python.exe"
-    )
-    if (
-        not executable.is_absolute()
-        or not executable.is_file()
-        or executable.parent.resolve() == Path(sys.executable).parent.resolve()
-    ):
-        raise ValidationError(f"Set {RUNTIME_ENV} to the isolated InsightFace Python executable")
-    return executable
+    return isolated_python(RUNTIME_ENV, "insightface-cpu", "InsightFace")
 
 
 def _worker(image, raw, settings, timeout):

@@ -810,6 +810,7 @@ def builtin_registry():
     from .label_measurement import MaskFromLabelCollection, MeasureLabelRegions
     from .landmarks import LANDMARK_BLOCKS
     from .insightface_detection import InsightFaceDetect
+    from .cellpose_blocks import CellposeSegment
     from .laplacian_pyramids import LAPLACIAN_PYRAMID_BLOCKS
     from .learned_flow import LearnedFlow
     from .learned_restoration import RestoreImage
@@ -1670,6 +1671,7 @@ def builtin_registry():
         TrackInstanceMasks,
         *LANDMARK_BLOCKS,
         InsightFaceDetect,
+        CellposeSegment,
         FitFeatureCovariance,
         LoadFeatureCovariance,
         SaveFeatureCovariance,

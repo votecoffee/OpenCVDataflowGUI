@@ -206,6 +206,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Mahotas shape and texture descriptors](<custom tools/mahotas_descriptors/README.md>) | Compare a rotated silhouette and distinguish equal-histogram textures using pixel adjacency. |
 | [InsightFace SCRFD geometry](<custom tools/insightface_scrfd/README.md>) | Check isolated CPU inference, padding rejection, and face landmark coordinates with an authored ONNX fixture. |
 | [GeoTIFF window and crop export](<custom tools/geotiff_window/README.md>) | Preserve a rotated projected grid, native raster depth, and per-band nodata through a window and crop. |
+| [Cellpose-SAM microscopy](<custom tools/cellpose_nuclei/README.md>) | Segment a real fluorescence crop on CPU and compare instance measurements with manual nuclei labels. |
 | [Cloud dimensional comparison](<custom tools/cloud_dimensional_comparison/README.md>) | Inspect known positive and negative scan deviations and distinguish dimensional defects from missing and extra points. |
 | [Registered scan merge](<custom tools/cloud_scan_merge/README.md>) | Combine mixed-unit scans in a common frame and trace retained rows after overlap suppression. |
 | [OBJ and PLY triangle mesh interchange](<custom tools/mesh_interchange/README.md>) | Compare two attributed meshes with the same triangles, normals, RGB and texture coordinates. |

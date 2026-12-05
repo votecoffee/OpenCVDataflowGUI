@@ -1,0 +1,25 @@
+{
+  "dataset": "BBBC039v1",
+  "license": "CC0-1.0",
+  "split": "test",
+  "publisher": "https://bbbc.broadinstitute.org/BBBC039",
+  "crop_xywh": [
+    236,
+    148,
+    224,
+    224
+  ],
+  "reference_instances": 30,
+  "source_image": {
+    "member": "images/IXMtest_A09_s1_w1CE70AD49-290D-4312-82E6-CDC717F32637.tif",
+    "sha256": "51787b533f38efc0d934a9cc0f760e704ef5fca97d561aa868f2099f2e6bb1ce"
+  },
+  "source_mask": {
+    "member": "masks/IXMtest_A09_s1_w1CE70AD49-290D-4312-82E6-CDC717F32637.png",
+    "sha256": "bf9897059aa3c4de8ce94b583eee7285dc9f9f90fc7848cf9a4b5f74ba4e2471"
+  },
+  "bundled_files": {
+    "nuclei.png": "7b74ede82cb1664e3f54e93a0ee9c5a984c602031c20944374a418a104394e2f",
+    "labels.png": "feaf0802b6e988955f08ba557181ceec80d2a31acbd43e41c978f4b96eee6cea"
+  }
+}
