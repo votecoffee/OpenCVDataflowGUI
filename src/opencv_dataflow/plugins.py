@@ -35,19 +35,36 @@ SIMPLE_EXTRA_PROVIDERS = {
         ("opencv_simple_bin_picking", "sim_dataflow", "Bin picking"),
     ),
     "3d.simple_laser_profile": ("opencv_simple_laser_profile", "dataflow", "Laser profiles"),
+    "3d.simple_laser_motion_scan": ("opencv_simple_laser_profile", "dataflow", "Laser profiles"),
     "image.simple_surface_enhance": (
         "opencv_simple_surface_enhance", "dataflow", "Photometric inspection"
     ),
+    "image.simple_surface_map": ("opencv_simple_surface_enhance", "dataflow", "Photometric inspection"),
     "3d.simple_fringe_scan": ("opencv_simple_fringe_scan", "dataflow", "Structured light"),
     "image.simple_deflectometry": ("opencv_simple_deflectometry", "dataflow", "Deflectometry"),
+    "3d.simple_deflectometry_reflection": ("opencv_simple_deflectometry", "dataflow", "Deflectometry"),
+    "image.simple_deflectometry_screen": ("opencv_simple_deflectometry", "dataflow", "Deflectometry"),
     "3d.simple_foundation_pose": ("opencv_simple_foundation_pose", "dataflow", "Learned 3D pose"),
     "3d.simple_gdrnpp": ("opencv_simple_gdrnpp", "dataflow", "Learned 3D pose"),
+    **dict.fromkeys(
+        ("3d.simple_palletizer", "3d.simple_palletizer_verify_placement",
+         "3d.simple_palletizer_sequence_review"),
+        ("opencv_simple_palletizer", "dataflow", "Workcell planning"),
+    ),
+    "3d.simple_paint": ("opencv_simple_paint", "dataflow", "Workcell planning"),
+    "3d.simple_bead_dispense": ("opencv_simple_bead_dispense", "dataflow", "Workcell planning"),
+    **dict.fromkeys(
+        ("3d.simple_weld", "3d.simple_weld_sequence"),
+        ("opencv_simple_weld", "dataflow", "Workcell planning"),
+    ),
     "input.simple_jaw_example": ("opencv_simple_bin_picking", None, "Bin picking"),
     "input.simple_surface_capture": (
         "opencv_simple_surface_enhance", None, "Photometric inspection"
     ),
     "input.simple_fringe_capture": ("opencv_simple_fringe_scan", None, "Structured light"),
     "input.simple_deflect_capture": ("opencv_simple_deflectometry", None, "Deflectometry"),
+    "input.simple_deflect_pair": ("opencv_simple_deflectometry", None, "Deflectometry"),
+    "input.recorded_surface_xyz": ("opencv_simple_surface_enhance", None, "Photometric inspection"),
     "input.foundation_pose_example_capture": (
         "opencv_simple_foundation_pose", None, "Learned 3D pose"
     ),

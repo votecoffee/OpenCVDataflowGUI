@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .blocks import ImageFile
 from .cloud_io import read_cloud
 from .core import Block, Port, Result
 from .images import DepthArray, ImageArray
@@ -310,6 +311,110 @@ class RecordedDeflectCapture(Block):
             message=f"Recorded actual X/Y capture: {source.reference.capture_id}",
         )
 
+class RecordedDeflectPair(ImageFile):
+    type_id, title = "input.simple_deflect_pair", "Recorded reflected-pattern pair"
+    subtype = "Examples"
+    outputs = (Port("capture", "any", visual_type="deflectometry_capture_stack"),)
+    extensions = {".json"}
+    defaults = {
+        **ImageFile.defaults,
+        "source_mode": "files",
+        "path_base": "project",
+        "paths": ["captures/baseline.json", "captures/current.json"],
+    }
+
+    def project_assets(self):
+        from opencv_simple_deflectometry.cli import capture_declaration
+        from opencv_simple_fringe_scan.cli import strict_json
+
+        if self.project_dir is None or self.parameters["path_base"] != "project":
+            return []
+        mode = self.parameters["source_mode"]
+        if mode == "single":
+            paths = [self.parameters["path"]] if self.parameters["path"] else []
+        elif mode == "files":
+            paths = self.parameters["paths"]
+        else:
+            return []
+        root = self.project_dir.resolve()
+        assets = []
+        for name in paths:
+            manifest = self.resolve_path(name).resolve()
+            with manifest.open("rb") as stream:
+                raw = stream.read(1024 * 1024 + 1)
+            if len(raw) > 1024 * 1024:
+                raise ValueError("Capture manifest exceeds 1 MiB")
+            declaration = strict_json(raw)
+            capture_declaration(declaration)
+            assets.append(manifest.relative_to(root).as_posix())
+            files = [row["image"] for row in declaration["frames"]]
+            if declaration.get("mask"):
+                files.append(declaration["mask"])
+            assets.extend((manifest.parent / name).resolve().relative_to(root).as_posix() for name in files)
+        return assets
+
+    def process(self, inputs):
+        from opencv_simple_deflectometry.cli import read_capture
+        from opencv_simple_deflectometry.execution import capture_bundle
+
+        selected = self._sequence["selected"]
+        if selected is None:
+            return Result(dict(capture=NO_VALUE), message="Capture sequence complete")
+        capture, declaration = read_capture(Path(selected))
+        return Result(
+            dict(capture=capture_bundle(capture, declaration.get("provenance", {}))),
+            payloads={
+                "capture": {
+                    "spatial": frame(list(capture.mask.shape[::-1]), capture.sequence.pixel_grid),
+                }
+            },
+            message=f"Recorded capture {capture.capture_id}",
+        )
+
+
+class RecordedSurfaceXYZ(Block):
+    type_id, title = "input.recorded_surface_xyz", "Recorded registered surface XYZ"
+    category = block_type = "Input"
+    subtype = "Examples"
+    preview_safe = process_inputs_readonly = parallel_safe = True
+    defaults = dict(manifest="", width=0, height=0)
+    project_path_parameters = ("manifest",)
+    outputs = (Port("registered_xyz", "any", visual_type="surface_registered_xyz"),)
+
+    def project_assets(self):
+        from opencv_simple_surface_enhance.near_field import read_xyz_declaration
+        from opencv_simple_surface_enhance.dataflow import project_file
+
+        manifest = self.parameters["manifest"]
+        if self.project_dir is None or not manifest:
+            return []
+        _, source, _, _ = read_xyz_declaration(project_file(self.project_dir, manifest))
+        return [manifest, source.relative_to(self.project_dir).as_posix()]
+
+    def process(self, inputs):
+        from opencv_simple_surface_enhance.dataflow import project_file
+        from opencv_simple_surface_enhance.near_field import load_xyz, read_xyz_declaration
+
+        p = self.parameters
+        geometry, source, digest, _ = read_xyz_declaration(
+            project_file(self.project_dir, p["manifest"])
+        )
+        geometry["xyz_m"], actual = load_xyz(source, (p["height"], p["width"], 3))
+        if digest is not None and digest != actual:
+            raise ValueError("Recorded XYZ checksum differs")
+        return Result(
+            dict(registered_xyz=geometry),
+            payloads={
+                "registered_xyz": {
+                    "spatial": frame(
+                        [p["width"], p["height"]], "surface-source:" + geometry["pixel_grid"]
+                    ),
+                    "source_array_sha256": actual,
+                }
+            },
+        )
+
+
 RECORDED_INPUTS = {
     cls.type_id: cls
     for cls in (
@@ -318,5 +423,7 @@ RECORDED_INPUTS = {
         RecordedSurfaceCapture,
         RecordedFringeCapture,
         RecordedDeflectCapture,
+        RecordedDeflectPair,
+        RecordedSurfaceXYZ,
     )
 }

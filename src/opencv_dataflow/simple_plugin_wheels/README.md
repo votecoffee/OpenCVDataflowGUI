@@ -1,24 +1,27 @@
 # Shipped Simple Plugin packages
 
-These checksum-pinned wheels ship with the application.
-The application uses them for known lazy providers without installing dependencies.
-Each wheel retains its original LICENSE and any third-party notices. Customer data,
-model weights and private projects are excluded. SimpleClassify is bundled separately.
+DataflowGUI lazy-loads these checksum-pinned wheels for its known block IDs.
+The wheels contain code and license notices. Recipes, examples and model weights
+are distributed separately. SimpleClassify is integrated directly in the host.
 
-| Family | Version | Original public artifact | SHA-256 |
-| --- | --- | --- | --- |
-| pattern_matching | 0.1.0.dev3 | [opencv_geometric_pattern_match-0.1.0.dev3-py3-none-any.whl](<../../../examples/Simple Plugins/pattern_matching/dev/training_workflow/releases/opencv_geometric_pattern_match-0.1.0.dev3-py3-none-any.whl>) | `a3e4025d4100d7d0b7fd3a1c469cd2468de685c10ffdec29ba8fff98f62eb2eb` |
-| pixel_segmentation | 0.1.0.dev3 | [opencv_defect_segmentation-0.1.0.dev3-py3-none-any.whl](<../../../examples/Simple Plugins/pixel_segmentation/dev/training_workflow/releases/opencv_defect_segmentation-0.1.0.dev3-py3-none-any.whl>) | `f703100682e6e0c1cc6a190d82419825e1e39cbaeef18b80a26b3ff981aafcfc` |
-| path_width | 0.1.0.dev14 | [opencv_simple_path_width-0.1.0.dev14-py3-none-any.whl](<../../../examples/Simple Plugins/path_width/dev/training_workflow/releases/opencv_simple_path_width-0.1.0.dev14-py3-none-any.whl>) | `4276490dbf0d291418088367be7fa83801008e19edd5e99ba144ba3e62242840` |
-| reference_inspect | 0.1.0.dev5 | [opencv_simple_reference_inspect-0.1.0.dev5-py3-none-any.whl](<../../../examples/Simple Plugins/reference_inspect/dev/training_workflow/releases/opencv_simple_reference_inspect-0.1.0.dev5-py3-none-any.whl>) | `0dc6ccea2289c093cd8aff35b1eb97ead68d2d01e05e3abcdbec68a6a15a177c` |
-| 3d_locate | 0.1.0.dev22 | [opencv_simple_3d_locate-0.1.0.dev22-py3-none-any.whl](<../../../examples/Simple Plugins/3d_locate/dev/training_workflow/releases/opencv_simple_3d_locate-0.1.0.dev22-py3-none-any.whl>) | `c299e0d8433c10d245f5ec6849eed9843fb761eab53a12cdd3c99e1ee495275c` |
-| 3d_measure | 0.1.0.dev7 | [opencv_simple_3d_measure-0.1.0.dev7-py3-none-any.whl](<../../../examples/Simple Plugins/3d_measure/dev/training_workflow/releases/opencv_simple_3d_measure-0.1.0.dev7-py3-none-any.whl>) | `32fca513e9839ca7d78053bca447359289193950d8a3daec6eb53b00a05cfc6a` |
-| bin_picking | 0.1.0.dev14 | [opencv_simple_bin_picking-0.1.0.dev14-py3-none-any.whl](<../../../examples/Simple Plugins/bin_picking/dev/training_workflow/releases/opencv_simple_bin_picking-0.1.0.dev14-py3-none-any.whl>) | `4eff5f15afb2b3827badf0c20871ca2a3c447e1d9d26c15f49655935974dedd3` |
-| laser_profile | 0.1.0.dev4 | [opencv_simple_laser_profile-0.1.0.dev4-py3-none-any.whl](<../../../examples/Simple Plugins/laser_profile/dev/training_workflow/releases/opencv_simple_laser_profile-0.1.0.dev4-py3-none-any.whl>) | `1de8610194093aa8fb523032f90d369f7ed59e18f8b789663a73b603400f4771` |
-| surface_enhance | 0.1.0.dev5 | [opencv_simple_surface_enhance-0.1.0.dev5-py3-none-any.whl](<../../../examples/Simple Plugins/surface_enhance/dev/training_workflow/releases/opencv_simple_surface_enhance-0.1.0.dev5-py3-none-any.whl>) | `392947769d3245021ab2a5c43a8eaba40908cea3e9278973f7a6b007134c0b01` |
-| fringe_scan | 0.1.0.dev3 | [opencv_simple_fringe_scan-0.1.0.dev3-py3-none-any.whl](<../../../examples/Simple Plugins/fringe_scan/dev/releases/opencv_simple_fringe_scan-0.1.0.dev3-py3-none-any.whl>) | `0106d63746e36244358454432e9f707628989134e5af2288de3e436c18737f87` |
-| deflectometry | 0.1.0.dev3 | [opencv_simple_deflectometry-0.1.0.dev3-py3-none-any.whl](<../../../examples/Simple Plugins/deflectometry/dev/releases/opencv_simple_deflectometry-0.1.0.dev3-py3-none-any.whl>) | `417c4699aed97edbba0f531038cbb8fb9a88d9d6d8b3e426fe70996340aec7f9` |
-| foundation_pose | 0.1.0.dev4 | [opencv_simple_foundation_pose-0.1.0.dev4-py3-none-any.whl](<../../../examples/Simple Plugins/foundation_pose/dev/completed_runtime/releases/opencv_simple_foundation_pose-0.1.0.dev4-py3-none-any.whl>) | `aa1618f0bb6d0932656a69e26d690c635169a982abc6946e74e597b7025ec4c0` |
-| gdrnpp | 0.1.0.dev3 | [Bundled adapter](opencv_simple_gdrnpp-0.1.0.dev3-py3-none-any.whl) | `d8fd2193f010f1888eb5c36a40a10ca0e5498f5227acbf669f1a473231c6886c` |
+| Package | SHA-256 |
+| --- | --- |
+| [opencv_defect_segmentation-0.1.0.dev14-py3-none-any.whl](opencv_defect_segmentation-0.1.0.dev14-py3-none-any.whl) | `c5446a1ce958619858db7d0ae5ca828f340bd647a1e70a4fae0a3f7866b0e73a` |
+| [opencv_geometric_pattern_match-0.1.0.dev11-py3-none-any.whl](opencv_geometric_pattern_match-0.1.0.dev11-py3-none-any.whl) | `6bd4f5ad77712abbd7fe5f70c5774cc3034c4a0bc33e2ce1b57310c04a3afeef` |
+| [opencv_simple_3d_locate-0.1.0.dev35-py3-none-any.whl](opencv_simple_3d_locate-0.1.0.dev35-py3-none-any.whl) | `cfd92a68c7e19eaf3f114e9e40d551a4c18a66fe963d9de683a43215e6d09799` |
+| [opencv_simple_3d_measure-0.1.0.dev21-py3-none-any.whl](opencv_simple_3d_measure-0.1.0.dev21-py3-none-any.whl) | `3889979b187e4e96be89400ef0df911670f28fd5f0094339601e37b43e8c479f` |
+| [opencv_simple_bead_dispense-0.1.0.dev6-py3-none-any.whl](opencv_simple_bead_dispense-0.1.0.dev6-py3-none-any.whl) | `facca2aa6e2d4d3d175be48caae8ef4912bab15fe690d4ad3ab5a2ccacf133ee` |
+| [opencv_simple_bin_picking-0.1.0.dev24-py3-none-any.whl](opencv_simple_bin_picking-0.1.0.dev24-py3-none-any.whl) | `82c0f9952d34bebc1c146e564d473673d1f9d2adda92fa919e55fc6047469942` |
+| [opencv_simple_deflectometry-0.1.0.dev21-py3-none-any.whl](opencv_simple_deflectometry-0.1.0.dev21-py3-none-any.whl) | `ae59476470c10cf0778918f1d5332316b7475fa2e0ef49bc7c6ed57719f0193c` |
+| [opencv_simple_foundation_pose-0.1.0.dev6-py3-none-any.whl](opencv_simple_foundation_pose-0.1.0.dev6-py3-none-any.whl) | `54725ea34b5e6323c6a45903f844604bcfd57bafa8a6039e16c20f5365c2c133` |
+| [opencv_simple_fringe_scan-0.1.0.dev23-py3-none-any.whl](opencv_simple_fringe_scan-0.1.0.dev23-py3-none-any.whl) | `1bd4dca5c43de8ccff4fc4cca49a23211e62a025684c4f692d787b64c9f855a2` |
+| [opencv_simple_gdrnpp-0.1.0.dev6-py3-none-any.whl](opencv_simple_gdrnpp-0.1.0.dev6-py3-none-any.whl) | `be3ba4682da011c2e8d7dc66d0d23526ae503450a6cc9c7a3dbeeee6b3009a1a` |
+| [opencv_simple_laser_profile-0.1.0.dev27-py3-none-any.whl](opencv_simple_laser_profile-0.1.0.dev27-py3-none-any.whl) | `6c5cd4af2c92fc386a4d7a715e6c74cff9eace794b4cff4f5757137460c858bc` |
+| [opencv_simple_paint-0.1.0.dev5-py3-none-any.whl](opencv_simple_paint-0.1.0.dev5-py3-none-any.whl) | `163eb881bb7d50163d603692e4746a8dd418896fae80d699b80562f07111009a` |
+| [opencv_simple_palletizer-0.1.0.dev7-py3-none-any.whl](opencv_simple_palletizer-0.1.0.dev7-py3-none-any.whl) | `eb989e4d4792864d04af728f99d0e1cc38acafd66867e60ed7e471a3e6c701a3` |
+| [opencv_simple_path_width-0.1.0.dev28-py3-none-any.whl](opencv_simple_path_width-0.1.0.dev28-py3-none-any.whl) | `abee3ef26993d00ff5b6b822f16bff105f57c91faa0659332fa7299043eae373` |
+| [opencv_simple_reference_inspect-0.1.0.dev22-py3-none-any.whl](opencv_simple_reference_inspect-0.1.0.dev22-py3-none-any.whl) | `5f284ed51b7979540b01394bc838dcfae158848237662815cb893a49819db329` |
+| [opencv_simple_surface_enhance-0.1.0.dev22-py3-none-any.whl](opencv_simple_surface_enhance-0.1.0.dev22-py3-none-any.whl) | `a72be914eec8bd69014fef58155c6b3e0a09a5e546df6ef70f22cf23d6b0de04` |
+| [opencv_simple_weld-0.1.0.dev6-py3-none-any.whl](opencv_simple_weld-0.1.0.dev6-py3-none-any.whl) | `b635ec519f4484a893ed8de8d8e255d5811326611a85b006836eaf6344e0698d` |
 
 See [loading and version rules](../../../docs/simple-plugin-loading.md).

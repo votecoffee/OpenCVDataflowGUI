@@ -9,7 +9,8 @@ The app includes checksum-pinned pure-Python wheels. These also ship in the inst
 There is no download, `pip install`, OpenCV replacement or dependency resolution
 when opening a project. Embedded package licenses and notices remain intact;
 [versions and sources](../src/opencv_dataflow/simple_plugin_wheels/README.md)
-identify each selected artifact. SimpleClassify remains the existing bundled tool.
+identify each selected artifact. SimpleClassify is integrated directly in the host
+and retains graph capture in its training dialog.
 
 ## Included providers
 
@@ -17,6 +18,7 @@ identify each selected artifact. SimpleClassify remains the existing bundled too
 - 3DLocate, 3DMeasure and BinPicking, including jaw clearance and part-instance conversion.
 - LaserProfile, SurfaceEnhance, FringeScan and Deflectometry.
 - FoundationPose and GDRNPP host adapters.
+- Palletizer, Paint, BeadDispense and Weld teaching and planning blocks.
 - Simulation grid/pick/summary and recorded motion review.
 - Recorded jaw/depth/pose, RGB-D, lighting, fringe and reflected-pattern capture inputs.
 
