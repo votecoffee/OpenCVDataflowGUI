@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "palletizer",
+      "type": "3d.simple_palletizer",
+      "name": "Rotated pallet removal preview",
+      "parameters": {
+        "recipe": {
+          "deck_m": [
+            0.8,
+            0.72
+          ],
+          "carton_m": [
+            0.24,
+            0.2,
+            0.125
+          ],
+          "margin_m": [
+            0.02,
+            0.02
+          ],
+          "gap_m": [
+            0.01,
+            0.01
+          ],
+          "layer_turns_deg": [
+            0,
+            90,
+            0
+          ],
+          "approach_m": 0.1,
+          "frame": "cell",
+          "frame_from_pallet": [
+            [
+              0.8660254037844386,
+              -0.5,
+              0,
+              0.4
+            ],
+            [
+              0.5,
+              0.8660254037844386,
+              0,
+              -0.2
+            ],
+            [
+              0,
+              0,
+              1,
+              0.1
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        "operation": "depalletize",
+        "unlisted_state": "occupied",
+        "slot_states": {
+          "L03-R03-C02": "unknown",
+          "L03-R03-C03": "blocked",
+          "L02-R02-C01": "empty"
+        },
+        "render_layout": true,
+        "teaching_reference": {
+          "path": "assets/palletizer/79c8599b130c3be842d3cbd541cc4999f5f979a7c374d44bea1f4218d182ee7d.ply",
+          "sha256": "79c8599b130c3be842d3cbd541cc4999f5f979a7c374d44bea1f4218d182ee7d",
+          "units": "mm",
+          "frame": "cell"
+        }
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "occupancy",
+        "scene"
+      ],
+      "exposed_outputs": [
+        "report",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": "layout"
+    }
+  ],
+  "connections": []
+}

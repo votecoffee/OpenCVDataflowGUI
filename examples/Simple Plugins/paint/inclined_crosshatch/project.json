@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "paint",
+      "type": "3d.simple_paint",
+      "name": "Inclined panel with exclusions",
+      "parameters": {
+        "recipe": {
+          "size_m": [
+            0.28,
+            0.2
+          ],
+          "frame": "base_link",
+          "frame_from_surface": [
+            [
+              0.6427876096865394,
+              0,
+              -0.766044443118978,
+              0.42388137909893264
+            ],
+            [
+              0,
+              1,
+              0,
+              0.2
+            ],
+            [
+              0.766044443118978,
+              0,
+              0.6427876096865394,
+              0.2378960788408354
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "pattern": "crosshatch",
+          "standoff_m": 0.11,
+          "footprint_diameter_m": 0.044,
+          "overlap": 0.25,
+          "spray_speed_m_s": 0.13,
+          "travel_speed_m_s": 0.26,
+          "sample_cell_m": 0.004,
+          "exclusions_m": [
+            [
+              0.105,
+              0.06,
+              0.165,
+              0.136
+            ],
+            [
+              0.22,
+              0.033,
+              0.252,
+              0.059
+            ]
+          ]
+        },
+        "render_preview": true
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "report",
+        "preview"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    }
+  ],
+  "connections": []
+}

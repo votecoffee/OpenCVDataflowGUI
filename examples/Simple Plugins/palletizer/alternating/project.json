@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "palletizer",
+      "type": "3d.simple_palletizer",
+      "name": "Alternating pallet layers",
+      "parameters": {
+        "recipe": {
+          "deck_m": [
+            1.2,
+            1.0
+          ],
+          "carton_m": [
+            0.4,
+            0.3,
+            0.18
+          ],
+          "margin_m": [
+            0.04,
+            0.04
+          ],
+          "gap_m": [
+            0.01,
+            0.01
+          ],
+          "layer_turns_deg": [
+            0,
+            90
+          ],
+          "approach_m": 0.12,
+          "frame": "cell",
+          "frame_from_pallet": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        "operation": "palletize",
+        "unlisted_state": "empty",
+        "slot_states": {
+          "L01-R01-C01": "occupied",
+          "L01-R01-C02": "blocked",
+          "L02-R02-C03": "unknown"
+        },
+        "render_layout": true,
+        "teaching_reference": {
+          "path": "assets/palletizer/a2440caa9178bda36a6796fef6a1996245ac48f12c461575aea5bcf488ab1ece.ply",
+          "sha256": "a2440caa9178bda36a6796fef6a1996245ac48f12c461575aea5bcf488ab1ece",
+          "units": "m",
+          "frame": "cell"
+        }
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "occupancy",
+        "scene"
+      ],
+      "exposed_outputs": [
+        "report",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": "layout"
+    }
+  ],
+  "connections": []
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "bead",
+      "type": "3d.simple_bead_dispense",
+      "name": "Level dogleg bead",
+      "parameters": {
+        "recipe": {
+          "size_m": [
+            0.28,
+            0.2
+          ],
+          "path_xy_m": [
+            [
+              0.035,
+              0.045
+            ],
+            [
+              0.155,
+              0.045
+            ],
+            [
+              0.155,
+              0.135
+            ],
+            [
+              0.235,
+              0.135
+            ]
+          ],
+          "frame": "base_link",
+          "frame_from_surface": [
+            [
+              1,
+              0,
+              0,
+              0.4
+            ],
+            [
+              0,
+              1,
+              0,
+              -0.39
+            ],
+            [
+              0,
+              0,
+              1,
+              0.216
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "standoff_m": 0.02,
+          "clearance_m": 0.07,
+          "travel_speed_m_s": 0.2,
+          "bead_speed_m_s": 0.1,
+          "acceleration_m_s2": 0.4,
+          "cross_section_mm2": 4.0,
+          "max_flow_ml_s": 0.32
+        },
+        "render_preview": true
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "report",
+        "preview",
+        "timeline"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    }
+  ],
+  "connections": []
+}

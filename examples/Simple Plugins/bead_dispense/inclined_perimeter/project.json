@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "bead",
+      "type": "3d.simple_bead_dispense",
+      "name": "Inclined perimeter bead",
+      "parameters": {
+        "recipe": {
+          "size_m": [
+            0.28,
+            0.2
+          ],
+          "path_xy_m": [
+            [
+              0.035,
+              0.035
+            ],
+            [
+              0.24,
+              0.035
+            ],
+            [
+              0.24,
+              0.16
+            ],
+            [
+              0.035,
+              0.16
+            ],
+            [
+              0.035,
+              0.035
+            ]
+          ],
+          "frame": "base_link",
+          "frame_from_surface": [
+            [
+              0.6427876096865394,
+              0,
+              -0.766044443118978,
+              0.42388137909893264
+            ],
+            [
+              0,
+              1,
+              0,
+              0.2
+            ],
+            [
+              0.766044443118978,
+              0,
+              0.6427876096865394,
+              0.2378960788408354
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "standoff_m": 0.025,
+          "clearance_m": 0.06,
+          "travel_speed_m_s": 0.16,
+          "bead_speed_m_s": 0.11,
+          "acceleration_m_s2": 0.35,
+          "cross_section_mm2": 3.2,
+          "max_flow_ml_s": 0.28
+        },
+        "render_preview": true
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "report",
+        "preview",
+        "timeline"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    }
+  ],
+  "connections": []
+}

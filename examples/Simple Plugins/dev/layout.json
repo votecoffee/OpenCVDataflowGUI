@@ -86,6 +86,20 @@
         ]
       }
     ],
+    "bead_dispense": [
+      {
+        "folder": "inclined_perimeter",
+        "projects": [
+          "project.json"
+        ]
+      },
+      {
+        "folder": "level_dogleg",
+        "projects": [
+          "project.json"
+        ]
+      }
+    ],
     "bin_picking": [
       {
         "folder": "bin_to_grid",
@@ -269,6 +283,34 @@
         ]
       }
     ],
+    "paint": [
+      {
+        "folder": "flat_raster",
+        "projects": [
+          "project.json"
+        ]
+      },
+      {
+        "folder": "inclined_crosshatch",
+        "projects": [
+          "project.json"
+        ]
+      }
+    ],
+    "palletizer": [
+      {
+        "folder": "alternating",
+        "projects": [
+          "project.json"
+        ]
+      },
+      {
+        "folder": "removal",
+        "projects": [
+          "project.json"
+        ]
+      }
+    ],
     "path_width": [
       {
         "folder": "calibrated_bead",
@@ -396,6 +438,20 @@
           "connected_material_trained.json",
           "missing.json",
           "missing_trained.json"
+        ]
+      }
+    ],
+    "weld": [
+      {
+        "folder": "inside_fillet",
+        "projects": [
+          "project.json"
+        ]
+      },
+      {
+        "folder": "lap_seam",
+        "projects": [
+          "project.json"
         ]
       }
     ]
