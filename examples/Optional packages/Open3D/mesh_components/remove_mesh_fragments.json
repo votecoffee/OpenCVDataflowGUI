@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.mesh",
+      "name": "Load triangle mesh (OBJ / PLY)",
+      "parameters": {
+        "path": "assets/panel_with_debris.ply",
+        "units": "m",
+        "frame": "file",
+        "max_vertices": 250000,
+        "max_faces": 250000
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "mesh",
+        "report",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cleanup",
+      "type": "open3d.mesh_components",
+      "name": "Open3D mesh components",
+      "description": "Measure edge-connected surfaces and remove disconnected fragments.",
+      "parameters": {
+        "selection": "thresholds",
+        "minimum_faces": 2,
+        "minimum_area": 20.0,
+        "component_id": 0,
+        "max_vertices": 250000,
+        "max_faces": 250000
+      },
+      "position": [
+        345,
+        0
+      ],
+      "exposed_inputs": [
+        "mesh"
+      ],
+      "exposed_outputs": [
+        "mesh",
+        "area",
+        "component_count",
+        "report",
+        "components",
+        "index_map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "inspect",
+      "type": "3d.mesh_inspect",
+      "name": "Inspect triangle mesh topology",
+      "description": "Measure area, check mesh topology, and qualify convex-shell volume.",
+      "parameters": {
+        "minimum_triangle_area": 0.0,
+        "require_closed": false,
+        "require_volume": false,
+        "max_faces": 250000,
+        "max_support_tests": 10000000
+      },
+      "position": [
+        690,
+        0
+      ],
+      "exposed_inputs": [
+        "mesh"
+      ],
+      "exposed_outputs": [
+        "area",
+        "volume",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "attribution",
+      "type": "layout.comment",
+      "name": "Remove islands from a reconstructed mesh",
+      "description": "Original MIT panel fixture by OpenCVDataflowGUI contributors. Clean up a mesh with three edge-connected components and verify that only the 200 mm\u00b2 panel remains. Orange edges mark the discarded components.",
+      "parameters": {},
+      "position": [
+        0,
+        -215
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "mesh",
+      "target": "cleanup",
+      "input": "mesh"
+    },
+    {
+      "source": "cleanup",
+      "output": "mesh",
+      "target": "inspect",
+      "input": "mesh"
+    }
+  ]
+}

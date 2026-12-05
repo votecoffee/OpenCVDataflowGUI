@@ -685,6 +685,7 @@ def builtin_registry():
     from .cloud_sampling import SampleCloud
     from .cloud_tools import CLOUD_BLOCKS
     from .open3d_blocks import OPEN3D_BLOCKS
+    from .open3d_mesh import Open3DMeshComponents
     from .open3d_registration import Open3DICP
     from .cluster_models import CLUSTER_MODEL_BLOCKS
     from .clustering import KMeansImage, KMeansSamples
@@ -1773,6 +1774,7 @@ def builtin_registry():
         CalibrateWideStereo,
         *CLOUD_BLOCKS,
         *OPEN3D_BLOCKS,
+        Open3DMeshComponents,
         Open3DICP,
         SampleCloud,
         ScannerRangeImage,

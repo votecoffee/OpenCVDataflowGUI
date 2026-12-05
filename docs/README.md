@@ -107,6 +107,7 @@
 | Explicit ONNX engine dispatch, immutable snapshots and import evidence | [ONNX engine loading](onnx-engine-loading.md) |
 | Standalone CPU provider for ONNX, named inputs, dynamic batches and cache receipts | [ONNX Runtime CPU](onnxruntime-cpu.md) |
 | Open3D sampling, normals, ICP registration and pose checks | [Open3D cloud tools](open3d-cloud-tools.md) |
+| Open3D mesh component areas, fragment removal and original row mapping | [Open3D mesh components](open3d-mesh-tools.md) |
 | Object detection heads, class-aware NMS and source box geometry | [DNN detection](object-detection.md) |
 | Shared-ticket tile boxes, exact source mapping and duplicate suppression | [Tile detection fusion](tile-detection-fusion.md) |
 | Oriented heads, rotated overlap and exact affine source poses | [Rotated detection](rotated-detection.md) |

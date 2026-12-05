@@ -19,7 +19,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-06 | `rasterio` | Windowed GeoTIFF read and affine export are available. Target-grid reprojection remains planned. |
 | VB-07 | `cellpose` | 2D CPU Cellpose-SAM segmentation, instance labels, selection and diagnostics are available. |
 | VB-08 | `onnxruntime` | [Standalone CPU inference](onnxruntime-cpu.md) is available for single-image, named multi-input, and batched ONNX blocks, with provider, cold/warm timing, and contract evidence. |
-| VB-09 | `open3d` | [CPU voxel sampling, normal estimation and local ICP](open3d-cloud-tools.md) are available. Triangle-mesh interoperability remains planned. |
+| VB-09 | `open3d` | CPU [voxel sampling, normal estimation and local ICP](open3d-cloud-tools.md), plus [mesh component selection](open3d-mesh-tools.md), are available. |
 | VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
 | VB-11 | `pydicom` | Add DICOM inspection and selected-series loading into the existing medical image workflow. |
 | VB-12 | `pyrealsense2` | Add recorded and live RGB-D sources with stream calibration and timestamps. |
@@ -182,8 +182,11 @@ compares Open3D point-to-point and point-to-plane with the existing `3d.icp`
 block. All three branches share the seed and verification radius.
 The runnable benchmark reports warm block timing and error against known truth.
 
-Extend the geometry bridge to triangle meshes before evaluating mesh cleanup
-and RGB-D integration.
+[Mesh component selection](open3d-mesh-tools.md) bridges indexed triangles to
+Open3D for edge-connected surface measurements. Cleanup selects complete
+components and retains vertex color, normals, texture coordinates and source
+row references. A runnable fixture checks surface area against the existing
+topology block. Mesh repair and RGB-D integration remain planned.
 [Open3D tutorials and Python API](https://www.open3d.org/docs/latest/)
 · [Existing registration tools](registration-tools.md)
 

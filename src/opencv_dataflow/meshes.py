@@ -103,6 +103,21 @@ class TriangleMesh:
             if value is not None
         )
 
+    def subset_faces(self, rows):
+        """Copy selected faces, compact their vertices and return the original vertex rows."""
+        faces = self.faces[rows]
+        vertices, remapped = np.unique(faces, return_inverse=True)
+        return TriangleMesh(
+            self.vertices[vertices],
+            remapped.reshape(faces.shape),
+            self.units,
+            self.frame,
+            **{
+                name: getattr(self, name)[vertices] if getattr(self, name) is not None else None
+                for name in ("normals", "colors", "texcoords")
+            },
+        ), vertices
+
     def describe(self):
         return {
             "model": "triangle_mesh_v1",
@@ -136,6 +151,14 @@ def render_wireframe(mesh, *, highlight_edges=()):
                 image, list(xy[np.asarray(edges, dtype=np.intp)]), False, color, 2, cv2.LINE_AA
             )
     return image
+
+
+def indexed_mesh_edges(faces, vertex_count):
+    """Return packed undirected edge keys and their incident face counts."""
+    other = faces[:, (1, 2, 0)]
+    lo = np.minimum(faces, other).astype(np.int64)
+    hi = np.maximum(faces, other)
+    return np.unique(lo * vertex_count + hi, return_counts=True)
 
 
 def write_mesh_ply(path, mesh, maximum_faces=MAX_FACES):

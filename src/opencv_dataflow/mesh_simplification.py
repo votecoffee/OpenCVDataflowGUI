@@ -7,7 +7,7 @@ import numpy as np
 from .core import Port, Result
 from .geometry3d_common import Tool3D
 from .mesh_inspection import _edge_topology
-from .meshes import TriangleMesh, render_wireframe
+from .meshes import TriangleMesh, indexed_mesh_edges, render_wireframe
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
 
@@ -17,13 +17,6 @@ _TOPOLOGY_DEFECTS = (
     "inconsistent_winding_edges",
     "split_vertex_fans",
 )
-
-
-def _indexed_edges(faces, vertex_count):
-    other = faces[:, (1, 2, 0)]
-    lo = np.minimum(faces, other).astype(np.int64)
-    hi = np.maximum(faces, other)
-    return np.unique(lo * vertex_count + hi, return_counts=True)
 
 
 def _face_normals(points, faces):
@@ -48,7 +41,7 @@ class _EdgeContractions:
 
     def candidates(self):
         size = len(self.points)
-        keys, counts = _indexed_edges(self.faces[self.active], size)
+        keys, counts = indexed_mesh_edges(self.faces[self.active], size)
         keys = keys[counts == 2]
         left, right = keys // size, keys % size
         allowed = ~(self.boundary[left] & self.boundary[right])
@@ -142,8 +135,8 @@ class _EdgeContractions:
         retained = np.unique(faces)
         mapped = parents[original_faces]
         collapsed = mapped[~self.active]
-        keys, counts = _indexed_edges(faces, len(parents))
-        mapped_edges, _ = _indexed_edges(mapped, len(parents))
+        keys, counts = indexed_mesh_edges(faces, len(parents))
+        mapped_edges, _ = indexed_mesh_edges(mapped, len(parents))
         mapped_edges = mapped_edges[mapped_edges // len(parents) != mapped_edges % len(parents)]
         topology = _edge_topology(faces, len(parents))
         euler_before = len(used) - original_topology["unique_edges"] + len(original_faces)
@@ -242,7 +235,7 @@ class SimplifyTriangleMesh(Tool3D):
         limit = float(p["max_deviation"])
         if p["deviation_mode"] == "Bounds fraction":
             limit *= diagonal
-        keys, counts = _indexed_edges(faces, len(points))
+        keys, counts = indexed_mesh_edges(faces, len(points))
         boundaries = keys[counts == 1]
         boundary = np.zeros(len(points), dtype=bool)
         boundary[boundaries // len(points)] = boundary[boundaries % len(points)] = True

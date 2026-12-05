@@ -1,6 +1,7 @@
 # Open3D voxel sampling and normals
 
 For alignment, open the [three-way ICP comparison](registration/README.md).
+For mesh cleanup, open [Remove disconnected mesh fragments](mesh_components/README.md).
 
 Install the [Open3D extra](../../../docs/open3d-cloud-tools.md) and open
 [voxel_and_normals.json](voxel_and_normals.json). Press **Run**. Select each

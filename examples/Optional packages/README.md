@@ -12,7 +12,7 @@ toolbox group.
 | [LightGlue](LightGlue/README.md) | Match local features and inspect the fitted pose. |
 | [Mahotas](Mahotas/README.md) | Compare shape moments and threshold adjacency on image and volume fixtures. |
 | [ONNX Runtime](<ONNX Runtime/README.md>) | Compare CPU backends and check session reuse across a dynamic batch tail. Select the runtime on the shared OpenCV DNN blocks. |
-| [Open3D](Open3D/README.md) | Voxel-sample a colored plane, estimate normals, and compare three ICP solvers on a known pose. |
+| [Open3D](Open3D/README.md) | Sample and align point clouds, estimate normals, and remove disconnected mesh fragments. |
 | [Pupil AprilTags](<Pupil AprilTags/README.md>) | Compare estimated tag poses with calibrated camera coordinates. |
 | [Rasterio](Rasterio/README.md) | Read and export a GeoTIFF crop with its spatial metadata. |
 | [Tesseract](Tesseract/README.md) | Compare direct Tesseract with the optional pytesseract adapter. |
