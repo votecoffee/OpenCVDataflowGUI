@@ -1126,6 +1126,7 @@ def builtin_registry():
     from .texture_patterns import MatchTexturePattern, TrainTexturePattern
     from .tiff_files import TiffFile, WriteTiffFile
     from .tiff_page_access import TiffPageAccess
+    from .geotiff import ReadGeoTiff, SaveGeoTiff
     from .tiled_mosaic import RegisterScanLayout, RenderMosaicTile
     from .tilted_statistics import TiltedWindowStatistics
     from .tof_depth_cleanup import CleanToFDepth
@@ -1201,6 +1202,7 @@ def builtin_registry():
         DecodeVideo,
         TiffFile,
         TiffPageAccess,
+        ReadGeoTiff,
         RawYuvFile,
         *RAW_SENSOR_BLOCKS,
         Camera,
@@ -1221,6 +1223,7 @@ def builtin_registry():
         RunContours,
         SaveImage,
         WriteTiffFile,
+        SaveGeoTiff,
         WriteVideo,
         WriteResults,
         Histogram,

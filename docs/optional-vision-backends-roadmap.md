@@ -16,7 +16,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-03 | `pupil-apriltags` | Available in `inspect.pupil_apriltags`. Detect AprilTags and qualify calibrated tag-to-camera poses. |
 | VB-04 | `mahotas` | Available for Zernike moments and parameter-free threshold adjacency on images and SimpleITK volumes. |
 | VB-05 | `insightface` | Local face detection and five-point landmarks are available in `ml.insightface_detect`. Alignment and pairwise comparison remain planned. |
-| VB-06 | `rasterio` | Add windowed geospatial raster input and GeoTIFF output with coordinate metadata. |
+| VB-06 | `rasterio` | Windowed GeoTIFF read and affine export are available. Target-grid reprojection remains planned. |
 | VB-07 | `cellpose` | Produce labeled cell and nucleus instances from microscopy images. |
 | VB-08 | `onnxruntime` | Add a CPU-first ONNX inference backend with provider selection and execution receipts. |
 | VB-09 | `open3d` | Interoperate with existing point clouds and meshes, starting with registration and surface processing. |
@@ -133,15 +133,13 @@ Upstream licenses its supplied pretrained models for noncommercial research.
 
 ## VB-06 — rasterio
 
-Start with windowed GeoTIFF reads and explicit band selection. Carry the
-coordinate reference system, affine transform, band data types, nodata
-values, and validity masks with the image. Update the affine transform for
-each cropped window and preserve it when writing GeoTIFF. Qualify explicit
-reprojection and resampling to a reference grid in a later step. Verify a
-synthetic raster with known world coordinates, a rotated transform, and
-distinct nodata and mask cases. Record the bundled GDAL and PROJ versions
-in the Windows runtime receipt.
-[Rasterio documentation](https://rasterio.readthedocs.io/en/stable/)
+`input.geotiff` reads bounded windows with selected bands, native depths,
+and per-band validity. `output.geotiff` verifies an affine export with CRS,
+nodata, and wired masks. A projected, rotated synthetic raster demonstrates
+metadata propagation through an additional crop. The Windows Python 3.14
+qualification uses Rasterio 1.5.2, GDAL 3.12.2, and PROJ 9.7.1.
+Explicit reprojection and resampling to a reference grid remain planned.
+[Tool guide](geotiff.md) · [Window and crop example](<../examples/custom tools/geotiff_window/README.md>)
 
 ## VB-07 — cellpose
 

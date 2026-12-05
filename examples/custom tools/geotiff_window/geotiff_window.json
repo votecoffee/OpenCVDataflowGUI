@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.geotiff",
+      "name": "Read projected raster window",
+      "description": "Load native raster bands with a CRS, affine grid and validity masks.",
+      "parameters": {
+        "path": "assets/rotated_grid.tif",
+        "path_base": "project",
+        "bands": [
+          1,
+          2,
+          3
+        ],
+        "window": [
+          6,
+          7,
+          44,
+          32
+        ]
+      },
+      "position": [
+        0,
+        115
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "band_masks",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "pixels",
+      "type": "cv.crop",
+      "name": "Crop the image",
+      "parameters": {
+        "x": 5,
+        "y": 4,
+        "width": 30,
+        "height": 24
+      },
+      "position": [
+        310,
+        35
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "validity",
+      "type": "cv.crop",
+      "name": "Crop the band masks",
+      "parameters": {
+        "x": 5,
+        "y": 4,
+        "width": 30,
+        "height": 24
+      },
+      "position": [
+        310,
+        245
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "writer",
+      "type": "output.geotiff",
+      "name": "Save with projected coordinates",
+      "description": "Save an affine raster with its CRS, nodata and optional wired validity.",
+      "parameters": {
+        "path": "geotiff-window-output.tif",
+        "path_base": "project",
+        "compression": "deflate",
+        "nodata_mode": "inherit",
+        "nodata_value": 0.0
+      },
+      "position": [
+        630,
+        130
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "GeoTIFF window and crop",
+      "description": "Original synthetic raster (MIT). The output preserves zone 17N, the rotated pixel grid and per-band nodata. Choose a new output name before running again.",
+      "parameters": {},
+      "position": [
+        0,
+        -150
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "pixels",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "band_masks",
+      "target": "validity",
+      "input": "image"
+    },
+    {
+      "source": "pixels",
+      "output": "image",
+      "target": "writer",
+      "input": "image"
+    },
+    {
+      "source": "validity",
+      "output": "image",
+      "target": "writer",
+      "input": "mask"
+    }
+  ]
+}
