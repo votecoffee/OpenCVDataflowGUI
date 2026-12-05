@@ -1166,6 +1166,7 @@ def builtin_registry():
     from .texture_descriptors import LucidDescriptor, VggDescriptor
     from .yuv_formats import DecodePackedYuv, RawYuvFile
     from .zxing_reader import ReadZXingBarcode
+    from .zbar_reader import ReadZBarBarcode
 
     registry = Registry()
     for block in (
@@ -1429,6 +1430,7 @@ def builtin_registry():
         EncodeQRCode,
         ReadQRAppend,
         ReadZXingBarcode,
+        ReadZBarBarcode,
         VerifyText,
         *SEGMENTATION_BLOCKS,
         MeasureLabelRegions,

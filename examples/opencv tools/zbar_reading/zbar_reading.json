@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load the barcode chart",
+      "parameters": {
+        "path": "assets/barcode_chart.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        210
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "all_codes",
+      "type": "inspect.read_zbar",
+      "name": "Read four symbols with ZBar",
+      "description": "Decode QR and linear symbols with ZBar and preserve their image-space locations.",
+      "parameters": {
+        "minimum_reads": 4,
+        "draw_overlay": true,
+        "format": "AllReadable"
+      },
+      "position": [
+        340,
+        85
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "codes",
+        "count",
+        "overlay",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "upca",
+      "type": "inspect.read_zbar",
+      "name": "Read the explicit UPC-A",
+      "description": "Decode QR and linear symbols with ZBar and preserve their image-space locations.",
+      "parameters": {
+        "minimum_reads": 1,
+        "draw_overlay": true,
+        "format": "UPCA"
+      },
+      "position": [
+        340,
+        330
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "codes",
+        "count",
+        "overlay",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "graphics_mode": "off"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review symbols",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        690,
+        85
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "ZBar reads QR and linear codes",
+      "description": "Original barcode chart by OpenCVDataflowGUI contributors (MIT). Use the four-symbol block to see the rotated Code 128. The UPC-A block returns its twelve-digit retail value.",
+      "parameters": {},
+      "position": [
+        0,
+        -110
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "all_codes",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "upca",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

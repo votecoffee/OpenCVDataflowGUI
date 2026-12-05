@@ -1,7 +1,7 @@
 # Barcode reading
 
-The standard toolbox includes OpenCV QR and linear barcode readers. Install
-the optional backend for Data Matrix, Code 128, PDF417 and more symbologies.
+The standard toolbox includes OpenCV QR and linear barcode readers. The
+optional ZXing and ZBar backends extend format and reporting choices.
 
 **Read QR codes** has a Backend dropdown for standard or ArUco finder detection,
 with the standard default preserved for existing programs. Both support single
@@ -60,3 +60,26 @@ The reader decodes and reports backend errors. Barcode quality grading and
 validation under production lighting and optics remain separate work.
 See the [ZXing-C++ Python wrapper](https://github.com/zxing-cpp/zxing-cpp/tree/master/wrappers/python)
 and [OpenCV barcode tutorial](https://docs.opencv.org/5.0/tutorials/objdetect/barcode_detect_and_decode/barcode_detect_and_decode.html).
+
+## ZBar
+
+Install the optional adapter with `python -m pip install ".[zbar]"`. On
+Windows, the upstream pyzbar wheel includes its native library. Other
+platforms need the ZBar shared library installed separately.
+
+Add **Inspection > Code reading > Read barcodes (ZBar)**. Choose the
+default native formats or select a specific QR, Code 128, Code 39, Code 93,
+Codabar, Interleaved 2 of 5, EAN, UPC, ISBN, or DataBar format. The native
+defaults can report UPC-A as EAN-13 with a leading zero. Select **UPCA**
+to request the twelve-digit representation. Masks and regions keep the
+geometry in the source image grid.
+
+**Codes** contains the native symbol type, text, support polygon, and
+`bytes_hex` from the decoder. ZBar can normalize the encoded data before
+returning bytes. The text field decodes UTF-8 and escapes invalid bytes.
+**Quality** is ZBar's relative ranking value. Orientation is available when
+the library reports it. The overlay uses the native polygon and shows
+geometric axes when the support spans a two-dimensional area.
+
+[Runnable comparison chart](<../examples/opencv tools/zbar_reading/README.md>)
+· [pyzbar runtime and output fields](https://github.com/NaturalHistoryMuseum/pyzbar)

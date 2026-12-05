@@ -14,6 +14,9 @@ For a first introduction to running and editing graphs, use the
 [Demos guided tour](../demos/README.md). [Custom tools](<../custom tools/README.md>)
 contains project-defined inspection algorithms and other-library integrations.
 
+[ZBar barcode reading](zbar_reading/README.md) reads QR, rotated Code 128,
+EAN-13 and UPC-A on one chart.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 

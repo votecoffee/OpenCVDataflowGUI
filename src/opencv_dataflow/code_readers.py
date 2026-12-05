@@ -41,10 +41,23 @@ def code_graphics(code, corner_order):
     axis_x = (top_right - top_left + bottom_right - bottom_left) / 2
     axis_y = (bottom_left - top_left + bottom_right - top_right) / 2
     color = (60, 230, 120)
+    outline = code.get("polygon", corners)
+    outline_graphic = (
+        graphic_object("polyline", outline, color, closed=len(outline) >= 3)
+        if len(outline) > 1
+        else graphic_object("marker", outline, color)
+    )
+    axes = (
+        (
+            graphic_object("arrow", (origin, origin + 0.35 * axis_x), (40, 40, 240)),
+            graphic_object("arrow", (origin, origin + 0.35 * axis_y), (40, 220, 40)),
+        )
+        if code.get("pose_available", True)
+        else ()
+    )
     return (
-        graphic_object("polyline", corners, color, closed=True),
-        graphic_object("arrow", (origin, origin + 0.35 * axis_x), (40, 40, 240)),
-        graphic_object("arrow", (origin, origin + 0.35 * axis_y), (40, 220, 40)),
+        outline_graphic,
+        *axes,
         graphic_object("label", (corners.min(axis=0),), color, text=code["text"]),
     )
 

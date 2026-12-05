@@ -351,6 +351,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Stroke-width text detection](<opencv tools/stroke_width_text/README.md>) | Detect labeled light and dark text in bounded regions and reject isolated non-text strokes. |
 | [Native HMM OCR](<opencv tools/native_hmm_ocr/README.md>) | Compare uniform and lexicon-guided word reads, with native scores, source boxes, and an out-of-lexicon control. |
 | [Tesseract OCR](<opencv tools/tesseract_ocr/README.md>) | Read six words across three detected label lines and verify confidence and source-grid boxes. |
+| [ZBar barcode reading](<opencv tools/zbar_reading/README.md>) | Read QR, rotated Code 128, EAN-13 and UPC-A with a native barcode adapter. |
 | [Pei–Lin shape normalization](<opencv tools/peilin_normalization/README.md>) | Align two independently rasterized affine-equivalent silhouettes and compare their overlap. |
 | [Fuzzy image restoration](<opencv tools/fuzzy_restoration/README.md>) | Compare smoothing and three bounded repair methods on a ramp with known noise and missing pixels. |
 | [Fuzzy restoration with support masks](<opencv tools/fuzzy_support/README.md>) | Emit the supported part of a repair and send its remaining holes to a second block. |

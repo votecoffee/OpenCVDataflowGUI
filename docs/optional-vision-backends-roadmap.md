@@ -12,7 +12,7 @@ and version used in run receipts. Track these milestones independently of
 | ID | Backend | First deliverable |
 | --- | --- | --- |
 | VB-01 | `pytesseract` | Available in `cv.tesseract_ocr`. Select the optional adapter for word data, language discovery, and orientation/script detection. |
-| VB-02 | `pyzbar` | Add a ZBar-backed alternative for QR and linear barcode decoding. |
+| VB-02 | `pyzbar` | Available in `inspect.read_zbar`. Decode QR and linear symbols with native bytes, polygons, orientation when available, and quality. |
 | VB-03 | `pupil-apriltags` | Add native AprilTag detection and calibrated pose estimation. |
 | VB-04 | `mahotas` | Add Zernike and parameter-free threshold adjacency statistics, then evaluate complementary Haralick and LBP modes. |
 | VB-05 | `insightface` | Qualify local face detection, alignment, and pairwise comparison with explicitly licensed models. |
@@ -59,16 +59,19 @@ languages, runtime versions, and optional orientation and script diagnostics.
 
 ## VB-02 — pyzbar
 
-Reuse the `codes` output and result graphics from the OpenCV and ZXing readers.
-Expose ZBar's supported symbologies, preserve raw bytes and reported type, and
-publish text, source-grid polygons, and orientation when the native library
-returns it. Record the ZBar quality value as a backend-specific ranking field.
-Qualify the actual Windows DLL and its dependencies. Upstream documents that
-the DLLs bundled with its wheels can omit orientation. Review the native ZBar
-LGPL terms separately from the MIT-licensed Python wrapper before bundling a
-runtime. Compare QR, Code 128, UPC/EAN, binary payloads, and rotated or cropped
-symbols with known truth and the existing [barcode readers](barcode-reading.md).
-[pyzbar runtime, outputs, and licensing](https://github.com/NaturalHistoryMuseum/pyzbar/blob/master/README.rst)
+`inspect.read_zbar` uses the same output contracts and result graphics as
+the other barcode readers. The saved chart verifies QR, rotated Code 128,
+EAN-13 and explicit UPC-A on the Python 3.14 Windows x64 wheel. The tests
+also compare binary QR bytes to the native decoder output and check mask
+selection. The qualified wheel reports orientation. Other native libraries
+can omit it, which the block records in its report.
+
+The app declares the optional `zbar` extra. The upstream wheel supplies its
+own runtime and license notices.
+
+[Barcode contracts](barcode-reading.md)
+· [Runnable ZBar example](<../examples/opencv tools/zbar_reading/README.md>)
+· [pyzbar runtime, outputs, and licensing](https://github.com/NaturalHistoryMuseum/pyzbar/blob/master/README.rst)
 
 ## VB-03 — pupil-apriltags
 
