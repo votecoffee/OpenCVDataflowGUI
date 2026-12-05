@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load calibrated AprilTags",
+      "parameters": {
+        "path": "assets/calibrated_tags.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        75
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "camera",
+      "type": "3d.camera",
+      "name": "Synthetic camera intrinsics",
+      "parameters": {
+        "fx": 820.0,
+        "fy": 810.0,
+        "cx": 440.0,
+        "cy": 300.0,
+        "width": 880,
+        "height": 600,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "example_camera"
+      },
+      "position": [
+        0,
+        345
+      ],
+      "exposed_inputs": [
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "detector",
+      "type": "inspect.pupil_apriltags",
+      "name": "Locate and measure both tags",
+      "description": "Detect AprilTag markers and optionally estimate their calibrated 3D poses.",
+      "parameters": {
+        "family": "tag36h11",
+        "threads": 1,
+        "quad_decimate": 1.0,
+        "quad_sigma": 0.0,
+        "refine_edges": true,
+        "decode_sharpening": 0.25,
+        "maximum_hamming": 0,
+        "minimum_margin": 0.0,
+        "minimum_tags": 2,
+        "tag_size_m": 0.07,
+        "max_rms_px": 3.0,
+        "ambiguity_gap_px": 0.2,
+        "draw_overlay": true
+      },
+      "position": [
+        360,
+        195
+      ],
+      "exposed_inputs": [
+        "image",
+        "camera"
+      ],
+      "exposed_outputs": [
+        "tags",
+        "poses",
+        "pose",
+        "count",
+        "overlay",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review tag outlines and axes",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        740,
+        75
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Inspect two calibrated AprilTags",
+      "description": "Original synthetic scene by OpenCVDataflowGUI contributors (MIT). Tag36h11 IDs 7 and 19 have known poses. Read the Poses output for their tag-to-camera transforms in meters.",
+      "parameters": {},
+      "position": [
+        0,
+        -130
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "detector",
+      "input": "image"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "detector",
+      "input": "camera"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

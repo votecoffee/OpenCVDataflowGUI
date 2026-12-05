@@ -13,7 +13,7 @@ and version used in run receipts. Track these milestones independently of
 | --- | --- | --- |
 | VB-01 | `pytesseract` | Available in `cv.tesseract_ocr`. Select the optional adapter for word data, language discovery, and orientation/script detection. |
 | VB-02 | `pyzbar` | Available in `inspect.read_zbar`. Decode QR and linear symbols with native bytes, polygons, orientation when available, and quality. |
-| VB-03 | `pupil-apriltags` | Add native AprilTag detection and calibrated pose estimation. |
+| VB-03 | `pupil-apriltags` | Available in `inspect.pupil_apriltags`. Detect AprilTags and qualify calibrated tag-to-camera poses. |
 | VB-04 | `mahotas` | Add Zernike and parameter-free threshold adjacency statistics, then evaluate complementary Haralick and LBP modes. |
 | VB-05 | `insightface` | Qualify local face detection, alignment, and pairwise comparison with explicitly licensed models. |
 | VB-06 | `rasterio` | Add windowed geospatial raster input and GeoTIFF output with coordinate metadata. |
@@ -75,16 +75,22 @@ own runtime and license notices.
 
 ## VB-03 — pupil-apriltags
 
-Add an AprilTag 3 backend alongside `inspect.aruco_markers` and
-`3d.aruco_pose`. Expose families, thread count, quad decimation and smoothing,
-edge refinement, and decode sharpening. Emit tag ID, family, corners, center,
-homography, Hamming distance, and decision margin. Pose uses a rectified image,
-matching camera intrinsics, and a measured tag size in meters. Validate corner
-ordering and tag-to-camera transform direction with rendered scenes, known
-poses, multiple tags, and small or tilted tags. Qualify native library loading
-and detector cleanup on the supported runtime.
+`inspect.pupil_apriltags` exposes five tag families, threads, quad
+decimation and smoothing, edge refinement, and fractional sharpening.
+The block emits native IDs, families, corners, centers, homographies,
+Hamming distances, and margins. The optional pinhole camera input uses
+the shared IPPE-square solver and measured tag size for tag-to-camera
+transforms in meters. Reprojection and ambiguity checks qualify the
+pose outputs. The example checks two tilted tags at known poses.
+
+The pinned release was built from source for Windows x64 with Python 3.14.
+The optional extra installs a separate pthreads runtime for DLL loading.
+Family choices are bounded to keep the native Hamming lookup allocations
+practical in parallel graphs.
+
 [pupil-apriltags API](https://pupil-apriltags.readthedocs.io/en/stable/api.html)
 · [AprilTag size convention](https://github.com/AprilRobotics/apriltag#pose-estimation)
+· [Runnable calibrated example](<../examples/opencv tools/pupil_apriltags/README.md>)
 
 ## VB-04 — mahotas
 

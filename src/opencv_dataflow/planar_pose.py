@@ -101,6 +101,20 @@ def _unique(ranked):
     return selected
 
 
+def _ippe_candidates(local, xy, k, d, method, scale, limit):
+    count, rotations, translations, _ = cv2.solvePnPGeneric(local, xy, k, d, flags=_METHODS[method])
+    if count != len(rotations) or count != len(translations) or count > 2:
+        raise ValueError("Unexpected native IPPE candidate count")
+    ranked = sorted(
+        (
+            _candidate(i, rv, tv, local, xy, k, d, scale, limit)
+            for i, (rv, tv) in enumerate(zip(rotations, translations, strict=True))
+        ),
+        key=lambda item: float("inf") if item[0]["rms_px"] is None else item[0]["rms_px"],
+    )
+    return int(count), ranked
+
+
 def _normal_drawing(normal, length, selected, k, d):
     line = np.asarray([[0.0, 0.0, 0.0], normal * length])
     layers = {}
@@ -201,19 +215,8 @@ class PlanarPoseHypotheses(Tool3D):
                 message="Image and point payload must describe the same calibrated image frame",
             )
         local, center, scale, normal = _planar_geometry(xyz, xy, p["method"])
-        count, rotations, translations, _ = cv2.solvePnPGeneric(
-            local, xy, k, d, flags=_METHODS[p["method"]]
-        )
-        if count != len(rotations) or count != len(translations) or count > 2:
-            raise ValueError("Unexpected native IPPE candidate count")
         limit = float(p["max_rms_px"])
-        ranked = sorted(
-            (
-                _candidate(i, rv, tv, local, xy, k, d, scale, limit)
-                for i, (rv, tv) in enumerate(zip(rotations, translations, strict=True))
-            ),
-            key=lambda item: float("inf") if item[0]["rms_px"] is None else item[0]["rms_px"],
-        )
+        count, ranked = _ippe_candidates(local, xy, k, d, p["method"], scale, limit)
         # Reject solutions that cannot be represented in the caller's original frame.
         for i, (measure, solution) in enumerate(ranked):
             if solution is None:

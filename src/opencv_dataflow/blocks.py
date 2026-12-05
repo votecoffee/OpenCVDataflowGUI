@@ -625,6 +625,7 @@ def builtin_registry():
     from .aruco_dictionary import CreateArucoDictionary, LoadArucoDictionary, SaveArucoDictionary
     from .aruco_board_recovery import RecoverArucoBoard
     from .aruco_markers import DetectArucoMarkers
+    from .pupil_apriltag import DetectAprilTags
     from .background_reference import CaptureBackgroundReference, SaveBackgroundReference
     from .basic_processing import BASIC_PROCESSING_BLOCKS
     from .batch_inference import BATCH_INFERENCE_BLOCKS
@@ -1227,6 +1228,7 @@ def builtin_registry():
         DetectCascade,
         CalibrationGrid,
         DetectArucoMarkers,
+        DetectAprilTags,
         CreateArucoDictionary,
         LoadArucoDictionary,
         SaveArucoDictionary,

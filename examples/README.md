@@ -184,6 +184,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Partial ArUco board recovery](<opencv tools/aruco_board_recovery/README.md>) | Recover an initially rejected board marker, exclude a foreign ID and compare the measured pose with known geometry. |
 | [Custom ArUco dictionaries](<opencv tools/custom_aruco_dictionary/README.md>) | Generate and reload a seeded dictionary, decode ordered markers and verify the configured bit-error budget. |
 | [Planar fiducial targets](<opencv tools/fiducial_targets/README.md>) | Generate and verify a single marker, an ID-ordered ArUco grid and a legacy ChArUco board with physical print dimensions. |
+| [Calibrated AprilTag detection](<opencv tools/pupil_apriltags/README.md>) | Detect two tilted tags and compare their camera-space poses with known geometry. |
 | [Recover planar camera motion](<opencv tools/planar_camera_motion/README.md>) | Compare unscaled motions and recover one metric pose with a plane prior. |
 | [Planar pose hypotheses](<opencv tools/planar_pose_hypotheses/README.md>) | Compare candidate poses on near-frontal and oblique views of the same target. |
 | [Epipolar match refinement](<opencv tools/epipolar_refinement/README.md>) | Score noisy stereo points, filter bad matches and validate each accepted correction against known projections. |

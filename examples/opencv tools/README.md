@@ -26,6 +26,9 @@ and reloads a seeded dictionary and verifies correction of a damaged marker.
 [Planar fiducial targets](fiducial_targets/README.md) generates printable
 ArUco markers, ArUco grids and ChArUco boards and checks digital detection.
 
+[Calibrated AprilTag detection](pupil_apriltags/README.md) checks native
+corner order and metric pose on two tilted tags.
+
 [Recover planar camera motion](planar_camera_motion/README.md) compares
 image-only alternatives with motion resolved by a measured plane.
 
