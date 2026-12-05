@@ -121,6 +121,7 @@
 | Per-object masks, prototype/ROI heads, overlap and individual inspection | [Instance segmentation](instance-segmentation.md) |
 | Image/point/box prompts, native mask candidates and source-grid inspection | [Prompted segmentation](prompted-segmentation.md) |
 | Ordered heatmap/direct landmarks, subpixel fitting and local inspection poses | [Landmarks](landmarks.md) |
+| Local SCRFD face detection and landmark projection on isolated ONNX Runtime CPU | [InsightFace](insightface-detection.md) |
 | Independent image/tensor preparation, named model inputs and ticket roles | [Multi-input inference](multi-input-inference.md) |
 | Image batches, dynamic sizes, tails and ordered per-image inference results | [Batch inference](batch-inference.md) |
 | Pinned ONNX model/settings bundles and execution/fallback evidence | [Model contracts](model-contracts.md) |

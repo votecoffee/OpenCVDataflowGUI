@@ -15,7 +15,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-02 | `pyzbar` | Available in `inspect.read_zbar`. Decode QR and linear symbols with native bytes, polygons, orientation when available, and quality. |
 | VB-03 | `pupil-apriltags` | Available in `inspect.pupil_apriltags`. Detect AprilTags and qualify calibrated tag-to-camera poses. |
 | VB-04 | `mahotas` | Available for Zernike moments and parameter-free threshold adjacency on images and SimpleITK volumes. |
-| VB-05 | `insightface` | Qualify local face detection, alignment, and pairwise comparison with explicitly licensed models. |
+| VB-05 | `insightface` | Local face detection and five-point landmarks are available in `ml.insightface_detect`. Alignment and pairwise comparison remain planned. |
 | VB-06 | `rasterio` | Add windowed geospatial raster input and GeoTIFF output with coordinate metadata. |
 | VB-07 | `cellpose` | Produce labeled cell and nucleus instances from microscopy images. |
 | VB-08 | `onnxruntime` | Add a CPU-first ONNX inference backend with provider selection and execution receipts. |
@@ -115,16 +115,20 @@ follow-ups for volume Haralick and Mahotas-compatible model interchange.
 
 ## VB-05 — insightface
 
-Start with local detection and landmarks, then add alignment and optional
-comparison of explicitly supplied face pairs. Reuse the
-[landmark outputs](landmarks.md) and [model contracts](model-contracts.md).
-Keep embeddings tied to the model and preprocessing revision. Qualify ONNX
-Runtime CPU execution first and report the provider selected. Use a pinned
-local model bundle and verify offline loading, crop-to-source geometry, and
-pairwise metric behavior. Upstream licenses the Python code under MIT and
-restricts its supplied pretrained models to non-commercial research. Plan
-examples and distribution around model files with terms appropriate to the
-intended use. [InsightFace Python and license](https://github.com/deepinsight/insightface/blob/master/python-package/README.md)
+`ml.insightface_detect` runs a local hash-pinned SCRFD model in an
+isolated Python worker on ONNX Runtime CPU. It reports the selected provider,
+model identity, and preprocessing revision, and returns source-space boxes and
+optional five-point landmarks. The isolation accommodates InsightFace's
+OpenCV dependency alongside the app's contrib wheel. Qualify the wire
+contract with a repository-authored ONNX fixture before selecting trained
+weights. [Tool guide](insightface-detection.md)
+· [Runnable geometry example](<../examples/custom tools/insightface_scrfd/README.md>)
+
+Next, add face alignment and optional comparison of explicitly supplied face
+pairs. Keep embeddings tied to the model and preprocessing revision. Verify
+crop-to-source geometry and pairwise metric behavior with licensed weights.
+Upstream licenses its supplied pretrained models for noncommercial research.
+[InsightFace Python and license](https://github.com/deepinsight/insightface/blob/master/python-package/README.md)
 · [Model terms and custom models](https://github.com/deepinsight/insightface/blob/master/python-package/docs/model_zoo.md)
 
 ## VB-06 — rasterio

@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load test chart",
+      "parameters": {
+        "path": "assets/scrfd_chart.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        80
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "detect",
+      "type": "ml.insightface_detect",
+      "name": "Verify SCRFD geometry",
+      "description": "Run pinned SCRFD weights on CPU and map boxes and landmarks to the source image.",
+      "parameters": {
+        "model_path": "assets/scrfd_geometry.onnx",
+        "model_sha256": "9f16d0bc18ae6aa33d1d23e7ff48f99084fa168a4a9e88dd031993f9c02efa88",
+        "input_width": 640,
+        "input_height": 640,
+        "minimum_confidence": 0.5,
+        "nms_threshold": 0.4,
+        "minimum_faces": 1,
+        "maximum_faces": 64,
+        "threads": 1,
+        "timeout_seconds": 90.0
+      },
+      "position": [
+        320,
+        80
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "collection",
+        "count",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "SCRFD geometry test",
+      "description": "Original MIT chart and test model. The preset model outputs verify the CPU provider, coordinate mapping, padding rejection, and landmark overlay.",
+      "parameters": {},
+      "position": [
+        0,
+        -145
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "detect",
+      "input": "image"
+    }
+  ]
+}

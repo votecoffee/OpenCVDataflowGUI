@@ -809,6 +809,7 @@ def builtin_registry():
     from .knn_blocks import KNN_BLOCKS
     from .label_measurement import MaskFromLabelCollection, MeasureLabelRegions
     from .landmarks import LANDMARK_BLOCKS
+    from .insightface_detection import InsightFaceDetect
     from .laplacian_pyramids import LAPLACIAN_PYRAMID_BLOCKS
     from .learned_flow import LearnedFlow
     from .learned_restoration import RestoreImage
@@ -1665,6 +1666,7 @@ def builtin_registry():
         *INSTANCE_BLOCKS,
         TrackInstanceMasks,
         *LANDMARK_BLOCKS,
+        InsightFaceDetect,
         FitFeatureCovariance,
         LoadFeatureCovariance,
         SaveFeatureCovariance,
