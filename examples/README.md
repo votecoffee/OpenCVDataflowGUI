@@ -4,6 +4,7 @@ Start with the [Demos guided tour](demos/README.md) to learn the application.
 Each example has its own folder and README; open its project with **File → Open…**.
 Commands run from the repository root. Shared fixtures are in [assets](assets/README.md).
 See [image sources and licenses](assets/photograph-sources.md) for bundled photographs.
+Use the [example dataset catalog](../docs/example-datasets.md) to choose new source material.
 Third-party examples retain their attribution and on-canvas comments.
 
 ## Image policy

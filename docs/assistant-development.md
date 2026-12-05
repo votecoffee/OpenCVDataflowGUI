@@ -39,6 +39,29 @@ Start a subsequent chat with “Use $opencv-dataflow-apps to build an inspection
 for …” or give it the skill's `SKILL.md`. Discovery of newly installed skills
 depends on the assistant host refreshing its skill catalog.
 
+## Find a tool and its usage guide
+
+Use the installed environment to discover the tool and the source checkout to
+find examples. Run these commands from the checkout root.
+
+```powershell
+opencv-dataflow-api catalog --query threshold
+opencv-dataflow-api describe cv.threshold
+opencv-dataflow-api examples --root . --query threshold
+```
+
+Use the exact block ID from `catalog` in `describe`. Read its ports, defaults,
+constraints, and native functions before wiring it. For workflow instructions
+and expected results, open the topic guide in the [documentation map](README.md)
+and the README beside a matching project in the [example catalog](../examples/README.md).
+When a guide is hard to locate, search the checkout's `docs` and `examples`
+for the exact block ID and the tool's display name. The
+[tool usage milestone](roadmap.md#tool-usage-documentation-milestone) tracks
+complete per-ID guide coverage and direct catalog links.
+
+Use the [example dataset catalog](example-datasets.md) to find inputs with
+the required annotations, units, and reuse terms.
+
 ## A practical workflow
 
 Saved [validation image sets](production-validation.md) run through

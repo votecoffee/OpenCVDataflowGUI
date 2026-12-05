@@ -8,7 +8,9 @@
 | Work with a coding chat | [Assistant development](assistant-development.md), [application skill](../skills/opencv-dataflow-apps/SKILL.md) |
 | Discover blocks and automate saved projects | [JSON/Python API](../skills/opencv-dataflow-apps/references/api.md) |
 | Define requirements, inputs and acceptance checks | [Application plan template](application-plan-template.md) |
+| Find a tool and learn how to use it | [Tool discovery for chats](assistant-development.md#find-a-tool-and-its-usage-guide), [documentation milestone](roadmap.md#tool-usage-documentation-milestone) |
 | Find runnable projects and image rights | [Example catalog](../examples/README.md) |
+| Choose images, annotations or depth for a new example | [Example dataset catalog](example-datasets.md) |
 | Check implemented tools and remaining work | [Coverage](opencv-coverage.md), [checklist](vision-coverage-checklist.md), [roadmap](roadmap.md) |
 | Look up controls and native bindings | [Block parameters](block-parameters.md), [binding inventory](opencv-bindings.tsv) |
 
