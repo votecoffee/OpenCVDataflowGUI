@@ -13,6 +13,7 @@ Find these tools under **Optional packages → Open3D**.
 | --- | --- | --- |
 | Open3D voxel downsample | `open3d.voxel_cloud` | Reduce point density at a known physical spacing while keeping a centroid for each occupied voxel. |
 | Open3D estimate cloud normals | `open3d.cloud_normals` | Add unit surface normals to a cloud for inspection or registration. |
+| Open3D ICP registration | `open3d.icp` | Refine a rigid alignment between two scans and verify support for the pose. |
 
 ## Downsample a cloud
 
@@ -44,3 +45,35 @@ app's standard point-cloud type for previews and downstream tools.
 Try the [colored plane project](<../examples/Optional packages/Open3D/README.md>).
 The CPU paths were exercised with Open3D 0.20.0 on Windows x64 and Python 3.14.
 [Open3D PointCloud API](https://www.open3d.org/docs/latest/python_api/open3d.geometry.PointCloud.html)
+
+## Refine a rigid pose
+
+Connect a moving **Source** and a fixed **Target** in the same length units.
+Supply an approximate source-to-target **Initial pose** when their frames are
+already mapped by calibration or another matcher. An unwired input seeds ICP
+with the identity matrix. Use **Correspondence radius** for the search distance
+in those units.
+
+**Point to point** fits XYZ matches. **Point to plane** needs target unit
+normals and supports L2, Huber and Tukey loss. Set the robust loss scale in
+cloud units. Set the iteration cap and Open3D fitness and RMSE stopping
+thresholds to control native refinement.
+
+The final candidate must satisfy both overlap thresholds, the minimum
+reciprocal pair count and the minimum constraint ratio. Set a maximum
+independent inlier RMSE when the application has an error limit. Exact
+nearest-neighbor ties count toward overlap and are excluded from reciprocal
+pairs. These tests measure local support around the candidate. Repeated
+geometry can produce multiple well-supported alignments. Failed gates retain
+the report and withhold the pose and aligned cloud.
+
+The **Report** distinguishes Open3D's native fitness and RMSE from the
+independent metrics used for acceptance. The native RMSE is unavailable when
+there are no correspondences. Expose **Inliers** to get source and target row
+indices and per-pair distances. Green preview points are reciprocal matches,
+blue points have a unique one-way match, amber points have a tie, and gray
+points are outside the search radius. Cancellation takes effect after a native
+ICP call returns.
+
+Try the [known-pose comparison and benchmark](<../examples/Optional packages/Open3D/registration/README.md>).
+[Open3D ICP API](https://www.open3d.org/docs/latest/python_api/open3d.pipelines.registration.registration_icp.html)

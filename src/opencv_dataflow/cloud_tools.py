@@ -9,7 +9,7 @@ import numpy as np
 
 from .core import Port, Result
 from .geometry3d_common import Tool3D, cloud_graphics, pose_record, rigid, transformed_cloud
-from .icp_diagnostics import evaluate_icp
+from .icp_diagnostics import evaluate_icp, icp_quality_reasons
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, image_with_payload
 from .point_attributes import POINT_ATTRIBUTE_DTYPES, known_rows, mean_point_attributes
@@ -387,38 +387,7 @@ class ICPCloud(Tool3D):
             return None
         metrics, src, dst, distances, plane, forward = quality
         outputs["report"]["quality"] = dict(metrics, correspondence_radius=radius)
-        for direction in ("source", "target"):
-            overlap = metrics[f"{direction}_overlap_fraction"]
-            if overlap < float(p[f"minimum_{direction}_overlap"]):
-                reasons.append(
-                    {
-                        "code": f"icp_{direction}_overlap",
-                        "message": f"{direction.title()} overlap is {overlap:.1%}",
-                    }
-                )
-        if metrics["inlier_count"] < p["minimum_inliers"]:
-            reasons.append(
-                {
-                    "code": "icp_inliers",
-                    "message": f"Only {metrics['inlier_count']} reciprocal pairs",
-                }
-            )
-        if metrics["constraint_ratio"] < float(p["minimum_constraint_ratio"]):
-            reasons.append(
-                {
-                    "code": "icp_degenerate",
-                    "message": "Inliers weakly constrain or leave pose axes free",
-                }
-            )
-        rmse = metrics["inlier_rmse"]
-        maximum_rmse = float(p["maximum_inlier_rmse"])
-        if maximum_rmse and rmse is not None and rmse > maximum_rmse:
-            reasons.append(
-                {
-                    "code": "icp_inlier_rmse",
-                    "message": f"Inlier RMSE is {rmse:.6g} {source.units}",
-                }
-            )
+        reasons.extend(icp_quality_reasons(metrics, p, source.units))
         if "inliers" in self.exposed_outputs:
             outputs["inliers"] = {
                 "model": "icp_inliers_v1",

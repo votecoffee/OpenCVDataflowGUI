@@ -1,5 +1,7 @@
 # Open3D voxel sampling and normals
 
+For alignment, open the [three-way ICP comparison](registration/README.md).
+
 Install the [Open3D extra](../../../docs/open3d-cloud-tools.md) and open
 [voxel_and_normals.json](voxel_and_normals.json). Press **Run**. Select each
 block and inspect its point cloud and report.

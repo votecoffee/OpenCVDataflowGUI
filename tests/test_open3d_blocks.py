@@ -31,8 +31,8 @@ def test_optional_package_is_discoverable_without_import(monkeypatch):
     by_id = {record["type"]: record for record in catalog(registry, "Open3D")}
     assert by_id["open3d.voxel_cloud"]["package"] == "Open3D"
     assert by_id["open3d.cloud_normals"]["package"] == "Open3D"
-    (record,) = example_index(BASE, "open3d")
-    assert Path(record["project"]) == PROJECT and record["package"] == "Open3D"
+    index = {Path(record["project"]): record for record in example_index(BASE, "open3d")}
+    assert index[PROJECT]["package"] == "Open3D"
     node = registry.create("open3d.voxel_cloud")
     result = node.execute({"cloud": PointCloud([[0, 0, 0]])})
     assert result is None and ".[open3d]" in node.error

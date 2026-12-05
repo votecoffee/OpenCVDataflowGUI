@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.cloud",
+      "name": "Load source scan",
+      "parameters": {
+        "path": "../../../opencv tools/icp_registration/assets/curved_source.ply",
+        "units": "m",
+        "frame": "file",
+        "max_points": 1000000,
+        "track_source_rows": true
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "count",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "target",
+      "type": "input.cloud",
+      "name": "Load target scan",
+      "parameters": {
+        "path": "../../../opencv tools/icp_registration/assets/curved_target.ply",
+        "units": "m",
+        "frame": "file",
+        "max_points": 1000000,
+        "track_source_rows": true
+      },
+      "position": [
+        0,
+        200
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "count",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "seed",
+      "type": "3d.pose",
+      "name": "Initial source-to-target pose",
+      "parameters": {
+        "rvec": [
+          0.0043,
+          -0.003,
+          0.0058
+        ],
+        "translation": [
+          0.0017,
+          -0.0023,
+          0.0033
+        ],
+        "source_frame": "source_scan",
+        "target_frame": "target_scan",
+        "units": "m"
+      },
+      "position": [
+        0,
+        400
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "open3d_points",
+      "type": "open3d.icp",
+      "name": "Open3D point-to-point",
+      "description": "Refine a rigid pose and check overlap, unique matches and local pose constraints.",
+      "parameters": {
+        "method": "point_to_point",
+        "loss": "l2",
+        "loss_scale": 0.005,
+        "iterations": 50,
+        "relative_fitness": 1e-06,
+        "relative_rmse": 1e-06,
+        "correspondence_radius": 0.003,
+        "minimum_source_overlap": 0.6,
+        "minimum_target_overlap": 0.6,
+        "minimum_inliers": 6,
+        "maximum_inlier_rmse": 0.001,
+        "minimum_constraint_ratio": 0.001,
+        "max_points_per_cloud": 250000
+      },
+      "position": [
+        430,
+        0
+      ],
+      "exposed_inputs": [
+        "source",
+        "target",
+        "initial_pose"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "cloud",
+        "fitness",
+        "rmse",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "open3d_planes",
+      "type": "open3d.icp",
+      "name": "Open3D point-to-plane",
+      "description": "Refine a rigid pose and check overlap, unique matches and local pose constraints.",
+      "parameters": {
+        "method": "point_to_plane",
+        "loss": "l2",
+        "loss_scale": 0.005,
+        "iterations": 50,
+        "relative_fitness": 1e-06,
+        "relative_rmse": 1e-06,
+        "correspondence_radius": 0.003,
+        "minimum_source_overlap": 0.6,
+        "minimum_target_overlap": 0.6,
+        "minimum_inliers": 6,
+        "maximum_inlier_rmse": 0.001,
+        "minimum_constraint_ratio": 0.001,
+        "max_points_per_cloud": 250000
+      },
+      "position": [
+        430,
+        250
+      ],
+      "exposed_inputs": [
+        "source",
+        "target",
+        "initial_pose"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "cloud",
+        "fitness",
+        "rmse",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "opencv_planes",
+      "type": "3d.icp",
+      "name": "OpenCV point-to-plane",
+      "description": "Refine a local pose and optionally verify overlap and geometric constraints.",
+      "parameters": {
+        "iterations": 100,
+        "tolerance": 0.005,
+        "rejection_scale": 2.5,
+        "pyramid_levels": 1,
+        "max_residual": 0.05,
+        "quality_checks": true,
+        "correspondence_radius": 0.003,
+        "minimum_source_overlap": 0.6,
+        "minimum_target_overlap": 0.6,
+        "minimum_inliers": 6,
+        "maximum_inlier_rmse": 0.001,
+        "minimum_constraint_ratio": 0.001,
+        "max_points_per_cloud": 250000
+      },
+      "position": [
+        430,
+        500
+      ],
+      "exposed_inputs": [
+        "source",
+        "target",
+        "initial_pose"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "cloud",
+        "residual",
+        "report",
+        "inliers"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "attribution",
+      "type": "layout.comment",
+      "name": "Known-pose local ICP comparison",
+      "description": "Original MIT curves from the OpenCVDataflowGUI ICP example. All three solvers receive the same seed and 3 mm search radius. Inspect each report for 288 reciprocal pairs and the accepted pose.",
+      "parameters": {},
+      "position": [
+        0,
+        -320
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "cloud",
+      "target": "open3d_points",
+      "input": "source"
+    },
+    {
+      "source": "target",
+      "output": "cloud",
+      "target": "open3d_points",
+      "input": "target"
+    },
+    {
+      "source": "seed",
+      "output": "transform",
+      "target": "open3d_points",
+      "input": "initial_pose"
+    },
+    {
+      "source": "source",
+      "output": "cloud",
+      "target": "open3d_planes",
+      "input": "source"
+    },
+    {
+      "source": "target",
+      "output": "cloud",
+      "target": "open3d_planes",
+      "input": "target"
+    },
+    {
+      "source": "seed",
+      "output": "transform",
+      "target": "open3d_planes",
+      "input": "initial_pose"
+    },
+    {
+      "source": "source",
+      "output": "cloud",
+      "target": "opencv_planes",
+      "input": "source"
+    },
+    {
+      "source": "target",
+      "output": "cloud",
+      "target": "opencv_planes",
+      "input": "target"
+    },
+    {
+      "source": "seed",
+      "output": "transform",
+      "target": "opencv_planes",
+      "input": "initial_pose"
+    }
+  ]
+}
