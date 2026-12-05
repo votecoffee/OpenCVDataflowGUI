@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.mesh",
+      "name": "Load triangle mesh (OBJ / PLY)",
+      "parameters": {
+        "path": "assets/damaged_box.ply",
+        "units": "m",
+        "frame": "file",
+        "max_vertices": 250000,
+        "max_faces": 250000
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "mesh",
+        "report",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "repair",
+      "type": "open3d.mesh_repair",
+      "name": "Open3D repair triangle mesh",
+      "description": "Remove redundant faces, make winding consistent, and rebuild vertex normals.",
+      "parameters": {
+        "remove_small_faces": true,
+        "minimum_triangle_area": 0.0,
+        "remove_duplicate_faces": true,
+        "orient_winding": true,
+        "normal_mode": "recompute",
+        "max_vertices": 250000,
+        "max_faces": 250000
+      },
+      "position": [
+        360,
+        0
+      ],
+      "exposed_inputs": [
+        "mesh"
+      ],
+      "exposed_outputs": [
+        "mesh",
+        "report",
+        "index_map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "verify",
+      "type": "3d.mesh_inspect",
+      "name": "Inspect triangle mesh topology",
+      "description": "Measure area, check mesh topology, and qualify convex-shell volume.",
+      "parameters": {
+        "minimum_triangle_area": 0.0,
+        "require_closed": true,
+        "require_volume": true,
+        "max_faces": 250000,
+        "max_support_tests": 10000000
+      },
+      "position": [
+        720,
+        0
+      ],
+      "exposed_inputs": [
+        "mesh"
+      ],
+      "exposed_outputs": [
+        "area",
+        "volume",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "attribution",
+      "type": "layout.comment",
+      "name": "Repair and measure a closed box",
+      "description": "Original MIT fixture by OpenCVDataflowGUI contributors. Clean two duplicate faces and one zero-area face, fix winding and recompute normals. The topology block should report a closed box with 52 mm\u00b2 of area and 24 mm\u00b3 of volume.",
+      "parameters": {},
+      "position": [
+        0,
+        -230
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "mesh",
+      "target": "repair",
+      "input": "mesh"
+    },
+    {
+      "source": "repair",
+      "output": "mesh",
+      "target": "verify",
+      "input": "mesh"
+    }
+  ]
+}

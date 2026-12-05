@@ -161,6 +161,13 @@ def indexed_mesh_edges(faces, vertex_count):
     return np.unique(lo * vertex_count + hi, return_counts=True)
 
 
+def triangle_areas(vertices, faces):
+    """Measure indexed triangle areas in squared vertex units using float64."""
+    triangles = np.asarray(vertices, dtype=np.float64)[faces]
+    cross = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    return np.linalg.norm(cross, axis=1) / 2
+
+
 def write_mesh_ply(path, mesh, maximum_faces=MAX_FACES):
     """Publish a complete binary PLY, preserving any existing destination."""
     path = Path(path)

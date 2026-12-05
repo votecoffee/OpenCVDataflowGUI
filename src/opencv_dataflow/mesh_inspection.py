@@ -7,7 +7,7 @@ from scipy.spatial import ConvexHull, QhullError
 
 from .core import Port, Result
 from .geometry3d_common import Tool3D
-from .meshes import MAX_FACES, render_wireframe
+from .meshes import MAX_FACES, render_wireframe, triangle_areas
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
 
@@ -210,11 +210,8 @@ class InspectTriangleMesh(Tool3D):
             return result(["cancelled"])
         faces = faces.astype(np.intp, copy=False)
         vertices = mesh.vertices.astype(np.float64)
-        triangles = vertices[faces]
-        cross = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
-        areas = np.linalg.norm(cross, axis=1) / 2
+        areas = triangle_areas(vertices, faces)
         degenerate = np.flatnonzero(areas <= p["minimum_triangle_area"])
-        del triangles, cross
         duplicate = len(faces) - len(np.unique(np.sort(faces, axis=1), axis=0))
         topology = _edge_topology(faces, len(vertices))
         if self._cancelled():

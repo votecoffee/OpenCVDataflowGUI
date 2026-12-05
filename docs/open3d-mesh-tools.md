@@ -39,3 +39,6 @@ when the estimated adjacency visits exceed six million.
 Try the [panel cleanup example](<../examples/Optional packages/Open3D/mesh_components/README.md>).
 It feeds the filtered mesh into the existing topology tool for an independent
 area measurement.
+
+For duplicate faces, broken winding, or vertex normals, use
+[Open3D mesh repair](open3d-mesh-repair.md).

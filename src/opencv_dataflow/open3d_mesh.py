@@ -13,12 +13,15 @@ _MAX_EDGE_VISITS = 6_000_000
 _PREVIEW_ROWS = 16
 
 
-def _measure_components(o3d, mesh):
-    native = o3d.geometry.TriangleMesh(
+def _native_mesh(o3d, mesh):
+    return o3d.geometry.TriangleMesh(
         o3d.utility.Vector3dVector(mesh.vertices),
         o3d.utility.Vector3iVector(mesh.faces),
     )
-    labels, counts, areas = native.cluster_connected_triangles()
+
+
+def _measure_components(o3d, mesh):
+    labels, counts, areas = _native_mesh(o3d, mesh).cluster_connected_triangles()
     labels = np.asarray(labels)
     counts, areas = np.asarray(counts), np.asarray(areas)
     if (
