@@ -2,6 +2,7 @@
 
 import copy
 from pathlib import Path
+from time import perf_counter_ns
 
 import cv2
 import numpy as np
@@ -24,7 +25,8 @@ from .model_contracts import (
     tensor_description,
 )
 from .onnx_loading import load_onnx_snapshot
-from .parameter_validation import ValidationError
+from .onnx_runtime import CPU_PROVIDER, ORT_CPU, bind_runtime_inputs, load_runtime_snapshot
+from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
 from .processing import finite, image_value, integer, letterbox_bounds
 from .selection import SELECTION_INPUTS, selection_mask
@@ -113,6 +115,8 @@ class DNNInference(Block):
     )
     defaults = {
         **CONTRACT_DEFAULTS,
+        "runtime": "opencv",
+        "ort_threads": 1,
         "model_path": "",
         "width": 224,
         "height": 224,
@@ -132,6 +136,7 @@ class DNNInference(Block):
     }
     parameter_choices = {
         **CONTRACT_CHOICES,
+        "runtime": ("opencv", ORT_CPU),
         "color_format": ("rgb", "bgr", "gray"),
         "resize_mode": ("stretch", "letterbox"),
         "engine": tuple(ENGINES),
@@ -140,13 +145,16 @@ class DNNInference(Block):
     }
     parameter_help = {
         **CONTRACT_HELP,
+        "runtime": "OpenCV DNN or standalone ONNX Runtime on CPU.",
+        "ort_threads": "Maximum threads within one ONNX Runtime CPU operator.",
         "model_path": "Local ONNX path; Contract path instead uses its bundled model.",
         "mean": "Per-channel values in source intensity units, before scaling.",
         "std": "Per-channel divisors after mean subtraction and scaling.",
-        "output_names": "JSON list; empty selects all unconnected output layers.",
+        "output_names": "JSON list of exact output names. Empty selects all model outputs.",
         "engine": "Classic does not retry with New; non-CPU targets require Classic.",
         "max_output_elements": "Total tensor values retained per activation (bounded).",
     }
+    parameter_ranges = {"ort_threads": NumericRange(1, 32, whole=True)}
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -215,6 +223,53 @@ class DNNInference(Block):
             message=f"{filename}: {len(tensors)} tensor outputs",
         )
 
+    def _opencv_execution(self):
+        p = self.parameters
+        if (p["backend"] == "cuda") != p["target"].startswith("cuda"):
+            raise ValueError("CUDA backend and CUDA target must be selected together")
+        if p["target"] != "cpu" and p["engine"] != "classic":
+            raise ValueError("Select the classic engine for non-CPU targets")
+        if not p["fusion"] and p["engine"] != "classic":
+            raise ValueError("Select the classic engine to disable fusion")
+        requested = {k: p[k] for k in ("engine", "backend", "target", "fusion")}
+        selected = dict(requested)
+        # Avoid probing OpenCL on transient Windows workers for CPU jobs. Native
+        # import and forward still validate the CPU path.
+        cpu_only = p["target"] == "cpu" and p["backend"] in ("opencv", "default")
+        targets = (
+            [cv2.dnn.DNN_TARGET_CPU]
+            if cpu_only
+            else [int(t) for t in cv2.dnn.getAvailableTargets(BACKENDS[p["backend"]])]
+        )
+        scope = "requested_cpu_only" if cpu_only else "backend_discovery"
+        availability = {
+            "requested_available_target_ids": targets,
+            "selected_available_target_ids": targets,
+            "requested_availability_scope": scope,
+            "selected_availability_scope": scope,
+            "fallback": None,
+            "native_placement_note": (
+                "Selection/availability do not prove per-layer execution placement."
+            ),
+        }
+        if TARGETS[p["target"]] not in targets:
+            if p["fallback_policy"] == "error":
+                raise ValueError(
+                    f"DNN target {p['target']} is unavailable for backend {p['backend']}"
+                )
+            selected.update(engine="classic", backend="opencv", target="cpu")
+            availability.update(
+                selected_available_target_ids=[cv2.dnn.DNN_TARGET_CPU],
+                selected_availability_scope="requested_cpu_only",
+                fallback="requested_target_unavailable",
+            )
+            if not self._fallback_reported:
+                self.logger.warning(
+                    f"DNN {p['backend']}/{p['target']} unavailable; using OpenCV CPU"
+                )
+                self._fallback_reported = True
+        return requested, selected, availability
+
     def infer_tensors(
         self, inputs, cache_token=(), *, array_outputs=False, preprocessing=None, observer=None
     ):
@@ -230,47 +285,34 @@ class DNNInference(Block):
                 or len(set(names)) != len(names)
             ):
                 raise ValueError("Output names must be a list of unique nonempty strings")
-            if (p["backend"] == "cuda") != p["target"].startswith("cuda"):
-                raise ValueError("CUDA backend and CUDA target must be selected together")
-            if p["target"] != "cpu" and p["engine"] != "classic":
-                raise ValueError("Select the classic engine for non-CPU targets")
-            if not p["fusion"] and p["engine"] != "classic":
-                raise ValueError("Select the classic engine to disable fusion")
-            selected = {k: p[k] for k in ("engine", "backend", "target", "fusion")}
-            requested = dict(selected)
-            # OpenCV-backend enumeration probes OpenCL as well as CPU. A first
-            # probe on a transient Windows worker can leave a device whose native
-            # shutdown aborts after the worker exits. CPU inference needs no GPU
-            # discovery; native load/forward still validates the execution path.
-            cpu_only = p["target"] == "cpu" and p["backend"] in ("opencv", "default")
-            available_targets = (
-                [cv2.dnn.DNN_TARGET_CPU]
-                if cpu_only
-                else [int(t) for t in cv2.dnn.getAvailableTargets(BACKENDS[p["backend"]])]
-            )
-            availability_scope = "requested_cpu_only" if cpu_only else "backend_discovery"
-            selected_available = available_targets
-            selected_scope = availability_scope
-            fallback = None
-            if TARGETS[p["target"]] not in available_targets:
-                if p["fallback_policy"] == "error":
-                    raise ValueError(
-                        f"DNN target {p['target']} is unavailable for backend {p['backend']}"
-                    )
-                selected_available = [cv2.dnn.DNN_TARGET_CPU]
-                selected_scope = "requested_cpu_only"
-                selected.update(engine="classic", backend="opencv", target="cpu")
-                fallback = "requested_target_unavailable"
-                if not self._fallback_reported:
-                    self.logger.warning(
-                        f"DNN {p['backend']}/{p['target']} unavailable; using OpenCV CPU"
-                    )
-                    self._fallback_reported = True
+            use_ort = p.get("runtime") == ORT_CPU
+            if use_ort:
+                threads = DNNInference.parameter_ranges["ort_threads"].check(
+                    p["ort_threads"], "ONNX Runtime threads", "ort_threads"
+                )
+                selected = requested = {
+                    "runtime": ORT_CPU,
+                    "provider": CPU_PROVIDER,
+                    "target": "cpu",
+                    "intra_op_threads": threads,
+                    "inter_op_threads": 1,
+                }
+                availability = {
+                    "fallback": None,
+                    "native_placement_note": (
+                        "Session CPU provider verified; per-node placement was not sampled."
+                    ),
+                }
+                # Dynamic ONNX inputs can use the same session for different shape buckets.
+                execution_key = (ORT_CPU, threads)
+            else:
+                requested, selected, availability = self._opencv_execution()
+                execution_key = (*selected.values(), cache_token)
             if self._snapshot is None:
                 path, contract = resolve_contract(self)
                 current_file_key = file_key(path)
                 if contract is not None or current_file_key != self._loaded_file_key:
-                    raw, identity = model_bytes(path, bounded=contract is not None)
+                    raw, identity = model_bytes(path, bounded=contract is not None or use_ort)
                 else:
                     raw, identity = None, self._model_identity
                 if contract is not None and identity != {
@@ -287,40 +329,46 @@ class DNNInference(Block):
                 raise ValidationError(
                     "Prepared input preprocessing differs from ONNX contract", "contract_path"
                 )
-            key = (
-                *current_file_key,
-                identity["sha256"],
-                *selected.values(),
-                cache_token,
-            )
+            key = (*current_file_key, identity["sha256"], *execution_key)
             reused = key == self._key
-            if key != self._key:
+            startup_ms = None
+            if not reused:
                 if raw is None:
-                    raw, identity = model_bytes(path)
+                    raw, identity = model_bytes(path, bounded=use_ort)
                     self._snapshot = path, contract, current_file_key, raw, identity
-                    key = (*current_file_key, identity["sha256"], *selected.values(), cache_token)
-                net, imported = load_onnx_snapshot(raw, ENGINES[selected["engine"]])
-                if selected["engine"] == "classic":
-                    net.setPreferableBackend(BACKENDS[selected["backend"]])
-                    net.setPreferableTarget(TARGETS[selected["target"]])
-                    net.enableFusion(bool(selected["fusion"]))
+                    key = (*current_file_key, identity["sha256"], *execution_key)
+                if use_ort:
+                    net, imported, startup_ms = load_runtime_snapshot(raw, threads)
+                else:
+                    net, imported = load_onnx_snapshot(raw, ENGINES[selected["engine"]])
+                    if selected["engine"] == "classic":
+                        net.setPreferableBackend(BACKENDS[selected["backend"]])
+                        net.setPreferableTarget(TARGETS[selected["target"]])
+                        net.enableFusion(bool(selected["fusion"]))
                 self._net, self._key = net, key
                 self._import = imported
                 self._loaded_file_key, self._model_identity = current_file_key, identity
-            for name, blob in inputs:
-                self._net.setInput(blob, name)
-            available = list(self._net.getUnconnectedOutLayersNames())
+            if use_ort:
+                inputs = bind_runtime_inputs(self._net, inputs)
+                if preprocessing and "" in preprocessing:
+                    preprocessing = {inputs[0][0]: preprocessing[""]}
+                available = [arg.name for arg in self._net.get_outputs()]
+            else:
+                for name, blob in inputs:
+                    self._net.setInput(blob, name)
+                available = list(self._net.getUnconnectedOutLayersNames())
             names = names or available
             if any(name not in available for name in names):
                 raise ValidationError("Select existing terminal model output names", "output_names")
             # This OpenCV 5 engine requires the complete terminal-output set even when
             # callers retain a subset. Preserve requested order after one native forward.
-            values = (
-                self._net.forward(available)
-                if observer is None
-                else observer.forward(
+            forward_names = names if use_ort else available
+            forward_ms = None
+            if observer is not None:
+                values, forward_ms = observer.forward(
                     self._net,
-                    available,
+                    forward_names,
+                    feeds=dict(inputs) if use_ort else None,
                     artifact=dict(identity),
                     requested_execution=requested,
                     selected_execution=selected,
@@ -329,13 +377,27 @@ class DNNInference(Block):
                     input_shapes={name: list(value.shape) for name, value in inputs},
                     retained_outputs=names,
                 )
-            )
+            elif use_ort:
+                feeds = dict(inputs)
+                started = perf_counter_ns() if p["receipt_mode"] != "off" else None
+                values = self._net.run(forward_names, feeds)
+                if started is not None:
+                    forward_ms = (perf_counter_ns() - started) / 1e6
+            else:
+                values = self._net.forward(forward_names)
             if isinstance(values, np.ndarray):
                 values = [values]
-            if len(values) != len(available):
+            if len(values) != len(forward_names):
                 raise ValueError("Network returned an unexpected number of terminal outputs")
-            by_name = dict(zip(available, values, strict=True))
+            by_name = dict(zip(forward_names, values, strict=True))
             values = [by_name[name] for name in names]
+            if any(
+                not isinstance(value, np.ndarray) or value.dtype.kind not in "biuf"
+                for value in values
+            ):
+                raise ValidationError(
+                    "Model outputs must be dense, real numeric tensors", "output_names"
+                )
             if any(value.dtype in (np.dtype("int8"), np.dtype("uint8")) for value in values):
                 raise ValidationError(
                     "Raw 8-bit quantized outputs require model DequantizeLinear float outputs; "
@@ -354,6 +416,11 @@ class DNNInference(Block):
             }
             if p["receipt_mode"] != "off":
                 detailed = p["receipt_mode"] == "detailed"
+                if use_ort:
+                    availability["runtime_timing"] = {
+                        "session_creation_ms": startup_ms,
+                        "forward_wall_ms": forward_ms,
+                    }
                 self._receipt_calls.append(
                     {
                         "artifact": dict(identity),
@@ -366,15 +433,8 @@ class DNNInference(Block):
                         "requested_execution": requested,
                         "selected_execution": selected,
                         "model_import": copy.deepcopy(self._import),
-                        "requested_available_target_ids": available_targets,
-                        "selected_available_target_ids": selected_available,
-                        "requested_availability_scope": availability_scope,
-                        "selected_availability_scope": selected_scope,
-                        "fallback": fallback,
+                        **availability,
                         "native_placement_verified": False,
-                        "native_placement_note": (
-                            "Selection/availability do not prove per-layer execution placement."
-                        ),
                         "cache_reused": reused,
                         "preprocessing": copy.deepcopy(preprocessing or {}),
                         "inputs": [

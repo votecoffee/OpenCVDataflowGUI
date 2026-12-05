@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Image file",
+      "parameters": {
+        "path": "assets/0.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "infer",
+      "type": "ml.dnn",
+      "name": "ONNX Runtime CPU",
+      "parameters": {
+        "contract_path": "",
+        "receipt_mode": "summary",
+        "fallback_policy": "error",
+        "runtime": "onnxruntime_cpu",
+        "ort_threads": 1,
+        "model_path": "assets/single.onnx",
+        "width": 8,
+        "height": 8,
+        "color_format": "rgb",
+        "resize_mode": "stretch",
+        "padding_value": 0.0,
+        "scale": 0.00392156862745098,
+        "mean": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "std": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "input_name": "",
+        "output_names": [
+          "squares",
+          "scores"
+        ],
+        "engine": "classic",
+        "backend": "opencv",
+        "target": "cpu",
+        "fusion": true,
+        "max_output_elements": 1000000
+      },
+      "position": [
+        400,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "tensors",
+        "preprocessing",
+        "receipt"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "classify",
+      "type": "ml.classify",
+      "name": "Classify DNN tensor",
+      "parameters": {
+        "output_name": "scores",
+        "labels": [
+          "red",
+          "green",
+          "blue"
+        ],
+        "softmax": true,
+        "top_k": 5,
+        "minimum_confidence": 0.0,
+        "accepted_labels": [
+          "red"
+        ]
+      },
+      "position": [
+        900,
+        0
+      ],
+      "exposed_inputs": [
+        "tensors"
+      ],
+      "exposed_outputs": [
+        "predictions",
+        "label",
+        "confidence"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "attribution",
+      "type": "layout.comment",
+      "name": "ONNX Runtime CPU comparison",
+      "description": "Original MIT arithmetic models and sample images by OpenCVDataflowGUI contributors. Select the inference block and inspect Results, then Receipt. The selected CPU provider and model hash are shown for each call. Run again to see cache reuse. Batch runs two images then one in the same session.",
+      "parameters": {},
+      "position": [
+        0,
+        -500
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "opencv",
+      "type": "ml.dnn",
+      "name": "OpenCV DNN comparison",
+      "parameters": {
+        "contract_path": "",
+        "receipt_mode": "summary",
+        "fallback_policy": "error",
+        "runtime": "opencv",
+        "ort_threads": 1,
+        "model_path": "assets/single.onnx",
+        "width": 8,
+        "height": 8,
+        "color_format": "rgb",
+        "resize_mode": "stretch",
+        "padding_value": 0.0,
+        "scale": 0.00392156862745098,
+        "mean": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "std": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "input_name": "",
+        "output_names": [
+          "squares",
+          "scores"
+        ],
+        "engine": "new",
+        "backend": "opencv",
+        "target": "cpu",
+        "fusion": true,
+        "max_output_elements": 1000000
+      },
+      "position": [
+        400,
+        320
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "tensors",
+        "preprocessing",
+        "receipt"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "infer",
+      "input": "image"
+    },
+    {
+      "source": "infer",
+      "output": "tensors",
+      "target": "classify",
+      "input": "tensors"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "opencv",
+      "input": "image"
+    }
+  ]
+}

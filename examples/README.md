@@ -645,6 +645,7 @@ Project-defined inspection algorithms, region/metrology tools and integrations w
 | [Spatial texture covariance](<custom tools/spatial_texture_covariance/README.md>) | Compare selected patch covariances and distinguish a texture direction defect from a brightness change. |
 | [Trimap alpha matting](<custom tools/trimap_matting/README.md>) | Recover soft opacity from a grayscale trimap and compare against analytic ground truth. |
 | [Annoy nearest neighbors](<custom tools/annoy_search/README.md>) | Turn synthetic image colors into an ONNX embedding and rank three labeled reference vectors with an Annoy index. |
+| [ONNX Runtime CPU](<custom tools/onnxruntime_cpu/README.md>) | Compare CPU tensors against OpenCV, bind two named inputs, and inspect session reuse across a dynamic batch tail. |
 | [Build flat-field references](<custom tools/flat_field_reference/README.md>) | Estimate bright/dark maps from repeated captures, compare mean/median handling and verify a held-out color image. |
 | [Camera health monitoring](<custom tools/camera_health/README.md>) | Train a frozen image history; check background/fiducial movement, per-region lighting and focus with warning/alarm limits on a real PCB photograph. |
 | [Clip line segments](<custom tools/clip_line_segments/README.md>) | Measure the portion of a long detected edge inside a rectangular inspection window. |

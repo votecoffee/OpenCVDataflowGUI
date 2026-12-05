@@ -46,7 +46,15 @@ def revision(value):
 
 
 def configuration(block):
-    return copy.deepcopy({k: v for k, v in block.parameters.items() if k not in OBSERVATION_FIELDS})
+    settings = {k: v for k, v in block.parameters.items() if k not in OBSERVATION_FIELDS}
+    if settings.get("runtime") == "opencv":
+        # Keep the schema-1 pins and configuration revisions of existing OpenCV jobs.
+        settings.pop("runtime")
+        settings.pop("ort_threads", None)
+    elif settings.get("runtime") == "onnxruntime_cpu":
+        for key in ("engine", "backend", "target", "fusion", "fallback_policy"):
+            settings.pop(key, None)
+    return copy.deepcopy(settings)
 
 
 def relative_path(value):

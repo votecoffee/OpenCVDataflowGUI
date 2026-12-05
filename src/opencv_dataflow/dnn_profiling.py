@@ -182,13 +182,17 @@ class _Profiling:
             *args, **kwargs, observer=None if self.parameters["profile_mode"] == "off" else self
         )
 
-    def forward(self, net, outputs, **context):
+    def forward(self, net, outputs, *, feeds=None, **context):
         started = perf_counter_ns()
-        values = net.forward(outputs)
+        values = net.forward(outputs) if feeds is None else net.run(outputs, feeds)
         elapsed = (perf_counter_ns() - started) / 1e6
         selected = context["selected_execution"]
         used = sum(len(call["layers"]) for call in self._profile_calls)
         try:
+            if feeds is not None:
+                raise ProfileUnavailable(
+                    "Standalone ONNX Runtime reports forward wall time only in this block"
+                )
             if selected["target"] != "cpu" or selected["backend"] not in ("opencv", "default"):
                 raise ProfileUnavailable(
                     "Per-layer timing is qualified only for the OpenCV CPU backend"
@@ -233,7 +237,7 @@ class _Profiling:
                 ),
             }
         )
-        return values
+        return values, elapsed
 
     def finalize_result(self, result, inputs):
         result = super().finalize_result(result, inputs)
@@ -288,6 +292,7 @@ class ProfileDNN(_Profiling, DNNInference):
     defaults = {**DNNInference.defaults, **PROFILE_DEFAULTS}
     parameter_choices = {**DNNInference.parameter_choices, **PROFILE_CHOICES}
     parameter_ranges = {
+        **DNNInference.parameter_ranges,
         **{
             k: v
             for k, v in PrepareImageTensor.parameter_ranges.items()

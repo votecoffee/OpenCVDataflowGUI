@@ -68,6 +68,7 @@ class BatchImageInference(DNNInference):
         "spatial_mode": ("configured", "source"),
     }
     parameter_ranges = {
+        **DNNInference.parameter_ranges,
         **{k: v for k, v in PrepareImageTensor.parameter_ranges.items() if k in PREPROCESS_FIELDS},
         "batch_size": NumericRange(1, 64, whole=True),
         "maximum_images": NumericRange(1, 64, whole=True),

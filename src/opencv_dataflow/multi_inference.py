@@ -36,6 +36,7 @@ NETWORK_FIELDS = (
     "fusion",
     "max_output_elements",
 )
+MULTI_NETWORK_FIELDS = (*NETWORK_FIELDS, "runtime", "ort_threads")
 
 
 def shape(value, field, *, wildcard=False, allow_zero=False):
@@ -260,7 +261,7 @@ class MultiInputInference(DNNInference):
         Port("receipt", "data", required=False),
     )
     defaults = {
-        **{k: copy.deepcopy(DNNInference.defaults[k]) for k in NETWORK_FIELDS},
+        **{k: copy.deepcopy(DNNInference.defaults[k]) for k in MULTI_NETWORK_FIELDS},
         "active_inputs": 2,
         "primary_input": "input_1",
         "ticket_policy": "same_ticket",
@@ -278,12 +279,13 @@ class MultiInputInference(DNNInference):
         },
     }
     parameter_choices = {
-        **{k: v for k, v in DNNInference.parameter_choices.items() if k in NETWORK_FIELDS},
+        **{k: v for k, v in DNNInference.parameter_choices.items() if k in MULTI_NETWORK_FIELDS},
         "primary_input": SLOTS,
         "ticket_policy": ("same_ticket", "same_value", "unchecked"),
         **{slot + "_role": ("current", "reference") for slot in SLOTS},
     }
     parameter_ranges = {
+        **DNNInference.parameter_ranges,
         "active_inputs": NumericRange(1, 4, whole=True),
         "maximum_input_elements": NumericRange(1, 2_000_000, whole=True),
         "maximum_total_elements": NumericRange(1, 8_000_000, whole=True),
@@ -292,7 +294,7 @@ class MultiInputInference(DNNInference):
     parameter_help = {
         **{
             k: DNNInference.parameter_help.get(k, "Shared native inference setting.")
-            for k in NETWORK_FIELDS
+            for k in MULTI_NETWORK_FIELDS
         },
         "active_inputs": (
             "First N slots are required every activation; no last-value cache or partial inference."

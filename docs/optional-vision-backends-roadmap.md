@@ -18,7 +18,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-05 | `insightface` | Local face detection and five-point landmarks are available in `ml.insightface_detect`. Alignment and pairwise comparison remain planned. |
 | VB-06 | `rasterio` | Windowed GeoTIFF read and affine export are available. Target-grid reprojection remains planned. |
 | VB-07 | `cellpose` | 2D CPU Cellpose-SAM segmentation, instance labels, selection and diagnostics are available. |
-| VB-08 | `onnxruntime` | Add a CPU-first ONNX inference backend with provider selection and execution receipts. |
+| VB-08 | `onnxruntime` | [Standalone CPU inference](onnxruntime-cpu.md) is available for single-image, named multi-input, and batched ONNX blocks, with provider, cold/warm timing, and contract evidence. |
 | VB-09 | `open3d` | Interoperate with existing point clouds and meshes, starting with registration and surface processing. |
 | VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
 | VB-11 | `pydicom` | Add DICOM inspection and selected-series loading into the existing medical image workflow. |
@@ -158,14 +158,15 @@ Record package, checkpoint, and training-data terms for each public use.
 
 ## VB-08 — onnxruntime
 
-Add a selectable backend to the existing single-image, named multi-input,
-and batched ONNX blocks. Preserve OpenCV DNN as the default for saved jobs.
-Reuse [sealed model contracts](model-contracts.md), tensor preparation, and
-execution receipts. Qualify CPU first with named inputs and outputs, dynamic
-shapes, and explicit thread limits. Evaluate GPU providers separately, with
-provider reporting and a defined fallback policy. Compare tensors against
-known fixtures and OpenCV DNN. Measure session startup, warm inference,
-memory, and provider placement when profiling exposes it.
+The [CPU implementation](onnxruntime-cpu.md) reuses tensor preparation,
+[sealed model contracts](model-contracts.md), and execution receipts.
+The [runnable controls](<../examples/custom tools/onnxruntime_cpu/README.md>)
+cover explicit binding, dynamic batch tails, and tensor agreement with
+known arithmetic and OpenCV DNN. Session creation and warm forward timings
+are recorded separately. OpenCV DNN remains the default for saved jobs.
+
+Follow-up work covers memory qualification on representative model sizes,
+per-node timing and placement, and an explicit GPU provider/fallback policy.
 [ONNX Runtime Python API](https://onnxruntime.ai/docs/api/python/api_summary.html)
 · [Execution providers](https://onnxruntime.ai/docs/execution-providers/)
 

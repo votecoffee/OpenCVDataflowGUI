@@ -27,7 +27,8 @@ changes between hashing and native import, the current activation still consumes
 the verified snapshot; a later activation follows the normal file/revision checks.
 Every import has its own file; concurrent blocks do not change global environment
 variables to force an engine. Auto/New need no temporary file. ORT retains the
-existing native memory behavior and is not qualified by this change.
+existing native memory behavior. The separate [standalone ONNX Runtime CPU
+backend](onnxruntime-cpu.md) is selected with the block's Runtime setting.
 
 ## Cache, receipts and persistence
 
