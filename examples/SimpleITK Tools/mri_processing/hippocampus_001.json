@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read a real hippocampal MRI",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        80
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "smooth",
+      "type": "sitk.gaussian",
+      "name": "Smooth in physical space",
+      "parameters": {
+        "sigma": 1.0,
+        "normalize_across_scale": false
+      },
+      "position": [
+        300,
+        80
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "otsu",
+      "type": "sitk.otsu",
+      "name": "Find the bright-intensity class",
+      "parameters": {
+        "bins": 128,
+        "inside": 0,
+        "outside": 1,
+        "return_bin_midpoint": true,
+        "mask_value": 1,
+        "mask_output": true
+      },
+      "position": [
+        600,
+        80
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "attribution",
+      "type": "layout.comment",
+      "name": "MRI source and workflow",
+      "description": "Medical Segmentation Decathlon Task04 Hippocampus, Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). The bright-intensity mask illustrates 3D thresholding. See Label Roundtrip for expert annotations.",
+      "parameters": {},
+      "position": [
+        0,
+        -155
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "smooth",
+      "input": "image"
+    },
+    {
+      "source": "smooth",
+      "output": "image",
+      "target": "otsu",
+      "input": "image"
+    }
+  ]
+}

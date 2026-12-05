@@ -46,6 +46,17 @@ from .tickets import DEFAULT_TICKET_SETTINGS, DIRECT_CLOCK, TICKET_MODES, Ticket
 from .timing import WorkTiming
 from .visual_style import DEFAULT_NODE_SIZE, NODE_SIZES
 
+
+def output_preview(value, kind):
+    if isinstance(value, (np.ndarray, ImagePyramid)):
+        return value
+    if kind == "sitk" and value is not NO_VALUE and value is not None:
+        from .simpleitk_image import medical_preview
+
+        return medical_preview(value)
+    return None
+
+
 _PLUGIN_DISPLAY_TITLES = {
     "inspection.ocv_segment_image": "SimpleSegmentation",
     "inspection.ocv_segment_parts": "SimpleSegmentation · Matched parts",
@@ -517,12 +528,12 @@ class Block:
             self.last_result._output_values_retained = self.run_profile.output_previews
             self.last_result._input_values_retained = self.run_profile.input_previews
             self.current_emissions = self.last_result.emissions
-            self.last_output_images = {
-                p.name: self.last_result.outputs[p.name]
-                for p in self.outputs
-                if self.run_profile.output_previews
-                and isinstance(self.last_result.outputs[p.name], (np.ndarray, ImagePyramid))
-            }
+            self.last_output_images = {}
+            if self.run_profile.output_previews:
+                for port in self.outputs:
+                    image = output_preview(self.last_result.outputs[port.name], port.kind)
+                    if image is not None:
+                        self.last_output_images[port.name] = image
             self.last_graphics = self.last_result.graphics
             self.state = "pass" if result.passed else "fail"
             if result.passed and self.outputs and all(
@@ -1667,14 +1678,18 @@ class Graph:
             # Retain all emissions for ToolBlock boundaries, receipts and UI snapshots.
             block.last_result.emissions = outputs
             block.current_emissions = outputs
-            for name, packets in outputs.items():
+            for port in block.execution_outputs:
+                name = port.name
+                packets = outputs[name]
                 if packets:
-                    block.last_result.outputs[name] = packets[-1].value
-                    block.last_result.payloads[name] = packets[-1].payload
-                    if block.run_profile.output_previews and isinstance(
-                        packets[-1].value, (np.ndarray, ImagePyramid)
-                    ):
-                        block.last_output_images[name] = packets[-1].value
+                    packet = packets[-1]
+                    previous = block.last_result.outputs[name]
+                    block.last_result.outputs[name] = packet.value
+                    block.last_result.payloads[name] = packet.payload
+                    if block.run_profile.output_previews and packet.value is not previous:
+                        image = output_preview(packet.value, port.kind)
+                        if image is not None:
+                            block.last_output_images[name] = image
             return outputs
 
         def publish(key, outputs):

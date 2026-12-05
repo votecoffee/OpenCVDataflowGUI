@@ -36,6 +36,17 @@ values. New tools use the normal block executor: tickets, outcomes, validation,
 exceptions, timing, logging, nested graphs, previews for processing blocks and
 saved JSON/XML all follow the shared contracts.
 
+## Preview native outputs
+
+Blocks with a medical image output show a preview in Debug and Balanced. A 2D
+image shows its plane. A volume shows its middle Z index in the native axis
+order. Vector images show their first component. The display scales finite
+samples to 8-bit grayscale and bounds large planes for review. The medical
+connector still carries the original samples, spacing, origin and direction.
+Use **SimpleITK to OpenCV** to choose a different slice, select a component or
+wire an ordinary OpenCV image. Use **Write medical image** to save native data.
+[Try the real MRI example](<../examples/SimpleITK Tools/mri_processing/README.md>).
+
 ## Physical images and array order
 
 A medical `sitk` connection carries a `MedicalImage` with its native SimpleITK

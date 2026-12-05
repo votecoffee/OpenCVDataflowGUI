@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load NASA astronaut portrait",
+      "parameters": {
+        "path": "../../opencv tools/object_landmarks/assets/astronaut.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        80
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "detect",
+      "type": "ml.insightface_detect",
+      "name": "Detect face and landmarks",
+      "parameters": {
+        "model_path": "../../../.local/models/insightface/buffalo_sc/det_500m.onnx",
+        "model_sha256": "5e4447f50245bbd7966bd6c0fa52938c61474a04ec7def48753668a9d8b4ea3a",
+        "input_width": 640,
+        "input_height": 640,
+        "minimum_confidence": 0.5,
+        "nms_threshold": 0.4,
+        "minimum_faces": 1,
+        "maximum_faces": 64,
+        "threads": 1,
+        "timeout_seconds": 90.0
+      },
+      "position": [
+        340,
+        80
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "collection",
+        "count",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "attribution",
+      "type": "layout.comment",
+      "name": "NASA public-domain photograph",
+      "description": "NASA portrait of Eileen Collins via scikit-image data.astronaut. This example uses InsightFace SCRFD-500MF weights installed separately under upstream noncommercial research terms. See the example README.",
+      "parameters": {},
+      "position": [
+        0,
+        -155
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "detect",
+      "input": "image"
+    }
+  ]
+}

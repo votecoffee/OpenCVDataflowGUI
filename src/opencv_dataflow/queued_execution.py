@@ -3,9 +3,7 @@
 import copy
 import threading
 
-import numpy as np
-
-from .core import Graph
+from .core import Graph, output_preview
 from .image_queue import ImageQueue, QueuedCapture
 from .outcomes import publish_result, rejected_inputs
 from .payloads import NO_VALUE
@@ -119,11 +117,13 @@ def snapshots_for_frame(graph, frame, keys=None):
                     snapshot["last_graphics"], result.graphics = {}, {}
                 result.emissions[port.name] = packets
                 if packets:
+                    previous = result.outputs[port.name]
                     result.outputs[port.name] = packets[0].value
                     result.payloads[port.name] = packets[0].payload
-                    if isinstance(packets[0].value, np.ndarray):
-                        if block.run_profile.output_previews:
-                            snapshot["last_output_images"][port.name] = packets[0].value
+                    if block.run_profile.output_previews and packets[0].value is not previous:
+                        image = output_preview(packets[0].value, port.kind)
+                        if image is not None:
+                            snapshot["last_output_images"][port.name] = image
                 else:
                     result.outputs[port.name] = NO_VALUE
             snapshots[key] = copy.deepcopy(snapshot)

@@ -8,7 +8,7 @@ toolbox group.
 | --- | --- |
 | [Annoy](Annoy/README.md) | Build an image embedding index and query its nearest neighbors. |
 | [Cellpose](Cellpose/README.md) | Segment a fluorescence crop and compare against annotated nuclei. |
-| [InsightFace](InsightFace/README.md) | Inspect detector boxes and facial landmarks on a local ONNX control. |
+| [InsightFace](InsightFace/README.md) | Run a trained detector on a real NASA portrait and check coordinate mapping with a synthetic ONNX control. |
 | [LightGlue](LightGlue/README.md) | Match local features and inspect the fitted pose. |
 | [Mahotas](Mahotas/README.md) | Compare shape moments and threshold adjacency on image and volume fixtures. |
 | [ONNX Runtime](<ONNX Runtime/README.md>) | Compare CPU backends and check session reuse across a dynamic batch tail. Select the runtime on the shared OpenCV DNN blocks. |

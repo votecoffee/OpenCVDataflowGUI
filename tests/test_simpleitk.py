@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from threading import Event
 
 import numpy as np
@@ -18,6 +19,7 @@ from opencv_dataflow.simpleitk_image import (
     MedicalImage,
     from_opencv,
     image_metadata,
+    medical_preview,
     same_geometry,
     to_opencv,
     validate_metadata,
@@ -41,6 +43,50 @@ def run(kind, inputs, parameters=None):
     block.execute(inputs)
     assert block.state == "pass", block.error
     return block
+
+
+@pytest.mark.parametrize("profile", ["debug", "balanced", "lean"])
+def test_real_mri_native_output_previews(profile):
+    example = (
+        Path(__file__).resolve().parents[1]
+        / "examples/SimpleITK Tools/mri_processing/hippocampus_001.json"
+    )
+    graph = Graph.load(example, builtin_registry())
+    graph.set_run_profile(profile)
+    try:
+        graph.run()
+        original = graph.blocks["mri"].last_result.outputs["image"].image
+        for name in ("mri", "smooth", "otsu"):
+            block = graph.blocks[name]
+            assert block.state == "pass", block.error
+            output = block.last_result.outputs["image"]
+            assert isinstance(output, MedicalImage)
+            assert output.image.GetSize() == (35, 51, 35)
+            assert same_geometry(original, output.image)
+            if profile == "lean":
+                assert block.last_output_images == {}
+            else:
+                preview = block.last_output_images["image"]
+                assert preview.shape == (51, 35) and preview.dtype == np.uint8
+                assert np.ptp(preview) == 255
+        result = graph.blocks["otsu"].last_result.outputs
+        assert result["threshold"] == pytest.approx(63.63, abs=0.1)
+        assert set(np.unique(sitk.GetArrayViewFromImage(result["image"].image))) == {0, 1}
+    finally:
+        graph.close()
+
+
+def test_medical_preview_bounds_components_and_nonfinite_values():
+    pixels = np.zeros((3, 4, 1537, 2), np.float64)
+    pixels[:, :, :, 1] = 100
+    pixels[1, :, :9, 0] = np.tile([-1e308] * 3 + [np.nan] * 3 + [1e308] * 3, (4, 1))
+    wrapped = MedicalImage(sitk.GetImageFromArray(pixels, isVector=True))
+    wrapped.image.SetMetaData("description", "Preview test")
+    preview = medical_preview(wrapped)
+    assert preview.shape == (2, 513) and preview.dtype == np.uint8
+    assert preview[0, :3].tolist() == [0, 0, 255]
+    np.testing.assert_array_equal(sitk.GetArrayViewFromImage(wrapped.image), pixels)
+    assert wrapped.image.GetMetaData("description") == "Preview test"
 
 
 @pytest.mark.parametrize(

@@ -215,6 +215,35 @@ def require_medical(value):
     return value.image
 
 
+def medical_preview(value: MedicalImage) -> np.ndarray:
+    """Render a bounded display plane without changing the native image or its metadata."""
+    native = value.image
+    dimension = native.GetDimension()
+    plane = sitk_module().GetArrayViewFromImage(native)
+    if plane.ndim > dimension:
+        plane = plane[..., 0]
+    if dimension == 3:
+        plane = plane[plane.shape[0] // 2]
+
+    stride = max(1, math.ceil(max(plane.shape) / 768))
+    samples = plane[::stride, ::stride].astype(np.float64)
+    finite = np.isfinite(samples)
+    preview = np.zeros(samples.shape, dtype=np.uint8)
+    if not finite.any():
+        return preview
+    valid = samples[finite]
+    low, high = valid.min(), valid.max()
+    if low == high:
+        preview[finite] = 255 if high > 0 else 0
+    else:
+        # Scale first so even the full finite float64 range can be displayed.
+        magnitude = max(abs(low), abs(high))
+        low, high = low / magnitude, high / magnitude
+        display = (valid / magnitude - low) / (high - low)
+        preview[finite] = np.rint(display * 255).astype(np.uint8)
+    return preview
+
+
 def to_opencv(value, *, axis="z", index=0, component_mode="scalar_only", component=0):
     native = require_medical(value)
     sitk = sitk_module()

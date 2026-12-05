@@ -29,6 +29,48 @@ def test_model_pin_is_checked_before_starting_worker(monkeypatch):
         block.process({"image": np.zeros((32, 32), np.uint8)})
 
 
+def test_portrait_example_retains_external_paths_on_save_as(tmp_path):
+    original = Graph.load(EXAMPLE / "astronaut_scrfd.json", builtin_registry())
+    expected_source = (EXAMPLE / original.blocks["source"].parameters["path"]).resolve()
+    expected_model = (EXAMPLE / original.blocks["detect"].parameters["model_path"]).resolve()
+    assert cv2.imread(str(expected_source)).shape == (512, 512, 3)
+    try:
+        original.save(tmp_path / "snapshot.json")
+        relative_source = original.blocks["source"].parameters["path"]
+        relative_model = original.blocks["detect"].parameters["model_path"]
+        assert (tmp_path / relative_source).resolve() == expected_source
+        assert (tmp_path / relative_model).resolve() == expected_model
+        assert list(tmp_path.iterdir()) == [tmp_path / "snapshot.json"]
+    finally:
+        original.close()
+
+
+def test_saved_portrait_detects_one_face_and_five_landmarks():
+    graph = Graph.load(EXAMPLE / "astronaut_scrfd.json", builtin_registry())
+    try:
+        model = graph.blocks["detect"].parameters["model_path"]
+        if not (EXAMPLE / model).is_file():
+            pytest.skip("Install the pinned research model to run real-photo inference")
+        try:
+            _interpreter()
+        except ValidationError as exc:
+            pytest.skip(str(exc))
+        graph.run()
+        block = graph.blocks["detect"]
+        assert block.state == "pass", block.error
+        result = block.last_result
+        assert result.outputs["count"] == 1
+        item = result.outputs["collection"]["items"][0]
+        assert item["score"] > 0.7
+        geometry = item["geometry"]
+        np.testing.assert_allclose(geometry["bbox"], [180, 60, 91, 120], atol=4)
+        assert len(geometry["landmarks"]) == 5
+        assert all(point["in_image"] for point in geometry["landmarks"])
+        assert len(result.drawings["SCRFD faces"].objects) == 6
+    finally:
+        graph.close()
+
+
 def test_saved_example_runs_native_scrfd_and_maps_results_to_source():
     try:
         _interpreter()

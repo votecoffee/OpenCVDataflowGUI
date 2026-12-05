@@ -1,6 +1,6 @@
 # InsightFace face detection
 
-**Custom → ML → Face detection** contains **Detect faces and landmarks
+**Optional packages → InsightFace** contains **Detect faces and landmarks
 (InsightFace)**, block ID `ml.insightface_detect`. Connect an image and,
 if needed, a **Mask** or **Region** to keep detections with selected centers.
 The block uses ONNX Runtime CPU for local SCRFD models.
@@ -47,7 +47,7 @@ The block reads only the selected hash-pinned model and has no download path.
 InsightFace's library code uses MIT terms. Its upstream pretrained models have
 noncommercial research terms. [Upstream model terms](https://github.com/deepinsight/insightface/blob/master/python-package/docs/model_zoo.md)
 
-The [runnable geometry example](<../examples/Optional packages/InsightFace/README.md>)
-uses a repository-authored ONNX fixture with prescribed outputs to check execution,
-coordinate mapping, and drawing. Face alignment and pairwise comparison remain
-roadmap items. [Optional backend roadmap](optional-vision-backends-roadmap.md#vb-05--insightface)
+The [examples](<../examples/Optional packages/InsightFace/README.md>) include a
+real NASA portrait with separately installed trained weights and a synthetic
+ONNX control for coordinate mapping. Face alignment and pairwise comparison
+remain roadmap items. [Optional backend roadmap](optional-vision-backends-roadmap.md#vb-05--insightface)

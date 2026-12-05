@@ -1,6 +1,7 @@
 """Pinned local SCRFD inference with ticketed boxes and landmark graphics."""
 
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -76,8 +77,18 @@ class InsightFaceDetect(Block):
         Port("count", "integer"),
         Port("report", "data"),
     )
-    project_asset_parameters = (*Block.project_asset_parameters, "model_path")
     project_path_parameters = ("model_path",)
+
+    @property
+    def project_asset_parameters(self):
+        """Bundle project-contained fixtures and rebase references to external weights."""
+        value = self.parameters.get("model_path")
+        if isinstance(value, str) and value:
+            path = Path(os.path.normpath(value))
+            if path.is_absolute() or path.anchor or ".." in path.parts:
+                return Block.project_asset_parameters
+        return (*Block.project_asset_parameters, "model_path")
+
     defaults = {
         "model_path": "",
         "model_sha256": "",
