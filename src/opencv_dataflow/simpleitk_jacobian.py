@@ -11,7 +11,7 @@ from .simpleitk_image import MedicalImage, check_allocation, geometry, require_m
 from .simpleitk_label_data import aligned_medical_input, require_integer_labels
 
 
-def _jacobian_image(sitk, field):
+def displacement_jacobian(sitk, field):
     dimension = field.GetDimension()
     size = field.GetSize()
     if min(size) < 2:
@@ -43,6 +43,9 @@ def _jacobian_image(sitk, field):
     operator.SetUseImageSpacing(True)
     result = sitk.RegionOfInterest(operator.Execute(axis_field), size, [1] * dimension)
     result.CopyInformation(field)
+    determinants = sitk.GetArrayViewFromImage(result)
+    if not math.isfinite(determinants.min()) or not math.isfinite(determinants.max()):
+        raise ValidationError("Displacement produced nonfinite Jacobian determinants")
     return result
 
 
@@ -117,10 +120,8 @@ class MedicalDisplacementQuality(Block):
             included = sitk.GetArrayViewFromImage(mask) != 0
             if not included.any():
                 raise ValidationError("Jacobian mask must select at least one voxel", "mask")
-        jacobian = _jacobian_image(sitk, field)
+        jacobian = displacement_jacobian(sitk, field)
         determinants = sitk.GetArrayViewFromImage(jacobian)
-        if not math.isfinite(determinants.min()) or not math.isfinite(determinants.max()):
-            raise ValidationError("Displacement produced nonfinite Jacobian determinants")
         values = determinants.ravel() if included is None else determinants[included]
         count = int(values.size)
         folds = determinants <= 0

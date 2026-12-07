@@ -17867,6 +17867,23 @@ Inputs: `image` (sitk), `slice` (sitk).
 
 No configurable algorithm parameters.
 
+## Invert medical displacement field (`sitk.invert_displacement`)
+
+Image processing / Geometry
+
+Inputs: `displacement` (sitk), `reference` (sitk, optional).
+
+Input `displacement` — Forward physical fixed-to-moving vectors on their original grid.
+
+Input `reference` — Image on the moving grid to use for the inverse. Optional.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `iterations` | `32` | Value must be a whole number between 1 and 200. Maximum inverse updates per target voxel. |
+| `relaxation` | `0.8` | Value must be a finite number between 4.94066e-324 and 1. Damping applied to each inverse update. |
+| `tolerance` | `0.005` | Value must be a finite number at least 4.94066e-324. Maximum accepted forward round-trip residual in physical units. |
+| `minimum_valid_fraction` | `1.0` | Value must be a finite number between 0 and 1. Required validated fraction. When partial output is allowed, consult Valid mask. |
+
 ## Compare medical label boundaries (`sitk.label_boundaries`)
 
 Image processing / Measurements

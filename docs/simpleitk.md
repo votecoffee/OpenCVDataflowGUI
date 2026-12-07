@@ -56,6 +56,7 @@ which extra to install.
 | `sitk.save_transform`, `sitk.load_transform` | Save and replay a fitted transform with its physical grids |
 | `sitk.register_bspline` | Fit local deformation and emit a fixed-to-moving displacement field |
 | `sitk.displacement_quality` | Measure physical Jacobians and flag folds or excessive volume change |
+| `sitk.invert_displacement` | Estimate reverse displacement and verify coverage and physical round-trip residuals |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -489,6 +490,29 @@ the full field grid. Set the allowed fractions to control the block's
 pass/fail decision. **Info** includes the counts, limits and percentiles.
 [SimpleITK Jacobian determinant filter](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1DisplacementFieldJacobianDeterminantFilter.html)
 · [MRI deformation diagnostics example](<../examples/SimpleITK Tools/jacobian_diagnostics/README.md>).
+
+## Invert a medical displacement field
+
+Connect a forward physical field to **Invert medical displacement
+field**. The inverse maps moving points back to the original fixed
+space. Connect the moving image to **Reference** to choose its grid.
+Without that connector, the block uses the moving grid carried by
+registration output or the original field grid for a standalone field.
+
+The block rejects forward fields with nonpositive Jacobians. It
+iteratively estimates a preimage within the measured forward grid for
+each target voxel and checks the physical forward round-trip error.
+**Tolerance** sets the maximum accepted residual. **Relaxation**
+damps each update. **Valid mask** and **Residual** show coverage and
+the last measured error on the inverse grid.
+
+By default, every target voxel must pass the tolerance for the inverse
+field to be emitted. Lower **Minimum valid fraction** to allow partial
+coverage. Invalid vectors in a partial result are zero, and **Valid
+mask** identifies the voxels to use. Connect an accepted inverse to
+**Displacement** on the resampler, with the original moving grid as
+the reference and an image from the original fixed grid as the source.
+[Inverse MRI example](<../examples/SimpleITK Tools/inverse_displacement/README.md>).
 
 ## Initialize registration from paired landmarks
 
