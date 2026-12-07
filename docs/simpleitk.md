@@ -39,6 +39,7 @@ which extra to install.
 | `sitk.fast_marching` | Propagate a front through a speed image and return arrival times and a reached mask |
 | `sitk.geodesic_contour` | Evolve a mask or signed level set toward edges in a 2D or 3D image |
 | `sitk.label_select` | Keep or exclude exact label IDs and emit a binary mask |
+| `sitk.apply_mask` | Apply a physical mask to scalar or vector images while preserving the source pixel type |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -104,6 +105,24 @@ eligible samples for each requested ID and identifies absent IDs. Enable
 **Require all labels** to mark a result failed when a requested ID is absent.
 The tool still produces the partial selection and mask for review.
 [MRI label selection example](<../examples/SimpleITK Tools/label_selection/README.md>).
+
+## Apply a mask to medical image samples
+
+Connect scalar or vector 2D or 3D medical data to **Image** and a same-grid
+scalar integer segmentation to **Mask** on **Apply medical mask**
+(`sitk.apply_mask`). **Mask rule** keeps samples at nonzero mask voxels by
+default. Choose **Zero** to invert that selection, or **Equals** or
+**Not equals** to use an exact **Mask value**. Both inputs must share the
+physical voxel grid. **Same ticket** also checks known tickets. **Physical
+grid** allows a fixed mask to be reused across tickets.
+
+The **Image** output keeps the source pixel type, components, spatial grid,
+tags and ticket. Retained values pass through unchanged. Use **Outside values**
+to fill the rest with one value for every component or a value for each
+component. For integer images, fill values must be whole and fit the pixel
+type. **Mask** returns the actual selection as a 0/1 UInt8 image. **Count**
+and **Info** report how many samples were retained and replaced.
+[MRI masking example](<../examples/SimpleITK Tools/apply_mask/README.md>).
 
 ## Resample an image onto a reference grid
 

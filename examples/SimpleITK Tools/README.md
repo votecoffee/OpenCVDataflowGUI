@@ -25,6 +25,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Evolve an MRI contour toward edges](geodesic_contour/README.md) | Initialize from fast marching, inspect the evolved contour and measure overlap against expert labels. |
 | [Split MRI intensities into classes](multi_otsu/README.md) | Compare the thresholds and counts from whole-volume and masked Multi-Otsu fits. |
 | [Select expert MRI labels](label_selection/README.md) | Keep anterior label 1, isolate the posterior region by exclusion, and compare both on the same MRI slice. |
+| [Mask MRI intensities](apply_mask/README.md) | Apply complementary rules to the same expert label map and inspect the retained raw MRI values. |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |

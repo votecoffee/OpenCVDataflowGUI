@@ -17654,6 +17654,23 @@ Input `reset` — Wire paced Cycle start here to keep loop boundaries out of the
 | `reference_timestamps_ms` | `[]` | Independent full-clip times indexed by source frame index. |
 | `reference_tolerance_ms` | `1.0` | Value must be a finite number between 0 and 1e+12. Maximum absolute difference from the time reference. |
 
+## Apply medical mask (`sitk.apply_mask`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `mask` (sitk).
+
+Input `image` — Scalar or vector 2D or 3D medical image.
+
+Input `mask` — Scalar integer mask or label map on the same physical grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `mask_rule` | `"nonzero"` | `nonzero`, `zero`, `equals`, `not_equals` Keep samples where the mask satisfies the selected rule. |
+| `mask_value` | `0` | Exact integer ID used by Equals and Not equals. |
+| `outside_values` | `[0]` | Fill outside the mask with one value or one per image component. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
+
 ## Apply medical metadata (`sitk.apply_metadata`)
 
 Image processing / Metadata
