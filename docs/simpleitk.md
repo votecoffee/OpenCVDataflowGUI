@@ -51,6 +51,7 @@ which extra to install.
 | `sitk.register_translation` | Estimate a physical translation from fixed and moving intensity images |
 | `sitk.register_rigid` | Estimate physical rotation and translation in 2D or 3D |
 | `sitk.register_similarity` | Estimate uniform scale, rotation and translation in 2D or 3D |
+| `sitk.register_affine` | Estimate nonuniform scale, shear, rotation and translation in 2D or 3D |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -344,6 +345,26 @@ grid.
 [SimpleITK 2D similarity transform](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Similarity2DTransform.html)
 · [SimpleITK 3D similarity transform](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Similarity3DTransform.html)
 · [Known-scale MRI example](<../examples/SimpleITK Tools/similarity_registration/README.md>).
+
+## Register medical images with an affine transform
+
+**Register medical affine transform** (`sitk.register_affine`) fits a
+full linear transform and translation in physical coordinates. It accepts
+the same fixed and moving images and masks as the other registration
+blocks. Start with geometry centers, an explicit offset, or a known
+fixed-to-moving homogeneous matrix. The matrix can be entered in
+**Initial transform** or connected from an upstream **Transform**
+output. A connected matrix takes priority. With **Same ticket** selected,
+the incoming matrix and moving image must match when both carry tickets.
+
+**Center xyz** sets the optimizer pivot and defaults to the fixed physical
+grid center. A supplied matrix represents the same starting mapping for
+any pivot. **Info** includes that starting matrix, the fitted determinant
+and principal stretches, and the metric and optimizer stop condition.
+Wire the fitted **Transform** directly to **Resample medical image to
+reference** for a separate image or label map on the moving grid.
+[SimpleITK affine transform](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1AffineTransform.html)
+· [Known-affine MRI example](<../examples/SimpleITK Tools/affine_registration/README.md>).
 
 ## Resample an image onto a reference grid
 

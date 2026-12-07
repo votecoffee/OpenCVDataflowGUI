@@ -25,6 +25,8 @@ from .simpleitk_image import (
     from_opencv,
     geometry,
     image_metadata,
+    medical_affine,
+    medical_affine_transform,
     medical_coordinate_rows,
     medical_coordinates_in_frame,
     medical_frame_id,
@@ -55,6 +57,7 @@ from .simpleitk_planes import (
 )
 from .simpleitk_region_growing import MedicalRegionGrow
 from .simpleitk_registration import (
+    MedicalAffineRegistration,
     MedicalRigidRegistration,
     MedicalSimilarityRegistration,
     MedicalTranslationRegistration,
@@ -393,26 +396,6 @@ class MedicalGaussian(MedicalTool):
         return self.wrapped_result(output)
 
 
-def _medical_affine(value, field):
-    if isinstance(value, list) and not value:
-        return None
-    message = "Use an invertible finite 3×3 or 4×4 homogeneous output-to-input matrix"
-    try:
-        matrix = np.asarray(value)
-        if matrix.shape not in ((3, 3), (4, 4)) or matrix.dtype.kind not in "iuf":
-            raise ValueError
-        matrix = matrix.astype(np.float64)
-        bottom = np.eye(matrix.shape[0])[-1]
-        if not np.isfinite(matrix).all() or not np.array_equal(matrix[-1], bottom):
-            raise ValueError
-        _, log_det = np.linalg.slogdet(matrix[:-1, :-1])
-        if not np.isfinite(log_det):
-            raise ValueError
-    except TypeError, ValueError, OverflowError, np.linalg.LinAlgError:
-        raise ValidationError(message, field) from None
-    return matrix
-
-
 _RESAMPLE_INTERPOLATION = {
     "nearest": "sitkNearestNeighbor",
     "linear": "sitkLinear",
@@ -460,7 +443,7 @@ class MedicalResample(MedicalTool):
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
-        _medical_affine(p["output_to_input"], "output_to_input")
+        medical_affine(p["output_to_input"], "output_to_input")
 
     def process(self, inputs):
         sitk = sitk_module()
@@ -472,15 +455,8 @@ class MedicalResample(MedicalTool):
 
         p = self.parameters
         matrix_field = "transform" if "transform" in inputs else "output_to_input"
-        matrix = _medical_affine(inputs.get("transform", p["output_to_input"]), matrix_field)
-        transform = sitk.AffineTransform(dimension)
-        if matrix is not None:
-            if matrix.shape != (dimension + 1, dimension + 1):
-                raise ValidationError(
-                    "Affine matrix dimension must match both images", matrix_field
-                )
-            transform.SetMatrix(matrix[:-1, :-1].ravel().tolist())
-            transform.SetTranslation(matrix[:-1, -1].tolist())
+        matrix = medical_affine(inputs.get("transform", p["output_to_input"]), matrix_field)
+        transform = medical_affine_transform(sitk, matrix, dimension, matrix_field)
 
         pixel_id = moving.GetPixelID()
         components = moving.GetNumberOfComponentsPerPixel()
@@ -1007,6 +983,7 @@ SIMPLEITK_BLOCKS = (
     MedicalTranslationRegistration,
     MedicalRigidRegistration,
     MedicalSimilarityRegistration,
+    MedicalAffineRegistration,
     MedicalMorphology,
     MedicalConnectedComponents,
     MedicalRegionGrow,

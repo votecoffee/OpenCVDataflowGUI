@@ -87,14 +87,18 @@ def aligned_medical_input(block, reference, inputs, name, *, reference_name=None
     if not same_geometry(reference, native, tolerance=0.0):
         grid = "label" if reference_name == "labels" else "reference"
         raise ValidationError(f"{name.capitalize()} must share the exact {grid} grid", name)
+    require_matching_medical_ticket(block, name, reference_name)
+    return native
+
+
+def require_matching_medical_ticket(block, name, reference_name):
+    if block.parameters["input_alignment"] != "same_ticket":
+        return
     a = block.input_payloads[reference_name].get("ticket")
     b = block.input_payloads[name].get("ticket")
-    if block.parameters["input_alignment"] == "same_ticket" and a is not None and b is not None:
-        if ticket_key(a) != ticket_key(b):
-            raise ValidationError(
-                f"{name.capitalize()} and {reference_name} have different tickets", name
-            )
-    return native
+    if a is not None and b is not None and ticket_key(a) != ticket_key(b):
+        label = name.replace("_", " ").capitalize()
+        raise ValidationError(f"{label} and {reference_name} have different tickets", name)
 
 
 def aligned_label_maps(sitk, block, inputs):

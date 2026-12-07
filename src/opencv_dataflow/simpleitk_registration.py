@@ -10,12 +10,18 @@ from .parameter_validation import NumericRange, ValidationError
 from .simpleitk_image import (
     MedicalImage,
     geometry,
+    medical_affine,
+    medical_affine_transform,
     medical_coordinate_rows,
     medical_float_input,
     require_medical,
     sitk_module,
 )
-from .simpleitk_label_data import aligned_medical_input, require_integer_labels
+from .simpleitk_label_data import (
+    aligned_medical_input,
+    require_integer_labels,
+    require_matching_medical_ticket,
+)
 
 _METRICS = ("mean_squares", "correlation", "mattes_mi")
 _INTERPOLATION = {"linear": "sitkLinear", "bspline": "sitkBSpline"}
@@ -131,7 +137,7 @@ class _MedicalRegistration(Block, ABC):
             raise ValidationError("Minimum step must not exceed the learning rate", "min_step")
 
     @abstractmethod
-    def _initial_transform(self, sitk, fixed, moving):
+    def _initial_transform(self, sitk, fixed, moving, inputs):
         """Initialize the native transform in physical coordinates."""
 
     @abstractmethod
@@ -267,7 +273,7 @@ class _MedicalRegistration(Block, ABC):
             self._metric_mask(sitk, im, inputs, side)
             for side, im in (("fixed", fixed), ("moving", moving))
         )
-        transform = self._initial_transform(sitk, fixed, moving)
+        transform = self._initial_transform(sitk, fixed, moving, inputs)
         initial_matrix, _ = self._transform_fields(sitk, transform)
         if not np.isfinite(initial_matrix).all():
             raise ValidationError("Initial transform must be finite")
@@ -299,6 +305,7 @@ class _MedicalRegistration(Block, ABC):
             transform_direction="fixed_to_moving",
             fixed_grid=geometry(fixed),
             moving_grid=geometry(moving),
+            initial_transform=initial_matrix.tolist(),
             initial_offset_xyz=initial_matrix[:-1, -1].tolist(),
             sampling=p["sampling"],
             sampling_fraction=fraction,
@@ -325,7 +332,7 @@ class MedicalTranslationRegistration(_MedicalRegistration):
     description = "Estimate the physical shift from a fixed medical image to a moving image."
     transform_name = "translation"
 
-    def _initial_transform(self, sitk, fixed, moving):
+    def _initial_transform(self, sitk, fixed, moving, inputs):
         dimension = fixed.GetDimension()
         if self.parameters["initialization"] == "geometry_centers":
             offset = (_physical_center(moving) - _physical_center(fixed)).tolist()
@@ -388,7 +395,7 @@ class _MedicalCenteredRegistration(_MedicalRegistration):
                 "initial_rotation_degrees",
             ) from None
 
-    def _initial_transform(self, sitk, fixed, moving):
+    def _initial_transform(self, sitk, fixed, moving, inputs):
         p = self.parameters
         dimension = fixed.GetDimension()
         fixed_center = _physical_center(fixed).tolist()
@@ -491,3 +498,85 @@ class MedicalSimilarityRegistration(_MedicalCenteredRegistration):
             rotation = self._euler_3d(sitk)
             rotation.SetMatrix(sitk.VersorTransform(transform.GetVersor()).GetMatrix())
         return {**super()._orientation(sitk, rotation), "scale": scale}
+
+
+class MedicalAffineRegistration(_MedicalRegistration):
+    type_id, title = "sitk.register_affine", "Register medical affine transform"
+    description = "Estimate physical rotation, nonuniform scaling, shear and translation."
+    transform_name = "affine transform"
+    physical_optimizer_scales = True
+    inputs = (
+        *_MedicalRegistration.inputs,
+        Port("initial_transform", "data", required=False, required_when_connected=True),
+    )
+    defaults = {**_MedicalRegistration.defaults, "initial_transform": [], "center_xyz": []}
+    input_help = {
+        **_MedicalRegistration.input_help,
+        "initial_transform": "Optional starting fixed-to-moving matrix from a preceding block.",
+    }
+    output_help = {
+        **_MedicalRegistration.output_help,
+        "info": "Seed matrix, center, translation, principal stretches, determinant and metrics.",
+    }
+    parameter_help = {
+        **_MedicalRegistration.parameter_help,
+        "initial_transform": (
+            "Starting 3×3 or 4×4 homogeneous fixed-to-moving matrix. "
+            "A connected initial transform takes priority. Empty uses the initialization mode."
+        ),
+        "center_xyz": "Physical XY or XYZ optimizer pivot. Empty uses the fixed grid center.",
+        "input_alignment": (
+            "Match mask grids. Same ticket checks each mask and the initial transform "
+            "against its associated image."
+        ),
+    }
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        medical_affine(p["initial_transform"], "initial_transform")
+        if p["center_xyz"] != []:
+            medical_coordinate_rows([p["center_xyz"]], "center_xyz")
+
+    def _initial_transform(self, sitk, fixed, moving, inputs):
+        p = self.parameters
+        dimension = fixed.GetDimension()
+        fixed_center = _physical_center(fixed)
+        center = p["center_xyz"] or fixed_center.tolist()
+        if len(center) != dimension:
+            raise ValidationError("Affine center dimension must match the images", "center_xyz")
+        matrix = medical_affine(
+            inputs.get("initial_transform", p["initial_transform"]), "initial_transform"
+        )
+        if "initial_transform" in inputs:
+            require_matching_medical_ticket(self, "initial_transform", "moving")
+            if matrix is None:
+                raise ValidationError(
+                    "The connected initial transform is empty", "initial_transform"
+                )
+        transform = medical_affine_transform(
+            sitk, matrix, dimension, "initial_transform", center=center
+        )
+        if matrix is None:
+            if p["initialization"] == "geometry_centers":
+                translation = (_physical_center(moving) - fixed_center).tolist()
+            else:
+                translation = self._explicit_offset(dimension)
+            transform.SetTranslation(translation)
+        return transform
+
+    def _transform_fields(self, sitk, transform):
+        dimension = transform.GetDimension()
+        matrix = np.eye(dimension + 1)
+        linear = np.asarray(transform.GetMatrix()).reshape(dimension, dimension)
+        matrix[:-1, :-1] = linear
+        matrix[:-1, -1] = transform.TransformPoint([0.0] * dimension)
+        determinant = float(np.linalg.det(linear))
+        if not math.isfinite(determinant) or determinant == 0:
+            raise ValidationError("Affine transform must have a finite nonzero determinant")
+        return matrix, {
+            "center_xyz": list(transform.GetCenter()),
+            "translation_xyz": list(transform.GetTranslation()),
+            "principal_stretches": np.linalg.svd(linear, compute_uv=False).tolist(),
+            "determinant": determinant,
+        }
