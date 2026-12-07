@@ -152,6 +152,21 @@ def validate_native(image):
     validate_metadata({"model": META_MODEL, **geometry(image)})
 
 
+def medical_float_input(sitk, image):
+    """Convert a scalar image for real-valued filters with exact input intensities."""
+    if image.GetPixelIDTypeAsString().startswith("vector"):
+        raise ValidationError("Use a scalar medical image", "image")
+    values = sitk.GetArrayViewFromImage(image)
+    low, high = values.min(), values.max()
+    if not math.isfinite(low) or not math.isfinite(high):
+        raise ValidationError("Use finite input intensities", "image")
+    wide_integer = values.dtype.kind in "iu" and values.dtype.itemsize >= 4
+    if wide_integer and (int(low) < -(2**53) or int(high) > 2**53):
+        raise ValidationError("Use integer intensities within ±2^53 for exact conversion", "image")
+    pixel_id = sitk.sitkFloat64 if wide_integer or values.dtype == np.float64 else sitk.sitkFloat32
+    return image if image.GetPixelID() == pixel_id else sitk.Cast(image, pixel_id)
+
+
 def geometry(image):
     return {
         "dimension": image.GetDimension(),

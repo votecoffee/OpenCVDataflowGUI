@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u00b7 Task04 Hippocampus",
+      "description": "Task04 Hippocampus MRI from Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). View gradient magnitude, signed Laplacian and signed Laplacian of Gaussian on the same physical MRI slice. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gradient",
+      "type": "sitk.gradient",
+      "name": "Find gradient magnitude and signed components",
+      "description": "Compute gradient magnitude and signed XYZ components on a medical image.",
+      "parameters": {
+        "method": "finite_difference",
+        "spacing_mode": "physical",
+        "sigma": 1.0,
+        "normalize_across_scale": false,
+        "input_alignment": "same_ticket",
+        "component_frame": "physical"
+      },
+      "position": [
+        345,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "output_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "gradient",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "laplacian",
+      "type": "sitk.laplacian",
+      "name": "Compute the direct Laplacian",
+      "description": "Compute a signed Laplacian directly or after recursive Gaussian smoothing.",
+      "parameters": {
+        "method": "finite_difference",
+        "spacing_mode": "physical",
+        "sigma": 1.0,
+        "normalize_across_scale": false,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        345,
+        265
+      ],
+      "exposed_inputs": [
+        "image",
+        "output_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "log",
+      "type": "sitk.laplacian",
+      "name": "Compute Laplacian of Gaussian at sigma 1",
+      "description": "Compute a signed Laplacian directly or after recursive Gaussian smoothing.",
+      "parameters": {
+        "method": "gaussian",
+        "spacing_mode": "physical",
+        "sigma": 1.0,
+        "normalize_across_scale": true,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        345,
+        530
+      ],
+      "exposed_inputs": [
+        "image",
+        "output_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gradient_view",
+      "type": "sitk.review_plane",
+      "name": "Review gradient magnitude",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 0,
+        "window_upper": 65,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        730,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "laplacian_view",
+      "type": "sitk.review_plane",
+      "name": "Review signed Laplacian",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": -50,
+        "window_upper": 50,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        730,
+        265
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "log_view",
+      "type": "sitk.review_plane",
+      "name": "Review signed Laplacian of Gaussian",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": -50,
+        "window_upper": 50,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        730,
+        530
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "gradient",
+      "input": "image"
+    },
+    {
+      "source": "gradient",
+      "output": "image",
+      "target": "gradient_view",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "laplacian",
+      "input": "image"
+    },
+    {
+      "source": "laplacian",
+      "output": "image",
+      "target": "laplacian_view",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "log",
+      "input": "image"
+    },
+    {
+      "source": "log",
+      "output": "image",
+      "target": "log_view",
+      "input": "image"
+    }
+  ]
+}

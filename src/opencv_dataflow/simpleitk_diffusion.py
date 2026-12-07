@@ -9,6 +9,7 @@ from .parameter_validation import NumericRange, ValidationError
 from .simpleitk_image import (
     MedicalImage,
     image_metadata,
+    medical_float_input,
     require_medical,
     set_information,
     sitk_module,
@@ -21,20 +22,6 @@ _FILTERS = {
 }
 _MAX_VOXEL_ITERATIONS = 200_000_000
 _POSITIVE = NumericRange(math.nextafter(0.0, 1.0))
-
-
-def _floating_input(sitk, image):
-    if image.GetPixelIDTypeAsString().startswith("vector"):
-        raise ValidationError("Anisotropic diffusion needs a scalar medical image", "image")
-    values = sitk.GetArrayViewFromImage(image)
-    low, high = values.min(), values.max()
-    if not math.isfinite(low) or not math.isfinite(high):
-        raise ValidationError("Anisotropic diffusion needs finite input intensities", "image")
-    wide_integer = values.dtype.kind in "iu" and values.dtype.itemsize >= 4
-    if wide_integer and (int(low) < -(2**53) or int(high) > 2**53):
-        raise ValidationError("Use integer intensities within ±2^53 for exact conversion", "image")
-    pixel_id = sitk.sitkFloat64 if wide_integer or values.dtype == np.float64 else sitk.sitkFloat32
-    return image if image.GetPixelID() == pixel_id else sitk.Cast(image, pixel_id)
 
 
 class MedicalAnisotropicDiffusion(Block):
@@ -92,7 +79,7 @@ class MedicalAnisotropicDiffusion(Block):
     def process(self, inputs):
         sitk, p = sitk_module(), self.parameters
         source = require_medical(inputs["image"])
-        image = _floating_input(sitk, source)
+        image = medical_float_input(sitk, source)
         iterations = int(p["iterations"])
         if image.GetNumberOfPixels() * iterations > _MAX_VOXEL_ITERATIONS:
             raise ValidationError(

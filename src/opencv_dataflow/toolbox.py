@@ -286,6 +286,8 @@ _NATIVE_NAMES = {
     "sitk.anisotropic_diffusion": ("GradientAnisotropicDiffusion", "CurvatureAnisotropicDiffusion"),
     "sitk.bilateral": ("BilateralImageFilter", "edge-preserving smoothing"),
     "sitk.median": ("MedianImageFilter", "impulse denoising"),
+    "sitk.gradient": ("GradientImageFilter", "GradientRecursiveGaussian", "gradient magnitude"),
+    "sitk.laplacian": ("LaplacianImageFilter", "LaplacianRecursiveGaussian", "LoG"),
     "sitk.label_statistics": (
         "LabelShapeStatisticsImageFilter",
         "LabelIntensityStatisticsImageFilter",

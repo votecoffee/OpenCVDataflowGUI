@@ -31,6 +31,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Correct MRI intensity bias](n4_bias_correction/README.md) | Fit a masked N4 field on a smaller grid and review original and corrected intensities at the same scale. |
 | [Compare MRI smoothing methods](anisotropic_diffusion/README.md) | Compare native gradient diffusion and Gaussian smoothing on the same physical MRI plane. |
 | [Compare bilateral and median MRI smoothing](bilateral_median/README.md) | Review filters with physical distance and voxel neighborhood controls, using a common MRI display window. |
+| [Compare MRI derivative responses](image_derivatives/README.md) | Review gradient magnitude, signed Laplacian and LoG on one physical MRI slice. |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |

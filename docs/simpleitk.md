@@ -46,6 +46,8 @@ which extra to install.
 | `sitk.anisotropic_diffusion` | Smooth scalar images with gradient or curvature diffusion and spacing-aware steps |
 | `sitk.bilateral` | Smooth by physical distance and intensity similarity |
 | `sitk.median` | Replace intensities by a voxel or physical box median while preserving pixel type |
+| `sitk.gradient` | Compute gradient magnitude and signed components, with optional Gaussian smoothing |
+| `sitk.laplacian` | Compute the signed direct Laplacian or Laplacian of Gaussian |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -251,6 +253,30 @@ Neighbors outside the mask still contribute to the filter result.
 [SimpleITK bilateral](https://simpleitk.org/doxygen/v2_5/html/classitk_1_1simple_1_1BilateralImageFilter.html)
 · [SimpleITK median](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1MedianImageFilter.html)
 · [MRI comparison](<../examples/SimpleITK Tools/bilateral_median/README.md>).
+
+## Measure medical image derivatives
+
+**Medical gradient** (`sitk.gradient`) returns the Float32 gradient
+magnitude on **Image** and signed XYZ components on **Gradient**. In 2D
+the vector has two components. Choose **Physical** for the component frame
+to rotate components by the image direction, or **Image axes** to keep
+the components along each image axis.
+
+**Medical Laplacian** (`sitk.laplacian`) returns a signed response. Use
+**Finite difference** for direct derivatives or **Gaussian** for native
+recursive Gaussian derivatives. Gaussian mode on the Laplacian block is
+Laplacian of Gaussian (LoG). **Sigma** uses the selected spacing units and
+**Normalize across scale** enables native scale normalization. Gaussian
+derivatives need at least four samples along each axis.
+
+In both blocks, **Physical** spacing scales derivatives by the image
+spacing. **Voxel** treats every axis as unit spacing. Outputs preserve the
+source grid in either mode. A same-grid integer **Output mask** zeros
+the responses outside its nonzero region after the full image is filtered.
+[SimpleITK gradient](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1GradientImageFilter.html)
+· [SimpleITK Gaussian gradient](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1GradientRecursiveGaussianImageFilter.html)
+· [SimpleITK LoG](https://simpleitk.org/doxygen/v2_5/html/classitk_1_1simple_1_1LaplacianRecursiveGaussianImageFilter.html)
+· [MRI derivative example](<../examples/SimpleITK Tools/image_derivatives/README.md>).
 
 ## Resample an image onto a reference grid
 

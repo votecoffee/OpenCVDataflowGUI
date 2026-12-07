@@ -17806,6 +17806,25 @@ Input `potential` — Optional same-grid potential in [0, 1]. Values near zero s
 | `max_rms_error` | `0.01` | Value must be a finite number at least 0. Stop early when the RMS change of the evolving field is small enough. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
 
+## Medical gradient (`sitk.gradient`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical intensities.
+
+Input `output_mask` — Zero derivative outputs at zero mask voxels after full-image filtering.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"finite_difference"` | `finite_difference`, `gaussian` Use a direct finite difference or a recursive derivative of a Gaussian. |
+| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing or treat the image axes as unit voxels. |
+| `sigma` | `1.0` | Value must be a finite number between 1e-06 and 10000. Gaussian standard deviation in the selected spacing units. |
+| `normalize_across_scale` | `false` | Scale-normalize the native Gaussian derivative. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+| `component_frame` | `"physical"` | `physical`, `image_axes` Rotate vector components by image direction or keep native image axes. |
+
 ## Voxel index to physical point (`sitk.index_to_physical`)
 
 Image processing / Geometry
@@ -17955,6 +17974,24 @@ Input `labels_e` — Aligned scalar integer labels with the same ID meanings.
 | `tie_break` | `"undecided"` | `undecided`, `input_order` For plurality ties, use the undecided label or the first tied vote by port. |
 | `undecided_label` | `0` | Label to write where the configured rule has no winner. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
+## Medical Laplacian (`sitk.laplacian`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical intensities.
+
+Input `output_mask` — Zero derivative outputs at zero mask voxels after full-image filtering.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"finite_difference"` | `finite_difference`, `gaussian` Use a direct finite difference or a recursive derivative of a Gaussian. |
+| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing or treat the image axes as unit voxels. |
+| `sigma` | `1.0` | Value must be a finite number between 1e-06 and 10000. Gaussian standard deviation in the selected spacing units. |
+| `normalize_across_scale` | `false` | Scale-normalize the native Gaussian derivative. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
 
 ## Medical median smoothing (`sitk.median`)
 

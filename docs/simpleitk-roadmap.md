@@ -67,11 +67,12 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   fits positive samples using a wired or automatic mask, shrink factors and
   per-level convergence controls. It returns the fitted field and corrected
   full-resolution MRI. A controlled fixture checks known multiplicative bias.
-- [ ] SI-21: [Gradient and curvature diffusion](simpleitk.md#smooth-medical-images-with-anisotropic-diffusion)
+- [x] SI-21: [Gradient and curvature diffusion](simpleitk.md#smooth-medical-images-with-anisotropic-diffusion)
   support physical or unit-voxel spacing, bounded time steps and an MRI comparison.
   [Bilateral and median](simpleitk.md#apply-bilateral-or-median-smoothing)
   expose physical sigma or physical and voxel radii on 2D and 3D grids.
-  LoG, gradient and Laplacian tools remain.
+  [Gradient, Laplacian and LoG](simpleitk.md#measure-medical-image-derivatives)
+  add physical and voxel derivatives, signed components and a real MRI comparison.
 - [x] SI-22: [Binary and grayscale morphology](simpleitk.md#morphology-and-connected-components)
   uses 2D or 3D voxel and physical radii. Native connected components support
   face and full connectivity, minimum size and relabel ordering. The MRI

@@ -12,6 +12,7 @@ from .core import Block, Port, Result
 from .images import ImageArray
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, frame
+from .simpleitk_derivatives import MedicalGradient, MedicalLaplacian
 from .simpleitk_diffusion import MedicalAnisotropicDiffusion
 from .simpleitk_fast_marching import MedicalFastMarching
 from .simpleitk_geodesic import MedicalGeodesicContour
@@ -996,6 +997,8 @@ SIMPLEITK_BLOCKS = (
     MedicalAnisotropicDiffusion,
     MedicalBilateral,
     MedicalMedian,
+    MedicalGradient,
+    MedicalLaplacian,
     MedicalMorphology,
     MedicalConnectedComponents,
     MedicalRegionGrow,
