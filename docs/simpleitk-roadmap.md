@@ -65,7 +65,9 @@ physical grid construction and medical image interoperability.
     checks core occupancy, geometry and the replay traversal before emitting a bounded full volume.
     The public MRI example matches the independently calculated whole-volume threshold.
   - [ ] Qualify additional streamable volume formats.
-  - [ ] Select 4D time frames and record their source-axis and component semantics.
+  - [x] [Select 4D time frames](simpleitk.md#read-medical-time-frames) with explicit
+    indices, stride, temporal coordinates and units, and unchanged spatial pixel
+    components. Supports native MetaImage streaming and bounded NIfTI fallback.
 
 Exit: a public multi-series or multi-volume dataset replays without changing patient,
 series, slice or physical-frame associations; metadata exports remain bound to the

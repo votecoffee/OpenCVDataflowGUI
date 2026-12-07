@@ -29,7 +29,7 @@ _MIB = 1024**2
 _MAX_HEADER_BYTES = _MIB
 
 
-def _inspect_inline_header(path):
+def inspect_inline_metaimage(path):
     """Check the storage layout before the native reader can resolve any payload files."""
     if path.suffix.lower() != ".mha" or not stat.S_ISREG(path.stat().st_mode):
         raise ValidationError("Choose an uncompressed inline .mha file", "path")
@@ -101,7 +101,7 @@ class _TilePlan:
 
 
 def _plan_tiles(sitk, path, parameters):
-    stamp, stored_bytes = _inspect_inline_header(path)
+    stamp, stored_bytes = inspect_inline_metaimage(path)
     reader = _reader(sitk, path)
     reader.ReadImageInformation()
     if not reader.CanStreamRead():

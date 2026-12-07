@@ -130,7 +130,7 @@ def _fingerprint(path, *, snapshot=None, limit=MAX_BYTES):
     return {"sha256": digestor.hexdigest(), "bytes": size}
 
 
-def _has_inline_pixels(path, suffix):
+def has_inline_medical_pixels(path, suffix):
     if suffix in (".nii", ".nii.gz"):
         opener = gzip.open if suffix == ".nii.gz" else Path.open
         with opener(path, "rb") as stream:
@@ -160,7 +160,7 @@ def _has_inline_pixels(path, suffix):
 
 
 def _paired_reader(sitk, path, suffix, metadata):
-    if not _has_inline_pixels(path, suffix):
+    if not has_inline_medical_pixels(path, suffix):
         raise ValidationError("Medical sidecars require self-contained image pixels", "path")
     reader = medical_file_reader(sitk, path, image_io=_IMAGE_IO[suffix])
     if list(reader.GetSize()) != metadata["size_xyz"] or (

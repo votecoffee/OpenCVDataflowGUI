@@ -650,6 +650,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Read paired DICOM MRI series](<SimpleITK Tools/dicom_series/README.md>) | Choose a Series Instance UID and reconstruct a volume from physically ordered slices. |
 | [Replay paired MRI cases](<SimpleITK Tools/volume_replay/README.md>) | Use Run All with paired images and labels, filename tickets and per-case overlap. |
 | [Replay and assemble overlapping MRI tiles](<SimpleITK Tools/tiled_mri/README.md>) | Read eight bounded tiles, trim their halos and assemble a thresholded volume on its physical grid. |
+| [Replay BOLD fMRI time frames](<SimpleITK Tools/fmri_time_frames/README.md>) | Select 3D frames from a 4D excerpt and inspect the source time and unchanged spatial grid. |
 | [Restore medical metadata from a verified sidecar](<SimpleITK Tools/metadata_sidecar/README.md>) | Verify NIfTI bytes before restoring the original geometry and tags. |
 | [Recover a local MRI deformation](<SimpleITK Tools/bspline_registration/README.md>) | Fit a local B-spline deformation and apply the resulting physical displacement to expert labels. |
 | [Inspect MRI deformation quality](<SimpleITK Tools/jacobian_diagnostics/README.md>) | Measure a displacement field and review regions outside the allowed determinant range. |

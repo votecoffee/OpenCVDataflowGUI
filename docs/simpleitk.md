@@ -20,6 +20,7 @@ which extra to install.
 | `input.simpleitk` | Read a single 2D image or 3D volume using native medical I/O |
 | `input.simpleitk_cases` | [Replay an ordered medical case set](#replay-paired-medical-volumes) with one ticket per row |
 | `input.simpleitk_dicom_series` | Select and read a checked DICOM stack on its native physical grid |
+| `input.simpleitk_frames` | [Select and replay spatial frames from a 4D medical time series](#read-medical-time-frames) |
 | `input.simpleitk_tiles` | [Stream bounded volume tiles](#replay-medical-volume-tiles) from an uncompressed MetaImage |
 | `output.simpleitk` | Exclusively create a new `.nii`, `.nii.gz`, `.mha` or `.nrrd` file |
 | `sitk.to_opencv` | Extract a 2D scalar/color image or a selected physical volume slice; expose bridge metadata |
@@ -142,6 +143,35 @@ shows the case and reference label overlays and reports overlap for each ticket.
 Use `opencv-dataflow-api run <project> --all-images --report <new-file.json>`
 to capture per-case results. For sets over 1,000 rows, set `--max-runs` at
 least as high as the number of rows.
+
+## Read medical time frames
+
+Add **SimpleITK → I/O → Read medical time frames** and select a native
+4D XYZT image. **First frame** and the filename ticket use zero-based
+indices in the selected file. **Frame count** defaults to one. Use zero
+to continue through the last frame and **Frame stride** to skip frames.
+**Run All** reads the selected range from the beginning.
+
+The source supports uncompressed inline `.mha` and single-file NIfTI
+`.nii/.nii.gz`. **Require streaming** accepts only files the native reader
+can stream. **Stream or bounded** can also use a full-source decode to
+extract a NIfTI frame. **Maximum decode MiB** limits decoded sample bytes
+for each read, and **Maximum replay MiB** limits the sum per traversal.
+With full-source decoding, that sum counts a full source for every
+selected frame. Runtime copies, previews and native overhead have
+separate memory costs. [SimpleITK ImageFileReader](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageFileReader.html).
+
+Each output is a 3D native volume with the original spatial geometry and
+pixel component count. **Info** and the image's `medical_time` payload
+carry the source XYZT geometry, actual source-frame index and time
+coordinate. For MetaImage, choose **Metaimage time unit** to label the
+source time coordinates. For NIfTI, SimpleITK normalizes declared seconds,
+milliseconds and microseconds to seconds. Undeclared time units remain
+unspecified. Frequency axes and 4D transforms that couple time with
+XYZ are rejected.
+
+The [OpenNeuro BOLD example](<../examples/SimpleITK Tools/fmri_time_frames/README.md>)
+uses real fMRI to replay two frames from a four-frame excerpt.
 
 ## Replay medical volume tiles
 
@@ -1067,9 +1097,10 @@ conventions remain native SimpleITK conventions; no extra RAS/LPS conversion is
 silently applied. [Official image concepts](https://simpleitk.readthedocs.io/en/release/fundamentalConcepts.html),
 [array order and image details](https://insightsoftwareconsortium.github.io/SimpleITK-Notebooks/Python_html/03_Image_Details.html).
 
-The current boundary supports 2D/3D real scalar/vector images, up to 16 components,
-32 million samples and 256 MiB per image. Complex/RLE-label/4D images need explicit
-conversion or future tools. Integer and floating sample types stay unchanged in
+The native connection type supports 2D/3D real scalar/vector images, up to 16
+components, 32 million samples and 256 MiB per image. Use **Read medical
+time frames** to select a 3D frame from a 4D source. Complex and run-length
+label images need explicit conversion. Integer and floating sample types stay unchanged in
 the bridge. Individual OpenCV blocks retain their own dtype/channel requirements;
 window/cast explicitly where needed. RGB/RGBA vectors require an explicit mode,
 or select one component of a general vector. A 3D extraction selects X, Y or Z
@@ -1147,4 +1178,4 @@ integer label types. Fractional probability maps are rejected.
 
 The [medical roadmap](simpleitk-roadmap.md) records the qualified processing,
 registration, acquisition and review workflows. Remaining acquisition work
-includes more streamable formats and explicit 4D and time-axis selection.
+includes qualifying more streamable volume formats.

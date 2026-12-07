@@ -82,6 +82,7 @@ from .simpleitk_sidecars import (
 )
 from .simpleitk_tile_assembly import AssembleMedicalTiles, TrimMedicalTile
 from .simpleitk_tiles import ReadMedicalTiles
+from .simpleitk_time import ReadMedicalFrames
 from .simpleitk_transforms import (
     ComposeMedicalTransforms,
     LoadMedicalTransform,
@@ -1062,6 +1063,7 @@ SIMPLEITK_BLOCKS = (
     ReadMedicalImage,
     ReadMedicalCases,
     ReadDicomSeries,
+    ReadMedicalFrames,
     ReadMedicalTiles,
     TrimMedicalTile,
     AssembleMedicalTiles,

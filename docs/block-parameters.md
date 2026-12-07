@@ -9399,6 +9399,26 @@ Ticket mode and fixed value are common inspector controls.
 | `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum error in physical slice positions and spacing in mm. |
 | `extra_tags` | `[]` | Up to 16 public DICOM keys in lowercase group\|element notation. |
 
+## Read medical time frames (`input.simpleitk_frames`)
+
+Input / I/O
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Four-dimensional inline uncompressed .mha or single-file .nii/.nii.gz in XYZT order. |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `first_frame` | `0` | Value must be a whole number between 0 and 2.14748e+09. Zero-based index of the first selected time frame. |
+| `frame_count` | `1` | Value must be a whole number between 0 and 4096. Number of frames to read. Zero selects all reachable frames through the end. |
+| `frame_stride` | `1` | Value must be a whole number between 1 and 2.14748e+09. Number of source frames to advance per activation. |
+| `repeat` | `"stop"` | `stop`, `loop` Stop after the selected frames or loop. Reset flow state to reopen the source. |
+| `metaimage_time_unit` | `"unspecified"` | `unspecified`, `seconds`, `milliseconds`, `microseconds` Assign the unit of the MetaImage time coordinates without rescaling. |
+| `read_policy` | `"stream_or_bounded"` | `stream_or_bounded`, `require_streaming` Require native streaming or permit a bounded full-source decode. |
+| `maximum_decode_mib` | `128` | Value must be a whole number between 1 and 256. Decoded sample bytes per read, including the full source when needed. |
+| `maximum_replay_mib` | `4096` | Value must be a whole number between 1 and 65536. Total decoded sample bytes for one traversal, including fallback reads. |
+
 ## Replay medical volume tiles (`input.simpleitk_tiles`)
 
 Input / I/O
