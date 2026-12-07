@@ -36,6 +36,7 @@ which extra to install.
 | `sitk.connected_components` | Label connected foreground and optionally sort or remove small objects |
 | `sitk.region_grow` | Grow regions from voxel or physical seeds using threshold, neighborhood, or confidence criteria |
 | `sitk.fast_marching` | Propagate a front through a speed image and return arrival times and a reached mask |
+| `sitk.geodesic_contour` | Evolve a mask or signed level set toward edges in a 2D or 3D image |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -317,6 +318,31 @@ the reached sample count and effective seed indices. Both images retain the
 speed image's grid, tags and ticket.
 [SimpleITK FastMarchingImageFilter](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1FastMarchingImageFilter.html)
 · [MRI fast-marching example](<../examples/SimpleITK Tools/fast_marching/README.md>).
+
+## Evolve a geodesic active contour
+
+Connect the source medical image to **Image** and the starting region to
+**Initial** on **Medical geodesic active contour** (`sitk.geodesic_contour`).
+Use a same-grid integer mask with a nonzero foreground or choose
+**Signed level set** for a field with nonpositive values inside and positive
+values outside. In mask mode, the block computes a signed distance using
+voxel spacing. **Same ticket** also compares known tickets across inputs.
+
+By default, the block derives an edge potential from image gradients.
+**Gradient sigma** smooths the gradient in physical units. Set it to zero
+to use the unsmoothed gradient. At **Edge scale**, the potential is 0.5.
+The potential approaches one in flat areas and approaches zero at strong
+edges. You can instead wire a same-grid **Potential** image in `[0, 1]`.
+
+**Propagation** expands the contour when positive and contracts it when
+negative with **Reverse expansion** off. **Curvature** controls smoothing
+and **Advection** weights attraction toward edges. You can stop evolution
+with the iteration cap or the RMS change threshold. The block returns a
+UInt8 mask, the Float32 signed level set and the Float32 potential used.
+**Info** gives the iteration count, final RMS change, whether it met the
+threshold, potential source and segmented sample count.
+[SimpleITK geodesic active contour](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1GeodesicActiveContourLevelSetImageFilter.html)
+· [MRI contour example](<../examples/SimpleITK Tools/geodesic_contour/README.md>).
 
 ## Physical images and array order
 

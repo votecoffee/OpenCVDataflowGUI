@@ -77,13 +77,17 @@ def validate_label_settings(p):
         raise ValidationError("Enter a length unit of up to 64 characters", "length_unit")
 
 
-def aligned_medical_input(block, labels, inputs, name):
+def aligned_medical_input(block, reference, inputs, name):
     native = require_medical(inputs[name])
-    if not same_geometry(labels, native, tolerance=0.0):
-        raise ValidationError(f"{name.capitalize()} must share the exact label grid", name)
-    a = block.input_payloads[block.payload_reference].get("ticket")
+    reference_name = block.payload_reference
+    if not same_geometry(reference, native, tolerance=0.0):
+        grid = "label" if reference_name == "labels" else "reference"
+        raise ValidationError(f"{name.capitalize()} must share the exact {grid} grid", name)
+    a = block.input_payloads[reference_name].get("ticket")
     b = block.input_payloads[name].get("ticket")
     if block.parameters["input_alignment"] == "same_ticket" and a is not None and b is not None:
         if ticket_key(a) != ticket_key(b):
-            raise ValidationError(f"{name.capitalize()} and labels have different tickets", name)
+            raise ValidationError(
+                f"{name.capitalize()} and {reference_name} have different tickets", name
+            )
     return native

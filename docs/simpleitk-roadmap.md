@@ -70,12 +70,14 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   uses 2D or 3D voxel and physical radii. Native connected components support
   face and full connectivity, minimum size and relabel ordering. The MRI
   example opens a supplied expert label and measures the retained component.
-- [ ] SI-23: [Seeded region growing](simpleitk.md#grow-medical-regions-from-seed-points)
+- [x] SI-23: [Seeded region growing](simpleitk.md#grow-medical-regions-from-seed-points)
   now supports connected threshold, neighborhood connected and confidence
   connected with voxel or physical seeds.
   [Fast marching](simpleitk.md#measure-front-arrival-with-fast-marching) adds
   speed-weighted arrival times and a reached mask with a real MRI example.
-  Native geodesic/level-set segmentation remains.
+  [Native geodesic level-set segmentation](simpleitk.md#evolve-a-geodesic-active-contour)
+  evolves a starting region toward edges and reports the signed field,
+  final mask and RMS change. The MRI example compares overlap before and after.
 - [ ] SI-24: Multi-Otsu, label selection, label voting/fusion, masking and label-safe composition.
 - [x] SI-25: [Native per-label physical measurements](simpleitk.md#measure-label-shape-and-intensity)
   include shape and intensity statistics, surface estimates, centroids, index

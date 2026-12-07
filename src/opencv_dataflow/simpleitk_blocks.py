@@ -13,6 +13,7 @@ from .images import ImageArray
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, frame
 from .simpleitk_fast_marching import MedicalFastMarching
+from .simpleitk_geodesic import MedicalGeodesicContour
 from .simpleitk_image import (
     MAX_BYTES,
     MEDICAL_COORDINATE_MODEL,
@@ -982,6 +983,7 @@ SIMPLEITK_BLOCKS = (
     MedicalConnectedComponents,
     MedicalRegionGrow,
     MedicalFastMarching,
+    MedicalGeodesicContour,
     MedicalLabelOverlap,
     MedicalLabelStatistics,
     MedicalLabelBoundaries,

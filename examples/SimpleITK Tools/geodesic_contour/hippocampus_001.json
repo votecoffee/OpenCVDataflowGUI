@@ -1,0 +1,380 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "speed",
+      "type": "sitk.threshold",
+      "name": "Make a uniform speed image",
+      "description": "Set both binary-threshold outputs to one to make a uniform-speed volume.",
+      "parameters": {
+        "lower": 40,
+        "upper": 44,
+        "inside": 1,
+        "outside": 1
+      },
+      "position": [
+        330,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "seed",
+      "type": "sitk.index_to_physical",
+      "name": "Locate starting point on the MRI",
+      "parameters": {
+        "rows": [
+          [
+            18,
+            37,
+            11
+          ]
+        ],
+        "frame_id": "msd:hippocampus_001",
+        "fail_if_outside": false
+      },
+      "position": [
+        330,
+        275
+      ],
+      "exposed_inputs": [
+        "image",
+        "coordinates"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside",
+        "inside_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "front",
+      "type": "sitk.fast_marching",
+      "name": "Create the starting region",
+      "description": "Propagate a front on a physical grid and return a reached mask and arrival times.",
+      "parameters": {
+        "seeds_xyz": [],
+        "seed_space": "index",
+        "frame_id": "msd:hippocampus_001",
+        "stop_time": 3.5,
+        "normalization_factor": 1.0,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        660,
+        0
+      ],
+      "exposed_inputs": [
+        "speed",
+        "seeds",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "arrival",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.review_plane",
+      "name": "Overlay evolved contour on the MRI",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "msd:hippocampus_001",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        1315,
+        -215
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u00b7 Task04 Hippocampus",
+      "description": "Task04 Hippocampus MRI and expert labels from Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). Start with a small seed region and evolve it toward edges in the MRI. Expert labels feed only the two overlap checks. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "contour",
+      "type": "sitk.geodesic_contour",
+      "name": "Evolve contour toward MRI edges",
+      "description": "Evolve a starting mask or level set toward edges in a 2D or 3D medical image.",
+      "parameters": {
+        "initial_mode": "mask",
+        "gradient_sigma": 0.8,
+        "edge_scale": 5.0,
+        "propagation": 1.2,
+        "curvature": 0.2,
+        "advection": 0.5,
+        "reverse_expansion": false,
+        "max_iterations": 40,
+        "max_rms_error": 0.01,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        990,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "initial",
+        "potential"
+      ],
+      "exposed_outputs": [
+        "image",
+        "level_set",
+        "potential",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Read expert labels for comparison",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        610
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "before",
+      "type": "sitk.label_overlap",
+      "name": "Measure starting overlap",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        980,
+        325
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "after",
+      "type": "sitk.label_overlap",
+      "name": "Measure evolved overlap",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1315,
+        315
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "speed",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "seed",
+      "input": "image"
+    },
+    {
+      "source": "speed",
+      "output": "image",
+      "target": "front",
+      "input": "speed"
+    },
+    {
+      "source": "seed",
+      "output": "coordinates",
+      "target": "front",
+      "input": "seeds"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "seed",
+      "output": "coordinates",
+      "target": "review",
+      "input": "center"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "contour",
+      "input": "image"
+    },
+    {
+      "source": "front",
+      "output": "image",
+      "target": "contour",
+      "input": "initial"
+    },
+    {
+      "source": "contour",
+      "output": "image",
+      "target": "review",
+      "input": "labels"
+    },
+    {
+      "source": "front",
+      "output": "image",
+      "target": "before",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "before",
+      "input": "reference"
+    },
+    {
+      "source": "contour",
+      "output": "image",
+      "target": "after",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "after",
+      "input": "reference"
+    }
+  ]
+}
