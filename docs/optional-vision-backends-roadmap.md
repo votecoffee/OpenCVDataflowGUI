@@ -207,6 +207,10 @@ including encoder finalization.
 
 ## VB-11 — pydicom
 
+The [SimpleITK/GDCM source](simpleitk.md#read-a-dicom-series) now reads
+validated single-frame stacks. The pydicom work covers the additional
+inspection and frame-decoding paths below.
+
 Add metadata inspection and explicit series selection. Read pixels through
 the applicable transfer-syntax decoder and assemble selected frames into
 the [SimpleITK physical image contract](simpleitk.md). Order slices by image

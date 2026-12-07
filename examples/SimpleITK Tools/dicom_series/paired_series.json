@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "PROTEAS DICOM reconstruction",
+      "description": "Real cropped baseline and first follow-up T1 MRI from Flouri et al., PROTEAS case P40. The sources are CC BY 4.0 (Zenodo 10.5281/zenodo.23171182). This example encodes their voxel samples into classic DICOM with generated UIDs and headers. See README for attribution.",
+      "parameters": {},
+      "position": [
+        0,
+        -210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "baseline",
+      "type": "input.simpleitk_dicom_series",
+      "name": "Read baseline series",
+      "description": "Load one checked DICOM stack as a physical SimpleITK volume.",
+      "parameters": {
+        "directory": "data",
+        "path_base": "project",
+        "series_uid": "2.25.312635768893582507217573511969156430838",
+        "position_tolerance_mm": 0.01,
+        "extra_tags": [
+          "0008|103e"
+        ]
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "slices",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "baseline_view",
+      "type": "sitk.review_plane",
+      "name": "Review baseline volume",
+      "description": "Sample a 3D medical volume and review labels and physical landmarks on the plane.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 64,
+        "height": 56,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "auto",
+        "window_lower": 0.0,
+        "window_upper": 255.0,
+        "label": 1,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        320,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "followup",
+      "type": "input.simpleitk_dicom_series",
+      "name": "Read followup series",
+      "description": "Load one checked DICOM stack as a physical SimpleITK volume.",
+      "parameters": {
+        "directory": "data",
+        "path_base": "project",
+        "series_uid": "2.25.40190568475022329037174587885669660052",
+        "position_tolerance_mm": 0.01,
+        "extra_tags": [
+          "0008|103e"
+        ]
+      },
+      "position": [
+        0,
+        230
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "slices",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "followup_view",
+      "type": "sitk.review_plane",
+      "name": "Review followup volume",
+      "description": "Sample a 3D medical volume and review labels and physical landmarks on the plane.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 64,
+        "height": 56,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "auto",
+        "window_lower": 0.0,
+        "window_upper": 255.0,
+        "label": 1,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        320,
+        230
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "baseline",
+      "output": "image",
+      "target": "baseline_view",
+      "input": "image"
+    },
+    {
+      "source": "followup",
+      "output": "image",
+      "target": "followup_view",
+      "input": "image"
+    }
+  ]
+}

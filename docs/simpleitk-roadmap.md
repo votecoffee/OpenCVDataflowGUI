@@ -34,12 +34,15 @@ No broad regression suite was repeated for this increment.
 
 ## M2 — Acquisition, metadata persistence and volume review
 
-The [pydicom integration](optional-vision-backends-roadmap.md#vb-11--pydicom)
-covers DICOM tag inspection and frame decoding. This milestone owns physical
-grid construction and medical image interoperability.
+The planned [pydicom integration](optional-vision-backends-roadmap.md#vb-11--pydicom)
+covers deeper DICOM tag inspection and frame decoding. This milestone owns
+physical grid construction and medical image interoperability.
 
-- [ ] SI-13: Explicit DICOM series selection and GDCM ordering; per-slice tags,
-  mixed/inconsistent spacing/orientation detection and series identity.
+- [x] SI-13: [Read DICOM series](simpleitk.md#read-a-dicom-series) selects a
+  Series Instance UID and assembles classic single-frame files in GDCM order.
+  It verifies slice positions, in-plane spacing, orientation and series
+  identity, and reports ordered per-slice metadata. The paired MRI example
+  checks decoded samples against the corresponding public NIfTI crops.
 - [ ] SI-14: Lossless metadata sidecars bound to image hashes, conflict-safe paired
   publication/recovery and exact geometry/tag reload for restrictive file formats.
 - [ ] SI-15: Finite volume/image sets, filename tickets, paired label/reference inputs

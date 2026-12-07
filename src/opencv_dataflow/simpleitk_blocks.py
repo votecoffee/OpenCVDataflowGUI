@@ -14,6 +14,7 @@ from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, frame
 from .simpleitk_deformable import MedicalBSplineRegistration, displacement_transform
 from .simpleitk_derivatives import MedicalGradient, MedicalLaplacian
+from .simpleitk_dicom import ReadDicomSeries
 from .simpleitk_diffusion import MedicalAnisotropicDiffusion
 from .simpleitk_fast_marching import MedicalFastMarching
 from .simpleitk_geodesic import MedicalGeodesicContour
@@ -111,7 +112,7 @@ class ReadMedicalImage(MedicalTool):
     parameter_choices = {"path_base": ("project", "working_directory")}
     parameter_help = {
         "path": "Single 2D/3D medical image, such as NIfTI, MetaImage or NRRD. "
-        "DICOM series assembly is a separate planned tool."
+        "Use Read DICOM series for a directory of single-frame DICOM slices."
     }
     preview_safe = False
 
@@ -1033,6 +1034,7 @@ class MedicalLabelOverlap(MedicalTool):
 
 SIMPLEITK_BLOCKS = (
     ReadMedicalImage,
+    ReadDicomSeries,
     WriteMedicalImage,
     MedicalToOpenCV,
     OpenCVToMedical,

@@ -18,6 +18,7 @@ which extra to install.
 | Block ID | Purpose |
 | --- | --- |
 | `input.simpleitk` | Read a single 2D image or 3D volume using native medical I/O |
+| `input.simpleitk_dicom_series` | Select and read a checked DICOM stack on its native physical grid |
 | `output.simpleitk` | Exclusively create a new `.nii`, `.nii.gz`, `.mha` or `.nrrd` file |
 | `sitk.to_opencv` | Extract a 2D scalar/color image or a selected physical volume slice; expose bridge metadata |
 | `sitk.from_opencv` | Reconstruct a medical image using attached or explicitly wired bridge metadata |
@@ -68,6 +69,33 @@ See the generated [parameter reference](block-parameters.md) or
 values. New tools use the normal block executor: tickets, outcomes, validation,
 exceptions, timing, logging, nested graphs, previews for processing blocks and
 saved JSON/XML all follow the shared contracts.
+
+## Read a DICOM series
+
+Set **Directory** on **Read DICOM series**. A folder with one series
+can use a blank **Series UID**. When several series are found, the
+source lists their UIDs in **Info** and waits for an explicit choice
+before producing an image. Paste the desired Series Instance UID and
+run again. Relative paths use the project folder by default.
+
+GDCM orders the single-frame files by their physical slice positions.
+The reader checks the study, series and frame identities, sample
+format, image orientation, in-plane spacing, and all slice origins.
+The Z spacing comes from center-to-center positions. Duplicate planes,
+mixed geometry, irregular spacing, and tilted or drifting origins
+produce a validation error. **Position tolerance mm** controls physical
+grid checks. The reader accepts 2–2,048 scalar slices on one regular
+LPS grid, subject to the medical image allocation limits.
+[SimpleITK series reader](https://simpleitk.org/doxygen/v2_5/html/classitk_1_1simple_1_1ImageSeriesReader.html)
+· [DICOM Image Plane Module](https://dicom.nema.org/medical/dicom/2026c/output/chtml/part03/sect_C.7.6.2.html).
+
+**Image** retains GDCM-decoded samples and carries the series identity
+and source ticket. For formats with a modality rescale, the decoded
+values reflect that rescale. **Slices** lists the physical origin and
+selected header tags for each Z index. **Extra tags** adds public
+fields by lowercase `group|element` key. Use **Review a medical volume
+plane** for display windowing.
+[Runnable paired DICOM series](<../examples/SimpleITK Tools/dicom_series/README.md>).
 
 ## Preview native outputs
 
@@ -991,5 +1019,5 @@ for finite whole numbers. Turn off **Allow integral float** to require native
 integer label types. Fractional probability maps are rejected.
 
 The [medical roadmap](simpleitk-roadmap.md) records the qualified processing,
-registration and review workflows. Its acquisition milestone tracks DICOM
-series, bound metadata sidecars, native volume replay, and tiled and 4D data.
+registration, acquisition and review workflows. Remaining acquisition work
+covers bound metadata sidecars, native volume replay, and tiled and 4D data.

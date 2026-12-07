@@ -9365,8 +9365,23 @@ Ticket mode and fixed value are common inspector controls.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `path` | `""` | Single 2D/3D medical image, such as NIfTI, MetaImage or NRRD. DICOM series assembly is a separate planned tool. |
+| `path` | `""` | Single 2D/3D medical image, such as NIfTI, MetaImage or NRRD. Use Read DICOM series for a directory of single-frame DICOM slices. |
 | `path_base` | `"project"` | `project`, `working_directory` |
+
+## Read DICOM series (`input.simpleitk_dicom_series`)
+
+Input / I/O
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `directory` | `""` | Folder containing individual DICOM slices. Searches this folder only. |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `series_uid` | `""` | Choose a Series Instance UID from Info. Blank accepts a single series. |
+| `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum error in physical slice positions and spacing in mm. |
+| `extra_tags` | `[]` | Up to 16 public DICOM keys in lowercase group\|element notation. |
 
 ## Synthetic stereo / RGB-D (`input.stereo_demo`)
 

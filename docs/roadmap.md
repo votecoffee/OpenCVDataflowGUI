@@ -5322,9 +5322,9 @@ The optional **SimpleITK** integration has its own
 M1, M3 and M4 cover typed 2D/3D medical images and OpenCV interoperability,
 native volumetric segmentation and measurements, and registration with
 reusable ToolBlocks. Public labeled MRI projects are under
-`examples/SimpleITK Tools`. M2 includes physical point conversion and
-linked volume review. Its remaining work covers DICOM series, bound
-metadata sidecars, native finite-volume replay, and tiled and 4D data.
+`examples/SimpleITK Tools`. M2 includes GDCM DICOM series acquisition,
+physical point conversion and linked volume review. Its remaining work
+covers bound metadata sidecars, native finite-volume replay, and tiled and 4D data.
 The medical checklist tracks its coverage independently.
 
 Assistant application development now has two portable skills, a documentation
@@ -5857,7 +5857,7 @@ the viewer. [Completed milestone](https://github.com/votecoffee/OpenCVDataflowGU
 
 | Milestone | Work | Exit criteria and dependencies |
 | --- | --- | --- |
-| [SimpleITK medical imaging](simpleitk-roadmap.md) | M1 interoperability, M3 volumetric processing and M4 registration and reusable applications are complete. Continue M2 acquisition and persistence in [#19](https://github.com/votecoffee/OpenCVDataflowGUI/issues/19). | Preserve physical geometry, tags and ticket provenance across DICOM series, volume replay and persistence. Qualify paths against native behavior or public reference data. |
+| [SimpleITK medical imaging](simpleitk-roadmap.md) | M1 interoperability, M3 volumetric processing and M4 registration and reusable applications are complete. M2 has GDCM DICOM acquisition, with sidecars and finite and tiled volume replay still open in [#19](https://github.com/votecoffee/OpenCVDataflowGUI/issues/19). | Preserve physical geometry, tags and ticket provenance across acquisition, volume replay and persistence. Qualify paths against native behavior or public reference data. |
 | [scikit-image inspection and volumes](scikit-image-roadmap.md) | Restoration, segmentation, morphology, features, registration/tomography, color/intensity, and native volume operations. | Runnable examples cover native parity, known geometry or intensity truth, payload preservation, and supported dimensions. |
 | [Optional vision backends and tooling](optional-vision-backends-roadmap.md) | Recognition, image formats, ML runtimes, point clouds, video and RGB-D sources, calibration, diagnostics, and numeric acceleration. | Each entry has a qualified runtime path and a runnable example or benchmark, with result checks against fixtures or existing tools. |
 | [Reliable acquisition and replay](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/3) | Independent camera workers, bounded queues, timestamp-window matching, backend enumeration and triggers, multi-source recordings and validation bundles. [#5](https://github.com/votecoffee/OpenCVDataflowGUI/issues/5), [#6](https://github.com/votecoffee/OpenCVDataflowGUI/issues/6) | A stalled source cannot stall another source or coordination deadlines. Replay reproduces ticket outcomes and failure reasons. Physical synchronization needs separate backend and trigger evidence. |
