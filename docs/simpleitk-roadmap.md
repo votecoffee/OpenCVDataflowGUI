@@ -112,9 +112,10 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
 ## M4 — Registration and reusable medical applications
 
 - [ ] SI-27: [Translation registration](simpleitk.md#register-medical-images-with-a-translation)
-  provides a fixed-to-moving matrix, native metrics, masks, seeded sampling,
-  optimizer controls and recovery of a known MRI shift. Rigid, similarity and
-  affine registration and landmark initialization remain.
+  and [2D/3D rigid registration](simpleitk.md#register-medical-images-with-a-rigid-transform)
+  provide fixed-to-moving matrices, native metrics, masks, seeded sampling
+  and optimizer controls. Saved MRI projects recover known shifts and rotations
+  and apply them to expert labels. Similarity, affine and landmark initialization remain.
 - [ ] SI-28: Multiresolution registration schedules and bounded training workers,
   progress/cancellation reporting and reproducible persisted transforms.
 - [ ] SI-29: B-spline/deformable registration, displacement fields, Jacobian/quality

@@ -49,6 +49,7 @@ which extra to install.
 | `sitk.gradient` | Compute gradient magnitude and signed components, with optional Gaussian smoothing |
 | `sitk.laplacian` | Compute the signed direct Laplacian or Laplacian of Gaussian |
 | `sitk.register_translation` | Estimate a physical translation from fixed and moving intensity images |
+| `sitk.register_rigid` | Estimate physical rotation and translation in 2D or 3D |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -304,6 +305,26 @@ maps fixed physical points to moving physical points. Wire it directly to
 interpolation when resampling labels.
 [SimpleITK registration overview](https://simpleitk.readthedocs.io/en/latest/registrationOverview.html)
 · [Known-shift MRI example](<../examples/SimpleITK Tools/translation_registration/README.md>).
+
+## Register medical images with a rigid transform
+
+**Register medical rigid transform** (`sitk.register_rigid`) uses the same
+ports, masks, metrics and optimizer controls as translation registration.
+It estimates a 2D rotation or three 3D Euler angles together with a
+translation. **Center xyz** sets the physical pivot and defaults to the
+fixed grid center. **Initial rotation degrees** takes one angle in 2D
+or three angles about X, Y and Z in 3D. **Rotation order** controls the
+sequence in 3D, with the choices X then Y then Z or Y then X then Z.
+
+**Geometry centers** translates the rotated fixed grid center to the
+moving grid center. In **Explicit offset** mode, **Initial offset xyz**
+sets the starting translation at the pivot. **Info** reports fitted
+angles, pivot and translation at the pivot. **Offset xyz** is the last
+column of the homogeneous matrix and gives the mapped position of the
+physical origin. **Transform** maps fixed physical points to moving
+physical points and can drive a second resampler for labels. Check
+alignment visually and measure label overlap when a reference is available.
+[Known-motion MRI example](<../examples/SimpleITK Tools/rigid_registration/README.md>).
 
 ## Resample an image onto a reference grid
 

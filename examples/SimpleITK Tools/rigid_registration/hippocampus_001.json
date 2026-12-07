@@ -1,0 +1,590 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Read expert labels for comparison",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        300
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u00b7 Task04 Hippocampus",
+      "description": "Task04 Hippocampus MRI and expert labels from Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). Fit a known synthetic rotation and translation using the intensities, then apply the estimated motion to the shifted labels. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shift_image",
+      "type": "sitk.resample",
+      "name": "Make a rotated and shifted moving MRI",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            0.9931589376748557,
+            -0.10628128013434847,
+            -0.048369556640060686,
+            -0.015800385824563556
+          ],
+          [
+            0.10438521064158734,
+            0.993725138415953,
+            -0.04017557814775776,
+            0.43894779702298903
+          ],
+          [
+            0.052335956242943835,
+            0.034851668155187324,
+            0.9980211966240684,
+            2.8838090451746297
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "position": [
+        310,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shift_labels",
+      "type": "sitk.resample",
+      "name": "Move the expert labels by the same transform",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            0.9931589376748557,
+            -0.10628128013434847,
+            -0.048369556640060686,
+            -0.015800385824563556
+          ],
+          [
+            0.10438521064158734,
+            0.993725138415953,
+            -0.04017557814775776,
+            0.43894779702298903
+          ],
+          [
+            0.052335956242943835,
+            0.034851668155187324,
+            0.9980211966240684,
+            2.8838090451746297
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "position": [
+        310,
+        585
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed_mask",
+      "type": "sitk.threshold",
+      "name": "Mask fixed intensities above 12",
+      "parameters": {
+        "lower": 13,
+        "upper": 1000,
+        "inside": 1,
+        "outside": 0
+      },
+      "position": [
+        625,
+        -240
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "moving_mask",
+      "type": "sitk.threshold",
+      "name": "Mask moving intensities above 12",
+      "parameters": {
+        "lower": 13,
+        "upper": 1000,
+        "inside": 1,
+        "outside": 0
+      },
+      "position": [
+        625,
+        315
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "register",
+      "type": "sitk.register_rigid",
+      "name": "Estimate fixed-to-moving rotation and translation",
+      "description": "Estimate the physical rigid transform using only the MRI intensities and their masks.",
+      "parameters": {
+        "initialization": "geometry_centers",
+        "initial_offset_xyz": [],
+        "metric": "mean_squares",
+        "histogram_bins": 40,
+        "sampling": "all",
+        "sampling_fraction": 0.25,
+        "sampling_seed": 1,
+        "interpolation": "linear",
+        "learning_rate": 1.0,
+        "min_step": 0.001,
+        "iterations": 150,
+        "relaxation_factor": 0.5,
+        "gradient_tolerance": 1e-06,
+        "learning_rate_estimation": "never",
+        "maximum_step": 0.0,
+        "outside_value": 0.0,
+        "input_alignment": "same_ticket",
+        "center_xyz": [],
+        "initial_rotation_degrees": [],
+        "rotation_order": "xyz"
+      },
+      "position": [
+        960,
+        0
+      ],
+      "exposed_inputs": [
+        "fixed",
+        "moving",
+        "fixed_mask",
+        "moving_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "transform",
+        "offset_xyz",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "recover_labels",
+      "type": "sitk.resample",
+      "name": "Resample labels using the estimated rigid transform",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": []
+      },
+      "position": [
+        1265,
+        350
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "before",
+      "type": "sitk.label_overlap",
+      "name": "Measure label 1 overlap before alignment",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        665,
+        810
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "after",
+      "type": "sitk.label_overlap",
+      "name": "Measure label 1 overlap after alignment",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1590,
+        630
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "moving_view",
+      "type": "sitk.review_plane",
+      "name": "Review moving MRI and shifted labels",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        1590,
+        -235
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "aligned_view",
+      "type": "sitk.review_plane",
+      "name": "Review aligned MRI and recovered labels",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        1590,
+        80
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "shift_image",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "shift_image",
+      "input": "reference"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "shift_labels",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "shift_labels",
+      "input": "reference"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "fixed_mask",
+      "input": "image"
+    },
+    {
+      "source": "shift_image",
+      "output": "image",
+      "target": "moving_mask",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "register",
+      "input": "fixed"
+    },
+    {
+      "source": "shift_image",
+      "output": "image",
+      "target": "register",
+      "input": "moving"
+    },
+    {
+      "source": "fixed_mask",
+      "output": "image",
+      "target": "register",
+      "input": "fixed_mask"
+    },
+    {
+      "source": "moving_mask",
+      "output": "image",
+      "target": "register",
+      "input": "moving_mask"
+    },
+    {
+      "source": "shift_labels",
+      "output": "image",
+      "target": "recover_labels",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "recover_labels",
+      "input": "reference"
+    },
+    {
+      "source": "register",
+      "output": "transform",
+      "target": "recover_labels",
+      "input": "transform"
+    },
+    {
+      "source": "shift_labels",
+      "output": "image",
+      "target": "before",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "before",
+      "input": "reference"
+    },
+    {
+      "source": "recover_labels",
+      "output": "image",
+      "target": "after",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "after",
+      "input": "reference"
+    },
+    {
+      "source": "shift_image",
+      "output": "image",
+      "target": "moving_view",
+      "input": "image"
+    },
+    {
+      "source": "shift_labels",
+      "output": "image",
+      "target": "moving_view",
+      "input": "labels"
+    },
+    {
+      "source": "register",
+      "output": "image",
+      "target": "aligned_view",
+      "input": "image"
+    },
+    {
+      "source": "recover_labels",
+      "output": "image",
+      "target": "aligned_view",
+      "input": "labels"
+    }
+  ]
+}

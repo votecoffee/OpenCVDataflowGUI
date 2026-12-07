@@ -289,6 +289,7 @@ _NATIVE_NAMES = {
     "sitk.gradient": ("GradientImageFilter", "GradientRecursiveGaussian", "gradient magnitude"),
     "sitk.laplacian": ("LaplacianImageFilter", "LaplacianRecursiveGaussian", "LoG"),
     "sitk.register_translation": ("ImageRegistrationMethod", "translation alignment", "Mattes MI"),
+    "sitk.register_rigid": ("ImageRegistrationMethod", "Euler2DTransform", "Euler3DTransform"),
     "sitk.label_statistics": (
         "LabelShapeStatisticsImageFilter",
         "LabelIntensityStatisticsImageFilter",

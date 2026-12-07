@@ -1,6 +1,7 @@
-"""Register scalar medical images in physical coordinates using a translation."""
+"""Register scalar medical images using physical fixed-to-moving transforms."""
 
 import math
+from abc import ABC, abstractmethod
 
 import numpy as np
 
@@ -30,10 +31,8 @@ def _physical_center(image):
     return np.asarray(image.TransformContinuousIndexToPhysicalPoint(center))
 
 
-class MedicalTranslationRegistration(Block):
-    type_id, title = "sitk.register_translation", "Register medical translation"
+class _MedicalRegistration(Block, ABC):
     category, block_type, subtype = "SimpleITK", "Image processing", "Geometry"
-    description = "Estimate the physical shift from a fixed medical image to a moving image."
     inputs = (
         Port("fixed", "sitk"),
         Port("moving", "sitk"),
@@ -48,6 +47,7 @@ class MedicalTranslationRegistration(Block):
     )
     payload_reference = "moving"
     process_inputs_readonly = parallel_safe = True
+    physical_optimizer_scales = False
     defaults = {
         "initialization": "geometry_centers",
         "initial_offset_xyz": [],
@@ -115,7 +115,7 @@ class MedicalTranslationRegistration(Block):
     output_help = {
         "image": "Aligned moving intensities on the fixed image grid.",
         "transform": "Homogeneous fixed-to-moving matrix for the Resample transform input.",
-        "offset_xyz": "Physical fixed-to-moving XY or XYZ offset.",
+        "offset_xyz": "Physical XY or XYZ offset in the homogeneous matrix's last column.",
         "info": "Transform direction, grids, metrics, valid points and native stop condition.",
     }
 
@@ -129,6 +129,22 @@ class MedicalTranslationRegistration(Block):
             p["learning_rate"]
         ):
             raise ValidationError("Minimum step must not exceed the learning rate", "min_step")
+
+    @abstractmethod
+    def _initial_transform(self, sitk, fixed, moving):
+        """Initialize the native transform in physical coordinates."""
+
+    @abstractmethod
+    def _transform_fields(self, transform):
+        """Return a homogeneous matrix and model-specific diagnostics."""
+
+    def _explicit_offset(self, dimension):
+        offset = self.parameters["initial_offset_xyz"] or [0.0] * dimension
+        if len(offset) != dimension:
+            raise ValidationError(
+                "Initial offset dimension must match the images", "initial_offset_xyz"
+            )
+        return offset
 
     def _metric_mask(self, sitk, image, inputs, side):
         values = sitk.GetArrayViewFromImage(image)
@@ -147,7 +163,7 @@ class MedicalTranslationRegistration(Block):
             )
         return mask
 
-    def _fit(self, sitk, fixed, moving, masks, initial):
+    def _fit(self, sitk, fixed, moving, masks, transform):
         p = self.parameters
         operator = sitk.ImageRegistrationMethod()
         metric = p["metric"]
@@ -169,7 +185,7 @@ class MedicalTranslationRegistration(Block):
         if moving_mask is not None:
             operator.SetMetricMovingMask(moving_mask)
         operator.SetInterpolator(getattr(sitk, _INTERPOLATION[p["interpolation"]]))
-        if p["learning_rate_estimation"] != "never":
+        if self.physical_optimizer_scales or p["learning_rate_estimation"] != "never":
             operator.SetOptimizerScalesFromPhysicalShift()
         operator.SetOptimizerAsRegularStepGradientDescent(
             float(p["learning_rate"]),
@@ -180,7 +196,7 @@ class MedicalTranslationRegistration(Block):
             getattr(operator, _ESTIMATION[p["learning_rate_estimation"]]),
             float(p["maximum_step"]),
         )
-        operator.SetInitialTransform(sitk.TranslationTransform(fixed.GetDimension(), initial), True)
+        operator.SetInitialTransform(transform, inPlace=True)
         first_metric = None
         updates = 0
 
@@ -191,7 +207,7 @@ class MedicalTranslationRegistration(Block):
             updates += 1
 
         operator.AddCommand(sitk.sitkIterationEvent, record_iteration)
-        transform = operator.Execute(fixed, moving)
+        operator.Execute(fixed, moving)
         operator.RemoveAllCommands()
         value = float(operator.GetMetricValue())
         points = int(operator.GetMetricNumberOfValidPoints())
@@ -203,7 +219,7 @@ class MedicalTranslationRegistration(Block):
             raise ValidationError(
                 "Registration started with a nonfinite metric", "initial_offset_xyz"
             )
-        return transform, {
+        return {
             "metric": metric,
             "initial_metric": first_metric,
             "metric_value": value,
@@ -251,22 +267,15 @@ class MedicalTranslationRegistration(Block):
             self._metric_mask(sitk, im, inputs, side)
             for side, im in (("fixed", fixed), ("moving", moving))
         )
-        if p["initialization"] == "geometry_centers":
-            initial = (_physical_center(moving) - _physical_center(fixed)).tolist()
-        else:
-            initial = p["initial_offset_xyz"] or [0.0] * dimension
-            if len(initial) != dimension:
-                raise ValidationError(
-                    "Initial offset dimension must match the images", "initial_offset_xyz"
-                )
-        if not np.isfinite(initial).all():
-            raise ValidationError("Initial offset must be finite", "initial_offset_xyz")
-        transform, info = self._fit(sitk, fixed, moving, masks, initial)
-        offset = list(transform.GetParameters())
-        if len(offset) != dimension or not np.isfinite(offset).all():
-            raise ValidationError("Registration returned an invalid translation")
-        matrix = np.eye(dimension + 1)
-        matrix[:-1, -1] = offset
+        transform = self._initial_transform(sitk, fixed, moving)
+        initial_matrix, _ = self._transform_fields(transform)
+        if not np.isfinite(initial_matrix).all():
+            raise ValidationError("Initial transform must be finite")
+        info = self._fit(sitk, fixed, moving, masks, transform)
+        matrix, model_fields = self._transform_fields(transform)
+        if not np.isfinite(matrix).all():
+            raise ValidationError("Registration returned a nonfinite transform")
+        offset = matrix[:-1, -1].tolist()
         outside = float(p["outside_value"])
         if moving.GetPixelID() == sitk.sitkFloat32 and abs(outside) > np.finfo(np.float32).max:
             raise ValidationError("Outside value must fit the aligned image type", "outside_value")
@@ -290,10 +299,11 @@ class MedicalTranslationRegistration(Block):
             transform_direction="fixed_to_moving",
             fixed_grid=geometry(fixed),
             moving_grid=geometry(moving),
-            initial_offset_xyz=initial,
+            initial_offset_xyz=initial_matrix[:-1, -1].tolist(),
             sampling=p["sampling"],
             sampling_fraction=fraction,
             sampling_seed=int(p["sampling_seed"]),
+            **model_fields,
         )
         return Result(
             {
@@ -304,7 +314,126 @@ class MedicalTranslationRegistration(Block):
             },
             payloads={name: payload for name in ("image", "transform", "offset_xyz", "info")},
             message=(
-                f"Estimated translation in {info['iterations']} iterations "
+                f"Estimated {self.transform_name} in {info['iterations']} iterations "
                 f"with {info['metric_valid_points']} points"
             ),
         )
+
+
+class MedicalTranslationRegistration(_MedicalRegistration):
+    type_id, title = "sitk.register_translation", "Register medical translation"
+    description = "Estimate the physical shift from a fixed medical image to a moving image."
+    transform_name = "translation"
+
+    def _initial_transform(self, sitk, fixed, moving):
+        dimension = fixed.GetDimension()
+        if self.parameters["initialization"] == "geometry_centers":
+            offset = (_physical_center(moving) - _physical_center(fixed)).tolist()
+        else:
+            offset = self._explicit_offset(dimension)
+        if not np.isfinite(offset).all():
+            raise ValidationError("Initial offset must be finite", "initial_offset_xyz")
+        return sitk.TranslationTransform(dimension, offset)
+
+    def _transform_fields(self, transform):
+        matrix = np.eye(transform.GetDimension() + 1)
+        matrix[:-1, -1] = transform.GetOffset()
+        return matrix, {}
+
+
+class MedicalRigidRegistration(_MedicalRegistration):
+    type_id, title = "sitk.register_rigid", "Register medical rigid transform"
+    description = "Estimate 2D or 3D rotation and translation in physical coordinates."
+    transform_name = "rigid transform"
+    physical_optimizer_scales = True
+    defaults = {
+        **_MedicalRegistration.defaults,
+        "center_xyz": [],
+        "initial_rotation_degrees": [],
+        "rotation_order": "xyz",
+    }
+    parameter_choices = {**_MedicalRegistration.parameter_choices, "rotation_order": ("xyz", "yxz")}
+    parameter_help = {
+        **_MedicalRegistration.parameter_help,
+        "initial_offset_xyz": (
+            "Starting translation at the rotation center in explicit offset mode."
+        ),
+        "center_xyz": "Physical XY or XYZ rotation center. Empty uses the fixed grid center.",
+        "initial_rotation_degrees": (
+            "One angle in 2D or the angles about X, Y and Z in 3D. Empty uses zero."
+        ),
+        "rotation_order": "Order of applied rotations in 3D. Has no effect in 2D.",
+    }
+    output_help = {
+        **_MedicalRegistration.output_help,
+        "info": "Rotation angles, center, translation, grids, metrics and native stop condition.",
+    }
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        center = p["center_xyz"]
+        if center != []:
+            medical_coordinate_rows([center], "center_xyz")
+        angles = p["initial_rotation_degrees"]
+        try:
+            if (
+                not isinstance(angles, list)
+                or len(angles) not in (0, 1, 3)
+                or any(
+                    type(angle) not in (float, int) or not math.isfinite(angle) for angle in angles
+                )
+            ):
+                raise ValueError
+        except ValueError, OverflowError:
+            raise ValidationError(
+                "Supply one finite angle for 2D, three for 3D, or an empty list",
+                "initial_rotation_degrees",
+            ) from None
+
+    def _initial_transform(self, sitk, fixed, moving):
+        p = self.parameters
+        dimension = fixed.GetDimension()
+        fixed_center = _physical_center(fixed).tolist()
+        center = p["center_xyz"] or fixed_center
+        if len(center) != dimension:
+            raise ValidationError("Rotation center dimension must match the images", "center_xyz")
+        angles = p["initial_rotation_degrees"] or [0.0] * (1 if dimension == 2 else 3)
+        if len(angles) != (1 if dimension == 2 else 3):
+            raise ValidationError(
+                "Rotation angle count must match the image dimension", "initial_rotation_degrees"
+            )
+        radians = [math.radians(angle) for angle in angles]
+        if dimension == 2:
+            transform = sitk.Euler2DTransform()
+            transform.SetAngle(radians[0])
+        else:
+            transform = sitk.Euler3DTransform()
+            transform.SetComputeZYX(p["rotation_order"] == "xyz")
+            transform.SetRotation(*radians)
+        transform.SetCenter(center)
+        if p["initialization"] == "geometry_centers":
+            mapped_center = transform.TransformPoint(fixed_center)
+            translation = (_physical_center(moving) - mapped_center).tolist()
+        else:
+            translation = self._explicit_offset(dimension)
+        transform.SetTranslation(translation)
+        return transform
+
+    def _transform_fields(self, transform):
+        dimension = transform.GetDimension()
+        matrix = np.eye(dimension + 1)
+        matrix[:-1, :-1] = np.asarray(transform.GetMatrix()).reshape(dimension, dimension)
+        matrix[:-1, -1] = transform.TransformPoint([0.0] * dimension)
+        if dimension == 2:
+            angles = (transform.GetAngle(),)
+            order = None
+        else:
+            angles = (transform.GetAngleX(), transform.GetAngleY(), transform.GetAngleZ())
+            order = "xyz" if transform.GetComputeZYX() else "yxz"
+        return matrix, {
+            "center_xyz": list(transform.GetCenter()),
+            "translation_xyz": list(transform.GetTranslation()),
+            "rotation_degrees": [math.degrees(angle) for angle in angles],
+            "rotation_order": order,
+        }
