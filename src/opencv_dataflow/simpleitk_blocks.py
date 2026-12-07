@@ -73,6 +73,7 @@ from .simpleitk_registration import (
     MedicalSimilarityRegistration,
     MedicalTranslationRegistration,
 )
+from .simpleitk_replay import ReadMedicalCases
 from .simpleitk_sidecars import (
     medical_file_reader,
     medical_file_suffix,
@@ -1057,6 +1058,7 @@ class MedicalLabelOverlap(MedicalTool):
 
 SIMPLEITK_BLOCKS = (
     ReadMedicalImage,
+    ReadMedicalCases,
     ReadDicomSeries,
     WriteMedicalImage,
     MedicalToOpenCV,

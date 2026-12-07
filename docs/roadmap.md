@@ -5323,8 +5323,9 @@ M1, M3 and M4 cover typed 2D/3D medical images and OpenCV interoperability,
 native volumetric segmentation and measurements, and registration with
 reusable ToolBlocks. Public labeled MRI projects are under
 `examples/SimpleITK Tools`. M2 includes GDCM DICOM series acquisition,
-bound metadata sidecars, physical point conversion and linked volume review.
-Its remaining work covers native finite-volume replay and tiled and 4D data.
+finite paired-volume replay, bound metadata sidecars, physical point
+conversion and linked volume review. Its remaining work covers tiled data,
+work and memory budgets, and explicit 4D/time/channel support.
 The medical checklist tracks its coverage independently.
 
 Assistant application development now has two portable skills, a documentation

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "image": "../proteas_benchmark/data/baseline_flair.nii.gz",
+      "labels": "../proteas_benchmark/data/baseline_labels.nii.gz",
+      "reference": "../proteas_benchmark/data/baseline_t1c.nii.gz",
+      "reference_labels": "../proteas_benchmark/data/baseline_labels.nii.gz"
+    },
+    {
+      "image": "../proteas_benchmark/data/followup_t1c.nii.gz",
+      "labels": "../proteas_benchmark/data/followup_labels.nii.gz",
+      "reference": "../proteas_benchmark/data/baseline_t1c.nii.gz",
+      "reference_labels": "../proteas_benchmark/data/baseline_labels.nii.gz"
+    }
+  ]
+}

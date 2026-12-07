@@ -300,6 +300,7 @@ _NATIVE_NAMES = {
     "sitk.save_transform": ("export registration fit", "save transform JSON"),
     "sitk.compose_transforms": ("chain registration", "composite transform", "single resampling"),
     "sitk.map_points": ("transform landmarks", "transfer physical coordinates", "map points"),
+    "input.simpleitk_cases": ("medical volume set", "MRI cases", "paired labels", "replay"),
     "input.simpleitk_dicom_series": ("DICOM", "GDCM", "medical series", "DICOM slices"),
     "sitk.label_statistics": (
         "LabelShapeStatisticsImageFilter",

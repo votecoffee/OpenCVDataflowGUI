@@ -46,11 +46,10 @@ physical grid construction and medical image interoperability.
 - [x] SI-14: [Bound metadata sidecars](simpleitk.md#save-and-restore-bound-medical-metadata)
   preserve exact medical geometry and string tags, verify the encoded image bytes,
   and recover an interrupted publication when the repeated write matches the receipt.
-- [ ] SI-15: Finite volume/image sets, filename tickets, paired label/reference inputs
-  and deterministic replay with per-case reports. The
-  [headless paired-case runner](<../examples/SimpleITK Tools/registration_toolblock/README.md#run-paired-cases-headlessly>)
-  covers manifest-driven replay. Native finite acquisition and filename
-  ticketing remain open.
+- [x] SI-15: [Native finite medical case replay](simpleitk.md#replay-paired-medical-volumes)
+  reads a manifest in order, keeps primary and reference images paired with
+  their labels under one filename ticket, and reports each case through Run All
+  and the headless CLI. The MRI example checks overlays and label overlap.
 - [x] SI-16: [Physical index/point conversion](simpleitk.md#convert-between-voxel-indices-and-physical-points)
   with frame-checked coordinate documents, continuous or nearest indices, and
   per-point bounds reporting. The MRI replay checks subvoxel and outside points.
