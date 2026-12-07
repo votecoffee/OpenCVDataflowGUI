@@ -63,7 +63,10 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   with explicit output-to-input physical affine, interpolation, border behavior
   and nearest-neighbor label handling. The public MRI example replays a known
   label translation and its inverse and checks exact recovery on the MRI grid.
-- [ ] SI-20: N4 bias correction with masks, shrink factors and convergence controls.
+- [x] SI-20: [Native N4 bias correction](simpleitk.md#correct-slowly-varying-intensity-bias)
+  fits positive samples using a wired or automatic mask, shrink factors and
+  per-level convergence controls. It returns the fitted field and corrected
+  full-resolution MRI. A controlled fixture checks known multiplicative bias.
 - [ ] SI-21: Physical anisotropic/curvature diffusion, bilateral/median filtering
   and LoG/gradient/Laplacian tools with explicit spacing behavior.
 - [x] SI-22: [Binary and grayscale morphology](simpleitk.md#morphology-and-connected-components)

@@ -43,6 +43,7 @@ from .simpleitk_label_voting import MedicalLabelVote
 from .simpleitk_masking import MedicalApplyMask
 from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_multi_otsu import MedicalMultiOtsu
+from .simpleitk_n4 import MedicalN4BiasCorrection
 from .simpleitk_planes import (
     ORTHOGONAL_AXES,
     review_plane_geometry,
@@ -989,6 +990,7 @@ SIMPLEITK_BLOCKS = (
     MedicalApplyMask,
     MedicalLabelVote,
     MedicalLabelCompose,
+    MedicalN4BiasCorrection,
     MedicalMorphology,
     MedicalConnectedComponents,
     MedicalRegionGrow,

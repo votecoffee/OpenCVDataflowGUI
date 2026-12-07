@@ -42,6 +42,7 @@ which extra to install.
 | `sitk.apply_mask` | Apply a physical mask to scalar or vector images while preserving the source pixel type |
 | `sitk.label_vote` | Fuse aligned label maps and expose agreement, disagreement and unresolved voxels |
 | `sitk.label_compose` | Combine label maps and masks with explicit overlap and conflict policies |
+| `sitk.n4_bias_correction` | Estimate a multiplicative intensity bias and correct it at the original resolution |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -172,6 +173,33 @@ clears contested voxels and reports success. **First input** and **Last
 input** resolve conflicts by connector order. **Conflict count** and
 **Info** report the conflicts even when the policy chooses a label.
 [MRI label composition example](<../examples/SimpleITK Tools/label_composition/README.md>).
+
+## Correct slowly varying intensity bias
+
+Connect a scalar 2D or 3D image to **Medical N4 bias correction**
+(`sitk.n4_bias_correction`). The fit uses positive samples. It can use all
+positive samples, select Otsu foreground, or use a wired same-grid integer
+mask. On a wired mask, select nonzero voxels or one exact **Mask value**.
+**Same ticket** compares known tickets and **Physical grid** permits reusing
+a registered mask across tickets.
+
+**Shrink XYZ** sets the fitting grid and accepts one shared factor or one
+per axis. **Iterations per level** sets the native fitting schedule.
+**Convergence threshold** can advance a level before its iteration limit.
+Set the initial control points and spline order to control the spatial
+variation of the field. The histogram bins, field FWHM and Wiener noise
+controls pass to the native N4 filter. The fit requires varying positive
+samples after shrink. It is bounded by the fit-grid size, iteration budget
+and refined control lattice.
+
+The **Bias** output is the estimated multiplicative field on the original
+grid. The **Image** output divides the original Float32 intensities by
+the bias field, including voxels outside the fitting mask. **Fit mask**
+shows the eligible region at original resolution. **Info** reports the
+number of fitted voxels, gain range, iterations and whether each level met
+the convergence threshold.
+[SimpleITK N4 reference workflow](https://simpleitk.readthedocs.io/en/v2.5.7/link_N4BiasFieldCorrection_docs.html)
+· [MRI bias-correction example](<../examples/SimpleITK Tools/n4_bias_correction/README.md>).
 
 ## Resample an image onto a reference grid
 
