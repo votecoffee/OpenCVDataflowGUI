@@ -17654,6 +17654,27 @@ Input `reset` — Wire paced Cycle start here to keep loop boundaries out of the
 | `reference_timestamps_ms` | `[]` | Independent full-clip times indexed by source frame index. |
 | `reference_tolerance_ms` | `1.0` | Value must be a finite number between 0 and 1e+12. Maximum absolute difference from the time reference. |
 
+## Medical anisotropic diffusion (`sitk.anisotropic_diffusion`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical image on its calibrated grid.
+
+Input `output_mask` — Apply filtered values at nonzero voxels after full-image diffusion.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"gradient"` | `gradient`, `curvature` Choose gradient-magnitude or curvature-driven anisotropic diffusion. |
+| `iterations` | `5` | Value must be a whole number between 1 and 200. Number of diffusion updates. |
+| `conductance` | `3.0` | Value must be a finite number at least 4.94066e-324. Native sensitivity to intensity gradients. Larger values diffuse more. |
+| `conductance_update_interval` | `1` | Value must be a whole number between 1 and 200. Number of iterations between conductance scale updates. |
+| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing, or treat all axes as unit voxels during filtering. |
+| `time_step_mode` | `"automatic"` | `automatic`, `explicit` Automatically use the ITK time-step bound or enter a smaller step. |
+| `time_step` | `0.05` | Value must be a finite number at least 4.94066e-324. Explicit positive step, at or below the limit for this grid and method. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+
 ## Apply medical mask (`sitk.apply_mask`)
 
 Image processing / Segmentation

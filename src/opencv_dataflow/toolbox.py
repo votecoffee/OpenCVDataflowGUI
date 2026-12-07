@@ -283,6 +283,7 @@ _NATIVE_NAMES = {
     "sitk.label_vote": ("segmentation consensus", "label fusion", "majority vote"),
     "sitk.label_compose": ("merge label maps", "label conflict", "combine masks"),
     "sitk.n4_bias_correction": ("N4BiasFieldCorrection", "intensity inhomogeneity", "bias field"),
+    "sitk.anisotropic_diffusion": ("GradientAnisotropicDiffusion", "CurvatureAnisotropicDiffusion"),
     "sitk.label_statistics": (
         "LabelShapeStatisticsImageFilter",
         "LabelIntensityStatisticsImageFilter",

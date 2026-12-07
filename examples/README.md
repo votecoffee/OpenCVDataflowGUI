@@ -633,6 +633,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Fuse MRI label maps](<SimpleITK Tools/label_voting/README.md>) | Combine three shifted label maps and review where the inputs disagree. |
 | [Compose MRI label maps](<SimpleITK Tools/label_composition/README.md>) | Assign distinct IDs to two masks, reconstruct the expert labels, and inspect overlapping assignments. |
 | [Correct MRI intensity bias](<SimpleITK Tools/n4_bias_correction/README.md>) | Estimate a smooth N4 field and compare original and corrected MRI intensities. |
+| [Compare MRI smoothing methods](<SimpleITK Tools/anisotropic_diffusion/README.md>) | Review the original, diffusion-smoothed and Gaussian-smoothed MRI with the same display window. |
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |

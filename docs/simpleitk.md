@@ -43,6 +43,7 @@ which extra to install.
 | `sitk.label_vote` | Fuse aligned label maps and expose agreement, disagreement and unresolved voxels |
 | `sitk.label_compose` | Combine label maps and masks with explicit overlap and conflict policies |
 | `sitk.n4_bias_correction` | Estimate a multiplicative intensity bias and correct it at the original resolution |
+| `sitk.anisotropic_diffusion` | Smooth scalar images with gradient or curvature diffusion and spacing-aware steps |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -200,6 +201,30 @@ number of fitted voxels, gain range, iterations and whether each level met
 the convergence threshold.
 [SimpleITK N4 reference workflow](https://simpleitk.readthedocs.io/en/v2.5.7/link_N4BiasFieldCorrection_docs.html)
 · [MRI bias-correction example](<../examples/SimpleITK Tools/n4_bias_correction/README.md>).
+
+## Smooth medical images with anisotropic diffusion
+
+**Medical anisotropic diffusion** (`sitk.anisotropic_diffusion`) smooths
+a scalar 2D image or 3D volume. **Gradient** uses gradient-dependent
+diffusion and **Curvature** uses curvature-driven diffusion. Set the number
+of **Iterations**, the **Conductance**, and the interval between conductance
+scale updates.
+
+**Physical** spacing uses the native grid for filtering. **Voxel** spacing
+uses unit spacing during filtering. Both modes return to the source geometry.
+The automatic time step uses the smallest working spacing divided by
+`2^(dimension + 1)`. For curvature, the unit-grid limit also applies.
+The explicit step must be positive and at most the resulting limit.
+**Info** gives the working spacing, step and limit for each result.
+
+The output uses Float32 for small integer and Float32 inputs, and Float64
+for Float64 and integer inputs of at least 32 bits. A wired same-grid
+**Output mask** copies filtered values only to its nonzero voxels. The
+filter still uses the whole image, so neighbors outside the mask can
+influence values inside it.
+[Gradient diffusion](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1GradientAnisotropicDiffusionImageFilter.html)
+· [Curvature diffusion](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1CurvatureAnisotropicDiffusionImageFilter.html)
+· [MRI smoothing example](<../examples/SimpleITK Tools/anisotropic_diffusion/README.md>).
 
 ## Resample an image onto a reference grid
 

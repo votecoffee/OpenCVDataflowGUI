@@ -29,6 +29,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Fuse MRI label maps](label_voting/README.md) | Vote on three deliberately shifted label maps and compare fused labels and disagreement on the MRI. |
 | [Compose MRI label maps](label_composition/README.md) | Rebuild the expert annotation from binary masks and review conflicts from a shifted mask. |
 | [Correct MRI intensity bias](n4_bias_correction/README.md) | Fit a masked N4 field on a smaller grid and review original and corrected intensities at the same scale. |
+| [Compare MRI smoothing methods](anisotropic_diffusion/README.md) | Compare native gradient diffusion and Gaussian smoothing on the same physical MRI plane. |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |
