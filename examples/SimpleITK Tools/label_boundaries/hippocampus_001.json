@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI grid",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "labels",
+      "type": "input.simpleitk",
+      "name": "Read expert labels",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        270
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "shift",
+      "type": "sitk.resample",
+      "name": "Translate labels by two X voxels",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "position": [
+        330,
+        270
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compare",
+      "type": "sitk.label_boundaries",
+      "name": "Measure both boundary shifts",
+      "description": "Compare overlap, physical size and calibrated boundary distances by label ID.",
+      "parameters": {
+        "label_ids": [],
+        "background_label": 0,
+        "input_alignment": "same_ticket",
+        "connectivity": "face",
+        "percentile": 95.0,
+        "boundary_tolerance": 1.0,
+        "missing_policy": "fail",
+        "judge_distance": "hausdorff",
+        "maximum_distance": 2.0,
+        "length_unit": "source units"
+      },
+      "position": [
+        680,
+        270
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "measurements",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "original",
+      "type": "sitk.review_plane",
+      "name": "Expert label overlay",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -19,
+          -38,
+          12
+        ],
+        "frame_id": "",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        680,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shifted",
+      "type": "sitk.review_plane",
+      "name": "Shifted label overlay",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -19,
+          -38,
+          12
+        ],
+        "frame_id": "",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        1030,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u2014 CC BY-SA 4.0",
+      "description": "Task04 Hippocampus labeled MRI from Vanderbilt University Medical Center and MSD contributors. This example compares expert labels to a known translation of those labels. Dataset: registry.opendata.aws/msd/.",
+      "parameters": {},
+      "position": [
+        0,
+        -210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "original",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "shifted",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "shift",
+      "input": "reference"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "shift",
+      "input": "image"
+    },
+    {
+      "source": "shift",
+      "output": "image",
+      "target": "compare",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "compare",
+      "input": "reference"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "original",
+      "input": "labels"
+    },
+    {
+      "source": "shift",
+      "output": "image",
+      "target": "shifted",
+      "input": "labels"
+    }
+  ]
+}

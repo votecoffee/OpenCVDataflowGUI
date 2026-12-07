@@ -8,59 +8,18 @@ from .simpleitk_image import (
     MEDICAL_COORDINATE_MODEL,
     geometry,
     medical_frame_id,
-    pixel_types,
     require_medical,
-    same_geometry,
     sitk_module,
 )
-from .tickets import ticket_key
-
-MAX_LABELS = 512
-_CHUNK = 262_144
-
-
-def _integer_labels(image, port):
-    if (
-        image.GetPixelIDTypeAsString().startswith("vector")
-        or pixel_types()[image.GetPixelID()].kind not in "iu"
-    ):
-        raise ValidationError("Use a scalar integer medical image", port)
-
-
-def _chunks(array):
-    for start in range(0, array.size, _CHUNK):
-        yield slice(start, start + _CHUNK)
-
-
-def _compact_labels(native, array, mask, requested, background):
-    values = array.reshape(-1)
-    selected = set(requested)
-    if not requested:
-        for span in _chunks(values):
-            chunk = values[span] if mask is None else values[span][mask[span] != 0]
-            selected.update(int(v) for v in np.unique(chunk) if int(v) != background)
-            if len(selected) > MAX_LABELS:
-                raise ValidationError(
-                    f"Select at most {MAX_LABELS} label IDs to measure", "label_ids"
-                )
-
-    limits = np.iinfo(values.dtype)
-    ids = sorted(value for value in selected if limits.min <= value <= limits.max)
-    if not ids:
-        return None, ids
-    keys = np.array(ids, dtype=values.dtype)
-    compact = np.zeros(values.shape, np.uint16)
-    for span in _chunks(values):
-        chunk = values[span]
-        index = np.searchsorted(keys, chunk)
-        np.minimum(index, len(keys) - 1, out=index)
-        included = keys[index] == chunk
-        if mask is not None:
-            included &= mask[span] != 0
-        compact[span][included] = index[included] + 1
-    output = sitk_module().GetImageFromArray(compact.reshape(array.shape))
-    output.CopyInformation(native)
-    return output, ids
+from .simpleitk_label_data import (
+    MAX_LABELS,
+    aligned_medical_input,
+    chunks,
+    compact_labels,
+    discover_labels,
+    require_integer_labels,
+    validate_label_settings,
+)
 
 
 def _shape_row(shape, ident, label, image, *, perimeter, oriented_box):
@@ -159,22 +118,7 @@ class MedicalLabelStatistics(Block):
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
-        background, ids = p["background_label"], p["label_ids"]
-        if type(background) is not int or not -(2**63) <= background < 2**64:
-            raise ValidationError("Background must be an integer label ID", "background_label")
-        if (
-            not isinstance(ids, list)
-            or len(ids) > MAX_LABELS
-            or any(type(v) is not int or not -(2**63) <= v < 2**64 for v in ids)
-            or len(set(ids)) != len(ids)
-            or background in ids
-        ):
-            raise ValidationError(
-                f"Use up to {MAX_LABELS} distinct nonbackground integer IDs", "label_ids"
-            )
-        unit = p["length_unit"]
-        if not isinstance(unit, str) or not unit.strip() or len(unit) > 64:
-            raise ValidationError("Enter a length unit of up to 64 characters", "length_unit")
+        validate_label_settings(p)
         medical_frame_id(None, p["frame_id"])
         for name in ("require_all_labels", "compute_perimeter", "compute_oriented_box"):
             if type(p[name]) is not bool:
@@ -184,28 +128,29 @@ class MedicalLabelStatistics(Block):
         sitk, p = sitk_module(), self.parameters
         source = inputs["labels"]
         labels = require_medical(source)
-        _integer_labels(labels, "labels")
+        require_integer_labels(labels, "labels")
         mask = None
         if "mask" in inputs:
-            native = self._aligned_input(labels, inputs, "mask")
-            _integer_labels(native, "mask")
+            native = aligned_medical_input(self, labels, inputs, "mask")
+            require_integer_labels(native, "mask")
             mask = sitk.GetArrayViewFromImage(native).reshape(-1)
         intensity = None
         if "intensity" in inputs:
-            intensity = self._aligned_input(labels, inputs, "intensity")
+            intensity = aligned_medical_input(self, labels, inputs, "intensity")
             if intensity.GetPixelIDTypeAsString().startswith("vector"):
                 raise ValidationError("Intensity must be scalar", "intensity")
             levels = sitk.GetArrayViewFromImage(intensity).reshape(-1)
             if levels.dtype.kind == "f" and any(
-                not np.isfinite(levels[s]).all() for s in _chunks(levels)
+                not np.isfinite(levels[s]).all() for s in chunks(levels)
             ):
                 raise ValidationError("Intensity samples must be finite", "intensity")
 
-        compact, ids = _compact_labels(
-            labels, sitk.GetArrayViewFromImage(labels), mask, p["label_ids"], p["background_label"]
-        )
+        values = sitk.GetArrayViewFromImage(labels)
+        ids = sorted(p["label_ids"] or discover_labels(values, p["background_label"], mask))
         rows = []
-        if compact is not None:
+        if ids:
+            compact = sitk.GetImageFromArray(compact_labels(values, ids, mask))
+            compact.CopyInformation(labels)
             shape = sitk.LabelShapeStatisticsImageFilter()
             shape.SetComputePerimeter(p["compute_perimeter"])
             shape.SetComputeOrientedBoundingBox(p["compute_oriented_box"])
@@ -264,16 +209,3 @@ class MedicalLabelStatistics(Block):
             message=message,
             fail_reasons=[] if passed else [{"code": "missing_medical_labels", "message": message}],
         )
-
-    def _aligned_input(self, labels, inputs, name):
-        native = require_medical(inputs[name])
-        if not same_geometry(labels, native, tolerance=0.0):
-            raise ValidationError(f"{name.capitalize()} must share the exact label grid", name)
-        a = self.input_payloads["labels"].get("ticket")
-        b = self.input_payloads[name].get("ticket")
-        if self.parameters["input_alignment"] == "same_ticket" and a is not None and b is not None:
-            if ticket_key(a) != ticket_key(b):
-                raise ValidationError(
-                    f"{name.capitalize()} and labels have different tickets", name
-                )
-        return native

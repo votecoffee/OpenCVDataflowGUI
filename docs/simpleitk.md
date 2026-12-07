@@ -34,6 +34,7 @@ which extra to install.
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
+| `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
 
 See the generated [parameter reference](block-parameters.md) or
 `opencv-dataflow-api describe sitk.to_opencv` for current controls, limits and enum
@@ -192,6 +193,40 @@ measurements that were available.
 [SimpleITK shape statistics](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1LabelShapeStatisticsImageFilter.html)
 · [SimpleITK intensity statistics](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1LabelIntensityStatisticsImageFilter.html)
 · [MRI label example](<../examples/SimpleITK Tools/label_statistics/README.md>).
+
+## Compare medical label boundaries
+
+Connect predicted integer labels to **Image** and ground truth to **Reference**
+on **Compare medical label boundaries** (`sitk.label_boundaries`). The 2D or
+3D images must share the exact physical grid. **Same ticket** also matches
+known ticket values. An optional integer **Mask** restricts both inputs.
+Leave **Label IDs** empty to compare their combined nonbackground IDs.
+The predicted label image passes through as **Image**.
+
+**Measurements** reports counts, Dice, Jaccard, physical area or volume,
+and signed, absolute, and relative size errors per label. Relative error
+uses the reference size as its denominator. The boundary metrics use voxel
+or pixel centers scaled by native spacing. **Connectivity** selects face
+neighbors or all neighbors. Outside-grid and masked-out samples are treated
+as background, so the mask can introduce boundaries where it cuts objects.
+
+- **Hausdorff** is the larger of the two maximum nearest-boundary distances.
+  **Hausdorff at percentile** applies the chosen percentile separately in
+  each direction, then takes the larger result. The default is HD95.
+- **Mean surface distance** pools nearest-boundary distances from both
+  directions. **Boundary Dice at tolerance** is the fraction of boundary
+  samples that fall within the chosen physical distance of the other
+  boundary. Both metrics weight samples equally.
+- **Missing policy** can fail the inspection or just report absent labels.
+  A missing surface has undefined distances. **Judge distance** can
+  optionally fail any comparable label above **Maximum distance**.
+
+The work limit is 512 label IDs, one million boundary samples on each side
+of a label, and 64 million samples across its cropped comparisons. Narrow
+the label selection or mask for a smaller review.
+[SciPy boundary erosion](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.binary_erosion.html)
+· [SciPy nearest-point query](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.cKDTree.query.html)
+· [Runnable MRI boundary example](<../examples/SimpleITK Tools/label_boundaries/README.md>).
 
 ## Physical images and array order
 

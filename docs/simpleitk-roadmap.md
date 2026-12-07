@@ -75,8 +75,10 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   include shape and intensity statistics, surface estimates, centroids, index
   and oriented boxes, and principal axes. The real MRI example measures
   both expert labels and wires a measured centroid to plane review.
-- [ ] SI-26: Surface-distance/Hausdorff and boundary metrics, physical-volume errors,
-  multi-label reports and explicit absent-label policies.
+- [x] SI-26: [Per-label boundary and overlap measurements](simpleitk.md#compare-medical-label-boundaries)
+  include bidirectional distances, Hausdorff and HD95, boundary Dice,
+  physical-size error and explicit absent-label behavior. The real MRI
+  example checks a known two-voxel translation.
 
 Exit: compare native calls and independent truth on labeled public cases; record
 algorithm quality separately from interoperability and software correctness.

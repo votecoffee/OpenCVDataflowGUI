@@ -30,6 +30,7 @@ from .simpleitk_image import (
     to_opencv,
     validate_metadata,
 )
+from .simpleitk_label_boundaries import MedicalLabelBoundaries
 from .simpleitk_label_statistics import MedicalLabelStatistics
 from .simpleitk_planes import (
     ORTHOGONAL_AXES,
@@ -1014,4 +1015,5 @@ SIMPLEITK_BLOCKS = (
     MedicalOtsu,
     MedicalLabelOverlap,
     MedicalLabelStatistics,
+    MedicalLabelBoundaries,
 )
