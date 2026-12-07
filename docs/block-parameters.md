@@ -17687,6 +17687,22 @@ Inputs: `image` (sitk).
 | `sigma` | `1.0` | Value must be a finite number between 1e-06 and 10000. Gaussian standard deviation in the image's physical units; not pixels. SimpleITK does not infer the unit name. |
 | `normalize_across_scale` | `false` |  |
 
+## Voxel index to physical point (`sitk.index_to_physical`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk), `coordinates` (data, optional).
+
+Input `image` — Native reference image supplying the physical grid.
+
+Input `coordinates` — Wired coordinate rows or a SimpleITK coordinate document. Overrides rows.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `rows` | `[]` | XY or XYZ coordinate rows to use when the Coordinates input is unwired. |
+| `frame_id` | `""` | Shared physical frame name. Blank scopes coordinates to the supplied image. |
+| `fail_if_outside` | `false` | Fail if any point is outside the image footprint. Still report it. |
+
 ## Reinsert processed medical slice (`sitk.insert_slice`)
 
 Image processing / Converters
@@ -17722,6 +17738,23 @@ Inputs: `image` (sitk), `mask` (sitk, optional).
 | `return_bin_midpoint` | `true` |  |
 | `mask_value` | `1` | Value must be a whole number between 0 and 255. Only this uint8 mask label contributes to the histogram. |
 | `mask_output` | `true` | When a mask is supplied, zero output outside its selection. |
+
+## Physical point to voxel index (`sitk.physical_to_index`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk), `coordinates` (data, optional).
+
+Input `image` — Native reference image supplying the physical grid.
+
+Input `coordinates` — Wired coordinate rows or a SimpleITK coordinate document. Overrides rows.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `rows` | `[]` | XY or XYZ coordinate rows to use when the Coordinates input is unwired. |
+| `frame_id` | `""` | Shared physical frame name. Blank scopes coordinates to the supplied image. |
+| `fail_if_outside` | `false` | Fail if any point is outside the image footprint. Still report it. |
+| `index_mode` | `"continuous"` | `continuous`, `nearest` Return subvoxel indices or round to the nearest voxel with ties toward +∞. |
 
 ## Read medical metadata (`sitk.read_metadata`)
 

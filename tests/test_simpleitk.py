@@ -426,7 +426,7 @@ def test_project_json_xml_and_toolbox_group_roundtrip(tmp_path):
             block = registry.create(kind, block_id=kind)
             assert block_entry(cls).path[0] == "SimpleITK"
             items.append(block.to_project_item())
-    assert len(items) == 13
+    assert len(items) == 15
     data = {**Graph().to_dict(), "blocks": items}
     restored = Graph.from_dict(json.loads(json.dumps(data)), registry)
     assert restored.to_dict() == data

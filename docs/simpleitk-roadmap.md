@@ -44,7 +44,9 @@ grid construction and medical image interoperability.
   publication/recovery and exact geometry/tag reload for restrictive file formats.
 - [ ] SI-15: Finite volume/image sets, filename tickets, paired label/reference inputs
   and deterministic replay with per-case reports.
-- [ ] SI-16: Physical index/point conversion blocks and typed physical coordinate frames.
+- [x] SI-16: [Physical index/point conversion](simpleitk.md#convert-between-voxel-indices-and-physical-points)
+  with frame-checked coordinate documents, continuous or nearest indices, and
+  per-point bounds reporting. The MRI replay checks subvoxel and outside points.
 - [ ] SI-17: Orthogonal/oblique multiplanar review with spacing-aware aspect ratios,
   slice navigation, window/level controls and label overlays.
 - [ ] SI-18: Streaming/tiled volumes, work/memory budgets and explicit 4D/time/channel support.

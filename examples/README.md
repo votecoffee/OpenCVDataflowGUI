@@ -619,6 +619,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | --- | --- |
 | [Inspect an MRI volume](<SimpleITK Tools/mri_processing/README.md>) | Compare native previews of a real scan, its Gaussian-smoothed volume and an Otsu intensity mask. |
 | [Resample MRI labels](<SimpleITK Tools/reference_resampling/README.md>) | Apply a known physical transform and its inverse and verify exact label recovery. |
+| [Locate points on an MRI](<SimpleITK Tools/physical_coordinates/README.md>) | Convert between XYZ voxels and physical coordinates, including subvoxel and outside cases. |
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |

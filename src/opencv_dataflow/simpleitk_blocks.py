@@ -495,6 +495,154 @@ class MedicalResample(MedicalTool):
         return Result({"image": output, "info": info}, payloads={"image": payload, "info": {}})
 
 
+_COORDINATE_MODEL = "simpleitk_coordinates_v1"
+_MAX_COORDINATES = 4096
+
+
+def _coordinate_rows(value, field):
+    if not isinstance(value, list) or len(value) > _MAX_COORDINATES:
+        raise ValidationError(f"Supply up to {_MAX_COORDINATES} coordinate rows", field)
+    if not value:
+        return np.empty((0, 0))
+    try:
+        if any(
+            not isinstance(row, list)
+            or len(row) not in (2, 3)
+            or any(type(sample) not in (int, float) for sample in row)
+            for row in value
+        ):
+            raise ValueError
+        points = np.asarray(value, dtype=np.float64)
+        if not np.isfinite(points).all():
+            raise ValueError
+    except ValueError, OverflowError:
+        raise ValidationError(
+            "Supply finite XY or XYZ coordinate rows of the same length", field
+        ) from None
+    return points
+
+
+class _MedicalCoordinateTransform(MedicalTool):
+    subtype = "Geometry"
+    inputs = (
+        Port("image", "sitk"),
+        Port("coordinates", "data", required=False, required_when_connected=True),
+    )
+    outputs = (
+        Port("coordinates", "data"),
+        Port("inside", "data"),
+        Port("inside_count", "integer"),
+    )
+    input_help = {
+        "image": "Native reference image supplying the physical grid.",
+        "coordinates": "Wired coordinate rows or a SimpleITK coordinate document. Overrides rows.",
+    }
+    defaults = {"rows": [], "frame_id": "", "fail_if_outside": False}
+    parameter_help = {
+        "rows": "XY or XYZ coordinate rows to use when the Coordinates input is unwired.",
+        "frame_id": "Shared physical frame name. Blank scopes coordinates to the supplied image.",
+        "fail_if_outside": "Fail if any point is outside the image footprint. Still report it.",
+    }
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        _coordinate_rows(p["rows"], "rows")
+        name = p["frame_id"]
+        if not isinstance(name, str) or len(name) > 128 or "\0" in name:
+            raise ValidationError(
+                "Physical frame name must be text up to 128 characters", "frame_id"
+            )
+        if type(p["fail_if_outside"]) is not bool:
+            raise ValidationError("Fail if outside must be a checkbox value", "fail_if_outside")
+
+    def process(self, inputs):
+        reference = inputs["image"]
+        image = require_medical(reference)
+        grid = geometry(image)
+        dimension = grid["dimension"]
+        frame_id = self.parameters["frame_id"].strip() or f"medical:{reference.identity}"
+        field = "coordinates" if "coordinates" in inputs else "rows"
+        supplied = inputs.get("coordinates", self.parameters["rows"])
+        if isinstance(supplied, dict):
+            if supplied.get("model") != _COORDINATE_MODEL or supplied.get("space") != self.space:
+                raise ValidationError(
+                    f"Expected a SimpleITK {self.space} coordinate document", field
+                )
+            if supplied.get("frame_id") != frame_id:
+                raise ValidationError("Coordinates and image use different physical frames", field)
+            if self.space == "index" and supplied.get("grid") != grid:
+                raise ValidationError("Index coordinates use a different image grid", field)
+            supplied = supplied.get("points_xyz")
+        points = _coordinate_rows(supplied, field)
+        if len(points) and points.shape[1] != dimension:
+            raise ValidationError("Coordinate dimension must match the reference image", field)
+        points = points.reshape(-1, dimension)
+
+        if self.space == "index":
+            indices = points
+            converted = self.transform_rows(image.TransformContinuousIndexToPhysicalPoint, points)
+            coordinates = {"space": "physical", "points_xyz": converted.tolist()}
+        else:
+            indices = self.transform_rows(image.TransformPhysicalPointToContinuousIndex, points)
+            index_mode = self.parameters["index_mode"]
+            converted = indices.tolist()
+            if index_mode == "nearest":
+                lower = np.floor(indices)
+                rounded = lower + (indices - lower >= 0.5)
+                converted = [[int(x) for x in row] for row in rounded]
+            coordinates = {
+                "space": "index",
+                "points_xyz": converted,
+                "grid": grid,
+                "index_mode": index_mode,
+            }
+
+        upper = np.array(grid["size_xyz"]) - 0.5
+        inside = np.all((indices >= -0.5) & (indices < upper), axis=1)
+        count = int(inside.sum())
+        passed = not self.parameters["fail_if_outside"] or bool(inside.all())
+        message = f"{count} of {len(points)} points inside the image"
+        coordinates.update(model=_COORDINATE_MODEL, frame_id=frame_id)
+        payload = {
+            key: value
+            for key, value in self.input_payloads["image"].items()
+            if key not in ("spatial", "pyramid", "simpleitk")
+        }
+        return Result(
+            {"coordinates": coordinates, "inside": inside.tolist(), "inside_count": count},
+            payloads={port.name: payload for port in self.outputs},
+            message=message,
+            passed=passed,
+            fail_reasons=[] if passed else [{"code": "outside_medical_grid", "message": message}],
+        )
+
+    @staticmethod
+    def transform_rows(transform, points):
+        converted = np.array([transform(row.tolist()) for row in points]).reshape(points.shape)
+        if not np.isfinite(converted).all():
+            raise ValidationError("Coordinate transform exceeded the finite numeric range")
+        return converted
+
+
+class IndexToMedicalPoint(_MedicalCoordinateTransform):
+    type_id, title = "sitk.index_to_physical", "Voxel index to physical point"
+    space = "index"
+    process_inputs_readonly = True
+
+
+class MedicalPointToIndex(_MedicalCoordinateTransform):
+    type_id, title = "sitk.physical_to_index", "Physical point to voxel index"
+    space = "physical"
+    defaults = {**_MedicalCoordinateTransform.defaults, "index_mode": "continuous"}
+    parameter_choices = {"index_mode": ("continuous", "nearest")}
+    parameter_help = {
+        **_MedicalCoordinateTransform.parameter_help,
+        "index_mode": "Return subvoxel indices or round to the nearest voxel with ties toward +∞.",
+    }
+    process_inputs_readonly = True
+
+
 class MedicalThreshold(MedicalTool):
     type_id, title, subtype = "sitk.threshold", "Medical binary threshold", "Segmentation"
     defaults = {"lower": 0.0, "upper": 1000.0, "inside": 1, "outside": 0}
@@ -680,6 +828,8 @@ SIMPLEITK_BLOCKS = (
     MedicalWindow,
     MedicalGaussian,
     MedicalResample,
+    IndexToMedicalPoint,
+    MedicalPointToIndex,
     MedicalThreshold,
     MedicalOtsu,
     MedicalLabelOverlap,

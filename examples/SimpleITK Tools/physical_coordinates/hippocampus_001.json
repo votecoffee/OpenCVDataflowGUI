@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read real MRI grid",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "points",
+      "type": "sitk.index_to_physical",
+      "name": "Convert MRI voxels to physical coordinates",
+      "parameters": {
+        "rows": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            17,
+            25,
+            17
+          ],
+          [
+            17.5,
+            25.25,
+            17
+          ],
+          [
+            35,
+            25,
+            17
+          ]
+        ],
+        "frame_id": "",
+        "fail_if_outside": false
+      },
+      "position": [
+        340,
+        180
+      ],
+      "exposed_inputs": [
+        "image",
+        "coordinates"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside",
+        "inside_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "continuous",
+      "type": "sitk.physical_to_index",
+      "name": "Recover subvoxel locations",
+      "parameters": {
+        "rows": [],
+        "frame_id": "",
+        "fail_if_outside": false,
+        "index_mode": "continuous"
+      },
+      "position": [
+        710,
+        90
+      ],
+      "exposed_inputs": [
+        "image",
+        "coordinates"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside",
+        "inside_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "nearest",
+      "type": "sitk.physical_to_index",
+      "name": "Find nearest voxel centers",
+      "parameters": {
+        "rows": [],
+        "frame_id": "",
+        "fail_if_outside": false,
+        "index_mode": "nearest"
+      },
+      "position": [
+        710,
+        340
+      ],
+      "exposed_inputs": [
+        "image",
+        "coordinates"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside",
+        "inside_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u2014 CC BY-SA 4.0",
+      "description": "Task04 Hippocampus MRI from Vanderbilt University Medical Center and MSD contributors. The example probes fixed voxel coordinates, including one point outside the grid. Dataset: registry.opendata.aws/msd/.",
+      "parameters": {},
+      "position": [
+        0,
+        -190
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "points",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "continuous",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "nearest",
+      "input": "image"
+    },
+    {
+      "source": "points",
+      "output": "coordinates",
+      "target": "continuous",
+      "input": "coordinates"
+    },
+    {
+      "source": "points",
+      "output": "coordinates",
+      "target": "nearest",
+      "input": "coordinates"
+    }
+  ]
+}

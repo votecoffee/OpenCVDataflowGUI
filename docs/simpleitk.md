@@ -27,6 +27,8 @@ which extra to install.
 | `sitk.window` | Explicit raw-intensity window and chosen output sample type |
 | `sitk.gaussian` | Recursive Gaussian smoothing with sigma in physical units |
 | `sitk.resample` | Resample an image or label map onto a reference physical grid |
+| `sitk.index_to_physical` | Map XY/XYZ voxel indices to points in the image's physical frame |
+| `sitk.physical_to_index` | Locate physical points at continuous indices or nearest voxel centers |
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
@@ -77,6 +79,38 @@ the interpolation and the effective affine. Use identity only when the
 images already share a physical coordinate system and unit convention.
 [SimpleITK resampling API](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ResampleImageFilter.html)
 · [Runnable MRI label example](<../examples/SimpleITK Tools/reference_resampling/README.md>).
+
+## Convert between voxel indices and physical points
+
+Connect a native medical image as **Image** to **Voxel index to physical
+point** (`sitk.index_to_physical`) or **Physical point to voxel index**
+(`sitk.physical_to_index`). Set **Rows** to a list of `[x, y]` or
+`[x, y, z]` rows matching the image dimension. A wired **Coordinates** input
+overrides **Rows** and can carry the same array or a coordinate document from
+the other block. Raw rows use the reference image's frame. Each conversion
+uses the image's origin, spacing and direction. Integer indices identify
+voxel centers. Outputs carry the reference image's ticket.
+
+For physical-to-index conversion, choose **continuous** for subvoxel results
+or **nearest** for integer indices. Halfway ties round toward the larger
+index. **Inside** and **Inside count** describe the continuous image
+footprint, from `-0.5` inclusive to `size - 0.5` exclusive along each axis.
+Outside coordinates remain available for review and keep their actual
+values. Enable **Fail if outside** to flag any outside point as an inspection
+failure. A batch accepts up to 4,096 points.
+
+**Coordinates** returns a JSON document with model
+`simpleitk_coordinates_v1`, `space` (`index` or `physical`), `frame_id`
+and `points_xyz`. Index documents also carry the native `grid` and
+`index_mode`. The receiving block checks the coordinate space and frame.
+Index documents also require an exact grid match. Leave **Frame ID** blank
+when both blocks read the same image instance. To transfer physical points
+between different grids, give both blocks the same explicit frame name after
+confirming that the grids share physical axes, origin convention and units.
+The name is a frame assertion. Alignment between different physical frames
+requires a separate transform.
+[SimpleITK coordinate methods](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Image.html)
+· [Runnable MRI coordinate example](<../examples/SimpleITK Tools/physical_coordinates/README.md>).
 
 ## Physical images and array order
 
