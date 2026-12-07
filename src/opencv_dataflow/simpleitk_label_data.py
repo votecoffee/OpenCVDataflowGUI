@@ -81,9 +81,9 @@ def validate_label_settings(p):
         raise ValidationError("Enter a length unit of up to 64 characters", "length_unit")
 
 
-def aligned_medical_input(block, reference, inputs, name):
+def aligned_medical_input(block, reference, inputs, name, *, reference_name=None):
     native = require_medical(inputs[name])
-    reference_name = block.payload_reference
+    reference_name = reference_name or block.payload_reference
     if not same_geometry(reference, native, tolerance=0.0):
         grid = "label" if reference_name == "labels" else "reference"
         raise ValidationError(f"{name.capitalize()} must share the exact {grid} grid", name)

@@ -54,6 +54,7 @@ from .simpleitk_planes import (
     validate_review_labels,
 )
 from .simpleitk_region_growing import MedicalRegionGrow
+from .simpleitk_registration import MedicalTranslationRegistration
 
 
 class MedicalTool(Block):
@@ -999,6 +1000,7 @@ SIMPLEITK_BLOCKS = (
     MedicalMedian,
     MedicalGradient,
     MedicalLaplacian,
+    MedicalTranslationRegistration,
     MedicalMorphology,
     MedicalConnectedComponents,
     MedicalRegionGrow,

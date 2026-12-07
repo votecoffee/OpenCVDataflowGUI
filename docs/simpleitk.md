@@ -48,6 +48,7 @@ which extra to install.
 | `sitk.median` | Replace intensities by a voxel or physical box median while preserving pixel type |
 | `sitk.gradient` | Compute gradient magnitude and signed components, with optional Gaussian smoothing |
 | `sitk.laplacian` | Compute the signed direct Laplacian or Laplacian of Gaussian |
+| `sitk.register_translation` | Estimate a physical translation from fixed and moving intensity images |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -277,6 +278,32 @@ the responses outside its nonzero region after the full image is filtered.
 · [SimpleITK Gaussian gradient](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1GradientRecursiveGaussianImageFilter.html)
 · [SimpleITK LoG](https://simpleitk.org/doxygen/v2_5/html/classitk_1_1simple_1_1LaplacianRecursiveGaussianImageFilter.html)
 · [MRI derivative example](<../examples/SimpleITK Tools/image_derivatives/README.md>).
+
+## Register medical images with a translation
+
+Connect a reference to **Fixed** and the image to align to **Moving** on
+**Register medical translation** (`sitk.register_translation`). The inputs
+can use different origins and spacings in the same physical coordinate
+system. **Geometry centers** gives a starting translation between their
+grid centers. Choose **Explicit offset** to start from a known physical
+XY or XYZ displacement.
+
+Choose mean squares, correlation or Mattes mutual information for the
+metric. **Fixed mask** and **Moving mask** restrict the metric on their
+respective exact grids. The fixed and moving images can have separate
+tickets. In **Same ticket** mode each mask is checked against its own
+image's known ticket. **All** samples the fixed voxel centers. **Regular**
+and **Random** use the configured fraction and seed.
+
+Use the iteration, step, relaxation and gradient controls to configure
+the native regular-step optimizer. **Info** reports the native stop
+reason, metric and number of valid metric points. The aligned **Image**
+uses the fixed grid and the moving ticket. The matrix on **Transform**
+maps fixed physical points to moving physical points. Wire it directly to
+**Transform** on **Resample medical image to reference** and select nearest
+interpolation when resampling labels.
+[SimpleITK registration overview](https://simpleitk.readthedocs.io/en/latest/registrationOverview.html)
+· [Known-shift MRI example](<../examples/SimpleITK Tools/translation_registration/README.md>).
 
 ## Resample an image onto a reference grid
 
