@@ -9428,7 +9428,7 @@ Ticket mode and fixed value are common inspector controls.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `path` | `""` | 3D binary .mha with an uncompressed inline LOCAL payload. |
+| `path` | `""` | Streamable 3D MetaImage, MRC (.mrc/.rec/.map) or binary legacy VTK volume. |
 | `path_base` | `"project"` | `project`, `working_directory` |
 | `tile_size_xyz` | `[128, 128, 32]` | Core width, height and depth in voxels. Edge tiles are clipped. |
 | `halo_xyz` | `[0, 0, 0]` | Extra voxels on both sides of each core axis, clipped at the source boundary. |

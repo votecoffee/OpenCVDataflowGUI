@@ -5324,9 +5324,8 @@ native volumetric segmentation and measurements, and registration with
 reusable ToolBlocks. Public labeled MRI projects are under
 `examples/SimpleITK Tools`. M2 includes GDCM DICOM series acquisition,
 finite paired-volume replay, bound metadata sidecars, physical point
-conversion, linked volume review, bounded 3D MetaImage tile reads,
-in-memory core assembly and 4D-to-3D time-frame selection. Its remaining
-acquisition work covers additional streamable volume formats.
+conversion, linked volume review, bounded 3D MetaImage, MRC and VTK tile
+reads, in-memory core assembly and 4D-to-3D time-frame selection.
 The medical checklist tracks its coverage independently.
 
 Assistant application development now has two portable skills, a documentation

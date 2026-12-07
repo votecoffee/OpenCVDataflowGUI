@@ -60,6 +60,9 @@ def _validate_tile(document, image, extent):
     ):
         raise ValidationError("Tile receipt has invalid source, core or halo dimensions", "image")
     grid = {key: source.get(key) for key in _GRID_FIELDS}
+    grid["coordinate_unit"] = source.get("coordinate_unit", "unspecified")
+    if grid["coordinate_unit"] not in ("angstrom", "unspecified"):
+        raise ValidationError("Tile receipt contains an unsupported coordinate unit", "image")
     validate_metadata({**grid, "model": META_MODEL, "dimension": 3, "size_xyz": [1, 1, 1]})
 
     nx, ny, nz = ((side + step - 1) // step for side, step in zip(shape, steps))
@@ -242,6 +245,7 @@ class AssembleMedicalTiles(Block):
             "received_tiles": received,
             "tile_count": count,
             "volume_bytes": volume_bytes,
+            "coordinate_unit": grid["coordinate_unit"],
             "complete": received == count,
         }
         if discarded:

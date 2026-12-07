@@ -57,14 +57,16 @@ physical grid construction and medical image interoperability.
   with square physical pixels, window limits and label overlays. The
   [linked viewer](simpleitk.md#browse-linked-slices) supports clicking, scrolling
   and voxel-index navigation in the same completed volume.
-- [ ] SI-18: Streaming/tiled volumes, work/memory budgets and explicit 4D/time/channel support.
+- [x] SI-18: Streaming/tiled volumes, work/memory budgets and explicit 4D/time/channel support.
   - [x] [Bounded 3D MetaImage tile replay](simpleitk.md#replay-medical-volume-tiles)
     reads one native tile at a time with clipped halos, source-grid metadata,
     tile and decoded-byte budgets, and scalar or vector samples.
   - [x] [Trim and assemble tile results](simpleitk.md#assemble-processed-medical-tiles)
     checks core occupancy, geometry and the replay traversal before emitting a bounded full volume.
     The public MRI example matches the independently calculated whole-volume threshold.
-  - [ ] Qualify additional streamable volume formats.
+  - [x] [Qualify MRC and binary VTK tile replay](simpleitk.md#replay-medical-volume-tiles)
+    with bounded row reads and checked geometry and sample storage. Both formats
+    reassemble the public cryo-EM crop exactly.
   - [x] [Select 4D time frames](simpleitk.md#read-medical-time-frames) with explicit
     indices, stride, temporal coordinates and units, and unchanged spatial pixel
     components. Supports native MetaImage streaming and bounded NIfTI fallback.

@@ -4,6 +4,8 @@
 *.flo binary
 *.icc binary
 *.mha binary
+*.mrc binary
+"examples/SimpleITK Tools/cryo_em_tiles/*.vtk" binary
 *.transform.json text eol=lf
 src/opencv_dataflow/models/text_er/*.xml -text
 src/opencv_dataflow/models/text_er/LICENSE-APACHE-2.0.txt -text

@@ -16,6 +16,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Read paired DICOM MRI series](dicom_series/README.md) | Select two Series Instance UIDs from a shared folder and review physically ordered volumes. |
 | [Replay paired MRI cases](volume_replay/README.md) | Use Run All with paired images and labels, filename tickets and per-case overlap. |
 | [Replay and assemble overlapping MRI tiles](tiled_mri/README.md) | Read eight native tiles with clipped halos, or threshold the tiles and assemble a complete volume. |
+| [Replay cryo-EM tiles from MRC and VTK](cryo_em_tiles/README.md) | Read the same density crop with bounded tiles and reconstruct it on the original grid. |
 | [Replay BOLD fMRI time frames](fmri_time_frames/README.md) | Select 3D frames with a stride and inspect their acquired time coordinates. |
 | [Restore medical metadata from a verified sidecar](metadata_sidecar/README.md) | Compare a NIfTI header read with the same pixels and the original tags restored from verified JSON. |
 | [Benchmark registration on PROTEAS MRI](proteas_benchmark/README.md) | Recover known shifts across contrasts and visits, then score the held-out labels. |

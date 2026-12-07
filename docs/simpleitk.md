@@ -21,7 +21,7 @@ which extra to install.
 | `input.simpleitk_cases` | [Replay an ordered medical case set](#replay-paired-medical-volumes) with one ticket per row |
 | `input.simpleitk_dicom_series` | Select and read a checked DICOM stack on its native physical grid |
 | `input.simpleitk_frames` | [Select and replay spatial frames from a 4D medical time series](#read-medical-time-frames) |
-| `input.simpleitk_tiles` | [Stream bounded volume tiles](#replay-medical-volume-tiles) from an uncompressed MetaImage |
+| `input.simpleitk_tiles` | [Stream bounded volume tiles](#replay-medical-volume-tiles) from MetaImage, MRC or binary VTK |
 | `output.simpleitk` | Exclusively create a new `.nii`, `.nii.gz`, `.mha` or `.nrrd` file |
 | `sitk.to_opencv` | Extract a 2D scalar/color image or a selected physical volume slice; expose bridge metadata |
 | `sitk.from_opencv` | Reconstruct a medical image using attached or explicitly wired bridge metadata |
@@ -175,10 +175,20 @@ uses real fMRI to replay two frames from a four-frame excerpt.
 
 ## Replay medical volume tiles
 
-Add **SimpleITK → I/O → Replay medical volume tiles**. Select an
-uncompressed binary 3D `.mha` file with its pixel payload stored inline.
-The block reads the file header, checks that the native reader supports
-streaming and checks the entire tile plan before decoding the first tile.
+Add **SimpleITK → I/O → Replay medical volume tiles**. The block checks
+the file header and the complete tile plan before reading any tile pixels.
+
+| Format | Supported layout |
+| --- | --- |
+| MetaImage `.mha` | Uncompressed binary 3D with an inline pixel payload. Uses native SimpleITK streaming. |
+| MRC `.mrc/.rec/.map` | Orthogonal 3D volume in XYZ axis order, with zero grid start and finite header origin and spacing. Supports signed 16-bit, unsigned 16-bit and 32-bit floating-point samples in either byte order. |
+| Legacy VTK `.vtk` | Binary `STRUCTURED_POINTS` with explicit origin and spacing and a `POINT_DATA` scalar array of one to four components. |
+
+MRC and VTK use checked binary row reads and create a SimpleITK image
+from the requested tile. MRC retains coordinates in ångströms. VTK uses
+the numeric coordinates in the header with unspecified units.
+[MRC format](https://www.ccpem.ac.uk/mrc-format/mrc2014/) ·
+[VTK legacy format](https://docs.vtk.org/en/latest/vtk_file_formats/vtk_legacy_file_format.html) ·
 [SimpleITK ImageFileReader](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageFileReader.html).
 
 Set **Tile size XYZ** to the core size in voxels. Set **Halo XYZ** to the
@@ -203,7 +213,8 @@ decoded samples for one traversal, including overlapping reads. These
 budgets measure sample bytes. Application previews, runtime copies and
 native overhead contribute separately to process memory.
 The [tiled PROTEAS MRI example](<../examples/SimpleITK Tools/tiled_mri/README.md>)
-replays eight tiles on a physical grid.
+replays eight tiles from MetaImage. The [cryo-EM example](<../examples/SimpleITK Tools/cryo_em_tiles/README.md>)
+replays and assembles the same public density crop from MRC and VTK.
 
 ## Assemble processed medical tiles
 
@@ -1177,5 +1188,4 @@ for finite whole numbers. Turn off **Allow integral float** to require native
 integer label types. Fractional probability maps are rejected.
 
 The [medical roadmap](simpleitk-roadmap.md) records the qualified processing,
-registration, acquisition and review workflows. Remaining acquisition work
-includes qualifying more streamable volume formats.
+registration, acquisition and review workflows.

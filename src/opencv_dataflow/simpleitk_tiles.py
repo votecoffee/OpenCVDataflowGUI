@@ -23,6 +23,7 @@ from .simpleitk_image import (
     sitk_module,
     validate_metadata,
 )
+from .simpleitk_stream_formats import VolumeHeader, inspect_mrc, inspect_vtk, read_inline_tile
 from .tiff_page_access import file_stamp
 
 _MIB = 1024**2
@@ -89,6 +90,7 @@ def _axis_tiles(length, core_size, halo):
 @dataclass(frozen=True)
 class _TilePlan:
     path: Path
+    inline: VolumeHeader | None
     stamp: tuple
     source: dict
     tiles: tuple
@@ -97,28 +99,50 @@ class _TilePlan:
 
     def ensure_current(self):
         if file_stamp(self.path.stat()) != self.stamp:
-            raise ValidationError("The MetaImage changed during replay. Reset flow state.", "path")
+            raise ValidationError("The source volume changed during replay. Reset flow state.", "path")
 
 
 def _plan_tiles(sitk, path, parameters):
-    stamp, stored_bytes = inspect_inline_metaimage(path)
-    reader = _reader(sitk, path)
-    reader.ReadImageInformation()
-    if not reader.CanStreamRead():
-        raise ValidationError("The native MetaImage reader cannot stream this file", "path")
-    shape = reader.GetSize()
-    dtype = pixel_types().get(reader.GetPixelID())
-    components = reader.GetNumberOfComponents()
+    if not stat.S_ISREG(path.stat().st_mode):
+        raise ValidationError("Choose a regular volume file", "path")
+    suffix = path.suffix.lower()
+    header = None
+    if suffix == ".mha":
+        format_name, unit = "MetaImage", "unspecified"
+        stamp, stored_bytes = inspect_inline_metaimage(path)
+        reader = _reader(sitk, path)
+        reader.ReadImageInformation()
+        if not reader.CanStreamRead():
+            raise ValidationError("The native MetaImage reader cannot stream this volume", "path")
+        shape = reader.GetSize()
+        dtype = pixel_types().get(reader.GetPixelID())
+        components = reader.GetNumberOfComponents()
+        grid = {
+            "origin_xyz": list(reader.GetOrigin()),
+            "spacing_xyz": list(reader.GetSpacing()),
+            "direction_xyz": list(reader.GetDirection()),
+        }
+    elif suffix in (".mrc", ".rec", ".map"):
+        format_name, unit = "MRC", "angstrom"
+        header = inspect_mrc(path)
+    elif suffix == ".vtk":
+        format_name, unit = "VTK", "unspecified"
+        header = inspect_vtk(path)
+    else:
+        raise ValidationError("Use a streamable .mha, .mrc, .rec, .map or .vtk volume", "path")
+    if header is not None:
+        stamp, stored_bytes = header.stamp, header.stored_bytes
+        shape, dtype, components = header.size, np.dtype(header.dtype), header.components
+        grid = {
+            "origin_xyz": list(header.origin),
+            "spacing_xyz": list(header.spacing),
+            "direction_xyz": np.eye(3).reshape(-1).tolist(),
+        }
     if (
         len(shape) != 3 or any(not 1 <= side <= 2**31 - 1 for side in shape)
         or dtype is None or not 1 <= components <= 16
     ):
         raise ValidationError("Use a 3D real scalar or vector medical volume", "path")
-    grid = {
-        "origin_xyz": list(reader.GetOrigin()),
-        "spacing_xyz": list(reader.GetSpacing()),
-        "direction_xyz": list(reader.GetDirection()),
-    }
     # Check the physical axes through the existing validator without allocating the source grid.
     validate_metadata({"model": META_MODEL, "dimension": 3, "size_xyz": [1, 1, 1], **grid})
     source = {
@@ -126,10 +150,12 @@ def _plan_tiles(sitk, path, parameters):
         "size_xyz": list(shape),
         "dtype": dtype.name,
         "components": components,
+        "format": format_name,
+        "coordinate_unit": unit,
     }
     bytes_per_voxel = components * dtype.itemsize
     if stored_bytes < math.prod(shape) * bytes_per_voxel:
-        raise ValidationError("MetaImage pixel data is shorter than its declared volume", "path")
+        raise ValidationError("Pixel data is shorter than its declared volume", "path")
     core_size = parameters["tile_size_xyz"]
     halo = parameters["halo_xyz"]
     count = math.prod((side + step - 1) // step for side, step in zip(shape, core_size))
@@ -157,15 +183,29 @@ def _plan_tiles(sitk, path, parameters):
             "Maximum replay MiB",
             "tile_size_xyz", "halo_xyz", "maximum_replay_mib",
         )
-    plan = _TilePlan(path, stamp, source, tuple(tiles), bytes_per_voxel, total_bytes)
+    plan = _TilePlan(path, header, stamp, source, tuple(tiles), bytes_per_voxel, total_bytes)
     plan.ensure_current()
     return plan
+
+
+def _decode_tile(sitk, plan, start, size):
+    if plan.inline is None:
+        reader = _reader(sitk, plan.path)
+        reader.SetExtractIndex(start)
+        reader.SetExtractSize(size)
+        return reader.Execute()
+    pixels = read_inline_tile(plan.path, plan.inline, start, size)
+    image = sitk.GetImageFromArray(pixels, isVector=plan.inline.components > 1)
+    image.SetOrigin(tile_origin(plan.source, start))
+    image.SetSpacing(plan.source["spacing_xyz"])
+    image.SetDirection(plan.source["direction_xyz"])
+    return image
 
 
 class ReadMedicalTiles(ReplaySource):
     type_id, title = "input.simpleitk_tiles", "Replay medical volume tiles"
     category, block_type, subtype = "SimpleITK", "Input", "I/O"
-    description = "Read an uncompressed 3D MetaImage as bounded tiles with optional overlap."
+    description = "Stream a supported 3D medical volume as bounded tiles with optional overlap."
     outputs = (Port("image", "sitk"), Port("info", "data"))
     defaults = {
         "path": "",
@@ -187,7 +227,7 @@ class ReadMedicalTiles(ReplaySource):
         "maximum_replay_mib": NumericRange(1, 65536, whole=True),
     }
     parameter_help = {
-        "path": "3D binary .mha with an uncompressed inline LOCAL payload.",
+        "path": "Streamable 3D MetaImage, MRC (.mrc/.rec/.map) or binary legacy VTK volume.",
         "tile_size_xyz": "Core width, height and depth in voxels. Edge tiles are clipped.",
         "halo_xyz": "Extra voxels on both sides of each core axis, clipped at the source boundary.",
         "maximum_tiles": "Reject the grid before reading pixels if it needs more tile reads.",
@@ -209,7 +249,7 @@ class ReadMedicalTiles(ReplaySource):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
         if not isinstance(p["path"], str) or "\0" in p["path"]:
-            raise ValidationError("Enter a MetaImage file path", "path")
+            raise ValidationError("Enter a streamable volume file path", "path")
         for name, minimum in (("tile_size_xyz", 1), ("halo_xyz", 0)):
             value = p[name]
             if not isinstance(value, list) or len(value) != 3 or any(
@@ -242,7 +282,7 @@ class ReadMedicalTiles(ReplaySource):
             self.reset_runtime()
             self._sequence.update(signature=signature, finished=True)
             if not p["path"].strip():
-                raise ValidationError("Choose a MetaImage file", "path")
+                raise ValidationError("Choose a streamable volume file", "path")
             path = Path(p["path"])
             if p["path_base"] == "project" and not path.is_absolute():
                 if self.project_dir is None:
@@ -279,11 +319,8 @@ class ReadMedicalTiles(ReplaySource):
         plan = self._sequence["plan"]
         number = self._sequence["cursor"]
         start, size, read_start, read_size = plan.tiles[number - 1]
-        reader = _reader(sitk_module(), plan.path)
-        reader.SetExtractIndex(read_start)
-        reader.SetExtractSize(read_size)
         try:
-            tile = reader.Execute()
+            tile = _decode_tile(sitk_module(), plan, read_start, read_size)
             plan.ensure_current()
             output = MedicalImage(tile)
             grid = plan.source

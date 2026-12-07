@@ -303,7 +303,7 @@ _NATIVE_NAMES = {
     "input.simpleitk_cases": ("medical volume set", "MRI cases", "paired labels", "replay"),
     "input.simpleitk_dicom_series": ("DICOM", "GDCM", "medical series", "DICOM slices"),
     "input.simpleitk_frames": ("4D", "fMRI", "time series", "frame index", "temporal"),
-    "input.simpleitk_tiles": ("medical volume", "MetaImage", "streaming", "tiles", "halo"),
+    "input.simpleitk_tiles": ("medical volume", "MetaImage", "MRC", "VTK", "streaming", "tiles", "halo"),
     "sitk.label_statistics": (
         "LabelShapeStatisticsImageFilter",
         "LabelIntensityStatisticsImageFilter",
