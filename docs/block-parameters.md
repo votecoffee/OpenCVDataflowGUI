@@ -17724,6 +17724,30 @@ Inputs: `image` (sitk), `reference` (sitk).
 | `geometry_tolerance` | `1e-06` | Value must be a finite number between 0 and 0.001. Absolute tolerance for spacing/origin/direction. No implicit registration or resampling is performed. |
 | `allow_integral_float` | `true` | Accept floating label files only when every voxel is finite and exactly a whole number. Probability maps are rejected. |
 
+## Measure medical label shape and intensity (`sitk.label_statistics`)
+
+Image processing / Measurements
+
+Inputs: `labels` (sitk), `intensity` (sitk, optional), `mask` (sitk, optional).
+
+Input `labels` — Scalar integer 2D or 3D label image. Each ID yields one measurement row.
+
+Input `intensity` — Optional calibrated scalar image on the label grid.
+
+Input `mask` — Optional same-grid integer mask. Only nonzero mask samples contribute.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `label_ids` | `[]` | Integer IDs to measure. Empty selects up to 512 nonbackground IDs. |
+| `background_label` | `0` | Label ID excluded in all selections. |
+| `require_all_labels` | `true` | Fail if an explicitly requested label is absent after masking. |
+| `compute_perimeter` | `true` | Estimate the perimeter in 2D or the surface area in 3D. |
+| `compute_oriented_box` | `false` | Measure the box fitted to the physical principal axes. |
+| `histogram_bins` | `128` | Value must be a whole number between 2 and 4096. Number of bins used for the approximate intensity median. |
+| `length_unit` | `"source units"` | Name of the grid's existing length unit. This setting does not rescale. |
+| `frame_id` | `""` | Shared physical frame name for wiring centroids into other medical tools. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
 ## Medical Otsu threshold (`sitk.otsu`)
 
 Image processing / Segmentation

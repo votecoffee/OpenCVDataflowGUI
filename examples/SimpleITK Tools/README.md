@@ -17,6 +17,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Resample MRI labels](reference_resampling/README.md) | Use a physical affine and its inverse to check nearest-neighbor label preservation on the MRI grid. |
 | [Locate points on an MRI](physical_coordinates/README.md) | Convert voxel centers and subvoxel positions to physical points and back, with bounds checks. |
 | [Review four MRI planes](plane_review/README.md) | Compare three orthogonal views and one oblique view with the expert label overlaid, then navigate them in a linked viewer. |
+| [Measure expert MRI labels](label_statistics/README.md) | Measure the two annotated structures and drive an MRI plane review with a measured centroid. |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |

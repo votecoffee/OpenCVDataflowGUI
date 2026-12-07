@@ -21,6 +21,13 @@ MAX_SAMPLES = 32_000_000
 MAX_BYTES = 256 * 1024 * 1024
 META_MODEL = "simpleitk_metadata_v1"
 BRIDGE_MODEL = "simpleitk_bridge_v1"
+MEDICAL_COORDINATE_MODEL = "simpleitk_coordinates_v1"
+
+
+def medical_frame_id(reference, name):
+    if not isinstance(name, str) or len(name) > 128 or "\0" in name:
+        raise ValidationError("Physical frame name must be text up to 128 characters", "frame_id")
+    return name.strip() or (f"medical:{reference.identity}" if reference is not None else "")
 
 
 def sitk_module():

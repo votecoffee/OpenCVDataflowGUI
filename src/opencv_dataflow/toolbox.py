@@ -271,6 +271,10 @@ _MODULE_BY_BLOCK = {
     type_id: module for module, types in BLOCK_MODULES.items() for type_id in types.split()
 }
 _NATIVE_NAMES = {
+    "sitk.label_statistics": (
+        "LabelShapeStatisticsImageFilter",
+        "LabelIntensityStatisticsImageFilter",
+    ),
     "mahotas.zernike_moments": ("zernike_moments", "shape matching"),
     "mahotas.pftas": ("pftas", "parameter-free threshold adjacency statistics"),
     "mahotas.pftas_volume": ("pftas", "voxel texture"),
@@ -449,7 +453,7 @@ def block_entry(block):
         path = (OPTIONAL_PACKAGES, PACKAGE_BY_TOOL[type_id])
     elif kind == INDUSTRIAL:
         path = (INDUSTRIAL, subtype)
-    elif file == "simpleitk_blocks":
+    elif block.category == "SimpleITK":
         path = ("SimpleITK", subtype)
     elif file == "multiscale_ridges":
         path = ("scikit-image", "Filtering")

@@ -33,6 +33,7 @@ which extra to install.
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
+| `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 
 See the generated [parameter reference](block-parameters.md) or
 `opencv-dataflow-api describe sitk.to_opencv` for current controls, limits and enum
@@ -156,6 +157,41 @@ slices, or enter X, Y and Z voxel indices. Every view tracks the same physical
 point. The intensity window and label visibility apply to all views. The
 window reviews a private copy of the completed inputs. Navigation and
 display settings stay in the window, and the graph continues independently.
+
+## Measure label shape and intensity
+
+Connect a 2D or 3D integer **Labels** image to **Measure medical label shape
+and intensity** (`sitk.label_statistics`). Each ID yields one row, including
+when that label covers disconnected regions. Leave **Label IDs** empty to
+discover up to 512 nonbackground IDs, or list the IDs to measure. The
+optional **Mask** restricts measurements to its nonzero samples. The original
+labels pass through unchanged.
+
+- **Measurements** contains sample counts, physical area in 2D or volume in
+  3D, the number of samples on the image border, and index bounding boxes
+  in XYZ start-and-size form. It also contains physical and continuous-index
+  centroids, principal moments, and a physical eigenvector row for each moment.
+  Principal-axis signs are arbitrary, and equal moments do not identify
+  distinct directions within their shared eigenspace.
+- Enable **Compute perimeter** for SimpleITK's boundary-length estimate in
+  2D or surface-area estimate in 3D. **Compute oriented box** produces
+  physical box vertices and side lengths along the principal axes.
+  **Length unit** names the source grid's units and leaves the scale unchanged.
+- Wire a scalar **Intensity** image for minimum, maximum, sum, mean,
+  sample variance, sample standard deviation, and histogram median. The
+  median can vary with **Histogram bins**. Both auxiliary images must share
+  the exact label grid. **Same ticket** also checks ticket values when present.
+- **Centroids** emits one physical point per measured ID, in ascending ID
+  order. To drive a **Review a medical volume plane** center, select one ID
+  and give the two blocks the same **Frame ID** after confirming they share
+  a calibrated physical space.
+
+Requested IDs absent after masking are listed in **Measurements**. **Require
+all labels** turns a missing ID into a failed judgment and still publishes any
+measurements that were available.
+[SimpleITK shape statistics](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1LabelShapeStatisticsImageFilter.html)
+· [SimpleITK intensity statistics](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1LabelIntensityStatisticsImageFilter.html)
+· [MRI label example](<../examples/SimpleITK Tools/label_statistics/README.md>).
 
 ## Physical images and array order
 

@@ -71,8 +71,10 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
 - [ ] SI-23: Region-growing/confidence-connected/connected-threshold/fast-marching
   seeds in index or physical coordinates, and geodesic/level-set segmentation.
 - [ ] SI-24: Multi-Otsu, label selection, label voting/fusion, masking and label-safe composition.
-- [ ] SI-25: Physical label-shape/intensity statistics, surfaces, centroids, bounding boxes,
-  principal axes and per-label result collections.
+- [x] SI-25: [Native per-label physical measurements](simpleitk.md#measure-label-shape-and-intensity)
+  include shape and intensity statistics, surface estimates, centroids, index
+  and oriented boxes, and principal axes. The real MRI example measures
+  both expert labels and wires a measured centroid to plane review.
 - [ ] SI-26: Surface-distance/Hausdorff and boundary metrics, physical-volume errors,
   multi-label reports and explicit absent-label policies.
 

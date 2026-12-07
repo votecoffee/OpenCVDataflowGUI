@@ -401,7 +401,7 @@ from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.toolbox import block_entry
 r=builtin_registry()
 for cls in r.types.values():
-    if cls.__module__.endswith('.simpleitk_blocks'):
+    if cls.__module__.endswith(('.simpleitk_blocks', '.simpleitk_label_statistics')):
         assert block_entry(cls).path[0] == 'SimpleITK'
         r.create(cls.type_id).validate_parameters()
 assert block_entry(r.types['skimage.multi_otsu']).path[0] == 'scikit-image'
@@ -422,11 +422,11 @@ def test_project_json_xml_and_toolbox_group_roundtrip(tmp_path):
     registry = builtin_registry()
     items = []
     for kind, cls in registry.types.items():
-        if cls.__module__.endswith(".simpleitk_blocks"):
+        if cls.__module__.endswith((".simpleitk_blocks", ".simpleitk_label_statistics")):
             block = registry.create(kind, block_id=kind)
             assert block_entry(cls).path[0] == "SimpleITK"
             items.append(block.to_project_item())
-    assert len(items) == 16
+    assert len(items) == 17
     data = {**Graph().to_dict(), "blocks": items}
     restored = Graph.from_dict(json.loads(json.dumps(data)), registry)
     assert restored.to_dict() == data

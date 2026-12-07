@@ -621,6 +621,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Resample MRI labels](<SimpleITK Tools/reference_resampling/README.md>) | Apply a known physical transform and its inverse and verify exact label recovery. |
 | [Locate points on an MRI](<SimpleITK Tools/physical_coordinates/README.md>) | Convert between XYZ voxels and physical coordinates, including subvoxel and outside cases. |
 | [Review four MRI planes](<SimpleITK Tools/plane_review/README.md>) | View a real MRI and expert label in three orthogonal planes and one oblique plane through the same point. |
+| [Measure expert MRI labels](<SimpleITK Tools/label_statistics/README.md>) | Report per-label physical size and MRI intensity, then use a centroid to position the linked viewer. |
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |

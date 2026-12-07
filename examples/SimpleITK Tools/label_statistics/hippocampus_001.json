@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read real MRI intensity",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "labels",
+      "type": "input.simpleitk",
+      "name": "Read expert hippocampus labels",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        260
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "measure",
+      "type": "sitk.label_statistics",
+      "name": "Measure both expert labels",
+      "description": "Measure each selected label in physical units, with optional intensity statistics.",
+      "parameters": {
+        "label_ids": [],
+        "background_label": 0,
+        "require_all_labels": true,
+        "compute_perimeter": true,
+        "compute_oriented_box": true,
+        "histogram_bins": 128,
+        "length_unit": "source units",
+        "frame_id": "msd:hippocampus_001",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        345,
+        190
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "measurements",
+        "centroids",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "one",
+      "type": "sitk.label_statistics",
+      "name": "Find the label 1 physical centroid",
+      "description": "Measure each selected label in physical units, with optional intensity statistics.",
+      "parameters": {
+        "label_ids": [
+          1
+        ],
+        "background_label": 0,
+        "require_all_labels": true,
+        "compute_perimeter": false,
+        "compute_oriented_box": false,
+        "histogram_bins": 128,
+        "length_unit": "source units",
+        "frame_id": "msd:hippocampus_001",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        345,
+        440
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "measurements",
+        "centroids",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "view",
+      "type": "sitk.review_plane",
+      "name": "Review MRI through the measured centroid",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "msd:hippocampus_001",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        730,
+        295
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u2014 CC BY-SA 4.0",
+      "description": "Task04 Hippocampus MRI and expert labels from Vanderbilt University Medical Center and MSD contributors. Two label IDs are measured, and the first label's measured physical centroid locates the review plane. Dataset: registry.opendata.aws/msd/.",
+      "parameters": {},
+      "position": [
+        0,
+        -220
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "measure",
+      "input": "labels"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "measure",
+      "input": "intensity"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "one",
+      "input": "labels"
+    },
+    {
+      "source": "one",
+      "output": "centroids",
+      "target": "view",
+      "input": "center"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "view",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "view",
+      "input": "labels"
+    }
+  ]
+}

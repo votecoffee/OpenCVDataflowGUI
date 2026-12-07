@@ -14,12 +14,14 @@ from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, frame
 from .simpleitk_image import (
     MAX_BYTES,
+    MEDICAL_COORDINATE_MODEL,
     MedicalImage,
     check_allocation,
     copy_native_image,
     from_opencv,
     geometry,
     image_metadata,
+    medical_frame_id,
     pixel_types,
     require_medical,
     same_geometry,
@@ -28,6 +30,7 @@ from .simpleitk_image import (
     to_opencv,
     validate_metadata,
 )
+from .simpleitk_label_statistics import MedicalLabelStatistics
 from .simpleitk_planes import (
     ORTHOGONAL_AXES,
     review_plane_geometry,
@@ -504,7 +507,6 @@ class MedicalResample(MedicalTool):
         return Result({"image": output, "info": info}, payloads={"image": payload, "info": {}})
 
 
-_COORDINATE_MODEL = "simpleitk_coordinates_v1"
 _MAX_COORDINATES = 4096
 
 
@@ -531,15 +533,9 @@ def _coordinate_rows(value, field):
     return points
 
 
-def _medical_frame_id(reference, name):
-    if not isinstance(name, str) or len(name) > 128 or "\0" in name:
-        raise ValidationError("Physical frame name must be text up to 128 characters", "frame_id")
-    return name.strip() or (f"medical:{reference.identity}" if reference is not None else "")
-
-
 def _coordinates_in_frame(supplied, field, space, frame_id, grid):
     if isinstance(supplied, dict):
-        if supplied.get("model") != _COORDINATE_MODEL or supplied.get("space") != space:
+        if supplied.get("model") != MEDICAL_COORDINATE_MODEL or supplied.get("space") != space:
             raise ValidationError(f"Expected a SimpleITK {space} coordinate document", field)
         if supplied.get("frame_id") != frame_id:
             raise ValidationError("Coordinates and image use different physical frames", field)
@@ -579,7 +575,7 @@ class _MedicalCoordinateTransform(MedicalTool):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
         _coordinate_rows(p["rows"], "rows")
-        _medical_frame_id(None, p["frame_id"])
+        medical_frame_id(None, p["frame_id"])
         if type(p["fail_if_outside"]) is not bool:
             raise ValidationError("Fail if outside must be a checkbox value", "fail_if_outside")
 
@@ -587,7 +583,7 @@ class _MedicalCoordinateTransform(MedicalTool):
         reference = inputs["image"]
         image = require_medical(reference)
         grid = geometry(image)
-        frame_id = _medical_frame_id(reference, self.parameters["frame_id"])
+        frame_id = medical_frame_id(reference, self.parameters["frame_id"])
         field = "coordinates" if "coordinates" in inputs else "rows"
         supplied = inputs.get("coordinates", self.parameters["rows"])
         points = _coordinates_in_frame(supplied, field, self.space, frame_id, grid)
@@ -616,7 +612,7 @@ class _MedicalCoordinateTransform(MedicalTool):
         count = int(inside.sum())
         passed = not self.parameters["fail_if_outside"] or bool(inside.all())
         message = f"{count} of {len(points)} points inside the image"
-        coordinates.update(model=_COORDINATE_MODEL, frame_id=frame_id)
+        coordinates.update(model=MEDICAL_COORDINATE_MODEL, frame_id=frame_id)
         payload = {
             key: value
             for key, value in self.input_payloads["image"].items()
@@ -743,7 +739,7 @@ class MedicalPlaneReview(MedicalTool):
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
-        _medical_frame_id(None, p["frame_id"])
+        medical_frame_id(None, p["frame_id"])
         center = p["center_xyz"]
         if center != [] and _coordinate_rows([center], "center_xyz").shape != (1, 3):
             raise ValidationError("Center must be a physical XYZ vector", "center_xyz")
@@ -759,7 +755,7 @@ class MedicalPlaneReview(MedicalTool):
             raise ValidationError("Plane review requires a scalar 3D volume")
         grid = geometry(volume)
         p = self.parameters
-        frame_id = _medical_frame_id(reference, p["frame_id"])
+        frame_id = medical_frame_id(reference, p["frame_id"])
         center = self._center(inputs, volume, grid, frame_id)
         direction = np.array(grid["direction_xyz"]).reshape(3, 3)
         if p["orientation"] == "oblique":
@@ -1017,4 +1013,5 @@ SIMPLEITK_BLOCKS = (
     MedicalThreshold,
     MedicalOtsu,
     MedicalLabelOverlap,
+    MedicalLabelStatistics,
 )
