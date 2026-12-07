@@ -7,6 +7,7 @@ import stat
 from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 
@@ -68,11 +69,21 @@ def _reader(sitk, path):
     return reader
 
 
+def tile_axis(length, core_size, halo, start):
+    stop = min(length, start + core_size)
+    read_start, read_stop = max(0, start - halo), min(length, stop + halo)
+    return start, stop - start, read_start, read_stop - read_start
+
+
+def tile_origin(grid, start):
+    return np.asarray(grid["origin_xyz"]) + (
+        np.asarray(grid["direction_xyz"]).reshape(3, 3) @ (np.asarray(start) * grid["spacing_xyz"])
+    )
+
+
 def _axis_tiles(length, core_size, halo):
     for start in range(0, length, core_size):
-        stop = min(length, start + core_size)
-        read_start, read_stop = max(0, start - halo), min(length, stop + halo)
-        yield start, stop - start, read_start, read_stop - read_start
+        yield tile_axis(length, core_size, halo, start)
 
 
 @dataclass(frozen=True)
@@ -207,7 +218,9 @@ class ReadMedicalTiles(ReplaySource):
                 raise ValidationError(f"Use three whole XYZ values from {minimum} to 65536", name)
 
     def reset_runtime(self):
-        self._sequence = {"signature": None, "plan": None, "cursor": 0, "finished": False}
+        self._sequence = {
+            "signature": None, "plan": None, "cursor": 0, "finished": False, "traversal_id": None,
+        }
 
     def snapshot_runtime(self):
         return self._sequence.copy()
@@ -249,6 +262,8 @@ class ReadMedicalTiles(ReplaySource):
         except (OSError, ValueError):
             state["finished"] = True
             raise
+        if index == 0:
+            state["traversal_id"] = uuid4().hex
         state["cursor"] = index + 1
         state["finished"] = self.finite_source and state["cursor"] == len(plan.tiles)
         if self.ticket_settings["mode"] == "auto_number":
@@ -272,15 +287,11 @@ class ReadMedicalTiles(ReplaySource):
             plan.ensure_current()
             output = MedicalImage(tile)
             grid = plan.source
-            expected_origin = np.asarray(grid["origin_xyz"]) + (
-                np.asarray(grid["direction_xyz"]).reshape(3, 3)
-                @ (np.asarray(read_start) * grid["spacing_xyz"])
-            )
             if (
                 tile.GetSize() != read_size
                 or tile.GetNumberOfComponentsPerPixel() != grid["components"]
                 or pixel_types()[tile.GetPixelID()].name != grid["dtype"]
-                or not np.allclose(tile.GetOrigin(), expected_origin, rtol=0, atol=1e-6)
+                or not np.allclose(tile.GetOrigin(), tile_origin(grid, read_start), rtol=0, atol=1e-6)
                 or not np.allclose(tile.GetDirection(), grid["direction_xyz"], rtol=0, atol=1e-6)
                 or not np.allclose(tile.GetSpacing(), grid["spacing_xyz"], rtol=0, atol=1e-6)
             ):
@@ -293,6 +304,9 @@ class ReadMedicalTiles(ReplaySource):
             "filename": plan.path.name,
             "tile_number": number,
             "tile_count": len(plan.tiles),
+            "traversal_id": self._sequence["traversal_id"],
+            "tile_size_xyz": self.parameters["tile_size_xyz"],
+            "halo_xyz": self.parameters["halo_xyz"],
             "source": grid,
             "core_start_xyz": list(start),
             "core_size_xyz": list(size),

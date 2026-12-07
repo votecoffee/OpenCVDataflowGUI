@@ -61,7 +61,10 @@ physical grid construction and medical image interoperability.
   - [x] [Bounded 3D MetaImage tile replay](simpleitk.md#replay-medical-volume-tiles)
     reads one native tile at a time with clipped halos, source-grid metadata,
     tile and decoded-byte budgets, and scalar or vector samples.
-  - [ ] Trim and assemble tile results using physical core bounds and qualify other streamable volume formats.
+  - [x] [Trim and assemble tile results](simpleitk.md#assemble-processed-medical-tiles)
+    checks core occupancy, geometry and the replay traversal before emitting a bounded full volume.
+    The public MRI example matches the independently calculated whole-volume threshold.
+  - [ ] Qualify additional streamable volume formats.
   - [ ] Select 4D time frames and record their source-axis and component semantics.
 
 Exit: a public multi-series or multi-volume dataset replays without changing patient,

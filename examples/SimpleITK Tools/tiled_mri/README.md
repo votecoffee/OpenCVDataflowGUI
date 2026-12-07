@@ -12,6 +12,21 @@ the replay decodes 51,714 sample bytes in total.
 opencv-dataflow-api run "examples/SimpleITK Tools/tiled_mri/tiled_mri_replay.json" --all-images --summary --report tiled-mri-report.json
 ```
 
+## Assemble a threshold volume
+
+Open [tiled_mri_assembly.json](tiled_mri_assembly.json) and choose **Run All**.
+The graph thresholds each expanded tile, discards its halo, and puts the
+core on the original volume grid. The assembler reports progress through
+the first seven tiles. The final tile completes the volume and updates
+the review block. The result contains **16,808 foreground voxels** out of
+18,095, matching an independent threshold on the full crop.
+
+```powershell
+opencv-dataflow-api run "examples/SimpleITK Tools/tiled_mri/tiled_mri_assembly.json" --all-images --summary --report tiled-assembly-report.json
+```
+
+## Attribution
+
 The included `proteas_baseline_tile_crop.mha` contains the
 **47 × 35 × 11** region starting at XYZ index **[24, 16, 24]** in the
 bundled PROTEAS P40 baseline post-contrast T1 crop. It keeps the native

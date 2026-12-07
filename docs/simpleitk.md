@@ -34,6 +34,8 @@ which extra to install.
 | `sitk.physical_to_index` | Locate physical points at continuous indices or nearest voxel centers |
 | `sitk.map_points` | Transfer physical landmarks between grids using a saved registration |
 | `sitk.review_plane` | Review an orthogonal or oblique plane through a 3D volume with a label overlay |
+| `sitk.trim_tile` | [Remove the halo](#assemble-processed-medical-tiles) from a replayed medical tile |
+| `sitk.assemble_tiles` | [Assemble complete tile cores](#assemble-processed-medical-tiles) on the original physical grid |
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
 | `sitk.multi_otsu` | Split intensity into multiple classes and report thresholds and class counts |
@@ -172,6 +174,31 @@ budgets measure sample bytes. Application previews, runtime copies and
 native overhead contribute separately to process memory.
 The [tiled PROTEAS MRI example](<../examples/SimpleITK Tools/tiled_mri/README.md>)
 replays eight tiles on a physical grid.
+
+## Assemble processed medical tiles
+
+Connect **Replay medical volume tiles** through any same-grid medical
+processing to **Trim medical tile halo**, then **Assemble medical tile cores**
+under **SimpleITK → Geometry**. The processing block needs to preserve the
+tile's size, spacing, origin and direction and pass along its `medical_tile`
+payload. A filter may change pixel type if every core uses the same output
+type and component count. Choose a halo that covers the operation's
+neighborhood for the results you intend to compare.
+
+The trim tool crops each core in physical coordinates. The assembler checks
+the incoming geometry, tile number and bounds against the replay grid.
+It tracks one traversal at a time and accepts its cores in any order.
+**Info** shows coverage as tiles arrive and records when a new traversal
+replaces an incomplete one. Duplicate and retired-traversal cores are rejected.
+No volume is emitted until every core arrives. The final volume has its own
+ticket. A failed status on any accepted core carries forward to that volume.
+
+**Maximum workspace MiB** caps the estimated sample bytes of the retained
+cores, assembly array and native output. Ordinary native image size limits
+also apply to the finished volume. Previews and runtime copies have separate
+memory costs.
+The [tiled MRI threshold example](<../examples/SimpleITK Tools/tiled_mri/README.md#assemble-a-threshold-volume>)
+shows the volume only after all eight cores have arrived.
 
 ## Preview native outputs
 
@@ -1119,5 +1146,5 @@ for finite whole numbers. Turn off **Allow integral float** to require native
 integer label types. Fractional probability maps are rejected.
 
 The [medical roadmap](simpleitk-roadmap.md) records the qualified processing,
-registration, acquisition and review workflows. Remaining acquisition
-work includes tile assembly and explicit 4D and time-axis selection.
+registration, acquisition and review workflows. Remaining acquisition work
+includes more streamable formats and explicit 4D and time-axis selection.

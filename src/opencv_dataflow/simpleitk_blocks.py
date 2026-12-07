@@ -80,6 +80,7 @@ from .simpleitk_sidecars import (
     publish_medical_pair,
     read_medical_pair,
 )
+from .simpleitk_tile_assembly import AssembleMedicalTiles, TrimMedicalTile
 from .simpleitk_tiles import ReadMedicalTiles
 from .simpleitk_transforms import (
     ComposeMedicalTransforms,
@@ -1062,6 +1063,8 @@ SIMPLEITK_BLOCKS = (
     ReadMedicalCases,
     ReadDicomSeries,
     ReadMedicalTiles,
+    TrimMedicalTile,
+    AssembleMedicalTiles,
     WriteMedicalImage,
     MedicalToOpenCV,
     OpenCVToMedical,

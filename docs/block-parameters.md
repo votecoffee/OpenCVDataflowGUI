@@ -17754,6 +17754,18 @@ Inputs: `image` (sitk), `metadata` (data, optional).
 | `remove_tags` | `[]` | Tag keys to erase after merging metadata. |
 | `apply_geometry` | `false` | Explicitly copy geometry from metadata input; actual image dimensions must match. Does not resample pixels. |
 
+## Assemble medical tile cores (`sitk.assemble_tiles`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk).
+
+Input `image` — A core from Trim medical tile halo, with its medical tile payload.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `maximum_workspace_mib` | `64` | Value must be a whole number between 1 and 768. Budget for held cores, the assembled array and the native volume. |
+
 ## Medical bilateral smoothing (`sitk.bilateral`)
 
 Image processing / Processing
@@ -18604,6 +18616,16 @@ Inputs: `image` (sitk).
 | `slice_index` | `0` | Value must be a whole number between 0 and 65535. Zero-based source slice; 2D images require zero. |
 | `component_mode` | `"scalar_only"` | `scalar_only`, `rgb`, `rgba`, `component` Scalar samples retain depth/units. Color vectors require explicit RGB/RGBA interpretation; arbitrary vectors require component selection. |
 | `component` | `0` | Value must be a whole number between 0 and 15. |
+
+## Trim medical tile halo (`sitk.trim_tile`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk).
+
+Input `image` — Native source tile or same-grid processed tile with its replay payload.
+
+No configurable algorithm parameters.
 
 ## Medical intensity window (`sitk.window`)
 
