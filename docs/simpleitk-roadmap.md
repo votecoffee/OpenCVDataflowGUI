@@ -55,8 +55,10 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
 
 ## M3 — Volumetric processing, segmentation and measurements
 
-- [ ] SI-19: Reference-grid resampling with explicit transform direction,
-  interpolation, default/background value and nearest-neighbor label handling.
+- [x] SI-19: [Reference-grid resampling](simpleitk.md#resample-an-image-onto-a-reference-grid)
+  with explicit output-to-input physical affine, interpolation, border behavior
+  and nearest-neighbor label handling. The public MRI example replays a known
+  label translation and its inverse and checks exact recovery on the MRI grid.
 - [ ] SI-20: N4 bias correction with masks, shrink factors and convergence controls.
 - [ ] SI-21: Physical anisotropic/curvature diffusion, bilateral/median filtering
   and LoG/gradient/Laplacian tools with explicit spacing behavior.

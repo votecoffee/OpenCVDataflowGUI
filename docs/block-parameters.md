@@ -17731,6 +17731,26 @@ Inputs: `image` (sitk).
 
 No configurable algorithm parameters.
 
+## Resample medical image to reference (`sitk.resample`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk), `reference` (sitk), `transform` (data, optional).
+
+Input `image` — Moving image to sample.
+
+Input `reference` — Defines output size, spacing, origin and direction.
+
+Input `transform` — Physical output-to-input affine matrix. Overrides the saved matrix.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `interpolation` | `"linear"` | `nearest`, `linear`, `bspline` Use nearest for discrete labels. Linear and cubic B-spline mix values. |
+| `output_type` | `"source"` | `source`, `float32`, `float64` Keep the moving image's sample type or use floats for fractional values. |
+| `outside` | `"constant"` | `constant`, `nearest_edge` Fill outside the moving image with a constant or nearest edge samples. |
+| `outside_value` | `0.0` | Value must be a finite number. Constant background in output sample units. |
+| `output_to_input` | `[]` | Homogeneous affine matrix from reference physical coordinates to moving image physical coordinates. An empty list uses identity. |
+
 ## Medical binary threshold (`sitk.threshold`)
 
 Image processing / Segmentation

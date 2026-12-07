@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI reference grid",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "labels",
+      "type": "input.simpleitk",
+      "name": "Read expert hippocampus labels",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        270
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "shift",
+      "type": "sitk.resample",
+      "name": "Translate labels by two X voxels",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "position": [
+        315,
+        160
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "restore",
+      "type": "sitk.resample",
+      "name": "Resample with the inverse shift",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1,
+            0,
+            0,
+            -2
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "position": [
+        635,
+        160
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compare",
+      "type": "sitk.label_overlap",
+      "name": "Verify restored expert labels",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 1.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        955,
+        160
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u2014 CC BY-SA 4.0",
+      "description": "Task04 Hippocampus MRI and expert labels from Vanderbilt University Medical Center and MSD contributors. Apply a known translation and its inverse. This checks physical-grid resampling and label preservation. Visit registry.opendata.aws/msd/.",
+      "parameters": {},
+      "position": [
+        315,
+        -155
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "shift",
+      "input": "reference"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "shift",
+      "input": "image"
+    },
+    {
+      "source": "shift",
+      "output": "image",
+      "target": "restore",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "restore",
+      "input": "reference"
+    },
+    {
+      "source": "restore",
+      "output": "image",
+      "target": "compare",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "compare",
+      "input": "reference"
+    }
+  ]
+}

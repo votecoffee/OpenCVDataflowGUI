@@ -8,7 +8,7 @@ python -m pip install -e ".[simpleitk]"
 
 The verified development environment uses **SimpleITK 2.5.7**, Python 3.14.3 and
 OpenCV 5.0.0. Tools appear under the separate **SimpleITK** toolbox root, organized
-as I/O, Converters, Metadata, Processing, Segmentation and Measurements. Existing
+as I/O, Converters, Metadata, Processing, Geometry, Segmentation and Measurements. Existing
 **scikit-image** and **Simple Plugins** roots remain separate. Without SimpleITK,
 the catalog and ordinary OpenCV tools remain usable; a medical execution explains
 which extra to install.
@@ -26,6 +26,7 @@ which extra to install.
 | `sitk.insert_slice` | Reinsert a processed full slice into its original 3D reference volume |
 | `sitk.window` | Explicit raw-intensity window and chosen output sample type |
 | `sitk.gaussian` | Recursive Gaussian smoothing with sigma in physical units |
+| `sitk.resample` | Resample an image or label map onto a reference physical grid |
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
@@ -46,6 +47,36 @@ connector still carries the original samples, spacing, origin and direction.
 Use **SimpleITK to OpenCV** to choose a different slice, select a component or
 wire an ordinary OpenCV image. Use **Write medical image** to save native data.
 [Try the real MRI example](<../examples/SimpleITK Tools/mri_processing/README.md>).
+
+## Resample an image onto a reference grid
+
+Connect the image to sample to **Image** and the target grid image to
+**Reference** on **Resample medical image to reference** (`sitk.resample`).
+Both must be 2D or both 3D. The output takes the reference size, origin,
+spacing and direction. Its samples and component count come from the moving
+image. The reference pixels are unused.
+
+- Leave **Output to input** empty to sample at the same physical coordinates.
+  For a known affine, enter a row-major nested 3×3 (2D) or 4×4 (3D) homogeneous
+  matrix that maps each reference physical point to a point in the moving
+  image. The last row is `[0, 0, 1]` or `[0, 0, 0, 1]`. A wired **Transform**
+  supplies the same matrix format and overrides the saved matrix.
+- Choose **nearest** and **source** for labels. Choose **linear** or cubic
+  **bspline** for intensities. Use **float32** or **float64** to retain
+  fractional interpolated values. Integer outputs use SimpleITK's native
+  casting. For 64-bit integer outputs the supported exact sample range is
+  ±2^53 because SimpleITK uses double precision when resampling.
+- Choose **constant** to fill coordinates outside the moving image, or
+  **nearest_edge** to use its nearest sample. The constant must be
+  representable in the selected output sample type.
+
+The output keeps the moving image's ticket and drops old pixel-grid mappings.
+Read native tags upstream if you need them separately. The result has the new
+physical geometry and a fresh image identity. **Info** records that grid,
+the interpolation and the effective affine. Use identity only when the
+images already share a physical coordinate system and unit convention.
+[SimpleITK resampling API](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ResampleImageFilter.html)
+· [Runnable MRI label example](<../examples/SimpleITK Tools/reference_resampling/README.md>).
 
 ## Physical images and array order
 
