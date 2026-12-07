@@ -32,6 +32,7 @@ which extra to install.
 | `sitk.review_plane` | Review an orthogonal or oblique plane through a 3D volume with a label overlay |
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
+| `sitk.multi_otsu` | Split intensity into multiple classes and report thresholds and class counts |
 | `sitk.morphology` | Binary and grayscale erosion, dilation, opening and closing in voxel or physical units |
 | `sitk.connected_components` | Label connected foreground and optionally sort or remove small objects |
 | `sitk.region_grow` | Grow regions from voxel or physical seeds using threshold, neighborhood, or confidence criteria |
@@ -57,6 +58,29 @@ connector still carries the original samples, spacing, origin and direction.
 Use **SimpleITK to OpenCV** to choose a different slice, select a component or
 wire an ordinary OpenCV image. Use **Write medical image** to save native data.
 [Try the real MRI example](<../examples/SimpleITK Tools/mri_processing/README.md>).
+
+## Split a medical image into intensity classes
+
+**Medical Multi-Otsu threshold** (`sitk.multi_otsu`) fits multiple cuts to a
+scalar 2D or 3D image. Two thresholds yield three classes. The output is
+a UInt8 label image on the input grid. Labels increase from **Label offset**
+as intensity rises. A sample exactly at a cut belongs to the lower class.
+
+Connect a same-grid integer **Mask** to fit the thresholds on its nonzero
+samples. With **Mask output** enabled, excluded samples are assigned label
+zero and class IDs start at one or higher. Turn it off to apply the fitted
+thresholds across the whole image. **Same ticket** compares known tickets
+on both inputs. Use **Physical grid** for a fixed mask reused across tickets.
+
+Set **Bins** for histogram resolution and **Threshold count** for the number
+of cuts. **Return bin midpoint** changes both the reported cut and the
+label assignment to use bin centers. **Valley emphasis** favors cuts through
+lower-frequency histogram bins. The block rejects combinations with more than
+20 million candidate partitions. **Thresholds** reports the cuts in source
+units. **Info** gives fitted and classified sample counts and a count for
+each class, including empty classes.
+[SimpleITK Multi-Otsu](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1OtsuMultipleThresholdsImageFilter.html)
+· [MRI intensity classes example](<../examples/SimpleITK Tools/multi_otsu/README.md>).
 
 ## Resample an image onto a reference grid
 

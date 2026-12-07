@@ -274,6 +274,7 @@ _NATIVE_NAMES = {
     "sitk.region_grow": ("ConnectedThreshold", "ConfidenceConnected", "NeighborhoodConnected"),
     "sitk.fast_marching": ("FastMarchingImageFilter", "arrival time", "eikonal"),
     "sitk.geodesic_contour": ("GeodesicActiveContourLevelSet", "level set", "snake"),
+    "sitk.multi_otsu": ("OtsuMultipleThresholdsImageFilter", "multi otsu", "intensity classes"),
     "sitk.morphology": ("BinaryErode", "GrayscaleDilate", "morphological opening", "closing"),
     "sitk.connected_components": ("ConnectedComponentImageFilter", "RelabelComponentImageFilter"),
     "sitk.label_boundaries": ("Hausdorff", "boundary distance", "surface Dice", "cKDTree"),

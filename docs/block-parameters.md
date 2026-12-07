@@ -17855,6 +17855,26 @@ Input `mask` — Optional integer mask. Nonzero samples select where to write re
 | `radius_units` | `"voxel"` | `voxel`, `physical` Use whole voxel radii or sample a footprint in the source physical units. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
 
+## Medical Multi-Otsu threshold (`sitk.multi_otsu`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D image.
+
+Input `mask` — Optional same-grid integer mask. Nonzero samples fit the histogram.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `threshold_count` | `2` | Value must be a whole number between 1 and 255. Number of cuts. The output has one more class than cuts. |
+| `bins` | `128` | Value must be a whole number between 2 and 4096. Histogram resolution. Large combinations of cuts and bins exceed the work limit. |
+| `label_offset` | `1` | Value must be a whole number between 0 and 254. Label of the lowest intensity class. Use 1 or above for clipped output. |
+| `return_bin_midpoint` | `false` | Emit and apply bin midpoints instead of upper bin edges. |
+| `valley_emphasis` | `false` | Favor cuts through lower-frequency histogram bins. |
+| `mask_output` | `true` | With a wired mask, set unselected samples to background label zero. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
+
 ## Medical Otsu threshold (`sitk.otsu`)
 
 Image processing / Segmentation

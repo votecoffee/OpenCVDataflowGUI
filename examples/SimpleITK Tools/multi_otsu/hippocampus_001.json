@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u00b7 Task04 Hippocampus",
+      "description": "Task04 Hippocampus MRI from Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). Compare three intensity classes fitted across the full volume and within an intensity-defined mask. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "global_fit",
+      "type": "sitk.multi_otsu",
+      "name": "Fit three classes on the whole MRI",
+      "description": "Split a scalar medical image into multiple intensity classes.",
+      "parameters": {
+        "threshold_count": 2,
+        "bins": 128,
+        "label_offset": 1,
+        "return_bin_midpoint": false,
+        "valley_emphasis": false,
+        "mask_output": true,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        335,
+        285
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "thresholds",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mask",
+      "type": "sitk.threshold",
+      "name": "Keep samples at intensity 30 or higher",
+      "parameters": {
+        "lower": 30,
+        "upper": 1000,
+        "inside": 1,
+        "outside": 0
+      },
+      "position": [
+        335,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "selected_fit",
+      "type": "sitk.multi_otsu",
+      "name": "Fit three classes inside the mask",
+      "description": "Split a scalar medical image into multiple intensity classes.",
+      "parameters": {
+        "threshold_count": 2,
+        "bins": 128,
+        "label_offset": 1,
+        "return_bin_midpoint": false,
+        "valley_emphasis": false,
+        "mask_output": true,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        675,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "thresholds",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "slice",
+      "type": "sitk.to_opencv",
+      "name": "Extract class labels at Z = 11",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1005,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "display",
+      "type": "cv.colorize_scalar",
+      "name": "Color the three labels and background",
+      "parameters": {
+        "colormap": "turbo",
+        "range_mode": "fixed",
+        "minimum": 0,
+        "maximum": 3
+      },
+      "position": [
+        1320,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "palette"
+      ],
+      "exposed_outputs": [
+        "image",
+        "levels",
+        "valid_mask",
+        "range"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "global_fit",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "mask",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "selected_fit",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "selected_fit",
+      "input": "mask"
+    },
+    {
+      "source": "selected_fit",
+      "output": "image",
+      "target": "slice",
+      "input": "image"
+    },
+    {
+      "source": "slice",
+      "output": "image",
+      "target": "display",
+      "input": "image"
+    }
+  ]
+}

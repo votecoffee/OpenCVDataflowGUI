@@ -78,7 +78,10 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   [Native geodesic level-set segmentation](simpleitk.md#evolve-a-geodesic-active-contour)
   evolves a starting region toward edges and reports the signed field,
   final mask and RMS change. The MRI example compares overlap before and after.
-- [ ] SI-24: Multi-Otsu, label selection, label voting/fusion, masking and label-safe composition.
+- [ ] SI-24: [Native Multi-Otsu](simpleitk.md#split-a-medical-image-into-intensity-classes)
+  supports full-image and masked fitting, with class counts and a real MRI example.
+  Label selection, label voting/fusion, general masking and label-safe
+  composition remain.
 - [x] SI-25: [Native per-label physical measurements](simpleitk.md#measure-label-shape-and-intensity)
   include shape and intensity statistics, surface estimates, centroids, index
   and oriented boxes, and principal axes. The real MRI example measures
