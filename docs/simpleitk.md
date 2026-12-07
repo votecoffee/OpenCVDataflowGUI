@@ -50,6 +50,7 @@ which extra to install.
 | `sitk.laplacian` | Compute the signed direct Laplacian or Laplacian of Gaussian |
 | `sitk.register_translation` | Estimate a physical translation from fixed and moving intensity images |
 | `sitk.register_rigid` | Estimate physical rotation and translation in 2D or 3D |
+| `sitk.register_similarity` | Estimate uniform scale, rotation and translation in 2D or 3D |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -325,6 +326,24 @@ physical origin. **Transform** maps fixed physical points to moving
 physical points and can drive a second resampler for labels. Check
 alignment visually and measure label overlap when a reference is available.
 [Known-motion MRI example](<../examples/SimpleITK Tools/rigid_registration/README.md>).
+
+## Register medical images with a similarity transform
+
+**Register medical similarity transform** (`sitk.register_similarity`)
+adds positive uniform scaling to the rigid fit. The **Initial scale**
+is the starting ratio of lengths in moving space to lengths in fixed
+space. It defaults to 1.0. Use it with **Initial rotation degrees** when
+you have an approximate alignment. **Geometry centers** aligns the
+centers after applying the starting rotation and scale about the pivot.
+
+**Info** reports the fitted scale and angles. **Transform** contains
+both rotation and scale in its linear part and maps fixed physical
+points to moving physical points. Use the matrix directly with **Resample
+medical image to reference** for other images or labels on the moving
+grid.
+[SimpleITK 2D similarity transform](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Similarity2DTransform.html)
+· [SimpleITK 3D similarity transform](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Similarity3DTransform.html)
+· [Known-scale MRI example](<../examples/SimpleITK Tools/similarity_registration/README.md>).
 
 ## Resample an image onto a reference grid
 

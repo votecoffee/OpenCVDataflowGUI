@@ -18176,6 +18176,44 @@ Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
 | `initial_rotation_degrees` | `[]` | One angle in 2D or the angles about X, Y and Z in 3D. Empty uses zero. |
 | `rotation_order` | `"xyz"` | `xyz`, `yxz` Order of applied rotations in 3D. Has no effect in 2D. |
 
+## Register medical similarity transform (`sitk.register_similarity`)
+
+Image processing / Geometry
+
+Inputs: `fixed` (sitk), `moving` (sitk), `fixed_mask` (sitk, optional), `moving_mask` (sitk, optional).
+
+Input `fixed` — Reference intensities. Defines the physical output grid.
+
+Input `moving` — Intensities to align. Its ticket identifies the result.
+
+Input `fixed_mask` — Optional nonzero integer mask on the fixed image grid.
+
+Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `initialization` | `"geometry_centers"` | `geometry_centers`, `explicit_offset` Match the physical grid centers or use a specified starting offset. |
+| `initial_offset_xyz` | `[]` | Starting translation at the rotation center in explicit offset mode. |
+| `metric` | `"mean_squares"` | `mean_squares`, `correlation`, `mattes_mi` Choose mean squares, correlation or Mattes mutual information. |
+| `histogram_bins` | `40` | Value must be a whole number between 8 and 256. Histogram bin count for Mattes mutual information. |
+| `sampling` | `"all"` | `all`, `regular`, `random` All voxel centers, regular sampling or seeded random sampling. |
+| `sampling_fraction` | `0.25` | Value must be a finite number between 4.94066e-324 and 1. Fraction used with regular or random sampling. |
+| `sampling_seed` | `1` | Value must be a whole number between 1 and 4.29497e+09. Seed used with regular or random sampling. |
+| `interpolation` | `"linear"` | `linear`, `bspline` Interpolator used for metric evaluation and final intensity resampling. |
+| `learning_rate` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting optimizer step size. |
+| `min_step` | `0.001` | Value must be a finite number at least 4.94066e-324. Stop when the optimizer step becomes smaller than this value. |
+| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at the current resolution. |
+| `relaxation_factor` | `0.5` | Value must be a finite number between 4.94066e-324 and 1. Factor used to reduce the step when the search direction changes. |
+| `gradient_tolerance` | `1e-06` | Value must be a finite number at least 0. Stop when the gradient magnitude is below this value. |
+| `learning_rate_estimation` | `"never"` | `never`, `once`, `each_iteration` When the native optimizer estimates the learning rate. |
+| `maximum_step` | `0.0` | Value must be a finite number at least 0. Maximum estimated step in physical units. Zero uses the native estimate. |
+| `outside_value` | `0.0` | Value must be a finite number. Intensity written outside the moving image after resampling. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match each mask grid and, in same ticket mode, its image ticket. |
+| `center_xyz` | `[]` | Physical XY or XYZ rotation center. Empty uses the fixed grid center. |
+| `initial_rotation_degrees` | `[]` | One angle in 2D or the angles about X, Y and Z in 3D. Empty uses zero. |
+| `rotation_order` | `"xyz"` | `xyz`, `yxz` Order of applied rotations in 3D. Has no effect in 2D. |
+| `initial_scale` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting positive uniform scale from fixed space to moving space. |
+
 ## Register medical translation (`sitk.register_translation`)
 
 Image processing / Geometry

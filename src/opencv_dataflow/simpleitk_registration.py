@@ -135,7 +135,7 @@ class _MedicalRegistration(Block, ABC):
         """Initialize the native transform in physical coordinates."""
 
     @abstractmethod
-    def _transform_fields(self, transform):
+    def _transform_fields(self, sitk, transform):
         """Return a homogeneous matrix and model-specific diagnostics."""
 
     def _explicit_offset(self, dimension):
@@ -268,11 +268,11 @@ class _MedicalRegistration(Block, ABC):
             for side, im in (("fixed", fixed), ("moving", moving))
         )
         transform = self._initial_transform(sitk, fixed, moving)
-        initial_matrix, _ = self._transform_fields(transform)
+        initial_matrix, _ = self._transform_fields(sitk, transform)
         if not np.isfinite(initial_matrix).all():
             raise ValidationError("Initial transform must be finite")
         info = self._fit(sitk, fixed, moving, masks, transform)
-        matrix, model_fields = self._transform_fields(transform)
+        matrix, model_fields = self._transform_fields(sitk, transform)
         if not np.isfinite(matrix).all():
             raise ValidationError("Registration returned a nonfinite transform")
         offset = matrix[:-1, -1].tolist()
@@ -335,16 +335,13 @@ class MedicalTranslationRegistration(_MedicalRegistration):
             raise ValidationError("Initial offset must be finite", "initial_offset_xyz")
         return sitk.TranslationTransform(dimension, offset)
 
-    def _transform_fields(self, transform):
+    def _transform_fields(self, sitk, transform):
         matrix = np.eye(transform.GetDimension() + 1)
         matrix[:-1, -1] = transform.GetOffset()
         return matrix, {}
 
 
-class MedicalRigidRegistration(_MedicalRegistration):
-    type_id, title = "sitk.register_rigid", "Register medical rigid transform"
-    description = "Estimate 2D or 3D rotation and translation in physical coordinates."
-    transform_name = "rigid transform"
+class _MedicalCenteredRegistration(_MedicalRegistration):
     physical_optimizer_scales = True
     defaults = {
         **_MedicalRegistration.defaults,
@@ -405,12 +402,12 @@ class MedicalRigidRegistration(_MedicalRegistration):
             )
         radians = [math.radians(angle) for angle in angles]
         if dimension == 2:
-            transform = sitk.Euler2DTransform()
-            transform.SetAngle(radians[0])
+            rotation = sitk.Euler2DTransform()
+            rotation.SetAngle(radians[0])
         else:
-            transform = sitk.Euler3DTransform()
-            transform.SetComputeZYX(p["rotation_order"] == "xyz")
-            transform.SetRotation(*radians)
+            rotation = self._euler_3d(sitk)
+            rotation.SetRotation(*radians)
+        transform = self._pose_transform(sitk, rotation)
         transform.SetCenter(center)
         if p["initialization"] == "geometry_centers":
             mapped_center = transform.TransformPoint(fixed_center)
@@ -420,20 +417,77 @@ class MedicalRigidRegistration(_MedicalRegistration):
         transform.SetTranslation(translation)
         return transform
 
-    def _transform_fields(self, transform):
+    def _euler_3d(self, sitk):
+        rotation = sitk.Euler3DTransform()
+        rotation.SetComputeZYX(self.parameters["rotation_order"] == "xyz")
+        return rotation
+
+    def _pose_transform(self, sitk, rotation):
+        return rotation
+
+    def _transform_fields(self, sitk, transform):
         dimension = transform.GetDimension()
         matrix = np.eye(dimension + 1)
         matrix[:-1, :-1] = np.asarray(transform.GetMatrix()).reshape(dimension, dimension)
         matrix[:-1, -1] = transform.TransformPoint([0.0] * dimension)
-        if dimension == 2:
-            angles = (transform.GetAngle(),)
-            order = None
-        else:
-            angles = (transform.GetAngleX(), transform.GetAngleY(), transform.GetAngleZ())
-            order = "xyz" if transform.GetComputeZYX() else "yxz"
         return matrix, {
             "center_xyz": list(transform.GetCenter()),
             "translation_xyz": list(transform.GetTranslation()),
+            **self._orientation(sitk, transform),
+        }
+
+    def _orientation(self, sitk, rotation):
+        if rotation.GetDimension() == 2:
+            angles = (rotation.GetAngle(),)
+            order = None
+        else:
+            angles = (rotation.GetAngleX(), rotation.GetAngleY(), rotation.GetAngleZ())
+            order = "xyz" if rotation.GetComputeZYX() else "yxz"
+        return {
             "rotation_degrees": [math.degrees(angle) for angle in angles],
             "rotation_order": order,
         }
+
+
+class MedicalRigidRegistration(_MedicalCenteredRegistration):
+    type_id, title = "sitk.register_rigid", "Register medical rigid transform"
+    description = "Estimate 2D or 3D rotation and translation in physical coordinates."
+    transform_name = "rigid transform"
+
+
+class MedicalSimilarityRegistration(_MedicalCenteredRegistration):
+    type_id, title = "sitk.register_similarity", "Register medical similarity transform"
+    description = "Estimate rotation, uniform scale and translation in physical coordinates."
+    transform_name = "similarity transform"
+    defaults = {**_MedicalCenteredRegistration.defaults, "initial_scale": 1.0}
+    parameter_ranges = {
+        **_MedicalCenteredRegistration.parameter_ranges,
+        "initial_scale": NumericRange(_MIN_POSITIVE),
+    }
+    parameter_help = {
+        **_MedicalCenteredRegistration.parameter_help,
+        "initial_scale": "Starting positive uniform scale from fixed space to moving space.",
+    }
+    output_help = {
+        **_MedicalCenteredRegistration.output_help,
+        "info": "Uniform scale, rotation, center, translation, grids, metrics and stop condition.",
+    }
+
+    def _pose_transform(self, sitk, rotation):
+        scale = float(self.parameters["initial_scale"])
+        if rotation.GetDimension() == 2:
+            return sitk.Similarity2DTransform(scale, rotation.GetAngle())
+        transform = sitk.Similarity3DTransform()
+        transform.SetMatrix(rotation.GetMatrix())
+        transform.SetScale(scale)
+        return transform
+
+    def _orientation(self, sitk, transform):
+        scale = transform.GetScale()
+        if not math.isfinite(scale) or scale <= 0:
+            raise ValidationError("Registration must return a finite positive uniform scale")
+        rotation = transform
+        if transform.GetDimension() == 3:
+            rotation = self._euler_3d(sitk)
+            rotation.SetMatrix(sitk.VersorTransform(transform.GetVersor()).GetMatrix())
+        return {**super()._orientation(sitk, rotation), "scale": scale}

@@ -34,6 +34,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Compare MRI derivative responses](image_derivatives/README.md) | Review gradient magnitude, signed Laplacian and LoG on one physical MRI slice. |
 | [Recover a known MRI translation](translation_registration/README.md) | Estimate a physical shift and reuse the transform to resample the shifted expert labels. |
 | [Recover a known rigid MRI transform](rigid_registration/README.md) | Fit a 3D rotation and translation, then measure expert-label overlap before and after. |
+| [Recover a known MRI similarity transform](similarity_registration/README.md) | Recover a uniform scale change along with rotation and translation. |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |

@@ -54,7 +54,11 @@ from .simpleitk_planes import (
     validate_review_labels,
 )
 from .simpleitk_region_growing import MedicalRegionGrow
-from .simpleitk_registration import MedicalRigidRegistration, MedicalTranslationRegistration
+from .simpleitk_registration import (
+    MedicalRigidRegistration,
+    MedicalSimilarityRegistration,
+    MedicalTranslationRegistration,
+)
 
 
 class MedicalTool(Block):
@@ -1002,6 +1006,7 @@ SIMPLEITK_BLOCKS = (
     MedicalLaplacian,
     MedicalTranslationRegistration,
     MedicalRigidRegistration,
+    MedicalSimilarityRegistration,
     MedicalMorphology,
     MedicalConnectedComponents,
     MedicalRegionGrow,
