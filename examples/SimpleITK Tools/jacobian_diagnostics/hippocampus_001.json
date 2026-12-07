@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u00b7 Task04 Hippocampus",
+      "description": "Task04 Hippocampus MRI from Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). Measure the original synthetic displacement from the B-spline example and overlay out-of-range determinant voxels. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "known_field",
+      "type": "input.simpleitk",
+      "name": "Read the known synthetic displacement",
+      "parameters": {
+        "path": "../bspline_registration/known_displacement.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        280
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "quality",
+      "type": "sitk.displacement_quality",
+      "name": "Measure physical Jacobians and flag local volume changes",
+      "description": "Measure local volume change and flag folds or excessive deformation.",
+      "parameters": {
+        "minimum_determinant": 0.82,
+        "maximum_determinant": 1.18,
+        "maximum_fold_fraction": 0.0,
+        "maximum_out_of_range_fraction": 1.0,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        345,
+        280
+      ],
+      "exposed_inputs": [
+        "displacement",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "jacobian",
+        "fold_mask",
+        "range_mask",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "determinant_view",
+      "type": "sitk.review_plane",
+      "name": "Review determinant and flagged voxels",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 0.6,
+        "window_upper": 1.4,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        720,
+        280
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "context_view",
+      "type": "sitk.review_plane",
+      "name": "Show flagged regions on the original MRI",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10.0,
+        "window_upper": 110.0,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        720,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "known_field",
+      "output": "image",
+      "target": "quality",
+      "input": "displacement"
+    },
+    {
+      "source": "quality",
+      "output": "jacobian",
+      "target": "determinant_view",
+      "input": "image"
+    },
+    {
+      "source": "quality",
+      "output": "range_mask",
+      "target": "determinant_view",
+      "input": "labels"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "context_view",
+      "input": "image"
+    },
+    {
+      "source": "quality",
+      "output": "range_mask",
+      "target": "context_view",
+      "input": "labels"
+    }
+  ]
+}

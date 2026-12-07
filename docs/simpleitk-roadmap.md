@@ -133,8 +133,9 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
 - [ ] SI-29: [B-spline registration](simpleitk.md#register-local-medical-deformation-with-b-splines)
   fits 2D and 3D deformation and emits physical displacement vectors on
   the fixed grid. The resampler can apply the field to images and labels.
-  Jacobian and quality diagnostics, inverse transforms and composite
-  persistence remain.
+  [Jacobian quality checks](simpleitk.md#measure-displacement-jacobian-and-quality)
+  add grid-aware determinant maps, fold masks and volume-change limits.
+  Inverse transforms and composite persistence remain.
 - [ ] SI-30: Apply trained transforms to images, labels, physical points and overlays
   with explicit source/reference frames and interpolation.
 - [ ] SI-31: Public multimodal and longitudinal ground-truth/landmark example sets,

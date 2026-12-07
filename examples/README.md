@@ -644,6 +644,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Register a larger MRI shift from coarse to fine](<SimpleITK Tools/multiresolution_registration/README.md>) | Use three pyramid levels to recover a known physical shift and inspect each level's fit. |
 | [Replay a saved MRI transform](<SimpleITK Tools/saved_transform_replay/README.md>) | Reuse a fitted matrix with its physical grids and saved intensity settings. |
 | [Recover a local MRI deformation](<SimpleITK Tools/bspline_registration/README.md>) | Fit a local B-spline deformation and apply the resulting physical displacement to expert labels. |
+| [Inspect MRI deformation quality](<SimpleITK Tools/jacobian_diagnostics/README.md>) | Measure a displacement field and review regions outside the allowed determinant range. |
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |

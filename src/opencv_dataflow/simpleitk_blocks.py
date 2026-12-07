@@ -40,6 +40,7 @@ from .simpleitk_image import (
     to_opencv,
     validate_metadata,
 )
+from .simpleitk_jacobian import MedicalDisplacementQuality
 from .simpleitk_label_boundaries import MedicalLabelBoundaries
 from .simpleitk_label_composition import MedicalLabelCompose
 from .simpleitk_label_selection import MedicalLabelSelect
@@ -1034,6 +1035,7 @@ SIMPLEITK_BLOCKS = (
     MedicalSimilarityRegistration,
     MedicalAffineRegistration,
     MedicalBSplineRegistration,
+    MedicalDisplacementQuality,
     MedicalLandmarkRegistration,
     MedicalMorphology,
     MedicalConnectedComponents,

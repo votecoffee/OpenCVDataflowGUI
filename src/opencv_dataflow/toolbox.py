@@ -292,6 +292,7 @@ _NATIVE_NAMES = {
     "sitk.register_rigid": ("ImageRegistrationMethod", "Euler2DTransform", "Euler3DTransform"),
     "sitk.register_affine": ("ImageRegistrationMethod", "AffineTransform", "shear"),
     "sitk.register_bspline": ("BSplineTransformInitializer", "deformable registration"),
+    "sitk.displacement_quality": ("Jacobian determinant", "deformation quality", "folding"),
     "sitk.register_landmarks": ("landmark initializer", "point pairs", "physical registration"),
     "sitk.register_similarity": ("Similarity2DTransform", "Similarity3DTransform", "uniform scale"),
     "sitk.load_transform": ("load registration matrix", "replay transform JSON"),

@@ -55,6 +55,7 @@ which extra to install.
 | `sitk.register_landmarks` | Fit an initial physical transform from corresponding points |
 | `sitk.save_transform`, `sitk.load_transform` | Save and replay a fitted transform with its physical grids |
 | `sitk.register_bspline` | Fit local deformation and emit a fixed-to-moving displacement field |
+| `sitk.displacement_quality` | Measure physical Jacobians and flag folds or excessive volume change |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -470,6 +471,24 @@ coefficients, subject to the sample-iteration budget. **Info** reports
 the fitted mesh, per-level metric, and displacement magnitudes.
 [SimpleITK transform-to-displacement filter](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1TransformToDisplacementFieldFilter.html)
 · [B-spline MRI example](<../examples/SimpleITK Tools/bspline_registration/README.md>).
+
+## Measure displacement Jacobian and quality
+
+Connect a physical vector field to **Measure displacement Jacobian and
+quality**. **Jacobian** gives the local area ratio in 2D or volume
+ratio in 3D for the mapping defined by that field. A value of 1 preserves
+local size. Positive values below 1 indicate compression and values
+above 1 indicate expansion. The calculation uses the field's spacing
+and direction, with one-sided differences at image boundaries.
+
+**Fold mask** marks included voxels whose determinant is zero or
+negative. **Range mask** separately marks positive determinants outside
+the enabled limits. An optional co-registered integer **Mask** limits
+the counts, fractions and judgments. The determinant map still covers
+the full field grid. Set the allowed fractions to control the block's
+pass/fail decision. **Info** includes the counts, limits and percentiles.
+[SimpleITK Jacobian determinant filter](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1DisplacementFieldJacobianDeterminantFilter.html)
+· [MRI deformation diagnostics example](<../examples/SimpleITK Tools/jacobian_diagnostics/README.md>).
 
 ## Initialize registration from paired landmarks
 

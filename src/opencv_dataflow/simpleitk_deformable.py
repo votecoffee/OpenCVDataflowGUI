@@ -15,7 +15,7 @@ _MAX_COEFFICIENTS = 4096
 _MAX_SAMPLE_ITERATIONS = 50_000_000
 
 
-def _validate_field_pixels(sitk, field):
+def displacement_vectors(sitk, field):
     if field.GetPixelID() not in (sitk.sitkVectorFloat32, sitk.sitkVectorFloat64) or (
         field.GetNumberOfComponentsPerPixel() != field.GetDimension()
     ):
@@ -46,7 +46,7 @@ def displacement_transform(sitk, field, reference, moving, descriptor=None):
         raise ValidationError(
             "Displacement field is bound to a different moving grid", "displacement"
         )
-    _validate_field_pixels(sitk, field)
+    displacement_vectors(sitk, field)
     # The native transform takes ownership of the field. Give it a separate image.
     return sitk.DisplacementFieldTransform(sitk.Cast(field, sitk.sitkVectorFloat64))
 
@@ -140,7 +140,7 @@ class MedicalBSplineRegistration(_MedicalRegistration):
         field = self._execute_registration_filter(
             sitk, rasterize, "displacement", "Evaluating displacement on the fixed grid", transform
         )
-        vectors = _validate_field_pixels(sitk, field)
+        vectors = displacement_vectors(sitk, field)
         magnitudes = np.hypot.reduce(vectors, axis=-1)
         if not np.isfinite(magnitudes).all():
             raise ValidationError("Displacement magnitude exceeds the finite numeric range")
