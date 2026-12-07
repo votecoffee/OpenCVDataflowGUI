@@ -12,6 +12,7 @@ from .core import Block, Port, Result
 from .images import ImageArray
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, frame
+from .simpleitk_deformable import MedicalBSplineRegistration, displacement_transform
 from .simpleitk_derivatives import MedicalGradient, MedicalLaplacian
 from .simpleitk_diffusion import MedicalAnisotropicDiffusion
 from .simpleitk_fast_marching import MedicalFastMarching
@@ -418,11 +419,13 @@ class MedicalResample(MedicalTool):
         Port("image", "sitk"),
         Port("reference", "sitk"),
         Port("transform", "data", required=False, required_when_connected=True),
+        Port("displacement", "sitk", required=False, required_when_connected=True),
     )
     input_help = {
         "image": "Moving image to sample.",
         "reference": "Defines output size, spacing, origin and direction.",
         "transform": "Physical output-to-input matrix or verified medical transform record.",
+        "displacement": "Physical fixed-to-moving vectors on the exact reference grid.",
     }
     defaults = {
         "interpolation": "linear",
@@ -469,16 +472,33 @@ class MedicalResample(MedicalTool):
         p = self.parameters
         matrix_field = "transform" if "transform" in inputs else "output_to_input"
         supplied = inputs.get("transform", p["output_to_input"])
-        record = supplied if isinstance(supplied, dict) else None
-        if record is None:
-            matrix = medical_affine(supplied, matrix_field)
+        record = matrix = None
+        field = require_medical(inputs["displacement"]) if "displacement" in inputs else None
+        if field is not None:
+            if "transform" in inputs or p["resampling_settings"] == "record":
+                raise ValidationError(
+                    "Use either a displacement field or a transform record/matrix"
+                )
+            transform = displacement_transform(
+                sitk,
+                field,
+                reference,
+                moving,
+                self.input_payloads["displacement"].get("medical_displacement"),
+            )
         else:
-            matrix = transform_for_images(record, reference, moving)
-        if p["resampling_settings"] == "record":
-            if record is None or record["resampling"] is None:
-                raise ValidationError("Intensity replay needs a record with resampling settings")
-            p = {**p, **record["resampling"]}
-        transform = medical_affine_transform(sitk, matrix, dimension, matrix_field)
+            record = supplied if isinstance(supplied, dict) else None
+            if record is None:
+                matrix = medical_affine(supplied, matrix_field)
+            else:
+                matrix = transform_for_images(record, reference, moving)
+            if p["resampling_settings"] == "record":
+                if record is None or record["resampling"] is None:
+                    raise ValidationError(
+                        "Intensity replay needs a record with resampling settings"
+                    )
+                p = {**p, **record["resampling"]}
+            transform = medical_affine_transform(sitk, matrix, dimension, matrix_field)
 
         pixel_id = moving.GetPixelID()
         components = moving.GetNumberOfComponentsPerPixel()
@@ -522,7 +542,10 @@ class MedicalResample(MedicalTool):
             payload.pop(key, None)
         output = MedicalImage(operator.Execute(moving), payload)
         info = output.describe()
-        info["output_to_input"] = (np.eye(dimension + 1) if matrix is None else matrix).tolist()
+        if field is None:
+            info["output_to_input"] = (np.eye(dimension + 1) if matrix is None else matrix).tolist()
+        else:
+            info.update(transform_model="displacement", transform_direction="fixed_to_moving")
         info["interpolation"] = p["interpolation"]
         if record is not None:
             info["transform_revision"] = record["revision"]
@@ -1010,6 +1033,7 @@ SIMPLEITK_BLOCKS = (
     MedicalRigidRegistration,
     MedicalSimilarityRegistration,
     MedicalAffineRegistration,
+    MedicalBSplineRegistration,
     MedicalLandmarkRegistration,
     MedicalMorphology,
     MedicalConnectedComponents,

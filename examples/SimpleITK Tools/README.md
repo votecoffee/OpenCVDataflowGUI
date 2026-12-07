@@ -39,6 +39,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Start MRI registration from landmarks](landmark_registration/README.md) | Convert voxel landmarks to physical points, fit a weighted transform and refine it from intensities. |
 | [Register a larger MRI shift from coarse to fine](multiresolution_registration/README.md) | Compare a single-resolution fit with a three-level pyramid, then verify label recovery. |
 | [Replay a saved MRI transform](saved_transform_replay/README.md) | Reload a verified fit and reproduce intensity and label alignment without running registration. |
+| [Recover a local MRI deformation](bspline_registration/README.md) | Fit a B-spline and reuse its displacement field to align expert labels. |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |

@@ -30,7 +30,7 @@ _PROTOCOL = "simpleitk_registration_worker_v1"
 _MAX_JSON_BYTES = 64 * 1024
 _MAX_PROGRESS_LINE = 8192
 _MAX_PROGRESS_BYTES = 16 * 1024 * 1024
-_PROGRESS_PHASES = ("level_started", "iteration", "level_finished", "resampling")
+_PROGRESS_PHASES = ("level_started", "iteration", "level_finished", "resampling", "displacement")
 _IMAGE_PORTS = ("fixed", "moving", "fixed_mask", "moving_mask")
 _ENTRY = """import sys
 sys.path.insert(0, sys.argv[1])
@@ -63,8 +63,10 @@ def _read_json(path):
     return data
 
 
-def _read_pixels(path, size_xyz, dtypes):
+def _read_pixels(path, size_xyz, dtypes, *, components=1):
     expected_shape = tuple(reversed(size_xyz))
+    if components > 1:
+        expected_shape += (components,)
     with path.open("rb") as stream:
         if np.lib.format.read_magic(stream) != (1, 0):
             raise ValidationError("Unsupported medical registration worker array format")
@@ -73,7 +75,7 @@ def _read_pixels(path, size_xyz, dtypes):
             raise ValidationError(
                 "Medical registration worker array differs from its expected grid"
             )
-        check_allocation(size_xyz, 1, dtype.itemsize)
+        check_allocation(size_xyz, components, dtype.itemsize)
         count = math.prod(shape)
         if os.fstat(stream.fileno()).st_size - stream.tell() != count * dtype.itemsize:
             raise ValidationError("Medical registration worker array has an invalid byte count")
@@ -199,9 +201,9 @@ def run_isolated(block, inputs, fixed, moving):
             if report.get("status") == "invalid":
                 raise ValidationError(error)
             raise RuntimeError(error)
-        matrix = medical_affine(report.get("transform"), "transform")
-        if matrix is None or matrix.shape != (fixed.GetDimension() + 1,) * 2:
-            raise ValidationError("Medical registration worker returned an invalid transform")
+        deformable = block.type_id == "sitk.register_bspline"
+        if report.get("result_kind") != ("displacement" if deformable else "matrix"):
+            raise ValidationError("Medical registration worker returned the wrong transform kind")
         info = report.get("info")
         if (
             not isinstance(info, dict)
@@ -227,6 +229,24 @@ def run_isolated(block, inputs, fixed, moving):
         info.update(
             execution_mode="isolated", worker_threads=int(block.parameters["worker_threads"])
         )
+        if deformable:
+            vectors = _read_pixels(
+                work / "displacement.npy",
+                size,
+                (np.dtype("float64"),),
+                components=fixed.GetDimension(),
+            )
+            if not math.isfinite(vectors.min()) or not math.isfinite(vectors.max()):
+                raise ValidationError(
+                    "Medical registration worker returned nonfinite displacements"
+                )
+            field = sitk_module().GetImageFromArray(vectors, isVector=True)
+            field.CopyInformation(fixed)
+            check_stop()
+            return block._displacement_result(output, field, info)
+        matrix = medical_affine(report.get("transform"), "transform")
+        if matrix is None or matrix.shape != (fixed.GetDimension() + 1,) * 2:
+            raise ValidationError("Medical registration worker returned an invalid transform")
         return block._aligned_result(output, matrix, matrix[:-1, -1].tolist(), info)
 
 
@@ -242,6 +262,7 @@ class _ProgressRelay:
 
 
 def worker_main():
+    from .simpleitk_deformable import MedicalBSplineRegistration
     from .simpleitk_registration import (
         MedicalAffineRegistration,
         MedicalRigidRegistration,
@@ -256,6 +277,7 @@ def worker_main():
             MedicalRigidRegistration,
             MedicalSimilarityRegistration,
             MedicalTranslationRegistration,
+            MedicalBSplineRegistration,
         )
     }
     work = Path.cwd()
@@ -297,10 +319,12 @@ def worker_main():
         return 2
     output = result.outputs["image"].image
     np.save(work / "aligned.npy", sitk.GetArrayViewFromImage(output), allow_pickle=False)
-    report.update(
-        status="success",
-        transform=result.outputs["transform"],
-        info=result.outputs["info"],
-    )
+    report.update(status="success", info=result.outputs["info"])
+    if "displacement" in result.outputs:
+        field = result.outputs["displacement"].image
+        np.save(work / "displacement.npy", sitk.GetArrayViewFromImage(field), allow_pickle=False)
+        report["result_kind"] = "displacement"
+    else:
+        report.update(result_kind="matrix", transform=result.outputs["transform"])
     _write_json(work / "report.json", report)
     return 0

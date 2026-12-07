@@ -296,6 +296,9 @@ class _MedicalRegistration(Block, ABC):
             )
         return mask
 
+    def _set_optimizer_transform(self, operator, transform):
+        operator.SetInitialTransform(transform, inPlace=True)
+
     def _fit(self, sitk, fixed, moving, masks, transform, levels):
         p = self.parameters
         operator = sitk.ImageRegistrationMethod()
@@ -337,7 +340,7 @@ class _MedicalRegistration(Block, ABC):
             getattr(operator, _ESTIMATION[p["learning_rate_estimation"]]),
             float(p["maximum_step"]),
         )
-        operator.SetInitialTransform(transform, inPlace=True)
+        self._set_optimizer_transform(operator, transform)
         capture_progress = captures(self, "registration_progress")
         stopped = False
         last_update = 0.0
@@ -472,39 +475,42 @@ class _MedicalRegistration(Block, ABC):
         if self._cancelled():
             raise _RegistrationCancelled(phase)
 
+    def _execute_registration_filter(self, sitk, operator, phase, message, *inputs):
+        self._check_registration_stop(phase)
+        stopped = False
+
+        def stop_filter():
+            nonlocal stopped
+            if stopped or self._cancelled():
+                stopped = True
+                operator.Abort()
+
+        self.report_event("registration_progress", {"phase": phase, "message": message})
+        operator.AddCommand(sitk.sitkProgressEvent, stop_filter)
+        try:
+            self._check_registration_stop(phase)
+            output = operator.Execute(*inputs)
+        except RuntimeError:
+            if stopped:
+                raise _RegistrationCancelled(phase) from None
+            raise
+        finally:
+            operator.RemoveAllCommands()
+        if stopped:
+            raise _RegistrationCancelled(phase)
+        self._check_registration_stop(phase)
+        return output
+
     def _resample_registered_image(self, sitk, moving, fixed, transform, outside):
-        self._check_registration_stop("resampling")
         resampler = sitk.ResampleImageFilter()
         resampler.SetReferenceImage(fixed)
         resampler.SetTransform(transform)
         resampler.SetInterpolator(getattr(sitk, _INTERPOLATION[self.parameters["interpolation"]]))
         resampler.SetDefaultPixelValue(outside)
         resampler.SetOutputPixelType(moving.GetPixelID())
-        stopped = False
-
-        def stop_resampling():
-            nonlocal stopped
-            if stopped or self._cancelled():
-                stopped = True
-                resampler.Abort()
-
-        self.report_event(
-            "registration_progress", {"phase": "resampling", "message": "Resampling the full grid"}
+        return self._execute_registration_filter(
+            sitk, resampler, "resampling", "Resampling the full grid", moving
         )
-        resampler.AddCommand(sitk.sitkProgressEvent, stop_resampling)
-        try:
-            self._check_registration_stop("resampling")
-            output = resampler.Execute(moving)
-        except RuntimeError:
-            if stopped:
-                raise _RegistrationCancelled("resampling") from None
-            raise
-        finally:
-            resampler.RemoveAllCommands()
-        if stopped:
-            raise _RegistrationCancelled("resampling")
-        self._check_registration_stop("resampling")
-        return output
 
     def _registration_images(self, inputs):
         fixed = require_medical(inputs["fixed"])
@@ -530,14 +536,13 @@ class _MedicalRegistration(Block, ABC):
         )
         self._check_registration_stop("preparation")
         transform = self._initial_transform(sitk, fixed, moving, inputs)
-        initial_matrix, _ = self._transform_fields(sitk, transform)
-        if not np.isfinite(initial_matrix).all():
+        initial, _ = self._transform_fields(sitk, transform)
+        if not np.isfinite(initial).all():
             raise ValidationError("Initial transform must be finite")
         info = self._fit(sitk, fixed, moving, masks, transform, levels)
-        matrix, model_fields = self._transform_fields(sitk, transform)
-        if not np.isfinite(matrix).all():
+        fitted, model_fields = self._transform_fields(sitk, transform)
+        if not np.isfinite(fitted).all():
             raise ValidationError("Registration returned a nonfinite transform")
-        offset = matrix[:-1, -1].tolist()
         outside = float(p["outside_value"])
         if moving.GetPixelID() == sitk.sitkFloat32 and abs(outside) > np.finfo(np.float32).max:
             raise ValidationError("Outside value must fit the aligned image type", "outside_value")
@@ -550,23 +555,30 @@ class _MedicalRegistration(Block, ABC):
             transform_direction="fixed_to_moving",
             fixed_grid=geometry(fixed),
             moving_grid=geometry(moving),
-            initial_transform=initial_matrix.tolist(),
-            initial_offset_xyz=initial_matrix[:-1, -1].tolist(),
             sampling=p["sampling"],
             sampling_fraction=levels[-1]["sampling_fraction"],
             smoothing_sigma_units=p["smoothing_sigma_units"],
             sampling_seed=int(p["sampling_seed"]),
             **model_fields,
         )
-        self._check_registration_stop("resampling")
-        return self._aligned_result(output, matrix, offset, info)
+        return self._finish_registration(sitk, fixed, output, transform, initial, fitted, info)
 
-    def _aligned_result(self, output, matrix, offset, info):
-        payload = {
+    def _finish_registration(self, sitk, fixed, output, transform, initial, fitted, info):
+        info.update(
+            initial_transform=initial.tolist(),
+            initial_offset_xyz=initial[:-1, -1].tolist(),
+        )
+        return self._aligned_result(output, fitted, fitted[:-1, -1].tolist(), info)
+
+    def _aligned_payload(self):
+        return {
             key: value
             for key, value in self.input_payloads["moving"].items()
             if key not in ("spatial", "simpleitk", "pyramid")
         }
+
+    def _aligned_result(self, output, matrix, offset, info):
+        payload = self._aligned_payload()
         image = MedicalImage(output, payload)
         matrix = matrix.tolist()
         sitk = sitk_module()

@@ -54,6 +54,7 @@ which extra to install.
 | `sitk.register_affine` | Estimate nonuniform scale, shear, rotation and translation in 2D or 3D |
 | `sitk.register_landmarks` | Fit an initial physical transform from corresponding points |
 | `sitk.save_transform`, `sitk.load_transform` | Save and replay a fitted transform with its physical grids |
+| `sitk.register_bspline` | Fit local deformation and emit a fixed-to-moving displacement field |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -445,6 +446,30 @@ The loader's bare **Transform**
 matrix output is available for stages that handle grid compatibility
 separately.
 [Saved-transform MRI example](<../examples/SimpleITK Tools/saved_transform_replay/README.md>).
+
+## Register local medical deformation with B-splines
+
+Connect fixed and moving intensities to **Register medical B-spline
+deformation**. It accepts the same metric masks, intensity pyramid and
+worker controls as the linear registration blocks. **Mesh size xyz**
+sets the number of spline intervals along each image axis. Its default
+is two per axis. **Spline order** controls the deformation basis, and
+**Interpolation** controls intensity sampling. The control mesh stays
+fixed as the optimizer moves through the intensity pyramid.
+
+**Displacement** contains one physical X/Y or X/Y/Z vector at every
+fixed-grid voxel. Adding the vector to a fixed physical point gives the
+moving-image point to sample. Wire this output to **Displacement** on
+**Resample medical image to reference** and select **Nearest** for
+labels. The resampler checks the exact reference grid and, for fields
+carrying fit metadata, the moving grid. Standalone vector fields also
+need floating samples and the expected component count.
+
+The block supports up to 2 million voxels per image and 4,096 control
+coefficients, subject to the sample-iteration budget. **Info** reports
+the fitted mesh, per-level metric, and displacement magnitudes.
+[SimpleITK transform-to-displacement filter](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1TransformToDisplacementFieldFilter.html)
+· [B-spline MRI example](<../examples/SimpleITK Tools/bspline_registration/README.md>).
 
 ## Initialize registration from paired landmarks
 
