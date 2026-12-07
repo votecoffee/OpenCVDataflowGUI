@@ -1,0 +1,530 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Read expert labels for comparison",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        300
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u00b7 Task04 Hippocampus",
+      "description": "Task04 Hippocampus MRI and expert annotation from Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). The three votes are deliberately shifted copies of the expert map. The original map is the overlap reference. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "x_shift",
+      "type": "sitk.resample",
+      "name": "Candidate shifted along X",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            2.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "position": [
+        335,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "y_shift",
+      "type": "sitk.resample",
+      "name": "Candidate shifted along Y",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -2.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "position": [
+        335,
+        295
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "z_shift",
+      "type": "sitk.resample",
+      "name": "Candidate shifted along Z",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "position": [
+        335,
+        590
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "vote",
+      "type": "sitk.label_vote",
+      "name": "Fuse three label maps",
+      "description": "Fuse aligned label maps and highlight disagreement and undecided samples.",
+      "parameters": {
+        "mode": "majority",
+        "tie_break": "undecided",
+        "undecided_label": 0,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        690,
+        280
+      ],
+      "exposed_inputs": [
+        "labels",
+        "labels_b",
+        "labels_c",
+        "labels_d",
+        "labels_e"
+      ],
+      "exposed_outputs": [
+        "image",
+        "agreement",
+        "disagreement",
+        "unresolved",
+        "disagreement_count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "consensus_review",
+      "type": "sitk.review_plane",
+      "name": "Overlay the fused label 1",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        1060,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "disagreement_review",
+      "type": "sitk.review_plane",
+      "name": "Overlay disagreement between maps",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        1060,
+        300
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "single_overlap",
+      "type": "sitk.label_overlap",
+      "name": "Score the X-shifted candidate",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1060,
+        830
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fused_overlap",
+      "type": "sitk.label_overlap",
+      "name": "Score the fused labels",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1060,
+        600
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "x_shift",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "x_shift",
+      "input": "reference"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "y_shift",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "y_shift",
+      "input": "reference"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "z_shift",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "z_shift",
+      "input": "reference"
+    },
+    {
+      "source": "x_shift",
+      "output": "image",
+      "target": "vote",
+      "input": "labels"
+    },
+    {
+      "source": "y_shift",
+      "output": "image",
+      "target": "vote",
+      "input": "labels_b"
+    },
+    {
+      "source": "z_shift",
+      "output": "image",
+      "target": "vote",
+      "input": "labels_c"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "consensus_review",
+      "input": "image"
+    },
+    {
+      "source": "vote",
+      "output": "image",
+      "target": "consensus_review",
+      "input": "labels"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "disagreement_review",
+      "input": "image"
+    },
+    {
+      "source": "vote",
+      "output": "disagreement",
+      "target": "disagreement_review",
+      "input": "labels"
+    },
+    {
+      "source": "x_shift",
+      "output": "image",
+      "target": "single_overlap",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "single_overlap",
+      "input": "reference"
+    },
+    {
+      "source": "vote",
+      "output": "image",
+      "target": "fused_overlap",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "fused_overlap",
+      "input": "reference"
+    }
+  ]
+}

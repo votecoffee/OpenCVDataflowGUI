@@ -38,6 +38,7 @@ from .simpleitk_image import (
 from .simpleitk_label_boundaries import MedicalLabelBoundaries
 from .simpleitk_label_selection import MedicalLabelSelect
 from .simpleitk_label_statistics import MedicalLabelStatistics
+from .simpleitk_label_voting import MedicalLabelVote
 from .simpleitk_masking import MedicalApplyMask
 from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_multi_otsu import MedicalMultiOtsu
@@ -985,6 +986,7 @@ SIMPLEITK_BLOCKS = (
     MedicalMultiOtsu,
     MedicalLabelSelect,
     MedicalApplyMask,
+    MedicalLabelVote,
     MedicalMorphology,
     MedicalConnectedComponents,
     MedicalRegionGrow,

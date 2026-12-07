@@ -17871,6 +17871,29 @@ Input `mask` — Optional same-grid integer mask. Only nonzero mask samples cont
 | `frame_id` | `""` | Shared physical frame name for wiring centroids into other medical tools. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
 
+## Vote on medical labels (`sitk.label_vote`)
+
+Image processing / Segmentation
+
+Inputs: `labels` (sitk), `labels_b` (sitk), `labels_c` (sitk, optional), `labels_d` (sitk, optional), `labels_e` (sitk, optional).
+
+Input `labels` — First scalar integer label map. Defines the output grid, pixel type and ticket.
+
+Input `labels_b` — Aligned scalar integer labels with the same ID meanings.
+
+Input `labels_c` — Aligned scalar integer labels with the same ID meanings.
+
+Input `labels_d` — Aligned scalar integer labels with the same ID meanings.
+
+Input `labels_e` — Aligned scalar integer labels with the same ID meanings.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `mode` | `"plurality"` | `plurality`, `majority` Plurality takes the leading label. Majority requires more than half the votes. |
+| `tie_break` | `"undecided"` | `undecided`, `input_order` For plurality ties, use the undecided label or the first tied vote by port. |
+| `undecided_label` | `0` | Label to write where the configured rule has no winner. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
 ## Medical image morphology (`sitk.morphology`)
 
 Image processing / Processing

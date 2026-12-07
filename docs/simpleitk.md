@@ -40,6 +40,7 @@ which extra to install.
 | `sitk.geodesic_contour` | Evolve a mask or signed level set toward edges in a 2D or 3D image |
 | `sitk.label_select` | Keep or exclude exact label IDs and emit a binary mask |
 | `sitk.apply_mask` | Apply a physical mask to scalar or vector images while preserving the source pixel type |
+| `sitk.label_vote` | Fuse aligned label maps and expose agreement, disagreement and unresolved voxels |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -123,6 +124,29 @@ component. For integer images, fill values must be whole and fit the pixel
 type. **Mask** returns the actual selection as a 0/1 UInt8 image. **Count**
 and **Info** report how many samples were retained and replaced.
 [MRI masking example](<../examples/SimpleITK Tools/apply_mask/README.md>).
+
+## Fuse medical labels by voting
+
+Connect two to five scalar integer label maps to **Vote on medical labels**
+(`sitk.label_vote`). The maps must share the exact physical grid and use
+the same meaning for each label ID. Every voxel casts one vote, including
+background. The first map defines the output pixel type and source ticket.
+Mixed integer types are accepted when their values fit the first map's type.
+**Same ticket** compares known tickets, and **Physical grid** allows fixed
+references or separately ticketed maps on that grid.
+
+**Plurality** accepts the leading label. On ties, use **Undecided** or
+choose **Input order** to take the first of the tied labels in connector
+order. **Majority** requires more than half of the votes. The block writes
+**Undecided label** wherever the selected rule gives no winner.
+
+**Agreement** is the fraction of maps supporting the leading label,
+even if that label falls short of a majority. **Disagreement** marks voxels
+where any maps differ. **Unresolved** marks voxels where the rule could not
+choose a winner, including when the undecided value is also a normal label.
+The maps are useful for local review and **Info** reports whole-image counts.
+[SimpleITK label voting reference](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1LabelVotingImageFilter.html)
+· [MRI label fusion example](<../examples/SimpleITK Tools/label_voting/README.md>).
 
 ## Resample an image onto a reference grid
 

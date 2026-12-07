@@ -84,7 +84,9 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   excludes exact IDs and creates a medical mask.
   [General masking](simpleitk.md#apply-a-mask-to-medical-image-samples) fills
   outside a selection without changing scalar or vector pixel types.
-  Label voting/fusion and label-safe composition remain.
+  [Label voting](simpleitk.md#fuse-medical-labels-by-voting) fuses aligned maps
+  by plurality or majority and exposes disagreement. Label-safe composition
+  remains.
 - [x] SI-25: [Native per-label physical measurements](simpleitk.md#measure-label-shape-and-intensity)
   include shape and intensity statistics, surface estimates, centroids, index
   and oriented boxes, and principal axes. The real MRI example measures
