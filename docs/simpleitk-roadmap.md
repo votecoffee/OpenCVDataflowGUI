@@ -47,9 +47,10 @@ grid construction and medical image interoperability.
 - [x] SI-16: [Physical index/point conversion](simpleitk.md#convert-between-voxel-indices-and-physical-points)
   with frame-checked coordinate documents, continuous or nearest indices, and
   per-point bounds reporting. The MRI replay checks subvoxel and outside points.
-- [ ] SI-17: [Graph-based orthogonal and oblique review](simpleitk.md#review-a-physical-plane-through-a-volume)
-  supports square physical pixels, a shared center, window limits and label
-  overlays. A synchronized viewer with linked scroll and crosshair navigation remains.
+- [x] SI-17: [Orthogonal and oblique review](simpleitk.md#review-a-physical-plane-through-a-volume)
+  with square physical pixels, window limits and label overlays. The
+  [linked viewer](simpleitk.md#browse-linked-slices) supports clicking, scrolling
+  and voxel-index navigation in the same completed volume.
 - [ ] SI-18: Streaming/tiled volumes, work/memory budgets and explicit 4D/time/channel support.
 
 Exit: a public multi-series or multi-volume dataset replays without changing patient,

@@ -143,6 +143,20 @@ original voxel slice that can be reinserted into the source volume.
 [SimpleITK resampling API](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ResampleImageFilter.html)
 · [Four-plane MRI example](<../examples/SimpleITK Tools/plane_review/README.md>).
 
+### Browse linked slices
+
+Run once in **Debug**, select a **Review a medical volume plane** block and
+click **Review linked volume slices…** in the block inspector. The window
+opens XY, XZ and YZ slices around the completed plane's center. An oblique
+block also opens its oblique view. The ticket in the title identifies the
+completed volume being reviewed.
+
+Click a view to move the crosshair, scroll over a view to move through its
+slices, or enter X, Y and Z voxel indices. Every view tracks the same physical
+point. The intensity window and label visibility apply to all views. The
+window reviews a private copy of the completed inputs. Navigation and
+display settings stay in the window, and the graph continues independently.
+
 ## Physical images and array order
 
 A medical `sitk` connection carries a `MedicalImage` with its native SimpleITK

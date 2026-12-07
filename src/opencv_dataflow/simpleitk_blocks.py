@@ -20,7 +20,6 @@ from .simpleitk_image import (
     from_opencv,
     geometry,
     image_metadata,
-    medical_display,
     pixel_types,
     require_medical,
     same_geometry,
@@ -28,6 +27,12 @@ from .simpleitk_image import (
     sitk_module,
     to_opencv,
     validate_metadata,
+)
+from .simpleitk_planes import (
+    ORTHOGONAL_AXES,
+    review_plane_geometry,
+    sample_review_plane,
+    validate_review_labels,
 )
 
 
@@ -651,10 +656,6 @@ class MedicalPointToIndex(_MedicalCoordinateTransform):
     process_inputs_readonly = True
 
 
-_REVIEW_AXES = {"xy": (0, 1), "xz": (0, 2), "yz": (1, 2)}
-_LABEL_COLOR_BGR = np.array([32, 180, 255], np.float64)
-
-
 def _review_axes(rows):
     axes = _coordinate_rows(rows, "oblique_axes")
     if axes.shape == (2, 3):
@@ -673,6 +674,7 @@ def _review_axes(rows):
 
 class MedicalPlaneReview(MedicalTool):
     type_id, title, subtype = "sitk.review_plane", "Review a medical volume plane", "Geometry"
+    plugin_review_dialog_label = "Review linked volume slices…"
     description = (
         "Sample a 3D medical volume on a physical plane and display optional label overlays."
     )
@@ -707,7 +709,7 @@ class MedicalPlaneReview(MedicalTool):
         "label_opacity": 0.45,
     }
     parameter_choices = {
-        "orientation": (*_REVIEW_AXES, "oblique"),
+        "orientation": (*ORTHOGONAL_AXES, "oblique"),
         "interpolation": ("linear", "nearest"),
         "window": ("auto", "manual"),
     }
@@ -732,6 +734,12 @@ class MedicalPlaneReview(MedicalTool):
     }
     process_inputs_readonly = True
 
+    def create_plugin_review_dialog(self, parent, context):
+        from .simpleitk_volume_review import MedicalVolumeReviewDialog
+
+        snapshot = context.snapshot_processed_execution(output_ports=("plane",))
+        return MedicalVolumeReviewDialog(parent, snapshot)
+
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
@@ -745,7 +753,6 @@ class MedicalPlaneReview(MedicalTool):
             raise ValidationError("Window bounds must increase", "window_lower", "window_upper")
 
     def process(self, inputs):
-        sitk = sitk_module()
         reference = inputs["image"]
         volume = require_medical(reference)
         if volume.GetDimension() != 3 or volume.GetPixelIDTypeAsString().startswith("vector"):
@@ -758,56 +765,45 @@ class MedicalPlaneReview(MedicalTool):
         if p["orientation"] == "oblique":
             u, v = _review_axes(p["oblique_axes"])
         else:
-            u, v = direction[:, _REVIEW_AXES[p["orientation"]]].T
-        basis = np.column_stack((u, v, np.cross(u, v)))
-        width, height = int(p["width"]), int(p["height"])
+            u, v = direction[:, ORTHOGONAL_AXES[p["orientation"]]].T
+        size = [int(p["width"]), int(p["height"])]
         spacing = float(p["pixel_spacing"])
-        origin = center - (u * ((width - 1) / 2) + v * ((height - 1) / 2)) * spacing
-        if not np.isfinite(origin).all() or not np.isfinite(spacing * max(width, height)):
-            raise ValidationError(
-                "Review plane exceeds the finite coordinate range", "pixel_spacing"
-            )
-
-        operator = sitk.ResampleImageFilter()
-        operator.SetSize([width, height, 1])
-        operator.SetOutputOrigin(origin.tolist())
-        operator.SetOutputDirection(basis.ravel().tolist())
-        operator.SetOutputSpacing([spacing, spacing, 1.0])
-        operator.SetOutputPixelType(sitk.sitkFloat64)
-        operator.SetInterpolator(getattr(sitk, _RESAMPLE_INTERPOLATION[p["interpolation"]]))
-        samples = sitk.GetArrayFromImage(operator.Execute(volume))[0]
         window = None
         if p["window"] == "manual":
-            window = (float(p["window_lower"]), float(p["window_upper"]))
-        color = np.repeat(medical_display(samples, window)[..., None], 3, axis=2)
-        mask = self._overlay(inputs, volume, operator, color) if "labels" in inputs else NO_VALUE
-
-        key = np.array([*origin, *basis.ravel(), spacing, width, height], dtype="<f8")
-        signature = hashlib.sha256(key.tobytes()).hexdigest()[:24]
+            window = [float(p["window_lower"]), float(p["window_upper"])]
+        display = {
+            "window": window,
+            "interpolation": p["interpolation"],
+            "label": int(p["label"]),
+            "label_opacity": float(p["label_opacity"]),
+        }
         plane = {
+            **review_plane_geometry(center, u, v, size, spacing),
             "model": "simpleitk_review_plane_v1",
             "frame_id": frame_id,
             "grid": grid,
-            "center_xyz": center.tolist(),
-            "origin_xyz": origin.tolist(),
-            "column_step_xyz": (u * spacing).tolist(),
-            "row_step_xyz": (v * spacing).tolist(),
-            "size_xy": [width, height],
+            "orientation": p["orientation"],
+            "display": display,
         }
+        labels = require_medical(inputs["labels"]) if "labels" in inputs else None
+        validate_review_labels(labels, volume)
+        samples, color, mask = sample_review_plane(volume, labels, plane, display)
+        key = np.array([*plane["origin_xyz"], *u, *v, spacing, *size], dtype="<f8")
+        signature = hashlib.sha256(key.tobytes()).hexdigest()[:24]
         payload = {
             name: value
             for name, value in self.input_payloads["image"].items()
             if name not in ("spatial", "pyramid", "simpleitk")
         }
         payload.update(
-            spatial=frame([width, height], f"medical-review:{reference.identity}:{signature}"),
+            spatial=frame(size, f"medical-review:{reference.identity}:{signature}"),
             medical_review_plane=plane,
         )
         return Result(
             {
                 "preview": ImageArray(color, "bgr", payload),
                 "image": ImageArray(samples, "gray", payload),
-                "mask": mask if mask is NO_VALUE else ImageArray(mask, "gray", payload),
+                "mask": NO_VALUE if mask is None else ImageArray(mask, "gray", payload),
                 "plane": plane,
             },
             payloads={"plane": {}},
@@ -828,24 +824,6 @@ class MedicalPlaneReview(MedicalTool):
         if not np.all((index >= -0.5) & (index < np.array(grid["size_xyz"]) - 0.5)):
             raise ValidationError("Review center must be inside the volume", "center", "center_xyz")
         return center
-
-    def _overlay(self, inputs, volume, operator, color):
-        sitk = sitk_module()
-        labels = require_medical(inputs["labels"])
-        if (
-            not same_geometry(labels, volume)
-            or labels.GetPixelIDTypeAsString().startswith("vector")
-            or pixel_types()[labels.GetPixelID()].kind not in "iu"
-        ):
-            raise ValidationError(
-                "Labels must be scalar integers on the volume's physical grid", "labels"
-            )
-        operator.SetInterpolator(sitk.sitkNearestNeighbor)
-        section = sitk.GetArrayFromImage(operator.Execute(labels))[0]
-        foreground = section == self.parameters["label"]
-        opacity = float(self.parameters["label_opacity"])
-        color[foreground] = np.rint((1 - opacity) * color[foreground] + opacity * _LABEL_COLOR_BGR)
-        return foreground.astype(np.uint8) * 255
 
 
 class MedicalThreshold(MedicalTool):

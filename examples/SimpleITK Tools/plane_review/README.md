@@ -3,6 +3,11 @@
 Open [hippocampus_001.json](hippocampus_001.json) and run once in Debug or Balanced.
 Open **Preview** on the XY, XZ, YZ and oblique blocks to compare their views.
 
+For linked navigation, run in **Debug**, select the **Oblique plane** block
+and click **Review linked volume slices…**. Click or scroll in a view to
+move the linked crosshair. The review window also has a shared window
+control and label toggle. [Viewer controls](../../../docs/simpleitk.md#browse-linked-slices).
+
 All four planes pass through MRI voxel `[18, 37, 11]`, which has physical
 coordinates `[-19, -38, 12]`. Each output is 97 × 97 pixels at 0.55 native
 physical units per pixel. Amber shows expert label 1. The center pixel is
