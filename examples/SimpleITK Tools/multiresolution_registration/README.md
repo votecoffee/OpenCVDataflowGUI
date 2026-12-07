@@ -6,6 +6,8 @@ known output-to-input shift of `[9, -7, 5]` mm. The registration uses
 shrink factors `[4, 2, 1]` and Gaussian sigmas `[2, 1, 0]` mm with
 the supplied intensity masks. Open **Info** on the registration block
 to see the fixed grid, metric and optimizer stop condition for each level.
+Select the registration block and open **Results → Block diagnostics**
+to follow progress while the graph runs in Debug or Balanced.
 
 The fitted fixed-to-moving offset is within **0.001 mm** of
 `[-9, 7, -5]` in this example. Applying it to the shifted label map

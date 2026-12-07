@@ -46,7 +46,7 @@ def event_level(kind, state=""):
         return 5
     if kind == "exception":
         return 40
-    if kind in ("blocked", "rejected", "dropped"):
+    if kind in ("blocked", "rejected", "dropped", "registration_cancelled"):
         return 30
     if kind == "finish":
         return {"error": 40, "fail": 30, "pass": 20}.get(state, 10)

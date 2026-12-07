@@ -106,7 +106,7 @@ def enrich(event):
         severity = "TRACE"
     elif kind in ("exception",):
         severity = "ERROR"
-    elif kind in ("blocked", "rejected", "dropped"):
+    elif kind in ("blocked", "rejected", "dropped", "registration_cancelled"):
         severity = "WARNING"
     elif kind == "finish":
         severity = {"error": "ERROR", "fail": "WARNING", "pass": "INFO"}.get(

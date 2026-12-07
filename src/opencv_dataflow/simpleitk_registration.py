@@ -2,11 +2,14 @@
 
 import math
 from abc import ABC, abstractmethod
+from time import monotonic
 
 import numpy as np
 
 from .core import Block, Port, Result
 from .parameter_validation import NumericRange, ValidationError
+from .payloads import NO_VALUE
+from .run_profiles import captures
 from .simpleitk_image import (
     MedicalImage,
     geometry,
@@ -33,6 +36,11 @@ _MAX_SAMPLE_ITERATIONS = 200_000_000
 _MAX_RESOLUTION_LEVELS = 16
 _SIGMA_RANGE = NumericRange(0.0)
 _FRACTION_RANGE = NumericRange(_MIN_POSITIVE, 1.0)
+_PROGRESS_INTERVAL_SECONDS = 0.25
+
+
+class _RegistrationCancelled(Exception):
+    """Internal signal raised outside SimpleITK callbacks."""
 
 
 def _physical_center(image):
@@ -314,6 +322,41 @@ class _MedicalRegistration(Block, ABC):
             float(p["maximum_step"]),
         )
         operator.SetInitialTransform(transform, inPlace=True)
+        capture_progress = captures(self, "registration_progress")
+        stopped = False
+        last_update = 0.0
+
+        def stop_if_requested():
+            nonlocal stopped
+            if stopped or self._cancelled():
+                stopped = True
+                # SimpleITK stops only the current optimizer. Keep the stop latched
+                # so later levels also stop at their first optimizer callback.
+                operator.StopRegistration()
+            return stopped
+
+        def report_progress(phase, level):
+            index = level["index"] + 1
+            if phase == "level_started":
+                detail = f"shrink factor {level['shrink_factor']}"
+            elif phase == "level_finished":
+                detail = f"finished after {level['iterations']} iterations"
+            else:
+                detail = f"iteration {level['iterations']} of at most {p['iterations']}"
+            data = {
+                "phase": phase,
+                "level": index,
+                "level_count": len(levels),
+                "shrink_factor": level["shrink_factor"],
+                "iteration": level["iterations"],
+                "iteration_limit": int(p["iterations"]),
+                "message": f"Registration level {index}/{len(levels)} · {detail}",
+            }
+            if phase != "level_started":
+                metric_value = float(operator.GetMetricValue())
+                data["metric_value"] = metric_value if math.isfinite(metric_value) else None
+                data["metric_valid_points"] = int(operator.GetMetricNumberOfValidPoints())
+            self.report_event("registration_progress", data)
 
         def finish_level(level):
             level.update(
@@ -321,24 +364,46 @@ class _MedicalRegistration(Block, ABC):
                 metric_valid_points=int(operator.GetMetricNumberOfValidPoints()),
                 stop_condition=operator.GetOptimizerStopConditionDescription(),
             )
+            if capture_progress:
+                report_progress("level_finished", level)
 
         def record_transition():
+            if stop_if_requested():
+                return
             # At a new level's event, the optimizer still holds the preceding level's result.
             index = int(operator.GetCurrentLevel())
             if index:
                 finish_level(levels[index - 1])
+            if capture_progress and not stop_if_requested():
+                report_progress("level_started", levels[index])
 
         def record_iteration():
+            nonlocal last_update
+            if stop_if_requested():
+                return
             level = levels[int(operator.GetCurrentLevel())]
             if level["iterations"] == 0:
                 level["initial_metric"] = float(operator.GetMetricValue())
             level["iterations"] += 1
+            if capture_progress:
+                now = monotonic()
+                if level["iterations"] == 1 or now - last_update >= _PROGRESS_INTERVAL_SECONDS:
+                    report_progress("iteration", level)
+                    last_update = now
 
         operator.AddCommand(sitk.sitkMultiResolutionIterationEvent, record_transition)
         operator.AddCommand(sitk.sitkIterationEvent, record_iteration)
         try:
+            self._check_registration_stop("optimization")
             operator.Execute(fixed, moving)
+            if stopped:
+                raise _RegistrationCancelled("optimization")
+            self._check_registration_stop("optimization")
             finish_level(levels[-1])
+        except RuntimeError:
+            if stopped:
+                raise _RegistrationCancelled("optimization") from None
+            raise
         finally:
             operator.RemoveAllCommands()
         for level in levels:
@@ -364,6 +429,60 @@ class _MedicalRegistration(Block, ABC):
         }
 
     def process(self, inputs):
+        try:
+            return self._register(inputs)
+        except _RegistrationCancelled as cancelled:
+            phase = str(cancelled)
+            message = f"Medical registration cancelled during {phase}"
+            self.report_event("registration_cancelled", {"phase": phase, "message": message})
+            return Result(
+                {port.name: NO_VALUE for port in self.outputs},
+                passed=False,
+                message=message,
+                fail_reasons=[{"code": "registration_cancelled", "message": message}],
+                event_data={"status": "cancelled", "phase": phase},
+            )
+
+    def _check_registration_stop(self, phase):
+        if self._cancelled():
+            raise _RegistrationCancelled(phase)
+
+    def _resample_registered_image(self, sitk, moving, fixed, transform, outside):
+        self._check_registration_stop("resampling")
+        resampler = sitk.ResampleImageFilter()
+        resampler.SetReferenceImage(fixed)
+        resampler.SetTransform(transform)
+        resampler.SetInterpolator(getattr(sitk, _INTERPOLATION[self.parameters["interpolation"]]))
+        resampler.SetDefaultPixelValue(outside)
+        resampler.SetOutputPixelType(moving.GetPixelID())
+        stopped = False
+
+        def stop_resampling():
+            nonlocal stopped
+            if stopped or self._cancelled():
+                stopped = True
+                resampler.Abort()
+
+        self.report_event(
+            "registration_progress", {"phase": "resampling", "message": "Resampling the full grid"}
+        )
+        resampler.AddCommand(sitk.sitkProgressEvent, stop_resampling)
+        try:
+            self._check_registration_stop("resampling")
+            output = resampler.Execute(moving)
+        except RuntimeError:
+            if stopped:
+                raise _RegistrationCancelled("resampling") from None
+            raise
+        finally:
+            resampler.RemoveAllCommands()
+        if stopped:
+            raise _RegistrationCancelled("resampling")
+        self._check_registration_stop("resampling")
+        return output
+
+    def _register(self, inputs):
+        self._check_registration_stop("preparation")
         sitk, p = sitk_module(), self.parameters
         fixed = require_medical(inputs["fixed"])
         moving = require_medical(inputs["moving"])
@@ -378,10 +497,12 @@ class _MedicalRegistration(Block, ABC):
         moving = medical_float_input(sitk, moving)
         if fixed.GetPixelID() != moving.GetPixelID():
             fixed, moving = (sitk.Cast(im, sitk.sitkFloat64) for im in (fixed, moving))
+        self._check_registration_stop("preparation")
         masks = tuple(
             self._metric_mask(sitk, im, inputs, side)
             for side, im in (("fixed", fixed), ("moving", moving))
         )
+        self._check_registration_stop("preparation")
         transform = self._initial_transform(sitk, fixed, moving, inputs)
         initial_matrix, _ = self._transform_fields(sitk, transform)
         if not np.isfinite(initial_matrix).all():
@@ -394,14 +515,7 @@ class _MedicalRegistration(Block, ABC):
         outside = float(p["outside_value"])
         if moving.GetPixelID() == sitk.sitkFloat32 and abs(outside) > np.finfo(np.float32).max:
             raise ValidationError("Outside value must fit the aligned image type", "outside_value")
-        output = sitk.Resample(
-            moving,
-            fixed,
-            transform,
-            getattr(sitk, _INTERPOLATION[p["interpolation"]]),
-            outside,
-            moving.GetPixelID(),
-        )
+        output = self._resample_registered_image(sitk, moving, fixed, transform, outside)
         pixels = sitk.GetArrayViewFromImage(output)
         if not math.isfinite(pixels.min()) or not math.isfinite(pixels.max()):
             raise ValidationError("Aligned image contains nonfinite intensities", "moving")
@@ -422,9 +536,11 @@ class _MedicalRegistration(Block, ABC):
             sampling_seed=int(p["sampling_seed"]),
             **model_fields,
         )
+        image = MedicalImage(output, payload)
+        self._check_registration_stop("resampling")
         return Result(
             {
-                "image": MedicalImage(output, payload),
+                "image": image,
                 "transform": matrix.tolist(),
                 "offset_xyz": offset,
                 "info": info,

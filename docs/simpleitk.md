@@ -388,6 +388,18 @@ intensities onto the full fixed grid.
 count, metric values, valid points and stop condition. Compare metric
 values within the same level because smoothing, voxel sampling and
 overlap can change between levels.
+
+During a Debug or Balanced run, select the registration block and open
+**Results → Block diagnostics** to follow each level and periodic
+optimizer updates. The same events appear in the activity timelines
+and headless run reports as `registration_progress`. Lean keeps the
+`registration_cancelled` warning and skips routine progress.
+
+Use **Stop** on the toolbar to cancel. The block requests a native stop
+at the next optimizer callback or aborts resampling at its next progress
+callback. The native call can still prepare later pyramid levels before
+returning. A cancelled invocation leaves the transform, offset, aligned
+image and Info outputs empty so downstream blocks receive no partial fit.
 [SimpleITK registration overview](https://simpleitk.readthedocs.io/en/latest/registrationOverview.html)
 · [Coarse-to-fine MRI example](<../examples/SimpleITK Tools/multiresolution_registration/README.md>).
 
