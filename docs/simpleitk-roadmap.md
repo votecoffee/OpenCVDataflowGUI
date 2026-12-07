@@ -146,8 +146,9 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
   checks the source and destination grids and point frame, reports out-of-bounds
   coordinates and supplies point overlays on medical review planes. Reverse point
   mapping is available for affine-only records.
-- [ ] SI-31: Public multimodal and longitudinal ground-truth/landmark example sets,
-  with registration/segmentation evaluation reports.
+- [x] SI-31: The public [PROTEAS benchmarks](<../examples/SimpleITK Tools/proteas_benchmark/README.md>)
+  cover multimodal and longitudinal MRI using known translations, held-out
+  reference labels and repeatable offset-error and Dice reports.
 - [ ] SI-32: Reusable ToolBlocks for medical batch processing and inspection;
   consider volumetric ML/DNN adapters only when a concrete workflow requires them.
 

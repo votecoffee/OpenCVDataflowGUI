@@ -48,6 +48,7 @@ Check terms for each selected subset before reuse. [Barcode collection](https://
 | Dataset | Capture and annotations | Example uses | Data license | Publisher and access |
 | --- | --- | --- | --- | --- |
 | Medical Segmentation Decathlon | Ten CT/MRI segmentation tasks with research labels, including hippocampus MRI. | SimpleITK physical-grid handling, volume label measurements, and overlap checks. | CC BY-SA 4.0 | [Publisher distribution](https://registry.opendata.aws/msd/) · [existing Hippocampus subset](<../examples/SimpleITK Tools/assets/msd_hippocampus/README.md>) |
+| PROTEAS brain metastases MRI | Real baseline and follow-up MRI with multiple contrasts, shared-space series and reference segmentations. | Controlled physical shift recovery and held-out label Dice across contrasts or visits. Report overlap between original visit masks separately. | CC BY 4.0 | [Dataset release](https://doi.org/10.5281/zenodo.23171182) · [Data descriptor](https://doi.org/10.1038/s41597-025-06131-0) · [Runnable P40 crops](<../examples/SimpleITK Tools/proteas_benchmark/README.md>) |
 
 ## Labeled microscopy images
 

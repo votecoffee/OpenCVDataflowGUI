@@ -13,6 +13,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 
 | Folder | Projects and review points |
 | --- | --- |
+| [Benchmark registration on PROTEAS MRI](proteas_benchmark/README.md) | Recover known shifts across contrasts and visits, then score the held-out labels. |
 | [Inspect an MRI volume](mri_processing/README.md) | Start here to compare native previews of an original scan, Gaussian smoothing and an intensity mask. |
 | [Resample MRI labels](reference_resampling/README.md) | Use a physical affine and its inverse to check nearest-neighbor label preservation on the MRI grid. |
 | [Locate points on an MRI](physical_coordinates/README.md) | Convert voxel centers and subvoxel positions to physical points and back, with bounds checks. |
