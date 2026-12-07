@@ -66,8 +66,10 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
 - [ ] SI-20: N4 bias correction with masks, shrink factors and convergence controls.
 - [ ] SI-21: Physical anisotropic/curvature diffusion, bilateral/median filtering
   and LoG/gradient/Laplacian tools with explicit spacing behavior.
-- [ ] SI-22: 3D binary/grayscale morphology and connected-component/relabel workflows,
-  including voxel radius vs physical radius and connectivity.
+- [x] SI-22: [Binary and grayscale morphology](simpleitk.md#morphology-and-connected-components)
+  uses 2D or 3D voxel and physical radii. Native connected components support
+  face and full connectivity, minimum size and relabel ordering. The MRI
+  example opens a supplied expert label and measures the retained component.
 - [ ] SI-23: Region-growing/confidence-connected/connected-threshold/fast-marching
   seeds in index or physical coordinates, and geodesic/level-set segmentation.
 - [ ] SI-24: Multi-Otsu, label selection, label voting/fusion, masking and label-safe composition.

@@ -32,6 +32,8 @@ which extra to install.
 | `sitk.review_plane` | Review an orthogonal or oblique plane through a 3D volume with a label overlay |
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
+| `sitk.morphology` | Binary and grayscale erosion, dilation, opening and closing in voxel or physical units |
+| `sitk.connected_components` | Label connected foreground and optionally sort or remove small objects |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -227,6 +229,37 @@ the label selection or mask for a smaller review.
 [SciPy boundary erosion](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.binary_erosion.html)
 · [SciPy nearest-point query](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.cKDTree.query.html)
 · [Runnable MRI boundary example](<../examples/SimpleITK Tools/label_boundaries/README.md>).
+
+## Morphology and connected components
+
+**Medical image morphology** (`sitk.morphology`) supports a 2D or 3D scalar
+medical image. Choose erosion, dilation, opening or closing and a ball, box
+or axis-cross kernel. Set **Radius XYZ** to one value for all axes or supply
+one per native axis.
+
+- **Voxel** radii are integers and use the native SimpleITK kernel. **Physical**
+  radii sample the footprint at voxel centers using the input spacing. A
+  physical ball becomes an ellipsoid when the radii differ by axis. The
+  voxel and physical settings can select different boundary samples.
+- **Binary** mode uses all nonzero samples or a single selected foreground
+  value. It returns a UInt8 mask with values zero and one. Outside the image
+  is background. **Grayscale** keeps the source depth and extends edge
+  values beyond the image. The optional **Mask** selects where to write
+  changes. Neighborhoods still read the surrounding input.
+- The effective radius is limited to 64 voxels per axis. Large physical
+  footprints also have a work limit. **Info** reports the effective voxel
+  extent. The result keeps the original physical grid.
+
+Wire the mask to **Label medical connected components**
+(`sitk.connected_components`). It supports face or full connectivity
+(6 or 26 neighbors in 3D), a minimum pixel or voxel count, and ordering by
+descending size or initial scan order. Label zero is background. Retained
+labels are numbered consecutively from one. Here a wired **Mask** removes
+foreground outside its selection before labeling. **Info** reports retained
+and removed counts, plus per-component sizes for up to 512 retained labels.
+[SimpleITK native morphology](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1BinaryMorphologicalClosingImageFilter.html)
+· [SimpleITK component relabeling](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1RelabelComponentImageFilter.html)
+· [Runnable MRI morphology example](<../examples/SimpleITK Tools/volume_morphology/README.md>).
 
 ## Physical images and array order
 

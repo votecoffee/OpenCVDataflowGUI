@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read original MRI",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "labels",
+      "type": "input.simpleitk",
+      "name": "Read expert hippocampus labels",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        270
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "gray",
+      "type": "sitk.morphology",
+      "name": "Close MRI grayscale dips",
+      "description": "Apply binary or grayscale morphology with voxel or physical kernel radii.",
+      "parameters": {
+        "foreground": "nonzero",
+        "foreground_value": 1,
+        "mode": "grayscale",
+        "operation": "close",
+        "kernel_shape": "cross",
+        "radius_xyz": [
+          1
+        ],
+        "radius_units": "voxel",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        310,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "opening",
+      "type": "sitk.morphology",
+      "name": "Open label 1 with a physical ball",
+      "description": "Apply binary or grayscale morphology with voxel or physical kernel radii.",
+      "parameters": {
+        "foreground": "value",
+        "foreground_value": 1,
+        "mode": "binary",
+        "operation": "open",
+        "kernel_shape": "ball",
+        "radius_xyz": [
+          1.5
+        ],
+        "radius_units": "physical",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        310,
+        270
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "components",
+      "type": "sitk.connected_components",
+      "name": "Label and sort the remaining volume",
+      "description": "Label 2D or 3D foreground and optionally remove small components.",
+      "parameters": {
+        "foreground": "nonzero",
+        "foreground_value": 1,
+        "connectivity": "face",
+        "ordering": "size",
+        "minimum_samples": 8,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        640,
+        270
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "counts",
+      "type": "sitk.label_statistics",
+      "name": "Measure the retained component",
+      "description": "Measure each selected label in physical units, with optional intensity statistics.",
+      "parameters": {
+        "label_ids": [],
+        "background_label": 0,
+        "require_all_labels": true,
+        "compute_perimeter": false,
+        "compute_oriented_box": false,
+        "histogram_bins": 128,
+        "length_unit": "source units",
+        "frame_id": "",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        970,
+        265
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "measurements",
+        "centroids",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "view",
+      "type": "sitk.review_plane",
+      "name": "Review the largest retained component",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -19,
+          -38,
+          12
+        ],
+        "frame_id": "",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        970,
+        -5
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u2014 CC BY-SA 4.0",
+      "description": "Task04 Hippocampus MRI and expert labels from Vanderbilt University Medical Center and MSD contributors. This example opens expert label 1 and relabels its retained components. Dataset: registry.opendata.aws/msd/.",
+      "parameters": {},
+      "position": [
+        0,
+        -210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "gray",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "opening",
+      "input": "image"
+    },
+    {
+      "source": "opening",
+      "output": "image",
+      "target": "components",
+      "input": "image"
+    },
+    {
+      "source": "components",
+      "output": "labels",
+      "target": "counts",
+      "input": "labels"
+    },
+    {
+      "source": "components",
+      "output": "labels",
+      "target": "view",
+      "input": "labels"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "view",
+      "input": "image"
+    }
+  ]
+}

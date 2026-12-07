@@ -32,6 +32,7 @@ from .simpleitk_image import (
 )
 from .simpleitk_label_boundaries import MedicalLabelBoundaries
 from .simpleitk_label_statistics import MedicalLabelStatistics
+from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_planes import (
     ORTHOGONAL_AXES,
     review_plane_geometry,
@@ -1013,6 +1014,8 @@ SIMPLEITK_BLOCKS = (
     MedicalPlaneReview,
     MedicalThreshold,
     MedicalOtsu,
+    MedicalMorphology,
+    MedicalConnectedComponents,
     MedicalLabelOverlap,
     MedicalLabelStatistics,
     MedicalLabelBoundaries,

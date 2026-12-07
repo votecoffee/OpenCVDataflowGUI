@@ -623,6 +623,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Review four MRI planes](<SimpleITK Tools/plane_review/README.md>) | View a real MRI and expert label in three orthogonal planes and one oblique plane through the same point. |
 | [Measure expert MRI labels](<SimpleITK Tools/label_statistics/README.md>) | Report per-label physical size and MRI intensity, then use a centroid to position the linked viewer. |
 | [Compare MRI label boundaries](<SimpleITK Tools/label_boundaries/README.md>) | Measure overlap and physical boundary error after a known displacement of the expert labels. |
+| [Clean up an MRI label volume](<SimpleITK Tools/volume_morphology/README.md>) | Apply calibrated 3D morphology and measure the retained component on a real MRI grid. |
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |

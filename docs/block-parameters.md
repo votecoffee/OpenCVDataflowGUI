@@ -17666,6 +17666,23 @@ Inputs: `image` (sitk), `metadata` (data, optional).
 | `remove_tags` | `[]` | Tag keys to erase after merging metadata. |
 | `apply_geometry` | `false` | Explicitly copy geometry from metadata input; actual image dimensions must match. Does not resample pixels. |
 
+## Label medical connected components (`sitk.connected_components`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `mask` (sitk, optional).
+
+Input `mask` — Optional integer mask. Zero-mask samples become background.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `foreground` | `"nonzero"` | `nonzero`, `value` Treat every nonzero sample or only the selected value as foreground. |
+| `foreground_value` | `1` | Value must be a finite number. Source sample value for single-value foreground selection. |
+| `connectivity` | `"face"` | `face`, `full` Face uses 4 or 6 neighbors. Full uses 8 or 26 neighbors. |
+| `ordering` | `"size"` | `size`, `scan` Relabel by descending component size or keep native scan order. |
+| `minimum_samples` | `1` | Value must be a whole number between 1 and 3.2e+07. Discard components with fewer pixels or voxels. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
+
 ## OpenCV to SimpleITK (`sitk.from_opencv`)
 
 Image processing / Converters
@@ -17772,6 +17789,25 @@ Input `mask` — Optional same-grid integer mask. Only nonzero mask samples cont
 | `length_unit` | `"source units"` | Name of the grid's existing length unit. This setting does not rescale. |
 | `frame_id` | `""` | Shared physical frame name for wiring centroids into other medical tools. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
+## Medical image morphology (`sitk.morphology`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `mask` (sitk, optional).
+
+Input `mask` — Optional integer mask. Nonzero samples select where to write results.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `foreground` | `"nonzero"` | `nonzero`, `value` Treat every nonzero sample or only the selected value as foreground. |
+| `foreground_value` | `1` | Value must be a finite number. Source sample value for single-value foreground selection. |
+| `mode` | `"binary"` | `binary`, `grayscale` |
+| `operation` | `"open"` | `erode`, `dilate`, `open`, `close` |
+| `kernel_shape` | `"ball"` | `ball`, `box`, `cross` Ball, box or axis cross. |
+| `radius_xyz` | `[1]` | Radius along each native axis, or one radius for all axes. |
+| `radius_units` | `"voxel"` | `voxel`, `physical` Use whole voxel radii or sample a footprint in the source physical units. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
 
 ## Medical Otsu threshold (`sitk.otsu`)
 
