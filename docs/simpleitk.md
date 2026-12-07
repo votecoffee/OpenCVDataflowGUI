@@ -29,6 +29,7 @@ which extra to install.
 | `sitk.resample` | Resample an image or label map onto a reference physical grid |
 | `sitk.index_to_physical` | Map XY/XYZ voxel indices to points in the image's physical frame |
 | `sitk.physical_to_index` | Locate physical points at continuous indices or nearest voxel centers |
+| `sitk.review_plane` | Review an orthogonal or oblique plane through a 3D volume with a label overlay |
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
@@ -111,6 +112,36 @@ The name is a frame assertion. Alignment between different physical frames
 requires a separate transform.
 [SimpleITK coordinate methods](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Image.html)
 · [Runnable MRI coordinate example](<../examples/SimpleITK Tools/physical_coordinates/README.md>).
+
+## Review a physical plane through a volume
+
+Connect a scalar 3D SimpleITK volume to **Image** on **Review a medical
+volume plane** (`sitk.review_plane`). Pick **Orientation** and a center
+in native physical units. The default center is halfway between the first
+and last voxel centers along each axis. You can wire a single
+**Voxel index to physical point** result to **Center** and reuse it across
+several views. Run the graph again after changing that shared point.
+
+- **XY**, **XZ** and **YZ** follow the volume's native index axes. An
+  **oblique** plane takes two perpendicular physical XYZ directions for
+  columns and rows. Square **Pixel spacing** gives a scale-correct display
+  even when the original voxel spacing differs along each axis.
+- **Preview** renders the resampled plane in 8-bit color. The display window
+  can follow the sampled range or use entered raw-value limits. **Image**
+  emits float64 intensities before the window and overlay. Samples outside
+  the volume have value zero.
+- Wire a registered integer **Labels** volume on the same grid to display the
+  selected **Label** in amber. The **Mask** output contains the same
+  selection as a binary image. Labels always use nearest-neighbor sampling.
+
+**Plane** supplies the physical position of the upper-left pixel center,
+plus the physical step vectors for columns and rows. Follow the normal
+`spatial.to_root` mapping first if a downstream block changes the raster
+coordinates. This plane has its own pixel frame and is intended for review
+or downstream OpenCV work. Use **SimpleITK to OpenCV** when you need an
+original voxel slice that can be reinserted into the source volume.
+[SimpleITK resampling API](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ResampleImageFilter.html)
+· [Four-plane MRI example](<../examples/SimpleITK Tools/plane_review/README.md>).
 
 ## Physical images and array order
 

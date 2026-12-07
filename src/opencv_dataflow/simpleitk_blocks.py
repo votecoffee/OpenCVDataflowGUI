@@ -1,6 +1,7 @@
 """Medical I/O, physical metadata, OpenCV bridges and a focused SimpleITK baseline."""
 
 import copy
+import hashlib
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -8,7 +9,9 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 
 from .core import Block, Port, Result
+from .images import ImageArray
 from .parameter_validation import NumericRange, ValidationError
+from .payloads import NO_VALUE, frame
 from .simpleitk_image import (
     MAX_BYTES,
     MedicalImage,
@@ -17,6 +20,7 @@ from .simpleitk_image import (
     from_opencv,
     geometry,
     image_metadata,
+    medical_display,
     pixel_types,
     require_medical,
     same_geometry,
@@ -522,6 +526,28 @@ def _coordinate_rows(value, field):
     return points
 
 
+def _medical_frame_id(reference, name):
+    if not isinstance(name, str) or len(name) > 128 or "\0" in name:
+        raise ValidationError("Physical frame name must be text up to 128 characters", "frame_id")
+    return name.strip() or (f"medical:{reference.identity}" if reference is not None else "")
+
+
+def _coordinates_in_frame(supplied, field, space, frame_id, grid):
+    if isinstance(supplied, dict):
+        if supplied.get("model") != _COORDINATE_MODEL or supplied.get("space") != space:
+            raise ValidationError(f"Expected a SimpleITK {space} coordinate document", field)
+        if supplied.get("frame_id") != frame_id:
+            raise ValidationError("Coordinates and image use different physical frames", field)
+        if space == "index" and supplied.get("grid") != grid:
+            raise ValidationError("Index coordinates use a different image grid", field)
+        supplied = supplied.get("points_xyz")
+    points = _coordinate_rows(supplied, field)
+    dimension = grid["dimension"]
+    if len(points) and points.shape[1] != dimension:
+        raise ValidationError("Coordinate dimension must match the reference image", field)
+    return points.reshape(-1, dimension)
+
+
 class _MedicalCoordinateTransform(MedicalTool):
     subtype = "Geometry"
     inputs = (
@@ -548,11 +574,7 @@ class _MedicalCoordinateTransform(MedicalTool):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
         _coordinate_rows(p["rows"], "rows")
-        name = p["frame_id"]
-        if not isinstance(name, str) or len(name) > 128 or "\0" in name:
-            raise ValidationError(
-                "Physical frame name must be text up to 128 characters", "frame_id"
-            )
+        _medical_frame_id(None, p["frame_id"])
         if type(p["fail_if_outside"]) is not bool:
             raise ValidationError("Fail if outside must be a checkbox value", "fail_if_outside")
 
@@ -560,24 +582,10 @@ class _MedicalCoordinateTransform(MedicalTool):
         reference = inputs["image"]
         image = require_medical(reference)
         grid = geometry(image)
-        dimension = grid["dimension"]
-        frame_id = self.parameters["frame_id"].strip() or f"medical:{reference.identity}"
+        frame_id = _medical_frame_id(reference, self.parameters["frame_id"])
         field = "coordinates" if "coordinates" in inputs else "rows"
         supplied = inputs.get("coordinates", self.parameters["rows"])
-        if isinstance(supplied, dict):
-            if supplied.get("model") != _COORDINATE_MODEL or supplied.get("space") != self.space:
-                raise ValidationError(
-                    f"Expected a SimpleITK {self.space} coordinate document", field
-                )
-            if supplied.get("frame_id") != frame_id:
-                raise ValidationError("Coordinates and image use different physical frames", field)
-            if self.space == "index" and supplied.get("grid") != grid:
-                raise ValidationError("Index coordinates use a different image grid", field)
-            supplied = supplied.get("points_xyz")
-        points = _coordinate_rows(supplied, field)
-        if len(points) and points.shape[1] != dimension:
-            raise ValidationError("Coordinate dimension must match the reference image", field)
-        points = points.reshape(-1, dimension)
+        points = _coordinates_in_frame(supplied, field, self.space, frame_id, grid)
 
         if self.space == "index":
             indices = points
@@ -641,6 +649,203 @@ class MedicalPointToIndex(_MedicalCoordinateTransform):
         "index_mode": "Return subvoxel indices or round to the nearest voxel with ties toward +∞.",
     }
     process_inputs_readonly = True
+
+
+_REVIEW_AXES = {"xy": (0, 1), "xz": (0, 2), "yz": (1, 2)}
+_LABEL_COLOR_BGR = np.array([32, 180, 255], np.float64)
+
+
+def _review_axes(rows):
+    axes = _coordinate_rows(rows, "oblique_axes")
+    if axes.shape == (2, 3):
+        magnitudes = np.max(np.abs(axes), axis=1)
+        if np.all(magnitudes > 0):
+            axes = axes / magnitudes[:, None]
+            u, v = axes / np.linalg.norm(axes, axis=1)[:, None]
+            projection = float(u @ v)
+            if abs(projection) <= 1e-6:
+                v = v - projection * u
+                return np.array([u, v / np.linalg.norm(v)])
+    raise ValidationError(
+        "Oblique axes require two perpendicular, nonzero XYZ directions", "oblique_axes"
+    )
+
+
+class MedicalPlaneReview(MedicalTool):
+    type_id, title, subtype = "sitk.review_plane", "Review a medical volume plane", "Geometry"
+    description = (
+        "Sample a 3D medical volume on a physical plane and display optional label overlays."
+    )
+    inputs = (
+        Port("image", "sitk"),
+        Port("center", "data", required=False, required_when_connected=True),
+        Port("labels", "sitk", required=False, required_when_connected=True),
+    )
+    outputs = (
+        Port("preview", "image"),
+        Port("image", "image"),
+        Port("mask", "image", required=False),
+        Port("plane", "data"),
+    )
+    input_help = {
+        "center": "One physical XYZ row or a one-point medical coordinate document.",
+        "labels": "Optional scalar integer labels on the same physical grid as the volume.",
+    }
+    defaults = {
+        "orientation": "xy",
+        "oblique_axes": [[1, 0, 0], [0, 1, 0]],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 256,
+        "height": 256,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "auto",
+        "window_lower": 0.0,
+        "window_upper": 255.0,
+        "label": 1,
+        "label_opacity": 0.45,
+    }
+    parameter_choices = {
+        "orientation": (*_REVIEW_AXES, "oblique"),
+        "interpolation": ("linear", "nearest"),
+        "window": ("auto", "manual"),
+    }
+    parameter_ranges = {
+        "width": NumericRange(1, 2048, whole=True),
+        "height": NumericRange(1, 2048, whole=True),
+        "pixel_spacing": NumericRange(1e-9),
+        "window_lower": NumericRange(),
+        "window_upper": NumericRange(),
+        "label": NumericRange(1, 65535, whole=True),
+        "label_opacity": NumericRange(0, 1),
+    }
+    parameter_help = {
+        "orientation": "XY, XZ or YZ follows the native voxel axes. Oblique uses physical axes.",
+        "oblique_axes": "Perpendicular XYZ directions for increasing columns and rows.",
+        "center_xyz": "Physical XYZ center. Empty uses the volume center. A wired center wins.",
+        "frame_id": "Physical frame name used to check wired coordinate documents.",
+        "pixel_spacing": "Square pixel spacing in the native physical units.",
+        "window": "Auto scales the sampled range. Manual uses the lower and upper intensities.",
+        "label": "Integer value highlighted when a labels volume is wired.",
+        "label_opacity": "Strength of the amber label tint in the color preview.",
+    }
+    process_inputs_readonly = True
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        _medical_frame_id(None, p["frame_id"])
+        center = p["center_xyz"]
+        if center != [] and _coordinate_rows([center], "center_xyz").shape != (1, 3):
+            raise ValidationError("Center must be a physical XYZ vector", "center_xyz")
+        if p["orientation"] == "oblique":
+            _review_axes(p["oblique_axes"])
+        if p["window"] == "manual" and float(p["window_lower"]) >= float(p["window_upper"]):
+            raise ValidationError("Window bounds must increase", "window_lower", "window_upper")
+
+    def process(self, inputs):
+        sitk = sitk_module()
+        reference = inputs["image"]
+        volume = require_medical(reference)
+        if volume.GetDimension() != 3 or volume.GetPixelIDTypeAsString().startswith("vector"):
+            raise ValidationError("Plane review requires a scalar 3D volume")
+        grid = geometry(volume)
+        p = self.parameters
+        frame_id = _medical_frame_id(reference, p["frame_id"])
+        center = self._center(inputs, volume, grid, frame_id)
+        direction = np.array(grid["direction_xyz"]).reshape(3, 3)
+        if p["orientation"] == "oblique":
+            u, v = _review_axes(p["oblique_axes"])
+        else:
+            u, v = direction[:, _REVIEW_AXES[p["orientation"]]].T
+        basis = np.column_stack((u, v, np.cross(u, v)))
+        width, height = int(p["width"]), int(p["height"])
+        spacing = float(p["pixel_spacing"])
+        origin = center - (u * ((width - 1) / 2) + v * ((height - 1) / 2)) * spacing
+        if not np.isfinite(origin).all() or not np.isfinite(spacing * max(width, height)):
+            raise ValidationError(
+                "Review plane exceeds the finite coordinate range", "pixel_spacing"
+            )
+
+        operator = sitk.ResampleImageFilter()
+        operator.SetSize([width, height, 1])
+        operator.SetOutputOrigin(origin.tolist())
+        operator.SetOutputDirection(basis.ravel().tolist())
+        operator.SetOutputSpacing([spacing, spacing, 1.0])
+        operator.SetOutputPixelType(sitk.sitkFloat64)
+        operator.SetInterpolator(getattr(sitk, _RESAMPLE_INTERPOLATION[p["interpolation"]]))
+        samples = sitk.GetArrayFromImage(operator.Execute(volume))[0]
+        window = None
+        if p["window"] == "manual":
+            window = (float(p["window_lower"]), float(p["window_upper"]))
+        color = np.repeat(medical_display(samples, window)[..., None], 3, axis=2)
+        mask = self._overlay(inputs, volume, operator, color) if "labels" in inputs else NO_VALUE
+
+        key = np.array([*origin, *basis.ravel(), spacing, width, height], dtype="<f8")
+        signature = hashlib.sha256(key.tobytes()).hexdigest()[:24]
+        plane = {
+            "model": "simpleitk_review_plane_v1",
+            "frame_id": frame_id,
+            "grid": grid,
+            "center_xyz": center.tolist(),
+            "origin_xyz": origin.tolist(),
+            "column_step_xyz": (u * spacing).tolist(),
+            "row_step_xyz": (v * spacing).tolist(),
+            "size_xy": [width, height],
+        }
+        payload = {
+            name: value
+            for name, value in self.input_payloads["image"].items()
+            if name not in ("spatial", "pyramid", "simpleitk")
+        }
+        payload.update(
+            spatial=frame([width, height], f"medical-review:{reference.identity}:{signature}"),
+            medical_review_plane=plane,
+        )
+        return Result(
+            {
+                "preview": ImageArray(color, "bgr", payload),
+                "image": ImageArray(samples, "gray", payload),
+                "mask": mask if mask is NO_VALUE else ImageArray(mask, "gray", payload),
+                "plane": plane,
+            },
+            payloads={"plane": {}},
+        )
+
+    def _center(self, inputs, volume, grid, frame_id):
+        if "center" in inputs:
+            points = _coordinates_in_frame(inputs["center"], "center", "physical", frame_id, grid)
+            if len(points) != 1:
+                raise ValidationError("Wire exactly one physical XYZ point", "center")
+            center = points[0]
+        elif self.parameters["center_xyz"]:
+            center = np.array(self.parameters["center_xyz"], np.float64)
+        else:
+            middle = [(size - 1) / 2 for size in grid["size_xyz"]]
+            center = np.array(volume.TransformContinuousIndexToPhysicalPoint(middle))
+        index = np.array(volume.TransformPhysicalPointToContinuousIndex(center.tolist()))
+        if not np.all((index >= -0.5) & (index < np.array(grid["size_xyz"]) - 0.5)):
+            raise ValidationError("Review center must be inside the volume", "center", "center_xyz")
+        return center
+
+    def _overlay(self, inputs, volume, operator, color):
+        sitk = sitk_module()
+        labels = require_medical(inputs["labels"])
+        if (
+            not same_geometry(labels, volume)
+            or labels.GetPixelIDTypeAsString().startswith("vector")
+            or pixel_types()[labels.GetPixelID()].kind not in "iu"
+        ):
+            raise ValidationError(
+                "Labels must be scalar integers on the volume's physical grid", "labels"
+            )
+        operator.SetInterpolator(sitk.sitkNearestNeighbor)
+        section = sitk.GetArrayFromImage(operator.Execute(labels))[0]
+        foreground = section == self.parameters["label"]
+        opacity = float(self.parameters["label_opacity"])
+        color[foreground] = np.rint((1 - opacity) * color[foreground] + opacity * _LABEL_COLOR_BGR)
+        return foreground.astype(np.uint8) * 255
 
 
 class MedicalThreshold(MedicalTool):
@@ -830,6 +1035,7 @@ SIMPLEITK_BLOCKS = (
     MedicalResample,
     IndexToMedicalPoint,
     MedicalPointToIndex,
+    MedicalPlaneReview,
     MedicalThreshold,
     MedicalOtsu,
     MedicalLabelOverlap,

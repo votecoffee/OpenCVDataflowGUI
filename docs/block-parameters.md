@@ -17784,6 +17784,32 @@ Input `transform` — Physical output-to-input affine matrix. Overrides the save
 | `outside_value` | `0.0` | Value must be a finite number. Constant background in output sample units. |
 | `output_to_input` | `[]` | Homogeneous affine matrix from reference physical coordinates to moving image physical coordinates. An empty list uses identity. |
 
+## Review a medical volume plane (`sitk.review_plane`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk), `center` (data, optional), `labels` (sitk, optional).
+
+Input `center` — One physical XYZ row or a one-point medical coordinate document.
+
+Input `labels` — Optional scalar integer labels on the same physical grid as the volume.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `orientation` | `"xy"` | `xy`, `xz`, `yz`, `oblique` XY, XZ or YZ follows the native voxel axes. Oblique uses physical axes. |
+| `oblique_axes` | `[[1, 0, 0], [0, 1, 0]]` | Perpendicular XYZ directions for increasing columns and rows. |
+| `center_xyz` | `[]` | Physical XYZ center. Empty uses the volume center. A wired center wins. |
+| `frame_id` | `""` | Physical frame name used to check wired coordinate documents. |
+| `width` | `256` | Value must be a whole number between 1 and 2048. |
+| `height` | `256` | Value must be a whole number between 1 and 2048. |
+| `pixel_spacing` | `1.0` | Value must be a finite number at least 1e-09. Square pixel spacing in the native physical units. |
+| `interpolation` | `"linear"` | `linear`, `nearest` |
+| `window` | `"auto"` | `auto`, `manual` Auto scales the sampled range. Manual uses the lower and upper intensities. |
+| `window_lower` | `0.0` | Value must be a finite number. |
+| `window_upper` | `255.0` | Value must be a finite number. |
+| `label` | `1` | Value must be a whole number between 1 and 65535. Integer value highlighted when a labels volume is wired. |
+| `label_opacity` | `0.45` | Value must be a finite number between 0 and 1. Strength of the amber label tint in the color preview. |
+
 ## Medical binary threshold (`sitk.threshold`)
 
 Image processing / Segmentation
