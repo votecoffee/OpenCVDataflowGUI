@@ -644,6 +644,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Register a larger MRI shift from coarse to fine](<SimpleITK Tools/multiresolution_registration/README.md>) | Use three pyramid levels to recover a known physical shift and inspect each level's fit. |
 | [Replay a saved MRI transform](<SimpleITK Tools/saved_transform_replay/README.md>) | Reuse a fitted matrix with its physical grids and saved intensity settings. |
 | [Replay a saved composite MRI transform](<SimpleITK Tools/composite_transform/README.md>) | Apply fitted local and global registration in a single resampling pass. |
+| [Map MRI landmarks with a saved transform](<SimpleITK Tools/composite_transform/README.md#review-physical-landmarks>) | Compare physical landmarks on the reference and mapped MRI slices. |
 | [Recover a local MRI deformation](<SimpleITK Tools/bspline_registration/README.md>) | Fit a local B-spline deformation and apply the resulting physical displacement to expert labels. |
 | [Inspect MRI deformation quality](<SimpleITK Tools/jacobian_diagnostics/README.md>) | Measure a displacement field and review regions outside the allowed determinant range. |
 | [Invert a known MRI displacement](<SimpleITK Tools/inverse_displacement/README.md>) | Recover the original grid with a reverse field and inspect round-trip coverage. |

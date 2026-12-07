@@ -140,8 +140,12 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
   [Composite transform records](simpleitk.md#compose-medical-transforms-for-one-resampling-pass)
   preserve ordered affine and B-spline stages with grid binding and replay an
   MRI and its labels in one resampling pass each.
-- [ ] SI-30: Apply trained transforms to images, labels, physical points and overlays
-  with explicit source/reference frames and interpolation.
+- [x] SI-30: [Medical transform replay](simpleitk.md#save-and-replay-a-medical-transform)
+  uses grid-bound records for intensities and discrete labels.
+  [Physical landmark mapping](simpleitk.md#map-physical-landmarks-through-a-saved-transform)
+  checks the source and destination grids and point frame, reports out-of-bounds
+  coordinates and supplies point overlays on medical review planes. Reverse point
+  mapping is available for affine-only records.
 - [ ] SI-31: Public multimodal and longitudinal ground-truth/landmark example sets,
   with registration/segmentation evaluation reports.
 - [ ] SI-32: Reusable ToolBlocks for medical batch processing and inspection;

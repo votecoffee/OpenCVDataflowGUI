@@ -2,8 +2,15 @@
 
 import numpy as np
 
+from .graphics_layers import GraphicDrawing, draw_object, graphic_object
 from .parameter_validation import ValidationError
-from .simpleitk_image import medical_display, pixel_types, same_geometry, sitk_module
+from .simpleitk_image import (
+    inside_medical_grid,
+    medical_display,
+    pixel_types,
+    same_geometry,
+    sitk_module,
+)
 
 ORTHOGONAL_AXES = {"xy": (0, 1), "xz": (0, 2), "yz": (1, 2)}
 _LABEL_COLOR_BGR = np.array([32, 180, 255], np.float64)
@@ -33,6 +40,31 @@ def validate_review_labels(labels, volume):
         raise ValidationError(
             "Labels must be scalar integers on the volume's physical grid", "labels"
         )
+
+
+def review_landmark_pixels(points, plane, tolerance):
+    spacing = plane["pixel_spacing"]
+    u = np.asarray(plane["column_step_xyz"]) / spacing
+    v = np.asarray(plane["row_step_xyz"]) / spacing
+    with np.errstate(over="ignore", invalid="ignore"):
+        offset = points - plane["origin_xyz"]
+        pixels = offset @ np.column_stack((u, v)) / spacing
+        distance = np.abs(offset @ np.cross(u, v))
+    if not np.isfinite(pixels).all() or not np.isfinite(distance).all():
+        raise ValidationError("Landmark projection exceeds the finite coordinate range", "points")
+    visible = (distance <= tolerance) & inside_medical_grid(pixels, plane["size_xy"])
+    return pixels[visible]
+
+
+def review_landmark_drawing(pixels):
+    objects = tuple(graphic_object("marker", [pixel], (255, 230, 80)) for pixel in pixels)
+    return GraphicDrawing(objects, source="preview", from_output=True)
+
+
+def draw_review_landmarks(color, drawing):
+    identity = np.eye(3)
+    for marker in drawing.objects:
+        draw_object(color, marker, identity)
 
 
 def sample_review_plane(volume, labels, plane, display, *, work_units=None):

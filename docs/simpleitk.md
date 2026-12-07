@@ -29,6 +29,7 @@ which extra to install.
 | `sitk.resample` | Resample an image or label map onto a reference physical grid |
 | `sitk.index_to_physical` | Map XY/XYZ voxel indices to points in the image's physical frame |
 | `sitk.physical_to_index` | Locate physical points at continuous indices or nearest voxel centers |
+| `sitk.map_points` | Transfer physical landmarks between grids using a saved registration |
 | `sitk.review_plane` | Review an orthogonal or oblique plane through a 3D volume with a label overlay |
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
@@ -626,6 +627,31 @@ requires a separate transform.
 [SimpleITK coordinate methods](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Image.html)
 · [Runnable MRI coordinate example](<../examples/SimpleITK Tools/physical_coordinates/README.md>).
 
+## Map physical landmarks through a saved transform
+
+Connect the **Fixed** and **Moving** images and the saved **Record** to
+**Map medical physical points**. Both images must match the exact grids
+stored by the fit. **Fixed to moving** applies the same physical point
+mapping as the image resampler. It accepts affine, B-spline and composite
+records. **Moving to fixed** uses the inverse of an affine or affine-only
+chain.
+
+Wire **Points** from **Voxel index to physical point**, or enter
+physical **Rows** for the selected source. A coordinate document must
+use the source frame. A named frame is an assertion about the connected
+images, so give each side of a registration its own name when they
+represent different frames. The output names the destination frame
+and carries the destination image's ticket. The default checks a wired
+point packet's ticket against its source when both are present. Choose
+**Physical grid** when applying an independently captured landmark set.
+
+**Inside** checks each point against both image footprints. The default
+flags an outside point as a failed inspection while still reporting
+its coordinates. Connect mapped **Points** to a plane reviewing the
+destination, and match its **Frame ID** to the document.
+[SimpleITK point transforms](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Transform.html)
+· [Saved MRI landmark example](<../examples/SimpleITK Tools/composite_transform/landmark_review.json>).
+
 ## Review a physical plane through a volume
 
 Connect a scalar 3D SimpleITK volume to **Image** on **Review a medical
@@ -646,6 +672,12 @@ several views. Run the graph again after changing that shared point.
 - Wire a registered integer **Labels** volume on the same grid to display the
   selected **Label** in amber. The **Mask** output contains the same
   selection as a binary image. Labels always use nearest-neighbor sampling.
+- Wire **Points** in the reviewed volume's physical frame. **Point
+  tolerance** is the maximum perpendicular distance from the plane, in
+  physical units. Points within that distance and visible crop appear as
+  cyan crosses in the result graphics and linked slice review. The
+  measured input and visible counts are reported by **Plane**. The
+  outputs keep their original pixel values.
 
 **Plane** supplies the physical position of the upper-left pixel center,
 plus the physical step vectors for columns and rows. Follow the normal

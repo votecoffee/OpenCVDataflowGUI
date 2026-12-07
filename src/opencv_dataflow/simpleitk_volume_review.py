@@ -19,9 +19,12 @@ from PySide6.QtWidgets import (
 
 from .canvas import pixmap
 from .diagnostics import exception_message
-from .simpleitk_image import require_medical
+from .simpleitk_image import medical_coordinates_in_frame, require_medical
 from .simpleitk_planes import (
     ORTHOGONAL_AXES,
+    draw_review_landmarks,
+    review_landmark_drawing,
+    review_landmark_pixels,
     review_plane_geometry,
     sample_review_plane,
     validate_review_labels,
@@ -102,6 +105,13 @@ class MedicalVolumeReviewDialog(QDialog):
         result = snapshot.outputs["plane"]
         plane = result.value
         self._display = dict(plane["display"])
+        point_packet = snapshot.inputs.get("points")
+        self._points = None
+        if point_packet is not None and "landmarks" in plane:
+            self._points = medical_coordinates_in_frame(
+                point_packet.value, "points", "physical", plane["frame_id"], plane["grid"]
+            )
+            self._point_tolerance = plane["landmarks"]["tolerance"]
         self._oblique = plane if plane.get("orientation") == "oblique" else None
         self._size = np.array(self.volume.GetSize())
         self._spacing = np.array(self.volume.GetSpacing())
@@ -260,6 +270,9 @@ class MedicalVolumeReviewDialog(QDialog):
                 _, color, _ = sample_review_plane(
                     self.volume, labels, plane, self._display, work_units=2
                 )
+                if self._points is not None:
+                    pixels = review_landmark_pixels(self._points, plane, self._point_tolerance)
+                    draw_review_landmarks(color, review_landmark_drawing(pixels))
                 view.plane = plane
                 view.image = pixmap(color)
                 view.sample_key = key

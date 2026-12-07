@@ -299,6 +299,7 @@ _NATIVE_NAMES = {
     "sitk.load_transform": ("load registration matrix", "replay transform JSON"),
     "sitk.save_transform": ("export registration fit", "save transform JSON"),
     "sitk.compose_transforms": ("chain registration", "composite transform", "single resampling"),
+    "sitk.map_points": ("transform landmarks", "transfer physical coordinates", "map points"),
     "sitk.label_statistics": (
         "LabelShapeStatisticsImageFilter",
         "LabelIntensityStatisticsImageFilter",

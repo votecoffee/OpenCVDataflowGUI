@@ -26,6 +26,7 @@ from .simpleitk_image import (
     from_opencv,
     geometry,
     image_metadata,
+    inside_medical_grid,
     medical_affine,
     medical_affine_transform,
     medical_coordinate_rows,
@@ -38,6 +39,7 @@ from .simpleitk_image import (
     set_information,
     sitk_module,
     to_opencv,
+    transform_medical_rows,
     validate_metadata,
 )
 from .simpleitk_inverse import InvertMedicalDisplacement
@@ -55,10 +57,14 @@ from .simpleitk_n4 import MedicalN4BiasCorrection
 from .simpleitk_neighborhood import MedicalBilateral, MedicalMedian
 from .simpleitk_planes import (
     ORTHOGONAL_AXES,
+    draw_review_landmarks,
+    review_landmark_drawing,
+    review_landmark_pixels,
     review_plane_geometry,
     sample_review_plane,
     validate_review_labels,
 )
+from .simpleitk_point_mapping import MapMedicalPoints
 from .simpleitk_region_growing import MedicalRegionGrow
 from .simpleitk_registration import (
     MedicalAffineRegistration,
@@ -598,10 +604,12 @@ class _MedicalCoordinateTransform(MedicalTool):
 
         if self.space == "index":
             indices = points
-            converted = self.transform_rows(image.TransformContinuousIndexToPhysicalPoint, points)
+            converted = transform_medical_rows(
+                image.TransformContinuousIndexToPhysicalPoint, points
+            )
             coordinates = {"space": "physical", "points_xyz": converted.tolist()}
         else:
-            indices = self.transform_rows(image.TransformPhysicalPointToContinuousIndex, points)
+            indices = transform_medical_rows(image.TransformPhysicalPointToContinuousIndex, points)
             index_mode = self.parameters["index_mode"]
             converted = indices.tolist()
             if index_mode == "nearest":
@@ -614,8 +622,7 @@ class _MedicalCoordinateTransform(MedicalTool):
                 "index_mode": index_mode,
             }
 
-        upper = np.array(grid["size_xyz"]) - 0.5
-        inside = np.all((indices >= -0.5) & (indices < upper), axis=1)
+        inside = inside_medical_grid(indices, grid["size_xyz"])
         count = int(inside.sum())
         passed = not self.parameters["fail_if_outside"] or bool(inside.all())
         message = f"{count} of {len(points)} points inside the image"
@@ -632,13 +639,6 @@ class _MedicalCoordinateTransform(MedicalTool):
             passed=passed,
             fail_reasons=[] if passed else [{"code": "outside_medical_grid", "message": message}],
         )
-
-    @staticmethod
-    def transform_rows(transform, points):
-        converted = np.array([transform(row.tolist()) for row in points]).reshape(points.shape)
-        if not np.isfinite(converted).all():
-            raise ValidationError("Coordinate transform exceeded the finite numeric range")
-        return converted
 
 
 class IndexToMedicalPoint(_MedicalCoordinateTransform):
@@ -679,12 +679,13 @@ class MedicalPlaneReview(MedicalTool):
     type_id, title, subtype = "sitk.review_plane", "Review a medical volume plane", "Geometry"
     plugin_review_dialog_label = "Review linked volume slices…"
     description = (
-        "Sample a 3D medical volume on a physical plane and display optional label overlays."
+        "Sample a 3D medical volume and review labels and physical landmarks on the plane."
     )
     inputs = (
         Port("image", "sitk"),
         Port("center", "data", required=False, required_when_connected=True),
         Port("labels", "sitk", required=False, required_when_connected=True),
+        Port("points", "data", required=False, required_when_connected=True),
     )
     outputs = (
         Port("preview", "image"),
@@ -695,6 +696,7 @@ class MedicalPlaneReview(MedicalTool):
     input_help = {
         "center": "One physical XYZ row or a one-point medical coordinate document.",
         "labels": "Optional scalar integer labels on the same physical grid as the volume.",
+        "points": "Physical XYZ rows or a coordinate document in the reviewed volume's frame.",
     }
     defaults = {
         "orientation": "xy",
@@ -710,6 +712,7 @@ class MedicalPlaneReview(MedicalTool):
         "window_upper": 255.0,
         "label": 1,
         "label_opacity": 0.45,
+        "point_tolerance": 0.5,
     }
     parameter_choices = {
         "orientation": (*ORTHOGONAL_AXES, "oblique"),
@@ -724,6 +727,7 @@ class MedicalPlaneReview(MedicalTool):
         "window_upper": NumericRange(),
         "label": NumericRange(1, 65535, whole=True),
         "label_opacity": NumericRange(0, 1),
+        "point_tolerance": NumericRange(0),
     }
     parameter_help = {
         "orientation": "XY, XZ or YZ follows the native voxel axes. Oblique uses physical axes.",
@@ -734,6 +738,7 @@ class MedicalPlaneReview(MedicalTool):
         "window": "Auto scales the sampled range. Manual uses the lower and upper intensities.",
         "label": "Integer value highlighted when a labels volume is wired.",
         "label_opacity": "Strength of the amber label tint in the color preview.",
+        "point_tolerance": "Maximum landmark distance from the plane in physical units.",
     }
     process_inputs_readonly = True
 
@@ -788,9 +793,28 @@ class MedicalPlaneReview(MedicalTool):
             "orientation": p["orientation"],
             "display": display,
         }
+        drawings = {}
+        if "points" in inputs:
+            points = medical_coordinates_in_frame(
+                inputs["points"], "points", "physical", frame_id, grid
+            )
+            tolerance = float(p["point_tolerance"])
+            pixels = review_landmark_pixels(points, plane, tolerance)
+            plane["landmarks"] = {
+                "input_count": len(points),
+                "visible_count": len(pixels),
+                "tolerance": tolerance,
+            }
+            if self.generate_graphics and len(pixels):
+                drawings["Physical landmarks"] = review_landmark_drawing(pixels)
         labels = require_medical(inputs["labels"]) if "labels" in inputs else None
         validate_review_labels(labels, volume)
         samples, color, mask = sample_review_plane(volume, labels, plane, display)
+        graphics = {}
+        if drawings and self.capture_graphics:
+            annotated = color.copy()
+            draw_review_landmarks(annotated, drawings["Physical landmarks"])
+            graphics["Physical landmarks"] = annotated
         key = np.array([*plane["origin_xyz"], *u, *v, spacing, *size], dtype="<f8")
         signature = hashlib.sha256(key.tobytes()).hexdigest()[:24]
         payload = {
@@ -810,6 +834,8 @@ class MedicalPlaneReview(MedicalTool):
                 "plane": plane,
             },
             payloads={"plane": {}},
+            drawings=drawings,
+            graphics=graphics,
         )
 
     def _center(self, inputs, volume, grid, frame_id):
@@ -1019,6 +1045,7 @@ SIMPLEITK_BLOCKS = (
     LoadMedicalTransform,
     SaveMedicalTransform,
     ComposeMedicalTransforms,
+    MapMedicalPoints,
     IndexToMedicalPoint,
     MedicalPointToIndex,
     MedicalPlaneReview,

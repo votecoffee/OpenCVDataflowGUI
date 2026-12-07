@@ -20,6 +20,18 @@ record to **Second** on **Compose medical transforms**. Save the result
 to a new JSON file.
 [Transform composition guide](../../../docs/simpleitk.md#compose-medical-transforms-for-one-resampling-pass).
 
+## Review physical landmarks
+
+Open [landmark_review.json](landmark_review.json) and run it in Debug.
+The graph converts four expert-label voxel centers into fixed physical
+coordinates, applies the same saved chain, and displays the corresponding
+points on the moving MRI. All four are inside both image grids. Three
+fall within 0.5 mm of the selected plane on each volume. The fourth
+belongs to a different slice and stays available in the points output.
+Open **Physical landmarks** in either review block's results, or open
+**Review linked volume slices** to move through the landmark positions.
+[Physical point mapping guide](../../../docs/simpleitk.md#map-physical-landmarks-through-a-saved-transform).
+
 The original MRI and expert annotation are from Medical Segmentation
 Decathlon Task04 Hippocampus, Vanderbilt University Medical Center and
 the MSD contributors, under CC BY-SA 4.0.

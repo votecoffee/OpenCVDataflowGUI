@@ -1,0 +1,602 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Read expert labels for comparison",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon · Task04 Hippocampus",
+      "description": "Task04 Hippocampus MRI and expert labels from Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). An original smooth synthetic displacement creates a local warp. Estimate its inverse from intensities and check expert-label overlap. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -425
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "known_field",
+      "type": "input.simpleitk",
+      "name": "Read the known synthetic displacement",
+      "parameters": {
+        "path": "../bspline_registration/known_displacement.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        400
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "shift_image",
+      "type": "sitk.resample",
+      "name": "Warp the MRI with a known local deformation",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "float32",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        280,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shift_labels",
+      "type": "sitk.resample",
+      "name": "Warp the expert labels by the same field",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        280,
+        240
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "moving_view",
+      "type": "sitk.review_plane",
+      "name": "Review mapped MRI landmarks",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          14
+        ],
+        "frame_id": "moving-mri",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        1105,
+        20
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "aligned_view",
+      "type": "sitk.review_plane",
+      "name": "Review reference MRI landmarks",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "fixed-mri",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        560,
+        -425
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "global_image",
+      "type": "sitk.resample",
+      "name": "Add the known global shift",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "float32",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            4.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -3.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            2.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "resampling_settings": "block"
+      },
+      "position": [
+        545,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "global_labels",
+      "type": "sitk.resample",
+      "name": "Shift labels by the same amount",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            4.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -3.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            2.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "resampling_settings": "block"
+      },
+      "position": [
+        545,
+        240
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "load_chain",
+      "type": "sitk.load_transform",
+      "name": "Load the verified affine and B-spline chain",
+      "description": "Read a verified transform record for replay on its calibrated grids.",
+      "parameters": {
+        "path": "hippocampus_001.composite.transform.json",
+        "expected_sha256": "e97421a4905f02f2e6b8df7ebd6578b45b032b97e33d66049891bfdb84ccb225"
+      },
+      "position": [
+        565,
+        -215
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "record",
+        "transform",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed_points",
+      "type": "sitk.index_to_physical",
+      "name": "Select four expert-label landmarks",
+      "parameters": {
+        "rows": [
+          [
+            11,
+            31,
+            14
+          ],
+          [
+            19,
+            34,
+            14
+          ],
+          [
+            25,
+            40,
+            14
+          ],
+          [
+            12,
+            31,
+            11
+          ]
+        ],
+        "frame_id": "fixed-mri",
+        "fail_if_outside": false
+      },
+      "position": [
+        325,
+        -230
+      ],
+      "exposed_inputs": [
+        "image",
+        "coordinates"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside",
+        "inside_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mapping",
+      "type": "sitk.map_points",
+      "name": "Map landmarks to the moving MRI",
+      "description": "Apply a grid-bound registration record to physical XY or XYZ points.",
+      "parameters": {
+        "direction": "fixed_to_moving",
+        "rows": [],
+        "fixed_frame_id": "fixed-mri",
+        "moving_frame_id": "moving-mri",
+        "input_alignment": "same_ticket",
+        "fail_if_outside": true
+      },
+      "position": [
+        825,
+        -170
+      ],
+      "exposed_inputs": [
+        "fixed",
+        "moving",
+        "record",
+        "points"
+      ],
+      "exposed_outputs": [
+        "points",
+        "inside",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "shift_image",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "shift_image",
+      "input": "reference"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "shift_labels",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "shift_labels",
+      "input": "reference"
+    },
+    {
+      "source": "global_image",
+      "output": "image",
+      "target": "moving_view",
+      "input": "image"
+    },
+    {
+      "source": "global_labels",
+      "output": "image",
+      "target": "moving_view",
+      "input": "labels"
+    },
+    {
+      "source": "known_field",
+      "output": "image",
+      "target": "shift_image",
+      "input": "displacement"
+    },
+    {
+      "source": "known_field",
+      "output": "image",
+      "target": "shift_labels",
+      "input": "displacement"
+    },
+    {
+      "source": "shift_image",
+      "output": "image",
+      "target": "global_image",
+      "input": "image"
+    },
+    {
+      "source": "shift_image",
+      "output": "image",
+      "target": "global_image",
+      "input": "reference"
+    },
+    {
+      "source": "shift_labels",
+      "output": "image",
+      "target": "global_labels",
+      "input": "image"
+    },
+    {
+      "source": "shift_labels",
+      "output": "image",
+      "target": "global_labels",
+      "input": "reference"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "fixed_points",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "mapping",
+      "input": "fixed"
+    },
+    {
+      "source": "global_image",
+      "output": "image",
+      "target": "mapping",
+      "input": "moving"
+    },
+    {
+      "source": "load_chain",
+      "output": "record",
+      "target": "mapping",
+      "input": "record"
+    },
+    {
+      "source": "fixed_points",
+      "output": "coordinates",
+      "target": "mapping",
+      "input": "points"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "aligned_view",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "aligned_view",
+      "input": "labels"
+    },
+    {
+      "source": "fixed_points",
+      "output": "coordinates",
+      "target": "aligned_view",
+      "input": "points"
+    },
+    {
+      "source": "mapping",
+      "output": "points",
+      "target": "moving_view",
+      "input": "points"
+    }
+  ]
+}

@@ -18049,6 +18049,29 @@ Input / Geometry
 | `path` | `""` | Transform JSON file. Save As copies a project-contained relative record. |
 | `expected_sha256` | `""` | Optional exact lowercase SHA-256 of the JSON file. |
 
+## Map medical physical points (`sitk.map_points`)
+
+Image processing / Geometry
+
+Inputs: `fixed` (sitk), `moving` (sitk), `record` (data), `points` (data, optional).
+
+Input `fixed` — Image on the transform's exact saved fixed grid.
+
+Input `moving` — Image on the transform's exact saved moving grid.
+
+Input `record` — Verified affine, B-spline or composite transform record.
+
+Input `points` — Raw physical rows or a coordinate document tagged for the source image.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `direction` | `"fixed_to_moving"` | `fixed_to_moving`, `moving_to_fixed` Use the saved point mapping or invert an affine-only record. |
+| `rows` | `[]` | Physical coordinates on the source side when Points is unwired. |
+| `fixed_frame_id` | `""` | Blank scopes fixed coordinates to the supplied fixed image. |
+| `moving_frame_id` | `""` | Blank scopes moving coordinates to the supplied moving image. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Compare point and source-image tickets when both are present. |
+| `fail_if_outside` | `true` | Flag points outside either endpoint grid. Coordinates stay available. |
+
 ## Medical median smoothing (`sitk.median`)
 
 Image processing / Processing
@@ -18469,11 +18492,13 @@ Input `displacement` — Physical fixed-to-moving vectors on the exact reference
 
 Image processing / Geometry
 
-Inputs: `image` (sitk), `center` (data, optional), `labels` (sitk, optional).
+Inputs: `image` (sitk), `center` (data, optional), `labels` (sitk, optional), `points` (data, optional).
 
 Input `center` — One physical XYZ row or a one-point medical coordinate document.
 
 Input `labels` — Optional scalar integer labels on the same physical grid as the volume.
+
+Input `points` — Physical XYZ rows or a coordinate document in the reviewed volume's frame.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
@@ -18490,6 +18515,7 @@ Input `labels` — Optional scalar integer labels on the same physical grid as t
 | `window_upper` | `255.0` | Value must be a finite number. |
 | `label` | `1` | Value must be a whole number between 1 and 65535. Integer value highlighted when a labels volume is wired. |
 | `label_opacity` | `0.45` | Value must be a finite number between 0 and 1. Strength of the amber label tint in the color preview. |
+| `point_tolerance` | `0.5` | Value must be a finite number at least 0. Maximum landmark distance from the plane in physical units. |
 
 ## Save medical transform record (`sitk.save_transform`)
 

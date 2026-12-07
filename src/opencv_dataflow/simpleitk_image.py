@@ -113,6 +113,17 @@ def nearest_medical_voxels(indices):
     return lower + (indices - lower >= 0.5)
 
 
+def transform_medical_rows(transform, points):
+    converted = np.array([transform(row.tolist()) for row in points]).reshape(points.shape)
+    if not np.isfinite(converted).all():
+        raise ValidationError("Coordinate transform exceeded the finite numeric range")
+    return converted
+
+
+def inside_medical_grid(indices, size):
+    return np.all((indices >= -0.5) & (indices < np.asarray(size) - 0.5), axis=1)
+
+
 def medical_seed_indices(reference, inputs, parameters):
     field = "seeds" if "seeds" in inputs else "seeds_xyz"
     supplied = inputs.get("seeds", parameters["seeds_xyz"])
