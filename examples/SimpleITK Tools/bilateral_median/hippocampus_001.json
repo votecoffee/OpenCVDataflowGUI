@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u00b7 Task04 Hippocampus",
+      "description": "Task04 Hippocampus MRI from Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). Compare bilateral and median smoothing on the same physical plane using the same intensity window. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bilateral",
+      "type": "sitk.bilateral",
+      "name": "Smooth by distance and intensity similarity",
+      "description": "Weight neighbors by physical distance and intensity similarity.",
+      "parameters": {
+        "domain_sigma": 1.2,
+        "range_sigma": 12.0,
+        "range_gaussian_samples": 100,
+        "output_type": "float32",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        345,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "output_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "median",
+      "type": "sitk.median",
+      "name": "Take the median within a physical box",
+      "description": "Apply a median in a rectangular voxel or physical neighborhood.",
+      "parameters": {
+        "radius_xyz": [
+          1.25
+        ],
+        "radius_units": "physical",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        345,
+        310
+      ],
+      "exposed_inputs": [
+        "image",
+        "output_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "original_view",
+      "type": "sitk.review_plane",
+      "name": "Review the original MRI",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        735,
+        -245
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bilateral_view",
+      "type": "sitk.review_plane",
+      "name": "Review bilateral smoothing",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        735,
+        15
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "median_view",
+      "type": "sitk.review_plane",
+      "name": "Review median smoothing",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        735,
+        300
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "bilateral",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "median",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "original_view",
+      "input": "image"
+    },
+    {
+      "source": "bilateral",
+      "output": "image",
+      "target": "bilateral_view",
+      "input": "image"
+    },
+    {
+      "source": "median",
+      "output": "image",
+      "target": "median_view",
+      "input": "image"
+    }
+  ]
+}

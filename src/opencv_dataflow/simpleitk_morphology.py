@@ -14,6 +14,7 @@ from .simpleitk_image import (
     sitk_module,
 )
 from .simpleitk_label_data import MAX_LABELS, aligned_medical_input, chunks, require_integer_labels
+from .simpleitk_neighborhood import medical_radius_extent, parse_medical_radii
 
 _FILTERS = {
     "erode": ("Erode", "erosion"),
@@ -22,7 +23,6 @@ _FILTERS = {
     "close": ("MorphologicalClosing", "closing"),
 }
 _KERNELS = {"ball": "sitkBall", "box": "sitkBox", "cross": "sitkCross"}
-_MAX_RADIUS = 64
 _MAX_FOOTPRINT_WORK = 500_000_000
 _MASK = Port("mask", "sitk", required=False, required_when_connected=True)
 _FOREGROUND_DEFAULTS = {"foreground": "nonzero", "foreground_value": 1}
@@ -30,20 +30,6 @@ _FOREGROUND_HELP = {
     "foreground": "Treat every nonzero sample or only the selected value as foreground.",
     "foreground_value": "Source sample value for single-value foreground selection.",
 }
-
-
-def _radii(value, units):
-    if (
-        not isinstance(value, list)
-        or len(value) not in (1, 2, 3)
-        or any(type(v) not in (int, float) or not 0 <= v <= np.finfo(np.float64).max for v in value)
-    ):
-        raise ValidationError("Supply one, two or three finite nonnegative radii", "radius_xyz")
-    if units == "voxel" and any(v > _MAX_RADIUS or v != int(v) for v in value):
-        raise ValidationError(
-            f"Voxel radii must be whole numbers up to {_MAX_RADIUS}", "radius_xyz"
-        )
-    return np.asarray(value, np.float64)
 
 
 def _footprint(radii, extent, spacing, shape):
@@ -163,28 +149,15 @@ class MedicalMorphology(_MedicalMorphologyTool):
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
-        _radii(p["radius_xyz"], p["radius_units"])
+        parse_medical_radii(p["radius_xyz"], p["radius_units"])
 
     def process(self, inputs):
         source, values = self._samples(inputs)
         mask = self._mask(source, inputs)
         p = self.parameters
-        radii = _radii(p["radius_xyz"], p["radius_units"])
-        if radii.size == 1:
-            radii = np.repeat(radii, values.ndim)
-        if radii.size != values.ndim:
-            raise ValidationError(
-                "Radius must have one value or match the image dimension", "radius_xyz"
-            )
         spacing = np.array(source.GetSpacing())
         physical = p["radius_units"] == "physical"
-        with np.errstate(over="ignore"):
-            steps = np.nextafter(radii / spacing, np.inf) if physical else radii
-        if not np.isfinite(steps).all() or np.any(np.floor(steps) > _MAX_RADIUS):
-            raise ValidationError(
-                f"Effective radii must not exceed {_MAX_RADIUS} voxels", "radius_xyz"
-            )
-        extent = np.floor(steps).astype(int)
+        radii, extent = medical_radius_extent(p["radius_xyz"], spacing, p["radius_units"])
         binary = p["mode"] == "binary"
         original = self._binary(values) if binary else values
         passes = 2 if p["operation"] in ("open", "close") else 1

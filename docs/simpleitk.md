@@ -44,6 +44,8 @@ which extra to install.
 | `sitk.label_compose` | Combine label maps and masks with explicit overlap and conflict policies |
 | `sitk.n4_bias_correction` | Estimate a multiplicative intensity bias and correct it at the original resolution |
 | `sitk.anisotropic_diffusion` | Smooth scalar images with gradient or curvature diffusion and spacing-aware steps |
+| `sitk.bilateral` | Smooth by physical distance and intensity similarity |
+| `sitk.median` | Replace intensities by a voxel or physical box median while preserving pixel type |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -225,6 +227,30 @@ influence values inside it.
 [Gradient diffusion](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1GradientAnisotropicDiffusionImageFilter.html)
 · [Curvature diffusion](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1CurvatureAnisotropicDiffusionImageFilter.html)
 · [MRI smoothing example](<../examples/SimpleITK Tools/anisotropic_diffusion/README.md>).
+
+## Apply bilateral or median smoothing
+
+**Medical bilateral smoothing** (`sitk.bilateral`) weights each neighbor
+by physical distance and by intensity difference. **Domain sigma** uses
+the image spacing units. **Range sigma** uses the source intensity units.
+**Range Gaussian samples** controls resolution of the native lookup table.
+Use the source pixel type to keep the native output type, or choose Float32
+or Float64 to keep fractional results.
+
+**Medical median smoothing** (`sitk.median`) uses a rectangular
+neighborhood and preserves the source pixel type, including exact integer
+samples. Set one radius or one per native axis. In **Physical** mode,
+each radius is divided by the corresponding spacing and rounded down.
+In **Voxel** mode, specify whole radii. A zero radius uses just the
+center coordinate along that axis.
+
+Both tools operate on scalar 2D or 3D data and preserve the input grid.
+**Info** gives the effective voxel radius on each axis. A same-grid
+integer **Output mask** limits where filtered values are written.
+Neighbors outside the mask still contribute to the filter result.
+[SimpleITK bilateral](https://simpleitk.org/doxygen/v2_5/html/classitk_1_1simple_1_1BilateralImageFilter.html)
+· [SimpleITK median](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1MedianImageFilter.html)
+· [MRI comparison](<../examples/SimpleITK Tools/bilateral_median/README.md>).
 
 ## Resample an image onto a reference grid
 

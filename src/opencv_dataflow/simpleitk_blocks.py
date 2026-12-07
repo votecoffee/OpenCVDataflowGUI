@@ -45,6 +45,7 @@ from .simpleitk_masking import MedicalApplyMask
 from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_multi_otsu import MedicalMultiOtsu
 from .simpleitk_n4 import MedicalN4BiasCorrection
+from .simpleitk_neighborhood import MedicalBilateral, MedicalMedian
 from .simpleitk_planes import (
     ORTHOGONAL_AXES,
     review_plane_geometry,
@@ -993,6 +994,8 @@ SIMPLEITK_BLOCKS = (
     MedicalLabelCompose,
     MedicalN4BiasCorrection,
     MedicalAnisotropicDiffusion,
+    MedicalBilateral,
+    MedicalMedian,
     MedicalMorphology,
     MedicalConnectedComponents,
     MedicalRegionGrow,

@@ -17704,6 +17704,24 @@ Inputs: `image` (sitk), `metadata` (data, optional).
 | `remove_tags` | `[]` | Tag keys to erase after merging metadata. |
 | `apply_geometry` | `false` | Explicitly copy geometry from metadata input; actual image dimensions must match. Does not resample pixels. |
 
+## Medical bilateral smoothing (`sitk.bilateral`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical image on its native grid.
+
+Input `output_mask` — Write filtered values at nonzero voxels after filtering the whole image.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `domain_sigma` | `1.0` | Value must be a finite number between 1e-100 and 1e+100. Gaussian spatial deviation in the grid's physical units. |
+| `range_sigma` | `12.0` | Value must be a finite number between 1e-100 and 1e+100. Gaussian deviation for intensity differences in source intensity units. |
+| `range_gaussian_samples` | `100` | Value must be a whole number between 2 and 4096. Number of samples in the native range-weight lookup table. |
+| `output_type` | `"source"` | `source`, `float32`, `float64` Keep the source type, or use Float32 or Float64 for fractional results. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+
 ## Label medical connected components (`sitk.connected_components`)
 
 Image processing / Segmentation
@@ -17937,6 +17955,22 @@ Input `labels_e` — Aligned scalar integer labels with the same ID meanings.
 | `tie_break` | `"undecided"` | `undecided`, `input_order` For plurality ties, use the undecided label or the first tied vote by port. |
 | `undecided_label` | `0` | Label to write where the configured rule has no winner. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
+## Medical median smoothing (`sitk.median`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical image on its native grid.
+
+Input `output_mask` — Write filtered values at nonzero voxels after filtering the whole image.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `radius_xyz` | `[1]` | Enter one radius or one per image axis. Zero leaves that axis unfiltered. |
+| `radius_units` | `"voxel"` | `voxel`, `physical` Physical radii round down to whole voxels along each axis. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
 
 ## Medical image morphology (`sitk.morphology`)
 
