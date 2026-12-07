@@ -35,6 +35,7 @@ which extra to install.
 | `sitk.morphology` | Binary and grayscale erosion, dilation, opening and closing in voxel or physical units |
 | `sitk.connected_components` | Label connected foreground and optionally sort or remove small objects |
 | `sitk.region_grow` | Grow regions from voxel or physical seeds using threshold, neighborhood, or confidence criteria |
+| `sitk.fast_marching` | Propagate a front through a speed image and return arrival times and a reached mask |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -290,6 +291,32 @@ any fitted statistics.
 · [Neighborhood connected](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1NeighborhoodConnectedImageFilter.html)
 · [Confidence connected](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ConfidenceConnectedImageFilter.html)
 · [MRI seeded-growth example](<../examples/SimpleITK Tools/seeded_region_growing/README.md>).
+
+## Measure front arrival with fast marching
+
+Connect a scalar 2D or 3D **Speed** image to **Medical fast marching**
+(`sitk.fast_marching`). For a uniform speed inside an intensity band, set a
+medical binary threshold to output 1 inside the band and 0 outside. Enter
+**Seeds XYZ** or wire voxel or physical coordinates as in seeded region
+growing. If a separate image supplies the physical seed, set the same named
+**Frame ID** on both blocks.
+
+Each seed starts at time zero on a voxel with positive speed. A speed of
+zero forms a barrier. A same-grid integer **Mask** also blocks traversal
+where it is zero. **Same ticket** checks known tickets on the speed and mask.
+Choose **Physical grid** if the fixed domain mask is reused across tickets.
+
+The solver uses native voxel spacing. **Normalization factor** divides the
+input speeds, so increasing it slows the front. If spacing is in millimetres
+and the effective speeds are in millimetres per second, arrival is in seconds.
+**Stop time** includes samples at the stopping value. The UInt8 **Image**
+is a 0/1 reached mask. The Float64 **Arrival** map uses `-1` for unreachable
+samples and samples beyond the stop time. For display or further thresholding,
+use the reached mask to exclude those values. **Count** and **Info** report
+the reached sample count and effective seed indices. Both images retain the
+speed image's grid, tags and ticket.
+[SimpleITK FastMarchingImageFilter](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1FastMarchingImageFilter.html)
+· [MRI fast-marching example](<../examples/SimpleITK Tools/fast_marching/README.md>).
 
 ## Physical images and array order
 

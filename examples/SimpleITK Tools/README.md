@@ -21,6 +21,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Compare MRI label boundaries](label_boundaries/README.md) | Check a known shift against expert labels using overlap, boundary distances and volume error. |
 | [Clean up an MRI label volume](volume_morphology/README.md) | Compare physical-radius binary opening, voxel-radius grayscale closing, and component cleanup on a real MRI. |
 | [Grow a region from an MRI seed](seeded_region_growing/README.md) | Compare three native region-growing methods from one physical seed and inspect overlap with the expert label. |
+| [Trace arrival times from an MRI seed](fast_marching/README.md) | Use an intensity-defined speed image and review the section reached by a time limit. |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |

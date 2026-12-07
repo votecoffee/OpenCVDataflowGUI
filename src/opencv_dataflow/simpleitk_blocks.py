@@ -12,6 +12,7 @@ from .core import Block, Port, Result
 from .images import ImageArray
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, frame
+from .simpleitk_fast_marching import MedicalFastMarching
 from .simpleitk_image import (
     MAX_BYTES,
     MEDICAL_COORDINATE_MODEL,
@@ -980,6 +981,7 @@ SIMPLEITK_BLOCKS = (
     MedicalMorphology,
     MedicalConnectedComponents,
     MedicalRegionGrow,
+    MedicalFastMarching,
     MedicalLabelOverlap,
     MedicalLabelStatistics,
     MedicalLabelBoundaries,

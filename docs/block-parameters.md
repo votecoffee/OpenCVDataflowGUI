@@ -17683,6 +17683,27 @@ Input `mask` — Optional integer mask. Zero-mask samples become background.
 | `minimum_samples` | `1` | Value must be a whole number between 1 and 3.2e+07. Discard components with fewer pixels or voxels. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
 
+## Medical fast marching (`sitk.fast_marching`)
+
+Image processing / Segmentation
+
+Inputs: `speed` (sitk), `seeds` (data, optional), `mask` (sitk, optional).
+
+Input `speed` — Scalar finite nonnegative speeds. Zero forms a barrier.
+
+Input `seeds` — Coordinate rows or a frame-checked physical or index coordinate document.
+
+Input `mask` — Optional same-grid integer domain mask. Zero blocks propagation.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `seeds_xyz` | `[]` | Zero-based XY/XYZ index or physical rows. Wired seeds override these. |
+| `seed_space` | `"index"` | `index`, `physical` Coordinate space for raw rows. A typed document declares its own space. |
+| `frame_id` | `""` | Shared physical frame name used to validate wired coordinate documents. |
+| `stop_time` | `10.0` | Value must be a finite number between 0 and 8.98847e+307. Include arrivals up to this time. Zero retains just the seeds. |
+| `normalization_factor` | `1.0` | Value must be a finite number at least 4.94066e-324. Divide input speeds by this value before front propagation. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
+
 ## OpenCV to SimpleITK (`sitk.from_opencv`)
 
 Image processing / Converters

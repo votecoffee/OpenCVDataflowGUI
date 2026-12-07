@@ -75,6 +75,30 @@ def nearest_medical_voxels(indices):
     return lower + (indices - lower >= 0.5)
 
 
+def medical_seed_indices(reference, inputs, parameters):
+    field = "seeds" if "seeds" in inputs else "seeds_xyz"
+    supplied = inputs.get("seeds", parameters["seeds_xyz"])
+    space = supplied.get("space") if isinstance(supplied, dict) else parameters["seed_space"]
+    if space not in ("index", "physical"):
+        raise ValidationError("Seeds must declare physical or index space", field)
+    native = require_medical(reference)
+    frame_id = medical_frame_id(reference, parameters["frame_id"])
+    points = medical_coordinates_in_frame(supplied, field, space, frame_id, geometry(native))
+    if not len(points):
+        raise ValidationError("Supply at least one seed point", field)
+    indices = points
+    if space == "physical":
+        indices = np.array(
+            [native.TransformPhysicalPointToContinuousIndex(row.tolist()) for row in points]
+        )
+    if not np.isfinite(indices).all():
+        raise ValidationError("Seed coordinates exceed the finite index range", field)
+    rounded = nearest_medical_voxels(indices)
+    if not np.all((rounded >= 0) & (rounded < np.array(native.GetSize()))):
+        raise ValidationError("Seed is outside the medical image", field)
+    return list(dict.fromkeys(tuple(row) for row in rounded.astype(int).tolist()))
+
+
 def sitk_module():
     try:
         import SimpleITK
