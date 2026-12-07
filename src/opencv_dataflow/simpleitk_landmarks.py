@@ -13,6 +13,7 @@ from .simpleitk_image import (
     require_medical,
 )
 from .simpleitk_label_data import require_matching_medical_ticket
+from .simpleitk_transforms import transform_record
 
 _MODELS = ("translation", "rigid", "similarity", "affine")
 _RANK_TOLERANCE = 1e-8
@@ -82,7 +83,12 @@ class MedicalLandmarkRegistration(Block):
         Port("fixed_points", "data", required=False, required_when_connected=True),
         Port("moving_points", "data", required=False, required_when_connected=True),
     )
-    outputs = (Port("transform", "data"), Port("residuals", "data"), Port("info", "data"))
+    outputs = (
+        Port("transform", "data"),
+        Port("residuals", "data"),
+        Port("info", "data"),
+        Port("transform_record", "data"),
+    )
     defaults = {
         "model": "rigid",
         "fixed_points_xyz": [],
@@ -116,6 +122,7 @@ class MedicalLandmarkRegistration(Block):
         "transform": "Homogeneous fixed-to-moving matrix for registration or medical resampling.",
         "residuals": "Distance error for each pair in physical units, including excluded pairs.",
         "info": "Frame names, pair counts, weighted RMS error and maximum included residual.",
+        "transform_record": "Fit and physical grids for saving the landmark transform.",
     }
 
     def validate_parameters(self, parameters=None):
@@ -207,8 +214,27 @@ class MedicalLandmarkRegistration(Block):
             for key, value in self.input_payloads["moving"].items()
             if key not in ("spatial", "simpleitk", "pyramid")
         }
+        matrix = matrix.tolist()
+        record = transform_record(
+            matrix,
+            geometry(require_medical(inputs["fixed"])),
+            geometry(require_medical(inputs["moving"])),
+            fit={
+                "block_type": self.type_id,
+                "backend": "NumPy",
+                "backend_version": np.__version__,
+                "settings": {"model": model},
+                "diagnostics": info,
+            },
+            resampling=None,
+        )
         return Result(
-            {"transform": matrix.tolist(), "residuals": residuals.tolist(), "info": info},
+            {
+                "transform": matrix,
+                "residuals": residuals.tolist(),
+                "info": info,
+                "transform_record": record,
+            },
             payloads={port.name: payload for port in self.outputs},
             message=f"Fit {model} from {used} pairs with RMS error {rms:.4g}",
         )

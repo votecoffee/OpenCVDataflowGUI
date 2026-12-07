@@ -17993,6 +17993,15 @@ Input `output_mask` — Zero derivative outputs at zero mask voxels after full-i
 | `normalize_across_scale` | `false` | Scale-normalize the native Gaussian derivative. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
 
+## Load medical transform record (`sitk.load_transform`)
+
+Input / Geometry
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Transform JSON file. Save As copies a project-contained relative record. |
+| `expected_sha256` | `""` | Optional exact lowercase SHA-256 of the JSON file. |
+
 ## Medical median smoothing (`sitk.median`)
 
 Image processing / Processing
@@ -18352,7 +18361,7 @@ Input `image` — Moving image to sample.
 
 Input `reference` — Defines output size, spacing, origin and direction.
 
-Input `transform` — Physical output-to-input affine matrix. Overrides the saved matrix.
+Input `transform` — Physical output-to-input matrix or verified medical transform record.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
@@ -18360,7 +18369,8 @@ Input `transform` — Physical output-to-input affine matrix. Overrides the save
 | `output_type` | `"source"` | `source`, `float32`, `float64` Keep the moving image's sample type or use floats for fractional values. |
 | `outside` | `"constant"` | `constant`, `nearest_edge` Fill outside the moving image with a constant or nearest edge samples. |
 | `outside_value` | `0.0` | Value must be a finite number. Constant background in output sample units. |
-| `output_to_input` | `[]` | Homogeneous affine matrix from reference physical coordinates to moving image physical coordinates. An empty list uses identity. |
+| `output_to_input` | `[]` | Homogeneous affine matrix from reference physical coordinates to moving image physical coordinates, or a transform record. Empty uses identity. |
+| `resampling_settings` | `"block"` | `block`, `record` Use these parameters or replay the intensity settings in a record. |
 
 ## Review a medical volume plane (`sitk.review_plane`)
 
@@ -18387,6 +18397,18 @@ Input `labels` — Optional scalar integer labels on the same physical grid as t
 | `window_upper` | `255.0` | Value must be a finite number. |
 | `label` | `1` | Value must be a whole number between 1 and 65535. Integer value highlighted when a labels volume is wired. |
 | `label_opacity` | `0.45` | Value must be a finite number between 0 and 1. Strength of the amber label tint in the color preview. |
+
+## Save medical transform record (`sitk.save_transform`)
+
+Output / Geometry
+
+Inputs: `record` (data).
+
+Input `record` — Transform record output from a medical registration block.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `"medical.transform.json"` | New transform JSON file. Relative paths use the project folder. |
 
 ## Medical binary threshold (`sitk.threshold`)
 

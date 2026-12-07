@@ -642,6 +642,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Refine a known MRI affine transform](<SimpleITK Tools/affine_registration/README.md>) | Chain similarity and affine fits to recover nonuniform scaling and shear on a real MRI. |
 | [Start MRI registration from landmarks](<SimpleITK Tools/landmark_registration/README.md>) | Seed affine registration with paired physical points and review the residuals. |
 | [Register a larger MRI shift from coarse to fine](<SimpleITK Tools/multiresolution_registration/README.md>) | Use three pyramid levels to recover a known physical shift and inspect each level's fit. |
+| [Replay a saved MRI transform](<SimpleITK Tools/saved_transform_replay/README.md>) | Reuse a fitted matrix with its physical grids and saved intensity settings. |
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |

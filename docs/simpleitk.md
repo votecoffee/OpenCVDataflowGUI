@@ -53,6 +53,7 @@ which extra to install.
 | `sitk.register_similarity` | Estimate uniform scale, rotation and translation in 2D or 3D |
 | `sitk.register_affine` | Estimate nonuniform scale, shear, rotation and translation in 2D or 3D |
 | `sitk.register_landmarks` | Fit an initial physical transform from corresponding points |
+| `sitk.save_transform`, `sitk.load_transform` | Save and replay a fitted transform with its physical grids |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -419,6 +420,31 @@ Block diagnostics. **Info** records the execution mode and the worker thread
 limit. The worker transfers voxel data, physical geometry,
 and relevant ticket identities through temporary files and removes the
 files on return.
+
+## Save and replay a medical transform
+
+Expose **Transform record** on a registration block and connect it to
+**Save medical transform record**. It writes a new JSON file containing
+the fixed-to-moving matrix, the two physical grids, the fit settings and
+diagnostics, and the backend version. Intensity registration also records
+interpolation, output type and background fill. The file stores the fit
+and its settings without embedding image voxels or image header tags.
+
+Open the asset with **Load medical transform record** and connect its
+**Record** output to **Transform** on **Resample medical image to
+reference**. The resampler checks that the reference and moving grids
+match the saved grids. Choose **Resampling settings → Record** to replay
+the saved intensity settings. For label maps, keep **Block** settings
+and choose **Nearest** with the label sample type.
+
+The loader checks the record's content revision. **Expected SHA256**
+also pins the exact file bytes. **Save As** copies project-contained
+relative records with the project. Use the `.transform.json` suffix
+to preserve LF line endings for tracked records in this repository.
+The loader's bare **Transform**
+matrix output is available for stages that handle grid compatibility
+separately.
+[Saved-transform MRI example](<../examples/SimpleITK Tools/saved_transform_replay/README.md>).
 
 ## Initialize registration from paired landmarks
 

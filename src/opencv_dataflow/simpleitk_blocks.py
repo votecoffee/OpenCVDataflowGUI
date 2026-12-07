@@ -63,6 +63,12 @@ from .simpleitk_registration import (
     MedicalSimilarityRegistration,
     MedicalTranslationRegistration,
 )
+from .simpleitk_transforms import (
+    LoadMedicalTransform,
+    SaveMedicalTransform,
+    read_transform_record,
+    transform_for_images,
+)
 
 
 class MedicalTool(Block):
@@ -416,7 +422,7 @@ class MedicalResample(MedicalTool):
     input_help = {
         "image": "Moving image to sample.",
         "reference": "Defines output size, spacing, origin and direction.",
-        "transform": "Physical output-to-input affine matrix. Overrides the saved matrix.",
+        "transform": "Physical output-to-input matrix or verified medical transform record.",
     }
     defaults = {
         "interpolation": "linear",
@@ -424,11 +430,13 @@ class MedicalResample(MedicalTool):
         "outside": "constant",
         "outside_value": 0.0,
         "output_to_input": [],
+        "resampling_settings": "block",
     }
     parameter_choices = {
         "interpolation": tuple(_RESAMPLE_INTERPOLATION),
         "output_type": ("source", "float32", "float64"),
         "outside": ("constant", "nearest_edge"),
+        "resampling_settings": ("block", "record"),
     }
     parameter_ranges = {"outside_value": NumericRange()}
     parameter_help = {
@@ -437,14 +445,18 @@ class MedicalResample(MedicalTool):
         "outside": "Fill outside the moving image with a constant or nearest edge samples.",
         "outside_value": "Constant background in output sample units.",
         "output_to_input": "Homogeneous affine matrix from reference physical coordinates to "
-        "moving image physical coordinates. An empty list uses identity.",
+        "moving image physical coordinates, or a transform record. Empty uses identity.",
+        "resampling_settings": "Use these parameters or replay the intensity settings in a record.",
     }
     process_inputs_readonly = True
 
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
-        medical_affine(p["output_to_input"], "output_to_input")
+        if isinstance(p["output_to_input"], dict):
+            read_transform_record(p["output_to_input"])
+        else:
+            medical_affine(p["output_to_input"], "output_to_input")
 
     def process(self, inputs):
         sitk = sitk_module()
@@ -456,7 +468,16 @@ class MedicalResample(MedicalTool):
 
         p = self.parameters
         matrix_field = "transform" if "transform" in inputs else "output_to_input"
-        matrix = medical_affine(inputs.get("transform", p["output_to_input"]), matrix_field)
+        supplied = inputs.get("transform", p["output_to_input"])
+        record = supplied if isinstance(supplied, dict) else None
+        if record is None:
+            matrix = medical_affine(supplied, matrix_field)
+        else:
+            matrix = transform_for_images(record, reference, moving)
+        if p["resampling_settings"] == "record":
+            if record is None or record["resampling"] is None:
+                raise ValidationError("Intensity replay needs a record with resampling settings")
+            p = {**p, **record["resampling"]}
         transform = medical_affine_transform(sitk, matrix, dimension, matrix_field)
 
         pixel_id = moving.GetPixelID()
@@ -503,6 +524,8 @@ class MedicalResample(MedicalTool):
         info = output.describe()
         info["output_to_input"] = (np.eye(dimension + 1) if matrix is None else matrix).tolist()
         info["interpolation"] = p["interpolation"]
+        if record is not None:
+            info["transform_revision"] = record["revision"]
         return Result({"image": output, "info": info}, payloads={"image": payload, "info": {}})
 
 
@@ -965,6 +988,8 @@ SIMPLEITK_BLOCKS = (
     MedicalWindow,
     MedicalGaussian,
     MedicalResample,
+    LoadMedicalTransform,
+    SaveMedicalTransform,
     IndexToMedicalPoint,
     MedicalPointToIndex,
     MedicalPlaneReview,

@@ -1,0 +1,233 @@
+{
+  "direction": "fixed_to_moving",
+  "fit": {
+    "backend": "SimpleITK",
+    "backend_version": "2.5.7",
+    "block_type": "sitk.register_translation",
+    "diagnostics": {
+      "execution_mode": "isolated",
+      "initial_metric": 575.8325220458232,
+      "initial_offset_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "iterations": 59,
+      "levels": [
+        {
+          "fixed_size_xyz": [
+            8,
+            12,
+            8
+          ],
+          "index": 0,
+          "initial_metric": 575.8325220458232,
+          "iterations": 26,
+          "metric_valid_points": 461,
+          "metric_value": 3.9410669993804395,
+          "planned_samples": 768,
+          "sampling_fraction": 1.0,
+          "shrink_factor": 4,
+          "smoothing_sigma": 2.0,
+          "stop_condition": "RegularStepGradientDescentOptimizerv4: Step too small after 26 iterations. Current step (0.000976562) is less than minimum step (0.001)."
+        },
+        {
+          "fixed_size_xyz": [
+            17,
+            25,
+            17
+          ],
+          "index": 1,
+          "initial_metric": 5.4884444868432585,
+          "iterations": 17,
+          "metric_valid_points": 4272,
+          "metric_value": 5.434278712736561,
+          "planned_samples": 7225,
+          "sampling_fraction": 1.0,
+          "shrink_factor": 2,
+          "smoothing_sigma": 1.0,
+          "stop_condition": "RegularStepGradientDescentOptimizerv4: Step too small after 17 iterations. Current step (0.000976562) is less than minimum step (0.001)."
+        },
+        {
+          "fixed_size_xyz": [
+            35,
+            51,
+            35
+          ],
+          "index": 2,
+          "initial_metric": 4.341647474965429,
+          "iterations": 16,
+          "metric_valid_points": 34177,
+          "metric_value": 0.013630004493020948,
+          "planned_samples": 62475,
+          "sampling_fraction": 1.0,
+          "shrink_factor": 1,
+          "smoothing_sigma": 0.0,
+          "stop_condition": "RegularStepGradientDescentOptimizerv4: Step too small after 16 iterations. Current step (0.000976562) is less than minimum step (0.001)."
+        }
+      ],
+      "metric": "mean_squares",
+      "metric_valid_points": 34177,
+      "metric_value": 0.013630004493020948,
+      "sampling": "all",
+      "sampling_fraction": 1.0,
+      "sampling_seed": 1,
+      "smoothing_sigma_units": "physical",
+      "stop_condition": "RegularStepGradientDescentOptimizerv4: Step too small after 16 iterations. Current step (0.000976562) is less than minimum step (0.001).",
+      "worker_threads": 2
+    },
+    "settings": {
+      "execution_mode": "isolated",
+      "gradient_tolerance": 1e-06,
+      "histogram_bins": 40,
+      "initial_offset_xyz": [],
+      "initialization": "geometry_centers",
+      "input_alignment": "same_ticket",
+      "interpolation": "linear",
+      "iterations": 150,
+      "learning_rate": 1.0,
+      "learning_rate_estimation": "never",
+      "maximum_step": 0.0,
+      "metric": "mean_squares",
+      "min_step": 0.001,
+      "outside_value": 0.0,
+      "relaxation_factor": 0.5,
+      "sampling": "all",
+      "sampling_fraction": 0.25,
+      "sampling_fractions_per_level": [],
+      "sampling_seed": 1,
+      "shrink_factors": [
+        4,
+        2,
+        1
+      ],
+      "smoothing_sigma_units": "physical",
+      "smoothing_sigmas": [
+        2.0,
+        1.0,
+        0.0
+      ],
+      "worker_memory_mib": 2048,
+      "worker_threads": 2,
+      "worker_timeout_seconds": 120.0
+    }
+  },
+  "fixed_grid": {
+    "dimension": 3,
+    "direction_xyz": [
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "origin_xyz": [
+      -1.0,
+      -1.0,
+      1.0
+    ],
+    "size_xyz": [
+      35,
+      51,
+      35
+    ],
+    "spacing_xyz": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "matrix": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      -9.000390093012683
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      6.999501953258294
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -5.000075755965251
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "model": "simpleitk_transform_v1",
+  "moving_grid": {
+    "dimension": 3,
+    "direction_xyz": [
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      -1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "origin_xyz": [
+      -1.0,
+      -1.0,
+      1.0
+    ],
+    "size_xyz": [
+      35,
+      51,
+      35
+    ],
+    "spacing_xyz": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "resampling": {
+    "interpolation": "linear",
+    "output_type": "float32",
+    "outside": "constant",
+    "outside_value": 0.0
+  },
+  "revision": "d12db04ce9df9651fdb0210bcad785ed425afde63d2dd5b486083d848085af11"
+}

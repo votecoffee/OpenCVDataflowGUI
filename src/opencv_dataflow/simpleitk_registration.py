@@ -7,6 +7,7 @@ from time import monotonic
 import numpy as np
 
 from .core import Block, Port, Result
+from .diagnostics import parameters_snapshot
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
 from .run_profiles import captures
@@ -25,6 +26,7 @@ from .simpleitk_label_data import (
     require_integer_labels,
     require_matching_medical_ticket,
 )
+from .simpleitk_transforms import transform_record
 
 _METRICS = ("mean_squares", "correlation", "mattes_mi")
 _INTERPOLATION = {"linear": "sitkLinear", "bspline": "sitkBSpline"}
@@ -127,6 +129,7 @@ class _MedicalRegistration(Block, ABC):
         Port("transform", "data"),
         Port("offset_xyz", "data"),
         Port("info", "data"),
+        Port("transform_record", "data"),
     )
     payload_reference = "moving"
     process_inputs_readonly = parallel_safe = True
@@ -223,6 +226,7 @@ class _MedicalRegistration(Block, ABC):
         "transform": "Homogeneous fixed-to-moving matrix for the Resample transform input.",
         "offset_xyz": "Physical XY or XYZ offset in the homogeneous matrix's last column.",
         "info": "Transform direction, grids, metrics, valid points and native stop condition.",
+        "transform_record": "Versioned fit, physical grids and intensity resampling settings.",
     }
 
     def validate_parameters(self, parameters=None):
@@ -564,15 +568,40 @@ class _MedicalRegistration(Block, ABC):
             if key not in ("spatial", "simpleitk", "pyramid")
         }
         image = MedicalImage(output, payload)
+        matrix = matrix.tolist()
+        sitk = sitk_module()
+        record = transform_record(
+            matrix,
+            info["fixed_grid"],
+            info["moving_grid"],
+            fit={
+                "block_type": self.type_id,
+                "backend": "SimpleITK",
+                "backend_version": sitk.Version_VersionString(),
+                "settings": parameters_snapshot(self.parameters),
+                "diagnostics": {
+                    key: value
+                    for key, value in info.items()
+                    if key not in ("fixed_grid", "moving_grid", "transform_direction")
+                },
+            },
+            resampling={
+                "interpolation": self.parameters["interpolation"],
+                "output_type": "float64" if output.GetPixelID() == sitk.sitkFloat64 else "float32",
+                "outside": "constant",
+                "outside_value": float(self.parameters["outside_value"]),
+            },
+        )
         self._check_registration_stop("resampling")
         return Result(
             {
                 "image": image,
-                "transform": matrix.tolist(),
+                "transform": matrix,
                 "offset_xyz": offset,
                 "info": info,
+                "transform_record": record,
             },
-            payloads={name: payload for name in ("image", "transform", "offset_xyz", "info")},
+            payloads={port.name: payload for port in self.outputs},
             message=(
                 f"Estimated {self.transform_name} in {info['iterations']} iterations "
                 f"with {info['metric_valid_points']} points"

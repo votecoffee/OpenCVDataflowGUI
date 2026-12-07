@@ -121,13 +121,15 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
   [Landmark initialization](simpleitk.md#initialize-registration-from-paired-landmarks)
   fits paired physical coordinates with per-pair weights and residuals.
   The affine block accepts an initial matrix from a landmark or intensity fit.
-- [ ] SI-28: [Multiresolution registration schedules](simpleitk.md#register-medical-images-from-coarse-to-fine)
+- [x] SI-28: [Multiresolution registration schedules](simpleitk.md#register-medical-images-from-coarse-to-fine)
   are available for translation, rigid, similarity and affine fits, with per-level
   metric diagnostics and a combined work budget. Live progress goes to block
   diagnostics and registration cooperates with the graph's Stop request.
   [Isolated workers](simpleitk.md#run-registration-in-an-isolated-worker) add
   termination on Stop or timeout, configurable native threads and a Windows
-  job memory limit. Reproducible persisted transforms remain.
+  job memory limit. [Transform records](simpleitk.md#save-and-replay-a-medical-transform)
+  preserve the fitted matrix, grid geometry, fit provenance and intensity
+  settings in verified JSON. A saved MRI example replays without refitting.
 - [ ] SI-29: B-spline/deformable registration, displacement fields, Jacobian/quality
   diagnostics, inverse transforms where available and composite-transform persistence.
 - [ ] SI-30: Apply trained transforms to images, labels, physical points and overlays
