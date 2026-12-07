@@ -21,7 +21,10 @@ from .simpleitk_image import (
     from_opencv,
     geometry,
     image_metadata,
+    medical_coordinate_rows,
+    medical_coordinates_in_frame,
     medical_frame_id,
+    nearest_medical_voxels,
     pixel_types,
     require_medical,
     same_geometry,
@@ -39,6 +42,7 @@ from .simpleitk_planes import (
     sample_review_plane,
     validate_review_labels,
 )
+from .simpleitk_region_growing import MedicalRegionGrow
 
 
 class MedicalTool(Block):
@@ -509,48 +513,6 @@ class MedicalResample(MedicalTool):
         return Result({"image": output, "info": info}, payloads={"image": payload, "info": {}})
 
 
-_MAX_COORDINATES = 4096
-
-
-def _coordinate_rows(value, field):
-    if not isinstance(value, list) or len(value) > _MAX_COORDINATES:
-        raise ValidationError(f"Supply up to {_MAX_COORDINATES} coordinate rows", field)
-    if not value:
-        return np.empty((0, 0))
-    try:
-        if any(
-            not isinstance(row, list)
-            or len(row) not in (2, 3)
-            or any(type(sample) not in (int, float) for sample in row)
-            for row in value
-        ):
-            raise ValueError
-        points = np.asarray(value, dtype=np.float64)
-        if not np.isfinite(points).all():
-            raise ValueError
-    except ValueError, OverflowError:
-        raise ValidationError(
-            "Supply finite XY or XYZ coordinate rows of the same length", field
-        ) from None
-    return points
-
-
-def _coordinates_in_frame(supplied, field, space, frame_id, grid):
-    if isinstance(supplied, dict):
-        if supplied.get("model") != MEDICAL_COORDINATE_MODEL or supplied.get("space") != space:
-            raise ValidationError(f"Expected a SimpleITK {space} coordinate document", field)
-        if supplied.get("frame_id") != frame_id:
-            raise ValidationError("Coordinates and image use different physical frames", field)
-        if space == "index" and supplied.get("grid") != grid:
-            raise ValidationError("Index coordinates use a different image grid", field)
-        supplied = supplied.get("points_xyz")
-    points = _coordinate_rows(supplied, field)
-    dimension = grid["dimension"]
-    if len(points) and points.shape[1] != dimension:
-        raise ValidationError("Coordinate dimension must match the reference image", field)
-    return points.reshape(-1, dimension)
-
-
 class _MedicalCoordinateTransform(MedicalTool):
     subtype = "Geometry"
     inputs = (
@@ -576,7 +538,7 @@ class _MedicalCoordinateTransform(MedicalTool):
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
-        _coordinate_rows(p["rows"], "rows")
+        medical_coordinate_rows(p["rows"], "rows")
         medical_frame_id(None, p["frame_id"])
         if type(p["fail_if_outside"]) is not bool:
             raise ValidationError("Fail if outside must be a checkbox value", "fail_if_outside")
@@ -588,7 +550,7 @@ class _MedicalCoordinateTransform(MedicalTool):
         frame_id = medical_frame_id(reference, self.parameters["frame_id"])
         field = "coordinates" if "coordinates" in inputs else "rows"
         supplied = inputs.get("coordinates", self.parameters["rows"])
-        points = _coordinates_in_frame(supplied, field, self.space, frame_id, grid)
+        points = medical_coordinates_in_frame(supplied, field, self.space, frame_id, grid)
 
         if self.space == "index":
             indices = points
@@ -599,8 +561,7 @@ class _MedicalCoordinateTransform(MedicalTool):
             index_mode = self.parameters["index_mode"]
             converted = indices.tolist()
             if index_mode == "nearest":
-                lower = np.floor(indices)
-                rounded = lower + (indices - lower >= 0.5)
+                rounded = nearest_medical_voxels(indices)
                 converted = [[int(x) for x in row] for row in rounded]
             coordinates = {
                 "space": "index",
@@ -655,7 +616,7 @@ class MedicalPointToIndex(_MedicalCoordinateTransform):
 
 
 def _review_axes(rows):
-    axes = _coordinate_rows(rows, "oblique_axes")
+    axes = medical_coordinate_rows(rows, "oblique_axes")
     if axes.shape == (2, 3):
         magnitudes = np.max(np.abs(axes), axis=1)
         if np.all(magnitudes > 0):
@@ -743,7 +704,7 @@ class MedicalPlaneReview(MedicalTool):
         p = self.parameters if parameters is None else parameters
         medical_frame_id(None, p["frame_id"])
         center = p["center_xyz"]
-        if center != [] and _coordinate_rows([center], "center_xyz").shape != (1, 3):
+        if center != [] and medical_coordinate_rows([center], "center_xyz").shape != (1, 3):
             raise ValidationError("Center must be a physical XYZ vector", "center_xyz")
         if p["orientation"] == "oblique":
             _review_axes(p["oblique_axes"])
@@ -809,7 +770,9 @@ class MedicalPlaneReview(MedicalTool):
 
     def _center(self, inputs, volume, grid, frame_id):
         if "center" in inputs:
-            points = _coordinates_in_frame(inputs["center"], "center", "physical", frame_id, grid)
+            points = medical_coordinates_in_frame(
+                inputs["center"], "center", "physical", frame_id, grid
+            )
             if len(points) != 1:
                 raise ValidationError("Wire exactly one physical XYZ point", "center")
             center = points[0]
@@ -1016,6 +979,7 @@ SIMPLEITK_BLOCKS = (
     MedicalOtsu,
     MedicalMorphology,
     MedicalConnectedComponents,
+    MedicalRegionGrow,
     MedicalLabelOverlap,
     MedicalLabelStatistics,
     MedicalLabelBoundaries,

@@ -34,6 +34,7 @@ which extra to install.
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
 | `sitk.morphology` | Binary and grayscale erosion, dilation, opening and closing in voxel or physical units |
 | `sitk.connected_components` | Label connected foreground and optionally sort or remove small objects |
+| `sitk.region_grow` | Grow regions from voxel or physical seeds using threshold, neighborhood, or confidence criteria |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -260,6 +261,35 @@ and removed counts, plus per-component sizes for up to 512 retained labels.
 [SimpleITK native morphology](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1BinaryMorphologicalClosingImageFilter.html)
 · [SimpleITK component relabeling](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1RelabelComponentImageFilter.html)
 · [Runnable MRI morphology example](<../examples/SimpleITK Tools/volume_morphology/README.md>).
+
+## Grow medical regions from seed points
+
+Connect a scalar 2D or 3D image to **Grow medical regions from seeds**
+(`sitk.region_grow`). Enter **Seeds XYZ** as one or more rows in the
+chosen **Seed space**. You can also wire the **Seeds** input from a
+coordinate block or a measured centroid. A typed coordinate document supplies
+its own coordinate space and must match the image's frame. Seeds are rounded
+to the nearest voxel center and must land inside the grid.
+
+- **Connected threshold** grows through samples within the inclusive
+  intensity interval. Choose face or full connectivity.
+- **Neighborhood connected** requires the voxel neighborhood to fall inside
+  the interval. Set one radius or one per native axis. Its connectivity is
+  face-only.
+- **Confidence connected** estimates an intensity interval from the seed
+  neighborhoods. Set the initial radius, the standard-deviation multiplier
+  and the number of re-estimations. **Info** includes the fitted mean and
+  variance. Its connectivity is face-only.
+
+The result is a UInt8 label image on the source grid. **Replace value**
+sets the foreground label and **Count** gives the number of retained
+samples. A same-grid integer **Output mask** clips the result after growth.
+The input image, seed positions and method settings determine the growth and
+any fitted statistics.
+[Connected threshold](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ConnectedThresholdImageFilter.html)
+· [Neighborhood connected](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1NeighborhoodConnectedImageFilter.html)
+· [Confidence connected](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ConfidenceConnectedImageFilter.html)
+· [MRI seeded-growth example](<../examples/SimpleITK Tools/seeded_region_growing/README.md>).
 
 ## Physical images and array order
 

@@ -1,0 +1,373 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "labels",
+      "type": "input.simpleitk",
+      "name": "Read expert labels for comparison",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        525
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "seed",
+      "type": "sitk.index_to_physical",
+      "name": "Define one physical seed",
+      "parameters": {
+        "rows": [
+          [
+            18,
+            37,
+            11
+          ]
+        ],
+        "frame_id": "",
+        "fail_if_outside": false
+      },
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "coordinates"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside",
+        "inside_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "threshold",
+      "type": "sitk.region_grow",
+      "name": "Grow inside a narrow intensity band",
+      "description": "Grow connected regions on a medical grid from voxel or physical seeds.",
+      "parameters": {
+        "method": "connected_threshold",
+        "seeds_xyz": [],
+        "seed_space": "index",
+        "frame_id": "",
+        "lower": 40,
+        "upper": 44,
+        "connectivity": "face",
+        "radius_xyz": [
+          1
+        ],
+        "initial_radius": 1,
+        "iterations": 4,
+        "multiplier": 2.5,
+        "replace_value": 1,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        625,
+        115
+      ],
+      "exposed_inputs": [
+        "image",
+        "seeds",
+        "output_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "neighborhood",
+      "type": "sitk.region_grow",
+      "name": "Grow with a neighborhood test",
+      "description": "Grow connected regions on a medical grid from voxel or physical seeds.",
+      "parameters": {
+        "method": "neighborhood_connected",
+        "seeds_xyz": [],
+        "seed_space": "index",
+        "frame_id": "",
+        "lower": 35,
+        "upper": 52,
+        "connectivity": "face",
+        "radius_xyz": [
+          1
+        ],
+        "initial_radius": 1,
+        "iterations": 4,
+        "multiplier": 2.5,
+        "replace_value": 1,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        625,
+        365
+      ],
+      "exposed_inputs": [
+        "image",
+        "seeds",
+        "output_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "confidence",
+      "type": "sitk.region_grow",
+      "name": "Grow with a fitted confidence interval",
+      "description": "Grow connected regions on a medical grid from voxel or physical seeds.",
+      "parameters": {
+        "method": "confidence_connected",
+        "seeds_xyz": [],
+        "seed_space": "index",
+        "frame_id": "",
+        "lower": 0.0,
+        "upper": 255.0,
+        "connectivity": "face",
+        "radius_xyz": [
+          1
+        ],
+        "initial_radius": 1,
+        "iterations": 2,
+        "multiplier": 1.5,
+        "replace_value": 1,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        625,
+        610
+      ],
+      "exposed_inputs": [
+        "image",
+        "seeds",
+        "output_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "sitk.review_plane",
+      "name": "Review narrow-band growth on the MRI",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        980,
+        100
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "overlap",
+      "type": "sitk.label_overlap",
+      "name": "Measure overlap with expert label 1",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        980,
+        450
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon \u2014 CC BY-SA 4.0",
+      "description": "Task04 Hippocampus MRI and expert annotation from Vanderbilt University Medical Center and MSD contributors. All three growth methods read MRI intensities and the same physical seed. The expert label enters only the overlap check. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -225
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "seed",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "threshold",
+      "input": "image"
+    },
+    {
+      "source": "seed",
+      "output": "coordinates",
+      "target": "threshold",
+      "input": "seeds"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "neighborhood",
+      "input": "image"
+    },
+    {
+      "source": "seed",
+      "output": "coordinates",
+      "target": "neighborhood",
+      "input": "seeds"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "confidence",
+      "input": "image"
+    },
+    {
+      "source": "seed",
+      "output": "coordinates",
+      "target": "confidence",
+      "input": "seeds"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "seed",
+      "output": "coordinates",
+      "target": "review",
+      "input": "center"
+    },
+    {
+      "source": "threshold",
+      "output": "image",
+      "target": "review",
+      "input": "labels"
+    },
+    {
+      "source": "threshold",
+      "output": "image",
+      "target": "overlap",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "overlap",
+      "input": "reference"
+    }
+  ]
+}

@@ -271,6 +271,7 @@ _MODULE_BY_BLOCK = {
     type_id: module for module, types in BLOCK_MODULES.items() for type_id in types.split()
 }
 _NATIVE_NAMES = {
+    "sitk.region_grow": ("ConnectedThreshold", "ConfidenceConnected", "NeighborhoodConnected"),
     "sitk.morphology": ("BinaryErode", "GrayscaleDilate", "morphological opening", "closing"),
     "sitk.connected_components": ("ConnectedComponentImageFilter", "RelabelComponentImageFilter"),
     "sitk.label_boundaries": ("Hausdorff", "boundary distance", "surface Dice", "cKDTree"),
