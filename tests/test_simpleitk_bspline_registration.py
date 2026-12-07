@@ -104,6 +104,18 @@ def test_bspline_saved_mri_applies_a_physical_field_to_expert_labels(tmp_path):
         assert output["info"]["mesh_size_xyz"] == [3, 3, 3]
         assert output["info"]["coefficient_count"] == 648
         assert output["info"]["transform_direction"] == "fixed_to_moving"
+        record = output["transform_record"]
+        assert record["fit"]["diagnostics"]["execution_mode"] == "isolated"
+        replay = registry.create("sitk.resample", parameters={"resampling_settings": "record"})
+        moving = graph.blocks["shift_image"].last_result.outputs["image"]
+        replayed = replay.execute(
+            {"image": moving, "reference": MedicalImage(fixed), "transform": record}
+        )
+        assert replay.state == "pass", replay.error
+        np.testing.assert_array_equal(
+            sitk.GetArrayFromImage(replayed.outputs["image"].image),
+            sitk.GetArrayFromImage(output["image"].image),
+        )
         assert 0.0 < output["info"]["max_displacement"] < 10.0
         recovery = sitk.DisplacementFieldTransform(sitk.Image(field))
         truth = graph.blocks["known_field"].last_result.outputs["image"].image

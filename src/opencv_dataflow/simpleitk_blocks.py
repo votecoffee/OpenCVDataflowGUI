@@ -67,6 +67,7 @@ from .simpleitk_registration import (
     MedicalTranslationRegistration,
 )
 from .simpleitk_transforms import (
+    ComposeMedicalTransforms,
     LoadMedicalTransform,
     SaveMedicalTransform,
     read_transform_record,
@@ -426,7 +427,7 @@ class MedicalResample(MedicalTool):
     input_help = {
         "image": "Moving image to sample.",
         "reference": "Defines output size, spacing, origin and direction.",
-        "transform": "Physical output-to-input matrix or verified medical transform record.",
+        "transform": "Output-to-input matrix or verified affine, B-spline or chain record.",
         "displacement": "Physical fixed-to-moving vectors on the exact reference grid.",
     }
     defaults = {
@@ -492,15 +493,15 @@ class MedicalResample(MedicalTool):
             record = supplied if isinstance(supplied, dict) else None
             if record is None:
                 matrix = medical_affine(supplied, matrix_field)
+                transform = medical_affine_transform(sitk, matrix, dimension, matrix_field)
             else:
-                matrix = transform_for_images(record, reference, moving)
+                transform, matrix = transform_for_images(sitk, record, reference, moving)
             if p["resampling_settings"] == "record":
                 if record is None or record["resampling"] is None:
                     raise ValidationError(
                         "Intensity replay needs a record with resampling settings"
                     )
                 p = {**p, **record["resampling"]}
-            transform = medical_affine_transform(sitk, matrix, dimension, matrix_field)
 
         pixel_id = moving.GetPixelID()
         components = moving.GetNumberOfComponentsPerPixel()
@@ -544,10 +545,12 @@ class MedicalResample(MedicalTool):
             payload.pop(key, None)
         output = MedicalImage(operator.Execute(moving), payload)
         info = output.describe()
-        if field is None:
-            info["output_to_input"] = (np.eye(dimension + 1) if matrix is None else matrix).tolist()
-        else:
+        if field is not None:
             info.update(transform_model="displacement", transform_direction="fixed_to_moving")
+        elif record is not None and matrix is None:
+            info.update(transform_model=record["model"], transform_direction=record["direction"])
+        else:
+            info["output_to_input"] = (np.eye(dimension + 1) if matrix is None else matrix).tolist()
         info["interpolation"] = p["interpolation"]
         if record is not None:
             info["transform_revision"] = record["revision"]
@@ -1015,6 +1018,7 @@ SIMPLEITK_BLOCKS = (
     MedicalResample,
     LoadMedicalTransform,
     SaveMedicalTransform,
+    ComposeMedicalTransforms,
     IndexToMedicalPoint,
     MedicalPointToIndex,
     MedicalPlaneReview,

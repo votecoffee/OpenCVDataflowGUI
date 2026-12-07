@@ -577,15 +577,11 @@ class _MedicalRegistration(Block, ABC):
             if key not in ("spatial", "simpleitk", "pyramid")
         }
 
-    def _aligned_result(self, output, matrix, offset, info):
-        payload = self._aligned_payload()
-        image = MedicalImage(output, payload)
-        matrix = matrix.tolist()
+    def _record_context(self, output, info):
         sitk = sitk_module()
-        record = transform_record(
-            matrix,
-            info["fixed_grid"],
-            info["moving_grid"],
+        return dict(
+            fixed_grid=info["fixed_grid"],
+            moving_grid=info["moving_grid"],
             fit={
                 "block_type": self.type_id,
                 "backend": "SimpleITK",
@@ -604,6 +600,12 @@ class _MedicalRegistration(Block, ABC):
                 "outside_value": float(self.parameters["outside_value"]),
             },
         )
+
+    def _aligned_result(self, output, matrix, offset, info):
+        payload = self._aligned_payload()
+        image = MedicalImage(output, payload)
+        matrix = matrix.tolist()
+        record = transform_record(matrix, **self._record_context(output, info))
         self._check_registration_stop("resampling")
         return Result(
             {

@@ -28,6 +28,7 @@ from .simpleitk_label_data import aligned_medical_input
 
 _PROTOCOL = "simpleitk_registration_worker_v1"
 _MAX_JSON_BYTES = 64 * 1024
+_MAX_REPORT_BYTES = 256 * 1024
 _MAX_PROGRESS_LINE = 8192
 _MAX_PROGRESS_BYTES = 16 * 1024 * 1024
 _PROGRESS_PHASES = ("level_started", "iteration", "level_finished", "resampling", "displacement")
@@ -44,17 +45,17 @@ def _worker_command():
     return [sys.executable, "-I", "-u", "-c", _ENTRY, str(package_parent)]
 
 
-def _write_json(path, data):
+def _write_json(path, data, maximum=_MAX_JSON_BYTES):
     encoded = json.dumps(data, allow_nan=False).encode("utf-8")
-    if len(encoded) > _MAX_JSON_BYTES:
+    if len(encoded) > maximum:
         raise ValidationError("Medical registration worker JSON exceeds its byte limit")
     path.write_bytes(encoded)
 
 
-def _read_json(path):
+def _read_json(path, maximum=_MAX_JSON_BYTES):
     with path.open("rb") as stream:
-        raw = stream.read(_MAX_JSON_BYTES + 1)
-    if len(raw) > _MAX_JSON_BYTES:
+        raw = stream.read(maximum + 1)
+    if len(raw) > maximum:
         raise ValidationError("Medical registration worker JSON exceeds its byte limit")
     data = json.loads(raw)
     if not isinstance(data, dict) or data.get("protocol") != _PROTOCOL:
@@ -195,7 +196,7 @@ def run_isolated(block, inputs, fixed, moving):
             raise RuntimeError(
                 f"Medical registration worker exited with code {status}. {tail[-512:]}"
             )
-        report = _read_json(report_path)
+        report = _read_json(report_path, _MAX_REPORT_BYTES)
         error = report.get("message", "Medical registration worker returned an invalid result")
         if status or report.get("status") != "success":
             if report.get("status") == "invalid":
@@ -243,7 +244,7 @@ def run_isolated(block, inputs, fixed, moving):
             field = sitk_module().GetImageFromArray(vectors, isVector=True)
             field.CopyInformation(fixed)
             check_stop()
-            return block._displacement_result(output, field, info)
+            return block._displacement_result(output, field, info, report.get("spline"))
         matrix = medical_affine(report.get("transform"), "transform")
         if matrix is None or matrix.shape != (fixed.GetDimension() + 1,) * 2:
             raise ValidationError("Medical registration worker returned an invalid transform")
@@ -324,7 +325,8 @@ def worker_main():
         field = result.outputs["displacement"].image
         np.save(work / "displacement.npy", sitk.GetArrayViewFromImage(field), allow_pickle=False)
         report["result_kind"] = "displacement"
+        report["spline"] = result.outputs["transform_record"]["spline"]
     else:
         report.update(result_kind="matrix", transform=result.outputs["transform"])
-    _write_json(work / "report.json", report)
+    _write_json(work / "report.json", report, _MAX_REPORT_BYTES)
     return 0

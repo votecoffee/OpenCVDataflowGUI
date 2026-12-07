@@ -130,14 +130,16 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
   job memory limit. [Transform records](simpleitk.md#save-and-replay-a-medical-transform)
   preserve the fitted matrix, grid geometry, fit provenance and intensity
   settings in verified JSON. A saved MRI example replays without refitting.
-- [ ] SI-29: [B-spline registration](simpleitk.md#register-local-medical-deformation-with-b-splines)
+- [x] SI-29: [B-spline registration](simpleitk.md#register-local-medical-deformation-with-b-splines)
   fits 2D and 3D deformation and emits physical displacement vectors on
   the fixed grid. The resampler can apply the field to images and labels.
   [Jacobian quality checks](simpleitk.md#measure-displacement-jacobian-and-quality)
   add grid-aware determinant maps, fold masks and volume-change limits.
   [Displacement inversion](simpleitk.md#invert-a-medical-displacement-field)
   supplies a verified reverse field, valid mask and round-trip residuals.
-  Composite transform persistence remains.
+  [Composite transform records](simpleitk.md#compose-medical-transforms-for-one-resampling-pass)
+  preserve ordered affine and B-spline stages with grid binding and replay an
+  MRI and its labels in one resampling pass each.
 - [ ] SI-30: Apply trained transforms to images, labels, physical points and overlays
   with explicit source/reference frames and interpolation.
 - [ ] SI-31: Public multimodal and longitudinal ground-truth/landmark example sets,

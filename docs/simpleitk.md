@@ -54,7 +54,8 @@ which extra to install.
 | `sitk.register_affine` | Estimate nonuniform scale, shear, rotation and translation in 2D or 3D |
 | `sitk.register_landmarks` | Fit an initial physical transform from corresponding points |
 | `sitk.save_transform`, `sitk.load_transform` | Save and replay a fitted transform with its physical grids |
-| `sitk.register_bspline` | Fit local deformation and emit a fixed-to-moving displacement field |
+| `sitk.compose_transforms` | Combine ordered affine and B-spline records for one resampling pass |
+| `sitk.register_bspline` | Fit local deformation and emit a displacement field and a replayable lattice |
 | `sitk.displacement_quality` | Measure physical Jacobians and flag folds or excessive volume change |
 | `sitk.invert_displacement` | Estimate reverse displacement and verify coverage and physical round-trip residuals |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
@@ -428,7 +429,7 @@ files on return.
 
 Expose **Transform record** on a registration block and connect it to
 **Save medical transform record**. It writes a new JSON file containing
-the fixed-to-moving matrix, the two physical grids, the fit settings and
+the fixed-to-moving matrix or B-spline lattice, both physical grids, the fit settings and
 diagnostics, and the backend version. Intensity registration also records
 interpolation, output type and background fill. The file stores the fit
 and its settings without embedding image voxels or image header tags.
@@ -444,10 +445,31 @@ The loader checks the record's content revision. **Expected SHA256**
 also pins the exact file bytes. **Save As** copies project-contained
 relative records with the project. Use the `.transform.json` suffix
 to preserve LF line endings for tracked records in this repository.
-The loader's bare **Transform**
-matrix output is available for stages that handle grid compatibility
-separately.
+The loader's bare **Transform** output is available for affine records
+and stages that handle grid compatibility separately.
 [Saved-transform MRI example](<../examples/SimpleITK Tools/saved_transform_replay/README.md>).
+
+## Compose medical transforms for one resampling pass
+
+Connect two **Transform record** or **Record** outputs to **Compose
+medical transforms**. **First** maps a point from the final reference
+grid to an intermediate space. **Second** maps it from that intermediate
+space toward the source image. The first moving grid must match the
+second fixed grid exactly, including size, origin, spacing and direction.
+
+Connect the composite **Record** to **Transform** on **Resample medical
+image to reference**, or save and reload it using the record blocks.
+Resample the original source in one pass to avoid sampling each
+intermediate image. **Record** settings use the final stage's intensity
+sampling options. For discrete labels, choose **Block** settings and
+**Nearest**.
+
+A record can contain up to eight affine or B-spline stages in point
+traversal order. Composing existing chains flattens their stages. The
+JSON preserves each stage's revision and binds the overall record to the
+first and last grids. Save and load accept up to 2 MiB per file.
+[SimpleITK composite transform](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1CompositeTransform.html)
+· [Saved composite MRI example](<../examples/SimpleITK Tools/composite_transform/README.md>).
 
 ## Register local medical deformation with B-splines
 
@@ -466,6 +488,9 @@ moving-image point to sample. Wire this output to **Displacement** on
 labels. The resampler checks the exact reference grid and, for fields
 carrying fit metadata, the moving grid. Standalone vector fields also
 need floating samples and the expected component count.
+
+**Transform record** preserves the fitted spline order, coefficient
+lattice and exact physical grids for replay or composition.
 
 The block supports up to 2 million voxels per image and 4,096 control
 coefficients, subject to the sample-iteration budget. **Info** reports

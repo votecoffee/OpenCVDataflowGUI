@@ -39,6 +39,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Start MRI registration from landmarks](landmark_registration/README.md) | Convert voxel landmarks to physical points, fit a weighted transform and refine it from intensities. |
 | [Register a larger MRI shift from coarse to fine](multiresolution_registration/README.md) | Compare a single-resolution fit with a three-level pyramid, then verify label recovery. |
 | [Replay a saved MRI transform](saved_transform_replay/README.md) | Reload a verified fit and reproduce intensity and label alignment without running registration. |
+| [Replay a saved composite MRI transform](composite_transform/README.md) | Reuse the exact B-spline fit and global shift in one pass for MRI intensities or labels. |
 | [Recover a local MRI deformation](bspline_registration/README.md) | Fit a B-spline and reuse its displacement field to align expert labels. |
 | [Inspect MRI deformation quality](jacobian_diagnostics/README.md) | Review local compression and expansion on a determinant slice and on the original MRI. |
 | [Invert a known MRI displacement](inverse_displacement/README.md) | Validate reverse mapping at every voxel and reuse it for label recovery. |

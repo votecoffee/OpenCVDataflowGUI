@@ -17722,6 +17722,18 @@ Input `output_mask` — Write filtered values at nonzero voxels after filtering 
 | `output_type` | `"source"` | `source`, `float32`, `float64` Keep the source type, or use Float32 or Float64 for fractional results. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
 
+## Compose medical transforms (`sitk.compose_transforms`)
+
+Image processing / Geometry
+
+Inputs: `first` (data), `second` (data).
+
+Input `first` — Transform applied first to points on the final reference grid.
+
+Input `second` — Transform from the first stage's moving grid toward the source image.
+
+No configurable algorithm parameters.
+
 ## Label medical connected components (`sitk.connected_components`)
 
 Image processing / Segmentation
@@ -18440,7 +18452,7 @@ Input `image` — Moving image to sample.
 
 Input `reference` — Defines output size, spacing, origin and direction.
 
-Input `transform` — Physical output-to-input matrix or verified medical transform record.
+Input `transform` — Output-to-input matrix or verified affine, B-spline or chain record.
 
 Input `displacement` — Physical fixed-to-moving vectors on the exact reference grid.
 
@@ -18485,7 +18497,7 @@ Output / Geometry
 
 Inputs: `record` (data).
 
-Input `record` — Transform record output from a medical registration block.
+Input `record` — Transform record from a medical registration or composition block.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |

@@ -8,10 +8,14 @@ from .core import Port, Result
 from .parameter_validation import ValidationError
 from .simpleitk_image import MedicalImage, geometry, same_geometry
 from .simpleitk_registration import _MedicalRegistration, _physical_center
+from .simpleitk_transforms import (
+    MAX_SPLINE_COEFFICIENTS,
+    read_transform_record,
+    spline_transform_record,
+)
 
 DISPLACEMENT_MODEL = "simpleitk_displacement_v1"
 MAX_DEFORMABLE_VOXELS = 2_000_000
-_MAX_COEFFICIENTS = 4096
 _MAX_SAMPLE_ITERATIONS = 50_000_000
 
 
@@ -56,7 +60,12 @@ class MedicalBSplineRegistration(_MedicalRegistration):
     description = "Fit a smooth local deformation and emit fixed-to-moving physical vectors."
     transform_name = "B-spline deformation"
     physical_optimizer_scales = True
-    outputs = (Port("image", "sitk"), Port("displacement", "sitk"), Port("info", "data"))
+    outputs = (
+        Port("image", "sitk"),
+        Port("displacement", "sitk"),
+        Port("info", "data"),
+        Port("transform_record", "data"),
+    )
     defaults = {
         **_MedicalRegistration.defaults,
         "mesh_size_xyz": [],
@@ -75,6 +84,7 @@ class MedicalBSplineRegistration(_MedicalRegistration):
         "image": "Moving intensities aligned on the fixed physical grid.",
         "displacement": "Fixed-to-moving XY or XYZ vectors on the fixed grid, in physical units.",
         "info": "Grid, mesh, displacement magnitude and per-level metric diagnostics.",
+        "transform_record": "Exact fitted B-spline lattice, physical grids and intensity settings.",
     }
 
     def validate_parameters(self, parameters=None):
@@ -107,7 +117,7 @@ class MedicalBSplineRegistration(_MedicalRegistration):
         if len(mesh) != dimension:
             raise ValidationError("B-spline mesh dimension must match the images", "mesh_size_xyz")
         per_component = math.prod(count + order for count in mesh)
-        if per_component * dimension > _MAX_COEFFICIENTS:
+        if per_component * dimension > MAX_SPLINE_COEFFICIENTS:
             raise ValidationError(
                 "B-spline mesh exceeds 4096 control coefficients", "mesh_size_xyz"
             )
@@ -150,9 +160,14 @@ class MedicalBSplineRegistration(_MedicalRegistration):
             mean_displacement=maximum * float((magnitudes / maximum).mean()) if maximum else 0.0,
             max_displacement=maximum,
         )
-        return self._displacement_result(output, field, info)
+        spline = {
+            "order": transform.GetOrder(),
+            "grid": geometry(transform.GetCoefficientImages()[0]),
+            "coefficients": fitted.tolist(),
+        }
+        return self._displacement_result(output, field, info, spline)
 
-    def _displacement_result(self, output, field, info):
+    def _displacement_result(self, output, field, info, spline):
         payload = self._aligned_payload()
         vector_payload = {
             **payload,
@@ -164,9 +179,21 @@ class MedicalBSplineRegistration(_MedicalRegistration):
         }
         aligned = MedicalImage(output, payload)
         displacement = MedicalImage(field, vector_payload)
+        record = spline_transform_record(spline, **self._record_context(output, info))
+        read_transform_record(record)
         self._check_registration_stop("displacement")
         return Result(
-            {"image": aligned, "displacement": displacement, "info": info},
-            payloads={"image": payload, "displacement": vector_payload, "info": payload},
+            {
+                "image": aligned,
+                "displacement": displacement,
+                "info": info,
+                "transform_record": record,
+            },
+            payloads={
+                "image": payload,
+                "displacement": vector_payload,
+                "info": payload,
+                "transform_record": payload,
+            },
             message=f"Estimated B-spline deformation in {info['iterations']} iterations",
         )

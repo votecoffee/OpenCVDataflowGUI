@@ -298,6 +298,7 @@ _NATIVE_NAMES = {
     "sitk.register_similarity": ("Similarity2DTransform", "Similarity3DTransform", "uniform scale"),
     "sitk.load_transform": ("load registration matrix", "replay transform JSON"),
     "sitk.save_transform": ("export registration fit", "save transform JSON"),
+    "sitk.compose_transforms": ("chain registration", "composite transform", "single resampling"),
     "sitk.label_statistics": (
         "LabelShapeStatisticsImageFilter",
         "LabelIntensityStatisticsImageFilter",
