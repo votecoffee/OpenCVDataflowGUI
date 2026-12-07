@@ -281,6 +281,7 @@ _NATIVE_NAMES = {
     "sitk.label_select": ("include labels", "exclude labels", "segmentation mask"),
     "sitk.apply_mask": ("medical ROI", "inverse mask", "fill outside"),
     "sitk.label_vote": ("segmentation consensus", "label fusion", "majority vote"),
+    "sitk.label_compose": ("merge label maps", "label conflict", "combine masks"),
     "sitk.label_statistics": (
         "LabelShapeStatisticsImageFilter",
         "LabelIntensityStatisticsImageFilter",

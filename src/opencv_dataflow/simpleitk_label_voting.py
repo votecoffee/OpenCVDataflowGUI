@@ -7,13 +7,10 @@ from .parameter_validation import ValidationError
 from .simpleitk_image import (
     MedicalImage,
     image_metadata,
-    require_medical,
     set_information,
     sitk_module,
 )
-from .simpleitk_label_data import aligned_medical_input, chunks, require_integer_labels
-
-_ADDITIONAL_VOTERS = ("labels_b", "labels_c", "labels_d", "labels_e")
+from .simpleitk_label_data import LABEL_MAP_PORTS, aligned_label_maps, chunks, require_label_fit
 
 
 def _vote_chunk(ballots):
@@ -32,13 +29,9 @@ class MedicalLabelVote(Block):
     type_id, title = "sitk.label_vote", "Vote on medical labels"
     category, block_type, subtype = "SimpleITK", "Image processing", "Segmentation"
     description = "Fuse aligned label maps and highlight disagreement and undecided samples."
-    inputs = (
-        Port("labels", "sitk"),
-        Port("labels_b", "sitk"),
-        *(
-            Port(name, "sitk", required=False, required_when_connected=True)
-            for name in _ADDITIONAL_VOTERS[1:]
-        ),
+    inputs = tuple(
+        Port(name, "sitk", required=i < 2, required_when_connected=i >= 2)
+        for i, name in enumerate(LABEL_MAP_PORTS)
     )
     outputs = (
         Port("image", "sitk"),
@@ -71,7 +64,7 @@ class MedicalLabelVote(Block):
         "labels": "First scalar integer label map. Defines the output grid, pixel type and ticket.",
         **{
             name: "Aligned scalar integer labels with the same ID meanings."
-            for name in _ADDITIONAL_VOTERS
+            for name in LABEL_MAP_PORTS[1:]
         },
     }
     output_help = {
@@ -92,9 +85,8 @@ class MedicalLabelVote(Block):
 
     def process(self, inputs):
         sitk, p = sitk_module(), self.parameters
-        native = require_medical(inputs["labels"])
-        require_integer_labels(native, "labels")
-        reference = sitk.GetArrayViewFromImage(native)
+        native, maps = aligned_label_maps(sitk, self, inputs)
+        reference = maps["labels"]
         limits = np.iinfo(reference.dtype)
         undecided = p["undecided_label"]
         if not limits.min <= undecided <= limits.max:
@@ -103,20 +95,9 @@ class MedicalLabelVote(Block):
             )
         fill = np.asarray(undecided, dtype=reference.dtype)
 
-        ports = ["labels"]
-        voters = [reference.reshape(-1)]
-        for name in _ADDITIONAL_VOTERS:
-            if name not in inputs:
-                continue
-            voter = aligned_medical_input(self, native, inputs, name)
-            require_integer_labels(voter, name)
-            samples = sitk.GetArrayViewFromImage(voter).reshape(-1)
-            if not np.can_cast(samples.dtype, reference.dtype) and (
-                int(samples.min()) < limits.min or int(samples.max()) > limits.max
-            ):
-                raise ValidationError("Labels must fit the first map's pixel type", name)
-            voters.append(samples)
-            ports.append(name)
+        for name, values in maps.items():
+            require_label_fit(values, reference.dtype, name)
+        voters = [samples.reshape(-1) for samples in maps.values()]
         count = len(voters)
 
         fused = np.empty(reference.size, dtype=reference.dtype)
@@ -157,7 +138,7 @@ class MedicalLabelVote(Block):
         outputs.update(
             disagreement_count=disagreement_count,
             info={
-                "voter_ports": ports,
+                "voter_ports": list(maps),
                 "mode": p["mode"],
                 "tie_break": p["tie_break"],
                 "unanimous_count": reference.size - disagreement_count,

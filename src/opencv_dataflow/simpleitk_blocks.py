@@ -36,6 +36,7 @@ from .simpleitk_image import (
     validate_metadata,
 )
 from .simpleitk_label_boundaries import MedicalLabelBoundaries
+from .simpleitk_label_composition import MedicalLabelCompose
 from .simpleitk_label_selection import MedicalLabelSelect
 from .simpleitk_label_statistics import MedicalLabelStatistics
 from .simpleitk_label_voting import MedicalLabelVote
@@ -987,6 +988,7 @@ SIMPLEITK_BLOCKS = (
     MedicalLabelSelect,
     MedicalApplyMask,
     MedicalLabelVote,
+    MedicalLabelCompose,
     MedicalMorphology,
     MedicalConnectedComponents,
     MedicalRegionGrow,

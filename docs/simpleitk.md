@@ -41,6 +41,7 @@ which extra to install.
 | `sitk.label_select` | Keep or exclude exact label IDs and emit a binary mask |
 | `sitk.apply_mask` | Apply a physical mask to scalar or vector images while preserving the source pixel type |
 | `sitk.label_vote` | Fuse aligned label maps and expose agreement, disagreement and unresolved voxels |
+| `sitk.label_compose` | Combine label maps and masks with explicit overlap and conflict policies |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -147,6 +148,30 @@ choose a winner, including when the undecided value is also a normal label.
 The maps are useful for local review and **Info** reports whole-image counts.
 [SimpleITK label voting reference](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1LabelVotingImageFilter.html)
 · [MRI label fusion example](<../examples/SimpleITK Tools/label_voting/README.md>).
+
+## Compose medical label maps and masks
+
+Connect two to five scalar integer maps to **Compose medical labels**
+(`sitk.label_compose`). They must share the exact physical grid and
+**Background label**. Background contributes no label. The first map
+defines the output pixel type and ticket. **Same ticket** also compares
+known tickets. **Physical grid** allows separately ticketed inputs on the
+same grid.
+
+The default preserves foreground IDs. When combining masks, use
+**Foreground labels** to assign an ID to every foreground voxel on a
+specific port. For example, `{"labels": 1, "labels_b": 2}` turns two binary
+masks into distinct regions. Assigned IDs and retained IDs must fit
+the first map's pixel type.
+
+**Overlap** marks voxels where at least two inputs contribute foreground.
+**Conflict** marks the subset where the contributed IDs differ. **Fail**
+clears contested voxels to background and marks the result failed. The
+partial image and conflict map remain available for review. **Background**
+clears contested voxels and reports success. **First input** and **Last
+input** resolve conflicts by connector order. **Conflict count** and
+**Info** report the conflicts even when the policy chooses a label.
+[MRI label composition example](<../examples/SimpleITK Tools/label_composition/README.md>).
 
 ## Resample an image onto a reference grid
 

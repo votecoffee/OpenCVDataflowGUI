@@ -17816,6 +17816,29 @@ Input `mask` — Optional same-grid integer mask. Its nonzero samples apply to b
 | `maximum_distance` | `0.0` | Value must be a finite number at least 0. Maximum accepted physical distance when distance judgment is enabled. |
 | `length_unit` | `"source units"` | Name of the grid's existing length unit. This setting does not rescale. |
 
+## Compose medical labels (`sitk.label_compose`)
+
+Image processing / Segmentation
+
+Inputs: `labels` (sitk), `labels_b` (sitk), `labels_c` (sitk, optional), `labels_d` (sitk, optional), `labels_e` (sitk, optional).
+
+Input `labels` — First integer label map. Defines the output pixel type, grid and ticket.
+
+Input `labels_b` — Aligned integer label map or mask.
+
+Input `labels_c` — Aligned integer label map or mask.
+
+Input `labels_d` — Aligned integer label map or mask.
+
+Input `labels_e` — Aligned integer label map or mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `background_label` | `0` | Shared empty ID. Background samples never overwrite a foreground ID. |
+| `foreground_labels` | `{}` | Optional object mapping input port names to assigned foreground IDs. |
+| `conflict_policy` | `"fail"` | `fail`, `background`, `first_input`, `last_input` Fail or clear conflicting voxels, or choose the first or last input. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
 ## Medical label overlap / Dice (`sitk.label_overlap`)
 
 Image processing / Measurements

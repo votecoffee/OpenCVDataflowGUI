@@ -7,6 +7,7 @@ from .simpleitk_image import pixel_types, require_medical, same_geometry
 from .tickets import ticket_key
 
 MAX_LABELS = 512
+LABEL_MAP_PORTS = ("labels", "labels_b", "labels_c", "labels_d", "labels_e")
 _CHUNK = 262_144
 
 
@@ -94,3 +95,23 @@ def aligned_medical_input(block, reference, inputs, name):
                 f"{name.capitalize()} and {reference_name} have different tickets", name
             )
     return native
+
+
+def aligned_label_maps(sitk, block, inputs):
+    """Return the first native label map and read-only sample views in connector order."""
+    reference = require_medical(inputs["labels"])
+    require_integer_labels(reference, "labels")
+    arrays = {"labels": sitk.GetArrayViewFromImage(reference)}
+    for name in LABEL_MAP_PORTS[1:]:
+        if name in inputs:
+            native = aligned_medical_input(block, reference, inputs, name)
+            require_integer_labels(native, name)
+            arrays[name] = sitk.GetArrayViewFromImage(native)
+    return reference, arrays
+
+
+def require_label_fit(samples, dtype, name):
+    if not np.can_cast(samples.dtype, dtype):
+        limits = np.iinfo(dtype)
+        if int(samples.min()) < limits.min or int(samples.max()) > limits.max:
+            raise ValidationError("Labels must fit the first map's pixel type", name)
