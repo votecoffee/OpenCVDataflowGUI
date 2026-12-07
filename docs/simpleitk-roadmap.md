@@ -43,7 +43,10 @@ grid construction and medical image interoperability.
 - [ ] SI-14: Lossless metadata sidecars bound to image hashes, conflict-safe paired
   publication/recovery and exact geometry/tag reload for restrictive file formats.
 - [ ] SI-15: Finite volume/image sets, filename tickets, paired label/reference inputs
-  and deterministic replay with per-case reports.
+  and deterministic replay with per-case reports. The
+  [headless paired-case runner](<../examples/SimpleITK Tools/registration_toolblock/README.md#run-paired-cases-headlessly>)
+  covers manifest-driven replay. Native finite acquisition and filename
+  ticketing remain open.
 - [x] SI-16: [Physical index/point conversion](simpleitk.md#convert-between-voxel-indices-and-physical-points)
   with frame-checked coordinate documents, continuous or nearest indices, and
   per-point bounds reporting. The MRI replay checks subvoxel and outside points.
@@ -149,8 +152,9 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
 - [x] SI-31: The public [PROTEAS benchmarks](<../examples/SimpleITK Tools/proteas_benchmark/README.md>)
   cover multimodal and longitudinal MRI using known translations, held-out
   reference labels and repeatable offset-error and Dice reports.
-- [ ] SI-32: Reusable ToolBlocks for medical batch processing and inspection;
-  consider volumetric ML/DNN adapters only when a concrete workflow requires them.
+- [x] SI-32: The [medical registration ToolBlock](<../examples/SimpleITK Tools/registration_toolblock/README.md>)
+  replays typed image and label pairs with per-case settings, reports, and
+  isolated case failures. Consider volumetric ML/DNN when a workflow needs it.
 
 Exit: reusable applications preserve spatial/ticket/model provenance through
 save/reopen and replay, with measured quality and performance on the named datasets.

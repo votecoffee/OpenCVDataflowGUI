@@ -646,6 +646,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Replay a saved composite MRI transform](<SimpleITK Tools/composite_transform/README.md>) | Apply fitted local and global registration in a single resampling pass. |
 | [Map MRI landmarks with a saved transform](<SimpleITK Tools/composite_transform/README.md#review-physical-landmarks>) | Compare physical landmarks on the reference and mapped MRI slices. |
 | [Benchmark registration on PROTEAS MRI](<SimpleITK Tools/proteas_benchmark/README.md>) | Recover known physical shifts across contrasts and visits, and measure reference-label overlap. |
+| [Register and score medical labels](<SimpleITK Tools/registration_toolblock/README.md>) | Import a reusable registration ToolBlock or replay paired volumes with per-case scores. |
 | [Recover a local MRI deformation](<SimpleITK Tools/bspline_registration/README.md>) | Fit a local B-spline deformation and apply the resulting physical displacement to expert labels. |
 | [Inspect MRI deformation quality](<SimpleITK Tools/jacobian_diagnostics/README.md>) | Measure a displacement field and review regions outside the allowed determinant range. |
 | [Invert a known MRI displacement](<SimpleITK Tools/inverse_displacement/README.md>) | Recover the original grid with a reverse field and inspect round-trip coverage. |

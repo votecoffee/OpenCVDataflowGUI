@@ -1,0 +1,640 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "registration",
+      "type": "core.toolblock",
+      "name": "Register and score medical labels",
+      "description": "Fit translation from intensities and score registered labels against a reference.",
+      "documentation": "<p>Use native medical volumes. The moving label grid must match the moving image. The reference label grid must match the fixed image. The fit uses only the intensity inputs and optional metric masks. Label replay uses the exact fitted record and nearest-neighbor interpolation. Choose a label and minimum Dice score for the inspection.</p>",
+      "parameters": {
+        "metric": "mattes_mi",
+        "sampling_fraction": 0.25,
+        "iterations": 70,
+        "worker_threads": 4,
+        "label": 2,
+        "minimum_dice": 0.65
+      },
+      "position": [
+        615,
+        190
+      ],
+      "exposed_inputs": [
+        "fixed",
+        "moving",
+        "moving_labels",
+        "reference_labels"
+      ],
+      "exposed_outputs": [
+        "aligned_image",
+        "aligned_labels",
+        "transform_record",
+        "offset_xyz",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": "aligned_image",
+      "toolblock": {
+        "block_type": "ToolBlocks",
+        "subtype": "Reusable",
+        "toolblock_version": 2,
+        "name": "Register and score medical labels",
+        "description": "Fit translation from intensities and score registered labels against a reference.",
+        "documentation": "<p>Use native medical volumes. The moving label grid must match the moving image. The reference label grid must match the fixed image. The fit uses only the intensity inputs and optional metric masks. Label replay uses the exact fitted record and nearest-neighbor interpolation. Choose a label and minimum Dice score for the inspection.</p>",
+        "graph": {
+          "schema_version": 1,
+          "schema_revision": 1,
+          "blocks": [
+            {
+              "id": "reference_grid",
+              "type": "sitk.read_metadata",
+              "name": "Share the fixed physical grid",
+              "parameters": {},
+              "position": [
+                0,
+                0
+              ],
+              "exposed_inputs": [
+                "image"
+              ],
+              "exposed_outputs": [
+                "image",
+                "metadata"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "fit",
+              "type": "sitk.register_translation",
+              "name": "Fit the medical translation",
+              "description": "Estimate the physical shift from a fixed medical image to a moving image.",
+              "parameters": {
+                "initialization": "geometry_centers",
+                "initial_offset_xyz": [],
+                "metric": "mattes_mi",
+                "histogram_bins": 40,
+                "shrink_factors": [
+                  4,
+                  2,
+                  1
+                ],
+                "smoothing_sigmas": [
+                  2,
+                  1,
+                  0
+                ],
+                "smoothing_sigma_units": "physical",
+                "sampling": "regular",
+                "sampling_fraction": 0.25,
+                "sampling_fractions_per_level": [],
+                "sampling_seed": 1,
+                "interpolation": "linear",
+                "learning_rate": 2,
+                "min_step": 0.001,
+                "iterations": 70,
+                "relaxation_factor": 0.5,
+                "gradient_tolerance": 1e-06,
+                "learning_rate_estimation": "never",
+                "maximum_step": 0.0,
+                "outside_value": 0.0,
+                "input_alignment": "same_ticket",
+                "execution_mode": "isolated",
+                "worker_timeout_seconds": 120.0,
+                "worker_memory_mib": 2048,
+                "worker_threads": 4
+              },
+              "position": [
+                280,
+                0
+              ],
+              "exposed_inputs": [
+                "fixed",
+                "moving",
+                "fixed_mask",
+                "moving_mask"
+              ],
+              "exposed_outputs": [
+                "image",
+                "transform",
+                "offset_xyz",
+                "info",
+                "transform_record"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "labels",
+              "type": "sitk.resample",
+              "name": "Resample discrete moving labels",
+              "description": "Sample a moving medical image on a reference image's physical grid.",
+              "parameters": {
+                "interpolation": "nearest",
+                "output_type": "source",
+                "outside": "constant",
+                "outside_value": 0.0,
+                "output_to_input": [],
+                "resampling_settings": "block"
+              },
+              "position": [
+                565,
+                185
+              ],
+              "exposed_inputs": [
+                "image",
+                "reference",
+                "transform",
+                "displacement"
+              ],
+              "exposed_outputs": [
+                "image",
+                "info"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "overlap",
+              "type": "sitk.label_overlap",
+              "name": "Score the reference annotation",
+              "parameters": {
+                "label": 2,
+                "minimum_dice": 0.65,
+                "geometry_tolerance": 1e-06,
+                "allow_integral_float": true
+              },
+              "position": [
+                845,
+                185
+              ],
+              "exposed_inputs": [
+                "image",
+                "reference"
+              ],
+              "exposed_outputs": [
+                "image",
+                "info",
+                "metrics"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            }
+          ],
+          "connections": [
+            {
+              "source": "reference_grid",
+              "output": "image",
+              "target": "fit",
+              "input": "fixed"
+            },
+            {
+              "source": "reference_grid",
+              "output": "image",
+              "target": "labels",
+              "input": "reference"
+            },
+            {
+              "source": "fit",
+              "output": "transform_record",
+              "target": "labels",
+              "input": "transform"
+            },
+            {
+              "source": "labels",
+              "output": "image",
+              "target": "overlap",
+              "input": "image"
+            }
+          ]
+        },
+        "inputs": {
+          "fixed": {
+            "block": "reference_grid",
+            "port": "image"
+          },
+          "moving": {
+            "block": "fit",
+            "port": "moving"
+          },
+          "moving_labels": {
+            "block": "labels",
+            "port": "image"
+          },
+          "reference_labels": {
+            "block": "overlap",
+            "port": "reference"
+          },
+          "fixed_mask": {
+            "block": "fit",
+            "port": "fixed_mask"
+          },
+          "moving_mask": {
+            "block": "fit",
+            "port": "moving_mask"
+          }
+        },
+        "outputs": {
+          "aligned_image": {
+            "block": "fit",
+            "port": "image"
+          },
+          "aligned_labels": {
+            "block": "labels",
+            "port": "image"
+          },
+          "transform_record": {
+            "block": "fit",
+            "port": "transform_record"
+          },
+          "offset_xyz": {
+            "block": "fit",
+            "port": "offset_xyz"
+          },
+          "metrics": {
+            "block": "overlap",
+            "port": "metrics"
+          }
+        },
+        "parameter_bindings": {
+          "metric": {
+            "block": "fit",
+            "parameter": "metric"
+          },
+          "sampling_fraction": {
+            "block": "fit",
+            "parameter": "sampling_fraction"
+          },
+          "iterations": {
+            "block": "fit",
+            "parameter": "iterations"
+          },
+          "worker_threads": {
+            "block": "fit",
+            "parameter": "worker_threads"
+          },
+          "label": {
+            "block": "overlap",
+            "parameter": "label"
+          },
+          "minimum_dice": {
+            "block": "overlap",
+            "parameter": "minimum_dice"
+          }
+        }
+      }
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "PROTEAS registration inspection",
+      "description": "Dimitra Flouri and the PROTEAS contributors, Zenodo 10.5281/zenodo.23171182, case P40, CC BY 4.0. Cropped provider-aligned MRI and expert-reviewed labels. The graph deliberately injects a known translation to benchmark registration. See the README for source hashes and the evaluation scope.",
+      "parameters": {},
+      "position": [
+        0,
+        -220
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed_input",
+      "type": "input.simpleitk",
+      "name": "Read fixed T1",
+      "parameters": {
+        "path": "../proteas_benchmark/data/baseline_t1c.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "p40-multimodal"
+      }
+    },
+    {
+      "id": "moving_input",
+      "type": "input.simpleitk",
+      "name": "Read moving FLAIR",
+      "parameters": {
+        "path": "../proteas_benchmark/data/baseline_flair.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        185
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "p40-multimodal"
+      }
+    },
+    {
+      "id": "moving_labels_input",
+      "type": "input.simpleitk",
+      "name": "Read moving labels",
+      "parameters": {
+        "path": "../proteas_benchmark/data/baseline_labels.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        370
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "p40-multimodal"
+      }
+    },
+    {
+      "id": "reference_labels_input",
+      "type": "input.simpleitk",
+      "name": "Read reference labels",
+      "parameters": {
+        "path": "../proteas_benchmark/data/baseline_labels.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        555
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "p40-multimodal"
+      }
+    },
+    {
+      "id": "shift_intensity",
+      "type": "sitk.resample",
+      "name": "Inject benchmark image shift",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "float32",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1,
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            1,
+            0,
+            -3
+          ],
+          [
+            0,
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "resampling_settings": "block"
+      },
+      "position": [
+        285,
+        175
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shift_labels",
+      "type": "sitk.resample",
+      "name": "Inject benchmark label shift",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1,
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            1,
+            0,
+            -3
+          ],
+          [
+            0,
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "resampling_settings": "block"
+      },
+      "position": [
+        285,
+        370
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "aligned_view",
+      "type": "sitk.review_plane",
+      "name": "Review aligned MRI and labels",
+      "description": "Sample a 3D medical volume and review labels and physical landmarks on the plane.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          147.5,
+          -99.5,
+          86
+        ],
+        "frame_id": "",
+        "width": 96,
+        "height": 84,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "auto",
+        "window_lower": 0.0,
+        "window_upper": 255.0,
+        "label": 2,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        950,
+        210
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "moving_input",
+      "output": "image",
+      "target": "shift_intensity",
+      "input": "reference"
+    },
+    {
+      "source": "moving_input",
+      "output": "image",
+      "target": "shift_intensity",
+      "input": "image"
+    },
+    {
+      "source": "moving_labels_input",
+      "output": "image",
+      "target": "shift_labels",
+      "input": "reference"
+    },
+    {
+      "source": "moving_labels_input",
+      "output": "image",
+      "target": "shift_labels",
+      "input": "image"
+    },
+    {
+      "source": "fixed_input",
+      "output": "image",
+      "target": "registration",
+      "input": "fixed"
+    },
+    {
+      "source": "shift_intensity",
+      "output": "image",
+      "target": "registration",
+      "input": "moving"
+    },
+    {
+      "source": "shift_labels",
+      "output": "image",
+      "target": "registration",
+      "input": "moving_labels"
+    },
+    {
+      "source": "reference_labels_input",
+      "output": "image",
+      "target": "registration",
+      "input": "reference_labels"
+    },
+    {
+      "source": "registration",
+      "output": "aligned_image",
+      "target": "aligned_view",
+      "input": "image"
+    },
+    {
+      "source": "registration",
+      "output": "aligned_labels",
+      "target": "aligned_view",
+      "input": "labels"
+    }
+  ]
+}

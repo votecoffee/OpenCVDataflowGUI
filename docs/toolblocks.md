@@ -98,3 +98,8 @@ there is no automatic update propagation. Versioned shared libraries, dynamic
 bindings, explicit boundary nodes, and an operator job manager are future work.
 The loader limits nesting to 16 levels. Cancellation and resource cleanup recurse
 through nested ToolBlocks, subject to the same cooperative-stop limits as other tools.
+
+The [medical registration example](<../examples/SimpleITK Tools/registration_toolblock/README.md>)
+uses native SimpleITK inputs and promotes the fit and Dice inspection
+settings. It also demonstrates reopening a saved graph for each paired case
+and collecting ticketed results.

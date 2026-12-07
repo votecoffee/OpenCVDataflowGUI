@@ -652,6 +652,20 @@ destination, and match its **Frame ID** to the document.
 [SimpleITK point transforms](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Transform.html)
 · [Saved MRI landmark example](<../examples/SimpleITK Tools/composite_transform/landmark_review.json>).
 
+## Inspect medical registration in batches
+
+Import **Register and score medical labels** to fit a translation on
+intensities, apply its record to a discrete label map, and score the
+aligned labels against a reference annotation. Its inputs preserve the
+native medical grids. The metric, fitting limits, label, and minimum Dice
+are available as public settings.
+
+The paired-case example assigns one ticket per case and uses a fresh
+session for each row. It reports fitted offsets, transform revisions,
+label scores and case failures. The bundled MRI cases exercise both
+multimodal and longitudinal replay.
+[ToolBlock, saved project, and batch instructions](<../examples/SimpleITK Tools/registration_toolblock/README.md>).
+
 ## Review a physical plane through a volume
 
 Connect a scalar 3D SimpleITK volume to **Image** on **Review a medical
@@ -976,6 +990,6 @@ Integral-valued floating label files are accepted only after checking every voxe
 for finite whole numbers. Turn off **Allow integral float** to require native
 integer label types. Fractional probability maps are rejected.
 
-The [medical roadmap](simpleitk-roadmap.md) separates this foundation from future
-DICOM-series handling, volumetric segmentation, registration, resampling and
-volume review.
+The [medical roadmap](simpleitk-roadmap.md) records the qualified processing,
+registration and review workflows. Its acquisition milestone tracks DICOM
+series, bound metadata sidecars, native volume replay, and tiled and 4D data.

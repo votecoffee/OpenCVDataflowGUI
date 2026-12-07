@@ -1,0 +1,24 @@
+[
+  {
+    "id": "p40-multimodal",
+    "files": {
+      "fixed": "../proteas_benchmark/data/baseline_t1c.nii.gz",
+      "moving": "../proteas_benchmark/data/baseline_flair.nii.gz",
+      "moving_labels": "../proteas_benchmark/data/baseline_labels.nii.gz",
+      "reference_labels": "../proteas_benchmark/data/baseline_labels.nii.gz"
+    },
+    "shift_xyz": [4, -3, 2],
+    "settings": {"minimum_dice": 0.65}
+  },
+  {
+    "id": "p40-longitudinal",
+    "files": {
+      "fixed": "../proteas_benchmark/data/baseline_t1c.nii.gz",
+      "moving": "../proteas_benchmark/data/followup_t1c.nii.gz",
+      "moving_labels": "../proteas_benchmark/data/followup_labels.nii.gz",
+      "reference_labels": "../proteas_benchmark/data/followup_labels.nii.gz"
+    },
+    "shift_xyz": [4, -3, 2],
+    "settings": {"minimum_dice": 0.85}
+  }
+]
