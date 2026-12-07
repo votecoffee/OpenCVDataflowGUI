@@ -403,6 +403,23 @@ image and Info outputs empty so downstream blocks receive no partial fit.
 [SimpleITK registration overview](https://simpleitk.readthedocs.io/en/latest/registrationOverview.html)
 · [Coarse-to-fine MRI example](<../examples/SimpleITK Tools/multiresolution_registration/README.md>).
 
+## Run registration in an isolated worker
+
+On a translation, rigid, similarity, or affine registration block, set
+**Execution mode** to **Isolated**. The worker performs the fit and
+final resampling. **Worker timeout seconds** sets the wall-clock budget,
+including startup and transfer. **Worker threads** caps the native worker
+threads. On Windows, **Worker memory MiB** sets a job-wide memory limit.
+Saved projects default to **In process**.
+
+**Stop** or a timeout terminates the owned worker even during native
+pyramid preparation. The block publishes output only after a successful
+worker exit and result validation. Debug and Balanced relay progress to
+Block diagnostics. **Info** records the execution mode and the worker thread
+limit. The worker transfers voxel data, physical geometry,
+and relevant ticket identities through temporary files and removes the
+files on return.
+
 ## Initialize registration from paired landmarks
 
 **Initialize medical registration from landmarks** (`sitk.register_landmarks`)

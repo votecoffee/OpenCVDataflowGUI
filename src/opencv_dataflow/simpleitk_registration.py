@@ -153,6 +153,10 @@ class _MedicalRegistration(Block, ABC):
         "maximum_step": 0.0,
         "outside_value": 0.0,
         "input_alignment": "same_ticket",
+        "execution_mode": "in_process",
+        "worker_timeout_seconds": 120.0,
+        "worker_memory_mib": 2048,
+        "worker_threads": 4,
     }
     parameter_choices = {
         "initialization": ("geometry_centers", "explicit_offset"),
@@ -162,6 +166,7 @@ class _MedicalRegistration(Block, ABC):
         "interpolation": tuple(_INTERPOLATION),
         "learning_rate_estimation": tuple(_ESTIMATION),
         "input_alignment": ("same_ticket", "physical_grid"),
+        "execution_mode": ("in_process", "isolated"),
     }
     parameter_ranges = {
         "histogram_bins": NumericRange(8, 256, whole=True),
@@ -174,6 +179,9 @@ class _MedicalRegistration(Block, ABC):
         "gradient_tolerance": NumericRange(0.0),
         "maximum_step": NumericRange(0.0),
         "outside_value": NumericRange(),
+        "worker_timeout_seconds": NumericRange(0.1, 3600.0),
+        "worker_memory_mib": NumericRange(256, 65536, whole=True),
+        "worker_threads": NumericRange(1, 64, whole=True),
     }
     parameter_help = {
         "initialization": "Match the physical grid centers or use a specified starting offset.",
@@ -199,6 +207,10 @@ class _MedicalRegistration(Block, ABC):
         "maximum_step": "Maximum estimated step in physical units. Zero uses the native estimate.",
         "outside_value": "Intensity written outside the moving image after resampling.",
         "input_alignment": "Match each mask grid and, in same ticket mode, its image ticket.",
+        "execution_mode": "Use the app process or a supervised worker.",
+        "worker_timeout_seconds": "Wall-clock budget for an isolated fit and resampling.",
+        "worker_memory_mib": "Windows job memory limit for an isolated worker in MiB.",
+        "worker_threads": "Maximum SimpleITK threads in the isolated worker.",
     }
     input_help = {
         "fixed": "Reference intensities. Defines the physical output grid.",
@@ -430,6 +442,15 @@ class _MedicalRegistration(Block, ABC):
 
     def process(self, inputs):
         try:
+            if self.parameters["execution_mode"] == "isolated":
+                from .simpleitk_registration_worker import run_isolated
+
+                self._check_registration_stop("preparation")
+                fixed, moving, _ = self._registration_images(inputs)
+                try:
+                    return run_isolated(self, inputs, fixed, moving)
+                except InterruptedError:
+                    raise _RegistrationCancelled("isolated worker") from None
             return self._register(inputs)
         except _RegistrationCancelled as cancelled:
             phase = str(cancelled)
@@ -481,18 +502,19 @@ class _MedicalRegistration(Block, ABC):
         self._check_registration_stop("resampling")
         return output
 
-    def _register(self, inputs):
-        self._check_registration_stop("preparation")
-        sitk, p = sitk_module(), self.parameters
+    def _registration_images(self, inputs):
         fixed = require_medical(inputs["fixed"])
         moving = require_medical(inputs["moving"])
-        dimension = fixed.GetDimension()
-        if moving.GetDimension() != dimension:
+        if moving.GetDimension() != fixed.GetDimension():
             raise ValidationError(
                 "Fixed and moving images must have the same dimension", "fixed", "moving"
             )
-        levels = _resolution_levels(p, fixed, moving)
+        return fixed, moving, _resolution_levels(self.parameters, fixed, moving)
 
+    def _register(self, inputs):
+        self._check_registration_stop("preparation")
+        sitk, p = sitk_module(), self.parameters
+        fixed, moving, levels = self._registration_images(inputs)
         fixed = medical_float_input(sitk, fixed)
         moving = medical_float_input(sitk, moving)
         if fixed.GetPixelID() != moving.GetPixelID():
@@ -519,12 +541,8 @@ class _MedicalRegistration(Block, ABC):
         pixels = sitk.GetArrayViewFromImage(output)
         if not math.isfinite(pixels.min()) or not math.isfinite(pixels.max()):
             raise ValidationError("Aligned image contains nonfinite intensities", "moving")
-        payload = {
-            key: value
-            for key, value in self.input_payloads["moving"].items()
-            if key not in ("spatial", "simpleitk", "pyramid")
-        }
         info.update(
+            execution_mode="in_process",
             transform_direction="fixed_to_moving",
             fixed_grid=geometry(fixed),
             moving_grid=geometry(moving),
@@ -536,6 +554,15 @@ class _MedicalRegistration(Block, ABC):
             sampling_seed=int(p["sampling_seed"]),
             **model_fields,
         )
+        self._check_registration_stop("resampling")
+        return self._aligned_result(output, matrix, offset, info)
+
+    def _aligned_result(self, output, matrix, offset, info):
+        payload = {
+            key: value
+            for key, value in self.input_payloads["moving"].items()
+            if key not in ("spatial", "simpleitk", "pyramid")
+        }
         image = MedicalImage(output, payload)
         self._check_registration_stop("resampling")
         return Result(

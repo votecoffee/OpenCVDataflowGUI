@@ -18178,6 +18178,10 @@ Input `initial_transform` — Optional starting fixed-to-moving matrix from a pr
 | `maximum_step` | `0.0` | Value must be a finite number at least 0. Maximum estimated step in physical units. Zero uses the native estimate. |
 | `outside_value` | `0.0` | Value must be a finite number. Intensity written outside the moving image after resampling. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grids. Same ticket checks each mask and the initial transform against its associated image. |
+| `execution_mode` | `"in_process"` | `in_process`, `isolated` Use the app process or a supervised worker. |
+| `worker_timeout_seconds` | `120.0` | Value must be a finite number between 0.1 and 3600. Wall-clock budget for an isolated fit and resampling. |
+| `worker_memory_mib` | `2048` | Value must be a whole number between 256 and 65536. Windows job memory limit for an isolated worker in MiB. |
+| `worker_threads` | `4` | Value must be a whole number between 1 and 64. Maximum SimpleITK threads in the isolated worker. |
 | `initial_transform` | `[]` | Starting 3×3 or 4×4 homogeneous fixed-to-moving matrix. A connected initial transform takes priority. Empty uses the initialization mode. |
 | `center_xyz` | `[]` | Physical XY or XYZ optimizer pivot. Empty uses the fixed grid center. |
 
@@ -18242,6 +18246,10 @@ Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
 | `maximum_step` | `0.0` | Value must be a finite number at least 0. Maximum estimated step in physical units. Zero uses the native estimate. |
 | `outside_value` | `0.0` | Value must be a finite number. Intensity written outside the moving image after resampling. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match each mask grid and, in same ticket mode, its image ticket. |
+| `execution_mode` | `"in_process"` | `in_process`, `isolated` Use the app process or a supervised worker. |
+| `worker_timeout_seconds` | `120.0` | Value must be a finite number between 0.1 and 3600. Wall-clock budget for an isolated fit and resampling. |
+| `worker_memory_mib` | `2048` | Value must be a whole number between 256 and 65536. Windows job memory limit for an isolated worker in MiB. |
+| `worker_threads` | `4` | Value must be a whole number between 1 and 64. Maximum SimpleITK threads in the isolated worker. |
 | `center_xyz` | `[]` | Physical XY or XYZ rotation center. Empty uses the fixed grid center. |
 | `initial_rotation_degrees` | `[]` | One angle in 2D or the angles about X, Y and Z in 3D. Empty uses zero. |
 | `rotation_order` | `"xyz"` | `xyz`, `yxz` Order of applied rotations in 3D. Has no effect in 2D. |
@@ -18283,6 +18291,10 @@ Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
 | `maximum_step` | `0.0` | Value must be a finite number at least 0. Maximum estimated step in physical units. Zero uses the native estimate. |
 | `outside_value` | `0.0` | Value must be a finite number. Intensity written outside the moving image after resampling. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match each mask grid and, in same ticket mode, its image ticket. |
+| `execution_mode` | `"in_process"` | `in_process`, `isolated` Use the app process or a supervised worker. |
+| `worker_timeout_seconds` | `120.0` | Value must be a finite number between 0.1 and 3600. Wall-clock budget for an isolated fit and resampling. |
+| `worker_memory_mib` | `2048` | Value must be a whole number between 256 and 65536. Windows job memory limit for an isolated worker in MiB. |
+| `worker_threads` | `4` | Value must be a whole number between 1 and 64. Maximum SimpleITK threads in the isolated worker. |
 | `center_xyz` | `[]` | Physical XY or XYZ rotation center. Empty uses the fixed grid center. |
 | `initial_rotation_degrees` | `[]` | One angle in 2D or the angles about X, Y and Z in 3D. Empty uses zero. |
 | `rotation_order` | `"xyz"` | `xyz`, `yxz` Order of applied rotations in 3D. Has no effect in 2D. |
@@ -18325,6 +18337,10 @@ Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
 | `maximum_step` | `0.0` | Value must be a finite number at least 0. Maximum estimated step in physical units. Zero uses the native estimate. |
 | `outside_value` | `0.0` | Value must be a finite number. Intensity written outside the moving image after resampling. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match each mask grid and, in same ticket mode, its image ticket. |
+| `execution_mode` | `"in_process"` | `in_process`, `isolated` Use the app process or a supervised worker. |
+| `worker_timeout_seconds` | `120.0` | Value must be a finite number between 0.1 and 3600. Wall-clock budget for an isolated fit and resampling. |
+| `worker_memory_mib` | `2048` | Value must be a whole number between 256 and 65536. Windows job memory limit for an isolated worker in MiB. |
+| `worker_threads` | `4` | Value must be a whole number between 1 and 64. Maximum SimpleITK threads in the isolated worker. |
 
 ## Resample medical image to reference (`sitk.resample`)
 

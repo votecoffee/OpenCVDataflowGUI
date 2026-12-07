@@ -125,8 +125,9 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
   are available for translation, rigid, similarity and affine fits, with per-level
   metric diagnostics and a combined work budget. Live progress goes to block
   diagnostics and registration cooperates with the graph's Stop request.
-  Isolated training workers with hard limits and reproducible persisted
-  transforms remain.
+  [Isolated workers](simpleitk.md#run-registration-in-an-isolated-worker) add
+  termination on Stop or timeout, configurable native threads and a Windows
+  job memory limit. Reproducible persisted transforms remain.
 - [ ] SI-29: B-spline/deformable registration, displacement fields, Jacobian/quality
   diagnostics, inverse transforms where available and composite-transform persistence.
 - [ ] SI-30: Apply trained transforms to images, labels, physical points and overlays

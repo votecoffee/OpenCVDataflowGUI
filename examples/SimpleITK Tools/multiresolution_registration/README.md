@@ -9,6 +9,10 @@ to see the fixed grid, metric and optimizer stop condition for each level.
 Select the registration block and open **Results → Block diagnostics**
 to follow progress while the graph runs in Debug or Balanced.
 
+Set **Execution mode** to **Isolated** if you want Stop to terminate
+native work during pyramid setup. The [worker settings](../../../docs/simpleitk.md#run-registration-in-an-isolated-worker)
+also let you set a timeout and thread limit.
+
 The fitted fixed-to-moving offset is within **0.001 mm** of
 `[-9, 7, -5]` in this example. Applying it to the shifted label map
 raises label 1 Dice from **0.000 to 0.979**. The initial shift crops some
