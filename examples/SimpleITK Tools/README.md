@@ -14,6 +14,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | Folder | Projects and review points |
 | --- | --- |
 | [Read paired DICOM MRI series](dicom_series/README.md) | Select two Series Instance UIDs from a shared folder and review physically ordered volumes. |
+| [Restore medical metadata from a verified sidecar](metadata_sidecar/README.md) | Compare a NIfTI header read with the same pixels and the original tags restored from verified JSON. |
 | [Benchmark registration on PROTEAS MRI](proteas_benchmark/README.md) | Recover known shifts across contrasts and visits, then score the held-out labels. |
 | [Register and score medical labels](registration_toolblock/README.md) | Import a typed registration ToolBlock and replay a paired-volume batch with per-case scores. |
 | [Inspect an MRI volume](mri_processing/README.md) | Start here to compare native previews of an original scan, Gaussian smoothing and an intensity mask. |

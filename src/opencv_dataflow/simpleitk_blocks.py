@@ -73,6 +73,12 @@ from .simpleitk_registration import (
     MedicalSimilarityRegistration,
     MedicalTranslationRegistration,
 )
+from .simpleitk_sidecars import (
+    medical_file_reader,
+    medical_file_suffix,
+    publish_medical_pair,
+    read_medical_pair,
+)
 from .simpleitk_transforms import (
     ComposeMedicalTransforms,
     LoadMedicalTransform,
@@ -108,48 +114,62 @@ def file_path(block):
 class ReadMedicalImage(MedicalTool):
     type_id, title, block_type, subtype = "input.simpleitk", "Read medical image", "Input", "I/O"
     inputs = ()
-    defaults = {"path": "", "path_base": "project"}
-    parameter_choices = {"path_base": ("project", "working_directory")}
+    defaults = {"path": "", "path_base": "project", "metadata_sidecar": "ignore"}
+    parameter_choices = {
+        "path_base": ("project", "working_directory"),
+        "metadata_sidecar": ("ignore", "require"),
+    }
     parameter_help = {
         "path": "Single 2D/3D medical image, such as NIfTI, MetaImage or NRRD. "
-        "Use Read DICOM series for a directory of single-frame DICOM slices."
+        "Use Read DICOM series for a directory of single-frame DICOM slices.",
+        "metadata_sidecar": "Require a matching .sitk.json file and restore its exact metadata.",
     }
     preview_safe = False
 
     def process(self, inputs):
         sitk = sitk_module()
-        reader = sitk.ImageFileReader()
-        reader.SetFileName(str(file_path(self)))
-        reader.ReadImageInformation()
-        dtype = pixel_types().get(reader.GetPixelID())
-        if dtype is None:
-            raise ValidationError("Only real scalar/vector medical images are supported")
-        check_allocation(list(reader.GetSize()), reader.GetNumberOfComponents(), dtype.itemsize)
-        return self.wrapped_result(reader.Execute())
+        path = file_path(self)
+        if self.parameters["metadata_sidecar"] == "require":
+            native, receipt = read_medical_pair(sitk, path)
+            result = self.wrapped_result(native)
+            result.outputs["info"]["sidecar"] = receipt
+            return result
+        return self.wrapped_result(medical_file_reader(sitk, path).Execute())
 
 
 class WriteMedicalImage(MedicalTool):
     type_id, title, block_type, subtype = "output.simpleitk", "Write medical image", "Output", "I/O"
-    defaults = {"path": "", "path_base": "project", "compression": True}
+    defaults = {"path": "", "path_base": "project", "compression": True, "metadata_sidecar": False}
     parameter_choices = {"path_base": ("project", "working_directory")}
     parameter_help = {
         "path": "New single-file .nii/.nii.gz/.mha/.nrrd destination; existing "
-        "files are preserved. Physical geometry is written by SimpleITK."
+        "files are preserved. Physical geometry is written by SimpleITK.",
+        "metadata_sidecar": "Also save exact geometry and string tags bound to the image SHA-256.",
     }
     preview_safe = parallel_safe = False
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        if type(p["metadata_sidecar"]) is not bool:
+            raise ValidationError("Metadata sidecar must be a checkbox value", "metadata_sidecar")
 
     def process(self, inputs):
         sitk = sitk_module()
         image = require_medical(inputs["image"])
         path = file_path(self)
-        suffix = ".nii.gz" if path.name.lower().endswith(".nii.gz") else path.suffix.lower()
-        if suffix not in (".nii", ".nii.gz", ".mha", ".nrrd"):
-            raise ValidationError(
-                "Use a single-file .nii, .nii.gz, .mha or .nrrd destination", "path"
-            )
+        suffix = medical_file_suffix(path)
         if path.exists():
             raise FileExistsError(f"Destination already exists: {path}")
+        metadata = None
+        if self.parameters["metadata_sidecar"]:
+            metadata = image_metadata(image)
+            image = sitk.Image(image)
+            # Preserve string tags in JSON instead of asking the file codec to encode them.
+            for key in image.GetMetaDataKeys():
+                image.EraseMetaData(key)
         temporary = None
+        info = {"path": str(path), "written": True}
         try:
             with NamedTemporaryFile(
                 dir=path.parent, prefix=".simpleitk-", suffix=suffix, delete=False
@@ -158,11 +178,14 @@ class WriteMedicalImage(MedicalTool):
             sitk.WriteImage(image, str(temporary), bool(self.parameters["compression"]))
             if temporary.stat().st_size > MAX_BYTES:
                 raise ValidationError("Encoded medical image exceeded 256 MiB")
-            os.link(temporary, path)  # Atomic exclusive publication; never replace another file.
+            if metadata is not None:
+                info["sidecar"] = publish_medical_pair(sitk, temporary, path, metadata)
+            else:
+                os.link(temporary, path)  # Atomic exclusive publication.
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
-        return Result({"image": inputs["image"], "info": {"path": str(path), "written": True}})
+        return Result({"image": inputs["image"], "info": info})
 
 
 class MedicalToOpenCV(MedicalTool):

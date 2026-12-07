@@ -43,8 +43,9 @@ physical grid construction and medical image interoperability.
   It verifies slice positions, in-plane spacing, orientation and series
   identity, and reports ordered per-slice metadata. The paired MRI example
   checks decoded samples against the corresponding public NIfTI crops.
-- [ ] SI-14: Lossless metadata sidecars bound to image hashes, conflict-safe paired
-  publication/recovery and exact geometry/tag reload for restrictive file formats.
+- [x] SI-14: [Bound metadata sidecars](simpleitk.md#save-and-restore-bound-medical-metadata)
+  preserve exact medical geometry and string tags, verify the encoded image bytes,
+  and recover an interrupted publication when the repeated write matches the receipt.
 - [ ] SI-15: Finite volume/image sets, filename tickets, paired label/reference inputs
   and deterministic replay with per-case reports. The
   [headless paired-case runner](<../examples/SimpleITK Tools/registration_toolblock/README.md#run-paired-cases-headlessly>)

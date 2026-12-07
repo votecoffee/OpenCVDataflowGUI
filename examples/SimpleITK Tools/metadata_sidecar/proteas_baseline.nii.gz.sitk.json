@@ -1,0 +1,46 @@
+{
+  "image": {
+    "bytes": 30200,
+    "sha256": "8a1941dbe5a3a2f9673cd3dc8ff3047c8535a3aa9080be9a84e66f118a6ba00c"
+  },
+  "metadata": {
+    "components": 1,
+    "dimension": 3,
+    "direction_xyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "model": "simpleitk_metadata_v1",
+    "origin_xyz": [
+      116.0,
+      -123.0,
+      82.0
+    ],
+    "pixel_type": "16-bit signed integer",
+    "size_xyz": [
+      64,
+      56,
+      7
+    ],
+    "spacing_xyz": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "tags": {
+      "0008|0060": "MR",
+      "0008|103e": "PROTEAS P40 baseline",
+      "0020|000e": "2.25.312635768893582507217573511969156430838",
+      "source_note": "PROTEAS P40 baseline MRI\nOriginal voxel spacing: 1 mm"
+    }
+  },
+  "model": "simpleitk_file_metadata_v1",
+  "revision": "332b8b598516c10b3a6e9883ae6300671afa0f213f46401cf49d7110c85a66ec"
+}

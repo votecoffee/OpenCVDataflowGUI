@@ -108,6 +108,30 @@ Use **SimpleITK to OpenCV** to choose a different slice, select a component or
 wire an ordinary OpenCV image. Use **Write medical image** to save native data.
 [Try the real MRI example](<../examples/SimpleITK Tools/mri_processing/README.md>).
 
+## Save and restore bound medical metadata
+
+Enable **Metadata sidecar** on **Write medical image** to save a
+`<image filename>.sitk.json` receipt alongside a new single-file
+NIfTI, MetaImage or NRRD image. The sidecar contains the complete
+native image geometry and string tags, the encoded file's byte count
+and SHA-256, and a revision covering the receipt contents. Paired
+writes store string tags in the sidecar. The image file carries the
+pixel samples and the geometry supported by the selected codec.
+
+Set **Metadata sidecar** to **Require** on **Read medical image**.
+The reader verifies a private snapshot of the encoded bytes, checks
+the decoded sample layout and restores the geometry and tags from the
+receipt. Keep the two files together. A missing image or sidecar, or a
+mismatched fingerprint, produces a validation error before the reader
+emits an image. The default **Ignore** mode uses the native file header.
+
+The writer publishes the sidecar first and the image last and
+preserves existing files. If publication stops between the two
+steps, repeat the identical write to complete the pair. A retry
+requires the same encoded image bytes and metadata. A conflicting
+receipt must be reviewed or saved under a new filename.
+[Example with native and verified reads](<../examples/SimpleITK Tools/metadata_sidecar/README.md>).
+
 ## Split a medical image into intensity classes
 
 **Medical Multi-Otsu threshold** (`sitk.multi_otsu`) fits multiple cuts to a
@@ -996,7 +1020,7 @@ image's geometry and pixel-type fields describe the current result.
 Medical file formats have their own dictionary restrictions: NIfTI does not preserve arbitrary
 tags, and the tested native MHA/NRRD readers rename colon-delimited keys. In-memory
 tag preservation and native pixel/physical-grid file round trips are tested
-separately. Lossless bound metadata sidecars are a roadmap item.
+separately. Use a verified sidecar for exact geometry and tag restoration.
 
 ## Ground-truth examples and measurement scope
 
@@ -1020,4 +1044,4 @@ integer label types. Fractional probability maps are rejected.
 
 The [medical roadmap](simpleitk-roadmap.md) records the qualified processing,
 registration, acquisition and review workflows. Remaining acquisition work
-covers bound metadata sidecars, native volume replay, and tiled and 4D data.
+covers native volume replay, and tiled and 4D data.

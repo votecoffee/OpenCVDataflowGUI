@@ -648,6 +648,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Benchmark registration on PROTEAS MRI](<SimpleITK Tools/proteas_benchmark/README.md>) | Recover known physical shifts across contrasts and visits, and measure reference-label overlap. |
 | [Register and score medical labels](<SimpleITK Tools/registration_toolblock/README.md>) | Import a reusable registration ToolBlock or replay paired volumes with per-case scores. |
 | [Read paired DICOM MRI series](<SimpleITK Tools/dicom_series/README.md>) | Choose a Series Instance UID and reconstruct a volume from physically ordered slices. |
+| [Restore medical metadata from a verified sidecar](<SimpleITK Tools/metadata_sidecar/README.md>) | Verify NIfTI bytes before restoring the original geometry and tags. |
 | [Recover a local MRI deformation](<SimpleITK Tools/bspline_registration/README.md>) | Fit a local B-spline deformation and apply the resulting physical displacement to expert labels. |
 | [Inspect MRI deformation quality](<SimpleITK Tools/jacobian_diagnostics/README.md>) | Measure a displacement field and review regions outside the allowed determinant range. |
 | [Invert a known MRI displacement](<SimpleITK Tools/inverse_displacement/README.md>) | Recover the original grid with a reverse field and inspect round-trip coverage. |
