@@ -278,6 +278,7 @@ _NATIVE_NAMES = {
     "sitk.morphology": ("BinaryErode", "GrayscaleDilate", "morphological opening", "closing"),
     "sitk.connected_components": ("ConnectedComponentImageFilter", "RelabelComponentImageFilter"),
     "sitk.label_boundaries": ("Hausdorff", "boundary distance", "surface Dice", "cKDTree"),
+    "sitk.label_select": ("include labels", "exclude labels", "segmentation mask"),
     "sitk.label_statistics": (
         "LabelShapeStatisticsImageFilter",
         "LabelIntensityStatisticsImageFilter",

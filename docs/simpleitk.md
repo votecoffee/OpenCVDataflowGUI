@@ -38,6 +38,7 @@ which extra to install.
 | `sitk.region_grow` | Grow regions from voxel or physical seeds using threshold, neighborhood, or confidence criteria |
 | `sitk.fast_marching` | Propagate a front through a speed image and return arrival times and a reached mask |
 | `sitk.geodesic_contour` | Evolve a mask or signed level set toward edges in a 2D or 3D image |
+| `sitk.label_select` | Keep or exclude exact label IDs and emit a binary mask |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -81,6 +82,28 @@ units. **Info** gives fitted and classified sample counts and a count for
 each class, including empty classes.
 [SimpleITK Multi-Otsu](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1OtsuMultipleThresholdsImageFilter.html)
 · [MRI intensity classes example](<../examples/SimpleITK Tools/multi_otsu/README.md>).
+
+## Select labels and create a mask
+
+Connect a scalar integer 2D or 3D segmentation to **Labels** on **Select
+medical labels** (`sitk.label_select`). Enter the IDs to keep in
+**Label IDs**, or choose **Exclude** to keep the other foreground IDs.
+An empty list keeps all foreground. **Background label** must fit the
+input pixel type and is always omitted from the selection.
+
+The **Image** output preserves the input pixel type and retained IDs.
+Removed samples take the configured background value. The UInt8 **Mask**
+output uses one for each retained sample and zero elsewhere. Both keep the
+label image's grid, tags, and ticket. To restrict the selection, wire a
+same-grid integer **Mask** with nonzero values in the eligible region.
+**Same ticket** also checks known tickets. **Physical grid** allows a fixed
+mask to be reused across tickets.
+
+**Count** reports the retained sample count. **Info** lists the number of
+eligible samples for each requested ID and identifies absent IDs. Enable
+**Require all labels** to mark a result failed when a requested ID is absent.
+The tool still produces the partial selection and mask for review.
+[MRI label selection example](<../examples/SimpleITK Tools/label_selection/README.md>).
 
 ## Resample an image onto a reference grid
 

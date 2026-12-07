@@ -80,8 +80,9 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   final mask and RMS change. The MRI example compares overlap before and after.
 - [ ] SI-24: [Native Multi-Otsu](simpleitk.md#split-a-medical-image-into-intensity-classes)
   supports full-image and masked fitting, with class counts and a real MRI example.
-  Label selection, label voting/fusion, general masking and label-safe
-  composition remain.
+  [Label selection](simpleitk.md#select-labels-and-create-a-mask) keeps or
+  excludes exact IDs and creates a medical mask. Label voting/fusion,
+  general masking and label-safe composition remain.
 - [x] SI-25: [Native per-label physical measurements](simpleitk.md#measure-label-shape-and-intensity)
   include shape and intensity statistics, surface estimates, centroids, index
   and oriented boxes, and principal axes. The real MRI example measures

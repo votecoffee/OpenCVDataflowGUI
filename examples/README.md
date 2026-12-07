@@ -628,6 +628,7 @@ measurements. Install the optional `simpleitk` extra in the app environment.
 | [Trace arrival times from an MRI seed](<SimpleITK Tools/fast_marching/README.md>) | Compute arrival times and overlay the region reached within a time limit. |
 | [Evolve an MRI contour toward edges](<SimpleITK Tools/geodesic_contour/README.md>) | Evolve a starting region with a native geodesic level set and compare the result to expert labels. |
 | [Split MRI intensities into classes](<SimpleITK Tools/multi_otsu/README.md>) | Compare whole-volume and masked Multi-Otsu fits and color the class labels on one slice. |
+| [Select expert MRI labels](<SimpleITK Tools/label_selection/README.md>) | Keep or exclude expert labels to produce separate label images, binary masks, and MRI overlays. |
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |

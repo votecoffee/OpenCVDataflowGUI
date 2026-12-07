@@ -17812,6 +17812,24 @@ Inputs: `image` (sitk), `reference` (sitk).
 | `geometry_tolerance` | `1e-06` | Value must be a finite number between 0 and 0.001. Absolute tolerance for spacing/origin/direction. No implicit registration or resampling is performed. |
 | `allow_integral_float` | `true` | Accept floating label files only when every voxel is finite and exactly a whole number. Probability maps are rejected. |
 
+## Select medical labels (`sitk.label_select`)
+
+Image processing / Segmentation
+
+Inputs: `labels` (sitk), `mask` (sitk, optional).
+
+Input `labels` — Scalar integer labels on a 2D or 3D medical grid.
+
+Input `mask` — Optional same-grid integer mask. Nonzero samples are eligible for selection.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `label_ids` | `[]` | Up to 512 IDs to include or exclude. Empty keeps all foreground. |
+| `background_label` | `0` | Background ID in the label image. Removed samples take this value. |
+| `mode` | `"include"` | `include`, `exclude` Include keeps the listed IDs. Exclude keeps the other foreground IDs. |
+| `require_all_labels` | `false` | Fail the result if a listed ID is absent in the selection domain. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
 ## Measure medical label shape and intensity (`sitk.label_statistics`)
 
 Image processing / Measurements

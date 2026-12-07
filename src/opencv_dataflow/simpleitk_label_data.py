@@ -58,8 +58,7 @@ def compact_labels(array, ids, mask):
     return compact.reshape(array.shape)
 
 
-def validate_label_settings(p):
-    background, ids = p["background_label"], p["label_ids"]
+def validate_label_ids(background, ids):
     if type(background) is not int or not -(2**63) <= background < 2**64:
         raise ValidationError("Background must be an integer label ID", "background_label")
     if (
@@ -72,6 +71,10 @@ def validate_label_settings(p):
         raise ValidationError(
             f"Use up to {MAX_LABELS} distinct nonbackground integer IDs", "label_ids"
         )
+
+
+def validate_label_settings(p):
+    validate_label_ids(p["background_label"], p["label_ids"])
     unit = p["length_unit"]
     if not isinstance(unit, str) or not unit.strip() or len(unit) > 64:
         raise ValidationError("Enter a length unit of up to 64 characters", "length_unit")

@@ -24,6 +24,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Trace arrival times from an MRI seed](fast_marching/README.md) | Use an intensity-defined speed image and review the section reached by a time limit. |
 | [Evolve an MRI contour toward edges](geodesic_contour/README.md) | Initialize from fast marching, inspect the evolved contour and measure overlap against expert labels. |
 | [Split MRI intensities into classes](multi_otsu/README.md) | Compare the thresholds and counts from whole-volume and masked Multi-Otsu fits. |
+| [Select expert MRI labels](label_selection/README.md) | Keep anterior label 1, isolate the posterior region by exclusion, and compare both on the same MRI slice. |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |
