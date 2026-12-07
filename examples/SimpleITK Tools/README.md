@@ -37,6 +37,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Recover a known MRI similarity transform](similarity_registration/README.md) | Recover a uniform scale change along with rotation and translation. |
 | [Refine a known MRI affine transform](affine_registration/README.md) | Use a similarity fit to start affine registration and recover different axis scales and shear. |
 | [Start MRI registration from landmarks](landmark_registration/README.md) | Convert voxel landmarks to physical points, fit a weighted transform and refine it from intensities. |
+| [Register a larger MRI shift from coarse to fine](multiresolution_registration/README.md) | Compare a single-resolution fit with a three-level pyramid, then verify label recovery. |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |

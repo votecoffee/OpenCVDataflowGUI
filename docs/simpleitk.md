@@ -367,6 +367,30 @@ reference** for a separate image or label map on the moving grid.
 [SimpleITK affine transform](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1AffineTransform.html)
 · [Known-affine MRI example](<../examples/SimpleITK Tools/affine_registration/README.md>).
 
+## Register medical images from coarse to fine
+
+Translation, rigid, similarity and affine registration share a pyramid
+schedule. Set **Shrink factors** in coarse-to-fine order, such as
+`[4, 2, 1]`, and supply one **Smoothing sigma** per level, such as
+`[2, 1, 0]`. The sigma units can be physical units or voxels. A zero
+skips smoothing. Include a shrink factor of 1 to evaluate the metric at
+full size in the final level. Projects with the default schedule use
+one level at full resolution without smoothing.
+
+**Iterations** limits optimizer updates per level. With **Regular** or
+**Random** sampling, **Sampling fractions per level** can override the
+common fraction. **All** uses the entire level grid before masking.
+The block checks the coarsest grid size and the combined work across
+levels. The fitted transform always resamples the original moving
+intensities onto the full fixed grid.
+
+**Info → Levels** records each level's grid, sampling fraction, iteration
+count, metric values, valid points and stop condition. Compare metric
+values within the same level because smoothing, voxel sampling and
+overlap can change between levels.
+[SimpleITK registration overview](https://simpleitk.readthedocs.io/en/latest/registrationOverview.html)
+· [Coarse-to-fine MRI example](<../examples/SimpleITK Tools/multiresolution_registration/README.md>).
+
 ## Initialize registration from paired landmarks
 
 **Initialize medical registration from landmarks** (`sitk.register_landmarks`)

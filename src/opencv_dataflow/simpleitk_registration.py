@@ -30,11 +30,80 @@ _ESTIMATION = {"never": "Never", "once": "Once", "each_iteration": "EachIteratio
 _MIN_POSITIVE = math.nextafter(0.0, 1.0)
 _MAX_METRIC_VOXELS = 8_000_000
 _MAX_SAMPLE_ITERATIONS = 200_000_000
+_MAX_RESOLUTION_LEVELS = 16
+_SIGMA_RANGE = NumericRange(0.0)
+_FRACTION_RANGE = NumericRange(_MIN_POSITIVE, 1.0)
 
 
 def _physical_center(image):
     center = [(size - 1) / 2 for size in image.GetSize()]
     return np.asarray(image.TransformContinuousIndexToPhysicalPoint(center))
+
+
+def _validate_level_values(values, count, limits, label, field):
+    if not isinstance(values, list) or len(values) != count:
+        raise ValidationError(f"Supply one {label.lower()} per shrink factor", field)
+    for value in values:
+        if type(value) not in (int, float):
+            raise ValidationError(f"{label} must be numeric", field)
+        limits.check(value, label, field)
+
+
+def _resolution_levels(p, fixed, moving):
+    fixed_size = fixed.GetSize()
+    moving_size = moving.GetSize()
+    minimum_axis_size = 4 if p["interpolation"] == "bspline" or any(p["smoothing_sigmas"]) else 2
+    if min((*fixed_size, *moving_size)) < minimum_axis_size:
+        raise ValidationError(
+            f"Registration needs at least {minimum_axis_size} voxels on each image axis",
+            "fixed",
+            "moving",
+        )
+    factors = p["shrink_factors"]
+    if any(size // factors[0] < 2 for size in fixed_size):
+        raise ValidationError(
+            "The coarsest level needs at least two voxels on each fixed-image axis",
+            "shrink_factors",
+        )
+    sampling_field = (
+        "sampling_fractions_per_level" if p["sampling_fractions_per_level"] else "sampling_fraction"
+    )
+    if p["sampling"] == "all":
+        fractions = [1.0] * len(factors)
+    else:
+        fractions = p["sampling_fractions_per_level"] or [p["sampling_fraction"]] * len(factors)
+    levels = []
+    for index, (factor, sigma, fraction) in enumerate(
+        zip(factors, p["smoothing_sigmas"], fractions, strict=True)
+    ):
+        shrunk_size = [size // factor for size in fixed_size]
+        nominal_samples = math.prod(shrunk_size) * float(fraction)
+        if nominal_samples < 1:
+            raise ValidationError(
+                f"Sampling selects fewer than one nominal voxel at level {index + 1}",
+                sampling_field,
+            )
+        levels.append(
+            {
+                "index": index,
+                "shrink_factor": factor,
+                "smoothing_sigma": float(sigma),
+                "fixed_size_xyz": shrunk_size,
+                "sampling_fraction": float(fraction),
+                "planned_samples": math.ceil(nominal_samples),
+                "initial_metric": None,
+                "iterations": 0,
+            }
+        )
+    total_samples = sum(level["planned_samples"] for level in levels)
+    if (
+        max(fixed.GetNumberOfPixels(), moving.GetNumberOfPixels()) > _MAX_METRIC_VOXELS
+        or total_samples * int(p["iterations"]) > _MAX_SAMPLE_ITERATIONS
+    ):
+        raise ValidationError(
+            "Registration work budget exceeded; crop or reduce sampling, levels or iterations"
+        )
+    return levels
 
 
 class _MedicalRegistration(Block, ABC):
@@ -59,8 +128,12 @@ class _MedicalRegistration(Block, ABC):
         "initial_offset_xyz": [],
         "metric": "mean_squares",
         "histogram_bins": 40,
+        "shrink_factors": [1],
+        "smoothing_sigmas": [0.0],
+        "smoothing_sigma_units": "physical",
         "sampling": "all",
         "sampling_fraction": 0.25,
+        "sampling_fractions_per_level": [],
         "sampling_seed": 1,
         "interpolation": "linear",
         "learning_rate": 1.0,
@@ -76,6 +149,7 @@ class _MedicalRegistration(Block, ABC):
     parameter_choices = {
         "initialization": ("geometry_centers", "explicit_offset"),
         "metric": _METRICS,
+        "smoothing_sigma_units": ("physical", "voxels"),
         "sampling": tuple(_SAMPLING),
         "interpolation": tuple(_INTERPOLATION),
         "learning_rate_estimation": tuple(_ESTIMATION),
@@ -83,7 +157,7 @@ class _MedicalRegistration(Block, ABC):
     }
     parameter_ranges = {
         "histogram_bins": NumericRange(8, 256, whole=True),
-        "sampling_fraction": NumericRange(_MIN_POSITIVE, 1.0),
+        "sampling_fraction": _FRACTION_RANGE,
         "sampling_seed": NumericRange(1, 2**32 - 1, whole=True),
         "learning_rate": NumericRange(_MIN_POSITIVE),
         "min_step": NumericRange(_MIN_POSITIVE),
@@ -98,13 +172,19 @@ class _MedicalRegistration(Block, ABC):
         "initial_offset_xyz": "Starting fixed-to-moving XY or XYZ offset. Empty starts at zero.",
         "metric": "Choose mean squares, correlation or Mattes mutual information.",
         "histogram_bins": "Histogram bin count for Mattes mutual information.",
+        "shrink_factors": "One to sixteen integer factors in coarse-to-fine order.",
+        "smoothing_sigmas": "One nonnegative Gaussian sigma per level. Zero skips smoothing.",
+        "smoothing_sigma_units": "Interpret smoothing sigmas in physical units or voxels.",
         "sampling": "All voxel centers, regular sampling or seeded random sampling.",
         "sampling_fraction": "Fraction used with regular or random sampling.",
+        "sampling_fractions_per_level": (
+            "Optional fractions for regular or random sampling. Empty uses one fraction throughout."
+        ),
         "sampling_seed": "Seed used with regular or random sampling.",
         "interpolation": "Interpolator used for metric evaluation and final intensity resampling.",
         "learning_rate": "Starting optimizer step size.",
         "min_step": "Stop when the optimizer step becomes smaller than this value.",
-        "iterations": "Maximum optimizer iterations at the current resolution.",
+        "iterations": "Maximum optimizer iterations at each resolution.",
         "relaxation_factor": "Factor used to reduce the step when the search direction changes.",
         "gradient_tolerance": "Stop when the gradient magnitude is below this value.",
         "learning_rate_estimation": "When the native optimizer estimates the learning rate.",
@@ -131,6 +211,29 @@ class _MedicalRegistration(Block, ABC):
         offset = p["initial_offset_xyz"]
         if offset != []:
             medical_coordinate_rows([offset], "initial_offset_xyz")
+        factors = p["shrink_factors"]
+        if (
+            not isinstance(factors, list)
+            or not 1 <= len(factors) <= _MAX_RESOLUTION_LEVELS
+            or any(type(factor) is not int or not 1 <= factor <= 2**32 - 1 for factor in factors)
+            or any(coarse < fine for coarse, fine in zip(factors, factors[1:], strict=False))
+        ):
+            raise ValidationError(
+                "Supply one to sixteen positive integer shrink factors in coarse-to-fine order",
+                "shrink_factors",
+            )
+        _validate_level_values(
+            p["smoothing_sigmas"], len(factors), _SIGMA_RANGE, "Smoothing sigma", "smoothing_sigmas"
+        )
+        per_level_fractions = p["sampling_fractions_per_level"]
+        if not isinstance(per_level_fractions, list) or per_level_fractions:
+            _validate_level_values(
+                per_level_fractions,
+                len(factors),
+                _FRACTION_RANGE,
+                "Sampling fraction",
+                "sampling_fractions_per_level",
+            )
         if p["learning_rate_estimation"] == "never" and float(p["min_step"]) > float(
             p["learning_rate"]
         ):
@@ -169,7 +272,7 @@ class _MedicalRegistration(Block, ABC):
             )
         return mask
 
-    def _fit(self, sitk, fixed, moving, masks, transform):
+    def _fit(self, sitk, fixed, moving, masks, transform, levels):
         p = self.parameters
         operator = sitk.ImageRegistrationMethod()
         metric = p["metric"]
@@ -179,12 +282,20 @@ class _MedicalRegistration(Block, ABC):
             operator.SetMetricAsCorrelation()
         else:
             operator.SetMetricAsMattesMutualInformation(int(p["histogram_bins"]))
+        operator.SetShrinkFactorsPerLevel(p["shrink_factors"])
+        operator.SetSmoothingSigmasPerLevel(p["smoothing_sigmas"])
+        operator.SetSmoothingSigmasAreSpecifiedInPhysicalUnits(
+            p["smoothing_sigma_units"] == "physical"
+        )
         sampling = p["sampling"]
         operator.SetMetricSamplingStrategy(getattr(operator, _SAMPLING[sampling]))
         if sampling != "all":
-            operator.SetMetricSamplingPercentage(
-                float(p["sampling_fraction"]), int(p["sampling_seed"])
-            )
+            seed = int(p["sampling_seed"])
+            if p["sampling_fractions_per_level"]:
+                fractions = [level["sampling_fraction"] for level in levels]
+                operator.SetMetricSamplingPercentagePerLevel(fractions, seed)
+            else:
+                operator.SetMetricSamplingPercentage(float(p["sampling_fraction"]), seed)
         fixed_mask, moving_mask = masks
         if fixed_mask is not None:
             operator.SetMetricFixedMask(fixed_mask)
@@ -203,35 +314,53 @@ class _MedicalRegistration(Block, ABC):
             float(p["maximum_step"]),
         )
         operator.SetInitialTransform(transform, inPlace=True)
-        first_metric = None
-        updates = 0
+
+        def finish_level(level):
+            level.update(
+                metric_value=float(operator.GetMetricValue()),
+                metric_valid_points=int(operator.GetMetricNumberOfValidPoints()),
+                stop_condition=operator.GetOptimizerStopConditionDescription(),
+            )
+
+        def record_transition():
+            # At a new level's event, the optimizer still holds the preceding level's result.
+            index = int(operator.GetCurrentLevel())
+            if index:
+                finish_level(levels[index - 1])
 
         def record_iteration():
-            nonlocal first_metric, updates
-            if updates == 0:
-                first_metric = float(operator.GetMetricValue())
-            updates += 1
+            level = levels[int(operator.GetCurrentLevel())]
+            if level["iterations"] == 0:
+                level["initial_metric"] = float(operator.GetMetricValue())
+            level["iterations"] += 1
 
+        operator.AddCommand(sitk.sitkMultiResolutionIterationEvent, record_transition)
         operator.AddCommand(sitk.sitkIterationEvent, record_iteration)
-        operator.Execute(fixed, moving)
-        operator.RemoveAllCommands()
-        value = float(operator.GetMetricValue())
-        points = int(operator.GetMetricNumberOfValidPoints())
-        if not points or not math.isfinite(value):
-            raise ValidationError(
-                "Registration found no finite metric on overlapping points", "fixed", "moving"
-            )
-        if first_metric is not None and not math.isfinite(first_metric):
-            raise ValidationError(
-                "Registration started with a nonfinite metric", "initial_offset_xyz"
-            )
+        try:
+            operator.Execute(fixed, moving)
+            finish_level(levels[-1])
+        finally:
+            operator.RemoveAllCommands()
+        for level in levels:
+            if not level["metric_valid_points"] or not math.isfinite(level["metric_value"]):
+                raise ValidationError(
+                    f"Registration found no finite metric on overlapping points at level "
+                    f"{level['index'] + 1}",
+                    "fixed",
+                    "moving",
+                )
+            first_metric = level["initial_metric"]
+            if first_metric is not None and not math.isfinite(first_metric):
+                raise ValidationError("Registration started a level with a nonfinite metric")
+        final = levels[-1]
         return {
             "metric": metric,
-            "initial_metric": first_metric,
-            "metric_value": value,
-            "metric_valid_points": points,
-            "iterations": updates,
-            "stop_condition": operator.GetOptimizerStopConditionDescription(),
+            "initial_metric": levels[0]["initial_metric"],
+            "metric_value": final["metric_value"],
+            "metric_valid_points": final["metric_valid_points"],
+            "iterations": sum(level["iterations"] for level in levels),
+            "stop_condition": final["stop_condition"],
+            "levels": levels,
         }
 
     def process(self, inputs):
@@ -243,27 +372,7 @@ class _MedicalRegistration(Block, ABC):
             raise ValidationError(
                 "Fixed and moving images must have the same dimension", "fixed", "moving"
             )
-        minimum_axis_size = 4 if p["interpolation"] == "bspline" else 2
-        if min((*fixed.GetSize(), *moving.GetSize())) < minimum_axis_size:
-            raise ValidationError(
-                f"Registration needs at least {minimum_axis_size} voxels on each axis",
-                "fixed",
-                "moving",
-            )
-        fraction = 1.0 if p["sampling"] == "all" else float(p["sampling_fraction"])
-        nominal_samples = fixed.GetNumberOfPixels() * fraction
-        if nominal_samples < 1:
-            raise ValidationError(
-                "Sampling fraction selects fewer than one nominal voxel", "sampling_fraction"
-            )
-        samples = math.ceil(nominal_samples)
-        if (
-            max(fixed.GetNumberOfPixels(), moving.GetNumberOfPixels()) > _MAX_METRIC_VOXELS
-            or samples * int(p["iterations"]) > _MAX_SAMPLE_ITERATIONS
-        ):
-            raise ValidationError(
-                "Registration work budget exceeded; crop or reduce sampling or iterations"
-            )
+        levels = _resolution_levels(p, fixed, moving)
 
         fixed = medical_float_input(sitk, fixed)
         moving = medical_float_input(sitk, moving)
@@ -277,7 +386,7 @@ class _MedicalRegistration(Block, ABC):
         initial_matrix, _ = self._transform_fields(sitk, transform)
         if not np.isfinite(initial_matrix).all():
             raise ValidationError("Initial transform must be finite")
-        info = self._fit(sitk, fixed, moving, masks, transform)
+        info = self._fit(sitk, fixed, moving, masks, transform, levels)
         matrix, model_fields = self._transform_fields(sitk, transform)
         if not np.isfinite(matrix).all():
             raise ValidationError("Registration returned a nonfinite transform")
@@ -308,7 +417,8 @@ class _MedicalRegistration(Block, ABC):
             initial_transform=initial_matrix.tolist(),
             initial_offset_xyz=initial_matrix[:-1, -1].tolist(),
             sampling=p["sampling"],
-            sampling_fraction=fraction,
+            sampling_fraction=levels[-1]["sampling_fraction"],
+            smoothing_sigma_units=p["smoothing_sigma_units"],
             sampling_seed=int(p["sampling_seed"]),
             **model_fields,
         )

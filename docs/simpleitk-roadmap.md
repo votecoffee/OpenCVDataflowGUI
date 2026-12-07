@@ -121,8 +121,10 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
   [Landmark initialization](simpleitk.md#initialize-registration-from-paired-landmarks)
   fits paired physical coordinates with per-pair weights and residuals.
   The affine block accepts an initial matrix from a landmark or intensity fit.
-- [ ] SI-28: Multiresolution registration schedules and bounded training workers,
-  progress/cancellation reporting and reproducible persisted transforms.
+- [ ] SI-28: [Multiresolution registration schedules](simpleitk.md#register-medical-images-from-coarse-to-fine)
+  are available for translation, rigid, similarity and affine fits, with per-level
+  metric diagnostics and a combined work budget. Bounded training workers,
+  live progress and cancellation, and reproducible persisted transforms remain.
 - [ ] SI-29: B-spline/deformable registration, displacement fields, Jacobian/quality
   diagnostics, inverse transforms where available and composite-transform persistence.
 - [ ] SI-30: Apply trained transforms to images, labels, physical points and overlays

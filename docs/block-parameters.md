@@ -18161,13 +18161,17 @@ Input `initial_transform` — Optional starting fixed-to-moving matrix from a pr
 | `initial_offset_xyz` | `[]` | Starting fixed-to-moving XY or XYZ offset. Empty starts at zero. |
 | `metric` | `"mean_squares"` | `mean_squares`, `correlation`, `mattes_mi` Choose mean squares, correlation or Mattes mutual information. |
 | `histogram_bins` | `40` | Value must be a whole number between 8 and 256. Histogram bin count for Mattes mutual information. |
+| `shrink_factors` | `[1]` | One to sixteen integer factors in coarse-to-fine order. |
+| `smoothing_sigmas` | `[0.0]` | One nonnegative Gaussian sigma per level. Zero skips smoothing. |
+| `smoothing_sigma_units` | `"physical"` | `physical`, `voxels` Interpret smoothing sigmas in physical units or voxels. |
 | `sampling` | `"all"` | `all`, `regular`, `random` All voxel centers, regular sampling or seeded random sampling. |
 | `sampling_fraction` | `0.25` | Value must be a finite number between 4.94066e-324 and 1. Fraction used with regular or random sampling. |
+| `sampling_fractions_per_level` | `[]` | Optional fractions for regular or random sampling. Empty uses one fraction throughout. |
 | `sampling_seed` | `1` | Value must be a whole number between 1 and 4.29497e+09. Seed used with regular or random sampling. |
 | `interpolation` | `"linear"` | `linear`, `bspline` Interpolator used for metric evaluation and final intensity resampling. |
 | `learning_rate` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting optimizer step size. |
 | `min_step` | `0.001` | Value must be a finite number at least 4.94066e-324. Stop when the optimizer step becomes smaller than this value. |
-| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at the current resolution. |
+| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at each resolution. |
 | `relaxation_factor` | `0.5` | Value must be a finite number between 4.94066e-324 and 1. Factor used to reduce the step when the search direction changes. |
 | `gradient_tolerance` | `1e-06` | Value must be a finite number at least 0. Stop when the gradient magnitude is below this value. |
 | `learning_rate_estimation` | `"never"` | `never`, `once`, `each_iteration` When the native optimizer estimates the learning rate. |
@@ -18221,13 +18225,17 @@ Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
 | `initial_offset_xyz` | `[]` | Starting translation at the rotation center in explicit offset mode. |
 | `metric` | `"mean_squares"` | `mean_squares`, `correlation`, `mattes_mi` Choose mean squares, correlation or Mattes mutual information. |
 | `histogram_bins` | `40` | Value must be a whole number between 8 and 256. Histogram bin count for Mattes mutual information. |
+| `shrink_factors` | `[1]` | One to sixteen integer factors in coarse-to-fine order. |
+| `smoothing_sigmas` | `[0.0]` | One nonnegative Gaussian sigma per level. Zero skips smoothing. |
+| `smoothing_sigma_units` | `"physical"` | `physical`, `voxels` Interpret smoothing sigmas in physical units or voxels. |
 | `sampling` | `"all"` | `all`, `regular`, `random` All voxel centers, regular sampling or seeded random sampling. |
 | `sampling_fraction` | `0.25` | Value must be a finite number between 4.94066e-324 and 1. Fraction used with regular or random sampling. |
+| `sampling_fractions_per_level` | `[]` | Optional fractions for regular or random sampling. Empty uses one fraction throughout. |
 | `sampling_seed` | `1` | Value must be a whole number between 1 and 4.29497e+09. Seed used with regular or random sampling. |
 | `interpolation` | `"linear"` | `linear`, `bspline` Interpolator used for metric evaluation and final intensity resampling. |
 | `learning_rate` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting optimizer step size. |
 | `min_step` | `0.001` | Value must be a finite number at least 4.94066e-324. Stop when the optimizer step becomes smaller than this value. |
-| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at the current resolution. |
+| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at each resolution. |
 | `relaxation_factor` | `0.5` | Value must be a finite number between 4.94066e-324 and 1. Factor used to reduce the step when the search direction changes. |
 | `gradient_tolerance` | `1e-06` | Value must be a finite number at least 0. Stop when the gradient magnitude is below this value. |
 | `learning_rate_estimation` | `"never"` | `never`, `once`, `each_iteration` When the native optimizer estimates the learning rate. |
@@ -18258,13 +18266,17 @@ Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
 | `initial_offset_xyz` | `[]` | Starting translation at the rotation center in explicit offset mode. |
 | `metric` | `"mean_squares"` | `mean_squares`, `correlation`, `mattes_mi` Choose mean squares, correlation or Mattes mutual information. |
 | `histogram_bins` | `40` | Value must be a whole number between 8 and 256. Histogram bin count for Mattes mutual information. |
+| `shrink_factors` | `[1]` | One to sixteen integer factors in coarse-to-fine order. |
+| `smoothing_sigmas` | `[0.0]` | One nonnegative Gaussian sigma per level. Zero skips smoothing. |
+| `smoothing_sigma_units` | `"physical"` | `physical`, `voxels` Interpret smoothing sigmas in physical units or voxels. |
 | `sampling` | `"all"` | `all`, `regular`, `random` All voxel centers, regular sampling or seeded random sampling. |
 | `sampling_fraction` | `0.25` | Value must be a finite number between 4.94066e-324 and 1. Fraction used with regular or random sampling. |
+| `sampling_fractions_per_level` | `[]` | Optional fractions for regular or random sampling. Empty uses one fraction throughout. |
 | `sampling_seed` | `1` | Value must be a whole number between 1 and 4.29497e+09. Seed used with regular or random sampling. |
 | `interpolation` | `"linear"` | `linear`, `bspline` Interpolator used for metric evaluation and final intensity resampling. |
 | `learning_rate` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting optimizer step size. |
 | `min_step` | `0.001` | Value must be a finite number at least 4.94066e-324. Stop when the optimizer step becomes smaller than this value. |
-| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at the current resolution. |
+| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at each resolution. |
 | `relaxation_factor` | `0.5` | Value must be a finite number between 4.94066e-324 and 1. Factor used to reduce the step when the search direction changes. |
 | `gradient_tolerance` | `1e-06` | Value must be a finite number at least 0. Stop when the gradient magnitude is below this value. |
 | `learning_rate_estimation` | `"never"` | `never`, `once`, `each_iteration` When the native optimizer estimates the learning rate. |
@@ -18296,13 +18308,17 @@ Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
 | `initial_offset_xyz` | `[]` | Starting fixed-to-moving XY or XYZ offset. Empty starts at zero. |
 | `metric` | `"mean_squares"` | `mean_squares`, `correlation`, `mattes_mi` Choose mean squares, correlation or Mattes mutual information. |
 | `histogram_bins` | `40` | Value must be a whole number between 8 and 256. Histogram bin count for Mattes mutual information. |
+| `shrink_factors` | `[1]` | One to sixteen integer factors in coarse-to-fine order. |
+| `smoothing_sigmas` | `[0.0]` | One nonnegative Gaussian sigma per level. Zero skips smoothing. |
+| `smoothing_sigma_units` | `"physical"` | `physical`, `voxels` Interpret smoothing sigmas in physical units or voxels. |
 | `sampling` | `"all"` | `all`, `regular`, `random` All voxel centers, regular sampling or seeded random sampling. |
 | `sampling_fraction` | `0.25` | Value must be a finite number between 4.94066e-324 and 1. Fraction used with regular or random sampling. |
+| `sampling_fractions_per_level` | `[]` | Optional fractions for regular or random sampling. Empty uses one fraction throughout. |
 | `sampling_seed` | `1` | Value must be a whole number between 1 and 4.29497e+09. Seed used with regular or random sampling. |
 | `interpolation` | `"linear"` | `linear`, `bspline` Interpolator used for metric evaluation and final intensity resampling. |
 | `learning_rate` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting optimizer step size. |
 | `min_step` | `0.001` | Value must be a finite number at least 4.94066e-324. Stop when the optimizer step becomes smaller than this value. |
-| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at the current resolution. |
+| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at each resolution. |
 | `relaxation_factor` | `0.5` | Value must be a finite number between 4.94066e-324 and 1. Factor used to reduce the step when the search direction changes. |
 | `gradient_tolerance` | `1e-06` | Value must be a finite number at least 0. Stop when the gradient magnitude is below this value. |
 | `learning_rate_estimation` | `"never"` | `never`, `once`, `each_iteration` When the native optimizer estimates the learning rate. |
