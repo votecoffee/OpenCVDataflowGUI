@@ -58,6 +58,11 @@ physical grid construction and medical image interoperability.
   [linked viewer](simpleitk.md#browse-linked-slices) supports clicking, scrolling
   and voxel-index navigation in the same completed volume.
 - [ ] SI-18: Streaming/tiled volumes, work/memory budgets and explicit 4D/time/channel support.
+  - [x] [Bounded 3D MetaImage tile replay](simpleitk.md#replay-medical-volume-tiles)
+    reads one native tile at a time with clipped halos, source-grid metadata,
+    tile and decoded-byte budgets, and scalar or vector samples.
+  - [ ] Trim and assemble tile results using physical core bounds and qualify other streamable volume formats.
+  - [ ] Select 4D time frames and record their source-axis and component semantics.
 
 Exit: a public multi-series or multi-volume dataset replays without changing patient,
 series, slice or physical-frame associations; metadata exports remain bound to the

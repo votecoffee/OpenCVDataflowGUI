@@ -302,6 +302,7 @@ _NATIVE_NAMES = {
     "sitk.map_points": ("transform landmarks", "transfer physical coordinates", "map points"),
     "input.simpleitk_cases": ("medical volume set", "MRI cases", "paired labels", "replay"),
     "input.simpleitk_dicom_series": ("DICOM", "GDCM", "medical series", "DICOM slices"),
+    "input.simpleitk_tiles": ("medical volume", "MetaImage", "streaming", "tiles", "halo"),
     "sitk.label_statistics": (
         "LabelShapeStatisticsImageFilter",
         "LabelIntensityStatisticsImageFilter",

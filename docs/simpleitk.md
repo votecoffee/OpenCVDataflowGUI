@@ -20,6 +20,7 @@ which extra to install.
 | `input.simpleitk` | Read a single 2D image or 3D volume using native medical I/O |
 | `input.simpleitk_cases` | [Replay an ordered medical case set](#replay-paired-medical-volumes) with one ticket per row |
 | `input.simpleitk_dicom_series` | Select and read a checked DICOM stack on its native physical grid |
+| `input.simpleitk_tiles` | [Stream bounded volume tiles](#replay-medical-volume-tiles) from an uncompressed MetaImage |
 | `output.simpleitk` | Exclusively create a new `.nii`, `.nii.gz`, `.mha` or `.nrrd` file |
 | `sitk.to_opencv` | Extract a 2D scalar/color image or a selected physical volume slice; expose bridge metadata |
 | `sitk.from_opencv` | Reconstruct a medical image using attached or explicitly wired bridge metadata |
@@ -139,6 +140,38 @@ shows the case and reference label overlays and reports overlap for each ticket.
 Use `opencv-dataflow-api run <project> --all-images --report <new-file.json>`
 to capture per-case results. For sets over 1,000 rows, set `--max-runs` at
 least as high as the number of rows.
+
+## Replay medical volume tiles
+
+Add **SimpleITK → I/O → Replay medical volume tiles**. Select an
+uncompressed binary 3D `.mha` file with its pixel payload stored inline.
+The block reads the file header, checks that the native reader supports
+streaming and checks the entire tile plan before decoding the first tile.
+[SimpleITK ImageFileReader](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageFileReader.html).
+
+Set **Tile size XYZ** to the core size in voxels. Set **Halo XYZ** to the
+number of extra voxels to read on each side. Core and halo bounds clip to
+the source volume. Each activation produces one tile, with X advancing
+fastest, then Y, then Z. **Run All** replays the grid from the beginning.
+**Continuous** loops and **Reset Flow State** reopens the source. The
+default ticket is the filename followed by `#tile=` and a one-based index.
+If the source file changes during replay, reset before running it again.
+
+The native **Image** output contains the tile plus halo. Its spacing,
+direction, scalar or vector type and physical origin come from the source
+grid. **Info** reports the source grid, zero-based XYZ core and read bounds,
+the core offset inside the output, and decoded byte counts. The same
+document travels in the image's `medical_tile` payload. Use the core bounds
+when counting or assembling results so overlapping halo voxels contribute
+only once.
+
+**Maximum tiles** caps the work count. **Maximum tile MiB** caps each
+expanded tile's decoded samples. **Maximum replay MiB** caps the sum of
+decoded samples for one traversal, including overlapping reads. These
+budgets measure sample bytes. Application previews, runtime copies and
+native overhead contribute separately to process memory.
+The [tiled PROTEAS MRI example](<../examples/SimpleITK Tools/tiled_mri/README.md>)
+replays eight tiles on a physical grid.
 
 ## Preview native outputs
 
@@ -1086,5 +1119,5 @@ for finite whole numbers. Turn off **Allow integral float** to require native
 integer label types. Fractional probability maps are rejected.
 
 The [medical roadmap](simpleitk-roadmap.md) records the qualified processing,
-registration, acquisition and review workflows. Remaining acquisition work
-covers native volume replay, and tiled and 4D data.
+registration, acquisition and review workflows. Remaining acquisition
+work includes tile assembly and explicit 4D and time-axis selection.

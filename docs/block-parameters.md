@@ -9399,6 +9399,24 @@ Ticket mode and fixed value are common inspector controls.
 | `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum error in physical slice positions and spacing in mm. |
 | `extra_tags` | `[]` | Up to 16 public DICOM keys in lowercase group\|element notation. |
 
+## Replay medical volume tiles (`input.simpleitk_tiles`)
+
+Input / I/O
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | 3D binary .mha with an uncompressed inline LOCAL payload. |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `tile_size_xyz` | `[128, 128, 32]` | Core width, height and depth in voxels. Edge tiles are clipped. |
+| `halo_xyz` | `[0, 0, 0]` | Extra voxels on both sides of each core axis, clipped at the source boundary. |
+| `maximum_tiles` | `4096` | Value must be a whole number between 1 and 4096. Reject the grid before reading pixels if it needs more tile reads. |
+| `maximum_tile_mib` | `32` | Value must be a whole number between 1 and 256. Maximum decoded sample bytes for one tile, including its halo. |
+| `maximum_replay_mib` | `4096` | Value must be a whole number between 1 and 65536. Maximum decoded sample bytes for one full traversal. |
+| `repeat` | `"stop"` | `stop`, `loop` Stop after the last tile or loop. Reset flow state to reopen the source. |
+
 ## Synthetic stereo / RGB-D (`input.stereo_demo`)
 
 Input / Depth and RGB-D

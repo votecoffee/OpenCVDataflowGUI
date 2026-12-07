@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "PROTEAS MRI tile replay",
+      "description": "PROTEAS P40 baseline T1 MRI by Flouri and contributors. CC BY 4.0, doi:10.5281/zenodo.23171182. This smaller crop is stored as uncompressed MetaImage to read it one physical tile at a time.",
+      "parameters": {},
+      "position": [
+        0.0,
+        0.0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tiles",
+      "type": "input.simpleitk_tiles",
+      "name": "Read overlapping MRI tiles",
+      "description": "Read an uncompressed 3D MetaImage as bounded tiles with optional overlap.",
+      "parameters": {
+        "path": "proteas_baseline_tile_crop.mha",
+        "path_base": "project",
+        "tile_size_xyz": [
+          24,
+          18,
+          6
+        ],
+        "halo_xyz": [
+          2,
+          2,
+          1
+        ],
+        "maximum_tiles": 16,
+        "maximum_tile_mib": 1,
+        "maximum_replay_mib": 1,
+        "repeat": "stop"
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.review_plane",
+      "name": "Review physical plane through tile",
+      "description": "Sample a 3D medical volume and review labels and physical landmarks on the plane.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 28,
+        "height": 22,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "auto",
+        "window_lower": 0.0,
+        "window_upper": 255.0,
+        "label": 1,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    }
+  ],
+  "connections": [
+    {
+      "source": "tiles",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    }
+  ]
+}
