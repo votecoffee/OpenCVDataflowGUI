@@ -18177,6 +18177,30 @@ Input `initial_transform` — Optional starting fixed-to-moving matrix from a pr
 | `initial_transform` | `[]` | Starting 3×3 or 4×4 homogeneous fixed-to-moving matrix. A connected initial transform takes priority. Empty uses the initialization mode. |
 | `center_xyz` | `[]` | Physical XY or XYZ optimizer pivot. Empty uses the fixed grid center. |
 
+## Initialize medical registration from landmarks (`sitk.register_landmarks`)
+
+Image processing / Geometry
+
+Inputs: `fixed` (sitk), `moving` (sitk), `fixed_points` (data, optional), `moving_points` (data, optional).
+
+Input `fixed` — Reference image and physical frame of the fixed landmarks.
+
+Input `moving` — Moving image and physical frame of the moving landmarks.
+
+Input `fixed_points` — Physical rows or a SimpleITK physical-coordinate document.
+
+Input `moving_points` — Corresponding physical rows or a SimpleITK physical-coordinate document.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `model` | `"rigid"` | `translation`, `rigid`, `similarity`, `affine` Use translation, rigid, similarity or affine fitting in the image dimension. |
+| `fixed_points_xyz` | `[]` | Ordered fixed-image physical XY or XYZ rows when the port is unwired. |
+| `moving_points_xyz` | `[]` | Ordered moving-image physical XY or XYZ rows when the port is unwired. |
+| `fixed_frame_id` | `""` | Frame name for fixed coordinate documents. Blank uses the fixed image. |
+| `moving_frame_id` | `""` | Frame name for moving coordinate documents. Blank uses the moving image. |
+| `weights` | `[]` | One weight per pair. Zero excludes a pair. Empty uses equal weights. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Same ticket compares each point list to its corresponding image. |
+
 ## Register medical rigid transform (`sitk.register_rigid`)
 
 Image processing / Geometry

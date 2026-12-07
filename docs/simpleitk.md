@@ -52,6 +52,7 @@ which extra to install.
 | `sitk.register_rigid` | Estimate physical rotation and translation in 2D or 3D |
 | `sitk.register_similarity` | Estimate uniform scale, rotation and translation in 2D or 3D |
 | `sitk.register_affine` | Estimate nonuniform scale, shear, rotation and translation in 2D or 3D |
+| `sitk.register_landmarks` | Fit an initial physical transform from corresponding points |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 | `sitk.label_statistics` | Per-label physical size, centroid, principal axes, box, surface and intensity measurements |
 | `sitk.label_boundaries` | Per-label overlap, physical size error and symmetric boundary distances |
@@ -365,6 +366,31 @@ Wire the fitted **Transform** directly to **Resample medical image to
 reference** for a separate image or label map on the moving grid.
 [SimpleITK affine transform](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1AffineTransform.html)
 · [Known-affine MRI example](<../examples/SimpleITK Tools/affine_registration/README.md>).
+
+## Initialize registration from paired landmarks
+
+**Initialize medical registration from landmarks** (`sitk.register_landmarks`)
+fits a fixed-to-moving matrix from ordered pairs. Connect the reference
+and moving images and supply the same features in the same order. Enter
+physical XY or XYZ rows in the parameters or wire them to each points
+port. For voxel indices, use **Voxel index to physical point** with each
+image first. The initializer checks the frame of each coordinate
+document and, in **Same ticket** mode, compares each points ticket
+with its associated image when both tickets are known.
+
+**Translation** needs one included pair. **Rigid** and **Similarity**
+need two distinct pairs in 2D or three noncollinear pairs in 3D.
+**Affine** needs three noncollinear pairs in 2D or four noncoplanar
+pairs in 3D. Spread landmarks across the region you want to align.
+**Weights** are optional and default to equal weight. A zero excludes
+that pair from the fit. **Residuals** reports the distance error for
+every pair, and **Info** reports the weighted RMS and largest included
+error in physical units.
+
+Wire **Transform** to **Initial transform** on **Register medical
+affine transform** for intensity refinement. It also connects directly
+to **Transform** on **Resample medical image to reference**.
+[Landmark-initialized MRI example](<../examples/SimpleITK Tools/landmark_registration/README.md>).
 
 ## Resample an image onto a reference grid
 

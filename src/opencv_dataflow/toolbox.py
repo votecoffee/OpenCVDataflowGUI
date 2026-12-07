@@ -291,6 +291,7 @@ _NATIVE_NAMES = {
     "sitk.register_translation": ("ImageRegistrationMethod", "translation alignment", "Mattes MI"),
     "sitk.register_rigid": ("ImageRegistrationMethod", "Euler2DTransform", "Euler3DTransform"),
     "sitk.register_affine": ("ImageRegistrationMethod", "AffineTransform", "shear"),
+    "sitk.register_landmarks": ("landmark initializer", "point pairs", "physical registration"),
     "sitk.register_similarity": ("Similarity2DTransform", "Similarity3DTransform", "uniform scale"),
     "sitk.label_statistics": (
         "LabelShapeStatisticsImageFilter",

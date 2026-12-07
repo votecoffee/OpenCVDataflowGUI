@@ -44,6 +44,7 @@ from .simpleitk_label_composition import MedicalLabelCompose
 from .simpleitk_label_selection import MedicalLabelSelect
 from .simpleitk_label_statistics import MedicalLabelStatistics
 from .simpleitk_label_voting import MedicalLabelVote
+from .simpleitk_landmarks import MedicalLandmarkRegistration
 from .simpleitk_masking import MedicalApplyMask
 from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_multi_otsu import MedicalMultiOtsu
@@ -984,6 +985,7 @@ SIMPLEITK_BLOCKS = (
     MedicalRigidRegistration,
     MedicalSimilarityRegistration,
     MedicalAffineRegistration,
+    MedicalLandmarkRegistration,
     MedicalMorphology,
     MedicalConnectedComponents,
     MedicalRegionGrow,
