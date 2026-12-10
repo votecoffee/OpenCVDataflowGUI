@@ -6,6 +6,12 @@ single trained edge set. Open **Results** to see its fitted projections, found
 and missing edges, and datum pose. The next input is blank and yields zero
 matches. The other matcher shows the historical captured-view fit.
 
+Open the trainer on **One parallax edge model** and select either of its
+saved captures on **Train**. The preview shows its aligned crop and the
+tracked edges. Use **Remove selected capture** and teach a replacement to
+try a new field. **Restore trained captures** returns to the original set
+before staging. Save As carries the trained capture set into the new project.
+
 To train the field yourself, open the trainer on **One presentation** in
 [project.json](project.json). Open the two files `assets/teach-left.png` and
 `assets/teach-right.png` on **Inspect**, one at a time. For each scene, use
