@@ -48,6 +48,13 @@ Presentation 2. Repeat with Reference and Presentation 3. Use **Compare on
 separate images…** with the interpolation tray before applying. The overlays
 show the same datum for every presentation, with the edges used by each fit.
 
+Select the tray in that comparison and choose **Edit expected datums…**.
+Paste the [known X/Y locations](assets/interpolation-datums.txt) and set
+tolerance to 2 source pixels. Both recipes find all six parts. The captured
+views place two within tolerance and the intermediate views place all six
+within tolerance. The exported report includes signed offsets and the
+largest placement error.
+
 In the **With intermediate views** trainer, turn on **Use intermediate views
 to recover misses** to compare the recovery policy. Run the interpolation tray
 with a result limit of six. The captured views reach six matches, so the
