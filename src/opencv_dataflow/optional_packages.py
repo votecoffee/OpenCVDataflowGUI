@@ -26,6 +26,7 @@ PACKAGE_BY_TOOL = {
     "open3d.voxel_cloud": "Open3D",
     "inspect.pupil_apriltags": "Pupil AprilTags",
     "input.pydicom_header": "pydicom",
+    "input.pydicom_frame": "pydicom",
     "input.geotiff": "Rasterio",
     "output.geotiff": "Rasterio",
     "cv.tesseract_ocr": "Tesseract",

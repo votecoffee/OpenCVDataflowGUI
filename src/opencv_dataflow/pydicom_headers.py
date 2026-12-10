@@ -11,7 +11,7 @@ from .tiff_page_access import file_stamp
 
 _INSTANCE_TAGS = (
     "SOPClassUID", "SOPInstanceUID", "StudyInstanceUID", "SeriesInstanceUID",
-    "FrameOfReferenceUID", "Modality", "InstanceNumber",
+    "FrameOfReferenceUID", "AnatomicalOrientationType", "Modality", "InstanceNumber",
 )
 _SAMPLE_TAGS = (
     "Rows", "Columns", "SamplesPerPixel", "PhotometricInterpretation", "PlanarConfiguration",
@@ -71,32 +71,28 @@ class _HeaderWindow:
         return self.stream.read(size)
 
 
-def _read_header(path, limit):
+def _read_header(stream, limit):
     from pydicom.datadict import tag_for_keyword
     from pydicom.filereader import read_dataset, read_preamble
 
-    with path.open("rb", buffering=0) as stream:
-        stamp = file_stamp(os.fstat(stream.fileno()))
-        header = _HeaderWindow(stream, limit)
-        read_preamble(header, force=False)
-        meta = read_dataset(
-            header, is_implicit_VR=False, is_little_endian=True,
-            stop_when=lambda tag, *_: tag.group != 0x0002,
+    header = _HeaderWindow(stream, limit)
+    read_preamble(header, force=False)
+    meta = read_dataset(
+        header, is_implicit_VR=False, is_little_endian=True,
+        stop_when=lambda tag, *_: tag.group != 0x0002,
+    )
+    syntax = meta.get("TransferSyntaxUID")
+    if syntax is None or not syntax.is_valid or not syntax.is_transfer_syntax:
+        raise ValidationError("DICOM file meta needs a recognized Transfer Syntax UID", "path")
+    if syntax.is_deflated:
+        raise ValidationError(
+            "Deflated datasets cannot be inspected with bounded header reads", "path"
         )
-        syntax = meta.get("TransferSyntaxUID")
-        if syntax is None or not syntax.is_valid or not syntax.is_transfer_syntax:
-            raise ValidationError("DICOM file meta needs a recognized Transfer Syntax UID", "path")
-        if syntax.is_deflated:
-            raise ValidationError(
-                "Deflated datasets cannot be inspected with bounded header reads", "path"
-            )
-        dataset = read_dataset(
-            header, is_implicit_VR=syntax.is_implicit_VR, is_little_endian=syntax.is_little_endian,
-            stop_when=lambda tag, *_: tag.group >= 0x7FE0,
-            specific_tags=[tag_for_keyword(name) for name in _READ_TAGS],
-        )
-        if file_stamp(path.stat()) != stamp:
-            raise ValidationError("DICOM file changed during header inspection", "path")
+    dataset = read_dataset(
+        header, is_implicit_VR=syntax.is_implicit_VR, is_little_endian=syntax.is_little_endian,
+        stop_when=lambda tag, *_: tag.group >= 0x7FE0,
+        specific_tags=[tag_for_keyword(name) for name in _READ_TAGS],
+    )
     for name in ("SOPClassUID", "SOPInstanceUID"):
         uid = dataset.get(name)
         if uid is None or not uid.is_valid or uid != meta.get("MediaStorage" + name):
@@ -184,10 +180,8 @@ def _available_fields(dataset, fields):
     return result
 
 
-class InspectDicomHeader(Block):
-    type_id, title = "input.pydicom_header", "Inspect DICOM header and frame"
+class DicomFileSource(Block):
     category, block_type, subtype = "Input", "Input", "Medical files"
-    description = "Read selected DICOM image and frame attributes from a Part 10 file."
     outputs = (Port("header", "data"), Port("frame", "data"))
     defaults = {"path": "", "path_base": "project", "frame_number": 1, "maximum_header_mib": 8}
     parameter_choices = {"path_base": ("project", "working_directory")}
@@ -212,8 +206,7 @@ class InspectDicomHeader(Block):
         if not isinstance(p["path"], str) or "\0" in p["path"]:
             raise ValidationError("Enter a DICOM file path", "path")
 
-    def process(self, inputs):
-        pydicom = _pydicom()
+    def _source_path(self):
         p = self.parameters
         if not p["path"].strip():
             raise ValidationError("Choose a DICOM file", "path")
@@ -226,21 +219,45 @@ class InspectDicomHeader(Block):
             path = self.project_dir / path
         if not path.is_file():
             raise ValidationError("Choose an existing DICOM file", "path")
-        dataset, syntax = _read_header(path, int(p["maximum_header_mib"]) * 1024**2)
+        return path
+
+    def _inspect(self, stream, path, version):
+        p = self.parameters
+        dataset, syntax = _read_header(stream, int(p["maximum_header_mib"]) * 1024**2)
         samples = _available_fields(dataset, _SAMPLE_TAGS)
         if any(samples.get(key, 0) < 1 for key in ("Rows", "Columns")):
             raise ValidationError("DICOM image needs positive Rows and Columns", "path")
         frame = _frame_info(dataset, int(p["frame_number"]))
         header = {
             "model": "dicom_header_v1",
-            "backend": {"name": "pydicom", "version": pydicom.__version__},
+            "backend": {"name": "pydicom", "version": version},
             "filename": path.name,
             "instance": _available_fields(dataset, _INSTANCE_TAGS),
             "transfer_syntax": {"uid": str(syntax), "name": syntax.name},
             "stored_samples": samples,
             "frame_count": frame["frame_count"],
         }
+        return header, frame, syntax
+
+    def process(self, inputs):
+        pydicom = _pydicom()
+        path = self._source_path()
+        with path.open("rb", buffering=0) as stream:
+            stamp = file_stamp(os.fstat(stream.fileno()))
+            header, frame, syntax = self._inspect(stream, path, pydicom.__version__)
+            outputs = {"header": header, "frame": frame}
+            payloads = self._read_pixels(stream, syntax, outputs)
+            if file_stamp(path.stat()) != stamp:
+                raise ValidationError("DICOM file changed during acquisition", "path")
         return Result(
-            {"header": header, "frame": frame},
+            outputs, payloads=payloads,
             message=f"{path.name} · frame {frame['frame_number']}/{frame['frame_count']}",
         )
+
+    def _read_pixels(self, stream, syntax, outputs):
+        return {}
+
+
+class InspectDicomHeader(DicomFileSource):
+    type_id, title = "input.pydicom_header", "Inspect DICOM header and frame"
+    description = "Read selected DICOM image and frame attributes from a Part 10 file."

@@ -1,0 +1,146 @@
+"""Decode one bounded native monochrome DICOM frame onto its patient grid."""
+
+import os
+import struct
+
+import numpy as np
+
+from .core import Port
+from .parameter_validation import NumericRange, ValidationError
+from .pydicom_headers import DicomFileSource
+from .simpleitk_image import MedicalImage, check_allocation, sitk_module
+
+
+def _patient_grid(instance, attributes):
+    orientation_type = instance.get("AnatomicalOrientationType", "BIPED")
+    if orientation_type != "BIPED":
+        raise ValidationError("DICOM decoding requires BIPED patient coordinates", "path")
+    position = attributes.get("ImagePositionPatient")
+    orientation = attributes.get("ImageOrientationPatient")
+    pixel_spacing = attributes.get("PixelSpacing")
+    if position is None or orientation is None or pixel_spacing is None:
+        raise ValidationError("DICOM frame requires position, orientation and pixel spacing", "path")
+    if min(pixel_spacing) <= 0:
+        raise ValidationError("DICOM frame pixel spacing must be positive", "path")
+    geometry_spacing = attributes.get("SpacingBetweenSlices")
+    z_spacing = geometry_spacing if geometry_spacing is not None else 1.0
+    if z_spacing <= 0:
+        raise ValidationError("DICOM Spacing Between Slices must be positive", "path")
+    x, y = np.asarray(orientation).reshape(2, 3)
+    axes = np.stack((x, y))
+    if not np.allclose(axes @ axes.T, np.eye(2), rtol=0, atol=1e-5):
+        raise ValidationError("DICOM frame orientation needs perpendicular unit directions", "path")
+    x = x / np.linalg.norm(x)
+    z = np.cross(x, y)
+    z /= np.linalg.norm(z)
+    y = np.cross(z, x)
+    direction = np.column_stack((x, y, z)).ravel().tolist()
+    return position, [pixel_spacing[1], pixel_spacing[0], z_spacing], direction
+
+
+def _pixel_header(stream, syntax, expected_size, bits):
+    endian = "<" if syntax.is_little_endian else ">"
+    element = stream.read(8)
+    if len(element) != 8 or struct.unpack_from(endian + "HH", element) != (0x7FE0, 0x0010):
+        raise ValidationError("DICOM file needs native integer Pixel Data", "path")
+    if syntax.is_implicit_VR:
+        length, = struct.unpack_from(endian + "I", element, 4)
+        vr = "OW"
+    else:
+        vr = {b"OB": "OB", b"OW": "OW"}.get(element[4:6])
+        if vr is None or (vr == "OB" and bits > 8) or element[6:8] != b"\0\0":
+            raise ValidationError("DICOM Pixel Data needs a valid OB or OW element header", "path")
+        length_bytes = stream.read(4)
+        if len(length_bytes) != 4:
+            raise ValidationError("DICOM Pixel Data length is truncated", "path")
+        length, = struct.unpack(endian + "I", length_bytes)
+    if length == 0xFFFFFFFF or length != expected_size + expected_size % 2:
+        raise ValidationError(
+            "DICOM Pixel Data length does not match the declared frame layout", "path"
+        )
+    if stream.tell() + length > os.fstat(stream.fileno()).st_size:
+        raise ValidationError("DICOM Pixel Data is truncated", "path")
+    return vr
+
+
+class ReadDicomFrame(DicomFileSource):
+    type_id, title = "input.pydicom_frame", "Decode DICOM frame (stored samples)"
+    description = "Decode one native monochrome DICOM frame into a physical SimpleITK image."
+    outputs = (Port("image", "sitk"), *DicomFileSource.outputs)
+    defaults = {**DicomFileSource.defaults, "maximum_frame_mib": 64}
+    parameter_ranges = {
+        **DicomFileSource.parameter_ranges, "maximum_frame_mib": NumericRange(1, 128, whole=True),
+    }
+    parameter_help = {
+        **DicomFileSource.parameter_help,
+        "maximum_frame_mib": "Maximum stored byte count for the selected frame before decoding.",
+    }
+    output_help = {
+        **DicomFileSource.output_help,
+        "image": "A single-frame 3D SimpleITK image with stored integer samples on its LPS grid.",
+    }
+
+    def _read_pixels(self, stream, syntax, outputs):
+        from pydicom.pixels import get_decoder
+        from pydicom.uid import ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian
+
+        if syntax not in (ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian):
+            raise ValidationError(
+                "DICOM frame decoding requires an uncompressed native transfer syntax", "path"
+            )
+        header, frame = outputs["header"], outputs["frame"]
+        samples = header["stored_samples"]
+        rows, cols = samples["Rows"], samples["Columns"]
+        bits = samples.get("BitsAllocated", 0)
+        stored = samples.get("BitsStored", 0)
+        representation = samples.get("PixelRepresentation")
+        photometric = samples.get("PhotometricInterpretation")
+        if (
+            bits not in (8, 16, 32)
+            or not 1 <= stored <= bits
+            or samples.get("HighBit") != stored - 1
+            or representation not in (0, 1)
+            or samples.get("SamplesPerPixel") != 1
+            or photometric not in ("MONOCHROME1", "MONOCHROME2")
+        ):
+            raise ValidationError(
+                "DICOM frame requires native 8-, 16- or 32-bit monochrome integer samples", "path"
+            )
+        itemsize = bits // 8
+        check_allocation([cols, rows, 1], 1, itemsize)
+        frame_bytes = rows * cols * itemsize
+        if frame_bytes > int(self.parameters["maximum_frame_mib"]) * 1024**2:
+            raise ValidationError("DICOM frame exceeds Maximum frame MiB", "maximum_frame_mib")
+        attrs = frame["attributes"]
+        origin, spacing, direction = _patient_grid(header["instance"], attrs)
+        vr = _pixel_header(stream, syntax, frame_bytes * frame["frame_count"], bits)
+        sitk = sitk_module()
+        pixels, _ = get_decoder(syntax).as_array(
+            stream, index=frame["frame_number"] - 1, raw=True, rows=rows, columns=cols,
+            samples_per_pixel=1, photometric_interpretation=photometric, bits_allocated=bits,
+            bits_stored=stored, pixel_representation=representation,
+            number_of_frames=frame["frame_count"], pixel_keyword="PixelData", pixel_vr=vr,
+        )
+        if (
+            pixels.shape != (rows, cols)
+            or pixels.dtype.kind != ("i" if representation else "u")
+            or pixels.dtype.itemsize != itemsize
+        ):
+            raise ValidationError("Decoded DICOM pixels do not match the declared frame", "path")
+        pixels = pixels.astype(pixels.dtype.newbyteorder("="), copy=False)
+        native = sitk.GetImageFromArray(pixels[np.newaxis, ...])
+        native.SetOrigin(origin)
+        native.SetSpacing(spacing)
+        native.SetDirection(direction)
+        z_source = "SpacingBetweenSlices" if "SpacingBetweenSlices" in attrs else "singleton_1_mm"
+        frame.update({
+            "sample_domain": "stored",
+            "coordinate_system": "LPS",
+            "frame_of_reference_uid": header["instance"].get("FrameOfReferenceUID"),
+            "z_spacing_source": z_source,
+        })
+        payload = {"medical_dicom_frame": frame}
+        image = MedicalImage(native, payload)
+        frame["grid"] = image.describe()
+        outputs["image"] = image
+        return {"image": payload}

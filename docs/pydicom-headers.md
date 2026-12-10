@@ -26,6 +26,32 @@ reported as declared metadata. Patient names, patient IDs and arbitrary
 private tags are outside the output field list. Instance UIDs can still
 identify a study. [DICOM functional groups](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.html).
 
-Try the [PROTEAS comparison](<../examples/Optional packages/pydicom/README.md>).
-For pixel input from a classic single-frame series, use
+## Decode a frame into SimpleITK
+
+Install `.[pydicom,simpleitk]` and add **Optional packages → pydicom →
+Decode DICOM frame (stored samples)** (`input.pydicom_frame`). Select a
+Part 10 file and set the one-based **Frame number**. The block checks the
+declared pixel layout and reads only the requested frame. **Maximum frame
+MiB** bounds its stored byte count separately from the metadata read limit.
+
+The **Image** output is a scalar SimpleITK image with one Z plane on the
+patient's LPS grid. Origin is the first voxel center, X follows increasing
+columns and Y follows increasing rows. The **Frame** output includes the
+grid, reference-frame UID when present and the source of Z spacing. The block
+uses positive **Spacing Between Slices** when supplied and a reported 1 mm
+singleton spacing otherwise. **Slice Thickness** remains separate metadata.
+Wire the image to **Review a medical volume plane** or to a compatible
+SimpleITK tool. [DICOM image plane attributes](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.2.html).
+
+The frame preserves signed or unsigned 8-, 16- or 32-bit MONOCHROME1/2
+samples with the declared bit depth. Rescale and window tags remain metadata,
+and MONOCHROME1 sample values retain their stored polarity. The supported
+transfer syntaxes are Implicit VR Little Endian, Explicit VR Little Endian
+and Explicit VR Big Endian. Encapsulated compression, color images,
+bit-packed or floating-point pixels, and assembly of several frames into
+one volume remain outside this source's scope.
+[pydicom decoder API](https://pydicom.github.io/pydicom/3.0/reference/generated/pydicom.pixels.decoders.base.Decoder.html).
+
+Try the [PROTEAS examples](<../examples/Optional packages/pydicom/README.md>).
+For a classic single-frame series, use
 [Read DICOM series](simpleitk.md#read-a-dicom-series).

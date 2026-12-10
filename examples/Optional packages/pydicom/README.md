@@ -1,4 +1,4 @@
-# Compare classic and multi-frame DICOM headers
+# Inspect and decode DICOM frames
 
 Install `.[pydicom]` in the application environment. Open
 [compare_headers.json](compare_headers.json) and choose **Run Once**.
@@ -15,6 +15,17 @@ position, 82 mm.
 
 ```powershell
 opencv-dataflow-api run "examples/Optional packages/pydicom/compare_headers.json" --summary --report dicom-headers-report.json
+```
+
+## Decode the second MRI frame
+
+Install `.[pydicom,simpleitk]` and open [decode_frame.json](decode_frame.json).
+Choose **Run Once** and select **Review the MRI slice** to see the preview.
+The source reports a 64 × 56 × 1 image, patient Z = 83 mm and the original
+signed pixel values. Changing **Frame number** to 1 moves the plane to Z = 82 mm.
+
+```powershell
+opencv-dataflow-api run "examples/Optional packages/pydicom/decode_frame.json" --summary --report dicom-frame-report.json
 ```
 
 ## Attribution and fixture
