@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from opencv_dataflow import pydicom_volume
+from opencv_dataflow import pydicom_compressed, pydicom_volume
 from opencv_dataflow.assistant_api import ProjectSession
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.payloads import NO_VALUE
@@ -182,7 +182,7 @@ def test_rle_budgets_are_checked_before_fragment_payloads_are_read(
     def unexpected(*args, **kwargs):
         pytest.fail("RLE payload was read before the byte limits were checked")
 
-    monkeypatch.setattr(pydicom_volume, "read_rle_item", unexpected)
+    monkeypatch.setattr(pydicom_volume, "read_compressed_frame", unexpected)
     dataset = pydicom.dcmread(EXCERPT)
     dataset.file_meta.TransferSyntaxUID = pydicom.uid.RLELossless
     dataset.PixelData = pydicom.encaps.encapsulate([bytes(size) for size in sizes])
@@ -204,13 +204,13 @@ def test_malformed_later_rle_frame_never_emits_a_partial_volume(tmp_path, monkey
     pydicom.dcmwrite(path, dataset, enforce_file_format=True)
 
     sizes = []
-    decode = pydicom_volume.decode_rle_frame
+    decode = pydicom_compressed.decode_rle_frame
 
     def observe(fragment, options):
         sizes.append(len(fragment))
         return decode(fragment, options)
 
-    monkeypatch.setattr(pydicom_volume, "decode_rle_frame", observe)
+    monkeypatch.setattr(pydicom_compressed, "decode_rle_frame", observe)
     block = _volume(path)
     assert sizes == [len(first)]
     assert block.state == "error" and "row width" in block.error
@@ -219,14 +219,14 @@ def test_malformed_later_rle_frame_never_emits_a_partial_volume(tmp_path, monkey
 
 def test_rle_volume_can_cancel_between_frames_without_emitting_a_volume(monkeypatch):
     completed = []
-    decode = pydicom_volume.decode_rle_frame
+    decode = pydicom_volume.read_compressed_frame
 
-    def observe(fragment, options):
-        result = decode(fragment, options)
+    def observe(stream, syntax, items, options):
+        result = decode(stream, syntax, items, options)
         completed.append(result.shape)
         return result
 
-    monkeypatch.setattr(pydicom_volume, "decode_rle_frame", observe)
+    monkeypatch.setattr(pydicom_volume, "read_compressed_frame", observe)
     block = builtin_registry().create(
         "input.pydicom_volume", parameters={"path": str(EXAMPLE / "p40_two_frame_rle.dcm")},
     )

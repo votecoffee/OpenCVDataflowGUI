@@ -162,3 +162,125 @@ def test_missing_jpegls_codec_has_an_actionable_error(monkeypatch):
     monkeypatch.setattr(decoders, "JPEGLSLosslessDecoder", SimpleNamespace(available_plugins=()))
     block = _decode(JPEG_LS)
     assert block.state == "error" and 'pip install ".[dicom-jpegls]"' in block.error
+
+
+def _assemble_volume(path, **settings):
+    block = builtin_registry().create(
+        "input.pydicom_volume", parameters={"path": str(path), **settings},
+    )
+    block.execute({})
+    return block
+
+
+def _assemble_series(type_id, path, series_uid):
+    registry = builtin_registry()
+    inventory = registry.create(
+        "input.pydicom_inventory", parameters={"directory": str(path), "series_uid": str(series_uid)},
+    )
+    receipt = inventory.execute({})
+    assert inventory.state == "pass", inventory.error
+    block = registry.create(type_id, parameters={"directory": str(path)})
+    block.execute({"selected": receipt.outputs["selected"]})
+    assert block.state == "pass", block.error
+    return block.last_result.outputs
+
+
+def test_saved_jpegls_volume_replays_after_save_as_and_matches_native_voxels(tmp_path):
+    pytest.importorskip("gdcm")
+    copy = tmp_path / "volume.json"
+    original = EXAMPLE / "jpeg_ls/assemble_jpegls_volume.json"
+    with ProjectSession.open(original) as session:
+        session.save(copy)
+    with ProjectSession.open(copy) as session:
+        assert session.run()["passed"]
+        outputs = session.graph.blocks["volume"].last_result.outputs
+        expected = pydicom.pixels.pixel_array(NATIVE, raw=True)
+        np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
+        assert outputs["info"]["grid"]["size_xyz"] == [64, 56, 2]
+        assert [plane["frame_number"] for plane in outputs["planes"]] == [1, 2]
+
+
+def test_jpegls_volume_reorders_split_fragment_frames_by_patient_position(tmp_path):
+    pytest.importorskip("gdcm")
+    path = tmp_path / "split.dcm"
+    dataset = pydicom.dcmread(JPEG_LS)
+    frames = list(pydicom.encaps.generate_frames(dataset.PixelData))
+    _write(path, JPEG_LS, frames, parts=2)
+    reordered = pydicom.dcmread(path)
+    frame_groups = reordered.PerFrameFunctionalGroupsSequence
+    reordered.PerFrameFunctionalGroupsSequence = [frame_groups[1], frame_groups[0]]
+    pydicom.dcmwrite(path, reordered, enforce_file_format=True)
+    block = _assemble_volume(path)
+    assert block.state == "pass", block.error
+    outputs = block.last_result.outputs
+    expected = pydicom.pixels.pixel_array(NATIVE, raw=True)[::-1]
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
+    assert [plane["frame_number"] for plane in outputs["planes"]] == [2, 1]
+
+
+def test_classic_series_mixes_native_and_jpegls_without_changing_samples(tmp_path):
+    pytest.importorskip("gdcm")
+    baseline = CLASSIC.with_name("baseline-07.dcm")
+    first, _ = pydicom.encaps.generate_frames(pydicom.dcmread(JPEG_LS).PixelData)
+    _write(tmp_path / "encoded.dcm", baseline, [first], table="empty", parts=2)
+    (tmp_path / "native.dcm").write_bytes(CLASSIC.read_bytes())
+    series_uid = pydicom.dcmread(CLASSIC, stop_before_pixels=True).SeriesInstanceUID
+    outputs = _assemble_series("input.pydicom_series", tmp_path, series_uid)
+    expected = pydicom.pixels.pixel_array(NATIVE, raw=True)
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
+    assert [plane["transfer_syntax_uid"] for plane in outputs["planes"]] == [
+        pydicom.uid.JPEGLSLossless, pydicom.uid.ImplicitVRLittleEndian,
+    ]
+
+
+def test_enhanced_concatenation_mixes_jpegls_and_rle_parts(tmp_path):
+    pytest.importorskip("gdcm")
+    parts = EXAMPLE / "enhanced_concatenation/data"
+    first, _ = pydicom.encaps.generate_frames(pydicom.dcmread(JPEG_LS).PixelData)
+    _write(tmp_path / "part_b.dcm", parts / "part_b.dcm", [first], parts=3)
+    (tmp_path / "part_a.dcm").write_bytes((parts / "part_a.dcm").read_bytes())
+    series_uid = pydicom.dcmread(parts / "part_a.dcm", stop_before_pixels=True).SeriesInstanceUID
+    outputs = _assemble_series("input.pydicom_concatenation", tmp_path, series_uid)
+    expected = pydicom.pixels.pixel_array(NATIVE, raw=True)
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
+    assert [plane["concatenation_frame_number"] for plane in outputs["planes"]] == [1, 2]
+    assert [plane["transfer_syntax_uid"] for plane in outputs["planes"]] == [
+        pydicom.uid.JPEGLSLossless, pydicom.uid.RLELossless,
+    ]
+
+
+@pytest.mark.parametrize(
+    ("sizes", "limits", "message"),
+    [
+        ((1_048_578, 66), {"maximum_encoded_frame_mib": 1}, "Maximum encoded frame MiB"),
+        ((614_400, 614_400), {"maximum_encoded_volume_mib": 1}, "Maximum encoded volume MiB"),
+    ],
+)
+def test_jpegls_stack_caps_encoded_bytes_across_fragments_before_decoding(
+    tmp_path, monkeypatch, sizes, limits, message,
+):
+    from opencv_dataflow import pydicom_volume
+    from pydicom.pixels import decoders
+
+    def unexpected(*args):
+        pytest.fail("A fragment was decoded before the compressed byte limits were checked")
+
+    monkeypatch.setattr(
+        decoders, "JPEGLSLosslessDecoder", SimpleNamespace(available_plugins=("gdcm",)),
+    )
+    monkeypatch.setattr(pydicom_volume, "read_compressed_frame", unexpected)
+    path = tmp_path / "over_budget.dcm"
+    _write(path, JPEG_LS, [bytes(size) for size in sizes], parts=2)
+    block = _assemble_volume(path, **limits)
+    assert block.state == "error" and message in block.error
+    assert not block.current_emissions
+
+
+def test_malformed_later_jpegls_scan_does_not_emit_a_partial_volume(tmp_path):
+    pytest.importorskip("gdcm")
+    path = tmp_path / "bad.dcm"
+    first, second = pydicom.encaps.generate_frames(pydicom.dcmread(JPEG_LS).PixelData)
+    _write(path, JPEG_LS, [first, second[:-2] + b"\xff\xf7"])
+    block = _assemble_volume(path)
+    assert block.state == "error" and "one complete scan and end marker" in block.error
+    assert not block.current_emissions

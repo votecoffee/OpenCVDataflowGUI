@@ -74,22 +74,6 @@ def rle_item_ranges(stream, frame_count):
         raise ValidationError("DICOM RLE fragment count does not match Number of Frames", "path")
 
 
-def check_rle_volume_budget(items, parameters):
-    maximum_frame = int(parameters["maximum_encoded_frame_mib"]) * 1024**2
-    maximum_volume = int(parameters["maximum_encoded_volume_mib"]) * 1024**2
-    total = 0
-    for _, size in items:
-        if size > maximum_frame:
-            raise ValidationError(
-                "DICOM RLE fragment exceeds Maximum encoded frame MiB", "maximum_encoded_frame_mib"
-            )
-        total += size
-    if total > maximum_volume:
-        raise ValidationError(
-            "DICOM RLE fragments exceed Maximum encoded volume MiB", "maximum_encoded_volume_mib"
-        )
-
-
 def read_rle_item(stream, item, options):
     position, size = item
     stream.seek(position)

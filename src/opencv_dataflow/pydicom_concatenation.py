@@ -9,12 +9,12 @@ import numpy as np
 from .core import Block, Port, Result
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
+from .pydicom_compressed import (
+    check_encoded_stack_budget, index_compressed_frames, read_compressed_frame, supported_stack_syntax,
+)
 from .pydicom_frame import _checked_samples, _native_pixels, _sample_dtype
 from .pydicom_headers import _READ_TAGS, _frame_count, _frame_info, _pydicom, _read_header
 from .pydicom_inventory import dicom_directory, optional_uid
-from .pydicom_rle import (
-    check_rle_sample_width, check_rle_volume_budget, decode_rle_frame, read_rle_item, rle_item_ranges,
-)
 from .pydicom_series import _check_selection, _member_options, _regular_file_stamp
 from .pydicom_volume import _stack_grid, _validate_dimensions
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
@@ -35,7 +35,7 @@ class _Part:
     stamp: tuple
     syntax: str
     pixel_offset: int
-    rle_items: list
+    compressed_frames: list
     number: int
     total: int | None
     total_frames: int | None
@@ -84,16 +84,16 @@ def _declared_frames(dataset, syntax):
 
 
 def _read_part(path, member, uid, limit):
-    from pydicom.uid import ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, RLELossless
-
     stamp = _regular_file_stamp(path)
     with path.open("rb", buffering=0) as stream:
         if file_stamp(os.fstat(stream.fileno())) != stamp:
             raise ValidationError(f"{path.name} changed before DICOM header read", "selected")
         dataset, syntax = _read_header(stream, limit, tags=_PART_TAGS)
         pixel_offset = stream.tell()
-        if syntax not in (ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian, RLELossless):
-            raise ValidationError("DICOM concatenation supports native or RLE Lossless transfer syntax", "selected")
+        if not supported_stack_syntax(syntax):
+            raise ValidationError(
+                "DICOM concatenation supports native, RLE Lossless or JPEG-LS Lossless", "selected"
+            )
         if str(syntax) != member.get("transfer_syntax_uid") or dataset.get("ConcatenationUID") != uid:
             raise ValidationError(f"{path.name} does not match the selected concatenation or transfer syntax", "selected")
         source = dataset.get("SOPInstanceUIDOfConcatenationSource")
@@ -114,9 +114,8 @@ def _read_part(path, member, uid, limit):
             raise ValidationError(f"{path.name} has invalid concatenation numbering or offset", "selected")
         options, reference = _member_options(dataset, member, path)
         items = []
-        if syntax == RLELossless:
-            check_rle_sample_width(options["bits_allocated"])
-            items = list(rle_item_ranges(stream, count))
+        if syntax.is_encapsulated:
+            items = index_compressed_frames(stream, syntax, options, count)
     common = (shared, dataset.get("DimensionIndexSequence"), dataset.get("InstanceNumber"))
     part = _Part(
         path, stamp, syntax, pixel_offset, items, int(number), total, total_frames, int(offset),
@@ -160,13 +159,13 @@ def _write_part(part, volume, destinations, cancelled):
     with part.path.open("rb", buffering=0) as stream:
         if file_stamp(os.fstat(stream.fileno())) != part.stamp:
             raise ValidationError(f"{part.path.name} changed before DICOM pixel decoding", "selected")
-        if part.rle_items:
-            for item, destination in zip(part.rle_items, destinations, strict=True):
+        if part.compressed_frames:
+            for items, destination in zip(part.compressed_frames, destinations, strict=True):
                 if cancelled():
                     return False
-                fragment = read_rle_item(stream, item, options)
-                volume[destination] = _checked_samples(decode_rle_frame(fragment, options), shape, options)
-                del fragment
+                volume[destination] = _checked_samples(
+                    read_compressed_frame(stream, part.syntax, items, options), shape, options,
+                )
         else:
             stream.seek(part.pixel_offset)
             pixels = _native_pixels(stream, part.syntax, options, count)
@@ -203,8 +202,8 @@ class ReadDicomConcatenation(Block):
         "maximum_header_mib": "Maximum metadata offset per selected file.",
         "maximum_volume_mib": "Maximum decoded byte count of the complete stack.",
         "position_tolerance_mm": "Maximum error on the regular patient grid.",
-        "maximum_encoded_frame_mib": "Maximum compressed byte count per RLE frame.",
-        "maximum_encoded_volume_mib": "Maximum combined compressed payload of all RLE parts.",
+        "maximum_encoded_frame_mib": "Maximum compressed byte count per compressed frame.",
+        "maximum_encoded_volume_mib": "Maximum combined compressed payload of all compressed parts.",
     }
     input_help = {"selected": "Selected series manifest from Inventory DICOM image series."}
     output_help = {
@@ -250,7 +249,7 @@ class ReadDicomConcatenation(Block):
                 )
             parts.append(part)
         _check_parts(parts, int(p["expected_parts"]), count)
-        check_rle_volume_budget((item for part in parts for item in part.rle_items), p)
+        check_encoded_stack_budget((frame for part in parts for frame in part.compressed_frames), p)
 
         first = parts[0]
         options = first.options

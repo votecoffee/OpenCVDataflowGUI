@@ -9186,8 +9186,8 @@ Input `selected` — Selected series manifest from Inventory DICOM image series.
 | `maximum_header_mib` | `8` | Value must be a whole number between 1 and 32. Maximum metadata offset per selected file. |
 | `maximum_volume_mib` | `64` | Value must be a whole number between 1 and 128. Maximum decoded byte count of the complete stack. |
 | `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum error on the regular patient grid. |
-| `maximum_encoded_frame_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed byte count per RLE frame. |
-| `maximum_encoded_volume_mib` | `128` | Value must be a whole number between 1 and 256. Maximum combined compressed payload of all RLE parts. |
+| `maximum_encoded_frame_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed byte count per compressed frame. |
+| `maximum_encoded_volume_mib` | `128` | Value must be a whole number between 1 and 256. Maximum combined compressed payload of all compressed parts. |
 
 ## Decode DICOM frame (stored samples) (`input.pydicom_frame`)
 
@@ -9252,8 +9252,8 @@ Input `selected` — Selected series manifest from Inventory DICOM image series.
 | `maximum_header_mib` | `2` | Value must be a whole number between 1 and 32. Maximum file offset reachable by the metadata parser for each member. |
 | `maximum_volume_mib` | `64` | Value must be a whole number between 1 and 128. Maximum decoded byte count of the stack. |
 | `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum in-plane and slice-position error on the regular patient grid. |
-| `maximum_encoded_frame_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed byte count per RLE slice. |
-| `maximum_encoded_volume_mib` | `128` | Value must be a whole number between 1 and 256. Maximum combined compressed byte count of the RLE slices. |
+| `maximum_encoded_frame_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed byte count per compressed slice. |
+| `maximum_encoded_volume_mib` | `128` | Value must be a whole number between 1 and 256. Maximum combined compressed byte count of the compressed slices. |
 
 ## Assemble a DICOM multi-frame volume (`input.pydicom_volume`)
 
@@ -9269,8 +9269,8 @@ Ticket mode and fixed value are common inspector controls.
 | `maximum_header_mib` | `8` | Value must be a whole number between 1 and 32. Maximum file offset the metadata parser can read or skip to. |
 | `maximum_volume_mib` | `64` | Value must be a whole number between 1 and 128. Maximum decoded byte count of the whole stack. |
 | `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum in-plane and slice-position error on the regular patient grid. |
-| `maximum_encoded_frame_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed byte count per RLE frame. |
-| `maximum_encoded_volume_mib` | `128` | Value must be a whole number between 1 and 256. Maximum combined compressed byte count of the RLE fragments. |
+| `maximum_encoded_frame_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed byte count per compressed frame. |
+| `maximum_encoded_volume_mib` | `128` | Value must be a whole number between 1 and 256. Maximum combined compressed byte count of the compressed frames. |
 
 ## Generate random image (`input.random_image`)
 

@@ -11,7 +11,7 @@ _CODEC = "JPEG-LS"
 _MAX_ITEMS = 65_536
 
 
-def _selected_items(stream, frame_number, frame_count, maximum_bytes):
+def jpegls_frame_ranges(stream, frame_count):
     if frame_count > _MAX_ITEMS:
         raise ValidationError("DICOM JPEG-LS supports at most 65,536 frames per instance", "path")
     table, lengths, word = read_pixel_tables(stream, frame_count, _CODEC)
@@ -21,7 +21,7 @@ def _selected_items(stream, frame_number, frame_count, maximum_bytes):
 
     start = stream.tell()
     file_size = os.fstat(stream.fileno()).st_size
-    items, total = [], 0
+    frames = [[] for _ in range(frame_count)]
     frame_index = 0
     for item_index in range(_MAX_ITEMS + 1):
         offset = stream.tell() - start
@@ -48,18 +48,12 @@ def _selected_items(stream, frame_number, frame_count, maximum_bytes):
             frame_index = item_index
             if frame_index >= frame_count:
                 raise ValidationError("DICOM JPEG-LS split frames need a populated offset table", "path")
-        if frame_index + 1 == frame_number:
-            total += size
-            if total > maximum_bytes:
-                raise ValidationError(
-                    "DICOM JPEG-LS frame exceeds Maximum encoded MiB", "maximum_encoded_mib"
-                )
-            items.append((position, size))
+        frames[frame_index].append((position, size))
         stream.seek(position + size)
 
-    if not items or frame_index + 1 != frame_count:
+    if not all(frames):
         raise ValidationError("DICOM JPEG-LS fragments do not match Number of Frames", "path")
-    return items
+    return frames
 
 
 def _check_entropy_end(encoded, start):
@@ -120,8 +114,7 @@ def _check_codestream(encoded, options):
     raise ValidationError("DICOM JPEG-LS header is truncated or has no scan", "path")
 
 
-def decode_jpegls_frame(stream, frame_number, frame_count, options, maximum_bytes):
-    from pydicom.encaps import encapsulate_buffer
+def check_jpegls_options(options):
     from pydicom.pixels.decoders import JPEGLSLosslessDecoder
 
     bits, stored = options["bits_allocated"], options["bits_stored"]
@@ -129,7 +122,11 @@ def decode_jpegls_frame(stream, frame_number, frame_count, options, maximum_byte
         raise ValidationError("JPEG-LS needs 8-bit or 9–16-bit monochrome precision", "path")
     if "gdcm" not in JPEGLSLosslessDecoder.available_plugins:
         raise RuntimeError('Install the JPEG-LS codec in the app environment: pip install ".[dicom-jpegls]"')
-    items = _selected_items(stream, frame_number, frame_count, maximum_bytes)
+
+
+def read_jpegls_frame(stream, items, options):
+    from pydicom.encaps import encapsulate_buffer
+    from pydicom.pixels.decoders import JPEGLSLosslessDecoder
     fragments = []
     for position, size in items:
         stream.seek(position)
@@ -144,3 +141,13 @@ def decode_jpegls_frame(stream, frame_number, frame_count, options, maximum_byte
                 decoding_plugin="gdcm", **options,
             )
     return pixels
+
+
+def decode_jpegls_frame(stream, frame_number, frame_count, options, maximum_bytes):
+    check_jpegls_options(options)
+    items = jpegls_frame_ranges(stream, frame_count)[frame_number - 1]
+    if sum(size for _, size in items) > maximum_bytes:
+        raise ValidationError(
+            "DICOM JPEG-LS frame exceeds Maximum encoded MiB", "maximum_encoded_mib"
+        )
+    return read_jpegls_frame(stream, items, options)

@@ -12,14 +12,14 @@ import numpy as np
 from .core import Block, Port, Result
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
+from .pydicom_compressed import (
+    check_encoded_stack_budget, index_compressed_frames, read_compressed_frame, supported_stack_syntax,
+)
 from .pydicom_frame import _checked_samples, _native_pixels, _sample_dtype, _sample_options
 from .pydicom_headers import (
     _READ_TAGS, _frame_count, _frame_info, _pydicom, _read_header, _stored_samples,
 )
 from .pydicom_inventory import dicom_directory
-from .pydicom_rle import (
-    check_rle_sample_width, check_rle_volume_budget, decode_rle_frame, read_rle_item, rle_item_ranges,
-)
 from .pydicom_volume import _stack_grid
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
 from .tiff_page_access import file_stamp
@@ -39,7 +39,7 @@ class _Slice:
     stamp: tuple
     syntax: str
     pixel_offset: int
-    rle_item: tuple[int, int] | None
+    compressed_items: list[tuple[int, int]] | None
     reference_uid: str
     options: dict
     frame: dict
@@ -110,10 +110,6 @@ def _member_options(dataset, member, path):
 
 
 def _read_slice(path, member, limit):
-    from pydicom.uid import (
-        ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, RLELossless,
-    )
-
     stamp = _regular_file_stamp(path)
     with path.open("rb", buffering=0) as stream:
         if file_stamp(os.fstat(stream.fileno())) != stamp:
@@ -124,16 +120,16 @@ def _read_slice(path, member, limit):
             keyword in dataset for keyword in ("SharedFunctionalGroupsSequence", "PerFrameFunctionalGroupsSequence")
         ):
             raise ValidationError(f"{path.name} must be a classic single-frame DICOM image", "selected")
-        if syntax not in (ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian, RLELossless):
-            raise ValidationError("Stored DICOM series supports native or RLE Lossless transfer syntax", "selected")
+        if not supported_stack_syntax(syntax):
+            raise ValidationError(
+                "Stored DICOM series supports native, RLE Lossless or JPEG-LS Lossless", "selected"
+            )
         if str(syntax) != member.get("transfer_syntax_uid"):
             raise ValidationError(f"{path.name} does not match the inventoried transfer syntax", "selected")
-        rle_item = None
-        if syntax == RLELossless:
-            rle_item, = rle_item_ranges(stream, 1)
-    options, reference = _member_options(dataset, member, path)
-    if rle_item is not None:
-        check_rle_sample_width(options["bits_allocated"])
+        options, reference = _member_options(dataset, member, path)
+        compressed_items = None
+        if syntax.is_encapsulated:
+            compressed_items, = index_compressed_frames(stream, syntax, options, 1)
     frame = _frame_info(dataset, 1)
     for key in _CLASSIC_DIMENSIONS:
         value = dataset.get(key)
@@ -141,26 +137,25 @@ def _read_slice(path, member, limit):
             values = value if isinstance(value, Sequence) and not isinstance(value, str) else [value]
             frame["attributes"][key] = [int(item) for item in values]
             frame["provenance"][key] = "dataset"
-    return _Slice(path, stamp, syntax, pixel_offset, rle_item, str(reference), options, frame)
+    return _Slice(path, stamp, syntax, pixel_offset, compressed_items, str(reference), options, frame)
 
 
 def _decode_slice(section, shape):
     with section.path.open("rb", buffering=0) as stream:
         if file_stamp(os.fstat(stream.fileno())) != section.stamp:
             raise ValidationError(f"{section.path.name} changed before DICOM pixel decoding", "selected")
-        if section.rle_item is None:
+        if section.compressed_items is None:
             stream.seek(section.pixel_offset)
             pixels = _native_pixels(stream, section.syntax, section.options, frame_count=1, index=0)
         else:
-            fragment = read_rle_item(stream, section.rle_item, section.options)
-            pixels = decode_rle_frame(fragment, section.options)
+            pixels = read_compressed_frame(stream, section.syntax, section.compressed_items, section.options)
     return _checked_samples(pixels, shape, section.options)
 
 
 class ReadStoredDicomSeries(Block):
     type_id, title = "input.pydicom_series", "Assemble a DICOM series (stored samples)"
     category, block_type, subtype = "Input", "Input", "Medical files"
-    description = "Load a classic monochrome DICOM series containing native or RLE Lossless files."
+    description = "Load a classic monochrome DICOM series containing native or losslessly compressed files."
     inputs = (Port("selected", "data"),)
     outputs = (Port("image", "sitk"), Port("info", "data"), Port("planes", "data"))
     defaults = {
@@ -181,8 +176,8 @@ class ReadStoredDicomSeries(Block):
         "maximum_header_mib": "Maximum file offset reachable by the metadata parser for each member.",
         "maximum_volume_mib": "Maximum decoded byte count of the stack.",
         "position_tolerance_mm": "Maximum in-plane and slice-position error on the regular patient grid.",
-        "maximum_encoded_frame_mib": "Maximum compressed byte count per RLE slice.",
-        "maximum_encoded_volume_mib": "Maximum combined compressed byte count of the RLE slices.",
+        "maximum_encoded_frame_mib": "Maximum compressed byte count per compressed slice.",
+        "maximum_encoded_volume_mib": "Maximum combined compressed byte count of the compressed slices.",
     }
     input_help = {"selected": "Selected series manifest from Inventory DICOM image series."}
     output_help = {
@@ -230,8 +225,8 @@ class ReadStoredDicomSeries(Block):
                 raise ValidationError("DICOM series contains mixed temporal or echo indices", "selected")
             sections.append(section)
 
-        check_rle_volume_budget(
-            (section.rle_item for section in sections if section.rle_item is not None), p,
+        check_encoded_stack_budget(
+            (section.compressed_items for section in sections if section.compressed_items is not None), p,
         )
         count = len(sections)
         options = sections[0].options
