@@ -130,18 +130,21 @@ def test_color_parts_reassemble_in_physical_order(tmp_path, kind):
 
 
 @pytest.mark.parametrize("kind", ["series", "concatenation"])
-def test_native_planar_color_parts_preserve_original_samples(tmp_path, kind):
-    dataset = pydicom.dcmread(NATIVE)
-    width = dataset.Rows * dataset.Columns * dataset.SamplesPerPixel
+@pytest.mark.parametrize("dtype", ["u1", "<u2"])
+def test_native_planar_color_parts_preserve_original_samples(tmp_path, kind, dtype):
+    path = NATIVE if dtype == "u1" else NATIVE.with_name("native_planar_rgb16_volume.dcm")
+    dataset = pydicom.dcmread(path)
+    width = dataset.Rows * dataset.Columns * dataset.SamplesPerPixel * (dataset.BitsAllocated // 8)
     frames = [dataset.PixelData[:width], dataset.PixelData[width:]]
     block = _run(tmp_path, kind, dataset, frames)
     assert block.state == "pass", block.error
     outputs = block.last_result.outputs
-    source = np.frombuffer(dataset.PixelData, dtype=np.uint8).reshape(2, 3, 51, 75)
+    source = np.frombuffer(dataset.PixelData, dtype=dtype).reshape(2, 3, 51, 75)
     _assert_stack(
         outputs, source[::-1].transpose(0, 2, 3, 1), source_color="RGB", sample_domain="stored",
     )
     assert outputs["info"]["source_planar_configuration"] == 1
+    assert outputs["info"]["source_bits_stored"] == dataset.BitsStored
     assert [p["filename"] for p in outputs["planes"]] == ["part_1.dcm", "part_0.dcm"]
 
 

@@ -93,8 +93,8 @@ optional `dicom-htj2k` decoder.
 The [JPEG Baseline examples](jpeg_baseline/README.md) assemble an 8-bit
 monochrome MRI volume, review a color frame and assemble an RGB volume
 in patient order.
-The [native planar RGB example](native_rgb/README.md) reads an uncompressed
-color volume and exposes an RGB plane for OpenCV.
+The [native planar RGB examples](native_rgb/README.md) read uncompressed
+8- and 16-bit color volumes and expose the RGB planes for OpenCV.
 
 ## Attribution and fixture
 

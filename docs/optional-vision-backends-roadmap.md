@@ -266,10 +266,10 @@ checking baseline frame dimensions, coding tables, and the sequential scan.
 The frame, volume, classic series and Enhanced concatenation readers also
 decode RGB and YBR_FULL_422 JPEG Baseline to RGB vectors on the original
 patient grid. Color stacks use one declared layout and count all three
-components toward the decoded byte limit. The same readers accept native
-unsigned 8-bit RGB in planar or interleaved order and preserve its stored
-samples. Qualify higher-bit-depth native color, native YCbCr encodings,
-additional color codestream layouts, and further JPEG transfer syntaxes.
+components toward the decoded byte limit. The same readers preserve unsigned
+native RGB with 8-bit or 9–16-bit precision in planar or interleaved order.
+Qualify native YCbCr encodings, additional color codestream layouts, and
+further JPEG transfer syntaxes.
 DICOM export and de-identification remain in the medical roadmap.
 [pydicom pixel data documentation](https://pydicom.github.io/pydicom/stable/tutorials/pixel_data/introduction.html)
 

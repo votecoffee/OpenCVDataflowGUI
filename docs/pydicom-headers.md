@@ -78,7 +78,7 @@ values retain their stored polarity.
 
 | Transfer syntax | Sample layout |
 | --- | --- |
-| Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16- or 32-bit monochrome integers, or unsigned 8-bit RGB |
+| Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16- or 32-bit monochrome integers, or unsigned RGB with 8 stored bits in bytes or 9–16 stored bits in words |
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
 | JPEG Baseline | Encapsulated unsigned 8-bit monochrome or RGB and YBR_FULL_422 color images with Pillow |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
@@ -88,15 +88,18 @@ values retain their stored polarity.
 | HTJ2K Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 15 codestream with the optional pylibjpeg-openjpeg backend |
 | HTJ2K | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible or irreversible Part 15 codestream with the optional pylibjpeg-openjpeg backend |
 
-Native color readers accept RGB with Planar Configuration 0 (interleaved)
-or 1 (separate channels per frame). They check the complete Pixel Data
-length, including even-length padding, and support big-endian byte and
-word storage. The output uses RGB components on the patient grid with exact
-stored channel values. **Frame** or **Info** reports `sample_domain: stored`
-and the source Planar Configuration. Use **SimpleITK to OpenCV** with
-**Component mode** set to **rgb** to inspect a plane.
+Native color readers accept unsigned RGB with Planar Configuration 0
+(interleaved) or 1 (separate channels per frame). They check the complete
+Pixel Data length, including even-length padding, and support big-endian
+byte and word storage. For 9–16 stored bits, the reader emits UInt16
+components without scaling the samples. It masks unused high bits when
+the declared precision is less than 16. **Frame** or **Info** reports
+`sample_domain: stored`, the source Planar Configuration, and bit depth.
+Use **SimpleITK to OpenCV** with **Component mode** set to **rgb** to
+inspect a plane at its stored precision.
 [Native planar RGB example](<../examples/Optional packages/pydicom/native_rgb/README.md>) ·
-[DICOM pixel layout and endianness](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.html).
+[DICOM pixel layout and endianness](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.html) ·
+[DICOM bit-depth fields](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.3.3.html).
 
 For RLE, the block checks item boundaries and Basic or Extended Offset
 Tables when present. It skips the encoded bytes of other frames. **Maximum
@@ -245,8 +248,9 @@ The reader checks declared totals, part numbers, frame offsets, shared
 functional groups, dimensions and source identities. It assembles up to
 2,048 frames on one regular patient grid. Monochrome parts may mix native
 and RLE, JPEG Baseline, JPEG-LS, JPEG 2000, or HTJ2K with matching stored
-sample layouts. Color parts must all use native RGB with the same Planar
-Configuration or JPEG Baseline with the same source photometric interpretation.
+sample layouts. Color parts must all use native RGB with the same bit depth
+and Planar Configuration or JPEG Baseline with the same source photometric
+interpretation.
 Separate limits apply to the decoded volume and compressed data.
 [DICOM concatenations and stacks](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html#sect_C.7.6.16.2.2.4).
 
@@ -263,8 +267,8 @@ output and set the same **Directory** on both blocks. The reader accepts
 2–2,048 classic single-frame files. A monochrome selection can mix native,
 RLE, JPEG Baseline, JPEG-LS, JPEG 2000, and HTJ2K files when their stored
 sample layouts match. Color members must all use native RGB with the same
-Planar Configuration or JPEG Baseline with the same source photometric
-interpretation. The reader checks that
+bit depth and Planar Configuration or JPEG Baseline with the same source
+photometric interpretation. The reader checks that
 the listed files match the manifest, share a valid Frame of Reference UID,
 and form a regular patient grid. It also checks position, orientation,
 sample layout, and temporal or echo indices before reading the voxel data.

@@ -105,24 +105,35 @@ def _sample_options(samples, syntax):
 def _color_sample_options(samples, *, compressed):
     photometric = samples.get("PhotometricInterpretation")
     planar = samples.get("PlanarConfiguration")
-    layout = tuple(samples.get(key) for key in (
-        "BitsAllocated", "BitsStored", "HighBit", "PixelRepresentation"
-    ))
+    bits = samples.get("BitsAllocated", 0)
+    stored = samples.get("BitsStored", 0)
+    high_bit = samples.get("HighBit")
+    representation = samples.get("PixelRepresentation")
     if compressed:
-        if photometric not in ("YBR_FULL_422", "RGB") or planar != 0 or layout != (8, 8, 7, 0):
+        if (
+            photometric not in ("YBR_FULL_422", "RGB") or planar != 0
+            or (bits, stored, high_bit, representation) != (8, 8, 7, 0)
+        ):
             raise ValidationError(
                 "Use unsigned 8-bit RGB or YBR_FULL_422 with Planar Configuration 0 for JPEG Baseline",
                 "path",
             )
-    elif photometric != "RGB" or planar not in (0, 1) or layout != (8, 8, 7, 0):
-        raise ValidationError(
-            "Native DICOM color needs unsigned 8-bit RGB with Planar Configuration 0 or 1",
-            "path",
-        )
+    else:
+        if photometric != "RGB" or planar not in (0, 1) or representation != 0:
+            raise ValidationError(
+                "Native DICOM color needs unsigned RGB with Planar Configuration 0 or 1", "path"
+            )
+        allowed_depth = (bits, stored) == (8, 8) or (bits == 16 and 9 <= stored <= 16)
+        if not allowed_depth or high_bit != stored - 1:
+            raise ValidationError(
+                "Native RGB needs 8 or 9–16 stored bits in an 8- or 16-bit container, "
+                "with High Bit equal to Bits Stored minus one",
+                "path",
+            )
     options = {
         "rows": samples["Rows"], "columns": samples["Columns"], "samples_per_pixel": 3,
         "photometric_interpretation": photometric,
-        "bits_allocated": 8, "bits_stored": 8, "pixel_representation": 0,
+        "bits_allocated": bits, "bits_stored": stored, "pixel_representation": representation,
     }
     if not compressed:
         options.update(raw=True, planar_configuration=planar, pixel_keyword="PixelData")
@@ -161,7 +172,11 @@ def _sample_domain(options, syntax):
             "source_photometric_interpretation": options["photometric_interpretation"],
         }
         if not syntax.is_encapsulated:
-            color["source_planar_configuration"] = options["planar_configuration"]
+            color.update(
+                source_planar_configuration=options["planar_configuration"],
+                source_bits_allocated=options["bits_allocated"],
+                source_bits_stored=options["bits_stored"],
+            )
         return color
     return {"sample_domain": "stored"}
 

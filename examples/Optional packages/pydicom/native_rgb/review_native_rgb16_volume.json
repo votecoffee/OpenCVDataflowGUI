@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "notes",
+      "type": "layout.comment",
+      "name": "Native RGB volume with 16-bit channels",
+      "description": "These two synthetic ramps use unsigned 16-bit stored samples and a private fixture SOP Class UID. The volume preserves each channel value, and the SimpleITK to OpenCV bridge outputs an RGB image with the same bit depth.",
+      "parameters": {},
+      "position": [30, 30],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": []
+    },
+    {
+      "id": "volume",
+      "type": "input.pydicom_volume",
+      "name": "Assemble 16-bit planar RGB",
+      "parameters": {"path": "native_planar_rgb16_volume.dcm"},
+      "position": [30, 290],
+      "exposed_inputs": [],
+      "exposed_outputs": ["image", "header", "info", "planes"],
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.to_opencv",
+      "name": "Preview RGB without reducing bit depth",
+      "parameters": {"axis": "z", "slice_index": 0, "component_mode": "rgb"},
+      "position": [430, 290],
+      "exposed_inputs": ["image"],
+      "exposed_outputs": ["image", "metadata", "info"],
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {"source": "volume", "output": "image", "target": "review", "input": "image"}
+  ]
+}
