@@ -1,0 +1,443 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "photo",
+      "type": "input.file",
+      "name": "VisA PCB photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        -253
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "pcb-coordinate-remaps"
+      }
+    },
+    {
+      "id": "identity_x",
+      "type": "input.file",
+      "name": "Identity X",
+      "parameters": {
+        "path": "maps/identity_x.tif",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "pcb-coordinate-remaps"
+      }
+    },
+    {
+      "id": "identity_y",
+      "type": "input.file",
+      "name": "Identity Y",
+      "parameters": {
+        "path": "maps/identity_y.tif",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        260
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "pcb-coordinate-remaps"
+      }
+    },
+    {
+      "id": "reverse_x",
+      "type": "input.file",
+      "name": "Reverse X",
+      "parameters": {
+        "path": "maps/reverse_x.tif",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        310,
+        -260
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "pcb-coordinate-remaps"
+      }
+    },
+    {
+      "id": "reverse_y",
+      "type": "input.file",
+      "name": "Reverse Y",
+      "parameters": {
+        "path": "maps/reverse_y.tif",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        310,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "pcb-coordinate-remaps"
+      }
+    },
+    {
+      "id": "center_x",
+      "type": "input.file",
+      "name": "Center X",
+      "parameters": {
+        "path": "maps/center_x.tif",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        310,
+        260
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "pcb-coordinate-remaps"
+      }
+    },
+    {
+      "id": "center_y",
+      "type": "input.file",
+      "name": "Center Y",
+      "parameters": {
+        "path": "maps/center_y.tif",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        310,
+        520
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "pcb-coordinate-remaps"
+      }
+    },
+    {
+      "id": "center",
+      "type": "cv.remap",
+      "name": "Center zoom",
+      "parameters": {
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0.0
+      },
+      "position": [
+        700,
+        -164
+      ],
+      "exposed_inputs": [
+        "image",
+        "map_x",
+        "map_y"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "vertical",
+      "type": "cv.remap",
+      "name": "Reverse rows",
+      "parameters": {
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0.0
+      },
+      "position": [
+        700,
+        164
+      ],
+      "exposed_inputs": [
+        "image",
+        "map_x",
+        "map_y"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "horizontal",
+      "type": "cv.remap",
+      "name": "Reverse columns",
+      "parameters": {
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0.0
+      },
+      "position": [
+        1005,
+        -164
+      ],
+      "exposed_inputs": [
+        "image",
+        "map_x",
+        "map_y"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "both",
+      "type": "cv.remap",
+      "name": "Reverse both axes",
+      "parameters": {
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0.0
+      },
+      "position": [
+        1005,
+        164
+      ],
+      "exposed_inputs": [
+        "image",
+        "map_x",
+        "map_y"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and photo credits",
+      "description": "OpenCV tutorial: Remap_Demo.py (Apache-2.0). VisA PCB photo by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (ECCV 2022). CC BY 4.0. Resized and letterboxed. registry.opendata.aws/visa/",
+      "parameters": {},
+      "position": [
+        0,
+        -524
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "center",
+      "input": "image"
+    },
+    {
+      "source": "center_x",
+      "output": "image",
+      "target": "center",
+      "input": "map_x"
+    },
+    {
+      "source": "center_y",
+      "output": "image",
+      "target": "center",
+      "input": "map_y"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "vertical",
+      "input": "image"
+    },
+    {
+      "source": "identity_x",
+      "output": "image",
+      "target": "vertical",
+      "input": "map_x"
+    },
+    {
+      "source": "reverse_y",
+      "output": "image",
+      "target": "vertical",
+      "input": "map_y"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "horizontal",
+      "input": "image"
+    },
+    {
+      "source": "reverse_x",
+      "output": "image",
+      "target": "horizontal",
+      "input": "map_x"
+    },
+    {
+      "source": "identity_y",
+      "output": "image",
+      "target": "horizontal",
+      "input": "map_y"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "both",
+      "input": "image"
+    },
+    {
+      "source": "reverse_x",
+      "output": "image",
+      "target": "both",
+      "input": "map_x"
+    },
+    {
+      "source": "reverse_y",
+      "output": "image",
+      "target": "both",
+      "input": "map_y"
+    }
+  ]
+}

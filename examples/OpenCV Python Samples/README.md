@@ -23,5 +23,8 @@ and how to reproduce the controls.
 | [Compare constant and replicated borders](border_modes/README.md) | Inspect two five-percent border modes and the output coordinate offset. |
 | [Laplacian edge response](laplacian_edges/README.md) | Keep the signed 16-bit derivative and reproduce its 8-bit absolute display. |
 | [Compare all five global threshold modes](threshold_modes/README.md) | Inspect the five native threshold modes at the same intensity cutoff. |
+| [Affine warp and rotation](affine_warp_rotate/README.md) | Solve a three-point affine warp, then rotate and scale its result. |
+| [Remap with four coordinate fields](remap_coordinate_fields/README.md) | Compare the center zoom and three reversal maps from the tutorial. |
+| [Gaussian pyramid steps](gaussian_pyramid_steps/README.md) | Replay up, down, and down-then-up operations as explicit graph branches. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

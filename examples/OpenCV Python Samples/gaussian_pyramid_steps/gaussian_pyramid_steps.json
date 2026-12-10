@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "photo",
+      "type": "input.file",
+      "name": "VisA PCB photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "double",
+      "type": "cv.pyramid_up",
+      "name": "Double original",
+      "parameters": {
+        "levels": 1,
+        "border": "reflect",
+        "output_width": 0,
+        "output_height": 0
+      },
+      "position": [
+        305,
+        -273
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "half",
+      "type": "cv.pyramid_down",
+      "name": "Half size",
+      "parameters": {
+        "levels": 1,
+        "border": "reflect",
+        "output_width": 0,
+        "output_height": 0
+      },
+      "position": [
+        305,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "quarter",
+      "type": "cv.pyramid_down",
+      "name": "Quarter size",
+      "parameters": {
+        "levels": 1,
+        "border": "reflect",
+        "output_width": 0,
+        "output_height": 0
+      },
+      "position": [
+        615,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "from_half",
+      "type": "cv.pyramid_up",
+      "name": "Upsample half size",
+      "parameters": {
+        "levels": 1,
+        "border": "reflect",
+        "output_width": 0,
+        "output_height": 0
+      },
+      "position": [
+        615,
+        274
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "from_quarter",
+      "type": "cv.pyramid_up",
+      "name": "Upsample quarter size",
+      "parameters": {
+        "levels": 1,
+        "border": "reflect",
+        "output_width": 0,
+        "output_height": 0
+      },
+      "position": [
+        925,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and photo credits",
+      "description": "OpenCV tutorial: pyramids.py (Apache-2.0). VisA PCB photo by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (ECCV 2022). CC BY 4.0. Resized and letterboxed. registry.opendata.aws/visa/",
+      "parameters": {},
+      "position": [
+        0,
+        -524
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "double",
+      "input": "image"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "half",
+      "input": "image"
+    },
+    {
+      "source": "half",
+      "output": "image",
+      "target": "quarter",
+      "input": "image"
+    },
+    {
+      "source": "half",
+      "output": "image",
+      "target": "from_half",
+      "input": "image"
+    },
+    {
+      "source": "quarter",
+      "output": "image",
+      "target": "from_quarter",
+      "input": "image"
+    }
+  ]
+}

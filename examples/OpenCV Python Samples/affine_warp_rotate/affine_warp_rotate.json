@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "photo",
+      "type": "input.file",
+      "name": "VisA PCB photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "pairs",
+      "type": "cv.control_point_transform",
+      "name": "Three point pairs",
+      "parameters": {
+        "model": "affine",
+        "source_points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            479.0,
+            0.0
+          ],
+          [
+            0.0,
+            319.0
+          ]
+        ],
+        "target_points": [
+          [
+            0.0,
+            158.39999389648438
+          ],
+          [
+            408.0,
+            80.0
+          ],
+          [
+            72.0,
+            224.0
+          ]
+        ],
+        "solver": "lu"
+      },
+      "position": [
+        0,
+        270
+      ],
+      "exposed_inputs": [
+        "source_points",
+        "target_points"
+      ],
+      "exposed_outputs": [
+        "transform",
+        "rms_pixels"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "warp",
+      "type": "cv.warp_affine",
+      "name": "Warp image",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "width": 0,
+        "height": 0,
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0.0,
+        "inverse_map": false
+      },
+      "position": [
+        345,
+        110
+      ],
+      "exposed_inputs": [
+        "image",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "rotate",
+      "type": "cv.rotate",
+      "name": "Rotate and scale",
+      "parameters": {
+        "angle_degrees": -50,
+        "scale": 0.6,
+        "center": [
+          240,
+          160
+        ],
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0.0,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "canvas_mode": "same_size",
+        "emit_valid_mask": false
+      },
+      "position": [
+        680,
+        110
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry",
+        "valid_mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and photo credits",
+      "description": "OpenCV tutorial: Geometric_Transforms_Demo.py (Apache-2.0). VisA PCB photo by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (ECCV 2022). CC BY 4.0. Resized and letterboxed. registry.opendata.aws/visa/",
+      "parameters": {},
+      "position": [
+        0,
+        -524
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "warp",
+      "input": "image"
+    },
+    {
+      "source": "pairs",
+      "output": "transform",
+      "target": "warp",
+      "input": "transform"
+    },
+    {
+      "source": "warp",
+      "output": "image",
+      "target": "rotate",
+      "input": "image"
+    }
+  ]
+}
