@@ -3,3 +3,4 @@
 *.raw12 binary
 *.flo binary
 *.icc binary
+"/examples/opencv tools/run_contours/truth.json" text eol=lf

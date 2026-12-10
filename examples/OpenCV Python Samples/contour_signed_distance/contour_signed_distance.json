@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "input",
+      "type": "input.file",
+      "name": "Synthetic outlined hexagon",
+      "parameters": {
+        "path": "hexagon_outline.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        10
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "contours",
+      "type": "inspect.contours",
+      "name": "Find outer and inner contours",
+      "parameters": {
+        "min_area": 0,
+        "expected_count": 2,
+        "retrieval": "tree",
+        "approximation": "simple",
+        "offset": [
+          0,
+          0
+        ],
+        "region_mode": "center"
+      },
+      "position": [
+        340,
+        170
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "mask",
+        "count",
+        "data",
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "map",
+      "type": "inspect.contour_distance_map",
+      "name": "Distance to outer contour",
+      "parameters": {
+        "item_index": 0,
+        "make_preview": true,
+        "show_circle": true
+      },
+      "position": [
+        680,
+        10
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "contour"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "distance",
+        "maximum",
+        "measurements"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample credit",
+      "description": "Recreated from OpenCV's pointPolygonTest_demo.py (Apache-2.0), including its synthetic six-vertex outline. The circle is centered at the deepest sampled interior pixel.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "input",
+      "output": "image",
+      "target": "contours",
+      "input": "image"
+    },
+    {
+      "source": "input",
+      "output": "image",
+      "target": "map",
+      "input": "image"
+    },
+    {
+      "source": "contours",
+      "output": "collection",
+      "target": "map",
+      "input": "contour"
+    }
+  ]
+}

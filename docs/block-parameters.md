@@ -7495,6 +7495,26 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `algorithm` | `"default"` | `default`, `sauf`, `bbdt`, `spaghetti` |
 | `region_mode` | `"center"` | `center`, `clip` Center keeps whole objects; clip measures only their selected pixels. |
 
+## Signed contour distance map (`inspect.contour_distance_map`)
+
+Inspection / Measurements
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `contour` (data).
+
+Input `image` — Image that defines the calculation grid. Its intensities are ignored.
+
+Input `contour` — Ordered [x,y] points or a contour collection on the same grid as the image.
+
+Input `mask` — Optional measurement mask. Distances are NaN outside the selected pixels.
+
+Input `region` — Optional region of pixels to measure, intersected with the mask if both are wired.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `item_index` | `0` | Value must be a whole number at least 0. Zero-based contour collection item. A blob uses its largest boundary. |
+| `make_preview` | `true` | Create a blue exterior, white boundary and red interior preview. |
+| `show_circle` | `true` | Draw the circle centered at the deepest sampled interior pixel. |
+
 ## Contour hierarchy (`inspect.contour_hierarchy`)
 
 Inspection / Shapes

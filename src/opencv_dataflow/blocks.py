@@ -670,6 +670,7 @@ def builtin_registry():
     from .confidence_calibration import CONFIDENCE_BLOCKS
     from .connection_health import CONNECTION_HEALTH_BLOCKS
     from .contour_analysis import CONTOUR_ANALYSIS_BLOCKS
+    from .contour_distance import ContourDistanceMap
     from .contour_raster import RasterizeContours
     from .control_flow import CONTROL_BLOCKS
     from .convex_overlap import ConvexPolygonOverlap
@@ -1153,6 +1154,7 @@ def builtin_registry():
         HoughPointSetLines,
         HoughPolarLines,
         *CONTOUR_ANALYSIS_BLOCKS,
+        ContourDistanceMap,
         RasterizeContours,
         FitCircleArc,
         CompareEdgeMaps,
