@@ -16,12 +16,17 @@ to read the same two slices from a 3 × 3 tile grid per slice, including
 partial tiles at the right and bottom. The reconstructed volume has the same
 samples and patient grid.
 
+Open [assemble_jpeg2000_tile_parts.json](assemble_jpeg2000_tile_parts.json)
+to read the tiled volume with four resolution parts per tile. Each slice
+contains 36 tile parts and reconstructs the same MRI data.
+
 The fixtures are reversible transcodes of the [two-frame PROTEAS
 excerpt](../README.md). The pixels and geometry are from Dimitra Flouri
 and contributors' P40 baseline MRI. Run
 [make_jpeg2000_fixture.py](../make_jpeg2000_fixture.py) with python-gdcm 3.2.6
 to recreate the single-tile fixture. For the tiled fixture, pass
-`--opj-compress /path/to/opj_compress` using OpenJPEG 2.5.4.
+`--opj-compress /path/to/opj_compress` using OpenJPEG 2.5.4. Add
+`--tile-parts` to generate the multipart fixture.
 [OpenJPEG release](https://github.com/uclouvain/openjpeg/releases/tag/v2.5.4) ·
 [Dataset](https://doi.org/10.5281/zenodo.23171182) ·
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

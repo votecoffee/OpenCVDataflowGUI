@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "examples/Optional packages/pydicom"
 JPEG2000 = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000.dcm"
 TILED = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000_tiled.dcm"
+TILE_PARTS = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000_tiled_parts.dcm"
 NATIVE = EXAMPLE / "p40_two_frame_excerpt.dcm"
 CLASSIC = ROOT / "examples/SimpleITK Tools/dicom_series/data/baseline-06.dcm"
 SYNTAX = pydicom.uid.JPEG2000Lossless
@@ -51,6 +52,7 @@ def _run(type_id, path, **settings):
         ("decode_jpeg2000_frame", "selected"),
         ("assemble_jpeg2000_volume", "volume"),
         ("assemble_tiled_jpeg2000_volume", "volume"),
+        ("assemble_jpeg2000_tile_parts", "volume"),
     ],
 )
 def test_saved_jpeg2000_projects_preserve_samples_and_geometry_after_save_as(tmp_path, project, key):
@@ -188,12 +190,12 @@ def test_inconsistent_codestreams_never_reach_the_decoder(tmp_path, monkeypatch,
 @pytest.mark.parametrize(
     ("defect", "message"),
     [
-        ("duplicate", "tile index is out of range or duplicated"),
-        ("bad_index", "tile index is out of range or duplicated"),
+        ("duplicate", "tile parts are duplicated or out of sequence"),
+        ("bad_index", "tile index is out of range"),
         ("missing", "does not contain every declared tile"),
         ("past_extent", "tile-part length exceeds its bounds"),
         ("hidden_tile", "packet data contains an unexpected marker"),
-        ("multiple_parts", "requires one tile part per tile"),
+        ("incomplete_parts", "does not contain every declared tile part"),
         ("override", "tile-header marker or coding override"),
     ],
 )
@@ -222,7 +224,7 @@ def test_tiled_codestream_requires_consistent_tile_parts_before_decoding(tmp_pat
         struct.pack_into(">I", encoded, next_tile + 6, len(encoded))
     elif defect == "hidden_tile":
         struct.pack_into(">I", encoded, start + 6, 0)
-    elif defect == "multiple_parts":
+    elif defect == "incomplete_parts":
         encoded[next_tile + 11] = 2
     else:
         packet_lengths = encoded.index(b"\xff\x58", next_tile)
@@ -241,6 +243,84 @@ def test_jpeg2000_rejects_excessive_tile_grid_before_processing_tile_headers():
     struct.pack_into(">6I", encoded, size, 128, 128, 0, 0, 1, 1)
     with pytest.raises(ValidationError, match="exceeds 4096 tiles per frame"):
         _check_codestream(bytes(encoded), {"columns": 128, "rows": 128})
+
+
+def _tile_part_offsets(encoded):
+    position = encoded.index(b"\xff\x90")
+    offsets = {}
+    while encoded[position:position + 2] == b"\xff\x90":
+        tile, size, part, _ = struct.unpack_from(">HIBB", encoded, position + 4)
+        assert size > 0
+        offsets[tile, part] = (position, position + size)
+        position += size
+    return offsets
+
+
+def test_decodes_interleaved_tile_parts_with_implicit_final_length(tmp_path):
+    pytest.importorskip("gdcm")
+    dataset = pydicom.dcmread(TILE_PARTS)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    offsets = _tile_part_offsets(first)
+    assert len(offsets) == 36
+    start = offsets[0, 0][0]
+    end = offsets[8, 3][1]
+    ordered = sorted(offsets, key=lambda key: (key[1], key[0]))
+    parts = [first[part_start:part_end] for part_start, part_end in (offsets[key] for key in ordered)]
+    final_part = bytearray(parts[-1])
+    struct.pack_into(">I", final_part, 6, 0)
+    interleaved = first[:start] + b"".join(parts[:-1]) + final_part + first[end:]
+    path = tmp_path / "interleaved.dcm"
+    _write(path, dataset, [interleaved, second], fragments=3)
+    block = _run("input.pydicom_frame", path)
+    assert block.state == "pass", block.error
+    expected = pydicom.pixels.pixel_array(NATIVE, raw=True, index=0)
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(block.last_result.outputs["image"].image)[0], expected)
+
+
+@pytest.mark.parametrize(
+    ("defect", "error"),
+    [
+        ("skipped_part", "duplicated or out of sequence"),
+        ("duplicate_part", "duplicated or out of sequence"),
+        ("missing_last_part", "does not contain every declared tile part"),
+        ("different_count", "Invalid or inconsistent JPEG 2000 tile-part count"),
+        ("unspecified_count", "Invalid or inconsistent JPEG 2000 tile-part count"),
+        ("exceeds_cap", "exceeds 32 parts per tile"),
+    ],
+)
+def test_invalid_multipart_layout_does_not_reach_gdcm(tmp_path, monkeypatch, defect, error):
+    from pydicom.pixels import decoders
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Invalid JPEG 2000 tile parts reached GDCM")
+
+    monkeypatch.setattr(
+        decoders, "JPEG2000LosslessDecoder",
+        SimpleNamespace(available_plugins=("gdcm",), as_array=unexpected),
+    )
+    dataset = pydicom.dcmread(TILE_PARTS)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    encoded = bytearray(second.rstrip(b"\0"))
+    offsets = _tile_part_offsets(encoded)
+    part_start, part_end = offsets[2, 1]
+    if defect == "skipped_part":
+        del encoded[part_start:part_end]
+    elif defect == "duplicate_part":
+        encoded[part_start + 10] = 0
+    elif defect == "missing_last_part":
+        start, end = offsets[2, 3]
+        del encoded[start:end]
+    elif defect == "different_count":
+        encoded[part_start + 11] = 3
+    elif defect == "unspecified_count":
+        encoded[part_start + 11] = 0
+    else:
+        encoded[part_start + 11] = 33
+    path = tmp_path / "invalid_parts.dcm"
+    _write(path, dataset, [first, bytes(encoded)])
+    block = _run("input.pydicom_frame", path, frame_number=2)
+    assert block.state == "error" and error in block.error
+    assert not block.current_emissions
 
 
 def test_missing_gdcm_has_an_actionable_message(monkeypatch):

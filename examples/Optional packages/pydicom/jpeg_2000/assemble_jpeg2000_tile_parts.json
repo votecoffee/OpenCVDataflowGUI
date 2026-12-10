@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "PROTEAS P40 MRI — JPEG 2000 volume with tile parts",
+      "description": "MRI voxel samples by Flouri and PROTEAS contributors, CC BY 4.0 (doi:10.5281/zenodo.23171182). The two-frame excerpt is losslessly JPEG 2000 compressed in a 3 × 3 tile grid per slice, with four parts per tile. Its two slices have centers at patient Z = 82 and 83 mm.",
+      "parameters": {},
+      "position": [
+        30,
+        35
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "volume",
+      "type": "input.pydicom_volume",
+      "name": "Assemble the JPEG 2000 MRI volume with tile parts",
+      "parameters": {
+        "path": "p40_two_frame_jpeg2000_tiled_parts.dcm",
+        "path_base": "project",
+        "maximum_header_mib": 8,
+        "maximum_volume_mib": 64,
+        "position_tolerance_mm": 0.01
+      },
+      "position": [
+        30,
+        310
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "header",
+        "info",
+        "planes",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.review_plane",
+      "name": "Review the plane at patient Z = 83 mm",
+      "parameters": {
+        "orientation": "xy",
+        "width": 64,
+        "height": 56,
+        "pixel_spacing": 1,
+        "interpolation": "nearest",
+        "window": "auto",
+        "center_xyz": [
+          147.5,
+          -95.5,
+          83.0
+        ]
+      },
+      "position": [
+        430,
+        310
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    }
+  ],
+  "connections": [
+    {
+      "source": "volume",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    }
+  ]
+}

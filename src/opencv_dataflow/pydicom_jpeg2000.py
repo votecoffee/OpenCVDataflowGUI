@@ -8,6 +8,7 @@ from .pydicom_encapsulation import indexed_frame_ranges, read_encoded_frame
 
 
 _MAX_TILES = 4096
+_MAX_PARTS_PER_TILE = 32
 
 
 def check_jpeg2000_options(options):
@@ -85,17 +86,25 @@ def _check_packets(encoded, position, end):
 
 
 def _check_tiles(encoded, position, end, tile_count):
-    seen = set()
+    received = [0] * tile_count
+    declared = [0] * tile_count
     while position < end:
         tile_start = position
         marker, segment, position = _marker_segment(encoded, position, end)
         if marker != 0x90 or len(segment) != 8:
             raise ValidationError("JPEG 2000 needs a tile-part header at each tile boundary", "path")
         tile, size, part, parts = struct.unpack(">HIBB", segment)
-        if tile >= tile_count or tile in seen:
-            raise ValidationError("JPEG 2000 tile index is out of range or duplicated", "path")
-        if part != 0 or parts not in (0, 1):
-            raise ValidationError("JPEG 2000 requires one tile part per tile", "path")
+        if tile >= tile_count:
+            raise ValidationError("JPEG 2000 tile index is out of range", "path")
+        if part != received[tile]:
+            raise ValidationError("JPEG 2000 tile parts are duplicated or out of sequence", "path")
+        # Admit an unspecified total only for the existing single-part layout.
+        total = parts or 1
+        if total > _MAX_PARTS_PER_TILE:
+            raise ValidationError(f"JPEG 2000 exceeds {_MAX_PARTS_PER_TILE} parts per tile", "path")
+        if part >= total or declared[tile] not in (0, total):
+            raise ValidationError("Invalid or inconsistent JPEG 2000 tile-part count", "path")
+        declared[tile] = total
         tile_end = tile_start + size if size else end
         if not position + 2 < tile_end <= end:
             raise ValidationError("JPEG 2000 tile-part length exceeds its bounds", "path")
@@ -106,10 +115,12 @@ def _check_tiles(encoded, position, end, tile_count):
         if position + 2 >= tile_end:
             raise ValidationError("JPEG 2000 tile part is missing packet data", "path")
         _check_packets(encoded, position + 2, tile_end)
-        seen.add(tile)
+        received[tile] += 1
         position = tile_end
-    if len(seen) != tile_count:
+    if 0 in received:
         raise ValidationError("JPEG 2000 codestream does not contain every declared tile", "path")
+    if received != declared:
+        raise ValidationError("JPEG 2000 codestream does not contain every declared tile part", "path")
 
 
 def _check_codestream(encoded, options):

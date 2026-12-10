@@ -235,12 +235,14 @@ and shared frame metadata. It retains the mapping to each source instance
 and both local and concatenation frame numbers.
 
 The optional GDCM codec supports monochrome JPEG-LS Lossless and single-layer
-JPEG 2000 Lossless with one or more tiles in the selected-frame, multi-frame
-volume, classic series, and Enhanced concatenation readers. Stack readers
-index compressed fragments and check the combined byte limits before decoding.
+JPEG 2000 Lossless with tiled and multipart layouts in the selected-frame,
+multi-frame volume, classic series, and Enhanced concatenation readers.
+Stack readers index compressed fragments and check the combined byte limits
+before decoding.
 
-Qualify additional JPEG 2000 Part 1 layouts (multiple tile parts and quality
-layers) and HTJ2K Lossless. Track JPEG-LS Near-Lossless and the general
+Qualify additional JPEG 2000 Part 1 layouts (multiple quality layers,
+length tables, and multipart tiles with unspecified counts) and HTJ2K Lossless.
+Track JPEG-LS Near-Lossless and the general
 JPEG 2000 transfer syntax as separate decoding contracts. Retain stored-sample
 semantics, ordering, geometry, and instance identity wherever applicable.
 DICOM export and de-identification remain in the medical roadmap.
