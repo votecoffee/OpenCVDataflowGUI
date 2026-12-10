@@ -17,6 +17,10 @@ the seed before staging a full-frame recipe. Use **Compare on separate images…
 with [interpolation-validation.json](assets/interpolation-validation.json) to
 check the datums on the six unseen views.
 
+On **Train**, turn on **Cross-view support** to see which edges tracked most
+consistently. Green edges tracked in all training images, including the
+reference. Amber edges have less support and carry less weight in the fit.
+
 ## Replay the captured-view comparison
 
 Open [project.json](project.json) and select **Run once**. Both matchers search
