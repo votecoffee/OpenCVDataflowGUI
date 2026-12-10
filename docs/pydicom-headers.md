@@ -82,6 +82,7 @@ values retain their stored polarity.
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
 | JPEG 2000 Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 1 codestream with the optional GDCM backend |
+| HTJ2K Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 15 codestream with the optional pylibjpeg-openjpeg backend |
 
 For RLE, the block checks item boundaries and Basic or Extended Offset
 Tables when present. It skips the encoded bytes of other frames. **Maximum
@@ -125,6 +126,15 @@ See the [tiled JPEG 2000 MRI example](<../examples/Optional packages/pydicom/jpe
 [DICOM JPEG 2000 transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.4.html) ·
 [JPEG 2000 core coding system](https://www.itu.int/dms_pubrec/itu-t/rec/t/T-REC-T.800-202407-I%21%21TOC-HTM-E.htm).
 
+Install `.[dicom-htj2k,simpleitk]` to read **HTJ2K Lossless Only**
+(`1.2.840.10008.1.2.4.201`). The supported profile is monochrome, HT-only,
+reversible and single-set, with one tile, one tile part, and one quality
+layer per frame. The same frame, volume, classic series, and Enhanced
+concatenation readers use the optional pylibjpeg backend. The HTJ2K RPCL
+Lossless and general HTJ2K transfer syntaxes remain planned.
+See the [HTJ2K MRI example](<../examples/Optional packages/pydicom/htj2k/README.md>).
+[DICOM JPEG 2000 and HTJ2K transfer syntaxes](https://dicom.nema.org/Medical/Dicom/current/output/chtml/part05/sect_A.4.4.html).
+
 <a id="assemble-a-native-multi-frame-volume"></a>
 
 ## Assemble a multi-frame volume
@@ -132,7 +142,7 @@ See the [tiled JPEG 2000 MRI example](<../examples/Optional packages/pydicom/jpe
 Add **Optional packages → pydicom → Assemble a DICOM multi-frame volume**
 (`input.pydicom_volume`). Select one Part 10 file containing 2–2,048
 monochrome frames. It accepts native 8-, 16-, or 32-bit integers and the
-lossless RLE, JPEG-LS, and JPEG 2000 layouts listed above. The block sorts the planes
+lossless RLE, JPEG-LS, JPEG 2000, and HTJ2K layouts listed above. The block sorts the planes
 along the patient-space normal
 and derives Z spacing from their centers. It checks in-plane sampling and
 slice origins against the regular grid using **Position tolerance mm**.
@@ -166,7 +176,7 @@ total and a total frame count.
 The reader checks declared totals, part numbers, frame offsets, shared
 functional groups, dimensions and source identities. It assembles up to
 2,048 monochrome frames on one regular patient grid. It accepts native
-and lossless RLE, JPEG-LS, or JPEG 2000 parts with matching stored sample layouts.
+and lossless RLE, JPEG-LS, JPEG 2000, or HTJ2K parts with matching stored sample layouts.
 Separate limits apply to the decoded volume and compressed data.
 [DICOM concatenations and stacks](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html#sect_C.7.6.16.2.2.4).
 
@@ -181,7 +191,7 @@ Add **Optional packages → pydicom → Assemble a DICOM series (stored
 samples)** (`input.pydicom_series`). Connect the inventory's **Selected**
 output and set the same **Directory** on both blocks. The reader accepts
 2–2,048 classic single-frame monochrome files. A selection can mix native,
-lossless RLE, JPEG-LS, and JPEG 2000 files when their stored sample layouts
+lossless RLE, JPEG-LS, JPEG 2000, and HTJ2K files when their stored sample layouts
 match. The reader checks that
 the listed files match the manifest, share a valid Frame of Reference UID,
 and form a regular patient grid. It also checks position, orientation,

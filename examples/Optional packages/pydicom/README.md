@@ -87,6 +87,8 @@ for an MRI volume assembled from two numbered parts.
 
 The [JPEG-LS examples](jpeg_ls/README.md) and [JPEG 2000 examples](jpeg_2000/README.md)
 preview one frame or assemble the same PROTEAS excerpt into a two-slice volume.
+The [HTJ2K example](htj2k/README.md) assembles the excerpt with the optional
+`dicom-htj2k` decoder.
 
 ## Attribution and fixture
 

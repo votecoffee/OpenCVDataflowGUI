@@ -14,7 +14,7 @@ toolbox group.
 | [ONNX Runtime](<ONNX Runtime/README.md>) | Compare CPU backends and check session reuse across a dynamic batch tail. Select the runtime on the shared OpenCV DNN blocks. |
 | [Open3D](Open3D/README.md) | Sample and align point clouds, estimate normals, and clean up triangle meshes. |
 | [Pupil AprilTags](<Pupil AprilTags/README.md>) | Compare estimated tag poses with calibrated camera coordinates. |
-| [pydicom](pydicom/README.md) | Inventory and assemble MRI series, and decode native, lossless RLE, JPEG-LS, and JPEG 2000 frames. |
+| [pydicom](pydicom/README.md) | Inventory and assemble MRI series, and decode native, lossless RLE, JPEG-LS, JPEG 2000, and HTJ2K frames. |
 | [Rasterio](Rasterio/README.md) | Read and export a GeoTIFF crop with its spatial metadata. |
 | [Tesseract](Tesseract/README.md) | Compare direct Tesseract with the optional pytesseract adapter. |
 | [ZBar](ZBar/README.md) | Read QR, Code 128, EAN-13 and UPC-A on a comparison chart. |

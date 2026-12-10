@@ -21,7 +21,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-08 | `onnxruntime` | [Standalone CPU inference](onnxruntime-cpu.md) is available for single-image, named multi-input, and batched ONNX blocks, with provider, cold/warm timing, and contract evidence. |
 | VB-09 | `open3d` | CPU [voxel sampling, normals and local ICP](open3d-cloud-tools.md), [mesh component selection](open3d-mesh-tools.md) and [face repair](open3d-mesh-repair.md) are available. |
 | VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
-| VB-11 | `pydicom` | [Series inventory and stored-sample frame, volume, classic series, and Enhanced concatenation readers](pydicom-headers.md) support native integers and qualified lossless RLE, JPEG-LS, and JPEG 2000 profiles. Additional transfer syntaxes remain planned. |
+| VB-11 | `pydicom` | [Series inventory and stored-sample frame, volume, classic series, and Enhanced concatenation readers](pydicom-headers.md) support native integers and qualified lossless RLE, JPEG-LS, JPEG 2000, and HTJ2K profiles. Additional transfer syntaxes remain planned. |
 | VB-12 | `pyrealsense2` | Add recorded and live RGB-D sources with stream calibration and timestamps. |
 | VB-13 | `icecream` or `visual-logging` (`vlogging`) | Evaluate a developer diagnostics adapter for value inspection or image-rich HTML reports. |
 | VB-14 | `rembg` | Produce foreground masks, alpha mattes, and cutouts with a pinned local model. |
@@ -243,9 +243,12 @@ a complete table to recover part counts omitted from tile-part headers. It
 supports per-resolution precinct sizes under a frame packet limit and checks
 reversible COD and unquantized QCD overrides in first tile-part headers.
 
+The optional pylibjpeg-openjpeg backend reads HTJ2K Lossless Only (`.201`)
+for the single-tile, single-part, single-layer reversible monochrome profile.
+Qualify additional HTJ2K layouts and the RPCL Lossless (`.202`) syntax next.
+
 Qualify additional JPEG 2000 Part 1 layouts (multipart tiles without declared
-counts or length tables, component-specific coding, and progression changes)
-and HTJ2K Lossless.
+counts or length tables, component-specific coding, and progression changes).
 Track JPEG-LS Near-Lossless and the general
 JPEG 2000 transfer syntax as separate decoding contracts. Retain stored-sample
 semantics, ordering, geometry, and instance identity wherever applicable.

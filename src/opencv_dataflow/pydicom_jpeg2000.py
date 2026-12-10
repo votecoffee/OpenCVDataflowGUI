@@ -1,4 +1,4 @@
-"""Qualify a bounded, reversible monochrome JPEG 2000 Part 1 codestream."""
+"""Qualify bounded, reversible monochrome JPEG 2000 and HTJ2K codestreams."""
 
 import struct
 from io import BytesIO
@@ -20,16 +20,21 @@ class _Coding(NamedTuple):
     precincts: bytes
 
 
-def check_jpeg2000_options(options):
-    from pydicom.pixels.decoders import JPEG2000LosslessDecoder
+def _decoder(high_throughput):
+    from pydicom.pixels.decoders import HTJ2KLosslessDecoder, JPEG2000LosslessDecoder
 
+    if high_throughput:
+        return HTJ2KLosslessDecoder, "pylibjpeg", "HTJ2K", "dicom-htj2k"
+    return JPEG2000LosslessDecoder, "gdcm", "JPEG 2000", "dicom-compression"
+
+
+def check_jpeg2000_options(options, *, high_throughput=False):
+    decoder, plugin, name, extra = _decoder(high_throughput)
     bits, stored = options["bits_allocated"], options["bits_stored"]
     if not (bits == stored == 8 or bits == 16 and 9 <= stored <= 16):
-        raise ValidationError("JPEG 2000 needs 8-bit or 9–16-bit monochrome precision", "path")
-    if "gdcm" not in JPEG2000LosslessDecoder.available_plugins:
-        raise RuntimeError(
-            'Install the JPEG 2000 codec in the app environment: pip install ".[dicom-compression]"'
-        )
+        raise ValidationError(f"{name} needs 8-bit or 9–16-bit monochrome precision", "path")
+    if plugin not in decoder.available_plugins:
+        raise RuntimeError(f'Install the {name} codec in the app environment: pip install ".[{extra}]"')
 
 
 def _marker_segment(encoded, position, limit):
@@ -43,13 +48,14 @@ def _marker_segment(encoded, position, limit):
     return marker, memoryview(encoded)[position + 4:end], end
 
 
-def _check_size(segment, options):
+def _check_size(segment, options, high_throughput):
     if len(segment) != 39:
         raise ValidationError("JPEG 2000 needs one baseline monochrome component", "path")
     profile, width, height, x, y, tile_width, tile_height, tile_x, tile_y, count, sample, dx, dy = (
         struct.unpack(">H8IHBBB", segment)
     )
-    if profile not in (0, 1, 2) or count != 1 or dx != 1 or dy != 1:
+    permitted_profiles = (0x4000,) if high_throughput else (0, 1, 2)
+    if profile not in permitted_profiles or count != 1 or dx != 1 or dy != 1:
         raise ValidationError("JPEG 2000 needs one baseline monochrome component", "path")
     if (width - x, height - y) != (options["columns"], options["rows"]):
         raise ValidationError("JPEG 2000 codestream dimensions differ from DICOM", "path")
@@ -60,6 +66,8 @@ def _check_size(segment, options):
     tile_count = ((width + tile_width - 1) // tile_width) * ((height + tile_height - 1) // tile_height)
     if tile_count > _MAX_TILES:
         raise ValidationError(f"JPEG 2000 exceeds {_MAX_TILES} tiles per frame", "path")
+    if high_throughput and tile_count != 1:
+        raise ValidationError("DICOM HTJ2K requires a single tile per frame", "path")
     precision, signed = (sample & 0x7F) + 1, sample >> 7
     if (precision, signed) != (options["bits_stored"], options["pixel_representation"]):
         raise ValidationError("JPEG 2000 codestream precision or signedness differs from DICOM", "path")
@@ -87,7 +95,7 @@ def _tile_precinct_packets(coding, tile, image_size, tile_size):
     return packets * coding.layers
 
 
-def _check_coding(segment, tile_size):
+def _check_coding(segment, tile_size, high_throughput):
     if len(segment) < 10:
         raise ValidationError("JPEG 2000 coding parameters are truncated", "path")
     flags, progression, layers, transform_components, levels, block_x, block_y, style, wavelet = (
@@ -97,7 +105,10 @@ def _check_coding(segment, tile_size):
         raise ValidationError("JPEG 2000 needs reversible monochrome coding", "path")
     if not 1 <= layers <= _MAX_QUALITY_LAYERS:
         raise ValidationError(f"JPEG 2000 needs 1–{_MAX_QUALITY_LAYERS} quality layers", "path")
-    if flags & ~0x07 or progression > 4 or style & ~0x3F or block_x + block_y > 8:
+    if high_throughput and (style != 0x40 or layers != 1):
+        raise ValidationError("DICOM HTJ2K requires single-layer HT code-blocks", "path")
+    allowed_style = 0x40 if high_throughput else 0x3F
+    if flags & ~0x07 or progression > 4 or style & ~allowed_style or block_x + block_y > 8:
         raise ValidationError("JPEG 2000 needs a baseline coding style", "path")
     if levels >= min(tile_size).bit_length():
         raise ValidationError("JPEG 2000 decomposition exceeds its tile dimensions", "path")
@@ -172,7 +183,7 @@ def _read_tile_header(encoded, position, end, part):
     return position + 2, coding, quantization
 
 
-def _check_tiles(encoded, position, end, grid, length_segments, coding, quantization):
+def _check_tiles(encoded, position, end, grid, length_segments, coding, quantization, high_throughput):
     image_size, tile_size, tile_count = grid
     lengths, totals = _tile_lengths(length_segments, tile_count)
     received = [0] * tile_count
@@ -198,6 +209,8 @@ def _check_tiles(encoded, position, end, grid, length_segments, coding, quantiza
             length_index += 1
         # A complete length table can supply a count omitted from the part header.
         total = totals[tile] or parts or 1
+        if high_throughput and total != 1:
+            raise ValidationError("DICOM HTJ2K requires a single tile part", "path")
         if max(total, parts) > _MAX_PARTS_PER_TILE:
             raise ValidationError(f"JPEG 2000 exceeds {_MAX_PARTS_PER_TILE} parts per tile", "path")
         if part >= total or parts not in (0, total) or declared[tile] not in (0, total):
@@ -205,7 +218,7 @@ def _check_tiles(encoded, position, end, grid, length_segments, coding, quantiza
         declared[tile] = total
         packet_start, tile_coding, tile_quantization = _read_tile_header(encoded, position, tile_end, part)
         if part == 0:
-            effective = coding if tile_coding is None else _check_coding(tile_coding, tile_size)
+            effective = coding if tile_coding is None else _check_coding(tile_coding, tile_size, high_throughput)
             _check_quantization(quantization if tile_quantization is None else tile_quantization, effective.levels)
             if effective.precincts:
                 custom_packets += _tile_precinct_packets(effective, tile, image_size, tile_size)
@@ -225,7 +238,17 @@ def _check_tiles(encoded, position, end, grid, length_segments, coding, quantiza
         raise ValidationError("JPEG 2000 codestream does not contain every declared tile part", "path")
 
 
-def _check_codestream(encoded, options):
+def _check_ht_capabilities(encoded, position, end):
+    marker, segment, position = _marker_segment(encoded, position, end)
+    if marker != 0x50 or len(segment) != 6:
+        raise ValidationError("DICOM HTJ2K requires a Part 15 capability marker after the size marker", "path")
+    part_flags, capabilities = struct.unpack(">IH", segment)
+    if part_flags != 0x00020000 or capabilities & ~0x1F:
+        raise ValidationError("DICOM HTJ2K requires reversible HT-only, single-set capabilities", "path")
+    return position
+
+
+def _check_codestream(encoded, options, *, high_throughput=False):
     if not encoded.startswith(b"\xff\x4f"):
         raise ValidationError("DICOM JPEG 2000 needs a raw codestream", "path")
     end = len(encoded) - (3 if encoded.endswith(b"\xff\xd9\0") else 2)
@@ -234,7 +257,9 @@ def _check_codestream(encoded, options):
     marker, segment, position = _marker_segment(encoded, 2, end)
     if marker != 0x51:
         raise ValidationError("JPEG 2000 codestream needs an image size marker", "path")
-    grid = _check_size(segment, options)
+    grid = _check_size(segment, options, high_throughput)
+    if high_throughput:
+        position = _check_ht_capabilities(encoded, position, end)
     _, tile_size, _ = grid
 
     coding = quantization = None
@@ -242,7 +267,7 @@ def _check_codestream(encoded, options):
     while position < end and encoded[position:position + 2] != b"\xff\x90":
         marker, segment, position = _marker_segment(encoded, position, end)
         if marker == 0x52 and coding is None:
-            coding = _check_coding(segment, tile_size)
+            coding = _check_coding(segment, tile_size, high_throughput)
         elif marker == 0x5C and quantization is None:
             quantization = segment
         elif marker == 0x55:
@@ -255,27 +280,28 @@ def _check_codestream(encoded, options):
         raise ValidationError("JPEG 2000 codestream is missing its main coding parameters", "path")
     _check_quantization(quantization, coding.levels)
 
-    _check_tiles(encoded, position, end, grid, length_segments, coding, quantization)
+    _check_tiles(encoded, position, end, grid, length_segments, coding, quantization, high_throughput)
 
 
-def read_jpeg2000_frame(stream, items, options):
+def read_jpeg2000_frame(stream, items, options, *, high_throughput=False):
     from pydicom.encaps import encapsulate_buffer
-    from pydicom.pixels.decoders import JPEG2000LosslessDecoder
 
-    encoded = read_encoded_frame(stream, items, "JPEG 2000")
-    _check_codestream(encoded, options)
+    decoder, plugin, name, _ = _decoder(high_throughput)
+    encoded = read_encoded_frame(stream, items, name)
+    _check_codestream(encoded, options, high_throughput=high_throughput)
     with BytesIO(encoded) as frame:
         with encapsulate_buffer([frame]) as pixel_data:
-            pixels, _ = JPEG2000LosslessDecoder.as_array(
+            pixels, _ = decoder.as_array(
                 pixel_data, index=0, number_of_frames=1, pixel_vr="OB",
-                decoding_plugin="gdcm", **options,
+                decoding_plugin=plugin, **options,
             )
     return pixels
 
 
-def decode_jpeg2000_frame(stream, frame_number, frame_count, options, maximum_bytes):
-    check_jpeg2000_options(options)
-    items = indexed_frame_ranges(stream, frame_count, "JPEG 2000")[frame_number - 1]
+def decode_jpeg2000_frame(stream, frame_number, frame_count, options, maximum_bytes, *, high_throughput=False):
+    check_jpeg2000_options(options, high_throughput=high_throughput)
+    name = "HTJ2K" if high_throughput else "JPEG 2000"
+    items = indexed_frame_ranges(stream, frame_count, name)[frame_number - 1]
     if sum(size for _, size in items) > maximum_bytes:
-        raise ValidationError("DICOM JPEG 2000 frame exceeds Maximum encoded MiB", "maximum_encoded_mib")
-    return read_jpeg2000_frame(stream, items, options)
+        raise ValidationError(f"DICOM {name} frame exceeds Maximum encoded MiB", "maximum_encoded_mib")
+    return read_jpeg2000_frame(stream, items, options, high_throughput=high_throughput)
