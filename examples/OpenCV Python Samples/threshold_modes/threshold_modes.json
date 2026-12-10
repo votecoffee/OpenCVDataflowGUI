@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gray",
+      "type": "cv.gray",
+      "name": "Grayscale",
+      "parameters": {
+        "algorithm_hint": "default"
+      },
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "binary",
+      "type": "cv.threshold",
+      "name": "Binary",
+      "parameters": {
+        "value": 110,
+        "invert": false,
+        "max_value": 255,
+        "mode": "binary"
+      },
+      "position": [
+        620,
+        -268
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "binary_inv",
+      "type": "cv.threshold",
+      "name": "Inverse binary",
+      "parameters": {
+        "value": 110,
+        "invert": false,
+        "max_value": 255,
+        "mode": "binary_inv"
+      },
+      "position": [
+        620,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "trunc",
+      "type": "cv.threshold",
+      "name": "Truncate",
+      "parameters": {
+        "value": 110,
+        "invert": false,
+        "max_value": 255,
+        "mode": "trunc"
+      },
+      "position": [
+        620,
+        268
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tozero",
+      "type": "cv.threshold",
+      "name": "To zero",
+      "parameters": {
+        "value": 110,
+        "invert": false,
+        "max_value": 255,
+        "mode": "tozero"
+      },
+      "position": [
+        930,
+        -268
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tozero_inv",
+      "type": "cv.threshold",
+      "name": "Inverse to zero",
+      "parameters": {
+        "value": 110,
+        "invert": false,
+        "max_value": 255,
+        "mode": "tozero_inv"
+      },
+      "position": [
+        930,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample and image credits",
+      "description": "OpenCV tutorial: threshold.py (Apache-2.0). VisA PCB photo by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (ECCV 2022). CC BY 4.0. Resized and letterboxed. registry.opendata.aws/visa/",
+      "parameters": {},
+      "position": [
+        0,
+        -279
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "gray",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "binary",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "binary_inv",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "trunc",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "tozero",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "tozero_inv",
+      "input": "image"
+    }
+  ]
+}

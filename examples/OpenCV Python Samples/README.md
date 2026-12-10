@@ -18,6 +18,10 @@ and how to reproduce the controls.
 | [HSV range thresholding](hsv_in_range/README.md) | Replay two photographs and threshold blue pixels in HSV. |
 | [Weighted blend](weighted_blend/README.md) | Combine two images with a shared ticket and editable weights. |
 | [Erosion and dilation](erosion_and_dilation/README.md) | Compare parallel morphology branches with independent kernels. |
+| [Compare four smoothing filters](smoothing/README.md) | Box, Gaussian, median and bilateral filtering on the same color image. |
+| [Normalized mean kernels with Filter2D](filter2d_mean/README.md) | Compare all five of the tutorial's normalized kernels, from 3 × 3 to 11 × 11. |
+| [Compare constant and replicated borders](border_modes/README.md) | Inspect two five-percent border modes and the output coordinate offset. |
+| [Laplacian edge response](laplacian_edges/README.md) | Keep the signed 16-bit derivative and reproduce its 8-bit absolute display. |
+| [Compare all five global threshold modes](threshold_modes/README.md) | Inspect the five native threshold modes at the same intensity cutoff. |
 
-All nine saved output images and masks were compared pixel for pixel with
-direct OpenCV 5.0 calls, including both frames of the HSV replay.
+The saved projects have been checked offline against direct OpenCV 5.0 operations.

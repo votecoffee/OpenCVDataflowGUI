@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "box",
+      "type": "cv.box_blur",
+      "name": "Box blur \u00b7 7",
+      "parameters": {
+        "kernel": 7,
+        "kernel_y": 0,
+        "anchor": [
+          -1,
+          -1
+        ],
+        "border": "reflect"
+      },
+      "position": [
+        336,
+        -268
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gaussian",
+      "type": "cv.gaussian_blur",
+      "name": "Gaussian blur \u00b7 7",
+      "parameters": {
+        "kernel": 7,
+        "sigma": 0,
+        "kernel_y": 0,
+        "sigma_y": 0.0,
+        "border": "reflect",
+        "border_value": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "algorithm_hint": "default"
+      },
+      "position": [
+        336,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "median",
+      "type": "cv.median_blur",
+      "name": "Median blur \u00b7 7",
+      "parameters": {
+        "kernel": 7
+      },
+      "position": [
+        336,
+        268
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bilateral",
+      "type": "cv.bilateral",
+      "name": "Bilateral filter \u00b7 7",
+      "parameters": {
+        "diameter": 7,
+        "sigma_color": 14,
+        "sigma_space": 3.5,
+        "border": "reflect"
+      },
+      "position": [
+        646,
+        -268
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample and image credits",
+      "description": "OpenCV tutorial: smoothing.py (Apache-2.0). VisA PCB photo by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (ECCV 2022). CC BY 4.0. Resized and letterboxed. registry.opendata.aws/visa/",
+      "parameters": {},
+      "position": [
+        0,
+        -279
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "box",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "gaussian",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "median",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "bilateral",
+      "input": "image"
+    }
+  ]
+}
