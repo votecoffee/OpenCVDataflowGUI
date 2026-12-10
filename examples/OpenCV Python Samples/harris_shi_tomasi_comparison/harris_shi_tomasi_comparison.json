@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB2 photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and photo credits",
+      "description": "Adapted from OpenCV's cornerDetector_Demo.py (Apache-2.0). VisA PCB2 photograph by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (CC BY 4.0). Resized and letterboxed.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gray",
+      "type": "cv.gray",
+      "name": "Convert to grayscale",
+      "parameters": {
+        "algorithm_hint": "default"
+      },
+      "position": [
+        285,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "harris",
+      "type": "inspect.corner_response",
+      "name": "Harris response",
+      "parameters": {
+        "method": "harris",
+        "block_size": 3,
+        "aperture": "3",
+        "harris_k": 0.04,
+        "border": "reflect_101"
+      },
+      "position": [
+        580,
+        -185
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "response",
+        "preview"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "harris_normalize",
+      "type": "cv.normalize",
+      "name": "Harris floating response 0 to 100",
+      "parameters": {
+        "minimum": 0.0,
+        "maximum": 100.0,
+        "pixel_depth": "float32",
+        "norm_type": "minmax",
+        "norm_value": 1.0,
+        "channel_mode": "joint",
+        "outside_selection": "zero",
+        "preserve_alpha": false
+      },
+      "position": [
+        875,
+        -185
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "harris_mask",
+      "type": "cv.compare_pixels",
+      "name": "Harris quality cutoff",
+      "parameters": {
+        "operation": "greater",
+        "scalar": 50.0,
+        "alignment": "same_frame",
+        "tolerance": 0.0,
+        "channel_rule": "all",
+        "include_alpha": false
+      },
+      "position": [
+        1165,
+        -185
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "scalar_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "count",
+        "fraction"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "harris_points",
+      "type": "cv.find_nonzero_pixels",
+      "name": "Harris high-response pixels",
+      "parameters": {
+        "max_points": 2000,
+        "draw_points": true
+      },
+      "position": [
+        1460,
+        -185
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "points",
+        "count",
+        "returned_count",
+        "bounds",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "harris_preview",
+      "type": "cv.overlay_result_graphics",
+      "name": "Harris overlay",
+      "parameters": {
+        "excluded_graphics": {
+          "graphics_1": [
+            "nonzero bounds"
+          ]
+        }
+      },
+      "position": [
+        1755,
+        -185
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "min_eigen",
+      "type": "inspect.corner_response",
+      "name": "Shi\u2013Tomasi response",
+      "parameters": {
+        "method": "min_eigen",
+        "block_size": 3,
+        "aperture": "3",
+        "harris_k": 0.04,
+        "border": "reflect_101"
+      },
+      "position": [
+        580,
+        180
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "response",
+        "preview"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "min_eigen_normalize",
+      "type": "cv.normalize",
+      "name": "Shi\u2013Tomasi floating response 0 to 100",
+      "parameters": {
+        "minimum": 0.0,
+        "maximum": 100.0,
+        "pixel_depth": "float32",
+        "norm_type": "minmax",
+        "norm_value": 1.0,
+        "channel_mode": "joint",
+        "outside_selection": "zero",
+        "preserve_alpha": false
+      },
+      "position": [
+        875,
+        180
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "min_eigen_mask",
+      "type": "cv.compare_pixels",
+      "name": "Shi\u2013Tomasi quality cutoff",
+      "parameters": {
+        "operation": "greater",
+        "scalar": 50.0,
+        "alignment": "same_frame",
+        "tolerance": 0.0,
+        "channel_rule": "all",
+        "include_alpha": false
+      },
+      "position": [
+        1165,
+        180
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "scalar_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "count",
+        "fraction"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "min_eigen_points",
+      "type": "cv.find_nonzero_pixels",
+      "name": "Shi\u2013Tomasi high-response pixels",
+      "parameters": {
+        "max_points": 2000,
+        "draw_points": true
+      },
+      "position": [
+        1460,
+        180
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "points",
+        "count",
+        "returned_count",
+        "bounds",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "min_eigen_preview",
+      "type": "cv.overlay_result_graphics",
+      "name": "Shi\u2013Tomasi overlay",
+      "parameters": {
+        "excluded_graphics": {
+          "graphics_1": [
+            "nonzero bounds"
+          ]
+        }
+      },
+      "position": [
+        1755,
+        180
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "gray",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "harris",
+      "input": "image"
+    },
+    {
+      "source": "harris",
+      "output": "response",
+      "target": "harris_normalize",
+      "input": "image"
+    },
+    {
+      "source": "harris_normalize",
+      "output": "image",
+      "target": "harris_mask",
+      "input": "image_a"
+    },
+    {
+      "source": "harris_mask",
+      "output": "mask",
+      "target": "harris_points",
+      "input": "image"
+    },
+    {
+      "source": "harris_points",
+      "output": "result_graphics",
+      "target": "harris_preview",
+      "input": "graphics_1"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "harris_preview",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "min_eigen",
+      "input": "image"
+    },
+    {
+      "source": "min_eigen",
+      "output": "response",
+      "target": "min_eigen_normalize",
+      "input": "image"
+    },
+    {
+      "source": "min_eigen_normalize",
+      "output": "image",
+      "target": "min_eigen_mask",
+      "input": "image_a"
+    },
+    {
+      "source": "min_eigen_mask",
+      "output": "mask",
+      "target": "min_eigen_points",
+      "input": "image"
+    },
+    {
+      "source": "min_eigen_points",
+      "output": "result_graphics",
+      "target": "min_eigen_preview",
+      "input": "graphics_1"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "min_eigen_preview",
+      "input": "image"
+    }
+  ]
+}

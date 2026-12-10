@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB2 photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and photo credits",
+      "description": "Adapted from OpenCV's sobel_demo.py (Apache-2.0). VisA PCB2 photograph by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (CC BY 4.0). Resized and letterboxed.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "blur",
+      "type": "cv.gaussian_blur",
+      "name": "Gaussian 3 \u00d7 3",
+      "parameters": {
+        "kernel": 3,
+        "sigma": 0.0,
+        "kernel_y": 0,
+        "sigma_y": 0.0,
+        "border": "reflect_101",
+        "border_value": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "algorithm_hint": "default"
+      },
+      "position": [
+        290,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gray",
+      "type": "cv.gray",
+      "name": "Convert to grayscale",
+      "parameters": {
+        "algorithm_hint": "default"
+      },
+      "position": [
+        580,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "grad_x",
+      "type": "cv.gradient",
+      "name": "Signed Sobel X",
+      "parameters": {
+        "operator": "sobel",
+        "dx": 1,
+        "dy": 0,
+        "kernel": 3,
+        "scale": 1.0,
+        "delta": 0.0,
+        "output_depth": "int16",
+        "border": "reflect_101"
+      },
+      "position": [
+        880,
+        -175
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "gradient",
+        "preview"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "abs_x",
+      "type": "cv.scale_absolute",
+      "name": "Abs X with byte saturation",
+      "parameters": {
+        "scale": 1.0,
+        "offset": 0.0
+      },
+      "position": [
+        1180,
+        -175
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "scale",
+        "offset"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "grad_y",
+      "type": "cv.gradient",
+      "name": "Signed Sobel Y",
+      "parameters": {
+        "operator": "sobel",
+        "dx": 0,
+        "dy": 1,
+        "kernel": 3,
+        "scale": 1.0,
+        "delta": 0.0,
+        "output_depth": "int16",
+        "border": "reflect_101"
+      },
+      "position": [
+        880,
+        175
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "gradient",
+        "preview"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "abs_y",
+      "type": "cv.scale_absolute",
+      "name": "Abs Y with byte saturation",
+      "parameters": {
+        "scale": 1.0,
+        "offset": 0.0
+      },
+      "position": [
+        1180,
+        175
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "scale",
+        "offset"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "combined",
+      "type": "cv.blend",
+      "name": "Combine absolute X and Y (50/50)",
+      "parameters": {
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 0,
+        "output_depth": "same"
+      },
+      "position": [
+        1490,
+        0
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "blur",
+      "input": "image"
+    },
+    {
+      "source": "blur",
+      "output": "image",
+      "target": "gray",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "grad_x",
+      "input": "image"
+    },
+    {
+      "source": "grad_x",
+      "output": "gradient",
+      "target": "abs_x",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "grad_y",
+      "input": "image"
+    },
+    {
+      "source": "grad_y",
+      "output": "gradient",
+      "target": "abs_y",
+      "input": "image"
+    },
+    {
+      "source": "abs_x",
+      "output": "image",
+      "target": "combined",
+      "input": "image_a"
+    },
+    {
+      "source": "abs_y",
+      "output": "image",
+      "target": "combined",
+      "input": "image_b"
+    }
+  ]
+}
