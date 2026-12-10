@@ -20,6 +20,8 @@ check the datums on the six unseen views.
 On **Train**, turn on **Cross-view support** to see which edges tracked most
 consistently. Green edges tracked in all training images, including the
 reference. Amber edges have less support and carry less weight in the fit.
+During training, confirmed tracks are corrected to the measured subpixel edge
+across the contour. Optical flow supplies their motion along the contour.
 
 ## Replay the captured-view comparison
 

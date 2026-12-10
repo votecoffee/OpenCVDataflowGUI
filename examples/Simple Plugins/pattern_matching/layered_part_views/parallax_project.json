@@ -75,8 +75,8 @@
       "type": "pattern.ogpm_recipe",
       "name": "One parallax edge model",
       "parameters": {
-        "recipe_path": "assets/parallax_supported.npz",
-        "recipe_sha256": "247d3907f8842dca40cc7be5a69c8b98a658293644bdc14a99b97c93017a7334",
+        "recipe_path": "assets/parallax_corrected.npz",
+        "recipe_sha256": "3a11671f0a9502fcd6d3760efa2365fbf3a621463be3a222db4e5f4990b30f4c",
         "review_rejections": true,
         "render_overlay": true,
         "match_workers": 1
