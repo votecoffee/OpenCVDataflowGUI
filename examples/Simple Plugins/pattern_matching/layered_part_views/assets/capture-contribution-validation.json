@@ -1,0 +1,17 @@
+{
+  "schema": "ogpm_holdout_set/v1",
+  "datum_tolerance_source_px": 2.0,
+  "cases": [
+    {
+      "image": "capture-yaw-34deg.png",
+      "source_pixels_sha256": "8da367ccd708916e398d533a167b14eaa412291ad803a1bc8d73565cd718c8d1",
+      "expected_count": 1,
+      "datums_source_px": [
+        [
+          53.0,
+          55.0
+        ]
+      ]
+    }
+  ]
+}

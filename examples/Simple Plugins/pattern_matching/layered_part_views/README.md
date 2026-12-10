@@ -90,6 +90,22 @@ see how far the edge locations moved relative to the datum. Magenta lines
 connect the reference positions to the fitted ones. The summary reports
 whether a mode reached its learned limit.
 
+## Compare candidate teaching views
+
+Open a fresh copy of [parallax_project.json](parallax_project.json) and use
+**One parallax edge model**. On **Inspect**, open the
+[+21° teaching view](assets/capture-yaw-21deg.png), set **Seed** to
+`53 55 0 1 1`, and select **Add parallax sample**. Its joint gap is about
+0.15 training pixels RMS. Remove that draft capture and repeat with the
+[+30° teaching view](assets/capture-yaw-30deg.png). Its joint gap is about
+1.98 pixels RMS, with 0.48 pixels RMS of unexplained edge-normal motion.
+
+Keep the +30° capture, clear **Seed**, and select **Learn parallax**. Open
+**Compare on separate images…** and load the
+[+34° validation set](assets/capture-contribution-validation.json). On this
+separate generated view, the datum error falls from 3.55 to 0.45 source pixels
+and the fit score rises from 0.605 to 0.829.
+
 ## Replay the captured-view comparison
 
 Open [project.json](project.json) and select **Run once**. Both matchers search
