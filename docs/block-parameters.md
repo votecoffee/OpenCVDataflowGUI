@@ -9211,6 +9211,21 @@ Ticket mode and fixed value are common inspector controls.
 | `maximum_entries` | `2048` | Value must be a whole number between 1 and 4096. Maximum directory entries visited, including ignored entries. |
 | `maximum_header_mib` | `2` | Value must be a whole number between 1 and 32. Maximum file offset reachable by the metadata parser for each file. |
 
+## Assemble a DICOM multi-frame volume (`input.pydicom_volume`)
+
+Input / Medical files
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | A Part 10 DICOM image file. The extension can be omitted. |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `maximum_header_mib` | `8` | Value must be a whole number between 1 and 32. Maximum file offset the metadata parser can read or skip to. |
+| `maximum_volume_mib` | `64` | Value must be a whole number between 1 and 128. Maximum decoded byte count of the whole stack. |
+| `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum in-plane and slice-position error on the regular patient grid. |
+
 ## Generate random image (`input.random_image`)
 
 Input / Synthetic

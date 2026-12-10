@@ -1028,6 +1028,7 @@ def builtin_registry():
     from .pydicom_frame import ReadDicomFrame
     from .pydicom_headers import InspectDicomHeader
     from .pydicom_inventory import InventoryDicomSeries
+    from .pydicom_volume import ReadDicomVolume
     from .skeleton import PruneSkeleton, Skeletonize
     from .active_contours import ActiveContour, ChanVese
     from .morphological_contours import (
@@ -1646,6 +1647,7 @@ def builtin_registry():
         InspectDicomHeader,
         ReadDicomFrame,
         InventoryDicomSeries,
+        ReadDicomVolume,
         ForegroundDebounce,
         StabilizeCameraMotion,
         StabilizeRecordedSequence,

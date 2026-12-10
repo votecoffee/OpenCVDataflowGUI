@@ -8,12 +8,12 @@ import numpy as np
 
 from .core import Port
 from .parameter_validation import NumericRange, ValidationError
-from .pydicom_headers import DicomFileSource
+from .pydicom_headers import DicomFrameSource
 from .pydicom_rle import read_rle_fragment
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
 
 
-def _patient_grid(instance, attributes):
+def _patient_plane(instance, attributes):
     orientation_type = instance.get("AnatomicalOrientationType", "BIPED")
     if orientation_type != "BIPED":
         raise ValidationError("DICOM decoding requires BIPED patient coordinates", "path")
@@ -24,10 +24,6 @@ def _patient_grid(instance, attributes):
         raise ValidationError("DICOM frame requires position, orientation and pixel spacing", "path")
     if min(pixel_spacing) <= 0:
         raise ValidationError("DICOM frame pixel spacing must be positive", "path")
-    geometry_spacing = attributes.get("SpacingBetweenSlices")
-    z_spacing = geometry_spacing if geometry_spacing is not None else 1.0
-    if z_spacing <= 0:
-        raise ValidationError("DICOM Spacing Between Slices must be positive", "path")
     x, y = np.asarray(orientation).reshape(2, 3)
     axes = np.stack((x, y))
     if not np.allclose(axes @ axes.T, np.eye(2), rtol=0, atol=1e-5):
@@ -36,8 +32,16 @@ def _patient_grid(instance, attributes):
     z = np.cross(x, y)
     z /= np.linalg.norm(z)
     y = np.cross(z, x)
-    direction = np.column_stack((x, y, z)).ravel().tolist()
-    return position, [pixel_spacing[1], pixel_spacing[0], z_spacing], direction
+    return position, pixel_spacing[::-1], np.column_stack((x, y, z))
+
+
+def _patient_grid(instance, attributes):
+    position, spacing, direction = _patient_plane(instance, attributes)
+    geometry_spacing = attributes.get("SpacingBetweenSlices")
+    z_spacing = geometry_spacing if geometry_spacing is not None else 1.0
+    if z_spacing <= 0:
+        raise ValidationError("DICOM Spacing Between Slices must be positive", "path")
+    return position, [*spacing, z_spacing], direction.ravel().tolist()
 
 
 def _pixel_header(stream, syntax, expected_size, bits):
@@ -65,25 +69,71 @@ def _pixel_header(stream, syntax, expected_size, bits):
     return vr
 
 
-class ReadDicomFrame(DicomFileSource):
+def _sample_options(samples):
+    rows, cols = samples["Rows"], samples["Columns"]
+    bits = samples.get("BitsAllocated", 0)
+    stored = samples.get("BitsStored", 0)
+    representation = samples.get("PixelRepresentation")
+    photometric = samples.get("PhotometricInterpretation")
+    if (
+        bits not in (8, 16, 32)
+        or not 1 <= stored <= bits
+        or samples.get("HighBit") != stored - 1
+        or representation not in (0, 1)
+        or samples.get("SamplesPerPixel") != 1
+        or photometric not in ("MONOCHROME1", "MONOCHROME2")
+    ):
+        raise ValidationError(
+            "DICOM frame requires 8-, 16- or 32-bit monochrome integer samples", "path"
+        )
+    return {
+        "raw": True, "rows": rows, "columns": cols, "samples_per_pixel": 1,
+        "photometric_interpretation": photometric, "bits_allocated": bits,
+        "bits_stored": stored, "pixel_representation": representation, "pixel_keyword": "PixelData",
+    }
+
+
+def _native_pixels(stream, syntax, options, frame_count, index=None):
+    from pydicom.pixels import get_decoder
+
+    bits = options["bits_allocated"]
+    total = frame_count * options["rows"] * options["columns"] * (bits // 8)
+    vr = _pixel_header(stream, syntax, total, bits)
+    pixels, _ = get_decoder(syntax).as_array(
+        stream, index=index, number_of_frames=frame_count, pixel_vr=vr, **options,
+    )
+    return pixels
+
+
+def _checked_samples(pixels, shape, options):
+    if (
+        pixels.shape != shape
+        or pixels.dtype.kind != ("i" if options["pixel_representation"] else "u")
+        or pixels.dtype.itemsize != options["bits_allocated"] // 8
+    ):
+        raise ValidationError("Decoded DICOM pixels do not match the declared layout", "path")
+    return pixels.astype(pixels.dtype.newbyteorder("="), copy=False)
+
+
+class ReadDicomFrame(DicomFrameSource):
     type_id, title = "input.pydicom_frame", "Decode DICOM frame (stored samples)"
     description = "Decode one native or RLE monochrome DICOM frame into a physical SimpleITK image."
-    outputs = (Port("image", "sitk"), *DicomFileSource.outputs)
+    outputs = (Port("image", "sitk"), *DicomFrameSource.outputs)
     defaults = {
-        **DicomFileSource.defaults, "maximum_frame_mib": 64, "maximum_encoded_mib": 32,
+        **DicomFrameSource.defaults, "maximum_frame_mib": 64, "maximum_encoded_mib": 32,
     }
     parameter_ranges = {
-        **DicomFileSource.parameter_ranges,
+        **DicomFrameSource.parameter_ranges,
         "maximum_frame_mib": NumericRange(1, 128, whole=True),
         "maximum_encoded_mib": NumericRange(1, 64, whole=True),
     }
     parameter_help = {
-        **DicomFileSource.parameter_help,
+        **DicomFrameSource.parameter_help,
         "maximum_frame_mib": "Maximum decoded byte count for the selected frame.",
         "maximum_encoded_mib": "Maximum compressed fragment byte count for an RLE frame.",
     }
     output_help = {
-        **DicomFileSource.output_help,
+        **DicomFrameSource.output_help,
         "image": "A single-frame 3D SimpleITK image with stored integer samples on its LPS grid.",
     }
 
@@ -103,22 +153,9 @@ class ReadDicomFrame(DicomFileSource):
         is_rle = syntax == RLELossless
         header, frame = outputs["header"], outputs["frame"]
         samples = header["stored_samples"]
-        rows, cols = samples["Rows"], samples["Columns"]
-        bits = samples.get("BitsAllocated", 0)
-        stored = samples.get("BitsStored", 0)
-        representation = samples.get("PixelRepresentation")
-        photometric = samples.get("PhotometricInterpretation")
-        if (
-            bits not in (8, 16, 32)
-            or not 1 <= stored <= bits
-            or samples.get("HighBit") != stored - 1
-            or representation not in (0, 1)
-            or samples.get("SamplesPerPixel") != 1
-            or photometric not in ("MONOCHROME1", "MONOCHROME2")
-        ):
-            raise ValidationError(
-                "DICOM frame requires 8-, 16- or 32-bit monochrome integer samples", "path"
-            )
+        decode_options = _sample_options(samples)
+        rows, cols = decode_options["rows"], decode_options["columns"]
+        bits = decode_options["bits_allocated"]
         if is_rle and bits not in (8, 16):
             raise ValidationError("DICOM RLE requires 8- or 16-bit monochrome integer samples", "path")
         itemsize = bits // 8
@@ -129,12 +166,6 @@ class ReadDicomFrame(DicomFileSource):
         attrs = frame["attributes"]
         origin, spacing, direction = _patient_grid(header["instance"], attrs)
         sitk = sitk_module()
-        decoder = get_decoder(syntax)
-        decode_options = {
-            "raw": True, "rows": rows, "columns": cols, "samples_per_pixel": 1,
-            "photometric_interpretation": photometric, "bits_allocated": bits,
-            "bits_stored": stored, "pixel_representation": representation, "pixel_keyword": "PixelData",
-        }
         frame_number, frame_count = frame["frame_number"], frame["frame_count"]
         if is_rle:
             encoded = read_rle_fragment(
@@ -144,23 +175,13 @@ class ReadDicomFrame(DicomFileSource):
             # Decode the immutable, checked fragment independently of the source file.
             with BytesIO(encoded) as fragment:
                 with encapsulate_buffer([fragment]) as pixel_data:
-                    pixels, _ = decoder.as_array(
+                    pixels, _ = get_decoder(syntax).as_array(
                         pixel_data, index=0, number_of_frames=1, pixel_vr="OB",
                         decoding_plugin="pydicom", **decode_options,
                     )
         else:
-            vr = _pixel_header(stream, syntax, frame_bytes * frame_count, bits)
-            pixels, _ = decoder.as_array(
-                stream, index=frame_number - 1, number_of_frames=frame_count,
-                pixel_vr=vr, **decode_options,
-            )
-        if (
-            pixels.shape != (rows, cols)
-            or pixels.dtype.kind != ("i" if representation else "u")
-            or pixels.dtype.itemsize != itemsize
-        ):
-            raise ValidationError("Decoded DICOM pixels do not match the declared frame", "path")
-        pixels = pixels.astype(pixels.dtype.newbyteorder("="), copy=False)
+            pixels = _native_pixels(stream, syntax, decode_options, frame_count, frame_number - 1)
+        pixels = _checked_samples(pixels, (rows, cols), decode_options)
         native = sitk.GetImageFromArray(pixels[np.newaxis, ...])
         native.SetOrigin(origin)
         native.SetSpacing(spacing)

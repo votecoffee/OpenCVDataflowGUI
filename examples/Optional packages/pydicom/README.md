@@ -54,6 +54,18 @@ the other UID from **Catalog** into the inventory's **Series uid** and run again
 opencv-dataflow-api run "examples/Optional packages/pydicom/inventory_series.json" --summary --report dicom-inventory-report.json
 ```
 
+## Assemble a native MRI volume
+
+Open [assemble_volume.json](assemble_volume.json) and choose **Run Once**.
+**Assemble the two MRI planes** loads the existing native excerpt as a
+64 × 56 × 2 volume with 1 mm spacing. Its **Planes** output maps the two
+output planes to source frames 1 and 2 at patient Z = 82 and 83 mm.
+The review block shows the plane at Z = 83 mm.
+
+```powershell
+opencv-dataflow-api run "examples/Optional packages/pydicom/assemble_volume.json" --summary
+```
+
 ## Attribution and fixture
 
 The MRI examples use the PROTEAS P40 baseline and first follow-up scans by

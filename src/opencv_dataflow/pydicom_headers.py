@@ -25,12 +25,13 @@ _FRAME_MACROS = (
     )),
     ("PixelValueTransformationSequence", (("RescaleSlope", 1), ("RescaleIntercept", 1))),
     ("FrameVOILUTSequence", (("WindowCenter", 0), ("WindowWidth", 0))),
+    ("TemporalPositionSequence", (("TemporalPositionTimeOffset", 1),)),
 )
 _FRAME_INDICES = ("InStackPositionNumber", "TemporalPositionIndex")
 _FRAME_TAGS = tuple(key for _, fields in _FRAME_MACROS for key, _ in fields)
 _READ_TAGS = (
     *_INSTANCE_TAGS, *_SAMPLE_TAGS, *_FRAME_TAGS, "NumberOfFrames",
-    "SharedFunctionalGroupsSequence", "PerFrameFunctionalGroupsSequence",
+    "SharedFunctionalGroupsSequence", "PerFrameFunctionalGroupsSequence", "DimensionIndexSequence",
 )
 
 
@@ -167,6 +168,17 @@ def _frame_info(dataset, number):
                     raise ValidationError(f"DICOM {key} must be positive", "path")
                 values[key] = value
                 provenance[key] = "per_frame"
+        stack = frame_content.get("StackID")
+        if _present(stack):
+            values["StackID"] = str(stack)
+            provenance["StackID"] = "per_frame"
+        dimensions = frame_content.get("DimensionIndexValues")
+        if dimensions is not None:
+            indices = dimensions if isinstance(dimensions, Sequence) else [dimensions]
+            if not 1 <= len(indices) <= 64 or any(int(value) < 1 for value in indices):
+                raise ValidationError("DICOM needs 1–64 positive dimension index values", "path")
+            values["DimensionIndexValues"] = [int(value) for value in indices]
+            provenance["DimensionIndexValues"] = "per_frame"
     return {
         "model": "dicom_frame_metadata_v1",
         "frame_number": number,
@@ -187,21 +199,18 @@ def _available_fields(dataset, fields):
 
 class DicomFileSource(Block):
     category, block_type, subtype = "Input", "Input", "Medical files"
-    outputs = (Port("header", "data"), Port("frame", "data"))
-    defaults = {"path": "", "path_base": "project", "frame_number": 1, "maximum_header_mib": 8}
+    outputs = (Port("header", "data"),)
+    defaults = {"path": "", "path_base": "project", "maximum_header_mib": 8}
     parameter_choices = {"path_base": ("project", "working_directory")}
     parameter_ranges = {
-        "frame_number": NumericRange(1, 2**31 - 1, whole=True),
         "maximum_header_mib": NumericRange(1, 32, whole=True),
     }
     parameter_help = {
         "path": "A Part 10 DICOM image file. The extension can be omitted.",
-        "frame_number": "One-based source frame for shared and per-frame metadata lookup.",
         "maximum_header_mib": "Maximum file offset the metadata parser can read or skip to.",
     }
     output_help = {
         "header": "Instance identity, transfer syntax and stored sample layout.",
-        "frame": "Frame geometry and declared display or rescale values with tag provenance.",
     }
     preview_safe = False
 
@@ -232,7 +241,6 @@ class DicomFileSource(Block):
         samples = _available_fields(dataset, _SAMPLE_TAGS)
         if any(samples.get(key, 0) < 1 for key in ("Rows", "Columns")):
             raise ValidationError("DICOM image needs positive Rows and Columns", "path")
-        frame = _frame_info(dataset, int(p["frame_number"]))
         header = {
             "model": "dicom_header_v1",
             "backend": {"name": "pydicom", "version": version},
@@ -240,29 +248,55 @@ class DicomFileSource(Block):
             "instance": _available_fields(dataset, _INSTANCE_TAGS),
             "transfer_syntax": {"uid": str(syntax), "name": syntax.name},
             "stored_samples": samples,
-            "frame_count": frame["frame_count"],
+            "frame_count": _frame_count(dataset),
         }
-        return header, frame, syntax
+        return dataset, syntax, header
 
     def process(self, inputs):
         pydicom = _pydicom()
         path = self._source_path()
         with path.open("rb", buffering=0) as stream:
             stamp = file_stamp(os.fstat(stream.fileno()))
-            header, frame, syntax = self._inspect(stream, path, pydicom.__version__)
-            outputs = {"header": header, "frame": frame}
-            payloads = self._read_pixels(stream, syntax, outputs)
+            dataset, syntax, header = self._inspect(stream, path, pydicom.__version__)
+            result = self._read_source(stream, dataset, syntax, header)
             if file_stamp(path.stat()) != stamp:
                 raise ValidationError("DICOM file changed during acquisition", "path")
+        return result
+
+    def _read_source(self, stream, dataset, syntax, header):
+        raise NotImplementedError
+
+
+class DicomFrameSource(DicomFileSource):
+    outputs = (*DicomFileSource.outputs, Port("frame", "data"))
+    defaults = {
+        "path": "", "path_base": "project", "frame_number": 1, "maximum_header_mib": 8,
+    }
+    parameter_ranges = {
+        "frame_number": NumericRange(1, 2**31 - 1, whole=True),
+        **DicomFileSource.parameter_ranges,
+    }
+    parameter_help = {
+        **DicomFileSource.parameter_help,
+        "frame_number": "One-based source frame for shared and per-frame metadata lookup.",
+    }
+    output_help = {
+        **DicomFileSource.output_help,
+        "frame": "Frame geometry and declared display or rescale values with tag provenance.",
+    }
+
+    def _read_source(self, stream, dataset, syntax, header):
+        frame = _frame_info(dataset, int(self.parameters["frame_number"]))
+        outputs = {"header": header, "frame": frame}
         return Result(
-            outputs, payloads=payloads,
-            message=f"{path.name} · frame {frame['frame_number']}/{frame['frame_count']}",
+            outputs, payloads=self._read_pixels(stream, syntax, outputs),
+            message=f"{header['filename']} · frame {frame['frame_number']}/{frame['frame_count']}",
         )
 
     def _read_pixels(self, stream, syntax, outputs):
         return {}
 
 
-class InspectDicomHeader(DicomFileSource):
+class InspectDicomHeader(DicomFrameSource):
     type_id, title = "input.pydicom_header", "Inspect DICOM header and frame"
     description = "Read selected DICOM image and frame attributes from a Part 10 file."

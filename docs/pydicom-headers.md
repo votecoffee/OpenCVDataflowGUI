@@ -1,4 +1,4 @@
-# Inventory DICOM series, inspect headers and decode frames
+# Inventory and read DICOM images with pydicom
 
 Install the optional package in the application environment from the repository
 root.
@@ -84,9 +84,29 @@ encoded MiB** limits the selected fragment before the block reads it. Each
 run must fit the declared row and the decoded segments must fill the frame
 before pydicom decodes it. The reader handles up to 65,536 frames per RLE
 instance. JPEG-family transfer syntaxes, color, bit-packed or floating-point
-pixels, and multi-frame volume assembly remain outside this source's scope.
+pixels remain outside this source's scope.
 [DICOM RLE encoding](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.2.html) ·
 [pydicom RLE decoder](https://pydicom.github.io/pydicom/3.0/reference/generated/pydicom.pixels.decoders.RLELosslessDecoder.html).
+
+## Assemble a native multi-frame volume
+
+Add **Optional packages → pydicom → Assemble a DICOM multi-frame volume**
+(`input.pydicom_volume`). Select one Part 10 file containing 2–2,048 native
+monochrome frames. The block sorts the planes along the patient-space normal
+and derives Z spacing from their centers. It checks in-plane sampling and
+slice origins against the regular grid using **Position tolerance mm**.
+Duplicate positions, drifting origins, irregular spacing, and mixed stack
+or time indices are rejected. Varying declared dimension indices must describe
+slice position. **Maximum volume MiB** caps the decoded stack size.
+[DICOM functional groups](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html).
+
+**Image** is a SimpleITK volume of stored samples on the checked LPS grid.
+**Header** reports the instance and transfer syntax. **Info** records the
+geometry and identifiers. **Planes** maps each output Z index to its
+one-based source frame and preserves per-frame rescale, display, and geometry
+metadata. Wire **Image** to **Review a medical volume plane** for display.
+This block assembles frames within one native file. Compressed volume
+assembly and combining multiple enhanced instances remain planned.
 
 Try the [PROTEAS examples](<../examples/Optional packages/pydicom/README.md>).
 For a classic single-frame series, use
