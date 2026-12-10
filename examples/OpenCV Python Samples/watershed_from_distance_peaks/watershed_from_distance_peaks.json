@@ -1,0 +1,628 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Three touching synthetic objects",
+      "parameters": {
+        "path": "touching_parts.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "prepare",
+      "type": "core.toolblock",
+      "name": "Prepare and sharpen the scene",
+      "parameters": {},
+      "position": [
+        320,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "sharpened",
+        "laplacian",
+        "black_background"
+      ],
+      "thumbnail": true,
+      "preview_output": "sharpened",
+      "toolblock": {
+        "block_type": "ToolBlocks",
+        "subtype": "Reusable",
+        "toolblock_version": 1,
+        "name": "Prepare and sharpen the scene",
+        "graph": {
+          "schema_version": 1,
+          "blocks": [
+            {
+              "id": "split",
+              "type": "flow.split",
+              "name": "Copy the input into both branches",
+              "parameters": {
+                "branches": 2,
+                "workers": 2
+              },
+              "position": [
+                0,
+                0
+              ],
+              "exposed_inputs": [
+                "value"
+              ],
+              "exposed_outputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3",
+                "branch_4"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "nonwhite",
+              "type": "cv.compare_pixels",
+              "name": "Select pixels other than pure white",
+              "parameters": {
+                "operation": "not_equal",
+                "scalar": 255.0,
+                "alignment": "same_frame",
+                "tolerance": 0.0,
+                "channel_rule": "any",
+                "include_alpha": false
+              },
+              "position": [
+                310,
+                210
+              ],
+              "exposed_inputs": [
+                "image_a",
+                "image_b",
+                "scalar_b",
+                "mask",
+                "region"
+              ],
+              "exposed_outputs": [
+                "mask",
+                "count",
+                "fraction"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "black",
+              "type": "cv.apply_mask",
+              "name": "Replace white with black",
+              "parameters": {},
+              "position": [
+                625,
+                0
+              ],
+              "exposed_inputs": [
+                "image",
+                "mask"
+              ],
+              "exposed_outputs": [
+                "image"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "laplacian",
+              "type": "cv.filter2d",
+              "name": "Signed eight-neighbor Laplacian",
+              "parameters": {
+                "kernel": [
+                  [
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    -8,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    1
+                  ]
+                ],
+                "delta": 0.0,
+                "border": "reflect_101",
+                "anchor": [
+                  -1,
+                  -1
+                ],
+                "output_depth": "float32",
+                "operation": "correlation"
+              },
+              "position": [
+                950,
+                205
+              ],
+              "exposed_inputs": [
+                "image",
+                "mask",
+                "region"
+              ],
+              "exposed_outputs": [
+                "image"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "sharpen",
+              "type": "cv.image_arithmetic",
+              "name": "Subtract Laplacian and clip to byte",
+              "parameters": {
+                "operation": "subtract",
+                "scalar": 0.0,
+                "scale": 1.0,
+                "zero_divisor": "error",
+                "alignment": "same_frame",
+                "output_depth": "same",
+                "preserve_alpha": true
+              },
+              "position": [
+                1270,
+                0
+              ],
+              "exposed_inputs": [
+                "image_a",
+                "image_b",
+                "scalar_b",
+                "mask",
+                "region"
+              ],
+              "exposed_outputs": [
+                "image"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            }
+          ],
+          "connections": [
+            {
+              "source": "split",
+              "output": "branch_1",
+              "target": "nonwhite",
+              "input": "image_a"
+            },
+            {
+              "source": "split",
+              "output": "branch_2",
+              "target": "black",
+              "input": "image"
+            },
+            {
+              "source": "nonwhite",
+              "output": "mask",
+              "target": "black",
+              "input": "mask"
+            },
+            {
+              "source": "black",
+              "output": "image",
+              "target": "laplacian",
+              "input": "image"
+            },
+            {
+              "source": "black",
+              "output": "image",
+              "target": "sharpen",
+              "input": "image_a"
+            },
+            {
+              "source": "laplacian",
+              "output": "image",
+              "target": "sharpen",
+              "input": "image_b"
+            }
+          ]
+        },
+        "inputs": {
+          "image": {
+            "block": "split",
+            "port": "value"
+          }
+        },
+        "outputs": {
+          "sharpened": {
+            "block": "sharpen",
+            "port": "image"
+          },
+          "laplacian": {
+            "block": "laplacian",
+            "port": "image"
+          },
+          "black_background": {
+            "block": "black",
+            "port": "image"
+          }
+        }
+      }
+    },
+    {
+      "id": "otsu",
+      "type": "cv.auto_threshold",
+      "name": "Otsu foreground silhouette",
+      "parameters": {
+        "method": "otsu",
+        "invert": false,
+        "max_value": -1.0
+      },
+      "position": [
+        640,
+        235
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "distance",
+      "type": "cv.distance_transform",
+      "name": "L2 distance, 3 \u00d7 3 mask",
+      "parameters": {
+        "mask_size": "3",
+        "distance_type": "l2",
+        "output_depth": "float32"
+      },
+      "position": [
+        940,
+        235
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "distance",
+        "preview"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "normalize",
+      "type": "cv.normalize",
+      "name": "Distance scaled from 0 to 1",
+      "parameters": {
+        "minimum": 0,
+        "maximum": 1,
+        "pixel_depth": "float32",
+        "norm_type": "minmax",
+        "norm_value": 1.0,
+        "channel_mode": "joint",
+        "outside_selection": "zero",
+        "preserve_alpha": false
+      },
+      "position": [
+        1240,
+        235
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "peak",
+      "type": "cv.threshold",
+      "name": "Distance peak cutoff",
+      "parameters": {
+        "value": 0.4,
+        "invert": false,
+        "max_value": 1,
+        "mode": "binary"
+      },
+      "position": [
+        1540,
+        235
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "dilate",
+      "type": "cv.morphology",
+      "name": "Dilate the seed cores (3 \u00d7 3)",
+      "parameters": {
+        "operation": "dilate",
+        "shape": "rect",
+        "kernel": 3,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        1840,
+        235
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "byte",
+      "type": "cv.convert",
+      "name": "Foreground cores as a byte mask",
+      "parameters": {
+        "color_format": "gray",
+        "pixel_depth": "uint8"
+      },
+      "position": [
+        2140,
+        235
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "background",
+      "type": "region.shape",
+      "name": "Known background at (5, 5)",
+      "parameters": {
+        "shape": "circle",
+        "rectangle": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "center": [
+          5,
+          5
+        ],
+        "radius": 3,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        2140,
+        -60
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "seeds",
+      "type": "inspect.watershed_mask_seeds",
+      "name": "Number the watershed markers",
+      "parameters": {
+        "connectivity": "8"
+      },
+      "position": [
+        2450,
+        160
+      ],
+      "exposed_inputs": [
+        "foreground",
+        "background"
+      ],
+      "exposed_outputs": [
+        "markers",
+        "seeds",
+        "preview",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "labels",
+      "type": "inspect.watershed",
+      "name": "Separate touching objects",
+      "parameters": {
+        "marker_mode": "labels",
+        "connectivity": "8",
+        "output_label": 0,
+        "background_label": 1
+      },
+      "position": [
+        2770,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "markers"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "boundaries",
+        "mask",
+        "count",
+        "preview",
+        "regions"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial credit",
+      "description": "Adapted from OpenCV's distance-transform imageSegmentation.py (Apache-2.0). Original synthetic scene. Connected cores are numbered in scan order and label 1 represents the background.",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "prepare",
+      "input": "image"
+    },
+    {
+      "source": "prepare",
+      "output": "sharpened",
+      "target": "otsu",
+      "input": "image"
+    },
+    {
+      "source": "otsu",
+      "output": "image",
+      "target": "distance",
+      "input": "image"
+    },
+    {
+      "source": "distance",
+      "output": "distance",
+      "target": "normalize",
+      "input": "image"
+    },
+    {
+      "source": "normalize",
+      "output": "image",
+      "target": "peak",
+      "input": "image"
+    },
+    {
+      "source": "peak",
+      "output": "image",
+      "target": "dilate",
+      "input": "image"
+    },
+    {
+      "source": "dilate",
+      "output": "image",
+      "target": "byte",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "background",
+      "input": "image"
+    },
+    {
+      "source": "byte",
+      "output": "image",
+      "target": "seeds",
+      "input": "foreground"
+    },
+    {
+      "source": "background",
+      "output": "mask",
+      "target": "seeds",
+      "input": "background"
+    },
+    {
+      "source": "prepare",
+      "output": "sharpened",
+      "target": "labels",
+      "input": "image"
+    },
+    {
+      "source": "seeds",
+      "output": "markers",
+      "target": "labels",
+      "input": "markers"
+    }
+  ]
+}

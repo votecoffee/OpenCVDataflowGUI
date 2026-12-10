@@ -59,5 +59,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Extract horizontal and vertical lines](morphological_line_detection/README.md) | Separate rules on a shaded form and smooth selected vertical edges. |
 | [Directional Sobel gradients](sobel_directional_gradient/README.md) | Inspect signed X/Y derivatives and reproduce the tutorial's blended byte preview. |
 | [Compare Harris and Shi–Tomasi responses](harris_shi_tomasi_comparison/README.md) | Compare raw responses and change the quality cutoffs on a PCB photograph. |
+| [Watershed from distance peaks](watershed_from_distance_peaks/README.md) | Split three touching shapes and inspect the distance map, seed markers, and final labels. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.
