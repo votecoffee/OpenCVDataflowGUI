@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "notes",
+      "type": "layout.comment",
+      "name": "16-bit RGB with JPEG Lossless",
+      "description": "The synthetic 16-bit RGB ramps use lossless predictor 4 and reset prediction every five rows. The RGB plane supplied to OpenCV retains the original UInt16 samples.",
+      "parameters": {},
+      "position": [30, 30],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": []
+    },
+    {
+      "id": "volume",
+      "type": "input.pydicom_volume",
+      "name": "Assemble the 16-bit RGB volume",
+      "parameters": {"path": "rgb16_two_frame_jpeg_lossless.dcm"},
+      "position": [30, 290],
+      "exposed_inputs": [],
+      "exposed_outputs": ["image", "header", "info", "planes"],
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.to_opencv",
+      "name": "Review an RGB plane at source precision",
+      "parameters": {"axis": "z", "slice_index": 0, "component_mode": "rgb"},
+      "position": [430, 290],
+      "exposed_inputs": ["image"],
+      "exposed_outputs": ["image", "info", "metadata"],
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {"source": "volume", "output": "image", "target": "review", "input": "image"}
+  ]
+}

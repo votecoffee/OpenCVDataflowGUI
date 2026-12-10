@@ -60,7 +60,7 @@ def _write_parts(directory, dataset, frames, kind, *, mixed_colors=False, native
         if index == 1 and native_tail is not None:
             part.file_meta.TransferSyntaxUID = pydicom.uid.ExplicitVRLittleEndian
             part.PixelData = native_tail
-            part["PixelData"].VR = "OB"
+            part["PixelData"].VR = "OB" if part.BitsAllocated == 8 else "OW"
         elif part.file_meta.TransferSyntaxUID.is_encapsulated:
             part.PixelData = pydicom.encaps.encapsulate([frame_data], fragments_per_frame=2)
         else:
@@ -171,15 +171,27 @@ def test_native_ybr422_parts_convert_to_rgb_in_patient_order(tmp_path, kind):
 
 
 @pytest.mark.parametrize("kind", ["series", "concatenation"])
-def test_lossless_rgb_and_native_rgb_parts_have_matching_stored_layouts(tmp_path, kind):
-    dataset = pydicom.dcmread(RGB_LOSSLESS)
-    native = pydicom.pixels.pixel_array(NATIVE, raw=True)
+@pytest.mark.parametrize(
+    ("encoded", "plain"),
+    [
+        (RGB_LOSSLESS, NATIVE),
+        (
+            RGB_LOSSLESS.with_name("rgb16_two_frame_jpeg_lossless.dcm"),
+            NATIVE.with_name("native_planar_rgb16_volume.dcm"),
+        ),
+    ],
+)
+def test_lossless_rgb_and_native_rgb_parts_have_matching_stored_layouts(
+    tmp_path, kind, encoded, plain,
+):
+    dataset = pydicom.dcmread(encoded)
+    native = pydicom.pixels.pixel_array(plain, raw=True)
     block = _run(tmp_path, kind, dataset, _source_frames(dataset), native_tail=native[1].tobytes())
     assert block.state == "pass", block.error
     outputs = block.last_result.outputs
     _assert_stack(outputs, native[::-1], source_color="RGB", sample_domain="stored")
     assert [p["transfer_syntax_uid"] for p in outputs["planes"]] == [
-        pydicom.uid.ExplicitVRLittleEndian, pydicom.uid.JPEGLosslessSV1,
+        pydicom.uid.ExplicitVRLittleEndian, dataset.file_meta.TransferSyntaxUID,
     ]
 
 

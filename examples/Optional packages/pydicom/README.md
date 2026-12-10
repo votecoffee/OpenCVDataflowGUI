@@ -95,8 +95,8 @@ monochrome MRI volume, review a color frame and assemble an RGB volume
 in patient order.
 The [JPEG Lossless examples](jpeg_lossless_sv1/README.md) assemble the
 same MRI excerpt from first-order, predictor-4, and restart-coded JPEG files.
-They also decode a synthetic interleaved RGB volume back to its original
-channel values.
+They also decode synthetic 8- and 16-bit interleaved RGB volumes back to
+their original channel values.
 The [native planar RGB examples](native_rgb/README.md) read uncompressed
 8- and 16-bit color volumes and expose the RGB planes for OpenCV.
 The [native YCbCr example](native_ycbcr/README.md) assembles compact

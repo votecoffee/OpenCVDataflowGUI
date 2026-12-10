@@ -81,7 +81,7 @@ values retain their stored polarity.
 | Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16-, or 32-bit monochrome integers, unsigned RGB with 8 stored bits in bytes or 9–16 stored bits in words, and unsigned 8-bit YBR_FULL or YBR_FULL_422 |
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
 | JPEG Baseline | Encapsulated unsigned 8-bit monochrome or RGB and YBR_FULL_422 color images with Pillow |
-| JPEG Lossless and JPEG Lossless SV1 | Encapsulated signed or unsigned 8-bit or 9–16-bit monochrome samples, or unsigned 8-bit RGB, with the optional GDCM backend |
+| JPEG Lossless and JPEG Lossless SV1 | Encapsulated signed or unsigned monochrome samples, or unsigned RGB, with 8 stored bits in bytes or 9–16 stored bits in words. Uses the optional GDCM backend. |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
 | JPEG-LS Near-Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend and a bounded `NEAR` parameter |
 | JPEG 2000 Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 1 codestream with the optional GDCM backend |
@@ -161,12 +161,14 @@ stored sample values. When a restart interval is declared, it must span
 whole scan rows. The reader checks the restart marker count and cyclic
 order before decoding.
 
-For color, both syntaxes accept unsigned 8-bit RGB with Planar Configuration
+For color, both syntaxes accept unsigned RGB with Planar Configuration
 0 and a single interleaved scan with 1 × 1 component sampling. The reader
 checks channel order, the scan selectors, and color markers. It outputs
-the stored RGB sample values, including with supported row restart intervals.
-Connect **SimpleITK to OpenCV** and select **rgb** to inspect a plane.
-Higher-bit-depth RGB, YCbCr, and separate-component lossless scans remain
+the stored values, including with row restart intervals. For 9–16 stored
+bits, the output uses UInt16 components and retains the declared precision.
+The SOF3 precision may match the stored or allocated bit count. Connect
+**SimpleITK to OpenCV** and select **rgb** to inspect a plane without
+reducing its precision. YCbCr and separate-component lossless scans remain
 coverage items.
 [JPEG Lossless examples](<../examples/Optional packages/pydicom/jpeg_lossless_sv1/README.md>) ·
 [DICOM JPEG transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.html#sect_A.4.1) ·

@@ -23,6 +23,8 @@ PREDICTOR4 = EXAMPLE / "jpeg_lossless_sv1/p40_two_frame_jpeg_lossless_predictor4
 RESTARTS = EXAMPLE / "jpeg_lossless_sv1/p40_two_frame_jpeg_lossless_restarts.dcm"
 RGB = EXAMPLE / "jpeg_lossless_sv1/rgb_two_frame_jpeg_lossless_sv1.dcm"
 NATIVE_RGB = EXAMPLE / "native_rgb/native_planar_rgb_volume.dcm"
+RGB16 = EXAMPLE / "jpeg_lossless_sv1/rgb16_two_frame_jpeg_lossless.dcm"
+NATIVE_RGB16 = EXAMPLE / "native_rgb/native_planar_rgb16_volume.dcm"
 encode_samples = runpy.run_path(str(EXAMPLE / "make_jpeg_lossless_fixture.py"))["encode_samples"]
 
 
@@ -231,21 +233,30 @@ def test_restart_errors_are_caught_before_gdcm(tmp_path, monkeypatch, defect, me
     assert not block.current_emissions
 
 
-def test_saved_lossless_rgb_volume_keeps_native_samples_and_grid(tmp_path):
+@pytest.mark.parametrize(
+    ("project_name", "native", "bits"),
+    [
+        ("review_rgb_jpeg_lossless_volume.json", NATIVE_RGB, 8),
+        ("review_rgb16_jpeg_lossless_volume.json", NATIVE_RGB16, 16),
+    ],
+)
+def test_saved_lossless_rgb_volume_keeps_native_samples_and_grid(tmp_path, project_name, native, bits):
     saved = tmp_path / "rgb.json"
-    project = EXAMPLE / "jpeg_lossless_sv1/review_rgb_jpeg_lossless_volume.json"
+    project = EXAMPLE / "jpeg_lossless_sv1" / project_name
     with ProjectSession.open(project) as session:
         session.save(saved)
     with ProjectSession.open(saved) as session:
         assert session.run()["passed"]
         outputs = session.graph.blocks["volume"].last_result.outputs
         review = session.graph.blocks["review"].last_result.outputs
-        expected = pydicom.pixels.pixel_array(NATIVE_RGB, raw=True)[::-1]
+        expected = pydicom.pixels.pixel_array(native, raw=True)[::-1]
         np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
         np.testing.assert_array_equal(review["image"], expected[0])
+        assert review["image"].dtype == expected.dtype
         assert review["image"].color_format == "rgb"
         assert outputs["info"]["sample_domain"] == "stored"
         assert outputs["info"]["source_planar_configuration"] == 0
+        assert outputs["info"]["source_bits_stored"] == bits
         assert outputs["info"]["grid"]["origin_xyz"] == [40, -25, 12]
         assert outputs["info"]["grid"]["spacing_xyz"] == [0.5, 0.75, 2.5]
         assert [plane["frame_number"] for plane in outputs["planes"]] == [2, 1]
@@ -285,11 +296,45 @@ def test_selected_lossless_rgb_preserves_channels(
 
 
 @pytest.mark.parametrize(
+    ("syntax", "predictor", "bits", "precision", "restart_rows"),
+    [
+        (SYNTAX, 1, 9, 9, 0),
+        (SYNTAX, 1, 12, 16, 2),
+        (SYNTAX, 1, 16, 16, 3),
+        (GENERAL, 4, 12, 12, 1),
+        (GENERAL, 7, 15, 16, 3),
+        (GENERAL, 6, 16, 16, 0),
+    ],
+)
+def test_lossless_rgb_at_word_precision_preserves_stored_bits(
+    tmp_path, syntax, predictor, bits, precision, restart_rows,
+):
+    dataset = pydicom.dcmread(RGB16)
+    dataset.Rows, dataset.Columns = 11, 7
+    dataset.BitsStored, dataset.HighBit = bits, bits - 1
+    expected = np.random.default_rng(653).integers(0, 1 << bits, (11, 7, 3), dtype=np.uint16)
+    unused = ((1 << precision) - 1) ^ ((1 << bits) - 1)
+    encoded = encode_samples(expected | unused, precision, predictor, restart_rows=restart_rows)
+    path = tmp_path / "rgb_words.dcm"
+    _write(path, dataset, [bytes(len(encoded)), encoded], syntax=syntax)
+    block = _frame(path, frame_number=2)
+    assert block.state == "pass", block.error
+    outputs = block.last_result.outputs
+    actual = sitk.GetArrayFromImage(outputs["image"].image)[0]
+    assert actual.dtype == np.uint16
+    np.testing.assert_array_equal(actual, expected)
+    assert outputs["frame"]["source_bits_allocated"] == 16
+    assert outputs["frame"]["source_bits_stored"] == bits
+
+
+@pytest.mark.parametrize(
     ("defect", "message"),
     [
         ("planar", "Planar Configuration 0"),
-        ("ycbcr", "8-bit RGB"),
-        ("word", "8-bit RGB"),
+        ("ycbcr", "needs unsigned RGB"),
+        ("signed", "needs unsigned RGB"),
+        ("word", "9–16 stored bits in words"),
+        ("high_bit", "matching High Bit"),
         ("component_ids", "needs RGB components in channel order"),
         ("scan_order", "needs one scan"),
         ("sampling", "1×1 sampling"),
@@ -317,8 +362,12 @@ def test_lossless_rgb_validates_color_layout_before_decoder(tmp_path, monkeypatc
         dataset.PlanarConfiguration = 1
     elif defect == "ycbcr":
         dataset.PhotometricInterpretation = "YBR_FULL"
+    elif defect == "signed":
+        dataset.PixelRepresentation = 1
     elif defect == "word":
-        dataset.BitsAllocated, dataset.BitsStored, dataset.HighBit = 16, 12, 11
+        dataset.BitsAllocated = 16
+    elif defect == "high_bit":
+        dataset.BitsAllocated, dataset.BitsStored, dataset.HighBit = 16, 12, 12
     elif defect == "component_ids":
         encoded[sof + 10] = ord("B")
     elif defect == "scan_order":

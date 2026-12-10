@@ -57,3 +57,17 @@ Lossless SV1 scan. Rebuild it with GDCM 3.2.6, pydicom 3.0.2 and
 [make_jpeg_lossless_rgb_fixture.py](../make_jpeg_lossless_rgb_fixture.py).
 
 SHA-256 `b23f53e8a103d046b5e869c266ddf35912cdfa202152ed4574d28078a72dd915`
+
+## 16-bit RGB with predictor 4 and row restarts
+
+Open [review_rgb16_jpeg_lossless_volume.json](review_rgb16_jpeg_lossless_volume.json)
+and run it once. The volume reader restores the original RGB words on
+the patient grid. The OpenCV bridge's **Info** output reports `uint16`.
+
+This fixture reuses the [synthetic 16-bit native RGB ramps](../native_rgb/README.md)
+and their private fixture SOP Class UID. It uses general JPEG Lossless,
+predictor 4, and a restart every five rows. To rebuild it, run
+[make_jpeg_lossless_rgb_fixture.py](../make_jpeg_lossless_rgb_fixture.py)
+with `--rgb16`.
+
+SHA-256 `21c68c067fcc64f2ec9e3e3df581fc563cccaf12dcfb299f0a3e214fcde89866`

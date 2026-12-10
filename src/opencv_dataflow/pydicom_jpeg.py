@@ -38,18 +38,16 @@ def index_jpeg_frames(stream, frame_count, options, *, syntax):
     bits = options["bits_allocated"]
     stored = options["bits_stored"]
     if predictors:
-        mono = options["samples_per_pixel"] == 1 and (
-            (bits, stored) == (8, 8) or (bits == 16 and 9 <= stored <= 16)
-        )
+        allowed_depth = (bits, stored) == (8, 8) or (bits == 16 and 9 <= stored <= 16)
         rgb = (
             options["samples_per_pixel"] == 3
             and options["photometric_interpretation"] == "RGB"
             and options.get("planar_configuration") == 0
-            and (bits, stored, options["pixel_representation"]) == (8, 8, 0)
+            and options["pixel_representation"] == 0
         )
-        if not (mono or rgb):
+        if not allowed_depth or (options["samples_per_pixel"] != 1 and not rgb):
             raise ValidationError(
-                f"DICOM {codec} needs 8- or 9–16-bit monochrome or unsigned interleaved 8-bit RGB",
+                f"DICOM {codec} needs 8- or 9–16-bit monochrome or unsigned interleaved RGB",
                 "path",
             )
     elif (bits, stored, options["pixel_representation"]) != (8, 8, 0):

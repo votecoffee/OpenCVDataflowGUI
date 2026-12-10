@@ -112,6 +112,7 @@ def _color_sample_options(samples, syntax):
     high_bit = samples.get("HighBit")
     representation = samples.get("PixelRepresentation")
     byte_samples = (bits, stored, high_bit, representation) == (8, 8, 7, 0)
+    word_samples = bits == 16 and 9 <= stored <= 16 and high_bit == stored - 1
     if syntax == JPEGBaseline8Bit:
         if photometric not in ("YBR_FULL_422", "RGB") or planar != 0 or not byte_samples:
             raise ValidationError(
@@ -119,9 +120,14 @@ def _color_sample_options(samples, syntax):
                 "path",
             )
     elif syntax.is_encapsulated:
-        if photometric != "RGB" or planar != 0 or not byte_samples:
+        if (
+            photometric != "RGB" or planar != 0 or representation != 0
+            or not (byte_samples or word_samples)
+        ):
             raise ValidationError(
-                "Use unsigned 8-bit RGB with Planar Configuration 0 for JPEG Lossless", "path"
+                "JPEG Lossless color needs unsigned RGB with Planar Configuration 0 and "
+                "8 stored bits in bytes or 9–16 stored bits in words with matching High Bit",
+                "path",
             )
     else:
         if photometric not in ("RGB", *_NATIVE_YBR) or planar not in (0, 1) or representation != 0:
@@ -130,9 +136,7 @@ def _color_sample_options(samples, syntax):
                 "with Planar Configuration 0 or 1",
                 "path",
             )
-        if photometric == "RGB" and not (
-            byte_samples or (bits == 16 and 9 <= stored <= 16 and high_bit == stored - 1)
-        ):
+        if photometric == "RGB" and not (byte_samples or word_samples):
             raise ValidationError(
                 "Native RGB needs 8 or 9–16 stored bits in an 8- or 16-bit container, "
                 "with High Bit equal to Bits Stored minus one",
