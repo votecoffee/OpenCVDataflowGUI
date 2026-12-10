@@ -21,6 +21,21 @@ _MAX_REJECTION_DETAILS = 32
 _UID = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))*")
 
 
+def dicom_directory(parameters, project_dir):
+    if not parameters["directory"].strip():
+        raise ValidationError("Choose a DICOM directory", "directory")
+    directory = Path(parameters["directory"])
+    if not directory.is_absolute() and parameters["path_base"] == "project":
+        if project_dir is None:
+            raise ValidationError(
+                "Save or open the project to use a relative DICOM folder", "directory"
+            )
+        directory = project_dir / directory
+    if not directory.is_dir():
+        raise ValidationError("Choose an existing DICOM directory", "directory")
+    return directory
+
+
 def _instance(path, limit):
     with path.open("rb", buffering=0) as stream:
         stamp = file_stamp(os.fstat(stream.fileno()))
@@ -108,21 +123,6 @@ class InventoryDicomSeries(Block):
         if not isinstance(uid, str) or (uid and (len(uid) > 64 or not _UID.fullmatch(uid))):
             raise ValidationError("Enter a DICOM Series Instance UID", "series_uid")
 
-    def _directory(self):
-        p = self.parameters
-        if not p["directory"].strip():
-            raise ValidationError("Choose a DICOM directory", "directory")
-        directory = Path(p["directory"])
-        if not directory.is_absolute() and p["path_base"] == "project":
-            if self.project_dir is None:
-                raise ValidationError(
-                    "Save or open the project to use a relative DICOM folder", "directory"
-                )
-            directory = self.project_dir / directory
-        if not directory.is_dir():
-            raise ValidationError("Choose an existing DICOM directory", "directory")
-        return directory
-
     def _cancelled_result(self):
         return Result(
             {port.name: NO_VALUE for port in self.outputs},
@@ -132,7 +132,7 @@ class InventoryDicomSeries(Block):
     def process(self, inputs):
         pydicom = _pydicom()
         p = self.parameters
-        directory = self._directory()
+        directory = dicom_directory(p, self.project_dir)
         maximum_entries = int(p["maximum_entries"])
         limit = int(p["maximum_header_mib"]) * 1024**2
         counts = Counter(entries=0, skipped=0, non_dicom=0, rejected=0, image_instances=0)

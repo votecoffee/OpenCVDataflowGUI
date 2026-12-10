@@ -197,6 +197,13 @@ def _available_fields(dataset, fields):
     return result
 
 
+def _stored_samples(dataset):
+    samples = _available_fields(dataset, _SAMPLE_TAGS)
+    if any(samples.get(key, 0) < 1 for key in ("Rows", "Columns")):
+        raise ValidationError("DICOM image needs positive Rows and Columns", "path")
+    return samples
+
+
 class DicomFileSource(Block):
     category, block_type, subtype = "Input", "Input", "Medical files"
     outputs = (Port("header", "data"),)
@@ -238,16 +245,13 @@ class DicomFileSource(Block):
     def _inspect(self, stream, path, version):
         p = self.parameters
         dataset, syntax = _read_header(stream, int(p["maximum_header_mib"]) * 1024**2)
-        samples = _available_fields(dataset, _SAMPLE_TAGS)
-        if any(samples.get(key, 0) < 1 for key in ("Rows", "Columns")):
-            raise ValidationError("DICOM image needs positive Rows and Columns", "path")
         header = {
             "model": "dicom_header_v1",
             "backend": {"name": "pydicom", "version": version},
             "filename": path.name,
             "instance": _available_fields(dataset, _INSTANCE_TAGS),
             "transfer_syntax": {"uid": str(syntax), "name": syntax.name},
-            "stored_samples": samples,
+            "stored_samples": _stored_samples(dataset),
             "frame_count": _frame_count(dataset),
         }
         return dataset, syntax, header

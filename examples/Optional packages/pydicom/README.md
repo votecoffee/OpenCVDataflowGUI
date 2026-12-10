@@ -66,6 +66,19 @@ at patient Z = 82 and 83 mm. The review block shows the plane at Z = 83 mm.
 opencv-dataflow-api run "examples/Optional packages/pydicom/assemble_rle_volume.json" --summary
 ```
 
+## Assemble a classic series as stored pixels
+
+Open [assemble_stored_series.json](assemble_stored_series.json), choose
+**Run Once**, and select **Review the middle MRI slice**. The inventory
+selects the baseline seven-slice series. **Planes** shows which file
+supplied each output Z index, and **Info** reports the stored-sample domain.
+To review the follow-up volume, set the inventory's **Series uid** to the
+other UID from **Catalog**.
+
+```powershell
+opencv-dataflow-api run "examples/Optional packages/pydicom/assemble_stored_series.json" --summary
+```
+
 ## Attribution and fixture
 
 The MRI examples use the PROTEAS P40 baseline and first follow-up scans by

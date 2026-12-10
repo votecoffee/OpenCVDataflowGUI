@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "PROTEAS P40 MRI — stored pixel series",
+      "description": "MRI voxel samples by Flouri and PROTEAS contributors, CC BY 4.0 (doi:10.5281/zenodo.23171182). This project assembles the selected seven-slice classic DICOM series while preserving the stored integer samples.",
+      "parameters": {},
+      "position": [
+        30,
+        35
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "inventory",
+      "type": "input.pydicom_inventory",
+      "name": "Inventory the MRI folder and select baseline",
+      "parameters": {
+        "directory": "../../SimpleITK Tools/dicom_series/data",
+        "path_base": "project",
+        "series_uid": "2.25.312635768893582507217573511969156430838",
+        "maximum_entries": 2048,
+        "maximum_header_mib": 2
+      },
+      "position": [
+        30,
+        310
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "catalog",
+        "series_uid",
+        "selected",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "volume",
+      "type": "input.pydicom_series",
+      "name": "Assemble the selected series as stored pixels",
+      "parameters": {
+        "directory": "../../SimpleITK Tools/dicom_series/data",
+        "path_base": "project"
+      },
+      "position": [
+        415,
+        310
+      ],
+      "exposed_inputs": [
+        "selected",
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "planes",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.review_plane",
+      "name": "Review the middle MRI slice",
+      "parameters": {
+        "orientation": "xy",
+        "width": 64,
+        "height": 56,
+        "pixel_spacing": 1,
+        "interpolation": "nearest"
+      },
+      "position": [
+        800,
+        310
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    }
+  ],
+  "connections": [
+    {
+      "source": "inventory",
+      "output": "selected",
+      "target": "volume",
+      "input": "selected"
+    },
+    {
+      "source": "volume",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    }
+  ]
+}

@@ -21,7 +21,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-08 | `onnxruntime` | [Standalone CPU inference](onnxruntime-cpu.md) is available for single-image, named multi-input, and batched ONNX blocks, with provider, cold/warm timing, and contract evidence. |
 | VB-09 | `open3d` | CPU [voxel sampling, normals and local ICP](open3d-cloud-tools.md), [mesh component selection](open3d-mesh-tools.md) and [face repair](open3d-mesh-repair.md) are available. |
 | VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
-| VB-11 | `pydicom` | [Directory inventory, series selection, single-frame decoding, and native or RLE multi-frame volume assembly](pydicom-headers.md) are available. Additional transfer syntaxes and multi-instance assembly remain planned. |
+| VB-11 | `pydicom` | [Series inventory, stored-sample assembly of classic series, single-frame decoding, and native or RLE multi-frame volumes](pydicom-headers.md) are available. Additional transfer syntaxes and assembly across enhanced instances remain planned. |
 | VB-12 | `pyrealsense2` | Add recorded and live RGB-D sources with stream calibration and timestamps. |
 | VB-13 | `icecream` or `visual-logging` (`vlogging`) | Evaluate a developer diagnostics adapter for value inspection or image-rich HTML reports. |
 | VB-14 | `rembg` | Produce foreground masks, alpha mattes, and cutouts with a pinned local model. |
@@ -223,10 +223,15 @@ frame numbers and rejects mixed dimensions, duplicate positions and irregular
 spacing. The RLE source checks aggregate compressed size and loads one
 fragment at a time.
 
+The [stored-sample series reader](pydicom-headers.md#assemble-a-classic-series-from-stored-samples)
+assembles selected classic uncompressed instances and verifies their
+identities, reference frame and physical slice positions. It retains the
+per-file rescale and display attributes separately from the voxel values.
+
 Qualify additional transfer syntaxes such as JPEG-LS and JPEG 2000, and
-extend selected-series assembly across
-multiple enhanced or classic instances. Retain the stored-sample domain
-and validate ordering, geometry and instance identity. DICOM export and
+extend selected-series assembly to compressed classic files and across
+multiple enhanced instances. Retain the stored-sample domain and validate
+ordering, geometry and instance identity. DICOM export and
 de-identification remain separate contracts in the medical roadmap.
 [pydicom pixel data documentation](https://pydicom.github.io/pydicom/stable/tutorials/pixel_data/introduction.html)
 

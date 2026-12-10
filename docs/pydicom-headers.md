@@ -50,7 +50,9 @@ For a classic stack, wire **Series uid** into **Read DICOM series** and set
 both blocks to the same folder. The reader uses its own geometry checks and
 determines the physical slice order. The
 [PROTEAS inventory example](<../examples/Optional packages/pydicom/inventory_series.json>)
-runs this workflow with two available MRI series.
+runs this workflow with two available MRI series. Wire **Selected** to
+**Assemble a DICOM series (stored samples)** when the graph needs to retain
+the original integer voxel values.
 
 ## Decode a frame into SimpleITK
 
@@ -114,6 +116,23 @@ one-based source frame and preserves per-frame rescale, display, and geometry
 metadata. Wire **Image** to **Review a medical volume plane** for display.
 This block assembles frames within one file. JPEG-family decoding and
 combining multiple enhanced instances remain planned.
+
+## Assemble a classic series from stored samples
+
+Add **Optional packages → pydicom → Assemble a DICOM series (stored
+samples)** (`input.pydicom_series`). Connect the inventory's **Selected**
+output and set the same **Directory** on both blocks. The reader accepts
+2–2,048 native uncompressed single-frame monochrome files. It checks that
+the listed files match the manifest, share a valid Frame of Reference UID,
+and form a regular patient grid. It also checks position, orientation,
+sample layout, and temporal or echo indices before reading the voxel data.
+[DICOM Frame of Reference Module](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.4.html).
+
+**Image** retains the stored integer sample values. **Planes** maps each
+output Z index to its source file and SOP Instance UID, and reports declared
+rescale and display metadata. **Info** contains the volume geometry and
+series identity. The GDCM **Read DICOM series** block is also available for
+pipelines that need the decoded modality-rescaled values.
 
 Try the [PROTEAS examples](<../examples/Optional packages/pydicom/README.md>).
 For a classic single-frame series, use
