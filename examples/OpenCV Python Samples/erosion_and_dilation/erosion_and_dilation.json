@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB 1",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "erode",
+      "type": "cv.morphology",
+      "name": "Erosion",
+      "parameters": {
+        "operation": "erode",
+        "shape": "ellipse",
+        "kernel": 5,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        342,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "dilate",
+      "type": "cv.morphology",
+      "name": "Dilation",
+      "parameters": {
+        "operation": "dilate",
+        "shape": "diamond",
+        "kernel": 7,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        342,
+        310
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample and photo credits",
+      "description": "OpenCV sample: morphology_1.py (Apache-2.0). Uses attributed replacement photos. VisA PCB photos by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (ECCV 2022). CC BY 4.0. Resized and letterboxed. registry.opendata.aws/visa/",
+      "parameters": {},
+      "position": [
+        0,
+        -268
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "erode",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "dilate",
+      "input": "image"
+    }
+  ]
+}

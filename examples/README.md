@@ -36,6 +36,7 @@ Classify examples by their primary learning goal:
 | --- | --- |
 | `demos` | Guided introductions to application capabilities and the editor/runtime workflow. |
 | `opencv tools` | OpenCV operations and module workflows, including short processing chains. |
+| [OpenCV Python Samples](<OpenCV Python Samples/README.md>) | Saved Dataflow recreations of the official OpenCV 5.x Python samples. |
 | `skimage tools` | scikit-image measurements, thresholding, morphology and mesh extraction. |
 | `custom tools` | Our own inspection algorithms and tools, plus other-library integrations. |
 | `applications` | Complete inspection tasks such as picking parts, inspecting defects or reading labels. |

@@ -61,6 +61,7 @@ def example_index(root, query=""):
         "industrial integration",
         "Simple Plugins",
         "opencv tools",
+        "OpenCV Python Samples",
         "custom tools",
         "control flow tools",
         "skimage tools",

@@ -417,7 +417,7 @@ def test_plugin_stdout_does_not_corrupt_cli_json(tmp_path):
 
 
 def test_example_index_omits_private_data_and_does_not_execute(tmp_path):
-    for category in ("demos", "private", "custom tools"):
+    for category in ("demos", "private", "custom tools", "OpenCV Python Samples"):
         directory = tmp_path / "examples" / category / "fixture"
         directory.mkdir(parents=True)
         (directory / "project.json").write_text(
@@ -431,7 +431,11 @@ def test_example_index_omits_private_data_and_does_not_execute(tmp_path):
         )
         (directory / "recipe.json").write_text('{"recipe": true}')
     index = example_index(tmp_path)
-    assert len(index) == 2
+    assert sorted(record["category"] for record in index) == [
+        "OpenCV Python Samples",
+        "custom tools",
+        "demos",
+    ]
     assert all("private" not in record["project"] for record in index)
 
 

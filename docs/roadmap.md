@@ -20,9 +20,12 @@ pose, calibration or encoder evidence. See the [example data policy](../examples
 
 ## OpenCV Python sample projects
 
+The [sample collection](<../examples/OpenCV Python Samples/README.md>) includes
+the first five runnable projects and an inventory of all 117 pinned source files.
+
 Track the [OpenCV Python Samples collection](https://github.com/votecoffee/OpenCVDataflowGUI/issues/22)
-under Inspection and ML expansion. Create `examples/OpenCV Python Samples/`
-with an indexed project folder for every runnable example in
+under Inspection and ML expansion. Expand `examples/OpenCV Python Samples/`
+until it has an indexed project folder for every runnable example in
 [OpenCV's 5.x Python sample tree](https://github.com/opencv/opencv/tree/5.x/samples/python).
 Start with the [pinned 5.x source](https://github.com/opencv/opencv/tree/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python).
 Its 117 Python files include nested and shared files. Classify every file,
