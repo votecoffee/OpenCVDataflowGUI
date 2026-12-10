@@ -1,5 +1,17 @@
 # Layered part across viewpoints
 
+## Check capture coverage
+
+Open [capture_coverage_project.json](capture_coverage_project.json) and
+open the trainer on **Four teaching angles**. On **Train**, select
+**Check capture coverage…**. The tool fits each aligned crop both with
+its own edge tracks included and with them left out. The ±9° crops still
+fit when omitted. The +23° crop drops below the 0.55 cutoff when left out.
+Select that row to compare the overlays and see which learned limits it
+reaches. The report includes the shift from the placed datum.
+
+## Replay the parallax comparison
+
 Open [parallax_project.json](parallax_project.json) and select **Run once**.
 **One parallax edge model** fits six previously unseen viewpoints from a
 single trained edge set. Open **Results** to see its fitted projections, found
