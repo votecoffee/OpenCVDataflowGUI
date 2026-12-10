@@ -38,11 +38,12 @@ trainer on **Pitch and yaw**. On **Inspect**, open the
 `103 113 -4 1 1` as the **Seed** for its first part.
 
 Select **Preview parallax capture…**. The new crop tracks about 84% of the
-reference edges. Choose **Replace capture 8**, then **Replace capture 3** to
-compare the edge overlays and the coverage tradeoff. The gaps are measured
-in training pixels RMS using the current field.
+reference edges. The destination table shows the coverage tradeoff for all
+eight slots. Select **Capture 8**, then **Capture 3** to compare their edge
+overlays with the candidate. The gaps are measured in training pixels RMS
+using the current field.
 
-| Slot | Candidate gap vs retained captures | Existing capture gap after replacement |
+| Slot | Candidate gap | Existing gap after swap |
 | --- | ---: | ---: |
 | 8 | 1.17 | 6.06 |
 | 3 | 1.35 | 1.81 |
