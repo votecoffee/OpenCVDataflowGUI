@@ -357,7 +357,10 @@
         "folder": "layered_part_views",
         "projects": [
           "project.json",
-          "intermediate_project.json"
+          "intermediate_project.json",
+          "parallax_project.json",
+          "capture_coverage_project.json",
+          "pitch_yaw_project.json"
         ]
       },
       {
