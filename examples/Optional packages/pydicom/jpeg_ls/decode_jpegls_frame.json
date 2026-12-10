@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "PROTEAS P40 MRI — JPEG-LS Lossless",
+      "description": "MRI voxel samples by Flouri and PROTEAS contributors, CC BY 4.0 (doi:10.5281/zenodo.23171182). This lossless JPEG-LS transcode preserves both frames. Frame 2 is the baseline slice at patient Z = 83 mm.",
+      "parameters": {},
+      "position": [
+        30,
+        35
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "selected",
+      "type": "input.pydicom_frame",
+      "name": "Decode JPEG-LS frame 2 on the patient grid",
+      "parameters": {
+        "path": "p40_two_frame_jpegls.dcm",
+        "path_base": "project",
+        "frame_number": 2,
+        "maximum_header_mib": 8,
+        "maximum_frame_mib": 64
+      },
+      "position": [
+        30,
+        310
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "header",
+        "frame",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.review_plane",
+      "name": "Review the MRI slice",
+      "parameters": {
+        "orientation": "xy",
+        "width": 64,
+        "height": 56,
+        "pixel_spacing": 1,
+        "interpolation": "nearest",
+        "window": "auto"
+      },
+      "position": [
+        430,
+        310
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    }
+  ],
+  "connections": [
+    {
+      "source": "selected",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    }
+  ]
+}

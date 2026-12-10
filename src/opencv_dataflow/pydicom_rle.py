@@ -5,56 +5,9 @@ import struct
 from io import BytesIO
 
 from .parameter_validation import ValidationError
+from .pydicom_encapsulation import DELIMITER, ITEM, read_exact, read_item_header, read_pixel_tables
 
-_ITEM = (0xFFFE, 0xE000)
-_DELIMITER = (0xFFFE, 0xE0DD)
 _MAX_RLE_FRAMES = 65_536
-
-
-def _read_exact(stream, size):
-    data = stream.read(size)
-    if len(data) != size:
-        raise ValidationError("DICOM RLE encapsulation is truncated", "path")
-    return data
-
-
-def _item_header(stream):
-    group, element, size = struct.unpack("<HHI", _read_exact(stream, 8))
-    return (group, element), size
-
-
-def _offset_tables(stream, frame_count):
-    """Read optional extended tables followed by the required Basic Offset Table item."""
-    header = _read_exact(stream, 12)
-    lengths = None
-    if header[:4] == b"\xe0\x7f\x01\x00":
-        table_bytes = frame_count * 8
-        for element in (1, 2):
-            tag = struct.pack("<HH", 0x7FE0, element)
-            expected = tag + b"OV\0\0" + struct.pack("<I", table_bytes)
-            if header != expected:
-                raise ValidationError("Invalid DICOM RLE Extended Offset Table or lengths", "path")
-            values = _read_exact(stream, table_bytes)
-            if element == 1:
-                offsets = values
-            else:
-                lengths = values
-            header = _read_exact(stream, 12)
-
-    if header[:4] == b"\xe0\x7f\x03\x00":
-        if header[4:] != b"UV\0\0\x08\0\0\0":
-            raise ValidationError("Invalid DICOM encapsulated Pixel Data total length element", "path")
-        _read_exact(stream, 8)
-        header = _read_exact(stream, 12)
-    if header != b"\xe0\x7f\x10\x00OB\0\0\xff\xff\xff\xff":
-        raise ValidationError("DICOM RLE requires undefined-length OB Pixel Data", "path")
-
-    tag, size = _item_header(stream)
-    if tag != _ITEM or size not in (0, frame_count * 4) or (lengths is not None and size):
-        raise ValidationError("Invalid DICOM RLE Basic Offset Table", "path")
-    if lengths is not None:
-        return offsets, lengths, struct.Struct("<Q")
-    return _read_exact(stream, size), None, struct.Struct("<I")
 
 
 def _check_packbits(data, start, end, rows, cols):
@@ -99,13 +52,13 @@ def rle_item_ranges(stream, frame_count):
     """Yield one fragment range per frame and verify the table and sequence terminator."""
     if frame_count > _MAX_RLE_FRAMES:
         raise ValidationError("DICOM RLE supports at most 65,536 frames per instance", "path")
-    offsets, lengths, table_word = _offset_tables(stream, frame_count)
+    offsets, lengths, table_word = read_pixel_tables(stream, frame_count, "RLE")
     first_item = stream.tell()
     file_size = os.fstat(stream.fileno()).st_size
     for index in range(frame_count):
         offset = stream.tell() - first_item
-        tag, size = _item_header(stream)
-        if tag != _ITEM or not 66 <= size < 0xFFFFFFFF or size % 2:
+        tag, size = read_item_header(stream, "RLE")
+        if tag != ITEM or not 66 <= size < 0xFFFFFFFF or size % 2:
             raise ValidationError("DICOM RLE needs one valid fragment per declared frame", "path")
         value_position = stream.tell()
         if value_position + size > file_size:
@@ -117,7 +70,7 @@ def rle_item_ranges(stream, frame_count):
             raise ValidationError("DICOM RLE frame length does not match its fragment", "path")
         stream.seek(value_position + size)
         yield value_position, size
-    if _item_header(stream) != (_DELIMITER, 0):
+    if read_item_header(stream, "RLE") != (DELIMITER, 0):
         raise ValidationError("DICOM RLE fragment count does not match Number of Frames", "path")
 
 
@@ -140,7 +93,7 @@ def check_rle_volume_budget(items, parameters):
 def read_rle_item(stream, item, options):
     position, size = item
     stream.seek(position)
-    fragment = _read_exact(stream, size)
+    fragment = read_exact(stream, size, "RLE")
     _check_segments(fragment, options["rows"], options["columns"], options["bits_allocated"] // 8)
     return fragment
 

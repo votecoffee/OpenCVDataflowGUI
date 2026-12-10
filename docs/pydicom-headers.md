@@ -80,16 +80,26 @@ values retain their stored polarity.
 | --- | --- |
 | Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16- or 32-bit monochrome integers |
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
+| JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
 
 For RLE, the block checks item boundaries and Basic or Extended Offset
 Tables when present. It skips the encoded bytes of other frames. **Maximum
 encoded MiB** limits the selected fragment before the block reads it. Each
 run must fit the declared row and the decoded segments must fill the frame
 before pydicom decodes it. The reader handles up to 65,536 frames per RLE
-instance. JPEG-family transfer syntaxes, color, bit-packed or floating-point
-pixels remain outside this source's scope.
+instance.
 [DICOM RLE encoding](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.2.html) ·
 [pydicom RLE decoder](https://pydicom.github.io/pydicom/3.0/reference/generated/pydicom.pixels.decoders.RLELosslessDecoder.html).
+
+For JPEG-LS Lossless, install `.[dicom-jpegls,simpleitk]` in the app
+environment. The reader validates the codestream's dimensions, precision
+and lossless scan against the DICOM header before running GDCM. **Maximum
+encoded MiB** applies to the sum of the selected frame's fragments.
+Multiframe files with split fragments need a Basic Offset Table. Extended
+Offset Tables and empty tables with a single fragment per frame are supported.
+Near-Lossless JPEG-LS and JPEG-LS volume assembly remain planned.
+[DICOM JPEG-LS transfer syntax](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.3.html) ·
+[pydicom decoder plugins](https://pydicom.github.io/pydicom/stable/guides/plugin_table.html).
 
 <a id="assemble-a-native-multi-frame-volume"></a>
 

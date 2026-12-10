@@ -1,4 +1,4 @@
-"""Decode one bounded native or RLE monochrome DICOM frame onto its patient grid."""
+"""Decode a bounded monochrome DICOM frame onto its patient grid."""
 
 import os
 import struct
@@ -8,6 +8,7 @@ import numpy as np
 from .core import Port
 from .parameter_validation import NumericRange, ValidationError
 from .pydicom_headers import DicomFrameSource
+from .pydicom_jpegls import decode_jpegls_frame
 from .pydicom_rle import check_rle_sample_width, decode_rle_frame, read_rle_frame
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
 
@@ -118,7 +119,7 @@ def _checked_samples(pixels, shape, options):
 
 class ReadDicomFrame(DicomFrameSource):
     type_id, title = "input.pydicom_frame", "Decode DICOM frame (stored samples)"
-    description = "Decode one native or RLE monochrome DICOM frame into a physical SimpleITK image."
+    description = "Decode one native, RLE or JPEG-LS monochrome DICOM frame into a physical SimpleITK image."
     outputs = (Port("image", "sitk"), *DicomFrameSource.outputs)
     defaults = {
         **DicomFrameSource.defaults, "maximum_frame_mib": 64, "maximum_encoded_mib": 32,
@@ -131,7 +132,7 @@ class ReadDicomFrame(DicomFrameSource):
     parameter_help = {
         **DicomFrameSource.parameter_help,
         "maximum_frame_mib": "Maximum decoded byte count for the selected frame.",
-        "maximum_encoded_mib": "Maximum compressed fragment byte count for an RLE frame.",
+        "maximum_encoded_mib": "Maximum compressed byte count for an RLE or JPEG-LS frame.",
     }
     output_help = {
         **DicomFrameSource.output_help,
@@ -140,14 +141,14 @@ class ReadDicomFrame(DicomFrameSource):
 
     def _read_pixels(self, stream, syntax, outputs):
         from pydicom.uid import (
-            ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, RLELossless,
+            ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, JPEGLSLossless, RLELossless,
         )
 
         if syntax not in (
-            ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian, RLELossless,
+            ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian, JPEGLSLossless, RLELossless,
         ):
             raise ValidationError(
-                "DICOM frame decoding supports native or RLE Lossless transfer syntax", "path"
+                "DICOM frame decoding supports native, RLE Lossless or JPEG-LS Lossless transfer syntax", "path"
             )
         is_rle = syntax == RLELossless
         header, frame = outputs["header"], outputs["frame"]
@@ -166,10 +167,15 @@ class ReadDicomFrame(DicomFrameSource):
         origin, spacing, direction = _patient_grid(header["instance"], attrs)
         sitk = sitk_module()
         frame_number, frame_count = frame["frame_number"], frame["frame_count"]
-        if is_rle:
+        maximum_encoded = int(self.parameters["maximum_encoded_mib"]) * 1024**2
+        if syntax == JPEGLSLossless:
+            pixels = decode_jpegls_frame(
+                stream, frame_number, frame_count, decode_options, maximum_encoded,
+            )
+        elif is_rle:
             encoded = read_rle_frame(
                 stream, frame_number, frame_count, decode_options,
-                int(self.parameters["maximum_encoded_mib"]) * 1024**2,
+                maximum_encoded,
             )
             pixels = decode_rle_frame(encoded, decode_options)
         else:

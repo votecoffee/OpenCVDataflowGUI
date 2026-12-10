@@ -9203,7 +9203,7 @@ Ticket mode and fixed value are common inspector controls.
 | `frame_number` | `1` | Value must be a whole number between 1 and 2.14748e+09. One-based source frame for shared and per-frame metadata lookup. |
 | `maximum_header_mib` | `8` | Value must be a whole number between 1 and 32. Maximum file offset the metadata parser can read or skip to. |
 | `maximum_frame_mib` | `64` | Value must be a whole number between 1 and 128. Maximum decoded byte count for the selected frame. |
-| `maximum_encoded_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed fragment byte count for an RLE frame. |
+| `maximum_encoded_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed byte count for an RLE or JPEG-LS frame. |
 
 ## Inspect DICOM header and frame (`input.pydicom_header`)
 

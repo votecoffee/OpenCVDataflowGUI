@@ -234,7 +234,11 @@ assembles native and RLE parts with matching totals, offsets, source identities
 and shared frame metadata. It retains the mapping to each source instance
 and both local and concatenation frame numbers.
 
-Qualify additional transfer syntaxes such as JPEG-LS and JPEG 2000. Retain the stored-sample domain and validate
+The frame decoder supports JPEG-LS Lossless through the optional GDCM codec.
+Volume and series readers currently assemble native or RLE data.
+
+Extend JPEG-LS to the volume and series readers, and qualify additional
+transfer syntaxes such as JPEG 2000. Retain the stored-sample domain and validate
 ordering, geometry and instance identity. DICOM export and
 de-identification remain separate contracts in the medical roadmap.
 [pydicom pixel data documentation](https://pydicom.github.io/pydicom/stable/tutorials/pixel_data/introduction.html)
