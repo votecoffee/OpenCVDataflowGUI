@@ -9225,6 +9225,8 @@ Ticket mode and fixed value are common inspector controls.
 | `maximum_header_mib` | `8` | Value must be a whole number between 1 and 32. Maximum file offset the metadata parser can read or skip to. |
 | `maximum_volume_mib` | `64` | Value must be a whole number between 1 and 128. Maximum decoded byte count of the whole stack. |
 | `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum in-plane and slice-position error on the regular patient grid. |
+| `maximum_encoded_frame_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed byte count per RLE frame. |
+| `maximum_encoded_volume_mib` | `128` | Value must be a whole number between 1 and 256. Maximum combined compressed byte count of the RLE fragments. |
 
 ## Generate random image (`input.random_image`)
 

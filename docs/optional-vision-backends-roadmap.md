@@ -21,7 +21,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-08 | `onnxruntime` | [Standalone CPU inference](onnxruntime-cpu.md) is available for single-image, named multi-input, and batched ONNX blocks, with provider, cold/warm timing, and contract evidence. |
 | VB-09 | `open3d` | CPU [voxel sampling, normals and local ICP](open3d-cloud-tools.md), [mesh component selection](open3d-mesh-tools.md) and [face repair](open3d-mesh-repair.md) are available. |
 | VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
-| VB-11 | `pydicom` | [Directory inventory, series selection, single-frame decoding, and native multi-frame volume assembly](pydicom-headers.md) are available. Additional transfer syntaxes and multi-instance assembly remain planned. |
+| VB-11 | `pydicom` | [Directory inventory, series selection, single-frame decoding, and native or RLE multi-frame volume assembly](pydicom-headers.md) are available. Additional transfer syntaxes and multi-instance assembly remain planned. |
 | VB-12 | `pyrealsense2` | Add recorded and live RGB-D sources with stream calibration and timestamps. |
 | VB-13 | `icecream` or `visual-logging` (`vlogging`) | Evaluate a developer diagnostics adapter for value inspection or image-rich HTML reports. |
 | VB-14 | `rembg` | Produce foreground masks, alpha mattes, and cutouts with a pinned local model. |
@@ -216,13 +216,15 @@ reads validated single-frame stacks. The [directory inventory](pydicom-headers.m
 reports declared instances and frames per series plus identity conflicts.
 Its explicit Series Instance UID can drive the SimpleITK/GDCM source.
 
-The [native multi-frame source](pydicom-headers.md#assemble-a-native-multi-frame-volume)
-sorts the frames of one instance by patient position and assembles a regular
-SimpleITK volume. It preserves the mapping to source frame numbers and
-rejects mixed dimension indices, duplicate positions and irregular spacing.
+The [multi-frame source](pydicom-headers.md#assemble-a-multi-frame-volume)
+sorts the native or RLE frames of one instance by patient position and
+assembles a regular SimpleITK volume. It preserves the mapping to source
+frame numbers and rejects mixed dimensions, duplicate positions and irregular
+spacing. The RLE source checks aggregate compressed size and loads one
+fragment at a time.
 
-Build on this with bounded compressed volume assembly, additional transfer
-syntaxes such as JPEG-LS and JPEG 2000, and selected-series assembly across
+Qualify additional transfer syntaxes such as JPEG-LS and JPEG 2000, and
+extend selected-series assembly across
 multiple enhanced or classic instances. Retain the stored-sample domain
 and validate ordering, geometry and instance identity. DICOM export and
 de-identification remain separate contracts in the medical roadmap.

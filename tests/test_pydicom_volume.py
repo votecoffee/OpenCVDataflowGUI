@@ -6,8 +6,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from opencv_dataflow import pydicom_volume
 from opencv_dataflow.assistant_api import ProjectSession
 from opencv_dataflow.blocks import builtin_registry
+from opencv_dataflow.payloads import NO_VALUE
 
 pydicom = pytest.importorskip("pydicom")
 sitk = pytest.importorskip("SimpleITK")
@@ -97,9 +99,17 @@ def _oblique(path, defect=None):
     return np.stack(slices)
 
 
-def test_oblique_volume_reorders_pixels_and_preserves_geometry_and_metadata(tmp_path):
+@pytest.mark.parametrize("encoding", ["native", "rle"])
+def test_oblique_volume_reorders_pixels_and_preserves_geometry_and_metadata(tmp_path, encoding):
     path = tmp_path / "oblique.dcm"
     expected = _oblique(path)
+    if encoding == "rle":
+        dataset = pydicom.dcmread(path)
+        dataset.compress(
+            pydicom.uid.RLELossless, encoding_plugin="pydicom", encapsulate_ext=True,
+            generate_instance_uid=False,
+        )
+        pydicom.dcmwrite(path, dataset, enforce_file_format=True)
     block = _volume(path)
     assert block.state == "pass", block.error
     outputs = block.last_result.outputs
@@ -140,13 +150,17 @@ def test_invalid_spatial_or_dimensional_stacks_never_emit_volume(tmp_path, defec
     assert not block.current_emissions
 
 
-def test_saved_proteas_volume_matches_native_samples_and_replays_after_save_as(tmp_path):
+@pytest.mark.parametrize("project", ["assemble_volume.json", "assemble_rle_volume.json"])
+def test_saved_proteas_volume_matches_native_samples_and_replays_after_save_as(tmp_path, project):
     copy = tmp_path / "volume_review.json"
-    with ProjectSession.open(EXAMPLE / "assemble_volume.json") as session:
+    with ProjectSession.open(EXAMPLE / project) as session:
         session.save(copy)
     with ProjectSession.open(copy) as session:
         assert session.run()["passed"]
         outputs = session.graph.blocks["volume"].last_result.outputs
+        syntax = (pydicom.uid.RLELossless if project == "assemble_rle_volume.json"
+                  else pydicom.uid.ExplicitVRLittleEndian)
+        assert outputs["header"]["transfer_syntax"]["uid"] == syntax
         assert outputs["info"]["grid"]["size_xyz"] == [64, 56, 2]
         assert outputs["info"]["grid"]["origin_xyz"] == [116, -123, 82]
         expected = pydicom.pixels.pixel_array(EXCERPT, raw=True)
@@ -154,5 +168,68 @@ def test_saved_proteas_volume_matches_native_samples_and_replays_after_save_as(t
         review = session.graph.blocks["review"]
         assert review.state == "pass" and np.ptp(review.last_result.outputs["preview"]) > 0
 
-    compressed = _volume(EXAMPLE / "p40_two_frame_rle.dcm")
-    assert compressed.state == "error" and "requires a native uncompressed transfer syntax" in compressed.error
+
+@pytest.mark.parametrize(
+    ("sizes", "settings", "message"),
+    [
+        ((1_048_578, 66), {"maximum_encoded_frame_mib": 1}, "Maximum encoded frame MiB"),
+        ((614_400, 614_400), {"maximum_encoded_volume_mib": 1}, "Maximum encoded volume MiB"),
+    ],
+)
+def test_rle_budgets_are_checked_before_fragment_payloads_are_read(
+    tmp_path, monkeypatch, sizes, settings, message,
+):
+    def unexpected(*args, **kwargs):
+        pytest.fail("RLE payload was read before the byte limits were checked")
+
+    monkeypatch.setattr(pydicom_volume, "read_rle_item", unexpected)
+    dataset = pydicom.dcmread(EXCERPT)
+    dataset.file_meta.TransferSyntaxUID = pydicom.uid.RLELossless
+    dataset.PixelData = pydicom.encaps.encapsulate([bytes(size) for size in sizes])
+    dataset["PixelData"].VR = "OB"
+    path = tmp_path / "too_big.dcm"
+    pydicom.dcmwrite(path, dataset, enforce_file_format=True)
+    block = _volume(path, **settings)
+    assert block.state == "error" and message in block.error
+    assert not block.current_emissions
+
+
+def test_malformed_later_rle_frame_never_emits_a_partial_volume(tmp_path, monkeypatch):
+    dataset = pydicom.dcmread(EXAMPLE / "p40_two_frame_rle.dcm")
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    # Replace the first run in the second fragment with a 128-byte run in a 64-pixel row.
+    broken = second[:64] + bytes([129, second[65]]) + second[66:]
+    dataset.PixelData = pydicom.encaps.encapsulate([first, broken])
+    path = tmp_path / "late_error.dcm"
+    pydicom.dcmwrite(path, dataset, enforce_file_format=True)
+
+    sizes = []
+    decode = pydicom_volume.decode_rle_frame
+
+    def observe(fragment, options):
+        sizes.append(len(fragment))
+        return decode(fragment, options)
+
+    monkeypatch.setattr(pydicom_volume, "decode_rle_frame", observe)
+    block = _volume(path)
+    assert sizes == [len(first)]
+    assert block.state == "error" and "row width" in block.error
+    assert not block.current_emissions
+
+
+def test_rle_volume_can_cancel_between_frames_without_emitting_a_volume(monkeypatch):
+    completed = []
+    decode = pydicom_volume.decode_rle_frame
+
+    def observe(fragment, options):
+        result = decode(fragment, options)
+        completed.append(result.shape)
+        return result
+
+    monkeypatch.setattr(pydicom_volume, "decode_rle_frame", observe)
+    block = builtin_registry().create(
+        "input.pydicom_volume", parameters={"path": str(EXAMPLE / "p40_two_frame_rle.dcm")},
+    )
+    result = block.execute({}, cancelled=lambda: bool(completed))
+    assert completed == [(56, 64)] and block.state == "waiting"
+    assert all(result.outputs[key] is NO_VALUE for key in ("image", "header", "info", "planes"))

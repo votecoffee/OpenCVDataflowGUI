@@ -1,7 +1,8 @@
-"""Bound the selected DICOM RLE fragment and each PackBits segment before pydicom."""
+"""Index DICOM RLE items and check each PackBits segment before decoding."""
 
 import os
 import struct
+from io import BytesIO
 
 from .parameter_validation import ValidationError
 
@@ -94,14 +95,13 @@ def _check_segments(fragment, rows, cols, itemsize):
         _check_packbits(fragment, start, end, rows, cols)
 
 
-def read_rle_fragment(stream, frame_number, frame_count, rows, cols, itemsize, maximum_bytes):
-    """Use one item per frame, scanning item headers while skipping other frame payloads."""
+def rle_item_ranges(stream, frame_count):
+    """Yield one fragment range per frame and verify the table and sequence terminator."""
     if frame_count > _MAX_RLE_FRAMES:
         raise ValidationError("DICOM RLE supports at most 65,536 frames per instance", "path")
     offsets, lengths, table_word = _offset_tables(stream, frame_count)
     first_item = stream.tell()
     file_size = os.fstat(stream.fileno()).st_size
-    selected = None
     for index in range(frame_count):
         offset = stream.tell() - first_item
         tag, size = _item_header(stream)
@@ -115,18 +115,46 @@ def read_rle_fragment(stream, frame_number, frame_count, rows, cols, itemsize, m
             raise ValidationError("DICOM RLE frame offset does not match its fragment", "path")
         if lengths is not None and table_word.unpack_from(lengths, table_position)[0] != size:
             raise ValidationError("DICOM RLE frame length does not match its fragment", "path")
-        if index + 1 == frame_number:
-            if size > maximum_bytes:
-                raise ValidationError(
-                    "DICOM RLE fragment exceeds Maximum encoded MiB", "maximum_encoded_mib"
-                )
-            selected = value_position, size
         stream.seek(value_position + size)
+        yield value_position, size
     if _item_header(stream) != (_DELIMITER, 0):
         raise ValidationError("DICOM RLE fragment count does not match Number of Frames", "path")
 
-    position, size = selected
+
+def read_rle_item(stream, item, options):
+    position, size = item
     stream.seek(position)
     fragment = _read_exact(stream, size)
-    _check_segments(fragment, rows, cols, itemsize)
+    _check_segments(fragment, options["rows"], options["columns"], options["bits_allocated"] // 8)
     return fragment
+
+
+def check_rle_sample_width(bits):
+    if bits not in (8, 16):
+        raise ValidationError("DICOM RLE requires 8- or 16-bit monochrome integer samples", "path")
+
+
+def read_rle_frame(stream, frame_number, frame_count, options, maximum_bytes):
+    """Check item headers while skipping other frame payloads."""
+    for number, item in enumerate(rle_item_ranges(stream, frame_count), start=1):
+        if number == frame_number:
+            if item[1] > maximum_bytes:
+                raise ValidationError(
+                    "DICOM RLE fragment exceeds Maximum encoded MiB", "maximum_encoded_mib"
+                )
+            selected = item
+    return read_rle_item(stream, selected, options)
+
+
+def decode_rle_frame(fragment, options):
+    from pydicom.encaps import encapsulate_buffer
+    from pydicom.pixels.decoders import RLELosslessDecoder
+
+    # Decode the immutable, checked fragment independently of the source file.
+    with BytesIO(fragment) as buffer:
+        with encapsulate_buffer([buffer]) as pixel_data:
+            pixels, _ = RLELosslessDecoder.as_array(
+                pixel_data, index=0, number_of_frames=1, pixel_vr="OB",
+                decoding_plugin="pydicom", **options,
+            )
+    return pixels

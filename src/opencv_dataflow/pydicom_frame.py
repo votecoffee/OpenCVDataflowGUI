@@ -2,14 +2,13 @@
 
 import os
 import struct
-from io import BytesIO
 
 import numpy as np
 
 from .core import Port
 from .parameter_validation import NumericRange, ValidationError
 from .pydicom_headers import DicomFrameSource
-from .pydicom_rle import read_rle_fragment
+from .pydicom_rle import check_rle_sample_width, decode_rle_frame, read_rle_frame
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
 
 
@@ -105,14 +104,16 @@ def _native_pixels(stream, syntax, options, frame_count, index=None):
     return pixels
 
 
+def _sample_dtype(options):
+    kind = "i" if options["pixel_representation"] else "u"
+    return np.dtype(f"{kind}{options['bits_allocated'] // 8}")
+
+
 def _checked_samples(pixels, shape, options):
-    if (
-        pixels.shape != shape
-        or pixels.dtype.kind != ("i" if options["pixel_representation"] else "u")
-        or pixels.dtype.itemsize != options["bits_allocated"] // 8
-    ):
+    dtype = _sample_dtype(options)
+    if pixels.shape != shape or pixels.dtype.newbyteorder("=") != dtype:
         raise ValidationError("Decoded DICOM pixels do not match the declared layout", "path")
-    return pixels.astype(pixels.dtype.newbyteorder("="), copy=False)
+    return pixels.astype(dtype, copy=False)
 
 
 class ReadDicomFrame(DicomFrameSource):
@@ -138,8 +139,6 @@ class ReadDicomFrame(DicomFrameSource):
     }
 
     def _read_pixels(self, stream, syntax, outputs):
-        from pydicom.encaps import encapsulate_buffer
-        from pydicom.pixels import get_decoder
         from pydicom.uid import (
             ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, RLELossless,
         )
@@ -156,8 +155,8 @@ class ReadDicomFrame(DicomFrameSource):
         decode_options = _sample_options(samples)
         rows, cols = decode_options["rows"], decode_options["columns"]
         bits = decode_options["bits_allocated"]
-        if is_rle and bits not in (8, 16):
-            raise ValidationError("DICOM RLE requires 8- or 16-bit monochrome integer samples", "path")
+        if is_rle:
+            check_rle_sample_width(bits)
         itemsize = bits // 8
         check_allocation([cols, rows, 1], 1, itemsize)
         frame_bytes = rows * cols * itemsize
@@ -168,17 +167,11 @@ class ReadDicomFrame(DicomFrameSource):
         sitk = sitk_module()
         frame_number, frame_count = frame["frame_number"], frame["frame_count"]
         if is_rle:
-            encoded = read_rle_fragment(
-                stream, frame_number, frame_count, rows, cols, itemsize,
+            encoded = read_rle_frame(
+                stream, frame_number, frame_count, decode_options,
                 int(self.parameters["maximum_encoded_mib"]) * 1024**2,
             )
-            # Decode the immutable, checked fragment independently of the source file.
-            with BytesIO(encoded) as fragment:
-                with encapsulate_buffer([fragment]) as pixel_data:
-                    pixels, _ = get_decoder(syntax).as_array(
-                        pixel_data, index=0, number_of_frames=1, pixel_vr="OB",
-                        decoding_plugin="pydicom", **decode_options,
-                    )
+            pixels = decode_rle_frame(encoded, decode_options)
         else:
             pixels = _native_pixels(stream, syntax, decode_options, frame_count, frame_number - 1)
         pixels = _checked_samples(pixels, (rows, cols), decode_options)

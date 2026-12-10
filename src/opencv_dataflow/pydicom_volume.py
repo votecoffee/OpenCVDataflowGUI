@@ -1,11 +1,17 @@
-"""Assemble one native multi-frame DICOM instance on a checked physical grid."""
+"""Assemble one native or RLE multi-frame DICOM instance on a checked physical grid."""
 
 import numpy as np
 
 from .core import Port, Result
 from .parameter_validation import NumericRange, ValidationError
-from .pydicom_frame import _checked_samples, _native_pixels, _patient_plane, _sample_options
+from .payloads import NO_VALUE
+from .pydicom_frame import (
+    _checked_samples, _native_pixels, _patient_plane, _sample_dtype, _sample_options,
+)
 from .pydicom_headers import DicomFileSource, _frame_info
+from .pydicom_rle import (
+    check_rle_sample_width, decode_rle_frame, read_rle_item, rle_item_ranges,
+)
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
 
 _MAX_FRAMES = 2048
@@ -69,20 +75,28 @@ def _stack_grid(instance, attributes, size_xy, tolerance):
 
 class ReadDicomVolume(DicomFileSource):
     type_id, title = "input.pydicom_volume", "Assemble a DICOM multi-frame volume"
-    description = "Read a regular patient-space stack from one native monochrome DICOM instance."
+    description = "Read a regular patient-space stack from one native or RLE monochrome DICOM instance."
     outputs = (
         Port("image", "sitk"), *DicomFileSource.outputs, Port("info", "data"), Port("planes", "data"),
     )
-    defaults = {**DicomFileSource.defaults, "maximum_volume_mib": 64, "position_tolerance_mm": 0.01}
+    flow_primary = ("image",)
+    defaults = {
+        **DicomFileSource.defaults, "maximum_volume_mib": 64, "position_tolerance_mm": 0.01,
+        "maximum_encoded_frame_mib": 32, "maximum_encoded_volume_mib": 128,
+    }
     parameter_ranges = {
         **DicomFileSource.parameter_ranges,
         "maximum_volume_mib": NumericRange(1, 128, whole=True),
         "position_tolerance_mm": NumericRange(1e-6, 1.0),
+        "maximum_encoded_frame_mib": NumericRange(1, 64, whole=True),
+        "maximum_encoded_volume_mib": NumericRange(1, 256, whole=True),
     }
     parameter_help = {
         **DicomFileSource.parameter_help,
         "maximum_volume_mib": "Maximum decoded byte count of the whole stack.",
         "position_tolerance_mm": "Maximum in-plane and slice-position error on the regular patient grid.",
+        "maximum_encoded_frame_mib": "Maximum compressed byte count per RLE frame.",
+        "maximum_encoded_volume_mib": "Maximum combined compressed byte count of the RLE fragments.",
     }
     output_help = {
         **DicomFileSource.output_help,
@@ -91,19 +105,54 @@ class ReadDicomVolume(DicomFileSource):
         "planes": "For each output Z index, the one-based source frame and its declared metadata.",
     }
 
-    def _read_source(self, stream, dataset, syntax, header):
-        from pydicom.uid import ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian
-
-        if syntax not in (ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian):
+    def _rle_stack(self, stream, options, order):
+        count = len(order)
+        items = list(rle_item_ranges(stream, count))
+        maximum_frame = int(self.parameters["maximum_encoded_frame_mib"]) * 1024**2
+        maximum_volume = int(self.parameters["maximum_encoded_volume_mib"]) * 1024**2
+        if any(size > maximum_frame for _, size in items):
             raise ValidationError(
-                "DICOM volume assembly requires a native uncompressed transfer syntax", "path"
+                "DICOM RLE fragment exceeds Maximum encoded frame MiB", "maximum_encoded_frame_mib"
             )
+        if sum(size for _, size in items) > maximum_volume:
+            raise ValidationError(
+                "DICOM RLE fragments exceed Maximum encoded volume MiB", "maximum_encoded_volume_mib"
+            )
+        if self._cancelled():
+            return None
+        shape = (options["rows"], options["columns"])
+        pixels = np.empty((count, *shape), dtype=_sample_dtype(options))
+        # Order maps output Z to source frame. Invert it for file-order decoding.
+        destination_indices = np.argsort(order)
+        for item, destination in zip(items, destination_indices, strict=True):
+            if self._cancelled():
+                return None
+            fragment = read_rle_item(stream, item, options)
+            pixels[destination] = _checked_samples(decode_rle_frame(fragment, options), shape, options)
+            del fragment
+        return pixels
+
+    def _read_source(self, stream, dataset, syntax, header):
+        from pydicom.uid import (
+            ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, RLELossless,
+        )
+
+        if syntax not in (
+            ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian, RLELossless,
+        ):
+            raise ValidationError(
+                "DICOM volume assembly supports native or RLE Lossless transfer syntax", "path"
+            )
+        is_rle = syntax == RLELossless
         count = header["frame_count"]
         if not 2 <= count <= _MAX_FRAMES:
             raise ValidationError("DICOM volume requires 2 to 2,048 frames in one instance", "path")
         options = _sample_options(header["stored_samples"])
         rows, cols = options["rows"], options["columns"]
-        itemsize = options["bits_allocated"] // 8
+        bits = options["bits_allocated"]
+        if is_rle:
+            check_rle_sample_width(bits)
+        itemsize = bits // 8
         check_allocation([cols, rows, count], 1, itemsize)
         if rows * cols * count * itemsize > int(self.parameters["maximum_volume_mib"]) * 1024**2:
             raise ValidationError("DICOM volume exceeds Maximum volume MiB", "maximum_volume_mib")
@@ -115,11 +164,19 @@ class ReadDicomVolume(DicomFileSource):
             instance, attributes, [cols, rows], float(self.parameters["position_tolerance_mm"])
         )
         sitk = sitk_module()
-        pixels = _native_pixels(stream, syntax, options, count)
-        pixels = _checked_samples(pixels, (count, rows, cols), options)
-        # Keep the array view when source frames already follow the output Z direction.
-        if not np.array_equal(order, np.arange(count)):
-            pixels = pixels[order]
+        if is_rle:
+            pixels = self._rle_stack(stream, options, order)
+        else:
+            pixels = _checked_samples(
+                _native_pixels(stream, syntax, options, count), (count, rows, cols), options,
+            )
+            if not np.array_equal(order, np.arange(count)):
+                pixels = pixels[order]
+        if pixels is None or self._cancelled():
+            return Result(
+                {port.name: NO_VALUE for port in self.outputs},
+                message="DICOM volume assembly cancelled",
+            )
         native = sitk.GetImageFromArray(pixels)
         native.SetOrigin(origin)
         native.SetSpacing(spacing)
