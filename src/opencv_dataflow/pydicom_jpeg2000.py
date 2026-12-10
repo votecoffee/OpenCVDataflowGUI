@@ -18,23 +18,33 @@ class _Coding(NamedTuple):
     levels: int
     layers: int
     precincts: bytes
+    progression: int
 
 
-def _decoder(high_throughput):
-    from pydicom.pixels.decoders import HTJ2KLosslessDecoder, JPEG2000LosslessDecoder
+def _decoder(syntax):
+    from pydicom.pixels.decoders import HTJ2KLosslessDecoder, HTJ2KLosslessRPCLDecoder, JPEG2000LosslessDecoder
+    from pydicom.uid import HTJ2KLossless, HTJ2KLosslessRPCL
 
-    if high_throughput:
+    if syntax == HTJ2KLosslessRPCL:
+        return HTJ2KLosslessRPCLDecoder, "pylibjpeg", "HTJ2K RPCL", "dicom-htj2k"
+    if syntax == HTJ2KLossless:
         return HTJ2KLosslessDecoder, "pylibjpeg", "HTJ2K", "dicom-htj2k"
     return JPEG2000LosslessDecoder, "gdcm", "JPEG 2000", "dicom-compression"
 
 
-def check_jpeg2000_options(options, *, high_throughput=False):
-    decoder, plugin, name, extra = _decoder(high_throughput)
+def index_jpeg2000_frames(stream, frame_count, options, syntax):
+    from pydicom.uid import HTJ2KLosslessRPCL
+
+    decoder, plugin, name, extra = _decoder(syntax)
     bits, stored = options["bits_allocated"], options["bits_stored"]
     if not (bits == stored == 8 or bits == 16 and 9 <= stored <= 16):
         raise ValidationError(f"{name} needs 8-bit or 9–16-bit monochrome precision", "path")
     if plugin not in decoder.available_plugins:
         raise RuntimeError(f'Install the {name} codec in the app environment: pip install ".[{extra}]"')
+    frames = indexed_frame_ranges(stream, frame_count, name)
+    if syntax == HTJ2KLosslessRPCL and any(len(items) != 1 for items in frames):
+        raise ValidationError("DICOM HTJ2K RPCL requires one DICOM fragment per frame", "path")
+    return frames
 
 
 def _marker_segment(encoded, position, limit):
@@ -117,7 +127,7 @@ def _check_coding(segment, tile_size, high_throughput):
         raise ValidationError("JPEG 2000 precinct count does not match its coding parameters", "path")
     if any(not (spec & 0x0F and spec >> 4) for spec in precincts[1:]):
         raise ValidationError("Invalid JPEG 2000 precinct size above the coarsest resolution", "path")
-    return _Coding(levels, layers, bytes(precincts))
+    return _Coding(levels, layers, bytes(precincts), progression)
 
 
 def _check_quantization(segment, levels):
@@ -183,7 +193,15 @@ def _read_tile_header(encoded, position, end, part):
     return position + 2, coding, quantization
 
 
-def _check_tiles(encoded, position, end, grid, length_segments, coding, quantization, high_throughput):
+def _check_rpcl(coding, image_size):
+    if coding.progression != 2:
+        raise ValidationError("DICOM HTJ2K RPCL requires resolution-position-component-layer progression", "path")
+    scale = 1 << coding.levels
+    if (min(image_size) + scale - 1) // scale > 64:
+        raise ValidationError("DICOM HTJ2K RPCL needs a base-resolution width or height of at most 64", "path")
+
+
+def _check_tiles(encoded, position, end, grid, length_segments, coding, quantization, high_throughput, rpcl):
     image_size, tile_size, tile_count = grid
     lengths, totals = _tile_lengths(length_segments, tile_count)
     received = [0] * tile_count
@@ -209,7 +227,7 @@ def _check_tiles(encoded, position, end, grid, length_segments, coding, quantiza
             length_index += 1
         # A complete length table can supply a count omitted from the part header.
         total = totals[tile] or parts or 1
-        if high_throughput and total != 1:
+        if high_throughput and not rpcl and total != 1:
             raise ValidationError("DICOM HTJ2K requires a single tile part", "path")
         if max(total, parts) > _MAX_PARTS_PER_TILE:
             raise ValidationError(f"JPEG 2000 exceeds {_MAX_PARTS_PER_TILE} parts per tile", "path")
@@ -219,6 +237,8 @@ def _check_tiles(encoded, position, end, grid, length_segments, coding, quantiza
         packet_start, tile_coding, tile_quantization = _read_tile_header(encoded, position, tile_end, part)
         if part == 0:
             effective = coding if tile_coding is None else _check_coding(tile_coding, tile_size, high_throughput)
+            if rpcl and tile_coding is not None:
+                _check_rpcl(effective, image_size)
             _check_quantization(quantization if tile_quantization is None else tile_quantization, effective.levels)
             if effective.precincts:
                 custom_packets += _tile_precinct_packets(effective, tile, image_size, tile_size)
@@ -248,7 +268,11 @@ def _check_ht_capabilities(encoded, position, end):
     return position
 
 
-def _check_codestream(encoded, options, *, high_throughput=False):
+def _check_codestream(encoded, options, *, syntax=None):
+    from pydicom.uid import HTJ2KLossless, HTJ2KLosslessRPCL
+
+    rpcl = syntax == HTJ2KLosslessRPCL
+    high_throughput = rpcl or syntax == HTJ2KLossless
     if not encoded.startswith(b"\xff\x4f"):
         raise ValidationError("DICOM JPEG 2000 needs a raw codestream", "path")
     end = len(encoded) - (3 if encoded.endswith(b"\xff\xd9\0") else 2)
@@ -279,16 +303,20 @@ def _check_codestream(encoded, options, *, high_throughput=False):
     if coding is None:
         raise ValidationError("JPEG 2000 codestream is missing its main coding parameters", "path")
     _check_quantization(quantization, coding.levels)
+    if rpcl:
+        _check_rpcl(coding, grid[0])
+        if not length_segments:
+            raise ValidationError("DICOM HTJ2K RPCL requires a tile-length table", "path")
 
-    _check_tiles(encoded, position, end, grid, length_segments, coding, quantization, high_throughput)
+    _check_tiles(encoded, position, end, grid, length_segments, coding, quantization, high_throughput, rpcl)
 
 
-def read_jpeg2000_frame(stream, items, options, *, high_throughput=False):
+def read_jpeg2000_frame(stream, items, options, *, syntax=None):
     from pydicom.encaps import encapsulate_buffer
 
-    decoder, plugin, name, _ = _decoder(high_throughput)
+    decoder, plugin, name, _ = _decoder(syntax)
     encoded = read_encoded_frame(stream, items, name)
-    _check_codestream(encoded, options, high_throughput=high_throughput)
+    _check_codestream(encoded, options, syntax=syntax)
     with BytesIO(encoded) as frame:
         with encapsulate_buffer([frame]) as pixel_data:
             pixels, _ = decoder.as_array(
@@ -298,10 +326,9 @@ def read_jpeg2000_frame(stream, items, options, *, high_throughput=False):
     return pixels
 
 
-def decode_jpeg2000_frame(stream, frame_number, frame_count, options, maximum_bytes, *, high_throughput=False):
-    check_jpeg2000_options(options, high_throughput=high_throughput)
-    name = "HTJ2K" if high_throughput else "JPEG 2000"
-    items = indexed_frame_ranges(stream, frame_count, name)[frame_number - 1]
+def decode_jpeg2000_frame(stream, frame_number, frame_count, options, maximum_bytes, *, syntax=None):
+    items = index_jpeg2000_frames(stream, frame_count, options, syntax)[frame_number - 1]
     if sum(size for _, size in items) > maximum_bytes:
+        _, _, name, _ = _decoder(syntax)
         raise ValidationError(f"DICOM {name} frame exceeds Maximum encoded MiB", "maximum_encoded_mib")
-    return read_jpeg2000_frame(stream, items, options, high_throughput=high_throughput)
+    return read_jpeg2000_frame(stream, items, options, syntax=syntax)

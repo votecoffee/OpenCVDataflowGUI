@@ -127,13 +127,18 @@ See the [tiled JPEG 2000 MRI example](<../examples/Optional packages/pydicom/jpe
 [JPEG 2000 core coding system](https://www.itu.int/dms_pubrec/itu-t/rec/t/T-REC-T.800-202407-I%21%21TOC-HTM-E.htm).
 
 Install `.[dicom-htj2k,simpleitk]` to read **HTJ2K Lossless Only**
-(`1.2.840.10008.1.2.4.201`). The supported profile is monochrome, HT-only,
-reversible and single-set, with one tile, one tile part, and one quality
-layer per frame. The same frame, volume, classic series, and Enhanced
-concatenation readers use the optional pylibjpeg backend. The HTJ2K RPCL
-Lossless and general HTJ2K transfer syntaxes remain planned.
-See the [HTJ2K MRI example](<../examples/Optional packages/pydicom/htj2k/README.md>).
-[DICOM JPEG 2000 and HTJ2K transfer syntaxes](https://dicom.nema.org/Medical/Dicom/current/output/chtml/part05/sect_A.4.4.html).
+(`1.2.840.10008.1.2.4.201`) and **HTJ2K Lossless RPCL**
+(`1.2.840.10008.1.2.4.202`). The supported layouts are monochrome,
+HT-only, reversible and single-set, with one tile and one quality layer
+per frame. The `.201` profile uses one tile part and retains compatibility
+with earlier files that split a frame across DICOM fragments. The `.202`
+profile requires one fragment per frame, RPCL progression, a tile-length
+table, and a base-resolution width or height of at most 64 pixels. It
+accepts up to 32 ordered tile parts. The frame, volume, classic series, and
+Enhanced concatenation readers return full-resolution samples.
+See the [HTJ2K MRI examples](<../examples/Optional packages/pydicom/htj2k/README.md>).
+[DICOM JPEG 2000 and HTJ2K transfer syntaxes](https://dicom.nema.org/Medical/Dicom/current/output/chtml/part05/sect_A.4.4.html) ·
+[DICOM RPCL requirements](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_10.18.html).
 
 <a id="assemble-a-native-multi-frame-volume"></a>
 

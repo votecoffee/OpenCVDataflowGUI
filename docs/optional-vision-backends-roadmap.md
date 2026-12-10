@@ -244,8 +244,10 @@ supports per-resolution precinct sizes under a frame packet limit and checks
 reversible COD and unquantized QCD overrides in first tile-part headers.
 
 The optional pylibjpeg-openjpeg backend reads HTJ2K Lossless Only (`.201`)
-for the single-tile, single-part, single-layer reversible monochrome profile.
-Qualify additional HTJ2K layouts and the RPCL Lossless (`.202`) syntax next.
+and HTJ2K Lossless RPCL (`.202`) for single-tile, single-layer reversible
+monochrome data. The `.202` profile accepts multiple tile parts and checks
+the required progression, tile-length table, and base resolution.
+Qualify additional HTJ2K layouts and the general `.203` transfer syntax.
 
 Qualify additional JPEG 2000 Part 1 layouts (multipart tiles without declared
 counts or length tables, component-specific coding, and progression changes).

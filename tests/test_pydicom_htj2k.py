@@ -1,5 +1,6 @@
 """Check the bounded monochrome DICOM HTJ2K Lossless profile."""
 
+import struct
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -16,12 +17,14 @@ EXAMPLE = ROOT / "examples/Optional packages/pydicom"
 NATIVE = EXAMPLE / "p40_two_frame_excerpt.dcm"
 HTJ2K = EXAMPLE / "htj2k/p40_two_frame_htj2k.dcm"
 SYNTAX = pydicom.uid.HTJ2KLossless
+RPCL = EXAMPLE / "htj2k/p40_two_frame_htj2k_rpcl.dcm"
+RPCL_SYNTAX = pydicom.uid.HTJ2KLosslessRPCL
 
 
-def _require_decoder():
-    from pydicom.pixels.decoders import HTJ2KLosslessDecoder
+def _require_decoder(syntax=SYNTAX):
+    from pydicom.pixels import get_decoder
 
-    if "pylibjpeg" not in HTJ2KLosslessDecoder.available_plugins:
+    if "pylibjpeg" not in get_decoder(syntax).available_plugins:
         pytest.skip("Install the dicom-htj2k extra for native decoder tests")
 
 
@@ -38,28 +41,46 @@ def _run(type_id, path, **settings):
     return block
 
 
-def test_saved_htj2k_volume_preserves_the_original_mri_after_save_as(tmp_path):
-    _require_decoder()
+@pytest.mark.parametrize(
+    ("project", "syntax"),
+    [("assemble_htj2k_volume", SYNTAX), ("assemble_htj2k_rpcl_volume", RPCL_SYNTAX)],
+)
+def test_saved_htj2k_volume_preserves_the_original_mri_after_save_as(tmp_path, project, syntax):
+    _require_decoder(syntax)
     saved = tmp_path / "saved.json"
-    with ProjectSession.open(EXAMPLE / "htj2k/assemble_htj2k_volume.json") as session:
+    with ProjectSession.open(EXAMPLE / "htj2k" / f"{project}.json") as session:
         session.save(saved)
     with ProjectSession.open(saved) as session:
         assert session.run()["passed"]
         assert session.graph.blocks["review"].state == "pass"
         outputs = session.graph.blocks["volume"].last_result.outputs
-        assert outputs["header"]["transfer_syntax"]["uid"] == SYNTAX
+        assert outputs["header"]["transfer_syntax"]["uid"] == syntax
         assert outputs["info"]["grid"]["size_xyz"] == [64, 56, 2]
         assert outputs["info"]["grid"]["origin_xyz"] == [116, -123, 82]
         expected = pydicom.pixels.pixel_array(NATIVE, raw=True)
         np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
 
 
-def test_selects_split_htj2k_frame_without_decoding_its_neighbor(tmp_path):
+def test_legacy_split_htj2k_frame_stays_readable_without_decoding_its_neighbor(tmp_path):
     _require_decoder()
     dataset = pydicom.dcmread(HTJ2K)
     first, second = pydicom.encaps.generate_frames(dataset.PixelData)
     path = tmp_path / "selected.dcm"
     _write(path, dataset, [bytes(len(first)), second], fragments=2)
+    block = _run("input.pydicom_frame", path, frame_number=2)
+    assert block.state == "pass", block.error
+    outputs = block.last_result.outputs
+    assert outputs["frame"]["grid"]["origin_xyz"] == [116, -123, 83]
+    expected = pydicom.pixels.pixel_array(NATIVE, raw=True, index=1)
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image)[0], expected)
+
+
+def test_selects_an_rpcl_frame_without_decoding_its_neighbor(tmp_path):
+    _require_decoder(RPCL_SYNTAX)
+    dataset = pydicom.dcmread(RPCL)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    path = tmp_path / "selected.dcm"
+    _write(path, dataset, [bytes(len(first)), second], syntax=RPCL_SYNTAX)
     block = _run("input.pydicom_frame", path, frame_number=2)
     assert block.state == "pass", block.error
     outputs = block.last_result.outputs
@@ -75,15 +96,18 @@ def test_selects_split_htj2k_frame_without_decoding_its_neighbor(tmp_path):
         ("input.pydicom_concatenation", "enhanced", "part_b.dcm", "part_a.dcm"),
     ],
 )
-def test_assembles_stacks_with_mixed_transfer_syntaxes(tmp_path, type_id, source, first_file, second_file):
-    _require_decoder()
+@pytest.mark.parametrize(("fixture", "syntax", "fragments"), [(HTJ2K, SYNTAX, 2), (RPCL, RPCL_SYNTAX, 1)])
+def test_assembles_stacks_with_mixed_transfer_syntaxes(
+    tmp_path, type_id, source, first_file, second_file, fixture, syntax, fragments,
+):
+    _require_decoder(syntax)
     if source == "classic":
         directory = ROOT / "examples/SimpleITK Tools/dicom_series/data"
     else:
         directory = EXAMPLE / "enhanced_concatenation/data"
     first_instance = pydicom.dcmread(directory / first_file)
-    first, _ = pydicom.encaps.generate_frames(pydicom.dcmread(HTJ2K).PixelData)
-    _write(tmp_path / first_file, first_instance, [first], fragments=2)
+    first, _ = pydicom.encaps.generate_frames(pydicom.dcmread(fixture).PixelData)
+    _write(tmp_path / first_file, first_instance, [first], syntax=syntax, fragments=fragments)
     (tmp_path / second_file).write_bytes((directory / second_file).read_bytes())
     registry = builtin_registry()
     inventory = registry.create(
@@ -97,7 +121,7 @@ def test_assembles_stacks_with_mixed_transfer_syntaxes(tmp_path, type_id, source
     outputs = block.last_result.outputs
     expected = pydicom.pixels.pixel_array(NATIVE, raw=True)
     np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
-    assert outputs["planes"][0]["transfer_syntax_uid"] == SYNTAX
+    assert outputs["planes"][0]["transfer_syntax_uid"] == syntax
 
 
 @pytest.mark.parametrize("signed", [False, True])
@@ -181,12 +205,54 @@ def test_missing_htj2k_plugin_names_the_optional_extra(monkeypatch):
     assert result.state == "error" and 'pip install ".[dicom-htj2k]"' in result.error
 
 
-@pytest.mark.parametrize("uid", [pydicom.uid.HTJ2KLosslessRPCL, pydicom.uid.HTJ2K])
-def test_other_htj2k_transfer_syntaxes_have_separate_contracts(tmp_path, uid):
+def test_general_htj2k_transfer_syntax_has_a_separate_contract(tmp_path):
     dataset = pydicom.dcmread(HTJ2K)
     frames = list(pydicom.encaps.generate_frames(dataset.PixelData))
     path = tmp_path / "other_uid.dcm"
-    _write(path, dataset, frames, syntax=uid)
+    _write(path, dataset, frames, syntax=pydicom.uid.HTJ2K)
     result = _run("input.pydicom_volume", path)
     assert result.state == "error" and "Unsupported transfer syntax" in result.error
     assert not result.current_emissions
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("order", "requires resolution-position-component-layer progression"),
+        ("missing_table", "requires a tile-length table"),
+        ("inconsistent_table", "does not match the tile part"),
+        ("oversized_base", "needs a base-resolution width or height of at most 64"),
+        ("split_fragment", "requires one DICOM fragment per frame"),
+    ],
+)
+def test_rejects_rpcl_profile_mismatches_before_decoding(tmp_path, monkeypatch, defect, message):
+    from pydicom.pixels import decoders
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Unqualified HTJ2K RPCL data reached the decoder")
+
+    monkeypatch.setattr(
+        decoders, "HTJ2KLosslessRPCLDecoder",
+        SimpleNamespace(available_plugins=("pylibjpeg",), as_array=unexpected),
+    )
+    dataset = pydicom.dcmread(RPCL)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    encoded = bytearray(second.rstrip(b"\0"))
+    table = encoded.index(b"\xff\x55")
+    if defect == "order":
+        encoded[encoded.index(b"\xff\x52") + 5] = 0
+    elif defect == "missing_table":
+        length = int.from_bytes(encoded[table + 2:table + 4], "big")
+        del encoded[table:table + 2 + length]
+    elif defect == "inconsistent_table":
+        length = struct.unpack_from(">I", encoded, table + 8)[0]
+        struct.pack_into(">I", encoded, table + 8, length + 1)
+    elif defect == "oversized_base":
+        dataset.Rows = dataset.Columns = 513
+        size = encoded.index(b"\xff\x51") + 6
+        struct.pack_into(">6I", encoded, size, 513, 513, 0, 0, 513, 513)
+    path = tmp_path / "invalid_rpcl.dcm"
+    _write(path, dataset, [first, bytes(encoded)], syntax=RPCL_SYNTAX, fragments=2 if defect == "split_fragment" else 1)
+    block = _run("input.pydicom_frame", path, frame_number=2)
+    assert block.state == "error" and message in block.error
+    assert not block.current_emissions
