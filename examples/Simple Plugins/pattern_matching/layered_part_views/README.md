@@ -38,13 +38,21 @@ trainer on **Pitch and yaw**. On **Inspect**, open the
 `103 113 -4 1 1` as the **Seed** for its first part.
 
 Select **Preview parallax capture…**. The new crop tracks about 84% of the
-reference edges. Choose **Replace capture 8** to see the two edge overlays
-side by side. The new crop's gap from the retained teaching views is about
-1.17 training pixels RMS. **Cancel** keeps all eight original captures.
-Accepting the replacement changes just slot 8. Use **Restore trained captures**
-to return to the saved set before learning, or clear **Seed** and select
-**Learn parallax** to update the field. If you learn from this crop, use a
-different tray for the next separate-image comparison.
+reference edges. Choose **Replace capture 8**, then **Replace capture 3** to
+compare the edge overlays and the coverage tradeoff. The gaps are measured
+in training pixels RMS using the current field.
+
+| Slot | Candidate gap vs retained captures | Existing capture gap after replacement |
+| --- | ---: | ---: |
+| 8 | 1.17 | 6.06 |
+| 3 | 1.35 | 1.81 |
+
+The old view stays closer to the revised teaching set with slot 3. **Cancel**
+keeps all eight original captures. Choosing **Replace capture 3** changes
+just that slot. Use **Restore trained captures** to return to the saved set
+before learning, or clear **Seed** and select **Learn parallax** to update the
+field. If you learn from this crop, use a different tray for the next
+separate-image comparison.
 
 ## Check capture coverage
 
