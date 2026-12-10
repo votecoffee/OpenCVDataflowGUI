@@ -55,5 +55,7 @@ the upstream source and explains its substitute inputs and controls.
 | [Masked hue–saturation backprojection](masked_hs_histogram_backprojection/README.md) | Train a joint color histogram on a flood-filled patch and backproject it onto the full photo. |
 | [Signed contour distance and inscribed circle](contour_signed_distance/README.md) | Measure distance to a detected hexagon and mark its deepest sampled point. |
 | [Bounding rectangles and circles](contour_bounding_shapes/README.md) | Simplify a contour tree and measure each outline's rectangle and enclosing circle. |
+| [Hit-or-miss with a ternary kernel](hit_or_miss_kernel/README.md) | Match a four-neighbor cross around a dark center and enlarge the result for review. |
+| [Extract horizontal and vertical lines](morphological_line_detection/README.md) | Separate rules on a shaded form and smooth selected vertical edges. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

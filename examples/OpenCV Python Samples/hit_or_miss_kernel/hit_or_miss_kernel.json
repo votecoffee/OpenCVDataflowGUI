@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "8 \u00d7 8 binary fixture",
+      "parameters": {
+        "path": "binary_neighborhood.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample credit",
+      "description": "Recreated from OpenCV's hit_miss.py (Apache-2.0). The binary fixture and ternary kernel reproduce the tutorial's example.",
+      "parameters": {},
+      "position": [
+        0,
+        -270
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "match",
+      "type": "cv.hit_or_miss",
+      "name": "Match a cross around a dark center",
+      "parameters": {
+        "shape": "custom",
+        "kernel": 3,
+        "kernel_y": 0,
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "custom_kernel": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            -1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "iterations": 1,
+        "border": "constant",
+        "border_value": [],
+        "support": "native_border",
+        "input_mode": "strict_binary",
+        "polarity": "light",
+        "max_points": 10000,
+        "max_graphics": 200,
+        "check_count": false,
+        "minimum_count": 0,
+        "maximum_count": -1
+      },
+      "position": [
+        325,
+        195
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "points",
+        "count",
+        "measurements"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "zoom_original",
+      "type": "cv.resize",
+      "name": "Input enlarged 50\u00d7",
+      "parameters": {
+        "width": 640,
+        "height": 480,
+        "interpolation": "nearest",
+        "size_mode": "scale",
+        "scale_x": 50.0,
+        "scale_y": 50.0,
+        "padding_value": 0.0
+      },
+      "position": [
+        660,
+        -80
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry",
+        "valid_mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "zoom_matches",
+      "type": "cv.resize",
+      "name": "Matches enlarged 50\u00d7",
+      "parameters": {
+        "width": 640,
+        "height": 480,
+        "interpolation": "nearest",
+        "size_mode": "scale",
+        "scale_x": 50.0,
+        "scale_y": 50.0,
+        "padding_value": 0.0
+      },
+      "position": [
+        660,
+        195
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry",
+        "valid_mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "match",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "zoom_original",
+      "input": "image"
+    },
+    {
+      "source": "match",
+      "output": "image",
+      "target": "zoom_matches",
+      "input": "image"
+    }
+  ]
+}

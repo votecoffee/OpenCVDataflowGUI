@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic ruled form",
+      "parameters": {
+        "path": "ruled_form.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample credit",
+      "description": "Recreated from OpenCV's morph_lines_detection.py (Apache-2.0). The graph runs on an original ruled form with shaded paper and short strokes.",
+      "parameters": {},
+      "position": [
+        0,
+        -270
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "invert",
+      "type": "cv.bitwise",
+      "name": "Invert gray paper",
+      "parameters": {
+        "operation": "not"
+      },
+      "position": [
+        285,
+        0
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "threshold",
+      "type": "cv.adaptive_threshold",
+      "name": "Adaptive mean threshold (15)",
+      "parameters": {
+        "method": "mean",
+        "block_size": 15,
+        "constant": -2,
+        "invert": false,
+        "max_value": 255.0
+      },
+      "position": [
+        580,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "horizontal",
+      "type": "cv.morphology",
+      "name": "Keep horizontal strokes (16 \u00d7 1)",
+      "parameters": {
+        "operation": "open",
+        "shape": "rect",
+        "kernel": 16,
+        "iterations": 1,
+        "kernel_y": 1,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        880,
+        -245
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "vertical",
+      "type": "cv.morphology",
+      "name": "Keep vertical strokes (1 \u00d7 12)",
+      "parameters": {
+        "operation": "open",
+        "shape": "rect",
+        "kernel": 1,
+        "iterations": 1,
+        "kernel_y": 12,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        880,
+        75
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "dark_vertical",
+      "type": "cv.bitwise",
+      "name": "Vertical ink on white",
+      "parameters": {
+        "operation": "not"
+      },
+      "position": [
+        1190,
+        75
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "edge_mask",
+      "type": "cv.adaptive_threshold",
+      "name": "Find vertical ink edges (3)",
+      "parameters": {
+        "method": "mean",
+        "block_size": 3,
+        "constant": -2,
+        "invert": false,
+        "max_value": 255.0
+      },
+      "position": [
+        1485,
+        -205
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "dilated",
+      "type": "cv.morphology",
+      "name": "Widen edge mask (2 \u00d7 2)",
+      "parameters": {
+        "operation": "dilate",
+        "shape": "rect",
+        "kernel": 2,
+        "iterations": 1,
+        "kernel_y": 2,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        1770,
+        -205
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "blurred",
+      "type": "cv.box_filter",
+      "name": "2 \u00d7 2 normalized box filter",
+      "parameters": {
+        "width": 2,
+        "height": 2,
+        "normalize": true,
+        "anchor": [
+          -1,
+          -1
+        ],
+        "output_depth": "same",
+        "border": "reflect_101"
+      },
+      "position": [
+        1485,
+        355
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "smooth",
+      "type": "cv.blend",
+      "name": "Apply blur only at edges",
+      "parameters": {
+        "alpha": 0.0,
+        "beta": 1.0,
+        "gamma": 0.0,
+        "output_depth": "same"
+      },
+      "position": [
+        2080,
+        65
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "invert",
+      "input": "image_a"
+    },
+    {
+      "source": "invert",
+      "output": "image",
+      "target": "threshold",
+      "input": "image"
+    },
+    {
+      "source": "threshold",
+      "output": "image",
+      "target": "horizontal",
+      "input": "image"
+    },
+    {
+      "source": "threshold",
+      "output": "image",
+      "target": "vertical",
+      "input": "image"
+    },
+    {
+      "source": "vertical",
+      "output": "image",
+      "target": "dark_vertical",
+      "input": "image_a"
+    },
+    {
+      "source": "dark_vertical",
+      "output": "image",
+      "target": "edge_mask",
+      "input": "image"
+    },
+    {
+      "source": "edge_mask",
+      "output": "image",
+      "target": "dilated",
+      "input": "image"
+    },
+    {
+      "source": "dark_vertical",
+      "output": "image",
+      "target": "blurred",
+      "input": "image"
+    },
+    {
+      "source": "dark_vertical",
+      "output": "image",
+      "target": "smooth",
+      "input": "image_a"
+    },
+    {
+      "source": "blurred",
+      "output": "image",
+      "target": "smooth",
+      "input": "image_b"
+    },
+    {
+      "source": "dilated",
+      "output": "image",
+      "target": "smooth",
+      "input": "mask"
+    }
+  ]
+}
