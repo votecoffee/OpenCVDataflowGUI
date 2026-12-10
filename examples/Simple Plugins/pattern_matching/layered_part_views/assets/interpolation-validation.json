@@ -1,0 +1,43 @@
+{
+  "schema": "ogpm_holdout_set/v1",
+  "datum_tolerance_source_px": 2.0,
+  "cases": [
+    {
+      "image": "interpolation-tray.png",
+      "source_pixels_sha256": "2669907edc5e01eed518b5b74c18134fa1b5f33b7b90329b16700f82bb86c3bb",
+      "expected_count": 6,
+      "datums_source_px": [
+        [
+          72,
+          71
+        ],
+        [
+          219,
+          72
+        ],
+        [
+          366,
+          73
+        ],
+        [
+          72,
+          207
+        ],
+        [
+          219,
+          208
+        ],
+        [
+          366,
+          208
+        ]
+      ]
+    },
+    {
+      "image": "blank.png",
+      "source_pixels_sha256": "d993be5be2b8a223916a2445817d32ea6e4813da2f533fc28d3f4703bb49026f",
+      "expected_count": 0,
+      "datums_source_px": null
+    }
+  ]
+}

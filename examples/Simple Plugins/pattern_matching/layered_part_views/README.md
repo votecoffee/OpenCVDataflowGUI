@@ -1,5 +1,24 @@
 # Layered part across viewpoints
 
+Open [parallax_project.json](parallax_project.json) and select **Run once**.
+**One parallax edge model** fits six previously unseen viewpoints from a
+single trained edge set. Open **Results** to see its fitted projections, found
+and missing edges, and datum pose. The next input is blank and yields zero
+matches. The other matcher shows the historical captured-view fit.
+
+To train the field yourself, open the trainer on **One presentation** in
+[project.json](project.json). Open the two files `assets/teach-left.png` and
+`assets/teach-right.png` on **Inspect**, one at a time. For each scene, use
+**Place teaching pose** to click the same datum at (53, 55). The purple
+outline shows the aligned crop. Select **Add parallax sample**, then open
+**Train** and select **Learn parallax** once both samples have been added.
+For exact placement, use `53 55 0 1 1` in **Seed** for each sample and clear
+the seed before staging a full-frame recipe. Use **Compare on separate images…**
+with [interpolation-validation.json](assets/interpolation-validation.json) to
+check the datums on the six unseen views.
+
+## Replay the captured-view comparison
+
 Open [project.json](project.json) and select **Run once**. Both matchers search
 the same generated tray at the same score threshold. **One presentation**
 finds five parts. **Three presentations** finds all six, using the same 2-D
@@ -10,24 +29,14 @@ Select either matcher and open **Results** to see the datum, found and missing
 edges, and the view used by the selected fit. The three-view matcher also
 reports a zero-based `presentation` on accepted matches.
 
-To try teaching, open **Train geometric recipe…** on **One presentation**. On
-**Inspect**, open `assets/teach-left.png` as the scene image. Use **Place
-teaching pose**, then click the datum near working pixel (53, 55), slightly
-left of center. Zoom to place it accurately. The purple outline shows the
-crop that will be learned. Use **Add presentation**, then repeat with
-`assets/teach-right.png`. Both views use 0° in-plane rotation. For exact numeric
-replay, clear any placed teaching pose and enter `53 55 0 1 1` in **Seed** with
-**Show all** selected. The **Train** tab shows the aligned photographs and
-edge models.
-
-Choose **Compare on separate images…** and add `assets/holdout-tray.png` and
+To compare the older models in the trainer, open **Three presentations**, remove
+both additional presentations, and choose **Compare on separate images…**.
+Add `assets/holdout-tray.png` and
 `assets/blank.png`. The tray has five paired detections and one found only
-by the draft. Each presentation wins twice. The blank shows zero matches on
-both sides. Purple rings mark detections with no close counterpart in the
-other model. **Export comparison…** saves both recipes, the overlays and the
-per-match datum shifts. The comparison searches the whole region. If you used
-a numeric teaching seed, clear it before staging the full-frame recipe in a copy
-of the project.
+by the full three-view model when compared with the frontal reference.
+The blank shows zero matches. Purple rings mark unpaired detections.
+**Export comparison…** saves both recipes, the overlays and the per-match
+datum shifts.
 
 The images are generated and included under the repository license. The
 teaching angles are 0° and ±23°. At ±24° in the replay, the three-view recipe
@@ -48,9 +57,10 @@ Presentation 2. Repeat with Reference and Presentation 3. Use **Compare on
 separate images…** with the interpolation tray before applying. The overlays
 show the same datum for every presentation, with the edges used by each fit.
 
-Select the tray in that comparison and choose **Edit expected datums…**.
-Paste the [known X/Y locations](assets/interpolation-datums.txt) and set
-tolerance to 2 source pixels. Both recipes find all six parts. The captured
+In that comparison, choose **Open validation set…** and select
+[interpolation-validation.json](assets/interpolation-validation.json).
+It restores the tray, blank, [known X/Y locations](assets/interpolation-datums.txt)
+and a 2 source-pixel tolerance. Both recipes find all six parts. The captured
 views place two within tolerance and the intermediate views place all six
 within tolerance. The exported report includes signed offsets and the
 largest placement error.
