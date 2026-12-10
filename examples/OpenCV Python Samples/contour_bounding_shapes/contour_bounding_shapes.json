@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic contour shapes",
+      "parameters": {
+        "path": "../assets/contour_shapes.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gray",
+      "type": "cv.gray",
+      "name": "Convert to grayscale",
+      "parameters": {
+        "algorithm_hint": "default"
+      },
+      "position": [
+        295,
+        145
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "blur",
+      "type": "cv.box_blur",
+      "name": "3 x 3 box blur",
+      "parameters": {
+        "kernel": 3,
+        "kernel_y": 0,
+        "anchor": [
+          -1,
+          -1
+        ],
+        "border": "reflect_101"
+      },
+      "position": [
+        590,
+        145
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "edges",
+      "type": "cv.canny",
+      "name": "Canny (100 and 200)",
+      "parameters": {
+        "low": 100,
+        "high": 200,
+        "l2_gradient": false,
+        "aperture": "3"
+      },
+      "position": [
+        885,
+        145
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "contours",
+      "type": "inspect.contours",
+      "name": "Trace contour tree",
+      "parameters": {
+        "min_area": 0,
+        "expected_count": 6,
+        "retrieval": "tree",
+        "approximation": "simple",
+        "offset": [
+          0,
+          0
+        ],
+        "region_mode": "center"
+      },
+      "position": [
+        1180,
+        145
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "mask",
+        "count",
+        "data",
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "enclosures",
+      "type": "inspect.contour_enclosures",
+      "name": "Simplify and enclose all contours",
+      "parameters": {
+        "epsilon_pixels": 3,
+        "maximum_drawn": 100,
+        "draw_polygons": true,
+        "draw_boxes": true,
+        "draw_circles": true
+      },
+      "position": [
+        1475,
+        0
+      ],
+      "exposed_inputs": [
+        "collection",
+        "image"
+      ],
+      "exposed_outputs": [
+        "polygons",
+        "boxes",
+        "circles",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Recreated from OpenCV's generalContours_demo1.py (Apache-2.0). Uses the gallery's synthetic notched shape and ellipse.",
+      "parameters": {},
+      "position": [
+        0,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "gray",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "blur",
+      "input": "image"
+    },
+    {
+      "source": "blur",
+      "output": "image",
+      "target": "edges",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "contours",
+      "input": "image"
+    },
+    {
+      "source": "contours",
+      "output": "collection",
+      "target": "enclosures",
+      "input": "collection"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "enclosures",
+      "input": "image"
+    }
+  ]
+}

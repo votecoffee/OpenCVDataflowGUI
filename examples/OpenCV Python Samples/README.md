@@ -54,5 +54,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Compare joint hue–saturation histograms](joint_hs_histogram_comparison/README.md) | Compare four views of PCB colors with all six OpenCV histogram metrics. |
 | [Masked hue–saturation backprojection](masked_hs_histogram_backprojection/README.md) | Train a joint color histogram on a flood-filled patch and backproject it onto the full photo. |
 | [Signed contour distance and inscribed circle](contour_signed_distance/README.md) | Measure distance to a detected hexagon and mark its deepest sampled point. |
+| [Bounding rectangles and circles](contour_bounding_shapes/README.md) | Simplify a contour tree and measure each outline's rectangle and enclosing circle. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

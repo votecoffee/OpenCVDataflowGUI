@@ -359,6 +359,7 @@ BINDINGS = {
     "inspect.contour_hull": "convexHull convexityDefects",
     "inspect.contour_points": "pointPolygonTest",
     "inspect.contour_distance_map": "pointPolygonTest minMaxLoc",
+    "inspect.contour_enclosures": "approxPolyDP boundingRect minEnclosingCircle",
     "inspect.contours": "findContours contourArea moments",
     "inspect.run_contours": "findContoursLinkRuns contourArea moments",
     "inspect.corner_response": "cornerHarris cornerMinEigenVal",

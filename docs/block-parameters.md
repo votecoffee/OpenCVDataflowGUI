@@ -7515,6 +7515,24 @@ Input `region` — Optional region of pixels to measure, intersected with the ma
 | `make_preview` | `true` | Create a blue exterior, white boundary and red interior preview. |
 | `show_circle` | `true` | Draw the circle centered at the deepest sampled interior pixel. |
 
+## Contour rectangles and enclosing circles (`inspect.contour_enclosures`)
+
+Inspection / Measurements
+
+Inputs: `collection` (data), `image` (image, optional).
+
+Input `collection` — Contour collection from Find contours or a collection filter.
+
+Input `image` — Optional aligned image for rendering the selected overlay layers.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `epsilon_pixels` | `3.0` | Value must be a finite number between 0 and 1e+06. Approximation tolerance. Zero measures the original contour vertices. |
+| `maximum_drawn` | `100` | Value must be a whole number between 0 and 500. Maximum number of collection items shown. All items are measured. |
+| `draw_polygons` | `true` |  |
+| `draw_boxes` | `true` |  |
+| `draw_circles` | `true` |  |
+
 ## Contour hierarchy (`inspect.contour_hierarchy`)
 
 Inspection / Shapes
