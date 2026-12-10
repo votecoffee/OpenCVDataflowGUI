@@ -7561,6 +7561,24 @@ Inputs: `contour` (data).
 | `check_defect_count` | `false` | Judge the count after applying the minimum depth. |
 | `maximum_defects` | `0` | Value must be a whole number at least 0. Largest qualifying count that passes. Zero allows no defects. |
 
+## Contour PCA orientation (`inspect.contour_pca_orientation`)
+
+Inspection / Measurements
+
+Inputs: `collection` (data), `image` (image, optional).
+
+Input `collection` — Contour collection. Use uncompressed contours to sample every boundary pixel.
+
+Input `image` — Optional image that shares the collection's pixel grid for the overlay.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `minimum_area` | `100.0` | Value must be a finite number at least 0. Inclusive minimum contour area in square pixels. |
+| `maximum_area` | `100000.0` | Value must be a finite number at least 0. Inclusive maximum contour area in square pixels. |
+| `minimum_anisotropy` | `0.1` | Value must be a finite number between 0 and 1. Minimum (λ₁ − λ₂) / (λ₁ + λ₂) to return a stable axis. |
+| `axis_scale` | `2.0` | Value must be a finite number between 0.1 and 20. Draw each half-axis this many standard deviations from the sample mean. |
+| `maximum_drawn` | `100` | Value must be a whole number between 0 and 500. Cap the number of displayed contours while keeping all measurements. |
+
 ## Test points against contour (`inspect.contour_points`)
 
 Inspection / Measurements

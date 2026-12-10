@@ -360,6 +360,7 @@ BINDINGS = {
     "inspect.contour_points": "pointPolygonTest",
     "inspect.contour_distance_map": "pointPolygonTest minMaxLoc",
     "inspect.contour_enclosures": "approxPolyDP boundingRect minEnclosingCircle",
+    "inspect.contour_pca_orientation": "PCACompute2",
     "inspect.contours": "findContours contourArea moments",
     "inspect.run_contours": "findContoursLinkRuns contourArea moments",
     "inspect.corner_response": "cornerHarris cornerMinEigenVal",

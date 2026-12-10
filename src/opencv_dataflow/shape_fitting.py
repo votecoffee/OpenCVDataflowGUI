@@ -124,9 +124,14 @@ class FitShape(Block):
             "points": anchors,
             "rmse": rmse,
         }
+        drawings = {}
+        if shape == "line" and self.generate_graphics:
+            outline = graphic_object("polyline", anchors, ACCEPTED if passed else REJECTED)
+            drawings["Fitted line"] = GraphicDrawing((outline,), "fit", from_output=True)
         return Result(
             outputs,
             payloads={name: payload for name in outputs},
+            drawings=drawings,
             passed=passed,
             message=f"{shape.replace('_', ' ')} fit RMSE {rmse:.4g} px",
             fail_reasons=[] if passed else ["shape_fit_out_of_tolerance"],

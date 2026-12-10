@@ -672,6 +672,7 @@ def builtin_registry():
     from .contour_analysis import CONTOUR_ANALYSIS_BLOCKS
     from .contour_distance import ContourDistanceMap
     from .contour_enclosures import ContourEnclosures
+    from .contour_pca import ContourPCAOrientation
     from .contour_raster import RasterizeContours
     from .control_flow import CONTROL_BLOCKS
     from .convex_overlap import ConvexPolygonOverlap
@@ -1157,6 +1158,7 @@ def builtin_registry():
         *CONTOUR_ANALYSIS_BLOCKS,
         ContourDistanceMap,
         ContourEnclosures,
+        ContourPCAOrientation,
         RasterizeContours,
         FitCircleArc,
         CompareEdgeMaps,

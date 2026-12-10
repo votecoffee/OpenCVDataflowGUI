@@ -1,0 +1,577 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic planar fixture",
+      "parameters": {
+        "path": "line_observations.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "comment",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Adapted from OpenCV's fitline.py (Apache-2.0). Uses an original deterministic synthetic fixture.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "channels",
+      "type": "cv.split_channels",
+      "name": "Read the red sample channel",
+      "parameters": {},
+      "position": [
+        290,
+        90
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "channel_0",
+        "channel_1",
+        "channel_2"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample_mask",
+      "type": "cv.threshold",
+      "name": "Keep encoded sample centers",
+      "parameters": {
+        "value": 254.0,
+        "invert": false,
+        "max_value": 255.0,
+        "mode": "binary"
+      },
+      "position": [
+        580,
+        90
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "points",
+      "type": "cv.find_nonzero_pixels",
+      "name": "100 point observations",
+      "parameters": {
+        "max_points": 500,
+        "draw_points": false
+      },
+      "position": [
+        870,
+        90
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "points",
+        "count",
+        "returned_count",
+        "bounds"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fit_l2",
+      "type": "inspect.fit_shape",
+      "name": "L2 line fit",
+      "parameters": {
+        "shape": "line",
+        "item_index": 0,
+        "line_distance": "l2",
+        "line_distance_parameter": 0.0,
+        "line_radius_epsilon": 0.01,
+        "line_angle_epsilon": 0.01,
+        "ellipse_method": "standard",
+        "check_rmse": false,
+        "maximum_rmse": 1.0
+      },
+      "position": [
+        1190,
+        -305
+      ],
+      "exposed_inputs": [
+        "points",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "fit",
+        "points",
+        "rmse",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review_l2",
+      "type": "cv.overlay_result_graphics",
+      "name": "L2 line overlay",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1495,
+        -305
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fit_l1",
+      "type": "inspect.fit_shape",
+      "name": "L1 line fit",
+      "parameters": {
+        "shape": "line",
+        "item_index": 0,
+        "line_distance": "l1",
+        "line_distance_parameter": 0.0,
+        "line_radius_epsilon": 0.01,
+        "line_angle_epsilon": 0.01,
+        "ellipse_method": "standard",
+        "check_rmse": false,
+        "maximum_rmse": 1.0
+      },
+      "position": [
+        1190,
+        0
+      ],
+      "exposed_inputs": [
+        "points",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "fit",
+        "points",
+        "rmse",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review_l1",
+      "type": "cv.overlay_result_graphics",
+      "name": "L1 line overlay",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1495,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fit_l12",
+      "type": "inspect.fit_shape",
+      "name": "L12 line fit",
+      "parameters": {
+        "shape": "line",
+        "item_index": 0,
+        "line_distance": "l12",
+        "line_distance_parameter": 0.0,
+        "line_radius_epsilon": 0.01,
+        "line_angle_epsilon": 0.01,
+        "ellipse_method": "standard",
+        "check_rmse": false,
+        "maximum_rmse": 1.0
+      },
+      "position": [
+        1190,
+        305
+      ],
+      "exposed_inputs": [
+        "points",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "fit",
+        "points",
+        "rmse",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review_l12",
+      "type": "cv.overlay_result_graphics",
+      "name": "L12 line overlay",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1495,
+        305
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fit_fair",
+      "type": "inspect.fit_shape",
+      "name": "FAIR line fit",
+      "parameters": {
+        "shape": "line",
+        "item_index": 0,
+        "line_distance": "fair",
+        "line_distance_parameter": 0.0,
+        "line_radius_epsilon": 0.01,
+        "line_angle_epsilon": 0.01,
+        "ellipse_method": "standard",
+        "check_rmse": false,
+        "maximum_rmse": 1.0
+      },
+      "position": [
+        1870,
+        -305
+      ],
+      "exposed_inputs": [
+        "points",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "fit",
+        "points",
+        "rmse",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review_fair",
+      "type": "cv.overlay_result_graphics",
+      "name": "FAIR line overlay",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        2175,
+        -305
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fit_welsch",
+      "type": "inspect.fit_shape",
+      "name": "WELSCH line fit",
+      "parameters": {
+        "shape": "line",
+        "item_index": 0,
+        "line_distance": "welsch",
+        "line_distance_parameter": 0.0,
+        "line_radius_epsilon": 0.01,
+        "line_angle_epsilon": 0.01,
+        "ellipse_method": "standard",
+        "check_rmse": false,
+        "maximum_rmse": 1.0
+      },
+      "position": [
+        1870,
+        0
+      ],
+      "exposed_inputs": [
+        "points",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "fit",
+        "points",
+        "rmse",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review_welsch",
+      "type": "cv.overlay_result_graphics",
+      "name": "WELSCH line overlay",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        2175,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fit_huber",
+      "type": "inspect.fit_shape",
+      "name": "HUBER line fit",
+      "parameters": {
+        "shape": "line",
+        "item_index": 0,
+        "line_distance": "huber",
+        "line_distance_parameter": 0.0,
+        "line_radius_epsilon": 0.01,
+        "line_angle_epsilon": 0.01,
+        "ellipse_method": "standard",
+        "check_rmse": false,
+        "maximum_rmse": 1.0
+      },
+      "position": [
+        1870,
+        305
+      ],
+      "exposed_inputs": [
+        "points",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "fit",
+        "points",
+        "rmse",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review_huber",
+      "type": "cv.overlay_result_graphics",
+      "name": "HUBER line overlay",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        2175,
+        305
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "channels",
+      "input": "image"
+    },
+    {
+      "source": "channels",
+      "output": "channel_2",
+      "target": "sample_mask",
+      "input": "image"
+    },
+    {
+      "source": "sample_mask",
+      "output": "image",
+      "target": "points",
+      "input": "image"
+    },
+    {
+      "source": "points",
+      "output": "points",
+      "target": "fit_l2",
+      "input": "points"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "review_l2",
+      "input": "image"
+    },
+    {
+      "source": "fit_l2",
+      "output": "result_graphics",
+      "target": "review_l2",
+      "input": "graphics_1"
+    },
+    {
+      "source": "points",
+      "output": "points",
+      "target": "fit_l1",
+      "input": "points"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "review_l1",
+      "input": "image"
+    },
+    {
+      "source": "fit_l1",
+      "output": "result_graphics",
+      "target": "review_l1",
+      "input": "graphics_1"
+    },
+    {
+      "source": "points",
+      "output": "points",
+      "target": "fit_l12",
+      "input": "points"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "review_l12",
+      "input": "image"
+    },
+    {
+      "source": "fit_l12",
+      "output": "result_graphics",
+      "target": "review_l12",
+      "input": "graphics_1"
+    },
+    {
+      "source": "points",
+      "output": "points",
+      "target": "fit_fair",
+      "input": "points"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "review_fair",
+      "input": "image"
+    },
+    {
+      "source": "fit_fair",
+      "output": "result_graphics",
+      "target": "review_fair",
+      "input": "graphics_1"
+    },
+    {
+      "source": "points",
+      "output": "points",
+      "target": "fit_welsch",
+      "input": "points"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "review_welsch",
+      "input": "image"
+    },
+    {
+      "source": "fit_welsch",
+      "output": "result_graphics",
+      "target": "review_welsch",
+      "input": "graphics_1"
+    },
+    {
+      "source": "points",
+      "output": "points",
+      "target": "fit_huber",
+      "input": "points"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "review_huber",
+      "input": "image"
+    },
+    {
+      "source": "fit_huber",
+      "output": "result_graphics",
+      "target": "review_huber",
+      "input": "graphics_1"
+    }
+  ]
+}

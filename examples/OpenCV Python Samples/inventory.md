@@ -38,7 +38,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [snippets/dft.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/dft.py) | [DFT snippet and inverse round trip](fourier_roundtrip/README.md) |
 | [snippets/dis_opt_flow.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/dis_opt_flow.py) | Pending |
 | [snippets/distrans.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/distrans.py) | [Distance and nearest edge labels](labeled_edge_distance/README.md) |
-| [snippets/fitline.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/fitline.py) | Pending |
+| [snippets/fitline.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/fitline.py) | [Robust line fitting with outliers](robust_line_fit/README.md) |
 | [snippets/houghcircles.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/houghcircles.py) | Pending |
 | [snippets/houghlines.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/houghlines.py) | Pending |
 | [snippets/kalman.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/kalman.py) | Pending |
@@ -112,7 +112,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [tutorial_code/imgcodecs/animations.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/imgcodecs/animations.py) | Pending |
 | [tutorial_code/introduction/display_image/display_image.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/introduction/display_image/display_image.py) | Pending |
 | [tutorial_code/introduction/documentation/documentation.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/introduction/documentation/documentation.py) | Pending |
-| [tutorial_code/ml/introduction_to_pca/introduction_to_pca.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/ml/introduction_to_pca/introduction_to_pca.py) | Pending |
+| [tutorial_code/ml/introduction_to_pca/introduction_to_pca.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/ml/introduction_to_pca/introduction_to_pca.py) | [Part orientation with contour PCA](contour_pca_orientation/README.md) |
 | [tutorial_code/objectDetection/aruco_nested_detection.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/objectDetection/aruco_nested_detection.py) | Pending |
 | [tutorial_code/photo/hdr_imaging/hdr_imaging.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/photo/hdr_imaging/hdr_imaging.py) | Pending |
 | [tutorial_code/video/background_subtraction/bg_sub.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/background_subtraction/bg_sub.py) | Pending |

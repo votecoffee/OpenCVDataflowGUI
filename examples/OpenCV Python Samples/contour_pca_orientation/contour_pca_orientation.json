@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic planar fixture",
+      "parameters": {
+        "path": "rotated_contours.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "comment",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Adapted from OpenCV's introduction_to_pca.py (Apache-2.0). Uses an original deterministic synthetic fixture.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "binary",
+      "type": "cv.auto_threshold",
+      "name": "Otsu silhouette",
+      "parameters": {
+        "method": "otsu",
+        "invert": false,
+        "max_value": -1.0
+      },
+      "position": [
+        295,
+        175
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "contours",
+      "type": "inspect.contours",
+      "name": "Trace every boundary sample",
+      "parameters": {
+        "min_area": 0,
+        "expected_count": 4,
+        "retrieval": "list",
+        "approximation": "none",
+        "offset": [
+          0,
+          0
+        ],
+        "region_mode": "center"
+      },
+      "position": [
+        595,
+        175
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "mask",
+        "count",
+        "data",
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "orientation",
+      "type": "inspect.contour_pca_orientation",
+      "name": "Measure contour PCA axes",
+      "parameters": {
+        "minimum_area": 100.0,
+        "maximum_area": 100000.0,
+        "minimum_anisotropy": 0.1,
+        "axis_scale": 2.0,
+        "maximum_drawn": 100
+      },
+      "position": [
+        915,
+        0
+      ],
+      "exposed_inputs": [
+        "collection",
+        "image"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "oriented",
+        "count",
+        "oriented_count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "pose",
+      "type": "pose.from_feature",
+      "name": "Pose of first stable contour",
+      "parameters": {
+        "index": 0,
+        "angle_mode": "feature",
+        "angle_degrees": 0.0,
+        "pose_offset_x": 0.0,
+        "pose_offset_y": 0.0,
+        "pose_offset_angle": 0.0
+      },
+      "position": [
+        1240,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "features"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "points",
+        "angle_degrees",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "region",
+      "type": "region.pose",
+      "name": "Region along the selected axis",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          -35,
+          -12,
+          70,
+          24
+        ],
+        "center": [
+          0,
+          0
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            -20,
+            -20
+          ],
+          [
+            20,
+            -20
+          ],
+          [
+            0,
+            20
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        1565,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "pose"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "binary",
+      "input": "image"
+    },
+    {
+      "source": "binary",
+      "output": "image",
+      "target": "contours",
+      "input": "image"
+    },
+    {
+      "source": "contours",
+      "output": "collection",
+      "target": "orientation",
+      "input": "collection"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "orientation",
+      "input": "image"
+    },
+    {
+      "source": "orientation",
+      "output": "oriented",
+      "target": "pose",
+      "input": "features"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "pose",
+      "input": "image"
+    },
+    {
+      "source": "pose",
+      "output": "pose",
+      "target": "region",
+      "input": "pose"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "region",
+      "input": "image"
+    }
+  ]
+}

@@ -60,5 +60,7 @@ the upstream source and explains its substitute inputs and controls.
 | [Directional Sobel gradients](sobel_directional_gradient/README.md) | Inspect signed X/Y derivatives and reproduce the tutorial's blended byte preview. |
 | [Compare Harris and Shi–Tomasi responses](harris_shi_tomasi_comparison/README.md) | Compare raw responses and change the quality cutoffs on a PCB photograph. |
 | [Watershed from distance peaks](watershed_from_distance_peaks/README.md) | Split three touching shapes and inspect the distance map, seed markers, and final labels. |
+| [Robust line fitting with outliers](robust_line_fit/README.md) | Compare all six native line fits on one fixed set of 100 observations. |
+| [Part orientation with contour PCA](contour_pca_orientation/README.md) | Compare boundary-sample axes, withhold ambiguous orientation, and align a region to a stable pose. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.
