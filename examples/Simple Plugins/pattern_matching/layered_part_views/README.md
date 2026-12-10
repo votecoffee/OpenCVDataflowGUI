@@ -30,6 +30,22 @@ Four other placements lie outside jointly taught combinations while their
 individual modes stay in range. The largest of those is **Fit 5** at about
 1.70 training pixels RMS from the closest interpolation of the teaching views.
 
+## Preview a capture with a full draft
+
+Save a copy of [pitch_yaw_project.json](pitch_yaw_project.json) and open the
+trainer on **Pitch and yaw**. On **Inspect**, open the
+[pitch and yaw tray](assets/pitch-yaw-tray.png) as the scene and enter
+`103 113 -4 1 1` as the **Seed** for its first part.
+
+Select **Preview parallax capture…**. The new crop tracks about 84% of the
+reference edges. Choose **Replace capture 8** to see the two edge overlays
+side by side. The new crop's gap from the retained teaching views is about
+1.17 training pixels RMS. **Cancel** keeps all eight original captures.
+Accepting the replacement changes just slot 8. Use **Restore trained captures**
+to return to the saved set before learning, or clear **Seed** and select
+**Learn parallax** to update the field. If you learn from this crop, use a
+different tray for the next separate-image comparison.
+
 ## Check capture coverage
 
 Open [capture_coverage_project.json](capture_coverage_project.json) and
