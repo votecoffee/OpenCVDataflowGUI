@@ -33,3 +33,17 @@ The images are generated and included under the repository license. The
 teaching angles are 0° and ±23°. At ±24° in the replay, the three-view recipe
 located both datums within 0.2 image pixels. The 12° part still had a 3.1 px
 offset. These numbers describe this generated fixture.
+
+## Between the captured viewpoints
+
+Open [intermediate_project.json](intermediate_project.json) to compare the
+three captured views with the same recipe plus two learned midpoints. The tray
+shows six separate placements between the original angles. Both branches
+should find six matches in the tray and zero in the blank. On this generated
+tray, mean datum error fell from 2.31 px to 0.49 px.
+
+To recreate the extra views, open the original project's **Three presentations**
+trainer. On **Train**, choose **Add intermediate view…** and select Reference and
+Presentation 2. Repeat with Reference and Presentation 3. Use **Compare on
+separate images…** with the interpolation tray before applying. The overlays
+show the same datum for every presentation, with the edges used by each fit.

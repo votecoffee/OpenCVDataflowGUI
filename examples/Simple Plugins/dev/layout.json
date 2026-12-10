@@ -356,7 +356,8 @@
       {
         "folder": "layered_part_views",
         "projects": [
-          "project.json"
+          "project.json",
+          "intermediate_project.json"
         ]
       },
       {
