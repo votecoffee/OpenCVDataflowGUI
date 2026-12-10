@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "PROTEAS P40 MRI — mixed native and RLE slices",
+      "description": "MRI voxel samples by Flouri and PROTEAS contributors, CC BY 4.0 (doi:10.5281/zenodo.23171182). Three neighboring baseline slices share one series. Two are lossless RLE transcodes.",
+      "parameters": {},
+      "position": [
+        30,
+        35
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "inventory",
+      "type": "input.pydicom_inventory",
+      "name": "Select the mixed-encoding MRI series",
+      "parameters": {
+        "directory": "data",
+        "path_base": "project",
+        "series_uid": "2.25.33819534394920268400054382713301104437",
+        "maximum_entries": 2048,
+        "maximum_header_mib": 2
+      },
+      "position": [
+        30,
+        310
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "catalog",
+        "series_uid",
+        "selected",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "volume",
+      "type": "input.pydicom_series",
+      "name": "Assemble native and RLE slices as stored pixels",
+      "parameters": {
+        "directory": "data",
+        "path_base": "project"
+      },
+      "position": [
+        415,
+        310
+      ],
+      "exposed_inputs": [
+        "selected",
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "planes",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.review_plane",
+      "name": "Review the middle MRI slice",
+      "parameters": {
+        "orientation": "xy",
+        "width": 64,
+        "height": 56,
+        "pixel_spacing": 1,
+        "interpolation": "nearest"
+      },
+      "position": [
+        800,
+        310
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    }
+  ],
+  "connections": [
+    {
+      "source": "inventory",
+      "output": "selected",
+      "target": "volume",
+      "input": "selected"
+    },
+    {
+      "source": "volume",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    }
+  ]
+}

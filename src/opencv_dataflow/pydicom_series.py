@@ -17,6 +17,9 @@ from .pydicom_headers import (
     _READ_TAGS, _frame_count, _frame_info, _pydicom, _read_header, _stored_samples,
 )
 from .pydicom_inventory import dicom_directory
+from .pydicom_rle import (
+    check_rle_sample_width, check_rle_volume_budget, decode_rle_frame, read_rle_item, rle_item_ranges,
+)
 from .pydicom_volume import _stack_grid
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
 from .tiff_page_access import file_stamp
@@ -36,6 +39,7 @@ class _Slice:
     stamp: tuple
     syntax: str
     pixel_offset: int
+    rle_item: tuple[int, int] | None
     reference_uid: str
     options: dict
     frame: dict
@@ -90,7 +94,9 @@ def _regular_file_stamp(path):
 
 
 def _read_slice(path, member, limit):
-    from pydicom.uid import ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian
+    from pydicom.uid import (
+        ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, RLELossless,
+    )
 
     stamp = _regular_file_stamp(path)
     with path.open("rb", buffering=0) as stream:
@@ -98,24 +104,29 @@ def _read_slice(path, member, limit):
             raise ValidationError(f"{path.name} changed before DICOM header read", "selected")
         dataset, syntax = _read_header(stream, limit, tags=_SERIES_TAGS)
         pixel_offset = stream.tell()
+        if _frame_count(dataset) != 1 or any(
+            keyword in dataset for keyword in ("SharedFunctionalGroupsSequence", "PerFrameFunctionalGroupsSequence")
+        ):
+            raise ValidationError(f"{path.name} must be a classic single-frame DICOM image", "selected")
+        if syntax not in (ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian, RLELossless):
+            raise ValidationError("Stored DICOM series supports native or RLE Lossless transfer syntax", "selected")
+        if str(syntax) != member.get("transfer_syntax_uid"):
+            raise ValidationError(f"{path.name} does not match the inventoried transfer syntax", "selected")
+        rle_item = None
+        if syntax == RLELossless:
+            rle_item, = rle_item_ranges(stream, 1)
     for key, tag in _MEMBER_UIDS.items():
         value = dataset.get(tag)
         if value != member[key] or not value.is_valid:
             raise ValidationError(f"{path.name} does not match the selected DICOM identity", "selected")
-    if _frame_count(dataset) != 1 or any(
-        keyword in dataset for keyword in ("SharedFunctionalGroupsSequence", "PerFrameFunctionalGroupsSequence")
-    ):
-        raise ValidationError(f"{path.name} must be a classic single-frame DICOM image", "selected")
-    if syntax not in (ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian):
-        raise ValidationError("Stored DICOM series requires native uncompressed transfer syntax", "selected")
-    if str(syntax) != member.get("transfer_syntax_uid"):
-        raise ValidationError(f"{path.name} does not match the inventoried transfer syntax", "selected")
     reference = dataset.get("FrameOfReferenceUID")
     if not reference or not reference.is_valid:
         raise ValidationError(f"{path.name} needs a valid Frame of Reference UID", "selected")
     if dataset.get("AnatomicalOrientationType", "BIPED") != "BIPED":
         raise ValidationError(f"{path.name} needs BIPED patient coordinates", "selected")
     options = _sample_options(_stored_samples(dataset))
+    if rle_item is not None:
+        check_rle_sample_width(options["bits_allocated"])
     if member.get("size_xy") != [options["columns"], options["rows"]]:
         raise ValidationError(f"{path.name} does not match the inventoried dimensions", "selected")
     frame = _frame_info(dataset, 1)
@@ -125,39 +136,48 @@ def _read_slice(path, member, limit):
             values = value if isinstance(value, Sequence) and not isinstance(value, str) else [value]
             frame["attributes"][key] = [int(item) for item in values]
             frame["provenance"][key] = "dataset"
-    return _Slice(path, stamp, syntax, pixel_offset, str(reference), options, frame)
+    return _Slice(path, stamp, syntax, pixel_offset, rle_item, str(reference), options, frame)
 
 
 def _decode_slice(section, shape):
     with section.path.open("rb", buffering=0) as stream:
         if file_stamp(os.fstat(stream.fileno())) != section.stamp:
             raise ValidationError(f"{section.path.name} changed before DICOM pixel decoding", "selected")
-        stream.seek(section.pixel_offset)
-        pixels = _native_pixels(stream, section.syntax, section.options, frame_count=1, index=0)
+        if section.rle_item is None:
+            stream.seek(section.pixel_offset)
+            pixels = _native_pixels(stream, section.syntax, section.options, frame_count=1, index=0)
+        else:
+            fragment = read_rle_item(stream, section.rle_item, section.options)
+            pixels = decode_rle_frame(fragment, section.options)
     return _checked_samples(pixels, shape, section.options)
 
 
 class ReadStoredDicomSeries(Block):
     type_id, title = "input.pydicom_series", "Assemble a DICOM series (stored samples)"
     category, block_type, subtype = "Input", "Input", "Medical files"
-    description = "Load the selected files of a classic uncompressed monochrome DICOM series."
+    description = "Load a classic monochrome DICOM series containing native or RLE Lossless files."
     inputs = (Port("selected", "data"),)
     outputs = (Port("image", "sitk"), Port("info", "data"), Port("planes", "data"))
     defaults = {
         "directory": "", "path_base": "project", "maximum_header_mib": 2,
         "maximum_volume_mib": 64, "position_tolerance_mm": 0.01,
+        "maximum_encoded_frame_mib": 32, "maximum_encoded_volume_mib": 128,
     }
     parameter_choices = {"path_base": ("project", "working_directory")}
     parameter_ranges = {
         "maximum_header_mib": NumericRange(1, 32, whole=True),
         "maximum_volume_mib": NumericRange(1, 128, whole=True),
         "position_tolerance_mm": NumericRange(1e-6, 1.0),
+        "maximum_encoded_frame_mib": NumericRange(1, 64, whole=True),
+        "maximum_encoded_volume_mib": NumericRange(1, 256, whole=True),
     }
     parameter_help = {
         "directory": "The same folder used by the upstream DICOM inventory.",
         "maximum_header_mib": "Maximum file offset reachable by the metadata parser for each member.",
         "maximum_volume_mib": "Maximum decoded byte count of the stack.",
         "position_tolerance_mm": "Maximum in-plane and slice-position error on the regular patient grid.",
+        "maximum_encoded_frame_mib": "Maximum compressed byte count per RLE slice.",
+        "maximum_encoded_volume_mib": "Maximum combined compressed byte count of the RLE slices.",
     }
     input_help = {"selected": "Selected series manifest from Inventory DICOM image series."}
     output_help = {
@@ -205,6 +225,9 @@ class ReadStoredDicomSeries(Block):
                 raise ValidationError("DICOM series contains mixed temporal or echo indices", "selected")
             sections.append(section)
 
+        check_rle_volume_budget(
+            (section.rle_item for section in sections if section.rle_item is not None), p,
+        )
         count = len(sections)
         options = sections[0].options
         rows, cols = options["rows"], options["columns"]

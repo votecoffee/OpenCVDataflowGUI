@@ -122,10 +122,15 @@ combining multiple enhanced instances remain planned.
 Add **Optional packages → pydicom → Assemble a DICOM series (stored
 samples)** (`input.pydicom_series`). Connect the inventory's **Selected**
 output and set the same **Directory** on both blocks. The reader accepts
-2–2,048 native uncompressed single-frame monochrome files. It checks that
+2–2,048 classic single-frame monochrome files. A selection can mix native
+8-, 16-, or 32-bit files and RLE Lossless 8- or 16-bit files when their
+stored sample layouts match. The reader checks that
 the listed files match the manifest, share a valid Frame of Reference UID,
 and form a regular patient grid. It also checks position, orientation,
 sample layout, and temporal or echo indices before reading the voxel data.
+For RLE, **Maximum encoded frame MiB** bounds each slice and **Maximum
+encoded volume MiB** caps the combined compressed payload before any pixels
+are decoded. **Maximum volume MiB** applies to the complete decoded stack.
 [DICOM Frame of Reference Module](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.4.html).
 
 **Image** retains the stored integer sample values. **Planes** maps each

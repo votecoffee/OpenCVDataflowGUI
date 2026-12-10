@@ -79,6 +79,9 @@ other UID from **Catalog**.
 opencv-dataflow-api run "examples/Optional packages/pydicom/assemble_stored_series.json" --summary
 ```
 
+See the [mixed native and RLE series](mixed_classic_series/README.md) for a
+classic stack containing files in both transfer syntaxes.
+
 ## Attribution and fixture
 
 The MRI examples use the PROTEAS P40 baseline and first follow-up scans by
@@ -99,4 +102,5 @@ fixture for inspecting those functional groups.
 
 The RLE fixture uses the same CC BY 4.0 source pixels and generated frame
 headers, with separate fixture series and SOP Instance UIDs.
-Reproduce it with [make_rle_fixture.py](make_rle_fixture.py) and pydicom 3.0.2.
+Reproduce the RLE fixtures with [make_rle_fixture.py](make_rle_fixture.py)
+and pydicom 3.0.2.

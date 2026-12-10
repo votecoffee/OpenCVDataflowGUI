@@ -224,13 +224,13 @@ spacing. The RLE source checks aggregate compressed size and loads one
 fragment at a time.
 
 The [stored-sample series reader](pydicom-headers.md#assemble-a-classic-series-from-stored-samples)
-assembles selected classic uncompressed instances and verifies their
+assembles selected classic native and RLE Lossless instances and verifies their
 identities, reference frame and physical slice positions. It retains the
-per-file rescale and display attributes separately from the voxel values.
+per-file rescale, display and transfer syntax separately from the voxel values.
+The selected files can mix native and RLE when their stored sample layouts agree.
 
 Qualify additional transfer syntaxes such as JPEG-LS and JPEG 2000, and
-extend selected-series assembly to compressed classic files and across
-multiple enhanced instances. Retain the stored-sample domain and validate
+extend selected-series assembly across multiple enhanced instances. Retain the stored-sample domain and validate
 ordering, geometry and instance identity. DICOM export and
 de-identification remain separate contracts in the medical roadmap.
 [pydicom pixel data documentation](https://pydicom.github.io/pydicom/stable/tutorials/pixel_data/introduction.html)

@@ -9229,6 +9229,8 @@ Input `selected` — Selected series manifest from Inventory DICOM image series.
 | `maximum_header_mib` | `2` | Value must be a whole number between 1 and 32. Maximum file offset reachable by the metadata parser for each member. |
 | `maximum_volume_mib` | `64` | Value must be a whole number between 1 and 128. Maximum decoded byte count of the stack. |
 | `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum in-plane and slice-position error on the regular patient grid. |
+| `maximum_encoded_frame_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed byte count per RLE slice. |
+| `maximum_encoded_volume_mib` | `128` | Value must be a whole number between 1 and 256. Maximum combined compressed byte count of the RLE slices. |
 
 ## Assemble a DICOM multi-frame volume (`input.pydicom_volume`)
 

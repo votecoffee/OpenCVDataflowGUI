@@ -10,7 +10,7 @@ from .pydicom_frame import (
 )
 from .pydicom_headers import DicomFileSource, _frame_info
 from .pydicom_rle import (
-    check_rle_sample_width, decode_rle_frame, read_rle_item, rle_item_ranges,
+    check_rle_sample_width, check_rle_volume_budget, decode_rle_frame, read_rle_item, rle_item_ranges,
 )
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
 
@@ -108,16 +108,7 @@ class ReadDicomVolume(DicomFileSource):
     def _rle_stack(self, stream, options, order):
         count = len(order)
         items = list(rle_item_ranges(stream, count))
-        maximum_frame = int(self.parameters["maximum_encoded_frame_mib"]) * 1024**2
-        maximum_volume = int(self.parameters["maximum_encoded_volume_mib"]) * 1024**2
-        if any(size > maximum_frame for _, size in items):
-            raise ValidationError(
-                "DICOM RLE fragment exceeds Maximum encoded frame MiB", "maximum_encoded_frame_mib"
-            )
-        if sum(size for _, size in items) > maximum_volume:
-            raise ValidationError(
-                "DICOM RLE fragments exceed Maximum encoded volume MiB", "maximum_encoded_volume_mib"
-            )
+        check_rle_volume_budget(items, self.parameters)
         if self._cancelled():
             return None
         shape = (options["rows"], options["columns"])

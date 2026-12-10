@@ -169,3 +169,71 @@ def test_file_changed_after_its_slice_was_read_invalidates_the_whole_volume(tmp_
     assert len(names) == 3
     assert block.state == "error" and "changed during acquisition" in block.error
     assert not block.current_emissions
+
+def test_saved_mixed_series_replays_after_save_as_and_matches_native_voxels(tmp_path):
+    copy = tmp_path / "mixed.json"
+    original = EXAMPLE / "mixed_classic_series/assemble_mixed_series.json"
+    with ProjectSession.open(original) as session:
+        session.save(copy)
+    with ProjectSession.open(copy) as session:
+        assert session.run()["passed"]
+        outputs = session.graph.blocks["volume"].last_result.outputs
+        names = [f"baseline-{number:02}.dcm" for number in (6, 5, 4)]
+        assert [plane["filename"] for plane in outputs["planes"]] == names
+        assert [plane["transfer_syntax_uid"] for plane in outputs["planes"]] == [
+            pydicom.uid.RLELossless, pydicom.uid.RLELossless, pydicom.uid.ImplicitVRLittleEndian,
+        ]
+        expected = [pydicom.pixels.pixel_array(DATA / name, raw=True) for name in names]
+        np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
+        assert session.graph.blocks["review"].state == "pass"
+
+
+@pytest.mark.parametrize(
+    ("sizes", "limits", "message"),
+    [
+        ((1_048_578, 66), {"maximum_encoded_frame_mib": 1}, "Maximum encoded frame MiB"),
+        ((614_400, 614_400), {"maximum_encoded_volume_mib": 1}, "Maximum encoded volume MiB"),
+    ],
+)
+def test_mixed_series_checks_rle_limits_before_decoding_any_slice(
+    tmp_path, monkeypatch, sizes, limits, message,
+):
+    _synthetic(tmp_path)
+    for filename, size in zip(("a", "m.dcm"), sizes, strict=True):
+        path = tmp_path / filename
+        dataset = pydicom.dcmread(path)
+        dataset.file_meta.TransferSyntaxUID = pydicom.uid.RLELossless
+        dataset.PixelData = pydicom.encaps.encapsulate([bytes(size)])
+        dataset["PixelData"].VR = "OB"
+        pydicom.dcmwrite(path, dataset, enforce_file_format=True)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("A slice was decoded before the compressed byte limits were checked")
+
+    monkeypatch.setattr(pydicom_series, "_decode_slice", unexpected)
+    block = _assemble(tmp_path, _selected(tmp_path), **limits)
+    assert block.state == "error" and message in block.error
+    assert not block.current_emissions
+
+
+def test_malformed_rle_slice_does_not_emit_a_partial_mixed_series(tmp_path, monkeypatch):
+    _synthetic(tmp_path)
+    path = tmp_path / "a"
+    dataset = pydicom.dcmread(path)
+    dataset.compress(pydicom.uid.RLELossless, encoding_plugin="pydicom", generate_instance_uid=False)
+    fragment, = pydicom.encaps.generate_frames(dataset.PixelData)
+    # A 128-byte repeated run cannot fit the three-pixel row.
+    dataset.PixelData = pydicom.encaps.encapsulate([fragment[:64] + b"\x81\x03" + fragment[66:]])
+    pydicom.dcmwrite(path, dataset, enforce_file_format=True)
+    decode = pydicom_series._decode_slice
+    attempts = []
+
+    def observe(section, shape):
+        attempts.append(section.path.name)
+        return decode(section, shape)
+
+    monkeypatch.setattr(pydicom_series, "_decode_slice", observe)
+    block = _assemble(tmp_path, _selected(tmp_path))
+    assert attempts == ["z.dcm", "a"]
+    assert block.state == "error" and "run exceeds its declared row width" in block.error
+    assert not block.current_emissions
