@@ -9189,7 +9189,7 @@ Input `selected` — Selected series manifest from Inventory DICOM image series.
 | `maximum_encoded_frame_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed byte count per compressed frame. |
 | `maximum_encoded_volume_mib` | `128` | Value must be a whole number between 1 and 256. Maximum combined compressed payload of all compressed parts. |
 
-## Decode DICOM frame (stored samples) (`input.pydicom_frame`)
+## Decode DICOM frame (`input.pydicom_frame`)
 
 Input / Medical files
 

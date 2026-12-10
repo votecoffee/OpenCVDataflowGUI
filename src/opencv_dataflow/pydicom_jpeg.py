@@ -1,4 +1,4 @@
-"""Validate and decode unsigned monochrome DICOM JPEG Baseline frames."""
+"""Validate and decode unsigned monochrome and color DICOM JPEG Baseline frames."""
 
 import struct
 from io import BytesIO
@@ -13,7 +13,7 @@ def index_jpeg_frames(stream, frame_count, options):
     from pydicom.pixels.decoders import JPEGBaseline8BitDecoder
 
     if (options["bits_allocated"], options["bits_stored"], options["pixel_representation"]) != (8, 8, 0):
-        raise ValidationError("DICOM JPEG Baseline requires unsigned 8-bit monochrome samples", "path")
+        raise ValidationError("DICOM JPEG Baseline requires unsigned 8-bit samples", "path")
     if "pillow" not in JPEGBaseline8BitDecoder.available_plugins:
         raise RuntimeError("Install Pillow with JPEG support in the app environment")
     return indexed_frame_ranges(stream, frame_count, _CODEC)
@@ -73,13 +73,54 @@ def _check_entropy(encoded, start, restart_interval):
     raise ValidationError("JPEG Baseline needs one complete scan and end marker", "path")
 
 
+def _frame_components(segment, options):
+    count = options["samples_per_pixel"]
+    if len(segment) != 6 + 3 * count:
+        raise ValidationError(
+            "JPEG Baseline frame header does not match the DICOM component count", "path"
+        )
+    precision, rows, cols, declared_count = struct.unpack_from(">BHHB", segment)
+    if (precision, rows, cols, declared_count) != (8, options["rows"], options["columns"], count):
+        raise ValidationError(
+            "JPEG Baseline codestream dimensions or precision differ from DICOM", "path"
+        )
+    ids, sampling, tables = bytes(segment[6::3]), tuple(segment[7::3]), tuple(segment[8::3])
+    if len(set(ids)) != count or max(tables) > 3:
+        raise ValidationError("Invalid JPEG Baseline component identifiers or quantizers", "path")
+    full = (0x11,) * count
+    if options["photometric_interpretation"] == "YBR_FULL_422":
+        if sampling not in (full, (0x21, 0x11, 0x11), (0x22, 0x11, 0x11)):
+            raise ValidationError(
+                "JPEG Baseline needs 4:4:4, 4:2:2 or 4:2:0 YCbCr sampling", "path"
+            )
+    elif sampling != full:
+        raise ValidationError("JPEG Baseline requires 1×1 sampling for monochrome or RGB", "path")
+    return ids, tables
+
+
+def _check_color_encoding(photometric, ids, jfif, adobe):
+    if photometric == "RGB":
+        matches = not jfif and adobe in (None, 0) and (
+            ids == b"RGB" or (ids == b"\x01\x02\x03" and adobe == 0)
+        )
+    else:
+        matches = ids == b"\x01\x02\x03" and adobe in (None, 1)
+    if not matches:
+        raise ValidationError(
+            "JPEG Baseline color markers or component identifiers disagree with DICOM", "path"
+        )
+
+
 def _check_baseline_frame(encoded, options):
     if not encoded.startswith(b"\xff\xd8"):
         raise ValidationError("JPEG Baseline frame needs a start-of-image marker", "path")
     position = 2
-    component = quantizer = None
+    components = None
     quantizers, huffman = set(), set()
     restart_interval = 0
+    jfif = False
+    adobe = None
+    count = options["samples_per_pixel"]
     while position + 4 <= len(encoded):
         if encoded[position:position + 2] == b"\xff\xff":
             position += 1
@@ -93,28 +134,38 @@ def _check_baseline_frame(encoded, options):
             break
         segment = memoryview(encoded)[position + 4:end]
         if marker == 0xC0:
-            if component is not None or len(segment) != 9:
-                raise ValidationError("JPEG Baseline requires one monochrome SOF0 frame header", "path")
-            precision, rows, cols, count, component, sampling, quantizer = struct.unpack(">BHHBBBB", segment)
-            if (precision, rows, cols, count) != (8, options["rows"], options["columns"], 1):
-                raise ValidationError("JPEG Baseline codestream dimensions or precision differ from DICOM", "path")
-            if sampling != 0x11 or quantizer > 3:
-                raise ValidationError("JPEG Baseline requires 1×1 monochrome component sampling", "path")
+            if components is not None:
+                raise ValidationError("JPEG Baseline requires one SOF0 frame header", "path")
+            components = _frame_components(segment, options)
         elif marker == 0xDB:
             quantizers.update(_quantization_ids(segment))
         elif marker == 0xC4:
             huffman.update(_huffman_ids(segment))
         elif marker == 0xDD and len(segment) == 2:
             restart_interval, = struct.unpack(">H", segment)
+        elif count == 3 and marker == 0xE0 and segment[:5] == b"JFIF\0":
+            jfif = True
+        elif count == 3 and marker == 0xEE and segment[:5] == b"Adobe":
+            if len(segment) < 12 or adobe is not None:
+                raise ValidationError("Invalid or repeated JPEG Baseline Adobe marker", "path")
+            adobe = segment[11]
         elif marker == 0xDA:
             if (
-                component is None or len(segment) != 6
-                or segment[:2] != bytes((1, component)) or segment[3:] != b"\0\x3f\0"
+                components is None or len(segment) != 4 + 2 * count or segment[0] != count
+                or segment[-3:] != b"\0\x3f\0"
+                or segment[1:-3:2] != components[0]
             ):
-                raise ValidationError("JPEG Baseline needs one sequential monochrome scan", "path")
-            dc, ac = segment[2] >> 4, segment[2] & 0x0F
-            if quantizer not in quantizers or (0, dc) not in huffman or (1, ac) not in huffman:
+                raise ValidationError("JPEG Baseline needs one sequential scan", "path")
+            selectors = segment[2:-3:2]
+            if not quantizers.issuperset(components[1]) or any(
+                (0, selector >> 4) not in huffman or (1, selector & 0x0F) not in huffman
+                for selector in selectors
+            ):
                 raise ValidationError("JPEG Baseline scan references missing coding tables", "path")
+            if count == 3:
+                _check_color_encoding(
+                    options["photometric_interpretation"], components[0], jfif, adobe
+                )
             _check_entropy(encoded, end, restart_interval)
             return
         elif marker != 0xFE and not 0xE0 <= marker <= 0xEF:
@@ -123,12 +174,26 @@ def _check_baseline_frame(encoded, options):
     raise ValidationError("JPEG Baseline header is truncated or has no scan", "path")
 
 
+def _read_rgb(encoded):
+    import numpy as np
+    from PIL import Image
+
+    # libjpeg uses the validated component identifiers and APP markers to choose
+    # RGB passthrough or YCbCr-to-RGB conversion, including chroma upsampling.
+    with Image.open(BytesIO(encoded), formats=("JPEG",)) as image:
+        if image.mode != "RGB":
+            raise ValidationError("JPEG Baseline decoder did not produce RGB pixels", "path")
+        return np.asarray(image)
+
+
 def read_jpeg_frame(stream, items, options):
     from pydicom.encaps import encapsulate_buffer
     from pydicom.pixels.decoders import JPEGBaseline8BitDecoder
 
     encoded = read_encoded_frame(stream, items, _CODEC)
     _check_baseline_frame(encoded, options)
+    if options["samples_per_pixel"] == 3:
+        return _read_rgb(encoded)
     with BytesIO(encoded) as frame:
         with encapsulate_buffer([frame]) as pixel_data:
             pixels, _ = JPEGBaseline8BitDecoder.as_array(

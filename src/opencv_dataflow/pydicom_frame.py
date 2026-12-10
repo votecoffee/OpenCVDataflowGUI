@@ -1,4 +1,4 @@
-"""Decode a bounded monochrome DICOM frame onto its patient grid."""
+"""Decode a bounded DICOM frame onto its patient grid."""
 
 import os
 import struct
@@ -96,6 +96,27 @@ def _sample_options(samples):
     }
 
 
+def _jpeg_color_options(samples):
+    photometric = samples.get("PhotometricInterpretation")
+    layout = tuple(samples.get(key) for key in (
+        "BitsAllocated", "BitsStored", "HighBit", "PixelRepresentation"
+    ))
+    if (
+        photometric not in ("YBR_FULL_422", "RGB")
+        or samples.get("PlanarConfiguration") != 0
+        or layout != (8, 8, 7, 0)
+    ):
+        raise ValidationError(
+            "Use unsigned 8-bit RGB or YBR_FULL_422 with Planar Configuration 0 for JPEG Baseline",
+            "path",
+        )
+    return {
+        "rows": samples["Rows"], "columns": samples["Columns"], "samples_per_pixel": 3,
+        "photometric_interpretation": photometric,
+        "bits_allocated": 8, "bits_stored": 8, "pixel_representation": 0,
+    }
+
+
 def _native_pixels(stream, syntax, options, frame_count, index=None):
     from pydicom.pixels import get_decoder
 
@@ -121,8 +142,10 @@ def _checked_samples(pixels, shape, options):
 
 
 class ReadDicomFrame(DicomFrameSource):
-    type_id, title = "input.pydicom_frame", "Decode DICOM frame (stored samples)"
-    description = "Decode one native or losslessly compressed monochrome DICOM frame into a physical SimpleITK image."
+    type_id, title = "input.pydicom_frame", "Decode DICOM frame"
+    description = (
+        "Decode one DICOM frame onto its patient grid as monochrome stored samples or JPEG RGB."
+    )
     outputs = (Port("image", "sitk"), *DicomFrameSource.outputs)
     defaults = {
         **DicomFrameSource.defaults, "maximum_frame_mib": 64, "maximum_encoded_mib": 32,
@@ -139,7 +162,7 @@ class ReadDicomFrame(DicomFrameSource):
     }
     output_help = {
         **DicomFrameSource.output_help,
-        "image": "A single-frame 3D SimpleITK image with stored integer samples on its LPS grid.",
+        "image": "One 3D SimpleITK plane on its LPS grid, with stored integers or RGB components.",
     }
 
     def _read_pixels(self, stream, syntax, outputs):
@@ -150,14 +173,16 @@ class ReadDicomFrame(DicomFrameSource):
         is_rle = syntax == RLELossless
         header, frame = outputs["header"], outputs["frame"]
         samples = header["stored_samples"]
-        decode_options = _sample_options(samples)
+        color_jpeg = syntax == JPEGBaseline8Bit and samples.get("SamplesPerPixel") == 3
+        decode_options = _jpeg_color_options(samples) if color_jpeg else _sample_options(samples)
         rows, cols = decode_options["rows"], decode_options["columns"]
+        components = decode_options["samples_per_pixel"]
         bits = decode_options["bits_allocated"]
         if is_rle:
             check_rle_sample_width(bits)
         itemsize = bits // 8
-        check_allocation([cols, rows, 1], 1, itemsize)
-        frame_bytes = rows * cols * itemsize
+        check_allocation([cols, rows, 1], components, itemsize)
+        frame_bytes = rows * cols * components * itemsize
         if frame_bytes > int(self.parameters["maximum_frame_mib"]) * 1024**2:
             raise ValidationError("DICOM frame exceeds Maximum frame MiB", "maximum_frame_mib")
         attrs = frame["attributes"]
@@ -185,18 +210,21 @@ class ReadDicomFrame(DicomFrameSource):
             pixels = decode_rle_frame(encoded, decode_options)
         else:
             pixels = _native_pixels(stream, syntax, decode_options, frame_count, frame_number - 1)
-        pixels = _checked_samples(pixels, (rows, cols), decode_options)
-        native = sitk.GetImageFromArray(pixels[np.newaxis, ...])
+        shape = (rows, cols, components) if color_jpeg else (rows, cols)
+        pixels = _checked_samples(pixels, shape, decode_options)
+        native = sitk.GetImageFromArray(pixels[np.newaxis, ...], isVector=color_jpeg)
         native.SetOrigin(origin)
         native.SetSpacing(spacing)
         native.SetDirection(direction)
         z_source = "SpacingBetweenSlices" if "SpacingBetweenSlices" in attrs else "singleton_1_mm"
         frame.update({
-            "sample_domain": "stored",
+            "sample_domain": "decoded_rgb" if color_jpeg else "stored",
             "coordinate_system": "LPS",
             "frame_of_reference_uid": header["instance"].get("FrameOfReferenceUID"),
             "z_spacing_source": z_source,
         })
+        if color_jpeg:
+            frame["decoded_photometric_interpretation"] = "RGB"
         payload = {"medical_dicom_frame": frame}
         image = MedicalImage(native, payload)
         frame["grid"] = image.describe()

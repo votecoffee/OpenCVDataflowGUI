@@ -90,8 +90,9 @@ preview one frame or assemble the same PROTEAS excerpt into a two-slice volume.
 The [HTJ2K examples](htj2k/README.md) assemble the excerpt from standard and
 progressive lossless files and from an irreversible transcode, using the
 optional `dicom-htj2k` decoder.
-The [JPEG Baseline example](jpeg_baseline/README.md) assembles an 8-bit
-monochrome volume with the Pillow backend.
+The [JPEG Baseline examples](jpeg_baseline/README.md) assemble an 8-bit
+monochrome volume and convert a selected color frame into an RGB plane
+for OpenCV.
 
 ## Attribution and fixture
 

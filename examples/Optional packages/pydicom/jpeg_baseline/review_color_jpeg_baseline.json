@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "notes",
+      "type": "layout.comment",
+      "name": "Synthetic DICOM color test chart",
+      "description": "Six generated RGB swatches were compressed as YCbCr 4:2:2. The first block restores RGB on the DICOM patient grid. The second publishes a tagged RGB plane for OpenCV and keeps the geometry in the image payload.",
+      "parameters": {},
+      "position": [30, 30],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": []
+    },
+    {
+      "id": "frame",
+      "type": "input.pydicom_frame",
+      "name": "Decode color JPEG Baseline",
+      "parameters": {"path": "color_swatches.dcm"},
+      "position": [30, 290],
+      "exposed_inputs": [],
+      "exposed_outputs": ["image", "header", "frame"],
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.to_opencv",
+      "name": "View the RGB frame in OpenCV",
+      "parameters": {"axis": "z", "slice_index": 0, "component_mode": "rgb"},
+      "position": [430, 290],
+      "exposed_inputs": ["image"],
+      "exposed_outputs": ["image", "metadata"],
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {"source": "frame", "output": "image", "target": "review", "input": "image"}
+  ]
+}

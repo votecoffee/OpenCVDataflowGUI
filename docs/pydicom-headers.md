@@ -58,18 +58,18 @@ the original integer voxel values.
 ## Decode a frame into SimpleITK
 
 Install `.[pydicom,simpleitk]` and add **Optional packages → pydicom →
-Decode DICOM frame (stored samples)** (`input.pydicom_frame`). Select a
+Decode DICOM frame** (`input.pydicom_frame`). Select a
 Part 10 file and set the one-based **Frame number**. The block checks the
 declared pixel layout and reads the requested frame. **Maximum frame MiB**
 bounds the decoded byte count separately from the metadata read limit.
 
-The **Image** output is a scalar SimpleITK image with one Z plane on the
+The **Image** output is a SimpleITK image with one Z plane on the
 patient's LPS grid. Origin is the first voxel center, X follows increasing
 columns and Y follows increasing rows. The **Frame** output includes the
 grid, reference-frame UID when present and the source of Z spacing. The block
 uses positive **Spacing Between Slices** when supplied and a reported 1 mm
 singleton spacing otherwise. **Slice Thickness** remains separate metadata.
-Wire the image to **Review a medical volume plane** or to a compatible
+Wire monochrome images to **Review a medical volume plane** or to a compatible
 SimpleITK tool. [DICOM image plane attributes](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.2.html).
 
 The frame preserves signed or unsigned MONOCHROME1/2 samples with the
@@ -80,7 +80,7 @@ values retain their stored polarity.
 | --- | --- |
 | Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16- or 32-bit monochrome integers |
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
-| JPEG Baseline | Encapsulated unsigned 8-bit monochrome images with Pillow |
+| JPEG Baseline | Encapsulated unsigned 8-bit monochrome or RGB and YBR_FULL_422 color images with Pillow |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
 | JPEG-LS Near-Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend and a bounded `NEAR` parameter |
 | JPEG 2000 Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 1 codestream with the optional GDCM backend |
@@ -99,13 +99,26 @@ instance.
 
 JPEG Baseline (`1.2.840.10008.1.2.4.50`) uses the Pillow backend already in
 the app. Install `.[pydicom,simpleitk]` for the DICOM readers. This profile
-supports unsigned 8-bit monochrome `MONOCHROME1` and `MONOCHROME2` images
-with one sequential scan and 1 × 1 component sampling. The reader checks
+supports unsigned 8-bit `MONOCHROME1` and `MONOCHROME2` images with one
+sequential scan and 1 × 1 component sampling. The reader checks
 dimensions, quantization and Huffman table references, and the scan boundary
 before decoding. It preserves the decoded sample polarity and reports
-declared lossy compression history. Color and other JPEG processes remain
-separate roadmap items.
+declared lossy compression history.
+
+For a selected color frame, the reader accepts `RGB` with 4:4:4 sampling
+and `YBR_FULL_422` with 4:4:4, 4:2:2 or 4:2:0 sampling. Color requires
+Planar Configuration 0 and a single interleaved sequential scan. The
+codestream's component IDs and any JFIF or Adobe markers must agree with
+the DICOM color declaration. Pillow decodes the image to an 8-bit RGB vector.
+**Header → Stored samples** preserves the original color declaration, and
+**Frame** reports `sample_domain: decoded_rgb` and the decoded RGB interpretation.
+To preview the color plane or process it in OpenCV, connect **SimpleITK to OpenCV**
+and set **Component mode** to **rgb**. Color stack assembly and other JPEG
+processes remain roadmap items.
+
 [JPEG Baseline MRI example](<../examples/Optional packages/pydicom/jpeg_baseline/README.md>) ·
+[Color frame example](<../examples/Optional packages/pydicom/jpeg_baseline/review_color_jpeg_baseline.json>) ·
+[DICOM JPEG pixel layouts](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.html) ·
 [DICOM JPEG transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.1.html).
 
 For JPEG-LS and JPEG 2000, install `.[dicom-compression,simpleitk]`

@@ -1,4 +1,6 @@
-# Assemble a JPEG Baseline MRI volume
+# DICOM JPEG Baseline
+
+## Assemble a monochrome MRI volume
 
 Install `.[pydicom,simpleitk]` in the app environment. Open
 [assemble_jpeg_baseline_volume.json](assemble_jpeg_baseline_volume.json)
@@ -16,3 +18,15 @@ compression history. Recreate it with
 The original MRI comes from Dimitra Flouri and PROTEAS contributors.
 [Dataset](https://doi.org/10.5281/zenodo.23171182) ·
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Review a color frame
+
+Open [review_color_jpeg_baseline.json](review_color_jpeg_baseline.json) and run
+it once. The decoder reads an unsigned 8-bit YCbCr 4:2:2 frame and outputs
+an RGB vector image. **SimpleITK to OpenCV** exposes an RGB image for the
+editor and OpenCV tools, with the original LPS grid in its metadata.
+
+The 75 × 51 test chart is synthetic and contains no patient imagery. Rebuild
+`color_swatches.dcm` with [make_color_swatches.py](make_color_swatches.py),
+pydicom 3.0.2 and Pillow 13.0.0. Its SHA-256 is
+`6b1593d2fb4874456fc9bd8f869d2531ef390506b5dc258d0ccd0e04d1b54f0a`.

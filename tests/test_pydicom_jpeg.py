@@ -16,6 +16,7 @@ sitk = pytest.importorskip("SimpleITK")
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "examples/Optional packages/pydicom"
 BASELINE = EXAMPLE / "jpeg_baseline/p40_two_frame_jpeg_baseline.dcm"
+COLOR = EXAMPLE / "jpeg_baseline/color_swatches.dcm"
 ORIGINAL = EXAMPLE / "p40_two_frame_excerpt.dcm"
 CLASSIC = ROOT / "examples/SimpleITK Tools/dicom_series/data/baseline-06.dcm"
 SYNTAX = pydicom.uid.JPEGBaseline8Bit
@@ -37,6 +38,131 @@ def _frame(path, **parameters):
 def _eight_bit(dataset):
     dataset.BitsAllocated = dataset.BitsStored = 8
     dataset.HighBit, dataset.PixelRepresentation = 7, 0
+
+
+def _color_jpeg(photometric, subsampling, *, markers="default"):
+    with BytesIO() as buffer:
+        Image.new("RGB", (31, 19), (219, 33, 87)).save(
+            buffer, "JPEG", quality=95, subsampling=subsampling, keep_rgb=photometric == "RGB",
+        )
+        encoded = buffer.getvalue()
+    if markers == "markerless":
+        first_segment_length = int.from_bytes(encoded[4:6], "big")
+        assert encoded[2:4] in (b"\xff\xe0", b"\xff\xee")
+        encoded = encoded[:2] + encoded[4 + first_segment_length:]
+    if markers == "adobe_rgb_numeric":
+        assert encoded[2:4] == b"\xff\xee"
+        encoded = bytearray(encoded)
+        sof = encoded.index(b"\xff\xc0")
+        sos = encoded.index(b"\xff\xda")
+        encoded[sof + 10:sof + 19:3] = b"\x01\x02\x03"
+        encoded[sos + 5:sos + 11:2] = b"\x01\x02\x03"
+        encoded = bytes(encoded)
+    return encoded
+
+
+def test_saved_color_frame_preserves_rgb_and_grid_on_save_as(tmp_path):
+    import cv2
+
+    saved = tmp_path / "replay.json"
+    with ProjectSession.open(EXAMPLE / "jpeg_baseline/review_color_jpeg_baseline.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        assert session.run()["passed"]
+        decoded = session.graph.blocks["frame"].last_result.outputs
+        review = session.graph.blocks["review"].last_result.outputs
+        dataset = pydicom.dcmread(COLOR)
+        encoded, = pydicom.encaps.generate_frames(dataset.PixelData)
+        expected = cv2.imdecode(np.frombuffer(encoded, dtype=np.uint8), cv2.IMREAD_COLOR_RGB)
+        assert review["image"].color_format == "rgb"
+        np.testing.assert_array_equal(np.asarray(review["image"]), expected)
+        np.testing.assert_array_equal(
+            sitk.GetArrayFromImage(decoded["image"].image)[0], expected,
+        )
+        assert decoded["frame"]["grid"]["size_xyz"] == [75, 51, 1]
+        assert decoded["frame"]["grid"]["origin_xyz"] == [40, -25, 12]
+        assert decoded["frame"]["grid"]["spacing_xyz"] == [0.5, 0.75, 1]
+        assert decoded["frame"]["grid"]["components"] == 3
+        assert review["metadata"]["image"]["origin_xyz"] == [40, -25, 12]
+        assert decoded["header"]["stored_samples"]["PhotometricInterpretation"] == "YBR_FULL_422"
+        assert decoded["frame"]["decoded_photometric_interpretation"] == "RGB"
+        assert decoded["frame"]["sample_domain"] == "decoded_rgb"
+        compression = decoded["header"]["compression_history"]
+        assert compression["LossyImageCompressionMethod"] == "ISO_10918_1"
+
+
+@pytest.mark.parametrize(
+    ("photometric", "subsampling", "markers"),
+    [
+        ("RGB", 0, "default"), ("RGB", 0, "markerless"), ("RGB", 0, "adobe_rgb_numeric"),
+        ("YBR_FULL_422", "4:4:4", "default"), ("YBR_FULL_422", "4:2:2", "default"),
+        ("YBR_FULL_422", "4:2:0", "markerless"),
+    ],
+)
+def test_selected_color_jpeg_with_split_fragments(tmp_path, photometric, subsampling, markers):
+    dataset = pydicom.dcmread(COLOR)
+    dataset.Rows, dataset.Columns, dataset.NumberOfFrames = 19, 31, 2
+    dataset.PhotometricInterpretation = photometric
+    encoded = _color_jpeg(photometric, subsampling, markers=markers)
+    path = tmp_path / "color.dcm"
+    _write_jpeg(path, dataset, [bytes(len(encoded)), encoded], fragments=2)
+    block = _frame(path, frame_number=2)
+    assert block.state == "pass", block.error
+    output = block.last_result.outputs
+    samples = sitk.GetArrayFromImage(output["image"].image)[0]
+    assert samples.shape == (19, 31, 3)
+    # An RGB/YCbCr mixup or an RGB/BGR swap moves these channels far outside the tolerance.
+    assert np.abs(samples.astype(np.int16) - [219, 33, 87]).max() <= 2
+    assert output["frame"]["frame_number"] == 2
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("planar", "Planar Configuration 0"),
+        ("swapped_photometric", "disagree with DICOM"),
+        ("adobe_rgb", "disagree with DICOM"),
+        ("component_count", "does not match the DICOM component count"),
+        ("component_order", "needs one sequential scan"),
+        ("sampling", "needs 4:4:4, 4:2:2 or 4:2:0"),
+        ("decoded_budget", "exceeds Maximum frame MiB"),
+    ],
+)
+def test_color_jpeg_validates_layout_and_budget_before_decoding(
+    tmp_path, monkeypatch, defect, message,
+):
+    from opencv_dataflow import pydicom_jpeg
+
+    def unexpected(*args):
+        pytest.fail("Invalid color frame reached Pillow")
+
+    monkeypatch.setattr(pydicom_jpeg, "_read_rgb", unexpected)
+    dataset = pydicom.dcmread(COLOR)
+    encoded = bytearray(next(pydicom.encaps.generate_frames(dataset.PixelData)))
+    sof = encoded.index(b"\xff\xc0")
+    if defect == "planar":
+        dataset.PlanarConfiguration = 1
+    elif defect == "swapped_photometric":
+        dataset.PhotometricInterpretation = "RGB"
+        dataset.Rows, dataset.Columns = 19, 31
+        encoded = _color_jpeg("YBR_FULL_422", "4:4:4")
+    elif defect == "adobe_rgb":
+        encoded = _color_jpeg("RGB", 0)
+        dataset.Rows, dataset.Columns = 19, 31
+    elif defect == "component_count":
+        encoded = next(pydicom.encaps.generate_frames(pydicom.dcmread(BASELINE).PixelData))
+    elif defect == "component_order":
+        scan = encoded.index(b"\xff\xda")
+        encoded[scan + 5], encoded[scan + 7] = encoded[scan + 7], encoded[scan + 5]
+    elif defect == "sampling":
+        encoded[sof + 11] = 0x31
+    else:
+        dataset.Rows, dataset.Columns = 500, 800
+    path = tmp_path / "invalid_color.dcm"
+    _write_jpeg(path, dataset, [bytes(encoded)])
+    block = _frame(path, maximum_frame_mib=1)
+    assert block.state == "error" and message in block.error
+    assert not block.current_emissions
 
 
 def test_saved_jpeg_baseline_volume_preserves_samples_and_geometry_after_save_as(tmp_path):
@@ -122,12 +248,12 @@ def test_classic_series_mixes_native_and_jpeg_stored_bytes(tmp_path):
 @pytest.mark.parametrize(
     ("defect", "message"),
     [
-        ("signed_metadata", "requires unsigned 8-bit monochrome samples"),
+        ("signed_metadata", "requires unsigned 8-bit samples"),
         ("bad_size", "dimensions or precision differ"),
         ("progressive", "contains an unsupported marker"),
         ("missing_quantizer", "references missing coding tables"),
         ("bad_huffman", "Huffman code lengths"),
-        ("bad_scan", "needs one sequential monochrome scan"),
+        ("bad_scan", "needs one sequential scan"),
         ("missing_end", "needs one complete scan and end marker"),
     ],
 )
