@@ -240,10 +240,11 @@ multi-frame volume, classic series, and Enhanced concatenation readers.
 Stack readers index compressed fragments and check the combined byte limits
 before decoding. The decoder checks main-header tile-length tables and uses
 a complete table to recover part counts omitted from tile-part headers. It
-supports per-resolution precinct sizes under a frame packet limit.
+supports per-resolution precinct sizes under a frame packet limit and checks
+reversible COD and unquantized QCD overrides in first tile-part headers.
 
 Qualify additional JPEG 2000 Part 1 layouts (multipart tiles without declared
-counts or length tables and tile-specific coding)
+counts or length tables, component-specific coding, and progression changes)
 and HTJ2K Lossless.
 Track JPEG-LS Near-Lossless and the general
 JPEG 2000 transfer syntax as separate decoding contracts. Retain stored-sample

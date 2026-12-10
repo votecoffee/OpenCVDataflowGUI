@@ -110,7 +110,11 @@ coding and unquantized coefficients. Each frame can have up to 4,096 tiles,
 32 ordered parts per tile, and 32 quality layers. The reader decodes all
 quality layers to recover the stored samples. The codestream uses zero image
 and tile origins and can declare custom precinct sizes for each resolution.
-The reader caps custom precinct layouts at 1,048,576 packets per frame.
+Each tile may override the main coding style and quantization defaults in
+its first part header. The effective coding must be reversible and the
+unquantized coefficient table must match the tile's decomposition levels.
+The reader caps the combined packet count of tiles with custom precincts
+at 1,048,576 per frame.
 Multipart tiles must declare
 their part count in each part header or supply it through a complete tile-length
 table (TLM). The reader checks that every table entry matches the tile index

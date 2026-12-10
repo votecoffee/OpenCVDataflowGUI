@@ -244,7 +244,7 @@ def test_inconsistent_codestreams_never_reach_the_decoder(tmp_path, monkeypatch,
         ("past_extent", "tile-part length exceeds its bounds"),
         ("hidden_tile", "packet data contains an unexpected marker"),
         ("incomplete_parts", "does not contain every declared tile part"),
-        ("override", "tile-header marker or coding override"),
+        ("override", "coding parameters are truncated"),
     ],
 )
 def test_tiled_codestream_requires_consistent_tile_parts_before_decoding(tmp_path, monkeypatch, defect, message):
@@ -335,6 +335,116 @@ def _tile_part_offsets(encoded):
         offsets[tile, part] = (position, position + size)
         position += size
     return offsets
+
+
+def _main_segment(encoded, marker):
+    start = encoded.index(marker)
+    size = int.from_bytes(encoded[start + 2:start + 4], "big")
+    return encoded[start:start + size + 2]
+
+
+def _with_tile_header(part, *segments):
+    header = b"".join(segments)
+    first = bytearray(part[:12])
+    struct.pack_into(">I", first, 6, len(part) + len(header))
+    return bytes(first) + header + part[12:]
+
+
+def test_decodes_tiles_with_different_coding_and_quantization_defaults(tmp_path):
+    pytest.importorskip("gdcm")
+    dataset = pydicom.dcmread(CLASSIC)
+    samples = np.random.default_rng(38).integers(0, 256, size=(55, 73), dtype=np.uint8)
+    streams = []
+    for options in (
+        {"num_resolutions": 2},
+        {"num_resolutions": 3, "precinct_size": (8, 16), "codeblock_size": (4, 4), "progression": "RPCL"},
+    ):
+        with BytesIO() as buffer:
+            Image.fromarray(samples).save(
+                buffer, "JPEG2000", no_jp2=True, irreversible=False, tile_size=(27, 21), **options,
+            )
+            streams.append(buffer.getvalue())
+    default, custom = streams
+    defaults = _tile_part_offsets(default)
+    alternate = _tile_part_offsets(custom)
+    overrides = (_main_segment(custom, b"\xff\x52"), _main_segment(custom, b"\xff\x5c"))
+    assert overrides != (_main_segment(default, b"\xff\x52"), _main_segment(default, b"\xff\x5c"))
+    start, end = defaults[4, 0]
+    alt_start, alt_end = alternate[4, 0]
+    mixed = default[:start] + _with_tile_header(custom[alt_start:alt_end], *overrides) + default[end:]
+    dataset.Rows, dataset.Columns = samples.shape
+    dataset.BitsAllocated = dataset.BitsStored = 8
+    dataset.HighBit, dataset.PixelRepresentation = 7, 0
+    path = tmp_path / "tile_coding.dcm"
+    _write(path, dataset, [mixed])
+    block = _run("input.pydicom_frame", path)
+    assert block.state == "pass", block.error
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(block.last_result.outputs["image"].image)[0], samples)
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("irreversible", "needs reversible monochrome coding"),
+        ("quantized", "requires unquantized wavelet coefficients"),
+        ("duplicate", "duplicate, or misplaced JPEG 2000 tile-header marker"),
+        ("later_part", "duplicate, or misplaced JPEG 2000 tile-header marker"),
+        ("missing_matching_quantization", "requires unquantized wavelet coefficients"),
+    ],
+)
+def test_invalid_tile_overrides_are_rejected_before_decoding(tmp_path, monkeypatch, defect, message):
+    from pydicom.pixels import decoders
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Invalid JPEG 2000 tile override reached GDCM")
+
+    monkeypatch.setattr(
+        decoders, "JPEG2000LosslessDecoder",
+        SimpleNamespace(available_plugins=("gdcm",), as_array=unexpected),
+    )
+    dataset = pydicom.dcmread(TILE_PARTS)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    second = second.rstrip(b"\0")
+    coding = bytearray(_main_segment(second, b"\xff\x52"))
+    quantization = bytearray(_main_segment(second, b"\xff\x5c"))
+    start, end = _tile_part_offsets(second)[3, int(defect == "later_part")]
+    if defect == "irreversible":
+        coding[13] = 0
+        segments = (coding,)
+    elif defect == "quantized":
+        quantization[4] |= 1
+        segments = (quantization,)
+    elif defect == "duplicate":
+        segments = (coding, coding)
+    else:
+        if defect == "missing_matching_quantization":
+            coding[9] -= 1
+        segments = (coding,)
+    rewritten = second[:start] + _with_tile_header(second[start:end], *segments) + second[end:]
+    path = tmp_path / "invalid_tile_override.dcm"
+    _write(path, dataset, [first, rewritten])
+    block = _run("input.pydicom_frame", path, frame_number=2)
+    assert block.state == "error" and message in block.error
+    assert not block.current_emissions
+
+
+def test_custom_packet_limit_accumulates_tile_overrides_across_a_frame():
+    first, _ = pydicom.encaps.generate_frames(pydicom.dcmread(TILED).PixelData)
+    offsets = _tile_part_offsets(first)
+    coding = bytearray(_main_segment(first, b"\xff\x52"))
+    coding[4] |= 1
+    coding.extend(b"\x11" * (coding[9] + 1))
+    struct.pack_into(">H", coding, 2, len(coding) - 2)
+    encoded = bytearray(first[:offsets[0, 0][0]])
+    size = encoded.index(b"\xff\x51") + 6
+    struct.pack_into(">6I", encoded, size, 2048, 2048, 0, 0, 1024, 1024)
+    for tile in range(4):
+        start, end = offsets[tile, 0]
+        encoded.extend(_with_tile_header(first[start:end], coding))
+    encoded.extend(b"\xff\xd9")
+    options = {"columns": 2048, "rows": 2048, "bits_stored": 16, "pixel_representation": 1}
+    with pytest.raises(ValidationError, match="exceed 1,048,576 packets per frame"):
+        _check_codestream(bytes(encoded), options)
 
 
 def test_missing_quality_layer_tile_part_does_not_emit_partial_result(tmp_path):

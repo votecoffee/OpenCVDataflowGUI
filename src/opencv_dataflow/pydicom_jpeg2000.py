@@ -2,6 +2,7 @@
 
 import struct
 from io import BytesIO
+from typing import NamedTuple
 
 from .parameter_validation import ValidationError
 from .pydicom_encapsulation import indexed_frame_ranges, read_encoded_frame
@@ -11,6 +12,12 @@ _MAX_TILES = 4096
 _MAX_PARTS_PER_TILE = 32
 _MAX_QUALITY_LAYERS = 32
 _MAX_CUSTOM_PRECINCT_PACKETS = 1_048_576
+
+
+class _Coding(NamedTuple):
+    levels: int
+    layers: int
+    precincts: bytes
 
 
 def check_jpeg2000_options(options):
@@ -59,37 +66,28 @@ def _check_size(segment, options):
     return (width, height), (tile_width, tile_height), tile_count
 
 
-def _axis_precincts(length, tile_length, scale, step):
-    count = 0
-    for tile_start in range(0, length, tile_length):
-        start = (tile_start + scale - 1) // scale
-        end = (min(tile_start + tile_length, length) + scale - 1) // scale
-        if start < end:
-            count += (end + step - 1) // step - start // step
-    return count
+def _axis_precincts(start, end, scale, step):
+    start = (start + scale - 1) // scale
+    end = (end + scale - 1) // scale
+    return (end + step - 1) // step - start // step if start < end else 0
 
 
-def _check_precincts(precincts, image_size, tile_size, layers):
+def _tile_precinct_packets(coding, tile, image_size, tile_size):
     packets = 0
     width, height = image_size
     tile_width, tile_height = tile_size
-    for resolution, spec in enumerate(precincts):
-        x_exponent, y_exponent = spec & 0x0F, spec >> 4
-        if resolution and (x_exponent == 0 or y_exponent == 0):
-            raise ValidationError("Invalid JPEG 2000 precinct size above the coarsest resolution", "path")
-        scale = 1 << (len(precincts) - 1 - resolution)
-        x_count = _axis_precincts(width, tile_width, scale, 1 << x_exponent)
-        y_count = _axis_precincts(height, tile_height, scale, 1 << y_exponent)
-        # The rectangular tile grid contains every combination of the axis intervals.
-        packets += x_count * y_count * layers
-        if packets > _MAX_CUSTOM_PRECINCT_PACKETS:
-            raise ValidationError(
-                f"JPEG 2000 custom precincts exceed {_MAX_CUSTOM_PRECINCT_PACKETS:,} packets per frame",
-                "path",
-            )
+    tile_row, tile_col = divmod(tile, (width + tile_width - 1) // tile_width)
+    x, y = tile_col * tile_width, tile_row * tile_height
+    right, bottom = min(x + tile_width, width), min(y + tile_height, height)
+    for resolution, spec in enumerate(coding.precincts):
+        scale = 1 << (coding.levels - resolution)
+        x_count = _axis_precincts(x, right, scale, 1 << (spec & 0x0F))
+        y_count = _axis_precincts(y, bottom, scale, 1 << (spec >> 4))
+        packets += x_count * y_count
+    return packets * coding.layers
 
 
-def _check_coding(segment, image_size, tile_size):
+def _check_coding(segment, tile_size):
     if len(segment) < 10:
         raise ValidationError("JPEG 2000 coding parameters are truncated", "path")
     flags, progression, layers, transform_components, levels, block_x, block_y, style, wavelet = (
@@ -106,9 +104,14 @@ def _check_coding(segment, image_size, tile_size):
     precincts = segment[10:]
     if len(precincts) != (levels + 1 if flags & 1 else 0):
         raise ValidationError("JPEG 2000 precinct count does not match its coding parameters", "path")
-    if precincts:
-        _check_precincts(precincts, image_size, tile_size, layers)
-    return levels
+    if any(not (spec & 0x0F and spec >> 4) for spec in precincts[1:]):
+        raise ValidationError("Invalid JPEG 2000 precinct size above the coarsest resolution", "path")
+    return _Coding(levels, layers, bytes(precincts))
+
+
+def _check_quantization(segment, levels):
+    if segment is None or len(segment) != 2 + 3 * levels or segment[0] & 0x1F:
+        raise ValidationError("JPEG 2000 Lossless requires unquantized wavelet coefficients", "path")
 
 
 def _check_packets(encoded, position, end):
@@ -154,11 +157,28 @@ def _tile_lengths(segments, tile_count):
     return entries, totals
 
 
-def _check_tiles(encoded, position, end, tile_count, length_segments):
+def _read_tile_header(encoded, position, end, part):
+    coding = quantization = None
+    while position < end and encoded[position:position + 2] != b"\xff\x93":
+        marker, segment, position = _marker_segment(encoded, position, end)
+        if marker == 0x52 and part == 0 and coding is None:
+            coding = segment
+        elif marker == 0x5C and part == 0 and quantization is None:
+            quantization = segment
+        elif marker not in (0x58, 0x64):  # Packet lengths and comments.
+            raise ValidationError("Unsupported, duplicate, or misplaced JPEG 2000 tile-header marker", "path")
+    if position + 2 >= end:
+        raise ValidationError("JPEG 2000 tile part is missing packet data", "path")
+    return position + 2, coding, quantization
+
+
+def _check_tiles(encoded, position, end, grid, length_segments, coding, quantization):
+    image_size, tile_size, tile_count = grid
     lengths, totals = _tile_lengths(length_segments, tile_count)
     received = [0] * tile_count
     declared = [0] * tile_count
     length_index = 0
+    custom_packets = 0
     while position < end:
         tile_start = position
         marker, segment, position = _marker_segment(encoded, position, end)
@@ -183,13 +203,18 @@ def _check_tiles(encoded, position, end, tile_count, length_segments):
         if part >= total or parts not in (0, total) or declared[tile] not in (0, total):
             raise ValidationError("Invalid or inconsistent JPEG 2000 tile-part count", "path")
         declared[tile] = total
-        while position < tile_end and encoded[position:position + 2] != b"\xff\x93":
-            marker, _, position = _marker_segment(encoded, position, tile_end)
-            if marker not in (0x58, 0x64):  # Packet lengths and comments.
-                raise ValidationError("Unsupported JPEG 2000 tile-header marker or coding override", "path")
-        if position + 2 >= tile_end:
-            raise ValidationError("JPEG 2000 tile part is missing packet data", "path")
-        _check_packets(encoded, position + 2, tile_end)
+        packet_start, tile_coding, tile_quantization = _read_tile_header(encoded, position, tile_end, part)
+        if part == 0:
+            effective = coding if tile_coding is None else _check_coding(tile_coding, tile_size)
+            _check_quantization(quantization if tile_quantization is None else tile_quantization, effective.levels)
+            if effective.precincts:
+                custom_packets += _tile_precinct_packets(effective, tile, image_size, tile_size)
+                if custom_packets > _MAX_CUSTOM_PRECINCT_PACKETS:
+                    raise ValidationError(
+                        f"JPEG 2000 custom precincts exceed {_MAX_CUSTOM_PRECINCT_PACKETS:,} packets per frame",
+                        "path",
+                    )
+        _check_packets(encoded, packet_start, tile_end)
         received[tile] += 1
         position = tile_end
     if length_index != len(lengths):
@@ -209,14 +234,15 @@ def _check_codestream(encoded, options):
     marker, segment, position = _marker_segment(encoded, 2, end)
     if marker != 0x51:
         raise ValidationError("JPEG 2000 codestream needs an image size marker", "path")
-    image_size, tile_size, tile_count = _check_size(segment, options)
+    grid = _check_size(segment, options)
+    _, tile_size, _ = grid
 
-    levels = quantization = None
+    coding = quantization = None
     length_segments = {}
     while position < end and encoded[position:position + 2] != b"\xff\x90":
         marker, segment, position = _marker_segment(encoded, position, end)
-        if marker == 0x52 and levels is None:
-            levels = _check_coding(segment, image_size, tile_size)
+        if marker == 0x52 and coding is None:
+            coding = _check_coding(segment, tile_size)
         elif marker == 0x5C and quantization is None:
             quantization = segment
         elif marker == 0x55:
@@ -225,10 +251,11 @@ def _check_codestream(encoded, options):
             length_segments[segment[0]] = segment
         elif marker != 0x64:  # Comment metadata.
             raise ValidationError("Unsupported JPEG 2000 main-header marker", "path")
-    if levels is None or quantization is None or len(quantization) != 2 + 3 * levels or quantization[0] & 0x1F:
-        raise ValidationError("JPEG 2000 Lossless requires unquantized wavelet coefficients", "path")
+    if coding is None:
+        raise ValidationError("JPEG 2000 codestream is missing its main coding parameters", "path")
+    _check_quantization(quantization, coding.levels)
 
-    _check_tiles(encoded, position, end, tile_count, length_segments)
+    _check_tiles(encoded, position, end, grid, length_segments, coding, quantization)
 
 
 def read_jpeg2000_frame(stream, items, options):
