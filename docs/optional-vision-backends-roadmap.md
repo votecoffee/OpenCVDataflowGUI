@@ -21,7 +21,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-08 | `onnxruntime` | [Standalone CPU inference](onnxruntime-cpu.md) is available for single-image, named multi-input, and batched ONNX blocks, with provider, cold/warm timing, and contract evidence. |
 | VB-09 | `open3d` | CPU [voxel sampling, normals and local ICP](open3d-cloud-tools.md), [mesh component selection](open3d-mesh-tools.md) and [face repair](open3d-mesh-repair.md) are available. |
 | VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
-| VB-11 | `pydicom` | [Series inventory and stored-sample frame, volume, classic series, and Enhanced concatenation readers](pydicom-headers.md) support native integers and qualified RLE Lossless, JPEG Baseline, JPEG-LS, JPEG 2000, and HTJ2K profiles. |
+| VB-11 | `pydicom` | [Series inventory and stored-sample frame, volume, classic series, and Enhanced concatenation readers](pydicom-headers.md) support native integers and qualified RLE Lossless, JPEG Baseline, JPEG Lossless SV1, JPEG-LS, JPEG 2000, and HTJ2K profiles. |
 | VB-12 | `pyrealsense2` | Add recorded and live RGB-D sources with stream calibration and timestamps. |
 | VB-13 | `icecream` or `visual-logging` (`vlogging`) | Evaluate a developer diagnostics adapter for value inspection or image-rich HTML reports. |
 | VB-14 | `rembg` | Produce foreground masks, alpha mattes, and cutouts with a pinned local model. |
@@ -271,6 +271,10 @@ native RGB with 8-bit or 9–16-bit precision in planar or interleaved order.
 Native full-range 8-bit YCbCr, including horizontal 4:2:2, is converted to
 RGB while retaining the source photometric interpretation. Qualify
 additional color codestream layouts and further JPEG transfer syntaxes.
+GDCM also reads monochrome first-order JPEG Lossless SV1 (`.70`) with a
+single Huffman scan, zero point transform and signed or unsigned stored
+samples. Qualify restart intervals, color profiles and JPEG Lossless
+prediction methods under `.57`.
 DICOM export and de-identification remain in the medical roadmap.
 [pydicom pixel data documentation](https://pydicom.github.io/pydicom/stable/tutorials/pixel_data/introduction.html)
 

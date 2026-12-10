@@ -9,24 +9,30 @@ from .pydicom_rle import check_rle_sample_width, decode_rle_frame, read_rle_item
 
 def supported_stack_syntax(syntax):
     from pydicom.uid import (
-        ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian,
-        JPEGBaseline8Bit, JPEGLSLossless, JPEGLSNearLossless, RLELossless,
+        ExplicitVRBigEndian,
+        ExplicitVRLittleEndian,
+        ImplicitVRLittleEndian,
+        JPEGBaseline8Bit,
+        JPEGLosslessSV1,
+        JPEGLSLossless,
+        JPEGLSNearLossless,
+        RLELossless,
     )
 
     return syntax in (
         ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian,
-        JPEGBaseline8Bit, JPEGLSLossless, JPEGLSNearLossless, RLELossless,
+        JPEGBaseline8Bit, JPEGLSLossless, JPEGLSNearLossless, JPEGLosslessSV1, RLELossless,
     ) or is_jpeg2000_syntax(syntax)
 
 
 def index_compressed_frames(stream, syntax, options, frame_count):
-    from pydicom.uid import JPEGBaseline8Bit, JPEGLSNearLossless, RLELossless
+    from pydicom.uid import JPEGBaseline8Bit, JPEGLosslessSV1, JPEGLSNearLossless, RLELossless
 
     if syntax == RLELossless:
         check_rle_sample_width(options["bits_allocated"])
         return [[item] for item in rle_item_ranges(stream, frame_count)]
-    if syntax == JPEGBaseline8Bit:
-        return index_jpeg_frames(stream, frame_count, options)
+    if syntax in (JPEGBaseline8Bit, JPEGLosslessSV1):
+        return index_jpeg_frames(stream, frame_count, options, lossless=syntax == JPEGLosslessSV1)
     if is_jpeg2000_syntax(syntax):
         return index_jpeg2000_frames(stream, frame_count, options, syntax)
     return index_jpegls_frames(stream, frame_count, options, near_lossless=syntax == JPEGLSNearLossless)
@@ -50,13 +56,13 @@ def check_encoded_stack_budget(frames, parameters):
 
 
 def read_compressed_frame(stream, syntax, items, options):
-    from pydicom.uid import JPEGBaseline8Bit, JPEGLSNearLossless, RLELossless
+    from pydicom.uid import JPEGBaseline8Bit, JPEGLosslessSV1, JPEGLSNearLossless, RLELossless
 
     if syntax == RLELossless:
         item, = items
         return decode_rle_frame(read_rle_item(stream, item, options), options)
-    if syntax == JPEGBaseline8Bit:
-        return read_jpeg_frame(stream, items, options)
+    if syntax in (JPEGBaseline8Bit, JPEGLosslessSV1):
+        return read_jpeg_frame(stream, items, options, lossless=syntax == JPEGLosslessSV1)
     if is_jpeg2000_syntax(syntax):
         return read_jpeg2000_frame(stream, items, options, syntax=syntax)
     return read_jpegls_frame(stream, items, options, near_lossless=syntax == JPEGLSNearLossless)
