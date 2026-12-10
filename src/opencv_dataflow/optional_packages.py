@@ -25,6 +25,7 @@ PACKAGE_BY_TOOL = {
     "open3d.mesh_repair": "Open3D",
     "open3d.voxel_cloud": "Open3D",
     "inspect.pupil_apriltags": "Pupil AprilTags",
+    "input.pydicom_header": "pydicom",
     "input.geotiff": "Rasterio",
     "output.geotiff": "Rasterio",
     "cv.tesseract_ocr": "Tesseract",

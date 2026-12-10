@@ -34,9 +34,11 @@ No broad regression suite was repeated for this increment.
 
 ## M2 — Acquisition, metadata persistence and volume review
 
-The planned [pydicom integration](optional-vision-backends-roadmap.md#vb-11--pydicom)
-covers deeper DICOM tag inspection and frame decoding. This milestone owns
-physical grid construction and medical image interoperability.
+Use [pydicom header inspection](pydicom-headers.md) for selected-frame
+attributes and transfer syntax. Its
+[optional backend roadmap](optional-vision-backends-roadmap.md#vb-11--pydicom)
+tracks frame decoding. This milestone covers physical grid construction
+and medical image interoperability.
 
 - [x] SI-13: [Read DICOM series](simpleitk.md#read-a-dicom-series) selects a
   Series Instance UID and assembles classic single-frame files in GDCM order.

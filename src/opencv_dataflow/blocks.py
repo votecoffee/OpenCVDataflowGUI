@@ -1025,6 +1025,7 @@ def builtin_registry():
     from .silhouette_tracking import TrackObjectSilhouette
     from .simple_classifier.dataflow import ClassifyImage
     from .simpleitk_blocks import SIMPLEITK_BLOCKS
+    from .pydicom_headers import InspectDicomHeader
     from .skeleton import PruneSkeleton, Skeletonize
     from .active_contours import ActiveContour, ChanVese
     from .morphological_contours import (
@@ -1640,6 +1641,7 @@ def builtin_registry():
         PCAFlowSequence,
         SimpleFlowSequence,
         *SIMPLEITK_BLOCKS,
+        InspectDicomHeader,
         ForegroundDebounce,
         StabilizeCameraMotion,
         StabilizeRecordedSequence,

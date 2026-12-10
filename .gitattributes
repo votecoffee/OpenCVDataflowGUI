@@ -4,6 +4,7 @@
 *.flo binary
 *.icc binary
 *.mha binary
+*.dcm binary
 *.mrc binary
 "examples/SimpleITK Tools/cryo_em_tiles/*.vtk" binary
 *.transform.json text eol=lf

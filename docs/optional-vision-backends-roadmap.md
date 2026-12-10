@@ -21,7 +21,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-08 | `onnxruntime` | [Standalone CPU inference](onnxruntime-cpu.md) is available for single-image, named multi-input, and batched ONNX blocks, with provider, cold/warm timing, and contract evidence. |
 | VB-09 | `open3d` | CPU [voxel sampling, normals and local ICP](open3d-cloud-tools.md), [mesh component selection](open3d-mesh-tools.md) and [face repair](open3d-mesh-repair.md) are available. |
 | VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
-| VB-11 | `pydicom` | Add DICOM inspection and selected-series loading into the existing medical image workflow. |
+| VB-11 | `pydicom` | [Header and selected-frame inspection](pydicom-headers.md) is available. Pixel decoding and selected-series assembly remain planned. |
 | VB-12 | `pyrealsense2` | Add recorded and live RGB-D sources with stream calibration and timestamps. |
 | VB-13 | `icecream` or `visual-logging` (`vlogging`) | Evaluate a developer diagnostics adapter for value inspection or image-rich HTML reports. |
 | VB-14 | `rembg` | Produce foreground masks, alpha mattes, and cutouts with a pinned local model. |
@@ -207,11 +207,12 @@ including encoder finalization.
 
 ## VB-11 — pydicom
 
-The [SimpleITK/GDCM source](simpleitk.md#read-a-dicom-series) now reads
-validated single-frame stacks. The pydicom work covers the additional
-inspection and frame-decoding paths below.
+The [header inspector](pydicom-headers.md) reports stored sample layout,
+transfer syntax and selected frame attributes with shared, per-frame or
+dataset provenance. The [SimpleITK/GDCM source](simpleitk.md#read-a-dicom-series)
+reads validated single-frame stacks.
 
-Add metadata inspection and explicit series selection. Read pixels through
+Add directory inventory and explicit series selection. Read pixels through
 the applicable transfer-syntax decoder and assemble selected frames into
 the [SimpleITK physical image contract](simpleitk.md). Order slices by image
 position and orientation, with checks for mixed series, irregular spacing,

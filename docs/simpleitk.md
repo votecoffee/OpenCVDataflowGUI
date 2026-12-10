@@ -101,6 +101,8 @@ selected header tags for each Z index. **Extra tags** adds public
 fields by lowercase `group|element` key. Use **Review a medical volume
 plane** for display windowing.
 [Runnable paired DICOM series](<../examples/SimpleITK Tools/dicom_series/README.md>).
+Use the [pydicom header inspector](pydicom-headers.md) to check an
+individual instance's transfer syntax and selected frame geometry.
 
 ## Replay paired medical volumes
 
