@@ -11,18 +11,22 @@ edges, and the view used by the selected fit. The three-view matcher also
 reports a zero-based `presentation` on accepted matches.
 
 To try teaching, open **Train geometric recipe…** on **One presentation**. On
-**Inspect**, open `assets/teach-left.png` as the scene image. With **Show all**
-selected, enter `53 55 0 1 1` in **Seed** and use **Add presentation**. Repeat
-with `assets/teach-right.png`. The **Train** tab shows the aligned photographs
-and edge models.
+**Inspect**, open `assets/teach-left.png` as the scene image. Use **Place
+teaching pose**, then click the datum near working pixel (53, 55), slightly
+left of center. Zoom to place it accurately. The purple outline shows the
+crop that will be learned. Use **Add presentation**, then repeat with
+`assets/teach-right.png`. Both views use 0° in-plane rotation. For exact numeric
+replay, clear any placed teaching pose and enter `53 55 0 1 1` in **Seed** with
+**Show all** selected. The **Train** tab shows the aligned photographs and
+edge models.
 
 Choose **Compare on separate images…** and add `assets/holdout-tray.png` and
 `assets/blank.png`. The tray has five paired detections and one found only
 by the draft. Each presentation wins twice. The blank shows zero matches on
 both sides. Purple rings mark detections with no close counterpart in the
 other model. **Export comparison…** saves both recipes, the overlays and the
-per-match datum shifts. The comparison searches the whole region without the
-teaching seed. Clear the seed before staging the full-frame recipe in a copy
+per-match datum shifts. The comparison searches the whole region. If you used
+a numeric teaching seed, clear it before staging the full-frame recipe in a copy
 of the project.
 
 The images are generated and included under the repository license. The
