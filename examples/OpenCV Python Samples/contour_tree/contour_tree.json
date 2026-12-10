@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic shape fixture",
+      "parameters": {
+        "path": "../assets/contour_shapes.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "blur",
+      "type": "cv.box_blur",
+      "name": "3 \u00d7 3 box blur",
+      "parameters": {
+        "kernel": 3,
+        "kernel_y": 0,
+        "anchor": [
+          -1,
+          -1
+        ],
+        "border": "reflect"
+      },
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "edges",
+      "type": "cv.canny",
+      "name": "Canny edges",
+      "parameters": {
+        "low": 100,
+        "high": 200,
+        "l2_gradient": false,
+        "aperture": "3"
+      },
+      "position": [
+        600,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tree",
+      "type": "inspect.contour_hierarchy",
+      "name": "Contour hierarchy",
+      "parameters": {
+        "approximation": "simple",
+        "draw_overlay": true
+      },
+      "position": [
+        900,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "hierarchy",
+        "collection",
+        "count",
+        "hole_count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Adapted from OpenCV's findContours_demo.py (Apache-2.0). Original synthetic fixture with a notched shape, circular hole and rotated ellipse.",
+      "parameters": {},
+      "position": [
+        0,
+        -272
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "blur",
+      "input": "image"
+    },
+    {
+      "source": "blur",
+      "output": "image",
+      "target": "edges",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "tree",
+      "input": "image"
+    }
+  ]
+}

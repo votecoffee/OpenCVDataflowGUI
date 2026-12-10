@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic shape fixture",
+      "parameters": {
+        "path": "../assets/contour_shapes.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "blur",
+      "type": "cv.box_blur",
+      "name": "3 \u00d7 3 box blur",
+      "parameters": {
+        "kernel": 3,
+        "kernel_y": 0,
+        "anchor": [
+          -1,
+          -1
+        ],
+        "border": "reflect"
+      },
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "edges",
+      "type": "cv.canny",
+      "name": "Canny edges",
+      "parameters": {
+        "low": 100,
+        "high": 200,
+        "l2_gradient": false,
+        "aperture": "3"
+      },
+      "position": [
+        600,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tree",
+      "type": "inspect.contour_hierarchy",
+      "name": "Contour hierarchy",
+      "parameters": {
+        "approximation": "simple",
+        "draw_overlay": true
+      },
+      "position": [
+        900,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "hierarchy",
+        "collection",
+        "count",
+        "hole_count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "draw",
+      "type": "collection.draw",
+      "name": "Contour outlines",
+      "parameters": {
+        "color": [
+          80,
+          145,
+          255
+        ],
+        "thickness": 2,
+        "draw_bounds": false,
+        "draw_centers": false,
+        "labels": "none"
+      },
+      "position": [
+        1230,
+        -258
+      ],
+      "exposed_inputs": [
+        "image",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "mask",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "notch",
+      "type": "inspect.contour_hull",
+      "name": "Hull of notched part",
+      "parameters": {
+        "item_index": 2,
+        "clockwise": false,
+        "measure_defects": false,
+        "minimum_depth": 0.0,
+        "check_defect_count": false,
+        "maximum_defects": 0
+      },
+      "position": [
+        1230,
+        0
+      ],
+      "exposed_inputs": [
+        "contour"
+      ],
+      "exposed_outputs": [
+        "hull",
+        "solidity",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ellipse",
+      "type": "inspect.contour_hull",
+      "name": "Hull of ellipse",
+      "parameters": {
+        "item_index": 0,
+        "clockwise": false,
+        "measure_defects": false,
+        "minimum_depth": 0.0,
+        "check_defect_count": false,
+        "maximum_defects": 0
+      },
+      "position": [
+        1230,
+        264
+      ],
+      "exposed_inputs": [
+        "contour"
+      ],
+      "exposed_outputs": [
+        "hull",
+        "solidity",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Contour and hull overlay",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1574,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Adapted from OpenCV's hull_demo.py (Apache-2.0). Original synthetic fixture with a notched shape, circular hole and rotated ellipse.",
+      "parameters": {},
+      "position": [
+        0,
+        -272
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "blur",
+      "input": "image"
+    },
+    {
+      "source": "blur",
+      "output": "image",
+      "target": "edges",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "tree",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "draw",
+      "input": "image"
+    },
+    {
+      "source": "tree",
+      "output": "collection",
+      "target": "draw",
+      "input": "collection"
+    },
+    {
+      "source": "tree",
+      "output": "collection",
+      "target": "notch",
+      "input": "contour"
+    },
+    {
+      "source": "tree",
+      "output": "collection",
+      "target": "ellipse",
+      "input": "contour"
+    },
+    {
+      "source": "draw",
+      "output": "overlay",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "notch",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "ellipse",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_2"
+    }
+  ]
+}

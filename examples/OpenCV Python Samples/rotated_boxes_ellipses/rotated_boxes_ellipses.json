@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic shape fixture",
+      "parameters": {
+        "path": "../assets/contour_shapes.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "blur",
+      "type": "cv.box_blur",
+      "name": "3 \u00d7 3 box blur",
+      "parameters": {
+        "kernel": 3,
+        "kernel_y": 0,
+        "anchor": [
+          -1,
+          -1
+        ],
+        "border": "reflect"
+      },
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "edges",
+      "type": "cv.canny",
+      "name": "Canny edges",
+      "parameters": {
+        "low": 100,
+        "high": 200,
+        "l2_gradient": false,
+        "aperture": "3"
+      },
+      "position": [
+        600,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tree",
+      "type": "inspect.contour_hierarchy",
+      "name": "Contour hierarchy",
+      "parameters": {
+        "approximation": "simple",
+        "draw_overlay": true
+      },
+      "position": [
+        900,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "hierarchy",
+        "collection",
+        "count",
+        "hole_count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "rectangle",
+      "type": "inspect.bounding_rotated_rectangle",
+      "name": "Minimum-area rectangle",
+      "parameters": {
+        "item_index": 0
+      },
+      "position": [
+        1230,
+        0
+      ],
+      "exposed_inputs": [
+        "points",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "rectangle",
+        "points",
+        "area",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ellipse",
+      "type": "inspect.fit_shape",
+      "name": "Standard ellipse fit",
+      "parameters": {
+        "shape": "ellipse",
+        "item_index": 0,
+        "line_distance": "l2",
+        "line_distance_parameter": 0.0,
+        "line_radius_epsilon": 0.01,
+        "line_angle_epsilon": 0.01,
+        "ellipse_method": "standard",
+        "check_rmse": false,
+        "maximum_rmse": 1.0
+      },
+      "position": [
+        1230,
+        264
+      ],
+      "exposed_inputs": [
+        "points",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "fit",
+        "points",
+        "rmse"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Rotated rectangle overlay",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1574,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Adapted from OpenCV's generalContours_demo2.py (Apache-2.0). Original synthetic fixture with a notched shape, circular hole and rotated ellipse.",
+      "parameters": {},
+      "position": [
+        0,
+        -272
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "blur",
+      "input": "image"
+    },
+    {
+      "source": "blur",
+      "output": "image",
+      "target": "edges",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "tree",
+      "input": "image"
+    },
+    {
+      "source": "tree",
+      "output": "collection",
+      "target": "rectangle",
+      "input": "collection"
+    },
+    {
+      "source": "tree",
+      "output": "collection",
+      "target": "ellipse",
+      "input": "collection"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "rectangle",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    }
+  ]
+}

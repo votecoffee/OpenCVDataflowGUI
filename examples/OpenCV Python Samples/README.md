@@ -6,10 +6,10 @@ Follow the [source inventory](inventory.md) and [roadmap issue](https://github.c
 for coverage and remaining work.
 
 Open a project from its guide, run the graph, and open a block's **Results** tab
-to inspect its image. The first projects run offline on the bundled
-[VisA PCB photos](../assets/showcase/SOURCES.md#visa-pcb-photographs), which are
-licensed CC BY 4.0. Each guide names the upstream source, substitute inputs
-and how to reproduce the controls.
+to inspect its image. The projects run offline on bundled assets, including
+[VisA PCB photos](../assets/showcase/SOURCES.md#visa-pcb-photographs) under
+CC BY 4.0 and a [synthetic contour fixture](assets/README.md). Each guide names
+the upstream source and explains its substitute inputs and controls.
 
 | Project | Result |
 | --- | --- |
@@ -26,5 +26,9 @@ and how to reproduce the controls.
 | [Affine warp and rotation](affine_warp_rotate/README.md) | Solve a three-point affine warp, then rotate and scale its result. |
 | [Remap with four coordinate fields](remap_coordinate_fields/README.md) | Compare the center zoom and three reversal maps from the tutorial. |
 | [Gaussian pyramid steps](gaussian_pyramid_steps/README.md) | Replay up, down, and down-then-up operations as explicit graph branches. |
+| [Find contours and their hierarchy](contour_tree/README.md) | Trace Canny edges into ordered outlines and inspect parent-child links. |
+| [Compare contour hulls](convex_hulls/README.md) | Overlay convex hulls on a notched outline and a separate ellipse. |
+| [Contour moments and centroids](contour_moments/README.md) | Inspect area, perimeter, and moment-derived centroid for each outline. |
+| [Rotated rectangle and ellipse fit](rotated_boxes_ellipses/README.md) | Fit a minimum-area rectangle and a standard ellipse to the same outline. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.
