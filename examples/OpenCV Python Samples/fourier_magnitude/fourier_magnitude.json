@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "crop",
+      "type": "cv.crop",
+      "name": "Odd-size image crop",
+      "parameters": {
+        "x": 0,
+        "y": 0,
+        "width": 477,
+        "height": 317
+      },
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "float",
+      "type": "cv.image_arithmetic",
+      "name": "Float32 in original sample units",
+      "parameters": {
+        "operation": "add",
+        "scalar": 0,
+        "scale": 1.0,
+        "zero_divisor": "error",
+        "alignment": "same_frame",
+        "output_depth": "float32",
+        "preserve_alpha": true
+      },
+      "position": [
+        600,
+        0
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "scalar_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "dft",
+      "type": "cv.dft",
+      "name": "Optimal DFT",
+      "parameters": {
+        "mode": "2d",
+        "size": "optimal"
+      },
+      "position": [
+        900,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "spectrum"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and image credits",
+      "description": "OpenCV tutorial: discrete_fourier_transform.py (Apache-2.0). VisA PCB photograph by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer. CC BY 4.0. Resized and letterboxed.",
+      "parameters": {},
+      "position": [
+        0,
+        -269
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "crop",
+      "input": "image"
+    },
+    {
+      "source": "crop",
+      "output": "image",
+      "target": "float",
+      "input": "image_a"
+    },
+    {
+      "source": "float",
+      "output": "image",
+      "target": "dft",
+      "input": "image"
+    }
+  ]
+}

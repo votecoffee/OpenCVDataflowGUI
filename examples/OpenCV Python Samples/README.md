@@ -35,5 +35,10 @@ the upstream source and explains its substitute inputs and controls.
 | [Harris corner response](harris_response/README.md) | Inspect the signed response, normalized preview and a bright-response mask. |
 | [Standard and probabilistic Hough lines](hough_line_transforms/README.md) | Compare standard polar peaks with finite probabilistic line segments. |
 | [Gradient Hough circles](hough_gradient_circles/README.md) | Detect three circles and view their fitted centers and radii. |
+| [Padded DFT magnitude spectrum](fourier_magnitude/README.md) | Inspect the centered log-magnitude preview of a zero-padded spectrum. |
+| [DFT snippet and inverse round trip](fourier_roundtrip/README.md) | View the padded spectrum and reconstruct the original crop from its coefficients. |
+| [Linear contrast and brightness](basic_linear_gain_bias/README.md) | Apply the same gain and bias to all three color channels with saturation. |
+| [Compare gain, bias and gamma correction](linear_and_gamma_correction/README.md) | Compare absolute linear scaling and a nonlinear gamma curve side by side. |
+| [Sharpen with a matrix mask](matrix_mask_sharpen/README.md) | Compare the cross-shaped sharpening kernel with reflected and zeroed borders. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

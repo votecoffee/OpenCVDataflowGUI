@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "linear",
+      "type": "cv.channel_transform",
+      "name": "Linear gain and bias",
+      "parameters": {
+        "matrix": [
+          [
+            2,
+            0,
+            0,
+            24
+          ],
+          [
+            0,
+            2,
+            0,
+            24
+          ],
+          [
+            0,
+            0,
+            2,
+            24
+          ]
+        ]
+      },
+      "position": [
+        329,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "matrix"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and image credits",
+      "description": "OpenCV tutorial: BasicLinearTransforms.py (Apache-2.0). VisA PCB photograph by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer. CC BY 4.0. Resized and letterboxed.",
+      "parameters": {},
+      "position": [
+        0,
+        -269
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "linear",
+      "input": "image"
+    }
+  ]
+}

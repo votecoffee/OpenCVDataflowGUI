@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filter",
+      "type": "cv.filter2d",
+      "name": "Filter2D sharpening",
+      "parameters": {
+        "kernel": [
+          [
+            0,
+            -1,
+            0
+          ],
+          [
+            -1,
+            5,
+            -1
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "delta": 0.0,
+        "border": "reflect",
+        "anchor": [
+          -1,
+          -1
+        ],
+        "output_depth": "same",
+        "operation": "correlation"
+      },
+      "position": [
+        314,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "interior",
+      "type": "cv.crop",
+      "name": "Keep one-pixel inset",
+      "parameters": {
+        "x": 1,
+        "y": 1,
+        "width": 478,
+        "height": 318
+      },
+      "position": [
+        622,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "border",
+      "type": "cv.copy_border",
+      "name": "Manual-loop border",
+      "parameters": {
+        "top": 1,
+        "bottom": 1,
+        "left": 1,
+        "right": 1,
+        "border": "constant",
+        "value": 0.0
+      },
+      "position": [
+        927,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and image credits",
+      "description": "OpenCV tutorial: mat_mask_operations.py (Apache-2.0). VisA PCB photograph by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer. CC BY 4.0. Resized and letterboxed.",
+      "parameters": {},
+      "position": [
+        0,
+        -269
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "filter",
+      "input": "image"
+    },
+    {
+      "source": "filter",
+      "output": "image",
+      "target": "interior",
+      "input": "image"
+    },
+    {
+      "source": "interior",
+      "output": "image",
+      "target": "border",
+      "input": "image"
+    }
+  ]
+}
