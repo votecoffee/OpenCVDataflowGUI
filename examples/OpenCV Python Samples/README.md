@@ -45,5 +45,8 @@ the upstream source and explains its substitute inputs and controls.
 | [Distance and nearest edge labels](labeled_edge_distance/README.md) | Inspect both the approximate distance to a Canny edge and its nearest component label. |
 | [Watershed with editable seeds](watershed_with_point_seeds/README.md) | Use saved foreground points and a background ring to split two regions. |
 | [Opening, closing, gradient and hats](morphological_transforms/README.md) | Compare all five morphology operations in parallel with the same kernel. |
+| [Compare template matching methods](template_matching_methods/README.md) | Compare six native methods and a masked squared-difference search. |
+| [Correlate a selected image patch](patch_correlation_map/README.md) | Turn a saved crop into a template and inspect its thresholded correlation map. |
+| [AKAZE matches and a known homography](akaze_homography_check/README.md) | Run the two-neighbor Hamming ratio test and check reprojection against an independent warp. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

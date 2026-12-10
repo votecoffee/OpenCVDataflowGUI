@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "warp",
+      "type": "cv.warp_perspective",
+      "name": "Known projective warp",
+      "parameters": {
+        "matrix": [
+          [
+            0.96,
+            0.08,
+            18
+          ],
+          [
+            -0.04,
+            0.98,
+            21
+          ],
+          [
+            0.00022,
+            -0.00017,
+            1
+          ]
+        ],
+        "width": 0,
+        "height": 0,
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0.0,
+        "inverse_map": false
+      },
+      "position": [
+        304,
+        265
+      ],
+      "exposed_inputs": [
+        "image",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "query",
+      "type": "inspect.akaze",
+      "name": "Reference AKAZE features",
+      "parameters": {
+        "descriptor_mode": "mldb",
+        "descriptor_bits": 0,
+        "descriptor_channels": "3",
+        "threshold": 0.001,
+        "octaves": 4,
+        "octave_layers": 4,
+        "diffusivity": "pm_g2",
+        "max_features": 1000
+      },
+      "position": [
+        620,
+        -135
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "features",
+        "points",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "train",
+      "type": "inspect.akaze",
+      "name": "Warped AKAZE features",
+      "parameters": {
+        "descriptor_mode": "mldb",
+        "descriptor_bits": 0,
+        "descriptor_channels": "3",
+        "threshold": 0.001,
+        "octaves": 4,
+        "octave_layers": 4,
+        "diffusivity": "pm_g2",
+        "max_features": 1000
+      },
+      "position": [
+        620,
+        166
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "features",
+        "points",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "match",
+      "type": "inspect.match_akaze",
+      "name": "AKAZE matches",
+      "parameters": {
+        "ratio": 0.8,
+        "max_distance": 486,
+        "mode": "ratio"
+      },
+      "position": [
+        935,
+        -40
+      ],
+      "exposed_inputs": [
+        "query",
+        "train"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "evaluate",
+      "type": "inspect.evaluate_features",
+      "name": "Check against known warp",
+      "parameters": {
+        "reference_transform": [
+          [
+            0.96,
+            0.08,
+            18
+          ],
+          [
+            -0.04,
+            0.98,
+            21
+          ],
+          [
+            0.00022,
+            -0.00017,
+            1
+          ]
+        ],
+        "reprojection_tolerance": 2.5,
+        "border_margin": 0.0,
+        "ranking": "distance",
+        "match_threshold": 486,
+        "minimum_correspondences": 1,
+        "minimum_repeatability": 0.0,
+        "minimum_precision": 0.0,
+        "minimum_recall": 0.0,
+        "maximum_features": 2000,
+        "maximum_pairs": 4000000,
+        "maximum_geometry_edges": 100000,
+        "maximum_matches": 10000,
+        "maximum_curve_points": 64,
+        "maximum_image_pixels": 8388608,
+        "preview_width": 1200,
+        "preview_height": 600,
+        "maximum_graphic_matches": 200
+      },
+      "position": [
+        1260,
+        260
+      ],
+      "exposed_inputs": [
+        "query_image",
+        "train_image",
+        "query",
+        "train",
+        "matches"
+      ],
+      "exposed_outputs": [
+        "metrics",
+        "repeatability",
+        "precision",
+        "recall",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "estimate",
+      "type": "inspect.homography",
+      "name": "Estimate homography",
+      "parameters": {
+        "ransac_pixels": 2.5,
+        "min_inliers": 4,
+        "min_inlier_ratio": 0.5,
+        "method": "ransac",
+        "max_iterations": 2000,
+        "confidence": 0.995
+      },
+      "position": [
+        1260,
+        -40
+      ],
+      "exposed_inputs": [
+        "matches"
+      ],
+      "exposed_outputs": [
+        "transform",
+        "inliers"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and photo credits",
+      "description": "Adapted from OpenCV's AKAZE_match.py (Apache-2.0). VisA PCB photograph by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer. CC BY 4.0. Resized and letterboxed.",
+      "parameters": {},
+      "position": [
+        0,
+        -268
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "warp",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "query",
+      "input": "image"
+    },
+    {
+      "source": "warp",
+      "output": "image",
+      "target": "train",
+      "input": "image"
+    },
+    {
+      "source": "query",
+      "output": "features",
+      "target": "match",
+      "input": "query"
+    },
+    {
+      "source": "train",
+      "output": "features",
+      "target": "match",
+      "input": "train"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "evaluate",
+      "input": "query_image"
+    },
+    {
+      "source": "warp",
+      "output": "image",
+      "target": "evaluate",
+      "input": "train_image"
+    },
+    {
+      "source": "query",
+      "output": "features",
+      "target": "evaluate",
+      "input": "query"
+    },
+    {
+      "source": "train",
+      "output": "features",
+      "target": "evaluate",
+      "input": "train"
+    },
+    {
+      "source": "match",
+      "output": "matches",
+      "target": "evaluate",
+      "input": "matches"
+    },
+    {
+      "source": "match",
+      "output": "matches",
+      "target": "estimate",
+      "input": "matches"
+    }
+  ]
+}
