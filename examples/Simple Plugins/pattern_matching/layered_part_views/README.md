@@ -20,6 +20,10 @@ fit when omitted. The +23° crop drops below the 0.55 cutoff when left out.
 Select that row to compare the overlays and see which learned limits it
 reaches. The report includes the shift from the placed datum.
 
+**At taught pose** scores the left-out capture with its teaching alignment
+held fixed. Select **Show left-out fit at taught pose** to compare that
+overlay with the pose-adjusted fit.
+
 ## Replay the parallax comparison
 
 Open [parallax_project.json](parallax_project.json) and select **Run once**.
@@ -27,6 +31,14 @@ Open [parallax_project.json](parallax_project.json) and select **Run once**.
 single trained edge set. Open **Results** to see its fitted projections, found
 and missing edges, and datum pose. The next input is blank and yields zero
 matches. The other matcher shows the historical captured-view fit.
+
+To try a teaching-alignment check, open the trainer on **One parallax edge
+model** and load `assets/interpolation-tray.png` in **Inspect**. Enter
+`76 68 -3 1 1` in **Seed** and select **Add parallax sample**. This places
+the teaching datum deliberately off target. The current field scores
+about 0.18 at that pose and 0.90 after shifting the datum about 4.9 px.
+Remove that draft capture and repeat with the actual datum
+`72 71 -3 1 1` to see both scores near 0.91.
 
 Open the trainer on **One parallax edge model** and select either of its
 saved captures on **Train**. The preview shows its aligned crop and the
