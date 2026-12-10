@@ -234,7 +234,8 @@ assembles native and RLE parts with matching totals, offsets, source identities
 and shared frame metadata. It retains the mapping to each source instance
 and both local and concatenation frame numbers.
 
-The optional GDCM codec supports monochrome JPEG-LS Lossless and JPEG 2000
+The optional GDCM codec supports monochrome JPEG-LS Lossless and Near-Lossless,
+including signed samples, and JPEG 2000
 with tiled, multipart, and multi-layer layouts in the selected-frame,
 multi-frame volume, classic series, and Enhanced concatenation readers.
 Stack readers index compressed fragments and check the combined byte limits
@@ -256,8 +257,9 @@ layouts and scalar-derived quantization.
 
 Qualify additional JPEG 2000 Part 1 layouts (multipart tiles without declared
 counts or length tables, component-specific coding, and progression changes).
-Qualify JPEG-LS Near-Lossless. Retain stored-sample
-semantics, ordering, geometry, and instance identity wherever applicable.
+Qualify JPEG-LS Near-Lossless with custom sample ranges and partial preset
+thresholds. Retain stored-sample semantics, ordering, geometry, and instance
+identity wherever applicable.
 DICOM export and de-identification remain in the medical roadmap.
 [pydicom pixel data documentation](https://pydicom.github.io/pydicom/stable/tutorials/pixel_data/introduction.html)
 

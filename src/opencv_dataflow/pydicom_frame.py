@@ -142,7 +142,7 @@ class ReadDicomFrame(DicomFrameSource):
     }
 
     def _read_pixels(self, stream, syntax, outputs):
-        from pydicom.uid import JPEGLSLossless, RLELossless
+        from pydicom.uid import JPEGLSLossless, JPEGLSNearLossless, RLELossless
 
         if not supported_stack_syntax(syntax):
             raise ValidationError("Unsupported DICOM frame transfer syntax", "path")
@@ -164,9 +164,10 @@ class ReadDicomFrame(DicomFrameSource):
         sitk = sitk_module()
         frame_number, frame_count = frame["frame_number"], frame["frame_count"]
         maximum_encoded = int(self.parameters["maximum_encoded_mib"]) * 1024**2
-        if syntax == JPEGLSLossless:
+        if syntax in (JPEGLSLossless, JPEGLSNearLossless):
             pixels = decode_jpegls_frame(
                 stream, frame_number, frame_count, decode_options, maximum_encoded,
+                near_lossless=syntax == JPEGLSNearLossless,
             )
         elif is_jpeg2000_syntax(syntax):
             pixels = decode_jpeg2000_frame(

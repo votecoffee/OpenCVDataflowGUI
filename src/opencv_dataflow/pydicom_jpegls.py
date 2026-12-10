@@ -1,4 +1,4 @@
-"""Bound and qualify a monochrome JPEG-LS Lossless codestream before GDCM."""
+"""Bound and qualify monochrome JPEG-LS codestreams before GDCM."""
 
 import struct
 from io import BytesIO
@@ -27,7 +27,22 @@ def _check_entropy_end(encoded, start):
     raise ValidationError("DICOM JPEG-LS needs one complete scan and end marker", "path")
 
 
-def _check_codestream(encoded, options):
+def _check_near_preset(segment, near, precision):
+    maximum = (1 << precision) - 1
+    if near > min(255, maximum // 2):
+        raise ValidationError("JPEG-LS NEAR exceeds its sample-range limit", "path")
+    if segment is None:
+        return
+    declared, t1, t2, t3, reset = struct.unpack_from(">5H", segment, 1)
+    if declared not in (0, maximum):
+        raise ValidationError("JPEG-LS Near-Lossless requires full-range MAXVAL", "path")
+    if (t1, t2, t3) != (0, 0, 0) and not near < t1 <= t2 <= t3 <= maximum:
+        raise ValidationError("Invalid JPEG-LS Near-Lossless preset thresholds", "path")
+    if reset != 0 and not 3 <= reset <= max(255, maximum):
+        raise ValidationError("Invalid JPEG-LS Near-Lossless preset reset value", "path")
+
+
+def _check_codestream(encoded, options, *, near_lossless=False):
     expected = (
         options["bits_stored"], options["rows"], options["columns"], 1,
     )
@@ -35,6 +50,7 @@ def _check_codestream(encoded, options):
         raise ValidationError("DICOM JPEG-LS frame needs a start-of-image marker", "path")
     position = 2
     component = None
+    preset = None
     while position + 4 <= len(encoded):
         if encoded[position:position + 2] == b"\xff\xff":
             position += 1
@@ -54,48 +70,62 @@ def _check_codestream(encoded, options):
                 raise ValidationError("JPEG-LS codestream dimensions or precision differ from DICOM", "path")
             component = segment[6]
         elif marker == 0xDA:
-            if component is None or bytes(segment) != bytes((1, component, 0, 0, 0, 0)):
+            prefix = bytes((1, component, 0)) if component is not None else None
+            if prefix is None or len(segment) != 6 or segment[:3] != prefix or segment[4:] != b"\0\0":
+                raise ValidationError("DICOM JPEG-LS needs one monochrome scan without a mapping or point transform", "path")
+            near = segment[3]
+            if near_lossless:
+                _check_near_preset(preset, near, options["bits_stored"])
+            elif near != 0:
                 raise ValidationError("DICOM JPEG-LS needs one lossless monochrome scan", "path")
             _check_entropy_end(encoded, end)
             return
         elif marker == 0xF8:
             if len(segment) != 11 or segment[0] != 1:
                 raise ValidationError("Unsupported JPEG-LS preset or mapping table", "path")
+            if near_lossless:
+                if preset is not None:
+                    raise ValidationError("Duplicate JPEG-LS Near-Lossless preset", "path")
+                preset = segment
         elif marker not in (0xDD, 0xFE) and not 0xE0 <= marker <= 0xEF:
             raise ValidationError("Unsupported JPEG-LS frame marker", "path")
         position = end
     raise ValidationError("DICOM JPEG-LS header is truncated or has no scan", "path")
 
 
-def check_jpegls_options(options):
-    from pydicom.pixels.decoders import JPEGLSLosslessDecoder
+def _decoder(near_lossless):
+    from pydicom.pixels.decoders import JPEGLSLosslessDecoder, JPEGLSNearLosslessDecoder
 
+    return JPEGLSNearLosslessDecoder if near_lossless else JPEGLSLosslessDecoder
+
+
+def index_jpegls_frames(stream, frame_count, options, *, near_lossless=False):
     bits, stored = options["bits_allocated"], options["bits_stored"]
     if not (bits == stored == 8 or bits == 16 and 9 <= stored <= 16):
         raise ValidationError("JPEG-LS needs 8-bit or 9–16-bit monochrome precision", "path")
-    if "gdcm" not in JPEGLSLosslessDecoder.available_plugins:
+    if "gdcm" not in _decoder(near_lossless).available_plugins:
         raise RuntimeError('Install the JPEG-LS codec in the app environment: pip install ".[dicom-jpegls]"')
+    return indexed_frame_ranges(stream, frame_count, _CODEC)
 
 
-def read_jpegls_frame(stream, items, options):
+def read_jpegls_frame(stream, items, options, *, near_lossless=False):
     from pydicom.encaps import encapsulate_buffer
-    from pydicom.pixels.decoders import JPEGLSLosslessDecoder
+
     encoded = read_encoded_frame(stream, items, _CODEC)
-    _check_codestream(encoded, options)
+    _check_codestream(encoded, options, near_lossless=near_lossless)
     with BytesIO(encoded) as frame:
         with encapsulate_buffer([frame]) as pixel_data:
-            pixels, _ = JPEGLSLosslessDecoder.as_array(
+            pixels, _ = _decoder(near_lossless).as_array(
                 pixel_data, index=0, number_of_frames=1, pixel_vr="OB",
                 decoding_plugin="gdcm", **options,
             )
     return pixels
 
 
-def decode_jpegls_frame(stream, frame_number, frame_count, options, maximum_bytes):
-    check_jpegls_options(options)
-    items = indexed_frame_ranges(stream, frame_count, _CODEC)[frame_number - 1]
+def decode_jpegls_frame(stream, frame_number, frame_count, options, maximum_bytes, *, near_lossless=False):
+    items = index_jpegls_frames(stream, frame_count, options, near_lossless=near_lossless)[frame_number - 1]
     if sum(size for _, size in items) > maximum_bytes:
         raise ValidationError(
             "DICOM JPEG-LS frame exceeds Maximum encoded MiB", "maximum_encoded_mib"
         )
-    return read_jpegls_frame(stream, items, options)
+    return read_jpegls_frame(stream, items, options, near_lossless=near_lossless)

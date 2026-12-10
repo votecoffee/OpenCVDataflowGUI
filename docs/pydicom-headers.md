@@ -81,6 +81,7 @@ values retain their stored polarity.
 | Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16- or 32-bit monochrome integers |
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
+| JPEG-LS Near-Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend and a bounded `NEAR` parameter |
 | JPEG 2000 Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 1 codestream with the optional GDCM backend |
 | JPEG 2000 | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible or irreversible Part 1 codestream with the optional GDCM backend |
 | HTJ2K Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 15 codestream with the optional pylibjpeg-openjpeg backend |
@@ -95,7 +96,7 @@ instance.
 [DICOM RLE encoding](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.2.html) ·
 [pydicom RLE decoder](https://pydicom.github.io/pydicom/3.0/reference/generated/pydicom.pixels.decoders.RLELosslessDecoder.html).
 
-For JPEG-LS Lossless and JPEG 2000, install `.[dicom-compression,simpleitk]`
+For JPEG-LS and JPEG 2000, install `.[dicom-compression,simpleitk]`
 in the app environment. The existing `dicom-jpegls` extra installs the same
 GDCM dependency. The reader checks the codestream's dimensions and precision
 against the DICOM header before decoding. **Maximum encoded MiB** applies
@@ -106,6 +107,17 @@ The multi-frame volume, classic series, and Enhanced concatenation readers
 support both codecs.
 [DICOM JPEG-LS transfer syntax](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.3.html) ·
 [pydicom decoder plugins](https://pydicom.github.io/pydicom/stable/guides/plugin_table.html).
+
+JPEG-LS Near-Lossless (`1.2.840.10008.1.2.4.81`) supports one monochrome
+scan with full-range `MAXVAL`. The reader checks the codestream's `NEAR`
+value against the sample precision and permits zero for exact encoding under
+the same UID. The blocks emit reconstructed stored values and preserve any
+DICOM-declared compression history. For signed images, the encoder must
+keep original sample values at least `NEAR` units away from the ends of
+the signed range to uphold the absolute error bound.
+[Near-Lossless MRI example](<../examples/Optional packages/pydicom/jpeg_ls/README.md>) ·
+[DICOM JPEG-LS transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.3.html) ·
+[pydicom signed sample bounds](https://pydicom.github.io/pydicom/stable/guides/encoding/jpeg_ls.html).
 
 The JPEG 2000 Lossless Only transfer syntax (`1.2.840.10008.1.2.4.90`)
 requires reversible 5/3 coding and unquantized coefficients. The general

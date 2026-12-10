@@ -1,32 +1,32 @@
 """Index and decode bounded compressed frames for DICOM stack readers."""
 
 from .parameter_validation import ValidationError
-from .pydicom_encapsulation import indexed_frame_ranges
 from .pydicom_jpeg2000 import index_jpeg2000_frames, is_jpeg2000_syntax, read_jpeg2000_frame
-from .pydicom_jpegls import check_jpegls_options, read_jpegls_frame
+from .pydicom_jpegls import index_jpegls_frames, read_jpegls_frame
 from .pydicom_rle import check_rle_sample_width, decode_rle_frame, read_rle_item, rle_item_ranges
 
 
 def supported_stack_syntax(syntax):
     from pydicom.uid import (
-        ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, JPEGLSLossless, RLELossless,
+        ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian,
+        JPEGLSLossless, JPEGLSNearLossless, RLELossless,
     )
 
     return syntax in (
-        ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, JPEGLSLossless, RLELossless,
+        ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian,
+        JPEGLSLossless, JPEGLSNearLossless, RLELossless,
     ) or is_jpeg2000_syntax(syntax)
 
 
 def index_compressed_frames(stream, syntax, options, frame_count):
-    from pydicom.uid import RLELossless
+    from pydicom.uid import JPEGLSNearLossless, RLELossless
 
     if syntax == RLELossless:
         check_rle_sample_width(options["bits_allocated"])
         return [[item] for item in rle_item_ranges(stream, frame_count)]
     if is_jpeg2000_syntax(syntax):
         return index_jpeg2000_frames(stream, frame_count, options, syntax)
-    check_jpegls_options(options)
-    return indexed_frame_ranges(stream, frame_count, "JPEG-LS")
+    return index_jpegls_frames(stream, frame_count, options, near_lossless=syntax == JPEGLSNearLossless)
 
 
 def check_encoded_stack_budget(frames, parameters):
@@ -47,11 +47,11 @@ def check_encoded_stack_budget(frames, parameters):
 
 
 def read_compressed_frame(stream, syntax, items, options):
-    from pydicom.uid import RLELossless
+    from pydicom.uid import JPEGLSNearLossless, RLELossless
 
     if syntax == RLELossless:
         item, = items
         return decode_rle_frame(read_rle_item(stream, item, options), options)
     if is_jpeg2000_syntax(syntax):
         return read_jpeg2000_frame(stream, items, options, syntax=syntax)
-    return read_jpegls_frame(stream, items, options)
+    return read_jpegls_frame(stream, items, options, near_lossless=syntax == JPEGLSNearLossless)
