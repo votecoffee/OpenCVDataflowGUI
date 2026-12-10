@@ -21,6 +21,7 @@ EXAMPLE = ROOT / "examples/Optional packages/pydicom"
 JPEG2000 = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000.dcm"
 TILED = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000_tiled.dcm"
 TILE_PARTS = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000_tiled_parts.dcm"
+LAYERED = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000_tiled_parts_layers.dcm"
 NATIVE = EXAMPLE / "p40_two_frame_excerpt.dcm"
 CLASSIC = ROOT / "examples/SimpleITK Tools/dicom_series/data/baseline-06.dcm"
 SYNTAX = pydicom.uid.JPEG2000Lossless
@@ -53,6 +54,7 @@ def _run(type_id, path, **settings):
         ("assemble_jpeg2000_volume", "volume"),
         ("assemble_tiled_jpeg2000_volume", "volume"),
         ("assemble_jpeg2000_tile_parts", "volume"),
+        ("assemble_jpeg2000_quality_layers", "volume"),
     ],
 )
 def test_saved_jpeg2000_projects_preserve_samples_and_geometry_after_save_as(tmp_path, project, key):
@@ -118,6 +120,28 @@ def test_decodes_unsigned_byte_and_signed_twelve_bit_samples(tmp_path, signed):
     np.testing.assert_array_equal(sitk.GetArrayFromImage(block.last_result.outputs["image"].image)[0], expected)
 
 
+def test_decodes_all_quality_layers_from_one_tile_part(tmp_path):
+    pytest.importorskip("gdcm")
+    dataset = pydicom.dcmread(CLASSIC)
+    samples = np.random.default_rng(36).integers(0, 256, size=(56, 64), dtype=np.uint8)
+    with BytesIO() as buffer:
+        Image.fromarray(samples).save(
+            buffer, "JPEG2000", no_jp2=True, irreversible=False, num_resolutions=4,
+            quality_mode="rates", quality_layers=[12, 4, 1],
+        )
+        encoded = buffer.getvalue()
+    coding = encoded.index(b"\xff\x52")
+    assert struct.unpack_from(">H", encoded, coding + 6) == (3,)
+    dataset.Rows, dataset.Columns = samples.shape
+    dataset.BitsAllocated = dataset.BitsStored = 8
+    dataset.HighBit, dataset.PixelRepresentation = 7, 0
+    path = tmp_path / "single_tile_part.dcm"
+    _write(path, dataset, [encoded])
+    block = _run("input.pydicom_frame", path)
+    assert block.state == "pass", block.error
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(block.last_result.outputs["image"].image)[0], samples)
+
+
 @pytest.mark.parametrize(("encoding", "fragments"), [("basic", 2), ("extended", 1)])
 def test_reads_selected_jpeg2000_frame_without_decoding_its_neighbor(tmp_path, encoding, fragments):
     pytest.importorskip("gdcm")
@@ -161,6 +185,8 @@ def test_assembles_jpeg2000_and_rle_concatenation_parts(tmp_path):
         (b"\xff\x51", 40, b"\x0f", "precision or signedness differs"),
         (b"\xff\x51", 22, struct.pack(">I", 0), "Invalid JPEG 2000 tile dimensions"),
         (b"\xff\x52", 13, b"\0", "needs reversible monochrome coding"),
+        (b"\xff\x52", 6, struct.pack(">H", 0), "needs 1–32 quality layers"),
+        (b"\xff\x52", 6, struct.pack(">H", 33), "needs 1–32 quality layers"),
         (b"\xff\x5c", 4, b"\x41", "requires unquantized wavelet coefficients"),
         (b"\xff\x90", 6, struct.pack(">I", 100_000), "tile-part length exceeds its bounds"),
         (b"\xff\x93", 2, b"\xff\x90", "packet data contains an unexpected marker"),
@@ -254,6 +280,21 @@ def _tile_part_offsets(encoded):
         offsets[tile, part] = (position, position + size)
         position += size
     return offsets
+
+
+def test_missing_quality_layer_tile_part_does_not_emit_partial_result(tmp_path):
+    pytest.importorskip("gdcm")
+    dataset = pydicom.dcmread(LAYERED)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    second = second.rstrip(b"\0")
+    offsets = _tile_part_offsets(second)
+    assert len(offsets) == 27
+    start, end = offsets[8, 2]
+    path = tmp_path / "missing_final_layer.dcm"
+    _write(path, dataset, [first, second[:start] + second[end:]])
+    block = _run("input.pydicom_volume", path)
+    assert block.state == "error" and "every declared tile part" in block.error
+    assert not block.current_emissions
 
 
 def _tlm(entries, *, sequence=0, flags=0x50):

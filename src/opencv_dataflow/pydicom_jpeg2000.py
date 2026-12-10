@@ -9,6 +9,7 @@ from .pydicom_encapsulation import indexed_frame_ranges, read_encoded_frame
 
 _MAX_TILES = 4096
 _MAX_PARTS_PER_TILE = 32
+_MAX_QUALITY_LAYERS = 32
 
 
 def check_jpeg2000_options(options):
@@ -65,8 +66,10 @@ def _check_coding(segment, max_levels):
     )
     if transform_components != 0 or wavelet != 1:
         raise ValidationError("JPEG 2000 needs reversible monochrome coding", "path")
-    if flags & ~0x06 or progression > 4 or layers != 1 or style & ~0x3F or block_x + block_y > 8:
-        raise ValidationError("JPEG 2000 needs a baseline single-layer coding style", "path")
+    if not 1 <= layers <= _MAX_QUALITY_LAYERS:
+        raise ValidationError(f"JPEG 2000 needs 1–{_MAX_QUALITY_LAYERS} quality layers", "path")
+    if flags & ~0x06 or progression > 4 or style & ~0x3F or block_x + block_y > 8:
+        raise ValidationError("JPEG 2000 needs a baseline coding style", "path")
     if levels > max_levels:
         raise ValidationError("JPEG 2000 decomposition exceeds its tile dimensions", "path")
     return levels

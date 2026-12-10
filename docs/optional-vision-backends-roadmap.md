@@ -234,15 +234,16 @@ assembles native and RLE parts with matching totals, offsets, source identities
 and shared frame metadata. It retains the mapping to each source instance
 and both local and concatenation frame numbers.
 
-The optional GDCM codec supports monochrome JPEG-LS Lossless and single-layer
-JPEG 2000 Lossless with tiled and multipart layouts in the selected-frame,
+The optional GDCM codec supports monochrome JPEG-LS Lossless and JPEG 2000
+Lossless with tiled, multipart, and multi-layer layouts in the selected-frame,
 multi-frame volume, classic series, and Enhanced concatenation readers.
 Stack readers index compressed fragments and check the combined byte limits
 before decoding. The decoder checks main-header tile-length tables and uses
 a complete table to recover part counts omitted from tile-part headers.
 
-Qualify additional JPEG 2000 Part 1 layouts (multiple quality layers and
-multipart tiles without declared counts or length tables) and HTJ2K Lossless.
+Qualify additional JPEG 2000 Part 1 layouts (multipart tiles without declared
+counts or length tables, custom precincts, and tile-specific coding)
+and HTJ2K Lossless.
 Track JPEG-LS Near-Lossless and the general
 JPEG 2000 transfer syntax as separate decoding contracts. Retain stored-sample
 semantics, ordering, geometry, and instance identity wherever applicable.
