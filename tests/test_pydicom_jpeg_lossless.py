@@ -21,7 +21,9 @@ SYNTAX = pydicom.uid.JPEGLosslessSV1
 GENERAL = pydicom.uid.JPEGLossless
 PREDICTOR4 = EXAMPLE / "jpeg_lossless_sv1/p40_two_frame_jpeg_lossless_predictor4.dcm"
 RESTARTS = EXAMPLE / "jpeg_lossless_sv1/p40_two_frame_jpeg_lossless_restarts.dcm"
-encode_monochrome = runpy.run_path(str(EXAMPLE / "make_jpeg_lossless_fixture.py"))["encode_monochrome"]
+RGB = EXAMPLE / "jpeg_lossless_sv1/rgb_two_frame_jpeg_lossless_sv1.dcm"
+NATIVE_RGB = EXAMPLE / "native_rgb/native_planar_rgb_volume.dcm"
+encode_samples = runpy.run_path(str(EXAMPLE / "make_jpeg_lossless_fixture.py"))["encode_samples"]
 
 
 def _write(path, dataset, frames, *, syntax=SYNTAX):
@@ -104,7 +106,7 @@ def test_selected_jpeg_lossless_uses_declared_precision_and_signedness(tmp_path,
     if signed:
         negative = words > mask // 2
         expected[negative] -= mask + 1
-    frame = encode_monochrome(words, precision, 1)
+    frame = encode_samples(words, precision, 1)
     path = tmp_path / "selected.dcm"
     _write(path, dataset, [bytes(len(frame)), frame])
     block = _frame(path, frame_number=2)
@@ -128,7 +130,7 @@ def test_general_lossless_preserves_samples_for_each_predictor(tmp_path, predict
     dtype = np.int16 if signed else (np.uint8 if precision == 8 else np.uint16)
     lower = -(1 << (precision - 1)) if signed else 0
     expected = rng.integers(lower, lower + (1 << precision), size=(3, 4), dtype=dtype)
-    encoded = encode_monochrome(expected, precision, predictor)
+    encoded = encode_samples(expected, precision, predictor)
     path = tmp_path / "general.dcm"
     _write(path, dataset, [bytes(len(encoded)), encoded], syntax=GENERAL)
     block = _frame(path, frame_number=2)
@@ -166,7 +168,7 @@ def test_restart_intervals_reset_prediction_across_rows(
     expected = np.random.default_rng(723).integers(
         lower, lower + (1 << precision), (11, 4), dtype=dtype,
     )
-    encoded = encode_monochrome(expected, precision, predictor, restart_rows=restart_rows)
+    encoded = encode_samples(expected, precision, predictor, restart_rows=restart_rows)
     path = tmp_path / "restarts.dcm"
     _write(path, dataset, [bytes(len(encoded)), encoded], syntax=syntax)
     block = _frame(path, frame_number=2)
@@ -224,6 +226,113 @@ def test_restart_errors_are_caught_before_gdcm(tmp_path, monkeypatch, defect, me
         encoded[start:start] = b"\xff\xd0"
     path = tmp_path / "invalid.dcm"
     _write(path, dataset, [bytes(encoded), frames[1]], syntax=GENERAL)
+    block = _frame(path)
+    assert block.state == "error" and message in block.error
+    assert not block.current_emissions
+
+
+def test_saved_lossless_rgb_volume_keeps_native_samples_and_grid(tmp_path):
+    saved = tmp_path / "rgb.json"
+    project = EXAMPLE / "jpeg_lossless_sv1/review_rgb_jpeg_lossless_volume.json"
+    with ProjectSession.open(project) as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        assert session.run()["passed"]
+        outputs = session.graph.blocks["volume"].last_result.outputs
+        review = session.graph.blocks["review"].last_result.outputs
+        expected = pydicom.pixels.pixel_array(NATIVE_RGB, raw=True)[::-1]
+        np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
+        np.testing.assert_array_equal(review["image"], expected[0])
+        assert review["image"].color_format == "rgb"
+        assert outputs["info"]["sample_domain"] == "stored"
+        assert outputs["info"]["source_planar_configuration"] == 0
+        assert outputs["info"]["grid"]["origin_xyz"] == [40, -25, 12]
+        assert outputs["info"]["grid"]["spacing_xyz"] == [0.5, 0.75, 2.5]
+        assert [plane["frame_number"] for plane in outputs["planes"]] == [2, 1]
+
+
+@pytest.mark.parametrize(
+    ("syntax", "predictor", "restart_rows", "components", "adobe"),
+    [
+        (SYNTAX, 1, 1, b"RGB", False),
+        (SYNTAX, 1, 0, b"\x01\x02\x03", False),
+        (GENERAL, 4, 1, b"rgb", False),
+        (GENERAL, 7, 2, b"\x01\x02\x03", True),
+    ],
+)
+def test_selected_lossless_rgb_preserves_channels(
+    tmp_path, syntax, predictor, restart_rows, components, adobe,
+):
+    dataset = pydicom.dcmread(RGB)
+    dataset.Rows, dataset.Columns = 11, 5
+    expected = np.random.default_rng(357).integers(0, 256, size=(11, 5, 3), dtype=np.uint8)
+    encoded = bytearray(encode_samples(expected, 8, predictor, restart_rows=restart_rows))
+    sof = encoded.index(b"\xff\xc3")
+    scan = encoded.index(b"\xff\xda")
+    encoded[sof + 10:sof + 19:3] = components
+    encoded[scan + 5:scan + 11:2] = components
+    if adobe:
+        encoded[2:2] = b"\xff\xee\x00\x0eAdobe\x00\x64\x00\x00\x00\x00\x00"
+    path = tmp_path / "color.dcm"
+    _write(path, dataset, [bytes(len(encoded)), bytes(encoded)], syntax=syntax)
+    block = _frame(path, frame_number=2)
+    assert block.state == "pass", block.error
+    outputs = block.last_result.outputs
+    actual = sitk.GetArrayFromImage(outputs["image"].image)[0]
+    np.testing.assert_array_equal(actual, expected)
+    assert outputs["frame"]["sample_domain"] == "stored"
+    assert outputs["frame"]["source_photometric_interpretation"] == "RGB"
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("planar", "Planar Configuration 0"),
+        ("ycbcr", "8-bit RGB"),
+        ("word", "8-bit RGB"),
+        ("component_ids", "needs RGB components in channel order"),
+        ("scan_order", "needs one scan"),
+        ("sampling", "1×1 sampling"),
+        ("dc_table", "defined DC table"),
+        ("jfif", "color marker conflicts with RGB"),
+        ("adobe", "color marker conflicts with RGB"),
+    ],
+)
+def test_lossless_rgb_validates_color_layout_before_decoder(tmp_path, monkeypatch, defect, message):
+    from pydicom.pixels import decoders
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Invalid lossless RGB reached GDCM")
+
+    monkeypatch.setattr(
+        decoders, "JPEGLosslessSV1Decoder",
+        SimpleNamespace(available_plugins=("gdcm",), as_array=unexpected),
+    )
+    dataset = pydicom.dcmread(RGB)
+    frames = list(pydicom.encaps.generate_frames(dataset.PixelData))
+    encoded = bytearray(frames[0])
+    sof = encoded.index(b"\xff\xc3")
+    scan = encoded.index(b"\xff\xda")
+    if defect == "planar":
+        dataset.PlanarConfiguration = 1
+    elif defect == "ycbcr":
+        dataset.PhotometricInterpretation = "YBR_FULL"
+    elif defect == "word":
+        dataset.BitsAllocated, dataset.BitsStored, dataset.HighBit = 16, 12, 11
+    elif defect == "component_ids":
+        encoded[sof + 10] = ord("B")
+    elif defect == "scan_order":
+        encoded[scan + 5], encoded[scan + 7] = encoded[scan + 7], encoded[scan + 5]
+    elif defect == "sampling":
+        encoded[sof + 11] = 0x21
+    elif defect == "dc_table":
+        encoded[scan + 10] = 0x01
+    elif defect == "jfif":
+        encoded[2:2] = b"\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+    else:
+        encoded[2:2] = b"\xff\xee\x00\x0eAdobe\x00\x64\x00\x00\x00\x00\x01"
+    path = tmp_path / "invalid_rgb.dcm"
+    _write(path, dataset, [bytes(encoded), frames[1]])
     block = _frame(path)
     assert block.state == "error" and message in block.error
     assert not block.current_emissions

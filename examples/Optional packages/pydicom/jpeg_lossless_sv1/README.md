@@ -1,4 +1,4 @@
-# Assemble JPEG Lossless MRI volumes
+# Assemble JPEG Lossless volumes
 
 ## First-order prediction
 
@@ -43,3 +43,17 @@ and the option `--restart-rows 5`. The same PROTEAS source and CC BY 4.0
 attribution apply to this transcode.
 
 SHA-256 `7e86871272cb28b074de13a772b7d591df6a38a4a8090eed94fe7ebffdefe6d3`
+
+## RGB with first-order prediction
+
+Open [review_rgb_jpeg_lossless_volume.json](review_rgb_jpeg_lossless_volume.json)
+and run it once. **SimpleITK to OpenCV** displays the first patient-space
+plane as RGB. **Info** reports stored RGB samples and **Planes** identifies
+the source frame for each output slice.
+
+This fixture uses the [synthetic native RGB charts](../native_rgb/README.md).
+The transcode preserves their channel values in an interleaved JPEG
+Lossless SV1 scan. Rebuild it with GDCM 3.2.6, pydicom 3.0.2 and
+[make_jpeg_lossless_rgb_fixture.py](../make_jpeg_lossless_rgb_fixture.py).
+
+SHA-256 `b23f53e8a103d046b5e869c266ddf35912cdfa202152ed4574d28078a72dd915`

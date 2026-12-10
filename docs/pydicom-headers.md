@@ -81,7 +81,7 @@ values retain their stored polarity.
 | Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16-, or 32-bit monochrome integers, unsigned RGB with 8 stored bits in bytes or 9–16 stored bits in words, and unsigned 8-bit YBR_FULL or YBR_FULL_422 |
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
 | JPEG Baseline | Encapsulated unsigned 8-bit monochrome or RGB and YBR_FULL_422 color images with Pillow |
-| JPEG Lossless and JPEG Lossless SV1 | Encapsulated signed or unsigned 8-bit or 9–16-bit monochrome samples with the optional GDCM backend |
+| JPEG Lossless and JPEG Lossless SV1 | Encapsulated signed or unsigned 8-bit or 9–16-bit monochrome samples, or unsigned 8-bit RGB, with the optional GDCM backend |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
 | JPEG-LS Near-Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend and a bounded `NEAR` parameter |
 | JPEG 2000 Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 1 codestream with the optional GDCM backend |
@@ -159,8 +159,16 @@ predictors 1–7 and the SV1 syntax requires predictor 1. The readers check
 the frame size, compressed lengths and scan markers and preserve the
 stored sample values. When a restart interval is declared, it must span
 whole scan rows. The reader checks the restart marker count and cyclic
-order before decoding. Color SOF3 profiles remain separate coverage items.
-[JPEG Lossless MRI examples](<../examples/Optional packages/pydicom/jpeg_lossless_sv1/README.md>) ·
+order before decoding.
+
+For color, both syntaxes accept unsigned 8-bit RGB with Planar Configuration
+0 and a single interleaved scan with 1 × 1 component sampling. The reader
+checks channel order, the scan selectors, and color markers. It outputs
+the stored RGB sample values, including with supported row restart intervals.
+Connect **SimpleITK to OpenCV** and select **rgb** to inspect a plane.
+Higher-bit-depth RGB, YCbCr, and separate-component lossless scans remain
+coverage items.
+[JPEG Lossless examples](<../examples/Optional packages/pydicom/jpeg_lossless_sv1/README.md>) ·
 [DICOM JPEG transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.html#sect_A.4.1) ·
 [JPEG restart and prediction rules](https://www.w3.org/Graphics/JPEG/itu-t81.pdf#page=136) ·
 [pydicom JPEG Lossless SV1 decoder](https://pydicom.github.io/pydicom/stable/reference/generated/pydicom.pixels.decoders.JPEGLosslessSV1Decoder.html).
@@ -278,8 +286,9 @@ The reader checks declared totals, part numbers, frame offsets, shared
 functional groups, dimensions and source identities. It assembles up to
 2,048 frames on one regular patient grid. Monochrome parts may mix native
 and RLE, JPEG Baseline, JPEG Lossless, JPEG-LS, JPEG 2000, or HTJ2K with
-matching stored sample layouts. Color parts must all use the same native color layout or
-JPEG Baseline with the same source photometric interpretation.
+matching stored sample layouts. Matching interleaved native RGB and JPEG
+Lossless RGB parts can share a stack. JPEG Baseline color parts require
+matching source photometric interpretations.
 Separate limits apply to the decoded volume and compressed data.
 [DICOM concatenations and stacks](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html#sect_C.7.6.16.2.2.4).
 
@@ -295,8 +304,9 @@ Add **Optional packages → pydicom → Assemble a classic DICOM series**
 output and set the same **Directory** on both blocks. The reader accepts
 2–2,048 classic single-frame files. A monochrome selection can mix native,
 RLE, JPEG Baseline, JPEG Lossless, JPEG-LS, JPEG 2000, and HTJ2K files
-when their stored sample layouts match. Color members must all use the same native color
-layout or JPEG Baseline with the same source photometric interpretation.
+when their stored sample layouts match. The same layout check lets a
+color selection mix interleaved native RGB and JPEG Lossless RGB. A JPEG
+Baseline color selection requires matching source photometric interpretations.
 The reader checks that
 the listed files match the manifest, share a valid Frame of Reference UID,
 and form a regular patient grid. It also checks position, orientation,

@@ -38,11 +38,19 @@ def index_jpeg_frames(stream, frame_count, options, *, syntax):
     bits = options["bits_allocated"]
     stored = options["bits_stored"]
     if predictors:
-        if options["samples_per_pixel"] != 1 or not (
+        mono = options["samples_per_pixel"] == 1 and (
             (bits, stored) == (8, 8) or (bits == 16 and 9 <= stored <= 16)
-        ):
+        )
+        rgb = (
+            options["samples_per_pixel"] == 3
+            and options["photometric_interpretation"] == "RGB"
+            and options.get("planar_configuration") == 0
+            and (bits, stored, options["pixel_representation"]) == (8, 8, 0)
+        )
+        if not (mono or rgb):
             raise ValidationError(
-                f"DICOM {codec} needs 8- or 9–16-bit monochrome samples", "path"
+                f"DICOM {codec} needs 8- or 9–16-bit monochrome or unsigned interleaved 8-bit RGB",
+                "path",
             )
     elif (bits, stored, options["pixel_representation"]) != (8, 8, 0):
         raise ValidationError("DICOM JPEG Baseline requires unsigned 8-bit samples", "path")
@@ -234,21 +242,25 @@ def _check_baseline_frame(encoded, options):
 
 
 def _check_lossless_frame(encoded, options, codec, predictors):
-    component = None
+    count = options["samples_per_pixel"]
+    components = None
     restart_interval = 0
     huffman = set()
     for marker, segment, end in _header_segments(encoded, codec):
         if marker == 0xC3:
-            if component is not None or len(segment) != 9:
-                raise ValidationError(f"{codec} requires one monochrome SOF3 header", "path")
-            precision, rows, cols, count, component, sampling, table = struct.unpack(">BHHBBBB", segment)
+            if components is not None or len(segment) != 6 + 3 * count:
+                raise ValidationError(f"{codec} needs one SOF3 header matching the component count", "path")
+            precision, rows, cols, declared_count = struct.unpack_from(">BHHB", segment)
             if (
                 precision not in (options["bits_stored"], options["bits_allocated"])
-                or (rows, cols, count) != (options["rows"], options["columns"], 1)
+                or (rows, cols, declared_count) != (options["rows"], options["columns"], count)
             ):
                 raise ValidationError(f"{codec} dimensions or precision differ from DICOM", "path")
-            if sampling != 0x11 or table != 0:
+            components = bytes(segment[6::3])
+            if any(sampling != 0x11 for sampling in segment[7::3]) or any(segment[8::3]):
                 raise ValidationError(f"{codec} needs 1×1 sampling and no quantizer", "path")
+            if count == 3 and components not in (b"RGB", b"rgb", b"\x01\x02\x03"):
+                raise ValidationError(f"{codec} needs RGB components in channel order", "path")
         elif marker == 0xC4:
             huffman.update(_huffman_ids(segment, codec, lossless=True))
         elif marker == 0xDD:
@@ -259,15 +271,18 @@ def _check_lossless_frame(encoded, options, codec, predictors):
                 raise ValidationError(f"{codec} restart interval must span whole scan rows", "path")
         elif marker == 0xDA:
             if (
-                component is None or len(segment) != 6 or segment[:2] != bytes((1, component))
-                or segment[3] not in predictors or segment[4:] != b"\0\0"
+                components is None or len(segment) != 4 + 2 * count or segment[0] != count
+                or segment[1:-3:2] != components or segment[-3] not in predictors
+                or segment[-2:] != b"\0\0"
             ):
                 supported = "1" if len(predictors) == 1 else "1–7"
                 raise ValidationError(
                     f"{codec} needs one scan with predictor {supported} and zero point transform", "path"
                 )
-            dc, ac = segment[2] >> 4, segment[2] & 0x0F
-            if ac != 0 or (0, dc) not in huffman:
+            if any(
+                selector & 0x0F or (0, selector >> 4) not in huffman
+                for selector in segment[2:-3:2]
+            ):
                 raise ValidationError(f"{codec} scan needs a defined DC table", "path")
             sample_count = options["rows"] * options["columns"]
             expected_restarts = (sample_count - 1) // restart_interval if restart_interval else 0
@@ -275,6 +290,11 @@ def _check_lossless_frame(encoded, options, codec, predictors):
                 encoded, end, restart_interval, codec, expected_restarts=expected_restarts,
             )
             return
+        elif count == 3 and 0xE0 <= marker <= 0xEF and (
+            segment[:4] == b"JFIF"
+            or (marker == 0xEE and segment[:5] == b"Adobe" and (len(segment) < 12 or segment[11]))
+        ):
+            raise ValidationError(f"{codec} color marker conflicts with RGB", "path")
         elif marker != 0xFE and not 0xE0 <= marker <= 0xEF:
             raise ValidationError(f"{codec} header contains an unsupported marker", "path")
 
@@ -300,14 +320,16 @@ def read_jpeg_frame(stream, items, options, *, syntax):
         _check_lossless_frame(encoded, options, codec, predictors)
     else:
         _check_baseline_frame(encoded, options)
-    if options["samples_per_pixel"] == 3:
-        return _read_rgb(encoded)
+        if options["samples_per_pixel"] == 3:
+            return _read_rgb(encoded)
     with BytesIO(encoded) as frame:
         with encapsulate_buffer([frame]) as pixel_data:
-            pixels, _ = decoder.as_array(
+            pixels, properties = decoder.as_array(
                 pixel_data, index=0, number_of_frames=1, pixel_vr="OB",
                 decoding_plugin=plugin, **options,
             )
+    if options["samples_per_pixel"] == 3 and properties["photometric_interpretation"] != "RGB":
+        raise ValidationError(f"{codec} decoder did not preserve RGB components", "path")
     return pixels
 
 

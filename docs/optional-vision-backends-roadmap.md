@@ -275,7 +275,9 @@ GDCM also reads monochrome JPEG Lossless (`.57`, predictors 1–7) and
 first-order JPEG Lossless SV1 (`.70`) with a single Huffman scan, zero
 point transform and signed or unsigned stored samples. Both profiles accept
 restart intervals aligned to whole rows and validate their marker count and
-sequence before decoding. Qualify color profiles.
+sequence before decoding. Both also preserve unsigned 8-bit interleaved
+RGB in a single scan with or without row restarts. Qualify higher-bit-depth
+RGB, YCbCr, and separate-component lossless scans.
 DICOM export and de-identification remain in the medical roadmap.
 [pydicom pixel data documentation](https://pydicom.github.io/pydicom/stable/tutorials/pixel_data/introduction.html)
 

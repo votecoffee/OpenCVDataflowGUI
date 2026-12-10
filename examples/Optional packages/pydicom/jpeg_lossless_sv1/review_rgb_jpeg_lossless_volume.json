@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "notes",
+      "type": "layout.comment",
+      "name": "Lossless RGB on the patient grid",
+      "description": "Two synthetic RGB ramps were compressed as interleaved JPEG Lossless SV1. The decoded output has the same RGB values and first-pixel positions as the native planar example.",
+      "parameters": {},
+      "position": [30, 30],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": []
+    },
+    {
+      "id": "volume",
+      "type": "input.pydicom_volume",
+      "name": "Assemble RGB JPEG Lossless SV1",
+      "parameters": {"path": "rgb_two_frame_jpeg_lossless_sv1.dcm"},
+      "position": [30, 290],
+      "exposed_inputs": [],
+      "exposed_outputs": ["image", "header", "info", "planes"],
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.to_opencv",
+      "name": "Review the first RGB plane",
+      "parameters": {"axis": "z", "slice_index": 0, "component_mode": "rgb"},
+      "position": [430, 290],
+      "exposed_inputs": ["image"],
+      "exposed_outputs": ["image", "metadata"],
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {"source": "volume", "output": "image", "target": "review", "input": "image"}
+  ]
+}

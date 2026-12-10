@@ -17,6 +17,7 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "examples/Optional packages/pydi
 VOLUME = EXAMPLE / "color_swatches_volume.dcm"
 NATIVE = EXAMPLE.parent / "native_rgb/native_planar_rgb_volume.dcm"
 YBR422 = EXAMPLE.parent / "native_ycbcr/native_ybr422_volume.dcm"
+RGB_LOSSLESS = EXAMPLE.parent / "jpeg_lossless_sv1/rgb_two_frame_jpeg_lossless_sv1.dcm"
 KINDS = ("volume", "series", "concatenation")
 
 
@@ -31,7 +32,7 @@ def _reference(frames):
     ])
 
 
-def _write_parts(directory, dataset, frames, kind, *, mixed_colors=False):
+def _write_parts(directory, dataset, frames, kind, *, mixed_colors=False, native_tail=None):
     for index, (frame_data, frame_group) in enumerate(
         zip(frames, dataset.PerFrameFunctionalGroupsSequence, strict=True)
     ):
@@ -56,14 +57,18 @@ def _write_parts(directory, dataset, frames, kind, *, mixed_colors=False):
             part.ConcatenationFrameOffsetNumber = index
             part.InConcatenationNumber = index + 1
             part.InConcatenationTotalNumber = 2
-        if part.file_meta.TransferSyntaxUID.is_encapsulated:
+        if index == 1 and native_tail is not None:
+            part.file_meta.TransferSyntaxUID = pydicom.uid.ExplicitVRLittleEndian
+            part.PixelData = native_tail
+            part["PixelData"].VR = "OB"
+        elif part.file_meta.TransferSyntaxUID.is_encapsulated:
             part.PixelData = pydicom.encaps.encapsulate([frame_data], fragments_per_frame=2)
         else:
             part.PixelData = frame_data
         pydicom.dcmwrite(directory / f"part_{index}.dcm", part, enforce_file_format=True)
 
 
-def _run(directory, kind, dataset, frames, *, volume_limit=64, mixed_colors=False):
+def _run(directory, kind, dataset, frames, *, volume_limit=64, mixed_colors=False, native_tail=None):
     registry = builtin_registry()
     if kind == "volume":
         path = directory / "volume.dcm"
@@ -71,7 +76,9 @@ def _run(directory, kind, dataset, frames, *, volume_limit=64, mixed_colors=Fals
         pydicom.dcmwrite(path, dataset, enforce_file_format=True)
         parameters, inputs = {"path": str(path)}, {}
     else:
-        _write_parts(directory, dataset, frames, kind, mixed_colors=mixed_colors)
+        _write_parts(
+            directory, dataset, frames, kind, mixed_colors=mixed_colors, native_tail=native_tail,
+        )
         parameters = {"directory": str(directory)}
         inventory = registry.create(
             "input.pydicom_inventory",
@@ -161,6 +168,19 @@ def test_native_ybr422_parts_convert_to_rgb_in_patient_order(tmp_path, kind):
     _assert_stack(outputs, dataset.pixel_array[::-1])
     assert outputs["info"]["source_planar_configuration"] == 0
     assert [p["filename"] for p in outputs["planes"]] == ["part_1.dcm", "part_0.dcm"]
+
+
+@pytest.mark.parametrize("kind", ["series", "concatenation"])
+def test_lossless_rgb_and_native_rgb_parts_have_matching_stored_layouts(tmp_path, kind):
+    dataset = pydicom.dcmread(RGB_LOSSLESS)
+    native = pydicom.pixels.pixel_array(NATIVE, raw=True)
+    block = _run(tmp_path, kind, dataset, _source_frames(dataset), native_tail=native[1].tobytes())
+    assert block.state == "pass", block.error
+    outputs = block.last_result.outputs
+    _assert_stack(outputs, native[::-1], source_color="RGB", sample_domain="stored")
+    assert [p["transfer_syntax_uid"] for p in outputs["planes"]] == [
+        pydicom.uid.ExplicitVRLittleEndian, pydicom.uid.JPEGLosslessSV1,
+    ]
 
 
 @pytest.mark.parametrize("kind", KINDS)

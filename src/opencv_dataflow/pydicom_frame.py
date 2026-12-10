@@ -75,12 +75,10 @@ def _pixel_header(stream, syntax, expected_size, bits):
 
 
 def _sample_options(samples, syntax):
-    from pydicom.uid import JPEGBaseline8Bit
-
     if samples.get("SamplesPerPixel") == 3 and (
-        not syntax.is_encapsulated or syntax == JPEGBaseline8Bit
+        not syntax.is_encapsulated or is_jpeg_syntax(syntax)
     ):
-        return _color_sample_options(samples, compressed=syntax.is_encapsulated)
+        return _color_sample_options(samples, syntax)
     rows, cols = samples["Rows"], samples["Columns"]
     bits = samples.get("BitsAllocated", 0)
     stored = samples.get("BitsStored", 0)
@@ -104,7 +102,9 @@ def _sample_options(samples, syntax):
     }
 
 
-def _color_sample_options(samples, *, compressed):
+def _color_sample_options(samples, syntax):
+    from pydicom.uid import JPEGBaseline8Bit
+
     photometric = samples.get("PhotometricInterpretation")
     planar = samples.get("PlanarConfiguration")
     bits = samples.get("BitsAllocated", 0)
@@ -112,11 +112,16 @@ def _color_sample_options(samples, *, compressed):
     high_bit = samples.get("HighBit")
     representation = samples.get("PixelRepresentation")
     byte_samples = (bits, stored, high_bit, representation) == (8, 8, 7, 0)
-    if compressed:
+    if syntax == JPEGBaseline8Bit:
         if photometric not in ("YBR_FULL_422", "RGB") or planar != 0 or not byte_samples:
             raise ValidationError(
                 "Use unsigned 8-bit RGB or YBR_FULL_422 with Planar Configuration 0 for JPEG Baseline",
                 "path",
+            )
+    elif syntax.is_encapsulated:
+        if photometric != "RGB" or planar != 0 or not byte_samples:
+            raise ValidationError(
+                "Use unsigned 8-bit RGB with Planar Configuration 0 for JPEG Lossless", "path"
             )
     else:
         if photometric not in ("RGB", *_NATIVE_YBR) or planar not in (0, 1) or representation != 0:
@@ -144,7 +149,7 @@ def _color_sample_options(samples, *, compressed):
         "photometric_interpretation": photometric,
         "bits_allocated": bits, "bits_stored": stored, "pixel_representation": representation,
     }
-    if not compressed:
+    if syntax != JPEGBaseline8Bit:
         options.update(raw=True, planar_configuration=planar, pixel_keyword="PixelData")
     return options
 
@@ -181,15 +186,17 @@ def _frame_shape(options):
 
 
 def _sample_domain(options, syntax):
+    from pydicom.uid import JPEGBaseline8Bit
+
     if options["samples_per_pixel"] == 3:
         source = options["photometric_interpretation"]
-        converted = syntax.is_encapsulated or source != "RGB"
+        converted = syntax == JPEGBaseline8Bit or source != "RGB"
         color = {
             "sample_domain": "decoded_rgb" if converted else "stored",
             "decoded_photometric_interpretation": "RGB",
             "source_photometric_interpretation": source,
         }
-        if not syntax.is_encapsulated:
+        if "planar_configuration" in options:
             color.update(
                 source_planar_configuration=options["planar_configuration"],
                 source_bits_allocated=options["bits_allocated"],
