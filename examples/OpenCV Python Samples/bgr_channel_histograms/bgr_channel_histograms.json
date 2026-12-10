@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB2 photograph",
+      "parameters": {
+        "path": "../../assets/visa-pcb2-normal-0000.jpg",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and photo credits",
+      "description": "Adapted from OpenCV's calcHist_Demo.py (Apache-2.0). VisA PCB2 photograph by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (CC BY 4.0).",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "histogram",
+      "type": "inspect.histogram",
+      "name": "256-bin B, G and R histograms",
+      "parameters": {
+        "bins": 256,
+        "range_mode": "manual",
+        "range_min": 0,
+        "range_max": 256,
+        "include_alpha": false,
+        "lower_percentile": 5.0,
+        "upper_percentile": 95.0,
+        "statistics_channel": "auto",
+        "threshold_statistic": "median",
+        "show_statistics": true
+      },
+      "position": [
+        330,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "histogram",
+        "plot"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "histogram",
+      "input": "image"
+    }
+  ]
+}

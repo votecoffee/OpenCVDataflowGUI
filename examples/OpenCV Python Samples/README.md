@@ -49,5 +49,7 @@ the upstream source and explains its substitute inputs and controls.
 | [Correlate a selected image patch](patch_correlation_map/README.md) | Turn a saved crop into a template and inspect its thresholded correlation map. |
 | [AKAZE matches and a known homography](akaze_homography_check/README.md) | Run the two-neighbor Hamming ratio test and check reprojection against an independent warp. |
 | [Chessboard perspective correction](chessboard_perspective_correction/README.md) | Pair 54 detected corners, fit a homography, and restore an oblique image to the reference grid. |
+| [BGR channel histograms](bgr_channel_histograms/README.md) | Inspect each color channel's 256 bins and summary statistics on a real PCB photograph. |
+| [Hue histogram backprojection](hue_histogram_backprojection/README.md) | Map hue frequency back to the image and compare 25-bin and 90-bin projections. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

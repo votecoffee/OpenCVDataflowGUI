@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB2 photograph",
+      "parameters": {
+        "path": "../../assets/visa-pcb2-normal-0000.jpg",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and photo credits",
+      "description": "Adapted from OpenCV's calcBackProject_Demo1.py (Apache-2.0). VisA PCB2 photograph by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (CC BY 4.0).",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "hsv",
+      "type": "cv.convert",
+      "name": "Convert BGR to HSV",
+      "parameters": {
+        "color_format": "hsv",
+        "pixel_depth": "unchanged"
+      },
+      "position": [
+        295,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "split",
+      "type": "cv.split_channels",
+      "name": "Extract hue (channel 0)",
+      "parameters": {},
+      "position": [
+        590,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "channel_0",
+        "channel_1",
+        "channel_2"
+      ],
+      "thumbnail": true,
+      "preview_output": "channel_0"
+    },
+    {
+      "id": "hist25",
+      "type": "inspect.histogram",
+      "name": "Hue histogram (25 bins)",
+      "parameters": {
+        "bins": 25,
+        "range_mode": "manual",
+        "range_min": 0,
+        "range_max": 180,
+        "include_alpha": false,
+        "lower_percentile": 5.0,
+        "upper_percentile": 95.0,
+        "statistics_channel": "auto",
+        "threshold_statistic": "median",
+        "show_statistics": true
+      },
+      "position": [
+        890,
+        -175
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "histogram",
+        "plot"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "projection25",
+      "type": "inspect.histogram_backproject",
+      "name": "Hue backprojection (25 bins)",
+      "parameters": {
+        "channel": "auto",
+        "normalization": "min_max",
+        "scale": 255
+      },
+      "position": [
+        1215,
+        -175
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "histogram"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "hist90",
+      "type": "inspect.histogram",
+      "name": "Hue histogram (90 bins)",
+      "parameters": {
+        "bins": 90,
+        "range_mode": "manual",
+        "range_min": 0,
+        "range_max": 180,
+        "include_alpha": false,
+        "lower_percentile": 5.0,
+        "upper_percentile": 95.0,
+        "statistics_channel": "auto",
+        "threshold_statistic": "median",
+        "show_statistics": true
+      },
+      "position": [
+        890,
+        175
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "histogram",
+        "plot"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "projection90",
+      "type": "inspect.histogram_backproject",
+      "name": "Hue backprojection (90 bins)",
+      "parameters": {
+        "channel": "auto",
+        "normalization": "min_max",
+        "scale": 255
+      },
+      "position": [
+        1215,
+        175
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "histogram"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "hsv",
+      "input": "image"
+    },
+    {
+      "source": "hsv",
+      "output": "image",
+      "target": "split",
+      "input": "image"
+    },
+    {
+      "source": "split",
+      "output": "channel_0",
+      "target": "hist25",
+      "input": "image"
+    },
+    {
+      "source": "split",
+      "output": "channel_0",
+      "target": "projection25",
+      "input": "image"
+    },
+    {
+      "source": "hist25",
+      "output": "histogram",
+      "target": "projection25",
+      "input": "histogram"
+    },
+    {
+      "source": "split",
+      "output": "channel_0",
+      "target": "hist90",
+      "input": "image"
+    },
+    {
+      "source": "split",
+      "output": "channel_0",
+      "target": "projection90",
+      "input": "image"
+    },
+    {
+      "source": "hist90",
+      "output": "histogram",
+      "target": "projection90",
+      "input": "histogram"
+    }
+  ]
+}

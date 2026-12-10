@@ -75,6 +75,22 @@ def intensity_histogram(counts, edges):
     return {"channels": [{"channel": "Gray", "counts": counts, "edges": edges}]}
 
 
+@pytest.mark.parametrize(("counts", "expected"), [
+    ([3, 5, 7], [0, 127.5, 255]),
+    ([3, 3, 3], [0, 0, 0]),
+])
+def test_backprojection_min_max_removes_baseline_and_maps_flat_counts_to_zero(counts, expected):
+    block = builtin_registry().create(
+        "inspect.histogram_backproject", parameters={"normalization": "min_max", "scale": 255}
+    )
+    result = block.execute({
+        "image": np.array([[0, 1, 2, 3, 4]], np.uint8),
+        "histogram": intensity_histogram(counts, [0, 1, 2, 3]),
+    })
+    assert result is not None, block.error
+    np.testing.assert_array_equal(result.outputs["image"], [[*expected, expected[-1], 0]])
+
+
 def test_earth_movers_distance_uses_bin_centers_and_normalizes_unequal_counts():
     registry = builtin_registry()
     hist = registry.create("inspect.histogram")

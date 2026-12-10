@@ -8080,7 +8080,7 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `h
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `channel` | `"auto"` | `auto`, `Gray`, `B`, `G`, `R`, `A`, `H`, `S`, `V`, `L`, `a`, `b` Select the modeled channel. Auto requires exactly one compatible channel. |
-| `normalization` | `"peak"` | `peak`, `probability`, `counts` Divide counts by their peak or sum, or keep the raw counts. |
+| `normalization` | `"peak"` | `peak`, `probability`, `counts`, `min_max` Divide counts by their peak or sum, keep raw counts, or map the smallest and largest counts to 0 and 1. Min–max maps flat counts to zero. |
 | `scale` | `1.0` | Multiplier applied to the resulting bin weights. |
 
 ## Histogram of oriented gradients (`inspect.hog`)

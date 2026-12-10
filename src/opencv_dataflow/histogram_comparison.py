@@ -162,11 +162,12 @@ class HistogramBackProjection(Block):
             "auto",
             *dict.fromkeys(c for names in HISTOGRAM_CHANNELS.values() for c in names),
         ),
-        "normalization": ("peak", "probability", "counts"),
+        "normalization": ("peak", "probability", "counts", "min_max"),
     }
     parameter_help = {
         "channel": "Select the modeled channel. Auto requires exactly one compatible channel.",
-        "normalization": "Divide counts by their peak or sum, or keep the raw counts.",
+        "normalization": "Divide counts by their peak or sum, keep raw counts, or map "
+        "the smallest and largest counts to 0 and 1. Min–max maps flat counts to zero.",
         "scale": "Multiplier applied to the resulting bin weights.",
     }
 
@@ -196,7 +197,12 @@ class HistogramBackProjection(Block):
         ):
             raise ValueError("Backprojection requires uniform float32-representable bin edges")
         mode = self.parameters["normalization"]
-        if mode in ("peak", "probability"):
+        if mode == "min_max":
+            counts = counts - counts.min()
+            span = counts.max()
+            if span > 0:
+                counts /= span
+        elif mode in ("peak", "probability"):
             counts = counts / counts.max()
             if mode == "probability":
                 counts /= counts.sum()
