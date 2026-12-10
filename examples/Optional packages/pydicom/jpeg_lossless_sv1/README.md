@@ -29,3 +29,17 @@ and upper-left samples. Rebuild it with
 The original MRI and its CC BY 4.0 attribution apply to both examples.
 
 SHA-256 `9d1fafabd4a14032f99b8caf9d57b3e90d486de28b81abc1d3a738c53e251450`
+
+## Restart every five rows
+
+Open [assemble_jpeg_lossless_restarts_volume.json](assemble_jpeg_lossless_restarts_volume.json).
+This fixture switches prediction back to its initial state every five
+rows. Each 56-row frame has 11 restart markers, so the marker sequence
+wraps and the final interval contains one row. The decoded sample values
+and patient geometry match the original MRI excerpt.
+
+Rebuild with [make_jpeg_lossless_fixture.py](../make_jpeg_lossless_fixture.py)
+and the option `--restart-rows 5`. The same PROTEAS source and CC BY 4.0
+attribution apply to this transcode.
+
+SHA-256 `7e86871272cb28b074de13a772b7d591df6a38a4a8090eed94fe7ebffdefe6d3`

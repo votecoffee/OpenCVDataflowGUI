@@ -89,21 +89,37 @@ def _huffman_ids(segment, codec, *, lossless=False):
         raise ValidationError(f"Invalid {codec} Huffman table length or selector", "path")
 
 
-def _check_entropy(encoded, start, restart_interval, codec):
+def _check_entropy(encoded, start, restart_interval, codec, *, expected_restarts=None):
     position = start
-    next_restart = 0
+    restart_count = 0
+    has_data = False
     while (marker := encoded.find(b"\xff", position)) != -1 and marker + 1 < len(encoded):
+        has_data = has_data or marker > position
         code = encoded[marker + 1]
         if code == 0xFF:
             position = marker + 1
         elif code == 0:
+            has_data = True
             position = marker + 2  # Stuffed 0xFF in entropy data.
-        elif restart_interval and code == 0xD0 + next_restart:
-            next_restart = (next_restart + 1) % 8
+        elif 0xD0 <= code <= 0xD7:
+            if not restart_interval or code != 0xD0 + restart_count % 8:
+                raise ValidationError(f"{codec} has an unexpected restart marker", "path")
+            if expected_restarts is not None and (
+                not has_data or restart_count >= expected_restarts
+            ):
+                raise ValidationError(f"{codec} has an empty or extra restart interval", "path")
+            restart_count += 1
+            has_data = False
             position = marker + 2
         elif code == 0xD9 and marker > start:
             end = marker + 2
             if end == len(encoded) or (end == len(encoded) - 1 and encoded[end] == 0):
+                if expected_restarts is not None and (
+                    not has_data or restart_count != expected_restarts
+                ):
+                    raise ValidationError(
+                        f"{codec} restart marker count or final interval is invalid", "path"
+                    )
                 return
             break
         else:
@@ -219,6 +235,7 @@ def _check_baseline_frame(encoded, options):
 
 def _check_lossless_frame(encoded, options, codec, predictors):
     component = None
+    restart_interval = 0
     huffman = set()
     for marker, segment, end in _header_segments(encoded, codec):
         if marker == 0xC3:
@@ -234,6 +251,12 @@ def _check_lossless_frame(encoded, options, codec, predictors):
                 raise ValidationError(f"{codec} needs 1×1 sampling and no quantizer", "path")
         elif marker == 0xC4:
             huffman.update(_huffman_ids(segment, codec, lossless=True))
+        elif marker == 0xDD:
+            if len(segment) != 2:
+                raise ValidationError(f"{codec} needs a two-byte restart interval", "path")
+            restart_interval, = struct.unpack(">H", segment)
+            if restart_interval % options["columns"]:
+                raise ValidationError(f"{codec} restart interval must span whole scan rows", "path")
         elif marker == 0xDA:
             if (
                 component is None or len(segment) != 6 or segment[:2] != bytes((1, component))
@@ -246,7 +269,11 @@ def _check_lossless_frame(encoded, options, codec, predictors):
             dc, ac = segment[2] >> 4, segment[2] & 0x0F
             if ac != 0 or (0, dc) not in huffman:
                 raise ValidationError(f"{codec} scan needs a defined DC table", "path")
-            _check_entropy(encoded, end, 0, codec)
+            sample_count = options["rows"] * options["columns"]
+            expected_restarts = (sample_count - 1) // restart_interval if restart_interval else 0
+            _check_entropy(
+                encoded, end, restart_interval, codec, expected_restarts=expected_restarts,
+            )
             return
         elif marker != 0xFE and not 0xE0 <= marker <= 0xEF:
             raise ValidationError(f"{codec} header contains an unsupported marker", "path")

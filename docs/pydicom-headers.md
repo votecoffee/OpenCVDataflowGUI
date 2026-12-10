@@ -157,10 +157,12 @@ stored or allocated bit count. The single SOF3 scan must use a zero point
 transform and a defined Huffman DC table. The general syntax accepts
 predictors 1–7 and the SV1 syntax requires predictor 1. The readers check
 the frame size, compressed lengths and scan markers and preserve the
-stored sample values. Restart-coded and color SOF3 profiles remain separate
-coverage items.
+stored sample values. When a restart interval is declared, it must span
+whole scan rows. The reader checks the restart marker count and cyclic
+order before decoding. Color SOF3 profiles remain separate coverage items.
 [JPEG Lossless MRI examples](<../examples/Optional packages/pydicom/jpeg_lossless_sv1/README.md>) ·
 [DICOM JPEG transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.html#sect_A.4.1) ·
+[JPEG restart and prediction rules](https://www.w3.org/Graphics/JPEG/itu-t81.pdf#page=136) ·
 [pydicom JPEG Lossless SV1 decoder](https://pydicom.github.io/pydicom/stable/reference/generated/pydicom.pixels.decoders.JPEGLosslessSV1Decoder.html).
 
 For JPEG-LS and JPEG 2000, install `.[dicom-compression,simpleitk]`

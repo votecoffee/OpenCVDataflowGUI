@@ -20,6 +20,7 @@ LOSSLESS = EXAMPLE / "jpeg_lossless_sv1/p40_two_frame_jpeg_lossless_sv1.dcm"
 SYNTAX = pydicom.uid.JPEGLosslessSV1
 GENERAL = pydicom.uid.JPEGLossless
 PREDICTOR4 = EXAMPLE / "jpeg_lossless_sv1/p40_two_frame_jpeg_lossless_predictor4.dcm"
+RESTARTS = EXAMPLE / "jpeg_lossless_sv1/p40_two_frame_jpeg_lossless_restarts.dcm"
 encode_monochrome = runpy.run_path(str(EXAMPLE / "make_jpeg_lossless_fixture.py"))["encode_monochrome"]
 
 
@@ -41,6 +42,7 @@ def _frame(path, **settings):
     [
         ("assemble_jpeg_lossless_sv1_volume.json", SYNTAX),
         ("assemble_jpeg_lossless_predictor4_volume.json", GENERAL),
+        ("assemble_jpeg_lossless_restarts_volume.json", GENERAL),
     ],
 )
 def test_saved_jpeg_lossless_volume_replays_exact_samples_and_grid(tmp_path, project_name, syntax):
@@ -135,6 +137,96 @@ def test_general_lossless_preserves_samples_for_each_predictor(tmp_path, predict
     actual = sitk.GetArrayFromImage(output["image"].image)[0]
     assert actual.dtype == expected.dtype
     np.testing.assert_array_equal(actual, expected)
+
+
+@pytest.mark.parametrize(
+    ("syntax", "predictor", "precision", "restart_rows"),
+    [
+        (SYNTAX, 1, 8, 1),
+        (SYNTAX, 1, 12, 3),
+        (SYNTAX, 1, 16, 20),
+        (GENERAL, 2, 8, 1),
+        (GENERAL, 3, 12, 3),
+        (GENERAL, 4, 16, 5),
+        (GENERAL, 5, 12, 1),
+        (GENERAL, 6, 16, 4),
+        (GENERAL, 7, 8, 3),
+    ],
+)
+def test_restart_intervals_reset_prediction_across_rows(
+    tmp_path, syntax, predictor, precision, restart_rows,
+):
+    dataset = pydicom.dcmread(SRC)
+    dataset.Rows, dataset.Columns = 11, 4
+    dtype = np.uint8 if precision == 8 else np.int16
+    dataset.BitsAllocated = 8 if precision == 8 else 16
+    dataset.BitsStored, dataset.HighBit = precision, precision - 1
+    dataset.PixelRepresentation = int(precision > 8)
+    lower = -(1 << (precision - 1)) if precision > 8 else 0
+    expected = np.random.default_rng(723).integers(
+        lower, lower + (1 << precision), (11, 4), dtype=dtype,
+    )
+    encoded = encode_monochrome(expected, precision, predictor, restart_rows=restart_rows)
+    path = tmp_path / "restarts.dcm"
+    _write(path, dataset, [bytes(len(encoded)), encoded], syntax=syntax)
+    block = _frame(path, frame_number=2)
+    assert block.state == "pass", block.error
+    outputs = block.last_result.outputs
+    actual = sitk.GetArrayFromImage(outputs["image"].image)[0]
+    assert actual.dtype == expected.dtype
+    np.testing.assert_array_equal(actual, expected)
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("partial_row", "span whole scan rows"),
+        ("bad_dri_size", "two-byte restart interval"),
+        ("no_dri", "unexpected restart marker"),
+        ("wrong_sequence", "unexpected restart marker"),
+        ("missing_marker", "restart marker count"),
+        ("extra_marker", "empty or extra restart interval"),
+        ("empty_interval", "empty or extra restart interval"),
+    ],
+)
+def test_restart_errors_are_caught_before_gdcm(tmp_path, monkeypatch, defect, message):
+    from pydicom.pixels import decoders
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("A JPEG Lossless frame with invalid restarts reached GDCM")
+
+    monkeypatch.setattr(
+        decoders, "JPEGLosslessDecoder",
+        SimpleNamespace(available_plugins=("gdcm",), as_array=unexpected),
+    )
+    dataset = pydicom.dcmread(RESTARTS)
+    frames = list(pydicom.encaps.generate_frames(dataset.PixelData))
+    encoded = bytearray(frames[0])
+    dri = encoded.index(b"\xff\xdd")
+    start = encoded.index(b"\xff\xda") + 10
+    first = encoded.index(b"\xff\xd0", start)
+    if defect == "partial_row":
+        encoded[dri + 5] += 1
+    elif defect == "bad_dri_size":
+        encoded[dri + 3] = 3
+        del encoded[dri + 5]
+    elif defect == "no_dri":
+        del encoded[dri:dri + 6]
+    elif defect == "wrong_sequence":
+        encoded[first + 1] = 0xD1
+    elif defect == "missing_marker":
+        last = max(encoded.rfind(bytes((0xFF, marker))) for marker in range(0xD0, 0xD8))
+        del encoded[last:last + 2]
+    elif defect == "extra_marker":
+        encoded[dri + 4:dri + 6] = (dataset.Rows * dataset.Columns).to_bytes(2, "big")
+    else:
+        del encoded[first:first + 2]
+        encoded[start:start] = b"\xff\xd0"
+    path = tmp_path / "invalid.dcm"
+    _write(path, dataset, [bytes(encoded), frames[1]], syntax=GENERAL)
+    block = _frame(path)
+    assert block.state == "error" and message in block.error
+    assert not block.current_emissions
 
 
 @pytest.mark.parametrize("selection", [0, 8])
