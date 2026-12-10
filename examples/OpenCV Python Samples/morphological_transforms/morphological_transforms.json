@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic segmentation patches",
+      "parameters": {
+        "path": "../assets/segmentation_patches.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "open",
+      "type": "cv.morphology",
+      "name": "Opening",
+      "parameters": {
+        "operation": "open",
+        "shape": "ellipse",
+        "kernel": 11,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        329,
+        -255
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "close",
+      "type": "cv.morphology",
+      "name": "Closing",
+      "parameters": {
+        "operation": "close",
+        "shape": "ellipse",
+        "kernel": 11,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        329,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gradient",
+      "type": "cv.morphology",
+      "name": "Morphological gradient",
+      "parameters": {
+        "operation": "gradient",
+        "shape": "ellipse",
+        "kernel": 11,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        329,
+        255
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tophat",
+      "type": "cv.morphology",
+      "name": "Top hat",
+      "parameters": {
+        "operation": "tophat",
+        "shape": "ellipse",
+        "kernel": 11,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        639,
+        -255
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "blackhat",
+      "type": "cv.morphology",
+      "name": "Black hat",
+      "parameters": {
+        "operation": "blackhat",
+        "shape": "ellipse",
+        "kernel": 11,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        639,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Adapted from OpenCV's morphology_2.py (Apache-2.0). Uses an original synthetic scene with a color ramp and a distinct disk.",
+      "parameters": {},
+      "position": [
+        0,
+        -289
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "open",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "close",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "gradient",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "tophat",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "blackhat",
+      "input": "image"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic segmentation patches",
+      "parameters": {
+        "path": "../assets/segmentation_patches.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "seeds",
+      "type": "inspect.watershed_point_seeds",
+      "name": "Point markers",
+      "parameters": {
+        "foreground_points": [
+          [
+            62,
+            80
+          ],
+          [
+            173,
+            82
+          ]
+        ],
+        "background_points": [],
+        "radius": 4,
+        "background_mode": "border"
+      },
+      "position": [
+        329,
+        145
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "foreground_points",
+        "background_points"
+      ],
+      "exposed_outputs": [
+        "markers",
+        "seeds",
+        "preview",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "watershed",
+      "type": "inspect.watershed",
+      "name": "Watershed",
+      "parameters": {
+        "marker_mode": "labels",
+        "connectivity": "8",
+        "output_label": 0,
+        "background_label": 1
+      },
+      "position": [
+        650,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "markers"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "boundaries",
+        "mask",
+        "count",
+        "preview",
+        "regions"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Adapted from OpenCV's watershed.py (Apache-2.0). Uses an original synthetic scene with a color ramp and a distinct disk.",
+      "parameters": {},
+      "position": [
+        0,
+        -289
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "seeds",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "watershed",
+      "input": "image"
+    },
+    {
+      "source": "seeds",
+      "output": "markers",
+      "target": "watershed",
+      "input": "markers"
+    }
+  ]
+}

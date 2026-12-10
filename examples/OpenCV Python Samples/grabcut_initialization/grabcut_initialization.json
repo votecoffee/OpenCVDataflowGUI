@@ -1,0 +1,425 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic segmentation patches",
+      "parameters": {
+        "path": "../assets/segmentation_patches.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "rect",
+      "type": "inspect.grabcut",
+      "name": "Rectangle GrabCut",
+      "parameters": {
+        "mode": "rectangle",
+        "rectangle": [
+          131,
+          40,
+          84,
+          87
+        ],
+        "iterations": 3
+      },
+      "position": [
+        661,
+        -286
+      ],
+      "exposed_inputs": [
+        "image",
+        "markers"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "labels"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "show_rectangle",
+      "type": "cv.bitwise",
+      "name": "Rectangle foreground",
+      "parameters": {
+        "operation": "and"
+      },
+      "position": [
+        999,
+        -286
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "seeds",
+      "type": "inspect.grabcut_mask_seeds",
+      "name": "Assemble GrabCut classes",
+      "parameters": {
+        "unmarked": "probable_background",
+        "emit_preview": true
+      },
+      "position": [
+        661,
+        50
+      ],
+      "exposed_inputs": [
+        "image",
+        "background",
+        "foreground",
+        "probable_foreground"
+      ],
+      "exposed_outputs": [
+        "markers",
+        "counts",
+        "preview"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "probable_foreground",
+      "type": "region.shape",
+      "name": "Probable Foreground",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          131,
+          40,
+          84,
+          87
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        -75
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "foreground",
+      "type": "region.shape",
+      "name": "Foreground",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          164,
+          73,
+          18,
+          18
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        172
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "background",
+      "type": "region.shape",
+      "name": "Background",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          6,
+          6,
+          16,
+          16
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        419
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "guided",
+      "type": "inspect.grabcut",
+      "name": "Guided GrabCut",
+      "parameters": {
+        "mode": "labels",
+        "rectangle": [
+          10,
+          10,
+          100,
+          100
+        ],
+        "iterations": 3
+      },
+      "position": [
+        999,
+        50
+      ],
+      "exposed_inputs": [
+        "image",
+        "markers"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "labels"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "show_guided",
+      "type": "cv.bitwise",
+      "name": "Guided foreground",
+      "parameters": {
+        "operation": "and"
+      },
+      "position": [
+        1330,
+        50
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Adapted from OpenCV's grabcut.py (Apache-2.0). Uses an original synthetic scene with a color ramp and a distinct disk.",
+      "parameters": {},
+      "position": [
+        0,
+        -289
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "rect",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "show_rectangle",
+      "input": "image_a"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "show_rectangle",
+      "input": "image_b"
+    },
+    {
+      "source": "rect",
+      "output": "mask",
+      "target": "show_rectangle",
+      "input": "mask"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "seeds",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "probable_foreground",
+      "input": "image"
+    },
+    {
+      "source": "probable_foreground",
+      "output": "mask",
+      "target": "seeds",
+      "input": "probable_foreground"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "foreground",
+      "input": "image"
+    },
+    {
+      "source": "foreground",
+      "output": "mask",
+      "target": "seeds",
+      "input": "foreground"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "background",
+      "input": "image"
+    },
+    {
+      "source": "background",
+      "output": "mask",
+      "target": "seeds",
+      "input": "background"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "guided",
+      "input": "image"
+    },
+    {
+      "source": "seeds",
+      "output": "markers",
+      "target": "guided",
+      "input": "markers"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "show_guided",
+      "input": "image_a"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "show_guided",
+      "input": "image_b"
+    },
+    {
+      "source": "guided",
+      "output": "mask",
+      "target": "show_guided",
+      "input": "mask"
+    }
+  ]
+}

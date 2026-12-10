@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic segmentation patches",
+      "parameters": {
+        "path": "../assets/segmentation_patches.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gray",
+      "type": "cv.gray",
+      "name": "Grayscale",
+      "parameters": {
+        "algorithm_hint": "default"
+      },
+      "position": [
+        310,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "edges",
+      "type": "cv.canny",
+      "name": "Canny edge seeds",
+      "parameters": {
+        "low": 60,
+        "high": 180,
+        "l2_gradient": false,
+        "aperture": "3"
+      },
+      "position": [
+        620,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "distance",
+      "type": "cv.distance_labels",
+      "name": "Labeled distance transform",
+      "parameters": {
+        "seed_polarity": "nonzero",
+        "label_mode": "components",
+        "distance_type": "l2",
+        "selected_label": 1
+      },
+      "position": [
+        930,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "distance",
+        "labels",
+        "selected_mask",
+        "label_count",
+        "seed_pixel_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Adapted from OpenCV's distrans.py (Apache-2.0). Uses an original synthetic scene with a color ramp and a distinct disk.",
+      "parameters": {},
+      "position": [
+        0,
+        -289
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "gray",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "edges",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "distance",
+      "input": "image"
+    }
+  ]
+}

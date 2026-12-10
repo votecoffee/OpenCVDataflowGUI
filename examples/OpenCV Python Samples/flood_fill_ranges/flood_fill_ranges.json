@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic segmentation patches",
+      "parameters": {
+        "path": "../assets/segmentation_patches.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed",
+      "type": "inspect.flood_fill",
+      "name": "Fixed range",
+      "parameters": {
+        "seed_x": 36,
+        "seed_y": 74,
+        "lower_difference": 3,
+        "upper_difference": 3,
+        "connectivity": "4",
+        "range_mode": "fixed"
+      },
+      "position": [
+        325,
+        -140
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "area",
+        "bounds"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed_painted",
+      "type": "cv.image_arithmetic",
+      "name": "Paint fixed fill",
+      "parameters": {
+        "operation": "add",
+        "scalar": 255,
+        "scale": 1.0,
+        "zero_divisor": "error",
+        "alignment": "same_frame",
+        "output_depth": "same",
+        "preserve_alpha": true
+      },
+      "position": [
+        653,
+        -140
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "scalar_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "floating",
+      "type": "inspect.flood_fill",
+      "name": "Floating range",
+      "parameters": {
+        "seed_x": 36,
+        "seed_y": 74,
+        "lower_difference": 3,
+        "upper_difference": 3,
+        "connectivity": "4",
+        "range_mode": "floating"
+      },
+      "position": [
+        325,
+        140
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "area",
+        "bounds"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "floating_painted",
+      "type": "cv.image_arithmetic",
+      "name": "Paint floating fill",
+      "parameters": {
+        "operation": "add",
+        "scalar": 255,
+        "scale": 1.0,
+        "zero_divisor": "error",
+        "alignment": "same_frame",
+        "output_depth": "same",
+        "preserve_alpha": true
+      },
+      "position": [
+        653,
+        140
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "scalar_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Adapted from OpenCV's floodfill.py (Apache-2.0). Uses an original synthetic scene with a color ramp and a distinct disk.",
+      "parameters": {},
+      "position": [
+        0,
+        -289
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "fixed",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "fixed_painted",
+      "input": "image_a"
+    },
+    {
+      "source": "fixed",
+      "output": "mask",
+      "target": "fixed_painted",
+      "input": "mask"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "floating",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "floating_painted",
+      "input": "image_a"
+    },
+    {
+      "source": "floating",
+      "output": "mask",
+      "target": "floating_painted",
+      "input": "mask"
+    }
+  ]
+}

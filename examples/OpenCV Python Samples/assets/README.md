@@ -38,3 +38,18 @@ MIT license.
 | --- | --- |
 | feature_lines.png | daa70322579c66e47ea902e5e5f3476b9570d3d365ebb3729c5e850b712ac33b |
 | feature_circles.png | e8b154a207ed8eae47ff78fb5c388ecb7d7d4db822f03038ce8a43901e7faba3 |
+
+## Segmentation fixture
+
+[segmentation_patches.png](segmentation_patches.png) is an original
+240 × 160, 8-bit BGR PNG for the segmentation and morphology examples.
+It is distributed under the repository's MIT license.
+
+- At each background pixel, add the same value from the pattern
+  (3x + 5y) modulo 7 minus 3 to each component of BGR (30, 45, 65).
+- For columns 22 through 106 and rows 40 through 117, start with BGR
+  (55, 104, 151) and add floor((x − 22) / 2) to each channel.
+- Draw a solid disk centered at (173, 82) with radius 33 in BGR (55, 173, 80)
+  using OpenCV's default LINE_8 rasterization.
+
+SHA-256 376a5b269cc7a56c490ae5e9985a8a59b7bb09a85498bc310d74cd270dbf872d

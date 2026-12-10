@@ -8,7 +8,7 @@ for coverage and remaining work.
 Open a project from its guide, run the graph, and open a block's **Results** tab
 to inspect its image. The projects run offline on bundled assets, including
 [VisA PCB photos](../assets/showcase/SOURCES.md#visa-pcb-photographs) under
-CC BY 4.0 and [synthetic shape and Hough fixtures](assets/README.md). Each guide names
+CC BY 4.0 and [synthetic shapes and segmentation fixtures](assets/README.md). Each guide names
 the upstream source and explains its substitute inputs and controls.
 
 | Project | Result |
@@ -40,5 +40,10 @@ the upstream source and explains its substitute inputs and controls.
 | [Linear contrast and brightness](basic_linear_gain_bias/README.md) | Apply the same gain and bias to all three color channels with saturation. |
 | [Compare gain, bias and gamma correction](linear_and_gamma_correction/README.md) | Compare absolute linear scaling and a nonlinear gamma curve side by side. |
 | [Sharpen with a matrix mask](matrix_mask_sharpen/README.md) | Compare the cross-shaped sharpening kernel with reflected and zeroed borders. |
+| [Fixed and floating flood fill](flood_fill_ranges/README.md) | Compare seed-relative and neighbor-relative fills on a color ramp. |
+| [GrabCut with rectangles and labeled seeds](grabcut_initialization/README.md) | Compare a rectangle-initialized cut with a cut guided by editable class masks. |
+| [Distance and nearest edge labels](labeled_edge_distance/README.md) | Inspect both the approximate distance to a Canny edge and its nearest component label. |
+| [Watershed with editable seeds](watershed_with_point_seeds/README.md) | Use saved foreground points and a background ring to split two regions. |
+| [Opening, closing, gradient and hats](morphological_transforms/README.md) | Compare all five morphology operations in parallel with the same kernel. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

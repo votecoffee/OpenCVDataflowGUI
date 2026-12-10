@@ -21,8 +21,8 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [demo.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/demo.py) | Pending |
 | [drawing.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/drawing.py) | Pending |
 | [essential_mat_reconstr.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/essential_mat_reconstr.py) | Pending |
-| [floodfill.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/floodfill.py) | Pending |
-| [grabcut.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/grabcut.py) | Pending |
+| [floodfill.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/floodfill.py) | [Fixed and floating flood fill](flood_fill_ranges/README.md) |
+| [grabcut.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/grabcut.py) | [GrabCut with rectangles and labeled seeds](grabcut_initialization/README.md) |
 | [lappyr.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/lappyr.py) | Pending |
 | [macbeth_chart_detection.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/macbeth_chart_detection.py) | Pending |
 | [morphology.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/morphology.py) | Pending |
@@ -37,7 +37,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [snippets/contours.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/contours.py) | Pending |
 | [snippets/dft.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/dft.py) | [DFT snippet and inverse round trip](fourier_roundtrip/README.md) |
 | [snippets/dis_opt_flow.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/dis_opt_flow.py) | Pending |
-| [snippets/distrans.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/distrans.py) | Pending |
+| [snippets/distrans.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/distrans.py) | [Distance and nearest edge labels](labeled_edge_distance/README.md) |
 | [snippets/fitline.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/fitline.py) | Pending |
 | [snippets/houghcircles.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/houghcircles.py) | Pending |
 | [snippets/houghlines.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/houghlines.py) | Pending |
@@ -50,7 +50,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [snippets/squares.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/squares.py) | Pending |
 | [snippets/stitching.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/stitching.py) | Pending |
 | [snippets/texture_flow.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/texture_flow.py) | Pending |
-| [snippets/watershed.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/watershed.py) | Pending |
+| [snippets/watershed.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/watershed.py) | [Watershed with editable seeds](watershed_with_point_seeds/README.md) |
 | [stereo_match.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/stereo_match.py) | Pending |
 | [stitching_detailed.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/stitching_detailed.py) | Pending |
 | [tst_scene_render.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tst_scene_render.py) | Pending scene-rendering demo and synthetic capture helper for video.py |
@@ -106,7 +106,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [tutorial_code/imgProc/hough_line_transform/probabilistic_hough_line_transform.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/imgProc/hough_line_transform/probabilistic_hough_line_transform.py) | Pending |
 | [tutorial_code/imgProc/match_template/match_template.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/imgProc/match_template/match_template.py) | Pending |
 | [tutorial_code/imgProc/morph_lines_detection/morph_lines_detection.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/imgProc/morph_lines_detection/morph_lines_detection.py) | Pending |
-| [tutorial_code/imgProc/opening_closing_hats/morphology_2.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/imgProc/opening_closing_hats/morphology_2.py) | Pending |
+| [tutorial_code/imgProc/opening_closing_hats/morphology_2.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/imgProc/opening_closing_hats/morphology_2.py) | [Opening, closing, gradient and hats](morphological_transforms/README.md) |
 | [tutorial_code/imgProc/threshold/threshold.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/imgProc/threshold/threshold.py) | [Compare all five global threshold modes](threshold_modes/README.md) |
 | [tutorial_code/imgProc/threshold_inRange/threshold_inRange.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/imgProc/threshold_inRange/threshold_inRange.py) | [HSV range thresholding](hsv_in_range/README.md) |
 | [tutorial_code/imgcodecs/animations.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/imgcodecs/animations.py) | Pending |
