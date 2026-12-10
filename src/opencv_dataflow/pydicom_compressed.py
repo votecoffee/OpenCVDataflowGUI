@@ -9,23 +9,23 @@ from .pydicom_rle import check_rle_sample_width, decode_rle_frame, read_rle_item
 
 def supported_stack_syntax(syntax):
     from pydicom.uid import (
-        ExplicitVRBigEndian, ExplicitVRLittleEndian, HTJ2KLossless, HTJ2KLosslessRPCL, ImplicitVRLittleEndian,
+        ExplicitVRBigEndian, ExplicitVRLittleEndian, HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL, ImplicitVRLittleEndian,
         JPEG2000Lossless, JPEGLSLossless, RLELossless,
     )
 
     return syntax in (
-        ExplicitVRBigEndian, ExplicitVRLittleEndian, HTJ2KLossless, HTJ2KLosslessRPCL, ImplicitVRLittleEndian,
+        ExplicitVRBigEndian, ExplicitVRLittleEndian, HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL, ImplicitVRLittleEndian,
         JPEG2000Lossless, JPEGLSLossless, RLELossless,
     )
 
 
 def index_compressed_frames(stream, syntax, options, frame_count):
-    from pydicom.uid import HTJ2KLossless, HTJ2KLosslessRPCL, JPEG2000Lossless, RLELossless
+    from pydicom.uid import HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL, JPEG2000Lossless, RLELossless
 
     if syntax == RLELossless:
         check_rle_sample_width(options["bits_allocated"])
         return [[item] for item in rle_item_ranges(stream, frame_count)]
-    if syntax in (JPEG2000Lossless, HTJ2KLossless, HTJ2KLosslessRPCL):
+    if syntax in (JPEG2000Lossless, HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL):
         return index_jpeg2000_frames(stream, frame_count, options, syntax)
     check_jpegls_options(options)
     return indexed_frame_ranges(stream, frame_count, "JPEG-LS")
@@ -49,11 +49,11 @@ def check_encoded_stack_budget(frames, parameters):
 
 
 def read_compressed_frame(stream, syntax, items, options):
-    from pydicom.uid import HTJ2KLossless, HTJ2KLosslessRPCL, JPEG2000Lossless, RLELossless
+    from pydicom.uid import HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL, JPEG2000Lossless, RLELossless
 
     if syntax == RLELossless:
         item, = items
         return decode_rle_frame(read_rle_item(stream, item, options), options)
-    if syntax in (JPEG2000Lossless, HTJ2KLossless, HTJ2KLosslessRPCL):
+    if syntax in (JPEG2000Lossless, HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL):
         return read_jpeg2000_frame(stream, items, options, syntax=syntax)
     return read_jpegls_frame(stream, items, options)

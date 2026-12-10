@@ -83,6 +83,7 @@ values retain their stored polarity.
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
 | JPEG 2000 Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 1 codestream with the optional GDCM backend |
 | HTJ2K Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 15 codestream with the optional pylibjpeg-openjpeg backend |
+| HTJ2K | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible or irreversible Part 15 codestream with the optional pylibjpeg-openjpeg backend |
 
 For RLE, the block checks item boundaries and Basic or Extended Offset
 Tables when present. It skips the encoded bytes of other frames. **Maximum
@@ -136,6 +137,14 @@ profile requires one fragment per frame, RPCL progression, a tile-length
 table, and a base-resolution width or height of at most 64 pixels. It
 accepts up to 32 ordered tile parts. The frame, volume, classic series, and
 Enhanced concatenation readers return full-resolution samples.
+
+The general **HTJ2K** transfer syntax (`1.2.840.10008.1.2.4.203`) accepts
+reversible codestreams and irreversible codestreams with explicit quantization
+steps for each sub-band. The supported layout uses one DICOM fragment, one tile,
+one tile part, and one quality layer per frame. Decoded values from irreversible
+compression can differ from the original. When present, **Header** and **Planes**
+report the dataset's `compression_history`, including the declared lossy status,
+method, and ratio. These DICOM attributes describe the image's compression history.
 See the [HTJ2K MRI examples](<../examples/Optional packages/pydicom/htj2k/README.md>).
 [DICOM JPEG 2000 and HTJ2K transfer syntaxes](https://dicom.nema.org/Medical/Dicom/current/output/chtml/part05/sect_A.4.4.html) ·
 [DICOM RPCL requirements](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_10.18.html).

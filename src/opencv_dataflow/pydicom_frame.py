@@ -142,7 +142,7 @@ class ReadDicomFrame(DicomFrameSource):
     }
 
     def _read_pixels(self, stream, syntax, outputs):
-        from pydicom.uid import HTJ2KLossless, HTJ2KLosslessRPCL, JPEG2000Lossless, JPEGLSLossless, RLELossless
+        from pydicom.uid import HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL, JPEG2000Lossless, JPEGLSLossless, RLELossless
 
         if not supported_stack_syntax(syntax):
             raise ValidationError("Unsupported DICOM frame transfer syntax", "path")
@@ -168,7 +168,7 @@ class ReadDicomFrame(DicomFrameSource):
             pixels = decode_jpegls_frame(
                 stream, frame_number, frame_count, decode_options, maximum_encoded,
             )
-        elif syntax in (JPEG2000Lossless, HTJ2KLossless, HTJ2KLosslessRPCL):
+        elif syntax in (JPEG2000Lossless, HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL):
             pixels = decode_jpeg2000_frame(
                 stream, frame_number, frame_count, decode_options, maximum_encoded,
                 syntax=syntax,

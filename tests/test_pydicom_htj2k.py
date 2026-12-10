@@ -19,6 +19,8 @@ HTJ2K = EXAMPLE / "htj2k/p40_two_frame_htj2k.dcm"
 SYNTAX = pydicom.uid.HTJ2KLossless
 RPCL = EXAMPLE / "htj2k/p40_two_frame_htj2k_rpcl.dcm"
 RPCL_SYNTAX = pydicom.uid.HTJ2KLosslessRPCL
+LOSSY = EXAMPLE / "htj2k/p40_two_frame_htj2k_lossy.dcm"
+GENERAL_SYNTAX = pydicom.uid.HTJ2K
 
 
 def _require_decoder(syntax=SYNTAX):
@@ -205,14 +207,91 @@ def test_missing_htj2k_plugin_names_the_optional_extra(monkeypatch):
     assert result.state == "error" and 'pip install ".[dicom-htj2k]"' in result.error
 
 
-def test_general_htj2k_transfer_syntax_has_a_separate_contract(tmp_path):
+def test_general_htj2k_also_decodes_a_reversible_codestream(tmp_path):
+    _require_decoder(GENERAL_SYNTAX)
     dataset = pydicom.dcmread(HTJ2K)
     frames = list(pydicom.encaps.generate_frames(dataset.PixelData))
     path = tmp_path / "other_uid.dcm"
-    _write(path, dataset, frames, syntax=pydicom.uid.HTJ2K)
+    _write(path, dataset, frames, syntax=GENERAL_SYNTAX)
     result = _run("input.pydicom_volume", path)
-    assert result.state == "error" and "Unsupported transfer syntax" in result.error
-    assert not result.current_emissions
+    assert result.state == "pass", result.error
+    outputs = result.last_result.outputs
+    expected = pydicom.pixels.pixel_array(NATIVE, raw=True)
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
+    assert "compression_history" not in outputs["header"]
+
+
+def test_saved_lossy_htj2k_example_preserves_decoder_values_and_compression_history(tmp_path):
+    _require_decoder(GENERAL_SYNTAX)
+    saved = tmp_path / "lossy.json"
+    with ProjectSession.open(EXAMPLE / "htj2k/assemble_htj2k_lossy_volume.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        assert session.run()["passed"]
+        outputs = session.graph.blocks["volume"].last_result.outputs
+        reconstructed = sitk.GetArrayFromImage(outputs["image"].image)
+        encoded = pydicom.pixels.pixel_array(LOSSY, raw=True, decoding_plugin="pylibjpeg")
+        original = pydicom.pixels.pixel_array(NATIVE, raw=True)
+        np.testing.assert_array_equal(reconstructed, encoded)
+        error = np.abs(reconstructed.astype(np.int32) - original.astype(np.int32))
+        assert 0 < error.mean() < 12 and error.max() <= 64
+        assert outputs["info"]["grid"]["origin_xyz"] == [116, -123, 82]
+        assert outputs["header"]["transfer_syntax"]["uid"] == GENERAL_SYNTAX
+        history = outputs["header"]["compression_history"]
+        assert history["LossyImageCompression"] == "01"
+        assert history["LossyImageCompressionMethod"] == "ISO_15444_15"
+        assert 10 < float(history["LossyImageCompressionRatio"]) < 11
+        assert all(plane["compression_history"] == history for plane in outputs["planes"])
+
+
+def test_reports_ordered_lossy_history_on_a_native_dicom(tmp_path):
+    dataset = pydicom.dcmread(NATIVE)
+    dataset.LossyImageCompression = "01"
+    dataset.LossyImageCompressionMethod = ["ISO_10918_1", "ISO_15444_15"]
+    dataset.LossyImageCompressionRatio = ["6.50", "10.25"]
+    path = tmp_path / "native_history.dcm"
+    pydicom.dcmwrite(path, dataset, enforce_file_format=True)
+    block = _run("input.pydicom_header", path)
+    assert block.state == "pass", block.error
+    history = block.last_result.outputs["header"]["compression_history"]
+    assert history == {
+        "LossyImageCompression": "01",
+        "LossyImageCompressionMethod": ["ISO_10918_1", "ISO_15444_15"],
+        "LossyImageCompressionRatio": ["6.50", "10.25"],
+    }
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("no_irreversible_capability", "needs reversible monochrome coding"),
+        ("wrong_quantization", "requires an explicit quantization step for each sub-band"),
+        ("lossy_in_lossless_syntax", "requires reversible HT-only, single-set capabilities"),
+        ("split_fragment", "requires one DICOM fragment per frame"),
+    ],
+)
+def test_rejects_inconsistent_lossy_htj2k_before_decoding(tmp_path, monkeypatch, defect, message):
+    from pydicom.pixels import decoders
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Unqualified HTJ2K data reached the decoder")
+
+    fake = SimpleNamespace(available_plugins=("pylibjpeg",), as_array=unexpected)
+    monkeypatch.setattr(decoders, "HTJ2KDecoder", fake)
+    monkeypatch.setattr(decoders, "HTJ2KLosslessDecoder", fake)
+    dataset = pydicom.dcmread(LOSSY)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    encoded = bytearray(second)
+    if defect == "no_irreversible_capability":
+        encoded[encoded.index(b"\xff\x50") + 9] &= ~0x20
+    if defect == "wrong_quantization":
+        encoded[encoded.index(b"\xff\x5c") + 4] = 0x21
+    syntax = SYNTAX if defect == "lossy_in_lossless_syntax" else GENERAL_SYNTAX
+    path = tmp_path / "invalid_lossy.dcm"
+    _write(path, dataset, [first, bytes(encoded)], syntax=syntax, fragments=2 if defect == "split_fragment" else 1)
+    block = _run("input.pydicom_frame", path, frame_number=2)
+    assert block.state == "error" and message in block.error
+    assert not block.current_emissions
 
 
 @pytest.mark.parametrize(

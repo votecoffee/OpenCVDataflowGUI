@@ -17,6 +17,7 @@ _SAMPLE_TAGS = (
     "Rows", "Columns", "SamplesPerPixel", "PhotometricInterpretation", "PlanarConfiguration",
     "BitsAllocated", "BitsStored", "HighBit", "PixelRepresentation",
 )
+_COMPRESSION_TAGS = ("LossyImageCompression", "LossyImageCompressionRatio", "LossyImageCompressionMethod")
 _FRAME_MACROS = (
     ("PlanePositionSequence", (("ImagePositionPatient", 3),)),
     ("PlaneOrientationSequence", (("ImageOrientationPatient", 6),)),
@@ -30,7 +31,7 @@ _FRAME_MACROS = (
 _FRAME_INDICES = ("InStackPositionNumber", "TemporalPositionIndex")
 _FRAME_TAGS = tuple(key for _, fields in _FRAME_MACROS for key, _ in fields)
 _READ_TAGS = (
-    *_INSTANCE_TAGS, *_SAMPLE_TAGS, *_FRAME_TAGS, "NumberOfFrames",
+    *_INSTANCE_TAGS, *_SAMPLE_TAGS, *_COMPRESSION_TAGS, *_FRAME_TAGS, "NumberOfFrames",
     "SharedFunctionalGroupsSequence", "PerFrameFunctionalGroupsSequence", "DimensionIndexSequence",
 )
 
@@ -134,6 +135,19 @@ def _frame_count(dataset):
     return count
 
 
+def _compression_history(dataset):
+    history = {}
+    for keyword in _COMPRESSION_TAGS:
+        value = dataset.get(keyword)
+        if not _present(value):
+            continue
+        if isinstance(value, Sequence) and not isinstance(value, str):
+            history[keyword] = [str(item) for item in value]
+        else:
+            history[keyword] = str(value)
+    return {"compression_history": history} if history else {}
+
+
 def _frame_info(dataset, number):
     frame_count = _frame_count(dataset)
     if not 1 <= number <= frame_count:
@@ -185,6 +199,7 @@ def _frame_info(dataset, number):
         "frame_count": frame_count,
         "attributes": values,
         "provenance": provenance,
+        **_compression_history(dataset),
     }
 
 
@@ -253,6 +268,7 @@ class DicomFileSource(Block):
             "transfer_syntax": {"uid": str(syntax), "name": syntax.name},
             "stored_samples": _stored_samples(dataset),
             "frame_count": _frame_count(dataset),
+            **_compression_history(dataset),
         }
         return dataset, syntax, header
 
