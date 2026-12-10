@@ -57,8 +57,8 @@ runs this workflow with two available MRI series.
 Install `.[pydicom,simpleitk]` and add **Optional packages → pydicom →
 Decode DICOM frame (stored samples)** (`input.pydicom_frame`). Select a
 Part 10 file and set the one-based **Frame number**. The block checks the
-declared pixel layout and reads only the requested frame. **Maximum frame
-MiB** bounds its stored byte count separately from the metadata read limit.
+declared pixel layout and reads the requested frame. **Maximum frame MiB**
+bounds the decoded byte count separately from the metadata read limit.
 
 The **Image** output is a scalar SimpleITK image with one Z plane on the
 patient's LPS grid. Origin is the first voxel center, X follows increasing
@@ -69,14 +69,24 @@ singleton spacing otherwise. **Slice Thickness** remains separate metadata.
 Wire the image to **Review a medical volume plane** or to a compatible
 SimpleITK tool. [DICOM image plane attributes](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.2.html).
 
-The frame preserves signed or unsigned 8-, 16- or 32-bit MONOCHROME1/2
-samples with the declared bit depth. Rescale and window tags remain metadata,
-and MONOCHROME1 sample values retain their stored polarity. The supported
-transfer syntaxes are Implicit VR Little Endian, Explicit VR Little Endian
-and Explicit VR Big Endian. Encapsulated compression, color images,
-bit-packed or floating-point pixels, and assembly of several frames into
-one volume remain outside this source's scope.
-[pydicom decoder API](https://pydicom.github.io/pydicom/3.0/reference/generated/pydicom.pixels.decoders.base.Decoder.html).
+The frame preserves signed or unsigned MONOCHROME1/2 samples with the
+declared bit depth. Rescale and window tags remain metadata, and MONOCHROME1
+values retain their stored polarity.
+
+| Transfer syntax | Sample layout |
+| --- | --- |
+| Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16- or 32-bit monochrome integers |
+| RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
+
+For RLE, the block checks item boundaries and Basic or Extended Offset
+Tables when present. It skips the encoded bytes of other frames. **Maximum
+encoded MiB** limits the selected fragment before the block reads it. Each
+run must fit the declared row and the decoded segments must fill the frame
+before pydicom decodes it. The reader handles up to 65,536 frames per RLE
+instance. JPEG-family transfer syntaxes, color, bit-packed or floating-point
+pixels, and multi-frame volume assembly remain outside this source's scope.
+[DICOM RLE encoding](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.2.html) ·
+[pydicom RLE decoder](https://pydicom.github.io/pydicom/3.0/reference/generated/pydicom.pixels.decoders.RLELosslessDecoder.html).
 
 Try the [PROTEAS examples](<../examples/Optional packages/pydicom/README.md>).
 For a classic single-frame series, use

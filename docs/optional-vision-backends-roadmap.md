@@ -21,7 +21,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-08 | `onnxruntime` | [Standalone CPU inference](onnxruntime-cpu.md) is available for single-image, named multi-input, and batched ONNX blocks, with provider, cold/warm timing, and contract evidence. |
 | VB-09 | `open3d` | CPU [voxel sampling, normals and local ICP](open3d-cloud-tools.md), [mesh component selection](open3d-mesh-tools.md) and [face repair](open3d-mesh-repair.md) are available. |
 | VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
-| VB-11 | `pydicom` | [Directory inventory, series selection, header inspection and native monochrome frame decoding](pydicom-headers.md) are available. Compressed pixels and pydicom-based series assembly remain planned. |
+| VB-11 | `pydicom` | [Directory inventory, series selection, header inspection, and native and RLE monochrome frame decoding](pydicom-headers.md) are available. Additional compressed transfer syntaxes and pydicom-based series assembly remain planned. |
 | VB-12 | `pyrealsense2` | Add recorded and live RGB-D sources with stream calibration and timestamps. |
 | VB-13 | `icecream` or `visual-logging` (`vlogging`) | Evaluate a developer diagnostics adapter for value inspection or image-rich HTML reports. |
 | VB-14 | `rembg` | Produce foreground masks, alpha mattes, and cutouts with a pinned local model. |
@@ -210,13 +210,14 @@ including encoder finalization.
 The [header inspector](pydicom-headers.md) reports stored sample layout,
 transfer syntax and selected frame attributes with shared, per-frame or
 dataset provenance. The [frame decoder](pydicom-headers.md#decode-a-frame-into-simpleitk)
-reads one native monochrome frame to a singleton SimpleITK image on its patient
-grid and preserves stored samples. The [SimpleITK/GDCM source](simpleitk.md#read-a-dicom-series)
+reads one native or RLE Lossless monochrome frame to a singleton SimpleITK
+image on its patient grid and preserves stored samples. The [SimpleITK/GDCM source](simpleitk.md#read-a-dicom-series)
 reads validated single-frame stacks. The [directory inventory](pydicom-headers.md#inventory-a-dicom-directory)
 reports declared instances and frames per series plus identity conflicts.
 Its explicit Series Instance UID can drive the SimpleITK/GDCM source.
 
-Add qualified compressed pixel decoding. Assemble selected frames into
+Qualify additional compressed transfer syntaxes such as JPEG-LS and JPEG
+2000. Assemble selected frames into
 the [SimpleITK physical image contract](simpleitk.md). Order slices by image
 position and orientation, with checks for mixed series, irregular spacing,
 and multi-frame geometry. Keep stored sample values distinct from any

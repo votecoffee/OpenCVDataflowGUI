@@ -30,6 +30,17 @@ signed pixel values. Changing **Frame number** to 1 moves the plane to Z = 82 mm
 opencv-dataflow-api run "examples/Optional packages/pydicom/decode_frame.json" --summary --report dicom-frame-report.json
 ```
 
+## Decode the lossless RLE version
+
+Open [decode_rle_frame.json](decode_rle_frame.json) and choose **Run Once**.
+Frame 2 previews the same 64 × 56 MRI slice at patient Z = 83 mm as the
+native example. The **Header** output reports **RLE Lossless**. The
+transcoded fixture retains the pixel values and selected-frame metadata.
+
+```powershell
+opencv-dataflow-api run "examples/Optional packages/pydicom/decode_rle_frame.json" --summary
+```
+
 ## Inventory and select a series
 
 Install `.[pydicom,simpleitk]` and open [inventory_series.json](inventory_series.json).
@@ -56,5 +67,11 @@ fixture for inspecting those functional groups.
 [License](https://creativecommons.org/licenses/by/4.0/) ·
 [Inspector guide](../../../docs/pydicom-headers.md).
 
-The excerpt's SHA-256 is
-`3a2bb332fde529aa06c44c62af069cc03f6c0cd9fa658894d684efd65419e485`.
+| Fixture | SHA-256 |
+| --- | --- |
+| `p40_two_frame_excerpt.dcm` | `3a2bb332fde529aa06c44c62af069cc03f6c0cd9fa658894d684efd65419e485` |
+| `p40_two_frame_rle.dcm` | `5f22dc65c5c9d16a99b589944d8b7d001774020882d2be413bbba58c6ef936b9` |
+
+The RLE fixture uses the same CC BY 4.0 source pixels and generated frame
+headers, with separate fixture series and SOP Instance UIDs.
+Reproduce it with [make_rle_fixture.py](make_rle_fixture.py) and pydicom 3.0.2.

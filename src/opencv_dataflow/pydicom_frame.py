@@ -1,13 +1,15 @@
-"""Decode one bounded native monochrome DICOM frame onto its patient grid."""
+"""Decode one bounded native or RLE monochrome DICOM frame onto its patient grid."""
 
 import os
 import struct
+from io import BytesIO
 
 import numpy as np
 
 from .core import Port
 from .parameter_validation import NumericRange, ValidationError
 from .pydicom_headers import DicomFileSource
+from .pydicom_rle import read_rle_fragment
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
 
 
@@ -65,15 +67,20 @@ def _pixel_header(stream, syntax, expected_size, bits):
 
 class ReadDicomFrame(DicomFileSource):
     type_id, title = "input.pydicom_frame", "Decode DICOM frame (stored samples)"
-    description = "Decode one native monochrome DICOM frame into a physical SimpleITK image."
+    description = "Decode one native or RLE monochrome DICOM frame into a physical SimpleITK image."
     outputs = (Port("image", "sitk"), *DicomFileSource.outputs)
-    defaults = {**DicomFileSource.defaults, "maximum_frame_mib": 64}
+    defaults = {
+        **DicomFileSource.defaults, "maximum_frame_mib": 64, "maximum_encoded_mib": 32,
+    }
     parameter_ranges = {
-        **DicomFileSource.parameter_ranges, "maximum_frame_mib": NumericRange(1, 128, whole=True),
+        **DicomFileSource.parameter_ranges,
+        "maximum_frame_mib": NumericRange(1, 128, whole=True),
+        "maximum_encoded_mib": NumericRange(1, 64, whole=True),
     }
     parameter_help = {
         **DicomFileSource.parameter_help,
-        "maximum_frame_mib": "Maximum stored byte count for the selected frame before decoding.",
+        "maximum_frame_mib": "Maximum decoded byte count for the selected frame.",
+        "maximum_encoded_mib": "Maximum compressed fragment byte count for an RLE frame.",
     }
     output_help = {
         **DicomFileSource.output_help,
@@ -81,13 +88,19 @@ class ReadDicomFrame(DicomFileSource):
     }
 
     def _read_pixels(self, stream, syntax, outputs):
+        from pydicom.encaps import encapsulate_buffer
         from pydicom.pixels import get_decoder
-        from pydicom.uid import ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian
+        from pydicom.uid import (
+            ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, RLELossless,
+        )
 
-        if syntax not in (ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian):
+        if syntax not in (
+            ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian, RLELossless,
+        ):
             raise ValidationError(
-                "DICOM frame decoding requires an uncompressed native transfer syntax", "path"
+                "DICOM frame decoding supports native or RLE Lossless transfer syntax", "path"
             )
+        is_rle = syntax == RLELossless
         header, frame = outputs["header"], outputs["frame"]
         samples = header["stored_samples"]
         rows, cols = samples["Rows"], samples["Columns"]
@@ -104,8 +117,10 @@ class ReadDicomFrame(DicomFileSource):
             or photometric not in ("MONOCHROME1", "MONOCHROME2")
         ):
             raise ValidationError(
-                "DICOM frame requires native 8-, 16- or 32-bit monochrome integer samples", "path"
+                "DICOM frame requires 8-, 16- or 32-bit monochrome integer samples", "path"
             )
+        if is_rle and bits not in (8, 16):
+            raise ValidationError("DICOM RLE requires 8- or 16-bit monochrome integer samples", "path")
         itemsize = bits // 8
         check_allocation([cols, rows, 1], 1, itemsize)
         frame_bytes = rows * cols * itemsize
@@ -113,14 +128,32 @@ class ReadDicomFrame(DicomFileSource):
             raise ValidationError("DICOM frame exceeds Maximum frame MiB", "maximum_frame_mib")
         attrs = frame["attributes"]
         origin, spacing, direction = _patient_grid(header["instance"], attrs)
-        vr = _pixel_header(stream, syntax, frame_bytes * frame["frame_count"], bits)
         sitk = sitk_module()
-        pixels, _ = get_decoder(syntax).as_array(
-            stream, index=frame["frame_number"] - 1, raw=True, rows=rows, columns=cols,
-            samples_per_pixel=1, photometric_interpretation=photometric, bits_allocated=bits,
-            bits_stored=stored, pixel_representation=representation,
-            number_of_frames=frame["frame_count"], pixel_keyword="PixelData", pixel_vr=vr,
-        )
+        decoder = get_decoder(syntax)
+        decode_options = {
+            "raw": True, "rows": rows, "columns": cols, "samples_per_pixel": 1,
+            "photometric_interpretation": photometric, "bits_allocated": bits,
+            "bits_stored": stored, "pixel_representation": representation, "pixel_keyword": "PixelData",
+        }
+        frame_number, frame_count = frame["frame_number"], frame["frame_count"]
+        if is_rle:
+            encoded = read_rle_fragment(
+                stream, frame_number, frame_count, rows, cols, itemsize,
+                int(self.parameters["maximum_encoded_mib"]) * 1024**2,
+            )
+            # Decode the immutable, checked fragment independently of the source file.
+            with BytesIO(encoded) as fragment:
+                with encapsulate_buffer([fragment]) as pixel_data:
+                    pixels, _ = decoder.as_array(
+                        pixel_data, index=0, number_of_frames=1, pixel_vr="OB",
+                        decoding_plugin="pydicom", **decode_options,
+                    )
+        else:
+            vr = _pixel_header(stream, syntax, frame_bytes * frame_count, bits)
+            pixels, _ = decoder.as_array(
+                stream, index=frame_number - 1, number_of_frames=frame_count,
+                pixel_vr=vr, **decode_options,
+            )
         if (
             pixels.shape != (rows, cols)
             or pixels.dtype.kind != ("i" if representation else "u")
