@@ -108,8 +108,10 @@ JPEG 2000 input must use the Lossless Only transfer syntax
 (`1.2.840.10008.1.2.4.90`). The reader checks signedness, reversible 5/3
 coding and unquantized coefficients. Each frame can have up to 4,096 tiles,
 32 ordered parts per tile, and 32 quality layers. The reader decodes all
-quality layers to recover the stored samples. The codestream uses default
-precincts and zero image and tile origins. Multipart tiles must declare
+quality layers to recover the stored samples. The codestream uses zero image
+and tile origins and can declare custom precinct sizes for each resolution.
+The reader caps custom precinct layouts at 1,048,576 packets per frame.
+Multipart tiles must declare
 their part count in each part header or supply it through a complete tile-length
 table (TLM). The reader checks that every table entry matches the tile index
 and part length before decoding. TLM entries can omit tile indices for an

@@ -142,6 +142,28 @@ def test_decodes_all_quality_layers_from_one_tile_part(tmp_path):
     np.testing.assert_array_equal(sitk.GetArrayFromImage(block.last_result.outputs["image"].image)[0], samples)
 
 
+def test_decodes_rectangular_custom_precincts_on_partial_tiles(tmp_path):
+    pytest.importorskip("gdcm")
+    dataset = pydicom.dcmread(CLASSIC)
+    samples = np.random.default_rng(37).integers(0, 256, size=(55, 73), dtype=np.uint8)
+    with BytesIO() as buffer:
+        Image.fromarray(samples).save(
+            buffer, "JPEG2000", no_jp2=True, irreversible=False, num_resolutions=3,
+            tile_size=(27, 21), codeblock_size=(4, 4), precinct_size=(8, 16), progression="RPCL",
+        )
+        encoded = buffer.getvalue()
+    coding = encoded.index(b"\xff\x52")
+    assert encoded[coding + 4] & 1
+    dataset.Rows, dataset.Columns = samples.shape
+    dataset.BitsAllocated = dataset.BitsStored = 8
+    dataset.HighBit, dataset.PixelRepresentation = 7, 0
+    path = tmp_path / "custom_precincts.dcm"
+    _write(path, dataset, [encoded])
+    block = _run("input.pydicom_frame", path)
+    assert block.state == "pass", block.error
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(block.last_result.outputs["image"].image)[0], samples)
+
+
 @pytest.mark.parametrize(("encoding", "fragments"), [("basic", 2), ("extended", 1)])
 def test_reads_selected_jpeg2000_frame_without_decoding_its_neighbor(tmp_path, encoding, fragments):
     pytest.importorskip("gdcm")
@@ -269,6 +291,39 @@ def test_jpeg2000_rejects_excessive_tile_grid_before_processing_tile_headers():
     struct.pack_into(">6I", encoded, size, 128, 128, 0, 0, 1, 1)
     with pytest.raises(ValidationError, match="exceeds 4096 tiles per frame"):
         _check_codestream(bytes(encoded), {"columns": 128, "rows": 128})
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("short_table", "precinct count does not match"),
+        ("invalid_high_resolution", "Invalid JPEG 2000 precinct size above the coarsest resolution"),
+        ("excessive_packets", "exceed 1,048,576 packets per frame"),
+    ],
+)
+def test_rejects_invalid_custom_precinct_headers(defect, message):
+    first, _ = pydicom.encaps.generate_frames(pydicom.dcmread(JPEG2000).PixelData)
+    encoded = bytearray(first)
+    coding = encoded.index(b"\xff\x52")
+    encoded[coding + 4] |= 1
+    levels = encoded[coding + 9]
+    width, height = 64, 56
+    precincts = b"\x11" * (levels + 1)
+    if defect == "short_table":
+        precincts = precincts[:-1]
+    elif defect == "invalid_high_resolution":
+        precincts = precincts[:-1] + b"\x10"
+    else:
+        width = height = 2048
+        size = encoded.index(b"\xff\x51") + 6
+        struct.pack_into(">6I", encoded, size, width, height, 0, 0, width, height)
+    struct.pack_into(">H", encoded, coding + 2, 12 + len(precincts))
+    encoded[coding + 14:coding + 14] = precincts
+    if encoded.endswith(b"\xff\xd9\0"):
+        encoded.pop()
+    options = {"columns": width, "rows": height, "bits_stored": 16, "pixel_representation": 1}
+    with pytest.raises(ValidationError, match=message):
+        _check_codestream(bytes(encoded), options)
 
 
 def _tile_part_offsets(encoded):

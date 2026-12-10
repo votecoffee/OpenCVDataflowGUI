@@ -10,6 +10,7 @@ from .pydicom_encapsulation import indexed_frame_ranges, read_encoded_frame
 _MAX_TILES = 4096
 _MAX_PARTS_PER_TILE = 32
 _MAX_QUALITY_LAYERS = 32
+_MAX_CUSTOM_PRECINCT_PACKETS = 1_048_576
 
 
 def check_jpeg2000_options(options):
@@ -55,23 +56,58 @@ def _check_size(segment, options):
     precision, signed = (sample & 0x7F) + 1, sample >> 7
     if (precision, signed) != (options["bits_stored"], options["pixel_representation"]):
         raise ValidationError("JPEG 2000 codestream precision or signedness differs from DICOM", "path")
-    return tile_count, min(tile_width, tile_height).bit_length() - 1
+    return (width, height), (tile_width, tile_height), tile_count
 
 
-def _check_coding(segment, max_levels):
-    if len(segment) != 10:
-        raise ValidationError("JPEG 2000 needs default precinct dimensions", "path")
+def _axis_precincts(length, tile_length, scale, step):
+    count = 0
+    for tile_start in range(0, length, tile_length):
+        start = (tile_start + scale - 1) // scale
+        end = (min(tile_start + tile_length, length) + scale - 1) // scale
+        if start < end:
+            count += (end + step - 1) // step - start // step
+    return count
+
+
+def _check_precincts(precincts, image_size, tile_size, layers):
+    packets = 0
+    width, height = image_size
+    tile_width, tile_height = tile_size
+    for resolution, spec in enumerate(precincts):
+        x_exponent, y_exponent = spec & 0x0F, spec >> 4
+        if resolution and (x_exponent == 0 or y_exponent == 0):
+            raise ValidationError("Invalid JPEG 2000 precinct size above the coarsest resolution", "path")
+        scale = 1 << (len(precincts) - 1 - resolution)
+        x_count = _axis_precincts(width, tile_width, scale, 1 << x_exponent)
+        y_count = _axis_precincts(height, tile_height, scale, 1 << y_exponent)
+        # The rectangular tile grid contains every combination of the axis intervals.
+        packets += x_count * y_count * layers
+        if packets > _MAX_CUSTOM_PRECINCT_PACKETS:
+            raise ValidationError(
+                f"JPEG 2000 custom precincts exceed {_MAX_CUSTOM_PRECINCT_PACKETS:,} packets per frame",
+                "path",
+            )
+
+
+def _check_coding(segment, image_size, tile_size):
+    if len(segment) < 10:
+        raise ValidationError("JPEG 2000 coding parameters are truncated", "path")
     flags, progression, layers, transform_components, levels, block_x, block_y, style, wavelet = (
-        struct.unpack(">BBHBBBBBB", segment)
+        struct.unpack_from(">BBHBBBBBB", segment)
     )
     if transform_components != 0 or wavelet != 1:
         raise ValidationError("JPEG 2000 needs reversible monochrome coding", "path")
     if not 1 <= layers <= _MAX_QUALITY_LAYERS:
         raise ValidationError(f"JPEG 2000 needs 1–{_MAX_QUALITY_LAYERS} quality layers", "path")
-    if flags & ~0x06 or progression > 4 or style & ~0x3F or block_x + block_y > 8:
+    if flags & ~0x07 or progression > 4 or style & ~0x3F or block_x + block_y > 8:
         raise ValidationError("JPEG 2000 needs a baseline coding style", "path")
-    if levels > max_levels:
+    if levels >= min(tile_size).bit_length():
         raise ValidationError("JPEG 2000 decomposition exceeds its tile dimensions", "path")
+    precincts = segment[10:]
+    if len(precincts) != (levels + 1 if flags & 1 else 0):
+        raise ValidationError("JPEG 2000 precinct count does not match its coding parameters", "path")
+    if precincts:
+        _check_precincts(precincts, image_size, tile_size, layers)
     return levels
 
 
@@ -173,14 +209,14 @@ def _check_codestream(encoded, options):
     marker, segment, position = _marker_segment(encoded, 2, end)
     if marker != 0x51:
         raise ValidationError("JPEG 2000 codestream needs an image size marker", "path")
-    tile_count, max_levels = _check_size(segment, options)
+    image_size, tile_size, tile_count = _check_size(segment, options)
 
     levels = quantization = None
     length_segments = {}
     while position < end and encoded[position:position + 2] != b"\xff\x90":
         marker, segment, position = _marker_segment(encoded, position, end)
         if marker == 0x52 and levels is None:
-            levels = _check_coding(segment, max_levels)
+            levels = _check_coding(segment, image_size, tile_size)
         elif marker == 0x5C and quantization is None:
             quantization = segment
         elif marker == 0x55:
