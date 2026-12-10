@@ -1,0 +1,406 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "reference",
+      "type": "input.file",
+      "name": "Frontal reference",
+      "parameters": {
+        "path": "../../opencv tools/chessboard_quality/assets/checkerboard.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "oblique",
+      "type": "cv.warp_perspective",
+      "name": "Generate oblique view",
+      "parameters": {
+        "matrix": [
+          [
+            0.8212064449743506,
+            0.011965351530543995,
+            18.0
+          ],
+          [
+            -0.022374253924461324,
+            0.8268695804892608,
+            16.0
+          ],
+          [
+            -0.000185815683116412,
+            -8.963321361005276e-05,
+            1.0
+          ]
+        ],
+        "width": 0,
+        "height": 0,
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 216,
+        "inverse_map": false
+      },
+      "position": [
+        295,
+        260
+      ],
+      "exposed_inputs": [
+        "image",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference_grid",
+      "type": "calibration.grid",
+      "name": "Find frontal corners (9 x 6)",
+      "parameters": {
+        "detector": "classic",
+        "normalize": true,
+        "exhaustive": true,
+        "accuracy": false,
+        "adaptive_threshold": true,
+        "fast_check": false,
+        "subpixel_window": 5,
+        "subpixel_iterations": 30,
+        "subpixel_epsilon": 0.001,
+        "circle_polarity": "dark",
+        "circle_clustering": false,
+        "circle_max_rectified_distance": 0.5,
+        "circle_min_area": 25.0,
+        "circle_max_area": 5000.0,
+        "circle_min_distance": 10.0,
+        "circle_min_threshold": 50.0,
+        "circle_max_threshold": 220.0,
+        "circle_threshold_step": 10.0,
+        "circle_min_repeatability": 2,
+        "circle_min_circularity": 0.0,
+        "circle_min_convexity": 0.95,
+        "circle_min_inertia_ratio": 0.1,
+        "columns": 9,
+        "rows": 6,
+        "spacing": 10.0,
+        "units": "mm",
+        "origin_column": 0,
+        "origin_row": 0,
+        "reverse_order": false,
+        "max_error": 1.0
+      },
+      "position": [
+        570,
+        -10
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mapping",
+        "corners",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "oblique_grid",
+      "type": "calibration.grid",
+      "name": "Find oblique corners (9 x 6)",
+      "parameters": {
+        "detector": "classic",
+        "normalize": true,
+        "exhaustive": true,
+        "accuracy": false,
+        "adaptive_threshold": true,
+        "fast_check": false,
+        "subpixel_window": 5,
+        "subpixel_iterations": 30,
+        "subpixel_epsilon": 0.001,
+        "circle_polarity": "dark",
+        "circle_clustering": false,
+        "circle_max_rectified_distance": 0.5,
+        "circle_min_area": 25.0,
+        "circle_max_area": 5000.0,
+        "circle_min_distance": 10.0,
+        "circle_min_threshold": 50.0,
+        "circle_max_threshold": 220.0,
+        "circle_threshold_step": 10.0,
+        "circle_min_repeatability": 2,
+        "circle_min_circularity": 0.0,
+        "circle_min_convexity": 0.95,
+        "circle_min_inertia_ratio": 0.1,
+        "columns": 9,
+        "rows": 6,
+        "spacing": 10.0,
+        "units": "mm",
+        "origin_column": 0,
+        "origin_row": 0,
+        "reverse_order": false,
+        "max_error": 1.0
+      },
+      "position": [
+        570,
+        260
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mapping",
+        "corners",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "pair",
+      "type": "inspect.pair_ordered_points",
+      "name": "Pair common grid corners",
+      "parameters": {},
+      "position": [
+        865,
+        105
+      ],
+      "exposed_inputs": [
+        "query_image",
+        "train_image",
+        "query_points",
+        "train_points"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fit",
+      "type": "inspect.homography",
+      "name": "Fit oblique to reference",
+      "parameters": {
+        "ransac_pixels": 3.0,
+        "min_inliers": 54,
+        "min_inlier_ratio": 1.0,
+        "method": "direct",
+        "max_iterations": 2000,
+        "confidence": 0.995
+      },
+      "position": [
+        1160,
+        105
+      ],
+      "exposed_inputs": [
+        "matches"
+      ],
+      "exposed_outputs": [
+        "transform",
+        "inliers"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "restore",
+      "type": "cv.warp_perspective",
+      "name": "Restore frontal view",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "width": 384,
+        "height": 288,
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 216,
+        "inverse_map": false
+      },
+      "position": [
+        1460,
+        260
+      ],
+      "exposed_inputs": [
+        "image",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "inspect.review_matches",
+      "name": "Review 54 correspondences",
+      "parameters": {
+        "show": "inliers",
+        "max_pairs": 54,
+        "gap": 16,
+        "line_width": 1,
+        "endpoints": true
+      },
+      "position": [
+        1460,
+        -25
+      ],
+      "exposed_inputs": [
+        "query_image",
+        "train_image",
+        "matches",
+        "fit"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "canvas",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and image credits",
+      "description": "Adapted from OpenCV's perspective_correction.py (Apache-2.0). The frontal image is the repository's synthetic chessboard. This graph creates the oblique view from a known warp.",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "oblique",
+      "input": "image"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "reference_grid",
+      "input": "image"
+    },
+    {
+      "source": "oblique",
+      "output": "image",
+      "target": "oblique_grid",
+      "input": "image"
+    },
+    {
+      "source": "oblique",
+      "output": "image",
+      "target": "pair",
+      "input": "query_image"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "pair",
+      "input": "train_image"
+    },
+    {
+      "source": "oblique_grid",
+      "output": "corners",
+      "target": "pair",
+      "input": "query_points"
+    },
+    {
+      "source": "reference_grid",
+      "output": "corners",
+      "target": "pair",
+      "input": "train_points"
+    },
+    {
+      "source": "pair",
+      "output": "matches",
+      "target": "fit",
+      "input": "matches"
+    },
+    {
+      "source": "oblique",
+      "output": "image",
+      "target": "restore",
+      "input": "image"
+    },
+    {
+      "source": "fit",
+      "output": "transform",
+      "target": "restore",
+      "input": "transform"
+    },
+    {
+      "source": "oblique",
+      "output": "image",
+      "target": "review",
+      "input": "query_image"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "review",
+      "input": "train_image"
+    },
+    {
+      "source": "pair",
+      "output": "matches",
+      "target": "review",
+      "input": "matches"
+    },
+    {
+      "source": "fit",
+      "output": "transform",
+      "target": "review",
+      "input": "fit"
+    }
+  ]
+}

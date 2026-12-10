@@ -6,7 +6,7 @@ from .core import Block, Port, Result
 from .features import overlay_image
 from .graphics_layers import GraphicDrawing, draw_object, graphic_object
 from .parameter_validation import NumericRange, ValidationError
-from .payloads import frame
+from .payloads import ValuePacket, frame, require_same_frame
 from .result_graphics import ACCEPTED, REJECTED
 
 _UNCLASSIFIED = (60, 220, 255)
@@ -55,6 +55,49 @@ def fit_inliers(fit, count, query_size, train_size):
     ):
         raise ValidationError("Fit must contain one boolean inlier entry per match")
     return np.asarray(mask, dtype=bool)
+
+
+class PairOrderedPoints(Block):
+    """Build registration matches from point lists with known correspondence order."""
+
+    type_id, title = "inspect.pair_ordered_points", "Pair ordered image points"
+    category, block_type, subtype = "Inspection", "Inspection", "Registration"
+    inputs = (
+        Port("query_image"), Port("train_image"),
+        Port("query_points", "data"), Port("train_points", "data"),
+    )
+    outputs = (Port("matches", "data"), Port("count", "number"))
+    input_help = {
+        "query_image": "Source image whose pixel grid contains the query points.",
+        "train_image": "Target image whose pixel grid contains the train points.",
+        "query_points": "Source [x, y] pixels in the same correspondence order as train points.",
+        "train_points": "Target [x, y] pixels in the same correspondence order as query points.",
+    }
+    process_inputs_readonly = True
+
+    def process(self, inputs):
+        matches = {}
+        for role in ("query", "train"):
+            image_key, points_key = f"{role}_image", f"{role}_points"
+            try:
+                require_same_frame(
+                    (ValuePacket(inputs[key], self.input_payloads[key])
+                     for key in (image_key, points_key)),
+                    message=f"{role.title()} points and image use different coordinate frames",
+                )
+            except ValueError as exc:
+                raise ValidationError(str(exc), points_key) from exc
+            height, width = inputs[image_key].shape[:2]
+            matches[f"{role}_size"] = [width, height]
+            matches[points_key] = inputs[points_key]
+        query, train = paired_points(matches, matches["query_size"], matches["train_size"])
+        matches.update(query_points=query.tolist(), train_points=train.tolist())
+        return Result(
+            {"matches": matches, "count": len(query)},
+            # A correspondence record refers to two grids.
+            payloads={"matches": {}, "count": {}},
+            message=f"{len(query)} ordered point pairs",
+        )
 
 
 class ReviewFeatureMatches(Block):

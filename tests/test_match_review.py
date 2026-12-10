@@ -21,6 +21,43 @@ def views():
     return query, train, matches
 
 
+def test_pair_ordered_points_keeps_correspondences_and_ticket():
+    query, train, matches = views()
+    query_frame = frame(matches["query_size"], "query")
+    train_frame = frame(matches["train_size"], "train")
+    ticket = TicketClock().issue("scene")
+    block = builtin_registry().create("inspect.pair_ordered_points")
+    result = block.execute({
+        "query_image": ValuePacket(query, {"spatial": query_frame, "ticket": ticket}),
+        "train_image": ValuePacket(train, {"spatial": train_frame, "ticket": ticket}),
+        "query_points": ValuePacket(matches["query_points"], {"spatial": query_frame}),
+        "train_points": ValuePacket(matches["train_points"], {"spatial": train_frame}),
+    })
+    assert result is not None, block.error
+    assert result.outputs["count"] == 2
+    assert result.outputs["matches"] == matches
+    assert result.payloads["matches"]["ticket"] == ticket
+    assert "spatial" not in result.payloads["matches"]
+
+
+def test_pair_ordered_points_rejects_mismatched_count_bounds_and_frame():
+    query, train, matches = views()
+    block = builtin_registry().create("inspect.pair_ordered_points")
+    inputs = {
+        "query_image": ValuePacket(query, {"spatial": frame(matches["query_size"], "query")}),
+        "train_image": train, "query_points": matches["query_points"],
+        "train_points": matches["train_points"],
+    }
+    assert block.execute({**inputs, "train_points": [[9, 23]]}) is None
+    assert "counts must match" in block.error
+    assert block.execute({**inputs, "train_points": [[8, 12], [65, 23]]}) is None
+    assert "inside their image" in block.error
+    wrong_grid = ValuePacket(matches["query_points"], {"spatial": frame([50, 32], "other")})
+    assert block.execute({**inputs, "query_points": wrong_grid}) is None
+    assert "different coordinate frames" in block.error
+    assert block.execute(inputs) is not None, block.error
+
+
 def test_match_layers_render_and_compose_in_the_output_frame():
     query, train, matches = views()
     ticket = TicketClock().issue("query")

@@ -48,5 +48,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Compare template matching methods](template_matching_methods/README.md) | Compare six native methods and a masked squared-difference search. |
 | [Correlate a selected image patch](patch_correlation_map/README.md) | Turn a saved crop into a template and inspect its thresholded correlation map. |
 | [AKAZE matches and a known homography](akaze_homography_check/README.md) | Run the two-neighbor Hamming ratio test and check reprojection against an independent warp. |
+| [Chessboard perspective correction](chessboard_perspective_correction/README.md) | Pair 54 detected corners, fit a homography, and restore an oblique image to the reference grid. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

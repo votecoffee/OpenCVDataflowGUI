@@ -8815,6 +8815,22 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `max_contrast` | `0.0` |  |
 | `contrast_offset` | `2.0` | Sample this far beyond half band width on each side for contrast. |
 
+## Pair ordered image points (`inspect.pair_ordered_points`)
+
+Inspection / Registration
+
+Inputs: `query_image` (image), `train_image` (image), `query_points` (data), `train_points` (data).
+
+Input `query_image` — Source image whose pixel grid contains the query points.
+
+Input `train_image` — Target image whose pixel grid contains the train points.
+
+Input `query_points` — Source [x, y] pixels in the same correspondence order as train points.
+
+Input `train_points` — Target [x, y] pixels in the same correspondence order as query points.
+
+No configurable algorithm parameters.
+
 ## Inspect path continuity (`inspect.path_continuity`)
 
 Inspection / Measurements
