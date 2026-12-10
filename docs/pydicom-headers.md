@@ -1,4 +1,4 @@
-# Inspect DICOM headers and frames with pydicom
+# Inventory DICOM series, inspect headers and decode frames
 
 Install the optional package in the application environment from the repository
 root.
@@ -25,6 +25,32 @@ that selection. Absent values are omitted. Rescale and window values are
 reported as declared metadata. Patient names, patient IDs and arbitrary
 private tags are outside the output field list. Instance UIDs can still
 identify a study. [DICOM functional groups](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.html).
+
+## Inventory a DICOM directory
+
+Add **Optional packages → pydicom → Inventory DICOM image series**
+(`input.pydicom_inventory`). Set **Directory** and run with **Series uid**
+blank to list the Series Instance UIDs in **Catalog**. The scan examines
+regular files in that folder regardless of extension and skips subfolders
+and links. It reads a small set of Part 10 header fields before pixel data.
+**Maximum entries** applies to all directory entries. **Maximum header MiB**
+limits the metadata parser's offsets for each file.
+[DICOM General Series Module](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_c.7.3.html#sect_C.7.3.1).
+
+The catalog reports image instance and declared frame counts separately.
+Rejected headers have a count and up to 32 example filenames and reasons.
+A series is selectable when its instances identify one study and their SOP
+Instance UIDs are unique across the scan. Copy a Series Instance UID into
+**Series uid** to emit that UID and a **Selected** member list in filename
+order. The member list can contain both single-frame and multi-frame files.
+The inventory does not check pixel availability or geometry, and filenames
+and identifiers can still identify a study.
+
+For a classic stack, wire **Series uid** into **Read DICOM series** and set
+both blocks to the same folder. The reader uses its own geometry checks and
+determines the physical slice order. The
+[PROTEAS inventory example](<../examples/Optional packages/pydicom/inventory_series.json>)
+runs this workflow with two available MRI series.
 
 ## Decode a frame into SimpleITK
 

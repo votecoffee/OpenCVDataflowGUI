@@ -9195,6 +9195,21 @@ Ticket mode and fixed value are common inspector controls.
 | `frame_number` | `1` | Value must be a whole number between 1 and 2.14748e+09. One-based source frame for shared and per-frame metadata lookup. |
 | `maximum_header_mib` | `8` | Value must be a whole number between 1 and 32. Maximum file offset the metadata parser can read or skip to. |
 
+## Inventory DICOM image series (`input.pydicom_inventory`)
+
+Input / Medical files
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `directory` | `""` | Folder of local Part 10 files. Searches this folder only, regardless of extension. |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `series_uid` | `""` | Copy a Series Instance UID from Catalog. A blank value lists only. |
+| `maximum_entries` | `2048` | Value must be a whole number between 1 and 4096. Maximum directory entries visited, including ignored entries. |
+| `maximum_header_mib` | `2` | Value must be a whole number between 1 and 32. Maximum file offset reachable by the metadata parser for each file. |
+
 ## Generate random image (`input.random_image`)
 
 Input / Synthetic
@@ -9419,6 +9434,10 @@ Input / I/O
 
 Ticket terminals: optional `ticket` data input and `ticket` data output.
 Ticket mode and fixed value are common inspector controls.
+
+Inputs: `series_uid` (data, optional).
+
+Input `series_uid` — Select a series from the configured folder, overriding the parameter.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |

@@ -27,6 +27,7 @@ PACKAGE_BY_TOOL = {
     "inspect.pupil_apriltags": "Pupil AprilTags",
     "input.pydicom_header": "pydicom",
     "input.pydicom_frame": "pydicom",
+    "input.pydicom_inventory": "pydicom",
     "input.geotiff": "Rasterio",
     "output.geotiff": "Rasterio",
     "cv.tesseract_ocr": "Tesseract",

@@ -81,7 +81,10 @@ Set **Directory** on **Read DICOM series**. A folder with one series
 can use a blank **Series UID**. When several series are found, the
 source lists their UIDs in **Info** and waits for an explicit choice
 before producing an image. Paste the desired Series Instance UID and
-run again. Relative paths use the project folder by default.
+run again. You can also wire **Series uid** from the [pydicom inventory
+block](pydicom-headers.md#inventory-a-dicom-directory) in the same folder.
+A wired UID takes precedence over the parameter. Relative paths use the
+project folder by default.
 
 GDCM orders the single-frame files by their physical slice positions.
 The reader checks the study, series and frame identities, sample

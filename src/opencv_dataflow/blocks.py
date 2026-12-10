@@ -1027,6 +1027,7 @@ def builtin_registry():
     from .simpleitk_blocks import SIMPLEITK_BLOCKS
     from .pydicom_frame import ReadDicomFrame
     from .pydicom_headers import InspectDicomHeader
+    from .pydicom_inventory import InventoryDicomSeries
     from .skeleton import PruneSkeleton, Skeletonize
     from .active_contours import ActiveContour, ChanVese
     from .morphological_contours import (
@@ -1644,6 +1645,7 @@ def builtin_registry():
         *SIMPLEITK_BLOCKS,
         InspectDicomHeader,
         ReadDicomFrame,
+        InventoryDicomSeries,
         ForegroundDebounce,
         StabilizeCameraMotion,
         StabilizeRecordedSequence,

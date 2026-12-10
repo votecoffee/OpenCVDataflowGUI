@@ -71,7 +71,7 @@ class _HeaderWindow:
         return self.stream.read(size)
 
 
-def _read_header(stream, limit):
+def _read_header(stream, limit, *, tags=_READ_TAGS):
     from pydicom.datadict import tag_for_keyword
     from pydicom.filereader import read_dataset, read_preamble
 
@@ -91,7 +91,7 @@ def _read_header(stream, limit):
     dataset = read_dataset(
         header, is_implicit_VR=syntax.is_implicit_VR, is_little_endian=syntax.is_little_endian,
         stop_when=lambda tag, *_: tag.group >= 0x7FE0,
-        specific_tags=[tag_for_keyword(name) for name in _READ_TAGS],
+        specific_tags=[tag_for_keyword(name) for name in tags],
     )
     for name in ("SOPClassUID", "SOPInstanceUID"):
         uid = dataset.get(name)
@@ -126,10 +126,15 @@ def _numeric_field(raw, count, name):
     return result[0] if len(result) == 1 else result
 
 
-def _frame_info(dataset, number):
-    frame_count = int(dataset.get("NumberOfFrames", 1))
-    if frame_count < 1:
+def _frame_count(dataset):
+    count = int(dataset.get("NumberOfFrames", 1))
+    if count < 1:
         raise ValidationError("DICOM Number of Frames must be positive", "path")
+    return count
+
+
+def _frame_info(dataset, number):
+    frame_count = _frame_count(dataset)
     if not 1 <= number <= frame_count:
         raise ValidationError(f"Frame number must be in 1–{frame_count}", "frame_number")
     frames = dataset.get("PerFrameFunctionalGroupsSequence")

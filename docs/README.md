@@ -106,7 +106,7 @@
 | Labeled boxes, class-aware IoU matches, precision/recall/AP and detector reports | [Detector evaluation](detector-evaluation.md) |
 | Explicit ONNX engine dispatch, immutable snapshots and import evidence | [ONNX engine loading](onnx-engine-loading.md) |
 | Standalone CPU provider for ONNX, named inputs, dynamic batches and cache receipts | [ONNX Runtime CPU](onnxruntime-cpu.md) |
-| Inspect DICOM Part 10 headers or decode a selected monochrome frame on its physical grid | [pydicom header inspection and frame decoding](pydicom-headers.md) |
+| Inventory DICOM series, inspect Part 10 headers, and decode native monochrome frames on their physical grids | [pydicom tools](pydicom-headers.md) |
 | Open3D sampling, normals, ICP registration and pose checks | [Open3D cloud tools](open3d-cloud-tools.md) |
 | Open3D mesh component areas, fragment removal and original row mapping | [Open3D mesh components](open3d-mesh-tools.md) |
 | Open3D duplicate faces, winding repair and vertex normals | [Open3D mesh repair](open3d-mesh-repair.md) |

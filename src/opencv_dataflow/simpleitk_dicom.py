@@ -190,6 +190,8 @@ class ReadDicomSeries(Block):
     type_id, title = "input.simpleitk_dicom_series", "Read DICOM series"
     category, block_type, subtype = "SimpleITK", "Input", "I/O"
     description = "Load one checked DICOM stack as a physical SimpleITK volume."
+    inputs = (Port("series_uid", "data", required=False, required_when_connected=True),)
+    input_help = {"series_uid": "Select a series from the configured folder, overriding the parameter."}
     outputs = (Port("image", "sitk"), Port("info", "data"), Port("slices", "data"))
     defaults = {
         "directory": "",
@@ -260,8 +262,10 @@ class ReadDicomSeries(Block):
     def process(self, inputs):
         sitk = sitk_module()
         directory = self._directory()
+        uid = inputs.get("series_uid", self.parameters["series_uid"])
+        if "series_uid" in inputs and not _is_uid(uid):
+            raise ValidationError("Wired series_uid must be a DICOM Series Instance UID", "series_uid")
         uids = sorted(sitk.ImageSeriesReader.GetGDCMSeriesIDs(str(directory)))
-        uid = self.parameters["series_uid"]
         if not uids or (uid and uid not in uids):
             return self._without_volume(uids, "dicom_series_not_found", "DICOM series not found")
         if not uid and len(uids) != 1:
