@@ -15,6 +15,7 @@ pydicom = pytest.importorskip("pydicom")
 sitk = pytest.importorskip("SimpleITK")
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples/Optional packages/pydicom/jpeg_baseline"
 VOLUME = EXAMPLE / "color_swatches_volume.dcm"
+NATIVE = EXAMPLE.parent / "native_rgb/native_planar_rgb_volume.dcm"
 KINDS = ("volume", "series", "concatenation")
 
 
@@ -54,7 +55,10 @@ def _write_parts(directory, dataset, frames, kind, *, mixed_colors=False):
             part.ConcatenationFrameOffsetNumber = index
             part.InConcatenationNumber = index + 1
             part.InConcatenationTotalNumber = 2
-        part.PixelData = pydicom.encaps.encapsulate([frame_data], fragments_per_frame=2)
+        if part.file_meta.TransferSyntaxUID.is_encapsulated:
+            part.PixelData = pydicom.encaps.encapsulate([frame_data], fragments_per_frame=2)
+        else:
+            part.PixelData = frame_data
         pydicom.dcmwrite(directory / f"part_{index}.dcm", part, enforce_file_format=True)
 
 
@@ -82,15 +86,15 @@ def _run(directory, kind, dataset, frames, *, volume_limit=64, mixed_colors=Fals
     return block
 
 
-def _assert_stack(outputs, expected):
+def _assert_stack(outputs, expected, *, source_color="YBR_FULL_422", sample_domain="decoded_rgb"):
     volume = outputs["image"].image
     assert volume.GetNumberOfComponentsPerPixel() == 3
     assert volume.GetSize() == (75, 51, 2)
     assert volume.TransformIndexToPhysicalPoint((2, 4, 1)) == (41, -22, 14.5)
     np.testing.assert_array_equal(sitk.GetArrayFromImage(volume), expected)
     info = outputs["info"]
-    assert info["sample_domain"] == "decoded_rgb"
-    assert info["source_photometric_interpretation"] == "YBR_FULL_422"
+    assert info["sample_domain"] == sample_domain
+    assert info["source_photometric_interpretation"] == source_color
     assert info["decoded_photometric_interpretation"] == "RGB"
     assert info["grid"]["spacing_xyz"] == [0.5, 0.75, 2.5]
     assert [plane["z_index"] for plane in outputs["planes"]] == [0, 1]
@@ -123,6 +127,22 @@ def test_color_parts_reassemble_in_physical_order(tmp_path, kind):
     assert [p["filename"] for p in outputs["planes"]] == ["part_1.dcm", "part_0.dcm"]
     if kind == "concatenation":
         assert [p["concatenation_frame_number"] for p in outputs["planes"]] == [2, 1]
+
+
+@pytest.mark.parametrize("kind", ["series", "concatenation"])
+def test_native_planar_color_parts_preserve_original_samples(tmp_path, kind):
+    dataset = pydicom.dcmread(NATIVE)
+    width = dataset.Rows * dataset.Columns * dataset.SamplesPerPixel
+    frames = [dataset.PixelData[:width], dataset.PixelData[width:]]
+    block = _run(tmp_path, kind, dataset, frames)
+    assert block.state == "pass", block.error
+    outputs = block.last_result.outputs
+    source = np.frombuffer(dataset.PixelData, dtype=np.uint8).reshape(2, 3, 51, 75)
+    _assert_stack(
+        outputs, source[::-1].transpose(0, 2, 3, 1), source_color="RGB", sample_domain="stored",
+    )
+    assert outputs["info"]["source_planar_configuration"] == 1
+    assert [p["filename"] for p in outputs["planes"]] == ["part_1.dcm", "part_0.dcm"]
 
 
 @pytest.mark.parametrize("kind", KINDS)

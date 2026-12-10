@@ -75,8 +75,10 @@ def _pixel_header(stream, syntax, expected_size, bits):
 def _sample_options(samples, syntax):
     from pydicom.uid import JPEGBaseline8Bit
 
-    if syntax == JPEGBaseline8Bit and samples.get("SamplesPerPixel") == 3:
-        return _jpeg_color_options(samples)
+    if samples.get("SamplesPerPixel") == 3 and (
+        not syntax.is_encapsulated or syntax == JPEGBaseline8Bit
+    ):
+        return _color_sample_options(samples, compressed=syntax.is_encapsulated)
     rows, cols = samples["Rows"], samples["Columns"]
     bits = samples.get("BitsAllocated", 0)
     stored = samples.get("BitsStored", 0)
@@ -100,32 +102,39 @@ def _sample_options(samples, syntax):
     }
 
 
-def _jpeg_color_options(samples):
+def _color_sample_options(samples, *, compressed):
     photometric = samples.get("PhotometricInterpretation")
+    planar = samples.get("PlanarConfiguration")
     layout = tuple(samples.get(key) for key in (
         "BitsAllocated", "BitsStored", "HighBit", "PixelRepresentation"
     ))
-    if (
-        photometric not in ("YBR_FULL_422", "RGB")
-        or samples.get("PlanarConfiguration") != 0
-        or layout != (8, 8, 7, 0)
-    ):
+    if compressed:
+        if photometric not in ("YBR_FULL_422", "RGB") or planar != 0 or layout != (8, 8, 7, 0):
+            raise ValidationError(
+                "Use unsigned 8-bit RGB or YBR_FULL_422 with Planar Configuration 0 for JPEG Baseline",
+                "path",
+            )
+    elif photometric != "RGB" or planar not in (0, 1) or layout != (8, 8, 7, 0):
         raise ValidationError(
-            "Use unsigned 8-bit RGB or YBR_FULL_422 with Planar Configuration 0 for JPEG Baseline",
+            "Native DICOM color needs unsigned 8-bit RGB with Planar Configuration 0 or 1",
             "path",
         )
-    return {
+    options = {
         "rows": samples["Rows"], "columns": samples["Columns"], "samples_per_pixel": 3,
         "photometric_interpretation": photometric,
         "bits_allocated": 8, "bits_stored": 8, "pixel_representation": 0,
     }
+    if not compressed:
+        options.update(raw=True, planar_configuration=planar, pixel_keyword="PixelData")
+    return options
 
 
 def _native_pixels(stream, syntax, options, frame_count, index=None):
     from pydicom.pixels import get_decoder
 
     bits = options["bits_allocated"]
-    total = frame_count * options["rows"] * options["columns"] * (bits // 8)
+    total = frame_count * options["rows"] * options["columns"] * options["samples_per_pixel"]
+    total *= bits // 8
     vr = _pixel_header(stream, syntax, total, bits)
     pixels, _ = get_decoder(syntax).as_array(
         stream, index=index, number_of_frames=frame_count, pixel_vr=vr, **options,
@@ -144,13 +153,16 @@ def _frame_shape(options):
     return (*shape, components) if components > 1 else shape
 
 
-def _sample_domain(options):
+def _sample_domain(options, syntax):
     if options["samples_per_pixel"] == 3:
-        return {
-            "sample_domain": "decoded_rgb",
+        color = {
+            "sample_domain": "decoded_rgb" if syntax.is_encapsulated else "stored",
             "decoded_photometric_interpretation": "RGB",
             "source_photometric_interpretation": options["photometric_interpretation"],
         }
+        if not syntax.is_encapsulated:
+            color["source_planar_configuration"] = options["planar_configuration"]
+        return color
     return {"sample_domain": "stored"}
 
 
@@ -164,7 +176,7 @@ def _checked_samples(pixels, shape, options):
 class ReadDicomFrame(DicomFrameSource):
     type_id, title = "input.pydicom_frame", "Decode DICOM frame"
     description = (
-        "Decode one DICOM frame onto its patient grid as monochrome stored samples or JPEG RGB."
+        "Decode one DICOM frame onto its patient grid as monochrome samples or RGB components."
     )
     outputs = (Port("image", "sitk"), *DicomFrameSource.outputs)
     defaults = {
@@ -235,7 +247,7 @@ class ReadDicomFrame(DicomFrameSource):
         native.SetDirection(direction)
         z_source = "SpacingBetweenSlices" if "SpacingBetweenSlices" in attrs else "singleton_1_mm"
         frame.update({
-            **_sample_domain(decode_options),
+            **_sample_domain(decode_options, syntax),
             "coordinate_system": "LPS",
             "frame_of_reference_uid": header["instance"].get("FrameOfReferenceUID"),
             "z_spacing_source": z_source,

@@ -170,7 +170,7 @@ def _decode_slice(section, shape):
 class ReadStoredDicomSeries(Block):
     type_id, title = "input.pydicom_series", "Assemble a classic DICOM series"
     category, block_type, subtype = "Input", "Input", "Medical files"
-    description = "Assemble monochrome samples or JPEG Baseline RGB from a classic DICOM series."
+    description = "Assemble monochrome samples or RGB components from a classic DICOM series."
     inputs = (Port("selected", "data"),)
     outputs = (Port("image", "sitk"), Port("info", "data"), Port("planes", "data"))
     defaults = {
@@ -283,7 +283,7 @@ class ReadStoredDicomSeries(Block):
         native.SetDirection(direction)
         info = {
             "model": "dicom_stored_series_v1",
-            **_sample_domain(options),
+            **_sample_domain(options, sections[0].syntax),
             "coordinate_system": "LPS",
             "study_uid": members[0]["study_uid"],
             "series_uid": members[0]["series_uid"],

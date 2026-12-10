@@ -83,7 +83,7 @@ def _stack_grid(instance, attributes, size_xy, tolerance):
 
 class ReadDicomVolume(DicomFileSource):
     type_id, title = "input.pydicom_volume", "Assemble a DICOM multi-frame volume"
-    description = "Assemble monochrome samples or JPEG Baseline RGB from one DICOM instance."
+    description = "Assemble monochrome samples or RGB components from one DICOM instance."
     outputs = (
         Port("image", "sitk"), *DicomFileSource.outputs, Port("info", "data"), Port("planes", "data"),
     )
@@ -174,7 +174,7 @@ class ReadDicomVolume(DicomFileSource):
         native.SetDirection(direction)
         info = {
             "model": "dicom_multiframe_volume_v1",
-            **_sample_domain(options),
+            **_sample_domain(options, syntax),
             "coordinate_system": "LPS",
             "frame_of_reference_uid": instance.get("FrameOfReferenceUID"),
             "sop_instance_uid": instance["SOPInstanceUID"],

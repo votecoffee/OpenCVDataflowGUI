@@ -78,7 +78,7 @@ values retain their stored polarity.
 
 | Transfer syntax | Sample layout |
 | --- | --- |
-| Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16- or 32-bit monochrome integers |
+| Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16- or 32-bit monochrome integers, or unsigned 8-bit RGB |
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
 | JPEG Baseline | Encapsulated unsigned 8-bit monochrome or RGB and YBR_FULL_422 color images with Pillow |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
@@ -87,6 +87,16 @@ values retain their stored polarity.
 | JPEG 2000 | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible or irreversible Part 1 codestream with the optional GDCM backend |
 | HTJ2K Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 15 codestream with the optional pylibjpeg-openjpeg backend |
 | HTJ2K | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible or irreversible Part 15 codestream with the optional pylibjpeg-openjpeg backend |
+
+Native color readers accept RGB with Planar Configuration 0 (interleaved)
+or 1 (separate channels per frame). They check the complete Pixel Data
+length, including even-length padding, and support big-endian byte and
+word storage. The output uses RGB components on the patient grid with exact
+stored channel values. **Frame** or **Info** reports `sample_domain: stored`
+and the source Planar Configuration. Use **SimpleITK to OpenCV** with
+**Component mode** set to **rgb** to inspect a plane.
+[Native planar RGB example](<../examples/Optional packages/pydicom/native_rgb/README.md>) ·
+[DICOM pixel layout and endianness](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.html).
 
 For RLE, the block checks item boundaries and Basic or Extended Offset
 Tables when present. It skips the encoded bytes of other frames. **Maximum
@@ -197,8 +207,8 @@ See the [HTJ2K MRI examples](<../examples/Optional packages/pydicom/htj2k/README
 
 Add **Optional packages → pydicom → Assemble a DICOM multi-frame volume**
 (`input.pydicom_volume`). Select one Part 10 file containing 2–2,048
-frames. It accepts native 8-, 16-, or 32-bit monochrome integers and the
-RLE, JPEG Baseline, JPEG-LS, JPEG 2000, and HTJ2K layouts listed above.
+frames. It accepts the native integer, RLE, JPEG Baseline, JPEG-LS, JPEG 2000,
+and HTJ2K layouts listed above.
 The block sorts the planes along the patient-space normal
 and derives Z spacing from their centers. It checks in-plane sampling and
 slice origins against the regular grid using **Position tolerance mm**.
@@ -211,8 +221,8 @@ then decodes one frame at a time into the physical Z order.
 [DICOM RLE encapsulation](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.2.html) ·
 [DICOM functional groups](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html).
 
-**Image** is a SimpleITK volume of monochrome stored samples or decoded
-RGB vectors on the checked LPS grid. The decoded byte budget counts all
+**Image** is a SimpleITK volume of monochrome samples or RGB vectors
+on the checked LPS grid. The decoded byte budget counts all
 three RGB components.
 **Header** reports the instance and transfer syntax. **Info** records the
 geometry and identifiers. **Planes** maps each output Z index to its
@@ -235,9 +245,9 @@ The reader checks declared totals, part numbers, frame offsets, shared
 functional groups, dimensions and source identities. It assembles up to
 2,048 frames on one regular patient grid. Monochrome parts may mix native
 and RLE, JPEG Baseline, JPEG-LS, JPEG 2000, or HTJ2K with matching stored
-sample layouts. Color parts must all use JPEG Baseline and have matching
-source photometric interpretations. Separate limits apply to the decoded
-volume and compressed data.
+sample layouts. Color parts must all use native RGB with the same Planar
+Configuration or JPEG Baseline with the same source photometric interpretation.
+Separate limits apply to the decoded volume and compressed data.
 [DICOM concatenations and stacks](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html#sect_C.7.6.16.2.2.4).
 
 **Planes** maps each output Z index back to the filename, part number,
@@ -252,8 +262,9 @@ Add **Optional packages → pydicom → Assemble a classic DICOM series**
 output and set the same **Directory** on both blocks. The reader accepts
 2–2,048 classic single-frame files. A monochrome selection can mix native,
 RLE, JPEG Baseline, JPEG-LS, JPEG 2000, and HTJ2K files when their stored
-sample layouts match. Color members must all use JPEG Baseline and have
-matching source photometric interpretations. The reader checks that
+sample layouts match. Color members must all use native RGB with the same
+Planar Configuration or JPEG Baseline with the same source photometric
+interpretation. The reader checks that
 the listed files match the manifest, share a valid Frame of Reference UID,
 and form a regular patient grid. It also checks position, orientation,
 sample layout, and temporal or echo indices before reading the voxel data.
@@ -262,7 +273,7 @@ encoded volume MiB** caps the combined compressed payload before any pixels
 are decoded. **Maximum volume MiB** applies to the complete decoded stack.
 [DICOM Frame of Reference Module](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.4.html).
 
-**Image** contains monochrome stored integers or decoded RGB vectors. **Planes** maps each
+**Image** contains monochrome stored integers or RGB vectors. **Planes** maps each
 output Z index to its source file and SOP Instance UID, and reports declared
 rescale and display metadata. **Info** contains the volume geometry and
 series identity. The GDCM **Read DICOM series** block is also available for

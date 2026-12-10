@@ -187,7 +187,7 @@ def _write_part(part, volume, destinations, cancelled):
 class ReadDicomConcatenation(Block):
     type_id, title = "input.pydicom_concatenation", "Assemble an Enhanced DICOM concatenation"
     category, block_type, subtype = "Input", "Input", "Medical files"
-    description = "Reassemble monochrome samples or JPEG Baseline RGB from Enhanced DICOM parts."
+    description = "Reassemble monochrome samples or RGB components from Enhanced DICOM parts."
     inputs = (Port("selected", "data"),)
     outputs = (Port("image", "sitk"), Port("info", "data"), Port("planes", "data"))
     defaults = {
@@ -299,7 +299,7 @@ class ReadDicomConcatenation(Block):
         native.SetDirection(direction)
         info = {
             "model": "dicom_concatenation_volume_v1",
-            **_sample_domain(options),
+            **_sample_domain(options, first.syntax),
             "coordinate_system": "LPS",
             "study_uid": members[0]["study_uid"],
             "series_uid": members[0]["series_uid"],
