@@ -1,0 +1,219 @@
+"""Check stored-sample fidelity and pre-decode bounds for DICOM JPEG 2000."""
+
+import struct
+from io import BytesIO
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from opencv_dataflow.assistant_api import ProjectSession
+from opencv_dataflow.blocks import builtin_registry
+
+pydicom = pytest.importorskip("pydicom")
+sitk = pytest.importorskip("SimpleITK")
+ROOT = Path(__file__).resolve().parents[1]
+EXAMPLE = ROOT / "examples/Optional packages/pydicom"
+JPEG2000 = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000.dcm"
+NATIVE = EXAMPLE / "p40_two_frame_excerpt.dcm"
+CLASSIC = ROOT / "examples/SimpleITK Tools/dicom_series/data/baseline-06.dcm"
+SYNTAX = pydicom.uid.JPEG2000Lossless
+
+
+def _write(path, dataset, frames, *, encoding="basic", fragments=1, syntax=SYNTAX):
+    dataset.file_meta.TransferSyntaxUID = syntax
+    if encoding == "extended":
+        dataset.PixelData, dataset.ExtendedOffsetTable, dataset.ExtendedOffsetTableLengths = (
+            pydicom.encaps.encapsulate_extended(frames)
+        )
+    else:
+        dataset.PixelData = pydicom.encaps.encapsulate(
+            frames, fragments_per_frame=fragments, has_bot=encoding == "basic",
+        )
+    dataset["PixelData"].VR = "OB"
+    pydicom.dcmwrite(path, dataset, enforce_file_format=True)
+
+
+def _run(type_id, path, **settings):
+    block = builtin_registry().create(type_id, parameters={"path": str(path), **settings})
+    block.execute({})
+    return block
+
+
+@pytest.mark.parametrize(
+    ("project", "key"),
+    [("decode_jpeg2000_frame", "selected"), ("assemble_jpeg2000_volume", "volume")],
+)
+def test_saved_jpeg2000_projects_preserve_samples_and_geometry_after_save_as(tmp_path, project, key):
+    pytest.importorskip("gdcm")
+    saved = tmp_path / "saved.json"
+    with ProjectSession.open(EXAMPLE / "jpeg_2000" / f"{project}.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        assert session.run()["passed"]
+        outputs = session.graph.blocks[key].last_result.outputs
+        assert outputs["header"]["transfer_syntax"]["uid"] == SYNTAX
+        assert session.graph.blocks["review"].state == "pass"
+        expected = pydicom.pixels.pixel_array(NATIVE, raw=True)
+        if key == "selected":
+            expected = expected[1:]
+            assert outputs["frame"]["grid"]["origin_xyz"] == [116, -123, 83]
+        else:
+            assert outputs["info"]["grid"]["size_xyz"] == [64, 56, 2]
+            assert [plane["frame_number"] for plane in outputs["planes"]] == [1, 2]
+        np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
+
+
+@pytest.mark.parametrize("signed", [False, True])
+def test_decodes_unsigned_byte_and_signed_twelve_bit_samples(tmp_path, signed):
+    pytest.importorskip("gdcm")
+    dataset = pydicom.dcmread(CLASSIC)
+    if signed:
+        samples = np.array([[-2048, -7, 0], [1, 800, 2047]], dtype=np.int16)
+        expected = samples.repeat(16, axis=0).repeat(16, axis=1)
+        # pylibjpeg-openjpeg 2.6.0: openjpeg.encode(expected, bits_stored=12,
+        # photometric_interpretation=2), using OpenJPEG 2.5.2.
+        encoded = bytes.fromhex(
+            "ff4fff5100290000000000300000002000000000000000000000003000000020000000000000000000018b0101"
+            "ff52000c00000001000504040001ff5c00134060686870686870686870686870686870ff640025000143726561"
+            "746564206279204f70656e4a5045472076657273696f6e20322e352e32ff90000a0000000001520001ff93cfe4"
+            "100562504fc0fc00a3f90483f6020187032215070561c7f2171fc8540fcc24079e2aec033388f11d1273078ee"
+            "a3edbe06bdd153f0560516dfbe445f005c7f2311fc8a40fcc3c1711fb6926e913e4b57ce0f095ee9b1c286a11"
+            "5e590fa3790c64cbc2a82fd801004a82a03b1111db3180bd7f15eee416ec5d55bb1983925238cff5c7f2531"
+            "fc9040fcc40216e0fa361c0a8816cf668acedaae5738f9e5643960a50dd7ed35d7058a6db94917d42a8b0cba"
+            "4828f00c99e972a716afd6ab63612c2d549862f2180625f11d86c762b19b6afd9bddf24c642b4ab492295ef8"
+            "96baf20e2d2dfc7f2531fc92c0fcc208b829cb668c5214945e95e4c93e4000f9d983ef4fc67f2c90da4be"
+            "36fb4400419a30379b28d065ef7f840a9ec013f11fa8568e3539c000da573357d2f158b5f95cc796d85995e"
+            "294dab4b77156bf8b7f43ff3688d07fffd9"
+        )
+    else:
+        samples = np.array([[0, 1, 15], [128, 254, 255]], dtype=np.uint8)
+        expected = samples.repeat(16, axis=0).repeat(16, axis=1)
+        with BytesIO() as buffer:
+            Image.fromarray(expected).save(
+                buffer, "JPEG2000", no_jp2=True, irreversible=False, num_resolutions=3,
+            )
+            encoded = buffer.getvalue()
+    dataset.Rows, dataset.Columns = expected.shape
+    dataset.BitsAllocated = 16 if signed else 8
+    dataset.BitsStored = 12 if signed else 8
+    dataset.HighBit = dataset.BitsStored - 1
+    dataset.PixelRepresentation = int(signed)
+    path = tmp_path / "samples.dcm"
+    _write(path, dataset, [encoded], encoding="empty", fragments=2)
+    block = _run("input.pydicom_frame", path)
+    assert block.state == "pass", block.error
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(block.last_result.outputs["image"].image)[0], expected)
+
+
+@pytest.mark.parametrize(("encoding", "fragments"), [("basic", 2), ("extended", 1)])
+def test_reads_selected_jpeg2000_frame_without_decoding_its_neighbor(tmp_path, encoding, fragments):
+    pytest.importorskip("gdcm")
+    dataset = pydicom.dcmread(JPEG2000)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    path = tmp_path / "selected.dcm"
+    _write(path, dataset, [bytes(len(first)), second], encoding=encoding, fragments=fragments)
+    block = _run("input.pydicom_frame", path, frame_number=2)
+    assert block.state == "pass", block.error
+    expected = pydicom.pixels.pixel_array(NATIVE, raw=True, index=1)
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(block.last_result.outputs["image"].image)[0], expected)
+
+
+def test_assembles_jpeg2000_and_rle_concatenation_parts(tmp_path):
+    pytest.importorskip("gdcm")
+    parts = EXAMPLE / "enhanced_concatenation/data"
+    dataset = pydicom.dcmread(parts / "part_b.dcm")
+    first, _ = pydicom.encaps.generate_frames(pydicom.dcmread(JPEG2000).PixelData)
+    _write(tmp_path / "part_b.dcm", dataset, [first], fragments=2)
+    part_a = tmp_path / "part_a.dcm"
+    part_a.write_bytes((parts / part_a.name).read_bytes())
+    registry = builtin_registry()
+    inventory = registry.create(
+        "input.pydicom_inventory",
+        parameters={"directory": str(tmp_path), "series_uid": str(dataset.SeriesInstanceUID)},
+    )
+    selected = inventory.execute({}).outputs["selected"]
+    block = registry.create("input.pydicom_concatenation", parameters={"directory": str(tmp_path)})
+    block.execute({"selected": selected})
+    assert block.state == "pass", block.error
+    outputs = block.last_result.outputs
+    expected = pydicom.pixels.pixel_array(NATIVE, raw=True)
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
+    assert [plane["transfer_syntax_uid"] for plane in outputs["planes"]] == [SYNTAX, pydicom.uid.RLELossless]
+
+
+@pytest.mark.parametrize(
+    ("marker", "offset", "value", "message"),
+    [
+        (b"\xff\x51", 6, struct.pack(">I", 32768), "dimensions differ"),
+        (b"\xff\x51", 40, b"\x0f", "precision or signedness differs"),
+        (b"\xff\x51", 22, struct.pack(">I", 32), "needs one full-image tile"),
+        (b"\xff\x52", 13, b"\0", "needs reversible monochrome coding"),
+        (b"\xff\x5c", 4, b"\x41", "requires unquantized wavelet coefficients"),
+        (b"\xff\x90", 6, struct.pack(">I", 18), "needs one complete tile part"),
+        (b"\xff\x93", 2, b"\xff\x90", "packet data contains an unexpected marker"),
+    ],
+)
+def test_inconsistent_codestreams_never_reach_the_decoder(tmp_path, monkeypatch, marker, offset, value, message):
+    from pydicom.pixels import decoders
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Invalid JPEG 2000 data reached GDCM")
+
+    monkeypatch.setattr(
+        decoders, "JPEG2000LosslessDecoder",
+        SimpleNamespace(available_plugins=("gdcm",), as_array=unexpected),
+    )
+    dataset = pydicom.dcmread(JPEG2000)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    changed = second.index(marker) + offset
+    second = second[:changed] + value + second[changed + len(value):]
+    path = tmp_path / "inconsistent.dcm"
+    _write(path, dataset, [first, second])
+    block = _run("input.pydicom_frame", path, frame_number=2)
+    assert block.state == "error" and message in block.error
+    assert not block.current_emissions
+
+
+def test_missing_gdcm_has_an_actionable_message(monkeypatch):
+    from pydicom.pixels import decoders
+
+    monkeypatch.setattr(decoders, "JPEG2000LosslessDecoder", SimpleNamespace(available_plugins=()))
+    block = _run("input.pydicom_frame", JPEG2000)
+    assert block.state == "error" and 'pip install ".[dicom-compression]"' in block.error
+
+
+def test_selected_encoded_byte_limit_applies_to_all_fragments(tmp_path, monkeypatch):
+    from pydicom.pixels import decoders
+
+    monkeypatch.setattr(decoders, "JPEG2000LosslessDecoder", SimpleNamespace(available_plugins=("gdcm",)))
+    dataset = pydicom.dcmread(JPEG2000)
+    first, _ = pydicom.encaps.generate_frames(dataset.PixelData)
+    path = tmp_path / "over_budget.dcm"
+    _write(path, dataset, [first, bytes(1024**2 + 2)], fragments=2)
+    block = _run("input.pydicom_frame", path, frame_number=2, maximum_encoded_mib=1)
+    assert block.state == "error" and "Maximum encoded MiB" in block.error
+    assert not block.current_emissions
+
+
+def test_malformed_later_codestream_does_not_emit_partial_volume(tmp_path):
+    pytest.importorskip("gdcm")
+    dataset = pydicom.dcmread(JPEG2000)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    path = tmp_path / "incomplete.dcm"
+    _write(path, dataset, [first, second[:second.rindex(b"\xff\xd9")]])
+    block = _run("input.pydicom_volume", path)
+    assert block.state == "error" and "missing its end marker" in block.error
+    assert not block.current_emissions
+
+
+def test_jpeg2000_transfer_syntax_must_declare_lossless(tmp_path):
+    dataset = pydicom.dcmread(JPEG2000)
+    frames = list(pydicom.encaps.generate_frames(dataset.PixelData))
+    path = tmp_path / "unqualified_uid.dcm"
+    _write(path, dataset, frames, syntax=pydicom.uid.JPEG2000)
+    block = _run("input.pydicom_volume", path)
+    assert block.state == "error" and "Unsupported transfer syntax" in block.error
+    assert not block.current_emissions

@@ -1,0 +1,138 @@
+"""Qualify a bounded, reversible monochrome JPEG 2000 Part 1 codestream."""
+
+import struct
+from io import BytesIO
+
+from .parameter_validation import ValidationError
+from .pydicom_encapsulation import indexed_frame_ranges, read_encoded_frame
+
+
+def check_jpeg2000_options(options):
+    from pydicom.pixels.decoders import JPEG2000LosslessDecoder
+
+    bits, stored = options["bits_allocated"], options["bits_stored"]
+    if not (bits == stored == 8 or bits == 16 and 9 <= stored <= 16):
+        raise ValidationError("JPEG 2000 needs 8-bit or 9–16-bit monochrome precision", "path")
+    if "gdcm" not in JPEG2000LosslessDecoder.available_plugins:
+        raise RuntimeError(
+            'Install the JPEG 2000 codec in the app environment: pip install ".[dicom-compression]"'
+        )
+
+
+def _marker_segment(encoded, position, limit):
+    if position + 4 > limit or encoded[position] != 0xFF:
+        raise ValidationError("JPEG 2000 marker segment is truncated", "path")
+    marker = encoded[position + 1]
+    length, = struct.unpack_from(">H", encoded, position + 2)
+    end = position + 2 + length
+    if length < 2 or end > limit:
+        raise ValidationError("JPEG 2000 marker length exceeds the codestream", "path")
+    return marker, memoryview(encoded)[position + 4:end], end
+
+
+def _check_size(segment, options):
+    if len(segment) != 39:
+        raise ValidationError("JPEG 2000 needs one baseline monochrome component", "path")
+    profile, width, height, x, y, tile_width, tile_height, tile_x, tile_y, count, sample, dx, dy = (
+        struct.unpack(">H8IHBBB", segment)
+    )
+    if profile not in (0, 1, 2) or count != 1 or dx != 1 or dy != 1:
+        raise ValidationError("JPEG 2000 needs one baseline monochrome component", "path")
+    if (width - x, height - y) != (options["columns"], options["rows"]):
+        raise ValidationError("JPEG 2000 codestream dimensions differ from DICOM", "path")
+    if any((x, y, tile_x, tile_y)) or (tile_width, tile_height) != (width, height):
+        raise ValidationError("JPEG 2000 needs one full-image tile with a zero origin", "path")
+    precision, signed = (sample & 0x7F) + 1, sample >> 7
+    if (precision, signed) != (options["bits_stored"], options["pixel_representation"]):
+        raise ValidationError("JPEG 2000 codestream precision or signedness differs from DICOM", "path")
+
+
+def _check_coding(segment, options):
+    if len(segment) != 10:
+        raise ValidationError("JPEG 2000 needs default precinct dimensions", "path")
+    flags, progression, layers, transform_components, levels, block_x, block_y, style, wavelet = (
+        struct.unpack(">BBHBBBBBB", segment)
+    )
+    if transform_components != 0 or wavelet != 1:
+        raise ValidationError("JPEG 2000 needs reversible monochrome coding", "path")
+    if flags & ~0x06 or progression > 4 or layers != 1 or style & ~0x3F or block_x + block_y > 8:
+        raise ValidationError("JPEG 2000 needs a baseline single-layer coding style", "path")
+    max_levels = min(options["columns"], options["rows"]).bit_length() - 1
+    if levels > max_levels:
+        raise ValidationError("JPEG 2000 decomposition exceeds its tile dimensions", "path")
+    return levels
+
+
+def _check_packets(encoded, position, end):
+    while (marker := encoded.find(b"\xff", position, end)) != -1:
+        if marker + 1 >= end:
+            break
+        code = encoded[marker + 1]
+        if code < 0x90 or code == 0x92:
+            position = marker + 2  # Stuffed packet data or end of packet header.
+        elif code == 0x91 and marker + 6 <= end and encoded[marker + 2:marker + 4] == b"\0\x04":
+            position = marker + 6  # Skip the SOP packet number as it may contain marker bytes.
+        else:
+            raise ValidationError("JPEG 2000 packet data contains an unexpected marker", "path")
+
+
+def _check_codestream(encoded, options):
+    if not encoded.startswith(b"\xff\x4f"):
+        raise ValidationError("DICOM JPEG 2000 needs a raw codestream", "path")
+    end = len(encoded) - (3 if encoded.endswith(b"\xff\xd9\0") else 2)
+    if end <= 2 or encoded[end:end + 2] != b"\xff\xd9":
+        raise ValidationError("JPEG 2000 codestream is missing its end marker", "path")
+    marker, segment, position = _marker_segment(encoded, 2, end)
+    if marker != 0x51:
+        raise ValidationError("JPEG 2000 codestream needs an image size marker", "path")
+    _check_size(segment, options)
+
+    levels = quantization = None
+    while position < end and encoded[position:position + 2] != b"\xff\x90":
+        marker, segment, position = _marker_segment(encoded, position, end)
+        if marker == 0x52 and levels is None:
+            levels = _check_coding(segment, options)
+        elif marker == 0x5C and quantization is None:
+            quantization = segment
+        elif marker != 0x64:  # Comment metadata.
+            raise ValidationError("Unsupported JPEG 2000 main-header marker", "path")
+    if levels is None or quantization is None or len(quantization) != 2 + 3 * levels or quantization[0] & 0x1F:
+        raise ValidationError("JPEG 2000 Lossless requires unquantized wavelet coefficients", "path")
+
+    tile_start = position
+    marker, segment, position = _marker_segment(encoded, position, end)
+    if marker != 0x90 or len(segment) != 8:
+        raise ValidationError("JPEG 2000 needs one complete tile part", "path")
+    tile, size, part, parts = struct.unpack(">HIBB", segment)
+    if tile != 0 or part != 0 or parts not in (0, 1) or (size and tile_start + size != end):
+        raise ValidationError("JPEG 2000 needs one complete tile part", "path")
+    while position < end and encoded[position:position + 2] != b"\xff\x93":
+        marker, _, position = _marker_segment(encoded, position, end)
+        if marker not in (0x58, 0x64):  # Packet lengths and comments may occur in the tile header.
+            raise ValidationError("Unsupported JPEG 2000 tile-header marker or coding override", "path")
+    if position + 2 >= end:
+        raise ValidationError("JPEG 2000 tile part is missing packet data", "path")
+    _check_packets(encoded, position + 2, end)
+
+
+def read_jpeg2000_frame(stream, items, options):
+    from pydicom.encaps import encapsulate_buffer
+    from pydicom.pixels.decoders import JPEG2000LosslessDecoder
+
+    encoded = read_encoded_frame(stream, items, "JPEG 2000")
+    _check_codestream(encoded, options)
+    with BytesIO(encoded) as frame:
+        with encapsulate_buffer([frame]) as pixel_data:
+            pixels, _ = JPEG2000LosslessDecoder.as_array(
+                pixel_data, index=0, number_of_frames=1, pixel_vr="OB",
+                decoding_plugin="gdcm", **options,
+            )
+    return pixels
+
+
+def decode_jpeg2000_frame(stream, frame_number, frame_count, options, maximum_bytes):
+    check_jpeg2000_options(options)
+    items = indexed_frame_ranges(stream, frame_count, "JPEG 2000")[frame_number - 1]
+    if sum(size for _, size in items) > maximum_bytes:
+        raise ValidationError("DICOM JPEG 2000 frame exceeds Maximum encoded MiB", "maximum_encoded_mib")
+    return read_jpeg2000_frame(stream, items, options)

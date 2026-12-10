@@ -125,7 +125,7 @@ class ReadDicomVolume(DicomFileSource):
     def _read_source(self, stream, dataset, syntax, header):
         if not supported_stack_syntax(syntax):
             raise ValidationError(
-                "DICOM volume assembly supports native, RLE Lossless or JPEG-LS Lossless", "path"
+                "Unsupported transfer syntax for dicom volume assembly", "path"
             )
         count = header["frame_count"]
         if not 2 <= count <= _MAX_FRAMES:

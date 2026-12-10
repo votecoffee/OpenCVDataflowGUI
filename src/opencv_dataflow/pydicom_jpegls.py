@@ -1,59 +1,12 @@
 """Bound and qualify a monochrome JPEG-LS Lossless codestream before GDCM."""
 
-import os
 import struct
 from io import BytesIO
 
 from .parameter_validation import ValidationError
-from .pydicom_encapsulation import DELIMITER, ITEM, read_exact, read_item_header, read_pixel_tables
+from .pydicom_encapsulation import indexed_frame_ranges, read_encoded_frame
 
 _CODEC = "JPEG-LS"
-_MAX_ITEMS = 65_536
-
-
-def jpegls_frame_ranges(stream, frame_count):
-    if frame_count > _MAX_ITEMS:
-        raise ValidationError("DICOM JPEG-LS supports at most 65,536 frames per instance", "path")
-    table, lengths, word = read_pixel_tables(stream, frame_count, _CODEC)
-    offsets = [offset for offset, in word.iter_unpack(table)]
-    if offsets and (offsets[0] != 0 or any(a >= b for a, b in zip(offsets, offsets[1:]))):
-        raise ValidationError("Invalid DICOM JPEG-LS frame offsets", "path")
-
-    start = stream.tell()
-    file_size = os.fstat(stream.fileno()).st_size
-    frames = [[] for _ in range(frame_count)]
-    frame_index = 0
-    for item_index in range(_MAX_ITEMS + 1):
-        offset = stream.tell() - start
-        tag, size = read_item_header(stream, _CODEC)
-        if (tag, size) == (DELIMITER, 0):
-            break
-        if item_index == _MAX_ITEMS:
-            raise ValidationError("DICOM JPEG-LS exceeds 65,536 fragments", "path")
-        position = stream.tell()
-        if tag != ITEM or not 2 <= size < 0xFFFFFFFF or size % 2:
-            raise ValidationError("Invalid DICOM JPEG-LS fragment item", "path")
-        if position + size > file_size:
-            raise ValidationError("DICOM JPEG-LS fragment is truncated", "path")
-        if offsets:
-            if frame_index + 1 < frame_count and offset >= offsets[frame_index + 1]:
-                if offset != offsets[frame_index + 1]:
-                    raise ValidationError("DICOM JPEG-LS offset does not address a fragment", "path")
-                frame_index += 1
-            if lengths is not None:
-                length, = word.unpack_from(lengths, frame_index * word.size)
-                if offset != offsets[frame_index] or length + length % 2 != size:
-                    raise ValidationError("DICOM JPEG-LS extended table does not match its fragment", "path")
-        elif frame_count > 1:
-            frame_index = item_index
-            if frame_index >= frame_count:
-                raise ValidationError("DICOM JPEG-LS split frames need a populated offset table", "path")
-        frames[frame_index].append((position, size))
-        stream.seek(position + size)
-
-    if not all(frames):
-        raise ValidationError("DICOM JPEG-LS fragments do not match Number of Frames", "path")
-    return frames
 
 
 def _check_entropy_end(encoded, start):
@@ -127,12 +80,7 @@ def check_jpegls_options(options):
 def read_jpegls_frame(stream, items, options):
     from pydicom.encaps import encapsulate_buffer
     from pydicom.pixels.decoders import JPEGLSLosslessDecoder
-    fragments = []
-    for position, size in items:
-        stream.seek(position)
-        fragments.append(read_exact(stream, size, _CODEC))
-    encoded = b"".join(fragments)
-    del fragments
+    encoded = read_encoded_frame(stream, items, _CODEC)
     _check_codestream(encoded, options)
     with BytesIO(encoded) as frame:
         with encapsulate_buffer([frame]) as pixel_data:
@@ -145,7 +93,7 @@ def read_jpegls_frame(stream, items, options):
 
 def decode_jpegls_frame(stream, frame_number, frame_count, options, maximum_bytes):
     check_jpegls_options(options)
-    items = jpegls_frame_ranges(stream, frame_count)[frame_number - 1]
+    items = indexed_frame_ranges(stream, frame_count, _CODEC)[frame_number - 1]
     if sum(size for _, size in items) > maximum_bytes:
         raise ValidationError(
             "DICOM JPEG-LS frame exceeds Maximum encoded MiB", "maximum_encoded_mib"

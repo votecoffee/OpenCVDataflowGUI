@@ -1,28 +1,33 @@
 """Index and decode bounded compressed frames for DICOM stack readers."""
 
 from .parameter_validation import ValidationError
-from .pydicom_jpegls import check_jpegls_options, jpegls_frame_ranges, read_jpegls_frame
+from .pydicom_encapsulation import indexed_frame_ranges
+from .pydicom_jpeg2000 import check_jpeg2000_options, read_jpeg2000_frame
+from .pydicom_jpegls import check_jpegls_options, read_jpegls_frame
 from .pydicom_rle import check_rle_sample_width, decode_rle_frame, read_rle_item, rle_item_ranges
 
 
 def supported_stack_syntax(syntax):
     from pydicom.uid import (
-        ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, JPEGLSLossless, RLELossless,
+        ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, JPEG2000Lossless, JPEGLSLossless, RLELossless,
     )
 
     return syntax in (
-        ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, JPEGLSLossless, RLELossless,
+        ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, JPEG2000Lossless, JPEGLSLossless, RLELossless,
     )
 
 
 def index_compressed_frames(stream, syntax, options, frame_count):
-    from pydicom.uid import RLELossless
+    from pydicom.uid import JPEG2000Lossless, RLELossless
 
     if syntax == RLELossless:
         check_rle_sample_width(options["bits_allocated"])
         return [[item] for item in rle_item_ranges(stream, frame_count)]
+    if syntax == JPEG2000Lossless:
+        check_jpeg2000_options(options)
+        return indexed_frame_ranges(stream, frame_count, "JPEG 2000")
     check_jpegls_options(options)
-    return jpegls_frame_ranges(stream, frame_count)
+    return indexed_frame_ranges(stream, frame_count, "JPEG-LS")
 
 
 def check_encoded_stack_budget(frames, parameters):
@@ -43,9 +48,11 @@ def check_encoded_stack_budget(frames, parameters):
 
 
 def read_compressed_frame(stream, syntax, items, options):
-    from pydicom.uid import RLELossless
+    from pydicom.uid import JPEG2000Lossless, RLELossless
 
     if syntax == RLELossless:
         item, = items
         return decode_rle_frame(read_rle_item(stream, item, options), options)
+    if syntax == JPEG2000Lossless:
+        return read_jpeg2000_frame(stream, items, options)
     return read_jpegls_frame(stream, items, options)

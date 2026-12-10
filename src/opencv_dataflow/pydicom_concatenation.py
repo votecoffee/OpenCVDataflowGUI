@@ -92,7 +92,7 @@ def _read_part(path, member, uid, limit):
         pixel_offset = stream.tell()
         if not supported_stack_syntax(syntax):
             raise ValidationError(
-                "DICOM concatenation supports native, RLE Lossless or JPEG-LS Lossless", "selected"
+                "Unsupported transfer syntax for dicom concatenation", "selected"
             )
         if str(syntax) != member.get("transfer_syntax_uid") or dataset.get("ConcatenationUID") != uid:
             raise ValidationError(f"{path.name} does not match the selected concatenation or transfer syntax", "selected")

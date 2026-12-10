@@ -122,7 +122,7 @@ def _read_slice(path, member, limit):
             raise ValidationError(f"{path.name} must be a classic single-frame DICOM image", "selected")
         if not supported_stack_syntax(syntax):
             raise ValidationError(
-                "Stored DICOM series supports native, RLE Lossless or JPEG-LS Lossless", "selected"
+                "Unsupported transfer syntax for stored dicom series", "selected"
             )
         if str(syntax) != member.get("transfer_syntax_uid"):
             raise ValidationError(f"{path.name} does not match the inventoried transfer syntax", "selected")

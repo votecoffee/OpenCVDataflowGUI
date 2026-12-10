@@ -142,4 +142,4 @@ def test_incomplete_unsafe_or_unsupported_frame_has_no_emissions(tmp_path):
     dataset.file_meta.TransferSyntaxUID = pydicom.uid.JPEGLSNearLossless
     dataset.PixelData = pydicom.encaps.encapsulate([b"dummy rle"])
     pydicom.dcmwrite(path, dataset, enforce_file_format=True)
-    rejected("supports native, RLE Lossless or JPEG-LS Lossless transfer syntax")
+    rejected("Unsupported DICOM frame transfer syntax")

@@ -7,7 +7,9 @@ import numpy as np
 
 from .core import Port
 from .parameter_validation import NumericRange, ValidationError
+from .pydicom_compressed import supported_stack_syntax
 from .pydicom_headers import DicomFrameSource
+from .pydicom_jpeg2000 import decode_jpeg2000_frame
 from .pydicom_jpegls import decode_jpegls_frame
 from .pydicom_rle import check_rle_sample_width, decode_rle_frame, read_rle_frame
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
@@ -119,7 +121,7 @@ def _checked_samples(pixels, shape, options):
 
 class ReadDicomFrame(DicomFrameSource):
     type_id, title = "input.pydicom_frame", "Decode DICOM frame (stored samples)"
-    description = "Decode one native, RLE or JPEG-LS monochrome DICOM frame into a physical SimpleITK image."
+    description = "Decode one native or losslessly compressed monochrome DICOM frame into a physical SimpleITK image."
     outputs = (Port("image", "sitk"), *DicomFrameSource.outputs)
     defaults = {
         **DicomFrameSource.defaults, "maximum_frame_mib": 64, "maximum_encoded_mib": 32,
@@ -132,7 +134,7 @@ class ReadDicomFrame(DicomFrameSource):
     parameter_help = {
         **DicomFrameSource.parameter_help,
         "maximum_frame_mib": "Maximum decoded byte count for the selected frame.",
-        "maximum_encoded_mib": "Maximum compressed byte count for an RLE or JPEG-LS frame.",
+        "maximum_encoded_mib": "Maximum compressed byte count for the selected frame.",
     }
     output_help = {
         **DicomFrameSource.output_help,
@@ -140,16 +142,10 @@ class ReadDicomFrame(DicomFrameSource):
     }
 
     def _read_pixels(self, stream, syntax, outputs):
-        from pydicom.uid import (
-            ExplicitVRBigEndian, ExplicitVRLittleEndian, ImplicitVRLittleEndian, JPEGLSLossless, RLELossless,
-        )
+        from pydicom.uid import JPEG2000Lossless, JPEGLSLossless, RLELossless
 
-        if syntax not in (
-            ImplicitVRLittleEndian, ExplicitVRLittleEndian, ExplicitVRBigEndian, JPEGLSLossless, RLELossless,
-        ):
-            raise ValidationError(
-                "DICOM frame decoding supports native, RLE Lossless or JPEG-LS Lossless transfer syntax", "path"
-            )
+        if not supported_stack_syntax(syntax):
+            raise ValidationError("Unsupported DICOM frame transfer syntax", "path")
         is_rle = syntax == RLELossless
         header, frame = outputs["header"], outputs["frame"]
         samples = header["stored_samples"]
@@ -170,6 +166,10 @@ class ReadDicomFrame(DicomFrameSource):
         maximum_encoded = int(self.parameters["maximum_encoded_mib"]) * 1024**2
         if syntax == JPEGLSLossless:
             pixels = decode_jpegls_frame(
+                stream, frame_number, frame_count, decode_options, maximum_encoded,
+            )
+        elif syntax == JPEG2000Lossless:
+            pixels = decode_jpeg2000_frame(
                 stream, frame_number, frame_count, decode_options, maximum_encoded,
             )
         elif is_rle:

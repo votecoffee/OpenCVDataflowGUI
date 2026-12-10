@@ -9,16 +9,16 @@ from pydicom.encaps import encapsulate
 from pydicom.uid import JPEGLSLossless
 
 
-def encode_fragments(path):
+def encode_fragments(path, transfer_syntax=gdcm.TransferSyntax.JPEGLSLossless):
     reader = gdcm.ImageReader()
     reader.SetFileName(str(path.resolve()))
     if not reader.Read():
-        raise RuntimeError("Could not open the native source for JPEG-LS fixture encoding")
+        raise RuntimeError("Could not open the native DICOM fixture for encoding")
     converter = gdcm.ImageChangeTransferSyntax()
     converter.SetInput(reader.GetImage())
-    converter.SetTransferSyntax(gdcm.TransferSyntax(gdcm.TransferSyntax.JPEGLSLossless))
+    converter.SetTransferSyntax(gdcm.TransferSyntax(transfer_syntax))
     if not converter.Change():
-        raise RuntimeError("GDCM could not encode the source as JPEG-LS Lossless")
+        raise RuntimeError("GDCM could not encode the requested transfer syntax")
     element = converter.GetOutput().GetDataElement()
     fragments = element.GetSequenceOfFragments()
     result = []

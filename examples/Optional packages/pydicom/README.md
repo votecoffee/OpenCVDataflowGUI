@@ -85,8 +85,8 @@ classic stack containing files in both transfer syntaxes.
 See the [Enhanced concatenation example](enhanced_concatenation/README.md)
 for an MRI volume assembled from two numbered parts.
 
-The [JPEG-LS examples](jpeg_ls/README.md) preview one frame or assemble
-the same PROTEAS excerpt into a two-slice volume.
+The [JPEG-LS examples](jpeg_ls/README.md) and [JPEG 2000 examples](jpeg_2000/README.md)
+preview one frame or assemble the same PROTEAS excerpt into a two-slice volume.
 
 ## Attribution and fixture
 

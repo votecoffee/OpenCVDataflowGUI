@@ -81,6 +81,7 @@ values retain their stored polarity.
 | Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16- or 32-bit monochrome integers |
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
+| JPEG 2000 Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 1 codestream with the optional GDCM backend |
 
 For RLE, the block checks item boundaries and Basic or Extended Offset
 Tables when present. It skips the encoded bytes of other frames. **Maximum
@@ -91,16 +92,25 @@ instance.
 [DICOM RLE encoding](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.2.html) ·
 [pydicom RLE decoder](https://pydicom.github.io/pydicom/3.0/reference/generated/pydicom.pixels.decoders.RLELosslessDecoder.html).
 
-For JPEG-LS Lossless, install `.[dicom-jpegls,simpleitk]` in the app
-environment. The reader validates the codestream's dimensions, precision
-and lossless scan against the DICOM header before running GDCM. **Maximum
-encoded MiB** applies to the sum of the selected frame's fragments.
+For JPEG-LS and JPEG 2000 Lossless, install `.[dicom-compression,simpleitk]`
+in the app environment. The existing `dicom-jpegls` extra installs the same
+GDCM dependency. The reader checks the codestream's dimensions and precision
+against the DICOM header before decoding. **Maximum encoded MiB** applies
+to the sum of the selected frame's fragments.
 Multiframe files with split fragments need a Basic Offset Table. Extended
 Offset Tables and empty tables with a single fragment per frame are supported.
-The same JPEG-LS codec is used by the multi-frame volume, classic series,
-and Enhanced concatenation readers.
+The multi-frame volume, classic series, and Enhanced concatenation readers
+support both codecs.
 [DICOM JPEG-LS transfer syntax](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.3.html) ·
 [pydicom decoder plugins](https://pydicom.github.io/pydicom/stable/guides/plugin_table.html).
+
+JPEG 2000 input must use the Lossless Only transfer syntax
+(`1.2.840.10008.1.2.4.90`). The reader checks signedness, reversible 5/3
+coding and unquantized coefficients. The supported codestream has a single
+full-image tile, one tile part, one quality layer, default precincts, and a
+zero codestream origin. Patient-space origin comes from the DICOM metadata.
+See the [two-frame JPEG 2000 MRI example](<../examples/Optional packages/pydicom/jpeg_2000/README.md>).
+[DICOM JPEG 2000 transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.4.html).
 
 <a id="assemble-a-native-multi-frame-volume"></a>
 
@@ -109,7 +119,7 @@ and Enhanced concatenation readers.
 Add **Optional packages → pydicom → Assemble a DICOM multi-frame volume**
 (`input.pydicom_volume`). Select one Part 10 file containing 2–2,048
 monochrome frames. It accepts native 8-, 16-, or 32-bit integers and the
-lossless RLE and JPEG-LS layouts listed above. The block sorts the planes
+lossless RLE, JPEG-LS, and JPEG 2000 layouts listed above. The block sorts the planes
 along the patient-space normal
 and derives Z spacing from their centers. It checks in-plane sampling and
 slice origins against the regular grid using **Position tolerance mm**.
@@ -143,7 +153,7 @@ total and a total frame count.
 The reader checks declared totals, part numbers, frame offsets, shared
 functional groups, dimensions and source identities. It assembles up to
 2,048 monochrome frames on one regular patient grid. It accepts native
-and lossless RLE or JPEG-LS parts with matching stored sample layouts.
+and lossless RLE, JPEG-LS, or JPEG 2000 parts with matching stored sample layouts.
 Separate limits apply to the decoded volume and compressed data.
 [DICOM concatenations and stacks](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html#sect_C.7.6.16.2.2.4).
 
@@ -158,7 +168,8 @@ Add **Optional packages → pydicom → Assemble a DICOM series (stored
 samples)** (`input.pydicom_series`). Connect the inventory's **Selected**
 output and set the same **Directory** on both blocks. The reader accepts
 2–2,048 classic single-frame monochrome files. A selection can mix native,
-lossless RLE, and lossless JPEG-LS files when their stored sample layouts match. The reader checks that
+lossless RLE, JPEG-LS, and JPEG 2000 files when their stored sample layouts
+match. The reader checks that
 the listed files match the manifest, share a valid Frame of Reference UID,
 and form a regular patient grid. It also checks position, orientation,
 sample layout, and temporal or echo indices before reading the voxel data.
