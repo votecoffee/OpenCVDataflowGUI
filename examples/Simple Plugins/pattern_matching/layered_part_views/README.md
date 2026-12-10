@@ -106,6 +106,16 @@ Keep the +30° capture, clear **Seed**, and select **Learn parallax**. Open
 separate generated view, the datum error falls from 3.55 to 0.45 source pixels
 and the fit score rises from 0.605 to 0.829.
 
+### Check for overlapping draft captures
+
+Start with a fresh copy of [parallax_project.json](parallax_project.json).
+Add the [+29° view](assets/capture-yaw-29deg.png) and the
+[+30° view](assets/capture-yaw-30deg.png) at the same `53 55 0 1 1` seed.
+On **Train**, select the +29° crop. Its gap from the current field is
+about 1.81 pixels RMS. Its gap from the other draft captures drops to
+0.00 pixels RMS with +30° in the list. Select +30° to see that it still
+adds about 0.18 pixels RMS beyond a draft containing +29°.
+
 ## Replay the captured-view comparison
 
 Open [project.json](project.json) and select **Run once**. Both matchers search
