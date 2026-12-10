@@ -22,6 +22,10 @@ consistently. Green edges tracked in all training images, including the
 reference. Amber edges have less support and carry less weight in the fit.
 During training, confirmed tracks are corrected to the measured subpixel edge
 across the contour. Optical flow supplies their motion along the contour.
+In completed result review, select a match and turn on **Parallax motion** to
+see how far the edge locations moved relative to the datum. Magenta lines
+connect the reference positions to the fitted ones. The summary reports
+whether a mode reached its learned limit.
 
 ## Replay the captured-view comparison
 
