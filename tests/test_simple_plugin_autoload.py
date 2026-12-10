@@ -107,10 +107,13 @@ def test_every_public_project_opens_without_plugin_loading(tmp_path, reverse):
     listing = tmp_path / "projects.json"
     listing.write_text(json.dumps(sorted(projects, reverse=reverse)), encoding="utf-8")
     child("""
-import json,socket,subprocess,sys
+import json,platform,socket,subprocess,sys
 from pathlib import Path
 from opencv_dataflow.assistant_api import ProjectSession
 from opencv_dataflow.blocks import builtin_registry
+# Cache platform information before guarding registry setup and project opening.
+# On Windows the standard library can fall back to the local ver command.
+platform.machine()
 def forbidden(*args,**kwargs):raise AssertionError('Loading must not start a service or connection')
 subprocess.Popen=forbidden
 socket.socket.connect=forbidden
