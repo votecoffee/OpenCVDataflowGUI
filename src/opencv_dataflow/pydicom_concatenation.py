@@ -10,9 +10,18 @@ from .core import Block, Port, Result
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
 from .pydicom_compressed import (
-    check_encoded_stack_budget, index_compressed_frames, read_compressed_frame, supported_stack_syntax,
+    check_encoded_stack_budget,
+    index_compressed_frames,
+    read_compressed_frame,
+    supported_stack_syntax,
 )
-from .pydicom_frame import _checked_samples, _native_pixels, _sample_dtype
+from .pydicom_frame import (
+    _checked_samples,
+    _frame_shape,
+    _native_pixels,
+    _sample_domain,
+    _sample_dtype,
+)
 from .pydicom_headers import _READ_TAGS, _frame_count, _frame_info, _pydicom, _read_header
 from .pydicom_inventory import dicom_directory, optional_uid
 from .pydicom_series import _check_selection, _member_options, _regular_file_stamp
@@ -112,7 +121,7 @@ def _read_part(path, member, uid, limit):
             raise ValidationError(f"{path.name} needs one Shared Functional Groups item", "selected")
         if number is None or number < 1 or offset is None or offset < 0 or (total is not None and total < 2):
             raise ValidationError(f"{path.name} has invalid concatenation numbering or offset", "selected")
-        options, reference = _member_options(dataset, member, path)
+        options, reference = _member_options(dataset, member, path, syntax)
         items = []
         if syntax.is_encapsulated:
             items = index_compressed_frames(stream, syntax, options, count)
@@ -154,7 +163,7 @@ def _check_parts(parts, expected, frame_count):
 
 def _write_part(part, volume, destinations, cancelled):
     options = part.options
-    shape = (options["rows"], options["columns"])
+    shape = _frame_shape(options)
     count = len(part.frames)
     with part.path.open("rb", buffering=0) as stream:
         if file_stamp(os.fstat(stream.fileno())) != part.stamp:
@@ -178,7 +187,7 @@ def _write_part(part, volume, destinations, cancelled):
 class ReadDicomConcatenation(Block):
     type_id, title = "input.pydicom_concatenation", "Assemble an Enhanced DICOM concatenation"
     category, block_type, subtype = "Input", "Input", "Medical files"
-    description = "Reassemble checked Enhanced DICOM parts as a volume of stored samples."
+    description = "Reassemble monochrome samples or JPEG Baseline RGB from Enhanced DICOM parts."
     inputs = (Port("selected", "data"),)
     outputs = (Port("image", "sitk"), Port("info", "data"), Port("planes", "data"))
     defaults = {
@@ -207,7 +216,7 @@ class ReadDicomConcatenation(Block):
     }
     input_help = {"selected": "Selected series manifest from Inventory DICOM image series."}
     output_help = {
-        "image": "SimpleITK volume on the checked LPS grid with its original integer samples.",
+        "image": "SimpleITK volume of monochrome samples or RGB components on the LPS grid.",
         "info": "Study, series, concatenation and source SOP identifiers and physical geometry.",
         "planes": "Output Z index, source file and part, local frame and concatenation frame number.",
     }
@@ -254,9 +263,10 @@ class ReadDicomConcatenation(Block):
         first = parts[0]
         options = first.options
         rows, cols = options["rows"], options["columns"]
+        components = options["samples_per_pixel"]
         dtype = _sample_dtype(options)
-        check_allocation([cols, rows, count], 1, dtype.itemsize)
-        if rows * cols * count * dtype.itemsize > int(p["maximum_volume_mib"]) * 1024**2:
+        check_allocation([cols, rows, count], components, dtype.itemsize)
+        if rows * cols * count * components * dtype.itemsize > int(p["maximum_volume_mib"]) * 1024**2:
             raise ValidationError("DICOM concatenation exceeds Maximum volume MiB", "maximum_volume_mib")
         frames = [
             {
@@ -272,7 +282,7 @@ class ReadDicomConcatenation(Block):
             {}, attributes, [cols, rows], float(p["position_tolerance_mm"]),
         )
         sitk = sitk_module()
-        pixels = np.empty((count, rows, cols), dtype=dtype)
+        pixels = np.empty((count, *_frame_shape(options)), dtype=dtype)
         destinations = np.argsort(order)
         for part in parts:
             indices = destinations[part.offset:part.offset + len(part.frames)]
@@ -283,13 +293,13 @@ class ReadDicomConcatenation(Block):
         if any(_regular_file_stamp(part.path) != part.stamp for part in parts):
             raise ValidationError("DICOM concatenation parts changed during acquisition", "selected")
 
-        native = sitk.GetImageFromArray(pixels)
+        native = sitk.GetImageFromArray(pixels, isVector=components > 1)
         native.SetOrigin(origin)
         native.SetSpacing(spacing)
         native.SetDirection(direction)
         info = {
             "model": "dicom_concatenation_volume_v1",
-            "sample_domain": "stored",
+            **_sample_domain(options),
             "coordinate_system": "LPS",
             "study_uid": members[0]["study_uid"],
             "series_uid": members[0]["series_uid"],

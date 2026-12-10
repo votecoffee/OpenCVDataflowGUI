@@ -1,4 +1,4 @@
-"""Read the declared members of a classic DICOM series as stored pixel samples."""
+"""Read the declared members of a classic DICOM series onto a patient grid."""
 
 import ntpath
 import os
@@ -13,11 +13,26 @@ from .core import Block, Port, Result
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
 from .pydicom_compressed import (
-    check_encoded_stack_budget, index_compressed_frames, read_compressed_frame, supported_stack_syntax,
+    check_encoded_stack_budget,
+    index_compressed_frames,
+    read_compressed_frame,
+    supported_stack_syntax,
 )
-from .pydicom_frame import _checked_samples, _native_pixels, _sample_dtype, _sample_options
+from .pydicom_frame import (
+    _checked_samples,
+    _frame_shape,
+    _native_pixels,
+    _sample_domain,
+    _sample_dtype,
+    _sample_options,
+)
 from .pydicom_headers import (
-    _READ_TAGS, _frame_count, _frame_info, _pydicom, _read_header, _stored_samples,
+    _READ_TAGS,
+    _frame_count,
+    _frame_info,
+    _pydicom,
+    _read_header,
+    _stored_samples,
 )
 from .pydicom_inventory import dicom_directory
 from .pydicom_volume import _stack_grid
@@ -93,7 +108,7 @@ def _regular_file_stamp(path):
     return file_stamp(metadata)
 
 
-def _member_options(dataset, member, path):
+def _member_options(dataset, member, path, syntax):
     for key, tag in _MEMBER_UIDS.items():
         value = dataset.get(tag)
         if value != member[key] or not value.is_valid:
@@ -103,7 +118,7 @@ def _member_options(dataset, member, path):
         raise ValidationError(f"{path.name} needs a valid Frame of Reference UID", "selected")
     if dataset.get("AnatomicalOrientationType", "BIPED") != "BIPED":
         raise ValidationError(f"{path.name} needs BIPED patient coordinates", "selected")
-    options = _sample_options(_stored_samples(dataset))
+    options = _sample_options(_stored_samples(dataset), syntax)
     if member.get("size_xy") != [options["columns"], options["rows"]]:
         raise ValidationError(f"{path.name} does not match the inventoried dimensions", "selected")
     return options, str(reference)
@@ -126,7 +141,7 @@ def _read_slice(path, member, limit):
             )
         if str(syntax) != member.get("transfer_syntax_uid"):
             raise ValidationError(f"{path.name} does not match the inventoried transfer syntax", "selected")
-        options, reference = _member_options(dataset, member, path)
+        options, reference = _member_options(dataset, member, path, syntax)
         compressed_items = None
         if syntax.is_encapsulated:
             compressed_items, = index_compressed_frames(stream, syntax, options, 1)
@@ -153,9 +168,9 @@ def _decode_slice(section, shape):
 
 
 class ReadStoredDicomSeries(Block):
-    type_id, title = "input.pydicom_series", "Assemble a DICOM series (stored samples)"
+    type_id, title = "input.pydicom_series", "Assemble a classic DICOM series"
     category, block_type, subtype = "Input", "Input", "Medical files"
-    description = "Load a classic monochrome DICOM series containing native or losslessly compressed files."
+    description = "Assemble monochrome samples or JPEG Baseline RGB from a classic DICOM series."
     inputs = (Port("selected", "data"),)
     outputs = (Port("image", "sitk"), Port("info", "data"), Port("planes", "data"))
     defaults = {
@@ -181,7 +196,7 @@ class ReadStoredDicomSeries(Block):
     }
     input_help = {"selected": "Selected series manifest from Inventory DICOM image series."}
     output_help = {
-        "image": "SimpleITK volume on the checked patient grid with the original integer samples.",
+        "image": "SimpleITK volume of monochrome samples or RGB components on the LPS grid.",
         "info": "Study, series, frame of reference and physical grid.",
         "planes": "Source filename, SOP Instance UID and metadata for each output Z index.",
     }
@@ -231,9 +246,11 @@ class ReadStoredDicomSeries(Block):
         count = len(sections)
         options = sections[0].options
         rows, cols = options["rows"], options["columns"]
+        components = options["samples_per_pixel"]
+        shape = _frame_shape(options)
         dtype = _sample_dtype(options)
-        check_allocation([cols, rows, count], 1, dtype.itemsize)
-        if rows * cols * count * dtype.itemsize > int(p["maximum_volume_mib"]) * 1024**2:
+        check_allocation([cols, rows, count], components, dtype.itemsize)
+        if rows * cols * count * components * dtype.itemsize > int(p["maximum_volume_mib"]) * 1024**2:
             raise ValidationError("DICOM series exceeds Maximum volume MiB", "maximum_volume_mib")
         order, origin, spacing, direction = _stack_grid(
             {}, [section.frame["attributes"] for section in sections],
@@ -241,13 +258,13 @@ class ReadStoredDicomSeries(Block):
         )
 
         sitk = sitk_module()
-        pixels = np.empty((count, rows, cols), dtype=dtype)
+        pixels = np.empty((count, *shape), dtype=dtype)
         planes = []
         for z, source in enumerate(order):
             if self._cancelled():
                 return self._cancelled_result()
             section = sections[source]
-            pixels[z] = _decode_slice(section, (rows, cols))
+            pixels[z] = _decode_slice(section, shape)
             planes.append({
                 **section.frame,
                 "z_index": z,
@@ -260,13 +277,13 @@ class ReadStoredDicomSeries(Block):
         if any(_regular_file_stamp(section.path) != section.stamp for section in sections):
             raise ValidationError("DICOM series members changed during acquisition", "selected")
 
-        native = sitk.GetImageFromArray(pixels)
+        native = sitk.GetImageFromArray(pixels, isVector=components > 1)
         native.SetOrigin(origin)
         native.SetSpacing(spacing)
         native.SetDirection(direction)
         info = {
             "model": "dicom_stored_series_v1",
-            "sample_domain": "stored",
+            **_sample_domain(options),
             "coordinate_system": "LPS",
             "study_uid": members[0]["study_uid"],
             "series_uid": members[0]["series_uid"],
@@ -281,5 +298,5 @@ class ReadStoredDicomSeries(Block):
         return Result(
             {"image": image, "info": info, "planes": planes},
             payloads={"image": payload},
-            message=f"Read {count} DICOM slices with stored samples",
+            message=f"Read {count} DICOM slices",
         )

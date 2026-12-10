@@ -91,8 +91,8 @@ The [HTJ2K examples](htj2k/README.md) assemble the excerpt from standard and
 progressive lossless files and from an irreversible transcode, using the
 optional `dicom-htj2k` decoder.
 The [JPEG Baseline examples](jpeg_baseline/README.md) assemble an 8-bit
-monochrome volume and convert a selected color frame into an RGB plane
-for OpenCV.
+monochrome MRI volume, review a color frame and assemble an RGB volume
+in patient order.
 
 ## Attribution and fixture
 

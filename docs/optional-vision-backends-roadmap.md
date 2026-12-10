@@ -263,9 +263,11 @@ identity wherever applicable.
 
 Pillow decodes unsigned 8-bit monochrome JPEG Baseline (`.50`) after
 checking baseline frame dimensions, coding tables, and the sequential scan.
-The selected-frame reader also decodes RGB and YBR_FULL_422 JPEG Baseline
-to RGB vectors on the original patient grid. Qualify color volume and series
-assembly, additional color codestream layouts and further JPEG transfer syntaxes.
+The frame, volume, classic series and Enhanced concatenation readers also
+decode RGB and YBR_FULL_422 JPEG Baseline to RGB vectors on the original
+patient grid. Color stacks use one declared layout and count all three
+components toward the decoded byte limit. Qualify additional color
+codestream layouts and further JPEG transfer syntaxes.
 DICOM export and de-identification remain in the medical roadmap.
 [pydicom pixel data documentation](https://pydicom.github.io/pydicom/stable/tutorials/pixel_data/introduction.html)
 

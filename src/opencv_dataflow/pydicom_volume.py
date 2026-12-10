@@ -1,4 +1,4 @@
-"""Assemble one native or losslessly compressed multi-frame DICOM instance on a checked physical grid."""
+"""Assemble a multi-frame DICOM instance on a checked physical grid."""
 
 import numpy as np
 
@@ -6,10 +6,19 @@ from .core import Port, Result
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
 from .pydicom_compressed import (
-    check_encoded_stack_budget, index_compressed_frames, read_compressed_frame, supported_stack_syntax,
+    check_encoded_stack_budget,
+    index_compressed_frames,
+    read_compressed_frame,
+    supported_stack_syntax,
 )
 from .pydicom_frame import (
-    _checked_samples, _native_pixels, _patient_plane, _sample_dtype, _sample_options,
+    _checked_samples,
+    _frame_shape,
+    _native_pixels,
+    _patient_plane,
+    _sample_domain,
+    _sample_dtype,
+    _sample_options,
 )
 from .pydicom_headers import DicomFileSource, _frame_info
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
@@ -74,7 +83,7 @@ def _stack_grid(instance, attributes, size_xy, tolerance):
 
 class ReadDicomVolume(DicomFileSource):
     type_id, title = "input.pydicom_volume", "Assemble a DICOM multi-frame volume"
-    description = "Read a regular patient-space stack from one native or losslessly compressed monochrome DICOM instance."
+    description = "Assemble monochrome samples or JPEG Baseline RGB from one DICOM instance."
     outputs = (
         Port("image", "sitk"), *DicomFileSource.outputs, Port("info", "data"), Port("planes", "data"),
     )
@@ -99,7 +108,7 @@ class ReadDicomVolume(DicomFileSource):
     }
     output_help = {
         **DicomFileSource.output_help,
-        "image": "SimpleITK volume on the checked LPS grid with its original integer samples.",
+        "image": "SimpleITK volume of monochrome samples or RGB components on the LPS grid.",
         "info": "Physical grid and source identity, including the source of Z spacing.",
         "planes": "For each output Z index, the one-based source frame and its declared metadata.",
     }
@@ -110,7 +119,7 @@ class ReadDicomVolume(DicomFileSource):
         check_encoded_stack_budget(frames, self.parameters)
         if self._cancelled():
             return None
-        shape = (options["rows"], options["columns"])
+        shape = _frame_shape(options)
         pixels = np.empty((count, *shape), dtype=_sample_dtype(options))
         # Order maps output Z to source frame. Invert it for file-order decoding.
         destination_indices = np.argsort(order)
@@ -130,12 +139,13 @@ class ReadDicomVolume(DicomFileSource):
         count = header["frame_count"]
         if not 2 <= count <= _MAX_FRAMES:
             raise ValidationError("DICOM volume requires 2 to 2,048 frames in one instance", "path")
-        options = _sample_options(header["stored_samples"])
+        options = _sample_options(header["stored_samples"], syntax)
         rows, cols = options["rows"], options["columns"]
-        bits = options["bits_allocated"]
-        itemsize = bits // 8
-        check_allocation([cols, rows, count], 1, itemsize)
-        if rows * cols * count * itemsize > int(self.parameters["maximum_volume_mib"]) * 1024**2:
+        components = options["samples_per_pixel"]
+        itemsize = options["bits_allocated"] // 8
+        check_allocation([cols, rows, count], components, itemsize)
+        required = rows * cols * count * components * itemsize
+        if required > int(self.parameters["maximum_volume_mib"]) * 1024**2:
             raise ValidationError("DICOM volume exceeds Maximum volume MiB", "maximum_volume_mib")
         instance = header["instance"]
         frames = [_frame_info(dataset, number) for number in range(1, count + 1)]
@@ -149,7 +159,7 @@ class ReadDicomVolume(DicomFileSource):
             pixels = self._compressed_stack(stream, syntax, options, order)
         else:
             pixels = _checked_samples(
-                _native_pixels(stream, syntax, options, count), (count, rows, cols), options,
+                _native_pixels(stream, syntax, options, count), (count, *_frame_shape(options)), options,
             )
             if not np.array_equal(order, np.arange(count)):
                 pixels = pixels[order]
@@ -158,13 +168,13 @@ class ReadDicomVolume(DicomFileSource):
                 {port.name: NO_VALUE for port in self.outputs},
                 message="DICOM volume assembly cancelled",
             )
-        native = sitk.GetImageFromArray(pixels)
+        native = sitk.GetImageFromArray(pixels, isVector=components > 1)
         native.SetOrigin(origin)
         native.SetSpacing(spacing)
         native.SetDirection(direction)
         info = {
             "model": "dicom_multiframe_volume_v1",
-            "sample_domain": "stored",
+            **_sample_domain(options),
             "coordinate_system": "LPS",
             "frame_of_reference_uid": instance.get("FrameOfReferenceUID"),
             "sop_instance_uid": instance["SOPInstanceUID"],

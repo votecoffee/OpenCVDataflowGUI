@@ -1,0 +1,160 @@
+"""Qualify physical RGB stack assembly and budget checks for JPEG Baseline."""
+
+from copy import deepcopy
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+
+from opencv_dataflow import pydicom_jpeg
+from opencv_dataflow.assistant_api import ProjectSession
+from opencv_dataflow.blocks import builtin_registry
+
+pydicom = pytest.importorskip("pydicom")
+sitk = pytest.importorskip("SimpleITK")
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples/Optional packages/pydicom/jpeg_baseline"
+VOLUME = EXAMPLE / "color_swatches_volume.dcm"
+KINDS = ("volume", "series", "concatenation")
+
+
+def _source_frames(dataset):
+    return list(pydicom.encaps.generate_frames(dataset.PixelData, number_of_frames=2))
+
+
+def _reference(frames):
+    return np.stack([
+        cv2.imdecode(np.frombuffer(frame, dtype=np.uint8), cv2.IMREAD_COLOR_RGB)
+        for frame in reversed(frames)
+    ])
+
+
+def _write_parts(directory, dataset, frames, kind, *, mixed_colors=False):
+    for index, (frame_data, frame_group) in enumerate(
+        zip(frames, dataset.PerFrameFunctionalGroupsSequence, strict=True)
+    ):
+        part = deepcopy(dataset)
+        part.SOPInstanceUID = f"2.25.15883640405510678526880817853744626201{index}"
+        if mixed_colors and index == 1:
+            part.PhotometricInterpretation = "RGB"
+        if kind == "series":
+            part.SOPClassUID = pydicom.uid.SecondaryCaptureImageStorage
+            shared = part.SharedFunctionalGroupsSequence[0]
+            part.PixelSpacing = shared.PixelMeasuresSequence[0].PixelSpacing
+            part.ImageOrientationPatient = shared.PlaneOrientationSequence[0].ImageOrientationPatient
+            part.ImagePositionPatient = frame_group.PlanePositionSequence[0].ImagePositionPatient
+            del part.SharedFunctionalGroupsSequence
+            del part.PerFrameFunctionalGroupsSequence
+            del part.NumberOfFrames
+        else:
+            part.NumberOfFrames = 1
+            part.PerFrameFunctionalGroupsSequence = [frame_group]
+            part.ConcatenationUID = "2.25.158836404055106785268808178537446262012"
+            part.SOPInstanceUIDOfConcatenationSource = dataset.SOPInstanceUID
+            part.ConcatenationFrameOffsetNumber = index
+            part.InConcatenationNumber = index + 1
+            part.InConcatenationTotalNumber = 2
+        part.PixelData = pydicom.encaps.encapsulate([frame_data], fragments_per_frame=2)
+        pydicom.dcmwrite(directory / f"part_{index}.dcm", part, enforce_file_format=True)
+
+
+def _run(directory, kind, dataset, frames, *, volume_limit=64, mixed_colors=False):
+    registry = builtin_registry()
+    if kind == "volume":
+        path = directory / "volume.dcm"
+        dataset.PixelData = pydicom.encaps.encapsulate(frames, fragments_per_frame=2)
+        pydicom.dcmwrite(path, dataset, enforce_file_format=True)
+        parameters, inputs = {"path": str(path)}, {}
+    else:
+        _write_parts(directory, dataset, frames, kind, mixed_colors=mixed_colors)
+        parameters = {"directory": str(directory)}
+        inventory = registry.create(
+            "input.pydicom_inventory",
+            parameters={**parameters, "series_uid": str(dataset.SeriesInstanceUID)},
+        )
+        selection = inventory.execute({}).outputs["selected"]
+        assert inventory.state == "pass", inventory.error
+        inputs = {"selected": selection}
+    block = registry.create(
+        f"input.pydicom_{kind}", parameters={**parameters, "maximum_volume_mib": volume_limit},
+    )
+    block.execute(inputs)
+    return block
+
+
+def _assert_stack(outputs, expected):
+    volume = outputs["image"].image
+    assert volume.GetNumberOfComponentsPerPixel() == 3
+    assert volume.GetSize() == (75, 51, 2)
+    assert volume.TransformIndexToPhysicalPoint((2, 4, 1)) == (41, -22, 14.5)
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(volume), expected)
+    info = outputs["info"]
+    assert info["sample_domain"] == "decoded_rgb"
+    assert info["source_photometric_interpretation"] == "YBR_FULL_422"
+    assert info["decoded_photometric_interpretation"] == "RGB"
+    assert info["grid"]["spacing_xyz"] == [0.5, 0.75, 2.5]
+    assert [plane["z_index"] for plane in outputs["planes"]] == [0, 1]
+
+
+def test_saved_rgb_volume_replays_in_physical_order_after_save_as(tmp_path):
+    saved = tmp_path / "review.json"
+    with ProjectSession.open(EXAMPLE / "review_color_jpeg_baseline_volume.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        assert session.run()["passed"]
+        outputs = session.graph.blocks["volume"].last_result.outputs
+        expected = _reference(_source_frames(pydicom.dcmread(VOLUME)))
+        _assert_stack(outputs, expected)
+        assert [p["frame_number"] for p in outputs["planes"]] == [2, 1]
+        review = session.graph.blocks["review"].last_result.outputs
+        assert review["image"].color_format == "rgb"
+        np.testing.assert_array_equal(review["image"], expected[0])
+        assert review["metadata"]["image"]["origin_xyz"] == [40, -25, 12]
+
+
+@pytest.mark.parametrize("kind", ["series", "concatenation"])
+def test_color_parts_reassemble_in_physical_order(tmp_path, kind):
+    dataset = pydicom.dcmread(VOLUME)
+    frames = _source_frames(dataset)
+    block = _run(tmp_path, kind, dataset, frames)
+    assert block.state == "pass", block.error
+    outputs = block.last_result.outputs
+    _assert_stack(outputs, _reference(frames))
+    assert [p["filename"] for p in outputs["planes"]] == ["part_1.dcm", "part_0.dcm"]
+    if kind == "concatenation":
+        assert [p["concatenation_frame_number"] for p in outputs["planes"]] == [2, 1]
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_decoded_budget_counts_all_color_samples_before_decoding(tmp_path, monkeypatch, kind):
+    def unexpected(*args):
+        pytest.fail("A color stack over the decoded limit reached Pillow")
+
+    monkeypatch.setattr(pydicom_jpeg, "_read_rgb", unexpected)
+    dataset = pydicom.dcmread(VOLUME)
+    dataset.Rows, dataset.Columns = 512, 512
+    block = _run(tmp_path, kind, dataset, _source_frames(dataset), volume_limit=1)
+    assert block.state == "error" and "exceeds Maximum volume MiB" in block.error
+    assert not block.current_emissions
+
+
+@pytest.mark.parametrize("kind", ["series", "concatenation"])
+def test_mixed_color_encodings_stop_before_decoding(tmp_path, monkeypatch, kind):
+    def unexpected(*args):
+        pytest.fail("A mixed color stack reached Pillow")
+
+    monkeypatch.setattr(pydicom_jpeg, "_read_rgb", unexpected)
+    dataset = pydicom.dcmread(VOLUME)
+    block = _run(tmp_path, kind, dataset, _source_frames(dataset), mixed_colors=True)
+    assert block.state == "error" and "sample layouts" in block.error
+    assert not block.current_emissions
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_invalid_color_frame_emits_no_partial_stack(tmp_path, kind):
+    dataset = pydicom.dcmread(VOLUME)
+    frames = _source_frames(dataset)
+    frames[0] = bytes(len(frames[0]))
+    block = _run(tmp_path, kind, dataset, frames)
+    assert block.state == "error" and "start-of-image marker" in block.error
+    assert not block.current_emissions

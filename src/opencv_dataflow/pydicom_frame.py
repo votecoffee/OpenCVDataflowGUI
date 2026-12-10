@@ -72,7 +72,11 @@ def _pixel_header(stream, syntax, expected_size, bits):
     return vr
 
 
-def _sample_options(samples):
+def _sample_options(samples, syntax):
+    from pydicom.uid import JPEGBaseline8Bit
+
+    if syntax == JPEGBaseline8Bit and samples.get("SamplesPerPixel") == 3:
+        return _jpeg_color_options(samples)
     rows, cols = samples["Rows"], samples["Columns"]
     bits = samples.get("BitsAllocated", 0)
     stored = samples.get("BitsStored", 0)
@@ -134,6 +138,22 @@ def _sample_dtype(options):
     return np.dtype(f"{kind}{options['bits_allocated'] // 8}")
 
 
+def _frame_shape(options):
+    shape = (options["rows"], options["columns"])
+    components = options["samples_per_pixel"]
+    return (*shape, components) if components > 1 else shape
+
+
+def _sample_domain(options):
+    if options["samples_per_pixel"] == 3:
+        return {
+            "sample_domain": "decoded_rgb",
+            "decoded_photometric_interpretation": "RGB",
+            "source_photometric_interpretation": options["photometric_interpretation"],
+        }
+    return {"sample_domain": "stored"}
+
+
 def _checked_samples(pixels, shape, options):
     dtype = _sample_dtype(options)
     if pixels.shape != shape or pixels.dtype.newbyteorder("=") != dtype:
@@ -172,9 +192,7 @@ class ReadDicomFrame(DicomFrameSource):
             raise ValidationError("Unsupported DICOM frame transfer syntax", "path")
         is_rle = syntax == RLELossless
         header, frame = outputs["header"], outputs["frame"]
-        samples = header["stored_samples"]
-        color_jpeg = syntax == JPEGBaseline8Bit and samples.get("SamplesPerPixel") == 3
-        decode_options = _jpeg_color_options(samples) if color_jpeg else _sample_options(samples)
+        decode_options = _sample_options(header["stored_samples"], syntax)
         rows, cols = decode_options["rows"], decode_options["columns"]
         components = decode_options["samples_per_pixel"]
         bits = decode_options["bits_allocated"]
@@ -210,21 +228,18 @@ class ReadDicomFrame(DicomFrameSource):
             pixels = decode_rle_frame(encoded, decode_options)
         else:
             pixels = _native_pixels(stream, syntax, decode_options, frame_count, frame_number - 1)
-        shape = (rows, cols, components) if color_jpeg else (rows, cols)
-        pixels = _checked_samples(pixels, shape, decode_options)
-        native = sitk.GetImageFromArray(pixels[np.newaxis, ...], isVector=color_jpeg)
+        pixels = _checked_samples(pixels, _frame_shape(decode_options), decode_options)
+        native = sitk.GetImageFromArray(pixels[np.newaxis, ...], isVector=components > 1)
         native.SetOrigin(origin)
         native.SetSpacing(spacing)
         native.SetDirection(direction)
         z_source = "SpacingBetweenSlices" if "SpacingBetweenSlices" in attrs else "singleton_1_mm"
         frame.update({
-            "sample_domain": "decoded_rgb" if color_jpeg else "stored",
+            **_sample_domain(decode_options),
             "coordinate_system": "LPS",
             "frame_of_reference_uid": header["instance"].get("FrameOfReferenceUID"),
             "z_spacing_source": z_source,
         })
-        if color_jpeg:
-            frame["decoded_photometric_interpretation"] = "RGB"
         payload = {"medical_dicom_frame": frame}
         image = MedicalImage(native, payload)
         frame["grid"] = image.describe()

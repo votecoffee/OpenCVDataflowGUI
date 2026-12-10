@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "notes",
+      "type": "layout.comment",
+      "name": "DICOM color planes in patient order",
+      "description": "The two synthetic charts are stored from high Z to low Z. Assembly sorts them by patient position. Open Planes to see the source frame for each output slice, or switch the preview's slice index between 0 and 1.",
+      "parameters": {},
+      "position": [30, 30],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": []
+    },
+    {
+      "id": "volume",
+      "type": "input.pydicom_volume",
+      "name": "Assemble the RGB volume",
+      "parameters": {"path": "color_swatches_volume.dcm"},
+      "position": [30, 290],
+      "exposed_inputs": [],
+      "exposed_outputs": ["image", "header", "info", "planes"],
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.to_opencv",
+      "name": "Preview the first patient-space plane",
+      "parameters": {"axis": "z", "slice_index": 0, "component_mode": "rgb"},
+      "position": [430, 290],
+      "exposed_inputs": ["image"],
+      "exposed_outputs": ["image", "metadata"],
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {"source": "volume", "output": "image", "target": "review", "input": "image"}
+  ]
+}

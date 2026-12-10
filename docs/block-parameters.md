@@ -9234,7 +9234,7 @@ Ticket mode and fixed value are common inspector controls.
 | `maximum_entries` | `2048` | Value must be a whole number between 1 and 4096. Maximum directory entries visited, including ignored entries. |
 | `maximum_header_mib` | `2` | Value must be a whole number between 1 and 32. Maximum file offset reachable by the metadata parser for each file. |
 
-## Assemble a DICOM series (stored samples) (`input.pydicom_series`)
+## Assemble a classic DICOM series (`input.pydicom_series`)
 
 Input / Medical files
 

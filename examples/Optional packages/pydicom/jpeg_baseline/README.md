@@ -30,3 +30,17 @@ The 75 × 51 test chart is synthetic and contains no patient imagery. Rebuild
 `color_swatches.dcm` with [make_color_swatches.py](make_color_swatches.py),
 pydicom 3.0.2 and Pillow 13.0.0. Its SHA-256 is
 `6b1593d2fb4874456fc9bd8f869d2531ef390506b5dc258d0ccd0e04d1b54f0a`.
+
+## Assemble a color volume
+
+Open [review_color_jpeg_baseline_volume.json](review_color_jpeg_baseline_volume.json)
+and run it once. The two 4:2:2 frames are stored with the higher-Z plane first.
+The volume sorts them by physical position and exposes the selected RGB plane
+through **SimpleITK to OpenCV**. **Planes** lists source frames 2 and 1 for
+output slices 0 and 1. The patient Z spacing is 2.5 mm.
+
+Rebuild `color_swatches_volume.dcm` from the single-frame synthetic chart
+with [make_color_volume.py](make_color_volume.py). It reuses the first
+JPEG and adds a rotated JPEG. Each frame spans two DICOM fragments.
+The fixture SHA-256 is
+`561d95f8e419e06dd127010a3c4b8118e1052faf9041171c521e36d59300b96f`.
