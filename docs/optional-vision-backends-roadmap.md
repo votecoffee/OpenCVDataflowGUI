@@ -21,7 +21,7 @@ and version used in run receipts. Track these milestones independently of
 | VB-08 | `onnxruntime` | [Standalone CPU inference](onnxruntime-cpu.md) is available for single-image, named multi-input, and batched ONNX blocks, with provider, cold/warm timing, and contract evidence. |
 | VB-09 | `open3d` | CPU [voxel sampling, normals and local ICP](open3d-cloud-tools.md), [mesh component selection](open3d-mesh-tools.md) and [face repair](open3d-mesh-repair.md) are available. |
 | VB-10 | `vidgear` | Qualify file and network video acquisition and a bounded video writer. |
-| VB-11 | `pydicom` | [Series inventory and stored-sample frame, volume, classic series, and Enhanced concatenation readers](pydicom-headers.md) support native integers and qualified lossless RLE, JPEG-LS, JPEG 2000, and HTJ2K profiles. Additional transfer syntaxes remain planned. |
+| VB-11 | `pydicom` | [Series inventory and stored-sample frame, volume, classic series, and Enhanced concatenation readers](pydicom-headers.md) support native integers and qualified RLE Lossless, JPEG Baseline, JPEG-LS, JPEG 2000, and HTJ2K profiles. |
 | VB-12 | `pyrealsense2` | Add recorded and live RGB-D sources with stream calibration and timestamps. |
 | VB-13 | `icecream` or `visual-logging` (`vlogging`) | Evaluate a developer diagnostics adapter for value inspection or image-rich HTML reports. |
 | VB-14 | `rembg` | Produce foreground masks, alpha mattes, and cutouts with a pinned local model. |
@@ -260,6 +260,10 @@ counts or length tables, component-specific coding, and progression changes).
 Qualify JPEG-LS Near-Lossless with custom sample ranges and partial preset
 thresholds. Retain stored-sample semantics, ordering, geometry, and instance
 identity wherever applicable.
+
+Pillow decodes unsigned 8-bit monochrome JPEG Baseline (`.50`) after
+checking baseline frame dimensions, coding tables, and the sequential scan.
+Qualify color JPEG Baseline and additional JPEG transfer syntaxes separately.
 DICOM export and de-identification remain in the medical roadmap.
 [pydicom pixel data documentation](https://pydicom.github.io/pydicom/stable/tutorials/pixel_data/introduction.html)
 

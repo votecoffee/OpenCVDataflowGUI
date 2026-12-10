@@ -80,6 +80,7 @@ values retain their stored polarity.
 | --- | --- |
 | Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16- or 32-bit monochrome integers |
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
+| JPEG Baseline | Encapsulated unsigned 8-bit monochrome images with Pillow |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
 | JPEG-LS Near-Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend and a bounded `NEAR` parameter |
 | JPEG 2000 Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 1 codestream with the optional GDCM backend |
@@ -95,6 +96,17 @@ before pydicom decodes it. The reader handles up to 65,536 frames per RLE
 instance.
 [DICOM RLE encoding](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.2.html) ·
 [pydicom RLE decoder](https://pydicom.github.io/pydicom/3.0/reference/generated/pydicom.pixels.decoders.RLELosslessDecoder.html).
+
+JPEG Baseline (`1.2.840.10008.1.2.4.50`) uses the Pillow backend already in
+the app. Install `.[pydicom,simpleitk]` for the DICOM readers. This profile
+supports unsigned 8-bit monochrome `MONOCHROME1` and `MONOCHROME2` images
+with one sequential scan and 1 × 1 component sampling. The reader checks
+dimensions, quantization and Huffman table references, and the scan boundary
+before decoding. It preserves the decoded sample polarity and reports
+declared lossy compression history. Color and other JPEG processes remain
+separate roadmap items.
+[JPEG Baseline MRI example](<../examples/Optional packages/pydicom/jpeg_baseline/README.md>) ·
+[DICOM JPEG transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.1.html).
 
 For JPEG-LS and JPEG 2000, install `.[dicom-compression,simpleitk]`
 in the app environment. The existing `dicom-jpegls` extra installs the same
@@ -172,7 +184,7 @@ See the [HTJ2K MRI examples](<../examples/Optional packages/pydicom/htj2k/README
 Add **Optional packages → pydicom → Assemble a DICOM multi-frame volume**
 (`input.pydicom_volume`). Select one Part 10 file containing 2–2,048
 monochrome frames. It accepts native 8-, 16-, or 32-bit integers and the
-lossless RLE, JPEG-LS, JPEG 2000, and HTJ2K layouts listed above. The block sorts the planes
+RLE, JPEG Baseline, JPEG-LS, JPEG 2000, and HTJ2K layouts listed above. The block sorts the planes
 along the patient-space normal
 and derives Z spacing from their centers. It checks in-plane sampling and
 slice origins against the regular grid using **Position tolerance mm**.
@@ -206,7 +218,7 @@ total and a total frame count.
 The reader checks declared totals, part numbers, frame offsets, shared
 functional groups, dimensions and source identities. It assembles up to
 2,048 monochrome frames on one regular patient grid. It accepts native
-and lossless RLE, JPEG-LS, JPEG 2000, or HTJ2K parts with matching stored sample layouts.
+and RLE, JPEG Baseline, JPEG-LS, JPEG 2000, or HTJ2K parts with matching stored sample layouts.
 Separate limits apply to the decoded volume and compressed data.
 [DICOM concatenations and stacks](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html#sect_C.7.6.16.2.2.4).
 
@@ -221,7 +233,7 @@ Add **Optional packages → pydicom → Assemble a DICOM series (stored
 samples)** (`input.pydicom_series`). Connect the inventory's **Selected**
 output and set the same **Directory** on both blocks. The reader accepts
 2–2,048 classic single-frame monochrome files. A selection can mix native,
-lossless RLE, JPEG-LS, JPEG 2000, and HTJ2K files when their stored sample layouts
+RLE, JPEG Baseline, JPEG-LS, JPEG 2000, and HTJ2K files when their stored sample layouts
 match. The reader checks that
 the listed files match the manifest, share a valid Frame of Reference UID,
 and form a regular patient grid. It also checks position, orientation,
