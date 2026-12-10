@@ -7,10 +7,19 @@ frame to find six layered parts at independently varied pitch and yaw.
 **Pitch and yaw** uses one field with four learned motion modes.
 The **Image results filmstrip** shows the fit overlay with green found edges,
 red missing edges, and marked X/Y pose axes. The next frame is blank and
-should yield zero matches. The trainer contains all eight aligned captures for
-review. The generated
-[validation set](assets/pitch-yaw-validation.json) includes the six
-datum labels for comparing a future training draft.
+should yield zero matches. The trainer retains all eight aligned captures.
+
+Open the trainer on **Pitch and yaw**, select **Compare on separate images…**,
+and load [the labeled validation set](assets/pitch-yaw-validation.json).
+Select **Run comparison** for **Rigid reference** and **Learned parallax**
+fits with the saved training. The table reports how many of the six datums
+land within tolerance. The learned fit also reports when it reaches a
+learned motion limit. Use **Export comparison…** to save both fits and
+their numeric results.
+
+At the example's 0.55 acceptance threshold, the learned field finds all six
+parts within 2 source pixels. The rigid reference accepts zero. Both return
+zero on the blank frame.
 
 ## Check capture coverage
 
