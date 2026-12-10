@@ -95,6 +95,8 @@ monochrome MRI volume, review a color frame and assemble an RGB volume
 in patient order.
 The [native planar RGB examples](native_rgb/README.md) read uncompressed
 8- and 16-bit color volumes and expose the RGB planes for OpenCV.
+The [native YCbCr example](native_ycbcr/README.md) assembles compact
+4:2:2 frames and converts them to RGB on the original patient grid.
 
 ## Attribution and fixture
 

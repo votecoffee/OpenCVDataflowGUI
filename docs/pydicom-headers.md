@@ -78,7 +78,7 @@ values retain their stored polarity.
 
 | Transfer syntax | Sample layout |
 | --- | --- |
-| Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16- or 32-bit monochrome integers, or unsigned RGB with 8 stored bits in bytes or 9–16 stored bits in words |
+| Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16-, or 32-bit monochrome integers, unsigned RGB with 8 stored bits in bytes or 9–16 stored bits in words, and unsigned 8-bit YBR_FULL or YBR_FULL_422 |
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
 | JPEG Baseline | Encapsulated unsigned 8-bit monochrome or RGB and YBR_FULL_422 color images with Pillow |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
@@ -100,6 +100,18 @@ inspect a plane at its stored precision.
 [Native planar RGB example](<../examples/Optional packages/pydicom/native_rgb/README.md>) ·
 [DICOM pixel layout and endianness](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.html) ·
 [DICOM bit-depth fields](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.3.3.html).
+
+Native `YBR_FULL` accepts both interleaved and planar channels. Native
+`YBR_FULL_422` requires even Columns and Planar Configuration 0. Each
+horizontal pair shares Cb and Cr. The reader validates the compact two-byte
+per pixel length and expands the pair within its original row. Both
+layouts are converted to full-range 8-bit RGB one plane at a time, and
+decoded byte limits account for all three RGB components. **Frame** or
+**Info** reports `sample_domain: decoded_rgb` and identifies the source
+photometric interpretation.
+[Native YCbCr example](<../examples/Optional packages/pydicom/native_ycbcr/README.md>) ·
+[DICOM YCbCr layout](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.3.html) ·
+[pydicom decoder](https://pydicom.github.io/pydicom/stable/reference/generated/pydicom.pixels.decoders.base.Decoder.html).
 
 For RLE, the block checks item boundaries and Basic or Extended Offset
 Tables when present. It skips the encoded bytes of other frames. **Maximum
@@ -248,9 +260,8 @@ The reader checks declared totals, part numbers, frame offsets, shared
 functional groups, dimensions and source identities. It assembles up to
 2,048 frames on one regular patient grid. Monochrome parts may mix native
 and RLE, JPEG Baseline, JPEG-LS, JPEG 2000, or HTJ2K with matching stored
-sample layouts. Color parts must all use native RGB with the same bit depth
-and Planar Configuration or JPEG Baseline with the same source photometric
-interpretation.
+sample layouts. Color parts must all use the same native color layout or
+JPEG Baseline with the same source photometric interpretation.
 Separate limits apply to the decoded volume and compressed data.
 [DICOM concatenations and stacks](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html#sect_C.7.6.16.2.2.4).
 
@@ -266,9 +277,9 @@ Add **Optional packages → pydicom → Assemble a classic DICOM series**
 output and set the same **Directory** on both blocks. The reader accepts
 2–2,048 classic single-frame files. A monochrome selection can mix native,
 RLE, JPEG Baseline, JPEG-LS, JPEG 2000, and HTJ2K files when their stored
-sample layouts match. Color members must all use native RGB with the same
-bit depth and Planar Configuration or JPEG Baseline with the same source
-photometric interpretation. The reader checks that
+sample layouts match. Color members must all use the same native color
+layout or JPEG Baseline with the same source photometric interpretation.
+The reader checks that
 the listed files match the manifest, share a valid Frame of Reference UID,
 and form a regular patient grid. It also checks position, orientation,
 sample layout, and temporal or echo indices before reading the voxel data.

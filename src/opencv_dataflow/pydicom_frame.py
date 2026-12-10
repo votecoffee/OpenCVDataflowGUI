@@ -15,6 +15,8 @@ from .pydicom_jpegls import decode_jpegls_frame
 from .pydicom_rle import check_rle_sample_width, decode_rle_frame, read_rle_frame
 from .simpleitk_image import MedicalImage, check_allocation, sitk_module
 
+_NATIVE_YBR = ("YBR_FULL", "YBR_FULL_422")
+
 
 def _patient_plane(instance, attributes):
     orientation_type = instance.get("AnatomicalOrientationType", "BIPED")
@@ -109,26 +111,33 @@ def _color_sample_options(samples, *, compressed):
     stored = samples.get("BitsStored", 0)
     high_bit = samples.get("HighBit")
     representation = samples.get("PixelRepresentation")
+    byte_samples = (bits, stored, high_bit, representation) == (8, 8, 7, 0)
     if compressed:
-        if (
-            photometric not in ("YBR_FULL_422", "RGB") or planar != 0
-            or (bits, stored, high_bit, representation) != (8, 8, 7, 0)
-        ):
+        if photometric not in ("YBR_FULL_422", "RGB") or planar != 0 or not byte_samples:
             raise ValidationError(
                 "Use unsigned 8-bit RGB or YBR_FULL_422 with Planar Configuration 0 for JPEG Baseline",
                 "path",
             )
     else:
-        if photometric != "RGB" or planar not in (0, 1) or representation != 0:
+        if photometric not in ("RGB", *_NATIVE_YBR) or planar not in (0, 1) or representation != 0:
             raise ValidationError(
-                "Native DICOM color needs unsigned RGB with Planar Configuration 0 or 1", "path"
+                "Native DICOM color needs unsigned RGB, YBR_FULL, or YBR_FULL_422 "
+                "with Planar Configuration 0 or 1",
+                "path",
             )
-        allowed_depth = (bits, stored) == (8, 8) or (bits == 16 and 9 <= stored <= 16)
-        if not allowed_depth or high_bit != stored - 1:
+        if photometric == "RGB" and not (
+            byte_samples or (bits == 16 and 9 <= stored <= 16 and high_bit == stored - 1)
+        ):
             raise ValidationError(
                 "Native RGB needs 8 or 9–16 stored bits in an 8- or 16-bit container, "
                 "with High Bit equal to Bits Stored minus one",
                 "path",
+            )
+        if photometric in _NATIVE_YBR and not byte_samples:
+            raise ValidationError("Native DICOM YCbCr requires unsigned 8-bit samples", "path")
+        if photometric == "YBR_FULL_422" and (planar != 0 or samples["Columns"] % 2):
+            raise ValidationError(
+                "Native YBR_FULL_422 requires even Columns and Planar Configuration 0", "path"
             )
     options = {
         "rows": samples["Rows"], "columns": samples["Columns"], "samples_per_pixel": 3,
@@ -141,15 +150,22 @@ def _color_sample_options(samples, *, compressed):
 
 
 def _native_pixels(stream, syntax, options, frame_count, index=None):
-    from pydicom.pixels import get_decoder
+    from pydicom.pixels import convert_color_space, get_decoder
 
     bits = options["bits_allocated"]
-    total = frame_count * options["rows"] * options["columns"] * options["samples_per_pixel"]
-    total *= bits // 8
+    photometric = options["photometric_interpretation"]
+    stored_components = 2 if photometric == "YBR_FULL_422" else options["samples_per_pixel"]
+    total = frame_count * options["rows"] * options["columns"] * stored_components * (bits // 8)
     vr = _pixel_header(stream, syntax, total, bits)
-    pixels, _ = get_decoder(syntax).as_array(
+    pixels, properties = get_decoder(syntax).as_array(
         stream, index=index, number_of_frames=frame_count, pixel_vr=vr, **options,
     )
+    if photometric in _NATIVE_YBR:
+        # pydicom expands each native 4:2:2 pair even in raw mode. Convert
+        # one plane at a time to bound the conversion workspace for volumes.
+        return convert_color_space(
+            pixels, properties["photometric_interpretation"], "RGB", per_frame=True,
+        )
     return pixels
 
 
@@ -166,10 +182,12 @@ def _frame_shape(options):
 
 def _sample_domain(options, syntax):
     if options["samples_per_pixel"] == 3:
+        source = options["photometric_interpretation"]
+        converted = syntax.is_encapsulated or source != "RGB"
         color = {
-            "sample_domain": "decoded_rgb" if syntax.is_encapsulated else "stored",
+            "sample_domain": "decoded_rgb" if converted else "stored",
             "decoded_photometric_interpretation": "RGB",
-            "source_photometric_interpretation": options["photometric_interpretation"],
+            "source_photometric_interpretation": source,
         }
         if not syntax.is_encapsulated:
             color.update(

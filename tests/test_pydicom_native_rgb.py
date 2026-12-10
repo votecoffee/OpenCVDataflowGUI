@@ -154,7 +154,7 @@ def test_invalid_native_color_does_not_reach_pixel_decoder(tmp_path, monkeypatch
     elif defect == "bad_planar":
         dataset.PlanarConfiguration = 2
     elif defect == "unsupported_color":
-        dataset.PhotometricInterpretation = "YBR_FULL"
+        dataset.PhotometricInterpretation = "YBR_PARTIAL_420"
     elif defect == "signed_color":
         dataset.PixelRepresentation = 1
     elif defect == "wrong_pixel_length":

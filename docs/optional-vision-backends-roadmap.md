@@ -268,8 +268,9 @@ decode RGB and YBR_FULL_422 JPEG Baseline to RGB vectors on the original
 patient grid. Color stacks use one declared layout and count all three
 components toward the decoded byte limit. The same readers preserve unsigned
 native RGB with 8-bit or 9–16-bit precision in planar or interleaved order.
-Qualify native YCbCr encodings, additional color codestream layouts, and
-further JPEG transfer syntaxes.
+Native full-range 8-bit YCbCr, including horizontal 4:2:2, is converted to
+RGB while retaining the source photometric interpretation. Qualify
+additional color codestream layouts and further JPEG transfer syntaxes.
 DICOM export and de-identification remain in the medical roadmap.
 [pydicom pixel data documentation](https://pydicom.github.io/pydicom/stable/tutorials/pixel_data/introduction.html)
 

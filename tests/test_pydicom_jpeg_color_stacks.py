@@ -16,6 +16,7 @@ sitk = pytest.importorskip("SimpleITK")
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples/Optional packages/pydicom/jpeg_baseline"
 VOLUME = EXAMPLE / "color_swatches_volume.dcm"
 NATIVE = EXAMPLE.parent / "native_rgb/native_planar_rgb_volume.dcm"
+YBR422 = EXAMPLE.parent / "native_ycbcr/native_ybr422_volume.dcm"
 KINDS = ("volume", "series", "concatenation")
 
 
@@ -88,8 +89,9 @@ def _run(directory, kind, dataset, frames, *, volume_limit=64, mixed_colors=Fals
 
 def _assert_stack(outputs, expected, *, source_color="YBR_FULL_422", sample_domain="decoded_rgb"):
     volume = outputs["image"].image
+    depth, height, width, channels = expected.shape
     assert volume.GetNumberOfComponentsPerPixel() == 3
-    assert volume.GetSize() == (75, 51, 2)
+    assert channels == 3 and volume.GetSize() == (width, height, depth)
     assert volume.TransformIndexToPhysicalPoint((2, 4, 1)) == (41, -22, 14.5)
     np.testing.assert_array_equal(sitk.GetArrayFromImage(volume), expected)
     info = outputs["info"]
@@ -145,6 +147,19 @@ def test_native_planar_color_parts_preserve_original_samples(tmp_path, kind, dty
     )
     assert outputs["info"]["source_planar_configuration"] == 1
     assert outputs["info"]["source_bits_stored"] == dataset.BitsStored
+    assert [p["filename"] for p in outputs["planes"]] == ["part_1.dcm", "part_0.dcm"]
+
+
+@pytest.mark.parametrize("kind", ["series", "concatenation"])
+def test_native_ybr422_parts_convert_to_rgb_in_patient_order(tmp_path, kind):
+    dataset = pydicom.dcmread(YBR422)
+    width = dataset.Rows * dataset.Columns * 2
+    frames = [dataset.PixelData[:width], dataset.PixelData[width:]]
+    block = _run(tmp_path, kind, dataset, frames)
+    assert block.state == "pass", block.error
+    outputs = block.last_result.outputs
+    _assert_stack(outputs, dataset.pixel_array[::-1])
+    assert outputs["info"]["source_planar_configuration"] == 0
     assert [p["filename"] for p in outputs["planes"]] == ["part_1.dcm", "part_0.dcm"]
 
 
