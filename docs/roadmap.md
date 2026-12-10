@@ -18,6 +18,23 @@ Use controlled synthetic inputs for focused tool examples and exact regression
 fixtures. Image-dependent robot or conveyor claims need the corresponding
 pose, calibration or encoder evidence. See the [example data policy](../examples/README.md#image-policy).
 
+## OpenCV Python sample projects
+
+Track the [OpenCV Python Samples collection](https://github.com/votecoffee/OpenCVDataflowGUI/issues/22)
+under Inspection and ML expansion. Create `examples/OpenCV Python Samples/`
+with an indexed project folder for every runnable example in
+[OpenCV's 5.x Python sample tree](https://github.com/opencv/opencv/tree/5.x/samples/python).
+Start with the [pinned 5.x source](https://github.com/opencv/opencv/tree/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python).
+Its 117 Python files include nested and shared files. Classify every file,
+including runnable helpers, and map support-only files to the samples they serve.
+
+Record the original path and revision, license, input assets, run instructions,
+expected outputs and verification in the index. Reuse existing blocks and add
+reusable wrappers where needed. Recreate interactive controls and use recorded
+inputs for camera or hardware examples where feasible. Document any behavior
+that still requires native equipment, external models or user interaction.
+Use attributed redistributable images or documented replacements.
+
 ## Validation cadence
 
 Use targeted tests and a runnable example for each implementation increment.

@@ -1,5 +1,10 @@
 # OpenCVDataflowGUI
 
+![PCB inspection in OpenCVDataflowGUI, showing the node graph, pass results and measurement overlay](docs/images/editor-pcb.png)
+
+[**Download for Windows x64**](https://github.com/votecoffee/OpenCVDataflowGUI/releases/download/v0.1.0-windows.1/OpenCVDataflowGUI-Windows-x64.zip)
+· [Watch the PCB inspection demo](#pipeline-demo)
+
 Build and run machine vision pipelines in a desktop node editor. Connect OpenCV
 tools, inspect intermediate results, and extend the toolbox with Python plugins.
 
@@ -15,6 +20,14 @@ tools, inspect intermediate results, and extend the toolbox with Python plugins.
 - [License](#license)
 
 ## Install
+
+### Portable Windows download
+
+[Download the ZIP](https://github.com/votecoffee/OpenCVDataflowGUI/releases/tag/v0.1.0-windows.1),
+extract the entire archive, and open **OpenCVDataflowGUI.exe**. The package
+includes Python and OpenCV 5 contrib. See the [portable package guide](docs/windows-portable.md).
+
+### Python development setup
 
 Requires **Python 3.14 or newer** and **OpenCV 5 contrib**. The Windows development
 environment uses Python **3.14.3** and OpenCV **5.0.0**
@@ -81,6 +94,15 @@ Registered scans can use [multiband mosaics](docs/multiband-mosaics.md) for full
 images or bounded tiles while retaining source depth and coverage information.
 Use [multipage TIFF buffers](docs/multipage-memory.md) to pass ordered image
 groups with per-page tickets and coordinate metadata through graph connections.
+
+### Pipeline demo
+
+![A 22-second PCB inspection showing the input, crop, threshold mask, measurement and histogram](docs/images/pipeline.gif)
+
+[Run the PCB project](examples/demos/starter_inspection/README.md)
+· [VisA photograph credits and license](examples/assets/showcase/SOURCES.md#visa-pcb-photographs)
+· [Project logo](docs/images/dataflow-logo.png)
+· [GitHub social preview](docs/images/social-preview.png)
 
 ## Architecture
 
