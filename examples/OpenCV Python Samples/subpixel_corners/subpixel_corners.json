@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "corners",
+      "type": "inspect.corners",
+      "name": "Seed corners",
+      "parameters": {
+        "max_corners": 10,
+        "quality": 0.01,
+        "min_distance": 10.0,
+        "block_size": 3,
+        "use_harris": false,
+        "harris_k": 0.04,
+        "gradient_size": "3"
+      },
+      "position": [
+        325,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "points",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "refine",
+      "type": "inspect.refine_corners",
+      "name": "Refined corners",
+      "parameters": {
+        "window_x": 5,
+        "window_y": 5,
+        "zero_zone": [
+          -1,
+          -1
+        ],
+        "termination": "both",
+        "max_iterations": 40,
+        "epsilon": 0.001
+      },
+      "position": [
+        655,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "points"
+      ],
+      "exposed_outputs": [
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "OpenCV tutorial: cornerSubPix_Demo.py (Apache-2.0). VisA PCB image by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer. CC BY 4.0. Resized and letterboxed.",
+      "parameters": {},
+      "position": [
+        0,
+        -269
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "corners",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "refine",
+      "input": "image"
+    },
+    {
+      "source": "corners",
+      "output": "points",
+      "target": "refine",
+      "input": "points"
+    }
+  ]
+}

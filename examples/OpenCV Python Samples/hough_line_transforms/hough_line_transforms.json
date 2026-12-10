@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic fixture",
+      "parameters": {
+        "path": "../assets/feature_lines.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "edges",
+      "type": "cv.canny",
+      "name": "Canny edges",
+      "parameters": {
+        "low": 50,
+        "high": 200,
+        "l2_gradient": false,
+        "aperture": "3"
+      },
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "polar",
+      "type": "inspect.hough_polar_lines",
+      "name": "Standard Hough peaks",
+      "parameters": {
+        "vote_mode": "binary",
+        "minimum_votes": 151,
+        "maximum_lines": 32,
+        "minimum_lines": 1,
+        "rho_step": 1.0,
+        "theta_min_degrees": 0.0,
+        "theta_max_degrees": 180.0,
+        "theta_step_degrees": 1.0,
+        "support_distance": 0.0
+      },
+      "position": [
+        610,
+        -137
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "polar_lines",
+        "count",
+        "edge_pixel_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "segments",
+      "type": "inspect.hough_lines",
+      "name": "Probabilistic segments",
+      "parameters": {
+        "votes": 50,
+        "min_length": 50,
+        "max_gap": 10.0,
+        "rho": 1.0,
+        "theta_degrees": 1.0
+      },
+      "position": [
+        610,
+        153
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "segments",
+        "count",
+        "overlay",
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "draw",
+      "type": "collection.draw",
+      "name": "Standard Hough support",
+      "parameters": {
+        "color": [
+          80,
+          230,
+          140
+        ],
+        "thickness": 2,
+        "draw_bounds": false,
+        "draw_centers": false,
+        "labels": "none"
+      },
+      "position": [
+        940,
+        -137
+      ],
+      "exposed_inputs": [
+        "image",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "mask",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "OpenCV tutorial: hough_lines.py (Apache-2.0). Original synthetic grayscale fixture bundled with the project.",
+      "parameters": {},
+      "position": [
+        0,
+        -269
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "edges",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "polar",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "segments",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "draw",
+      "input": "image"
+    },
+    {
+      "source": "polar",
+      "output": "collection",
+      "target": "draw",
+      "input": "collection"
+    }
+  ]
+}

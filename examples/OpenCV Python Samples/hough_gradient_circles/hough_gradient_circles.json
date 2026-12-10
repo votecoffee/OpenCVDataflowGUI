@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Synthetic fixture",
+      "parameters": {
+        "path": "../assets/feature_circles.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "median",
+      "type": "cv.median_blur",
+      "name": "Median blur \u00b7 5",
+      "parameters": {
+        "kernel": 5
+      },
+      "position": [
+        325,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "circles",
+      "type": "inspect.hough_circles",
+      "name": "Hough circles",
+      "parameters": {
+        "dp": 1,
+        "min_distance": 30,
+        "edge_threshold": 100.0,
+        "center_threshold": 30.0,
+        "min_radius": 1,
+        "max_radius": 30,
+        "method": "gradient"
+      },
+      "position": [
+        655,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "circles",
+        "centers",
+        "count",
+        "overlay",
+        "votes",
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "OpenCV tutorial: hough_circle.py (Apache-2.0). Original synthetic grayscale fixture bundled with the project.",
+      "parameters": {},
+      "position": [
+        0,
+        -269
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "median",
+      "input": "image"
+    },
+    {
+      "source": "median",
+      "output": "image",
+      "target": "circles",
+      "input": "image"
+    }
+  ]
+}

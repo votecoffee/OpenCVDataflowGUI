@@ -8,7 +8,7 @@ for coverage and remaining work.
 Open a project from its guide, run the graph, and open a block's **Results** tab
 to inspect its image. The projects run offline on bundled assets, including
 [VisA PCB photos](../assets/showcase/SOURCES.md#visa-pcb-photographs) under
-CC BY 4.0 and a [synthetic contour fixture](assets/README.md). Each guide names
+CC BY 4.0 and [synthetic shape and Hough fixtures](assets/README.md). Each guide names
 the upstream source and explains its substitute inputs and controls.
 
 | Project | Result |
@@ -30,5 +30,10 @@ the upstream source and explains its substitute inputs and controls.
 | [Compare contour hulls](convex_hulls/README.md) | Overlay convex hulls on a notched outline and a separate ellipse. |
 | [Contour moments and centroids](contour_moments/README.md) | Inspect area, perimeter, and moment-derived centroid for each outline. |
 | [Rotated rectangle and ellipse fit](rotated_boxes_ellipses/README.md) | Fit a minimum-area rectangle and a standard ellipse to the same outline. |
+| [Shi–Tomasi corner detection](shi_tomasi_corners/README.md) | Find up to 23 strong corners and inspect their image coordinates. |
+| [Refine corners to subpixel coordinates](subpixel_corners/README.md) | Compare Shi–Tomasi seeds with the corresponding cornerSubPix positions. |
+| [Harris corner response](harris_response/README.md) | Inspect the signed response, normalized preview and a bright-response mask. |
+| [Standard and probabilistic Hough lines](hough_line_transforms/README.md) | Compare standard polar peaks with finite probabilistic line segments. |
+| [Gradient Hough circles](hough_gradient_circles/README.md) | Detect three circles and view their fitted centers and radii. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.
