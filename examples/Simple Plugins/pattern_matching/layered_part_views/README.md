@@ -1,5 +1,15 @@
 # Layered part across viewpoints
 
+## Independent pitch and yaw
+
+Open [pitch_yaw_project.json](pitch_yaw_project.json) and run the first
+frame to find six layered parts at independently varied pitch and yaw.
+**Pitch and yaw** uses one field with four learned motion modes.
+The next frame is blank and should yield zero matches. The trainer
+contains all eight aligned captures for review. The generated
+[validation set](assets/pitch-yaw-validation.json) includes the six
+datum labels for comparing a future training draft.
+
 ## Check capture coverage
 
 Open [capture_coverage_project.json](capture_coverage_project.json) and

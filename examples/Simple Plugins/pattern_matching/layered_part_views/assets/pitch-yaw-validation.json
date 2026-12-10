@@ -1,0 +1,43 @@
+{
+  "schema": "ogpm_holdout_set/v1",
+  "datum_tolerance_source_px": 2.0,
+  "cases": [
+    {
+      "image": "pitch-yaw-tray.png",
+      "source_pixels_sha256": "93a1e333b43849447cad2b08ef10b99b8ef76db9df5537f741b194bfabc982d8",
+      "expected_count": 6,
+      "datums_source_px": [
+        [
+          103,
+          113
+        ],
+        [
+          294,
+          107
+        ],
+        [
+          486,
+          111
+        ],
+        [
+          105,
+          305
+        ],
+        [
+          296,
+          309
+        ],
+        [
+          483,
+          303
+        ]
+      ]
+    },
+    {
+      "image": "pitch-yaw-blank.png",
+      "source_pixels_sha256": "bee52c439098b16dc2451d80644849a1d2388d42381b2034a18408c83e950681",
+      "expected_count": 0,
+      "datums_source_px": null
+    }
+  ]
+}

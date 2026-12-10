@@ -7,7 +7,7 @@ project JSON files directly; testing and development material is in `dev`.
 | Example folder | Start here |
 | --- | --- |
 | [asymmetric_brackets](<asymmetric_brackets/README.md>) | [project.json](<asymmetric_brackets/project.json>) |
-| [layered_part_views](<layered_part_views/README.md>) | [Learned parallax](<layered_part_views/parallax_project.json>) · [Capture coverage](<layered_part_views/capture_coverage_project.json>) · [Captured views](<layered_part_views/project.json>) · [Intermediate views](<layered_part_views/intermediate_project.json>) |
+| [layered_part_views](<layered_part_views/README.md>) | [Learned parallax](<layered_part_views/parallax_project.json>) · [Pitch and yaw](<layered_part_views/pitch_yaw_project.json>) · [Capture coverage](<layered_part_views/capture_coverage_project.json>) · [Captured views](<layered_part_views/project.json>) · [Intermediate views](<layered_part_views/intermediate_project.json>) |
 | [visa_pcb2](<visa_pcb2/README.md>) | [project.json](<visa_pcb2/project.json>) |
 
 Use the block's Configuration popup to inspect or edit retained training. In
