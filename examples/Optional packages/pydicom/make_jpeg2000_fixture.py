@@ -1,29 +1,61 @@
-"""Recreate the attributed JPEG 2000 Lossless MRI fixture with python-gdcm 3.2.6."""
+"""Recreate the attributed JPEG 2000 Lossless MRI fixtures."""
 
+import argparse
+import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from uuid import NAMESPACE_URL, uuid5
 
-import gdcm
-from make_jpegls_fixture import encode_fragments
 from pydicom import dcmread, dcmwrite
 from pydicom.encaps import encapsulate
+from pydicom.pixels import pixel_array
 from pydicom.uid import JPEG2000Lossless
 
 
+def tiled_frames(original, encoder, work_directory):
+    with TemporaryDirectory(prefix="encode-j2k-", dir=work_directory) as directory:
+        plane = Path(directory) / "frame.rawl"
+        output = Path(directory) / "frame.j2k"
+        for image in pixel_array(original, raw=True):
+            height, width = image.shape
+            plane.write_bytes(image.astype("<i2").tobytes())
+            subprocess.run(
+                [
+                    encoder, "-i", plane, "-o", output, "-F", f"{width},{height},1,16,s",
+                    "-t", "24,20", "-n", "4", "-PLT",
+                ],
+                check=True,
+            )
+            yield output.read_bytes()
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--opj-compress", type=Path, help="Use OpenJPEG 2.5.4 to write the tiled fixture.")
+    parser.add_argument("--work-directory", type=Path, help="Parent of the temporary encoder directory.")
+    args = parser.parse_args()
     folder = Path(__file__).resolve().parent
     original = folder / "p40_two_frame_excerpt.dcm"
     dataset = dcmread(original)
-    parts = encode_fragments(original, gdcm.TransferSyntax.JPEG2000Lossless)
+    name = "p40_two_frame_jpeg2000"
+    namespace = "https://github.com/votecoffee/OpenCVDataflowGUI/proteas-p40-jpeg2000"
+    if args.opj_compress is None:
+        import gdcm
+        from make_jpegls_fixture import encode_fragments
+
+        parts = encode_fragments(original, gdcm.TransferSyntax.JPEG2000Lossless)
+    else:
+        parts = list(tiled_frames(original, args.opj_compress.resolve(), args.work_directory))
+        name += "_tiled"
+        namespace += "-tiled"
     if len(parts) != int(dataset.NumberOfFrames):
         raise RuntimeError("Expected one JPEG 2000 codestream per original frame")
-    namespace = "https://github.com/votecoffee/OpenCVDataflowGUI/proteas-p40-jpeg2000"
     dataset.SOPInstanceUID = f"2.25.{uuid5(NAMESPACE_URL, namespace + '/instance').int}"
     dataset.SeriesInstanceUID = f"2.25.{uuid5(NAMESPACE_URL, namespace + '/series').int}"
     dataset.file_meta.TransferSyntaxUID = JPEG2000Lossless
     dataset.PixelData = encapsulate(parts)
     dataset["PixelData"].VR = "OB"
-    dcmwrite(folder / "jpeg_2000" / "p40_two_frame_jpeg2000.dcm", dataset, enforce_file_format=True)
+    dcmwrite(folder / "jpeg_2000" / f"{name}.dcm", dataset, enforce_file_format=True)
 
 
 if __name__ == "__main__":

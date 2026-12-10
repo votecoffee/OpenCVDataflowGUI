@@ -11,9 +11,17 @@ Open [assemble_jpeg2000_volume.json](assemble_jpeg2000_volume.json) to assemble
 both frames into a 64 × 56 × 2 volume. **Planes** maps output Z indices to
 the original frames.
 
-The fixture is a reversible transcode of the [two-frame PROTEAS
+Open [assemble_tiled_jpeg2000_volume.json](assemble_tiled_jpeg2000_volume.json)
+to read the same two slices from a 3 × 3 tile grid per slice, including
+partial tiles at the right and bottom. The reconstructed volume has the same
+samples and patient grid.
+
+The fixtures are reversible transcodes of the [two-frame PROTEAS
 excerpt](../README.md). The pixels and geometry are from Dimitra Flouri
-and contributors' P40 baseline MRI. Recreate the fixture with
-[make_jpeg2000_fixture.py](../make_jpeg2000_fixture.py) and python-gdcm 3.2.6.
+and contributors' P40 baseline MRI. Run
+[make_jpeg2000_fixture.py](../make_jpeg2000_fixture.py) with python-gdcm 3.2.6
+to recreate the single-tile fixture. For the tiled fixture, pass
+`--opj-compress /path/to/opj_compress` using OpenJPEG 2.5.4.
+[OpenJPEG release](https://github.com/uclouvain/openjpeg/releases/tag/v2.5.4) ·
 [Dataset](https://doi.org/10.5281/zenodo.23171182) ·
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

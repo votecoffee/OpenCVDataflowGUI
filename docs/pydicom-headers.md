@@ -106,11 +106,14 @@ support both codecs.
 
 JPEG 2000 input must use the Lossless Only transfer syntax
 (`1.2.840.10008.1.2.4.90`). The reader checks signedness, reversible 5/3
-coding and unquantized coefficients. The supported codestream has a single
-full-image tile, one tile part, one quality layer, default precincts, and a
-zero codestream origin. Patient-space origin comes from the DICOM metadata.
-See the [two-frame JPEG 2000 MRI example](<../examples/Optional packages/pydicom/jpeg_2000/README.md>).
-[DICOM JPEG 2000 transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.4.html).
+coding and unquantized coefficients. Each frame can have up to 4,096 tiles
+with one tile part per tile, one quality layer, default precincts, and zero
+image and tile origins in the codestream. The reader checks that all tiles
+are present once and fall within the frame's encoded bytes. Patient-space
+origin comes from the DICOM metadata.
+See the [tiled JPEG 2000 MRI example](<../examples/Optional packages/pydicom/jpeg_2000/README.md>).
+[DICOM JPEG 2000 transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.4.html) ·
+[JPEG 2000 core coding system](https://www.itu.int/dms_pubrec/itu-t/rec/t/T-REC-T.800-202407-I%21%21TOC-HTM-E.htm).
 
 <a id="assemble-a-native-multi-frame-volume"></a>
 

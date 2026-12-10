@@ -11,12 +11,15 @@ from PIL import Image
 
 from opencv_dataflow.assistant_api import ProjectSession
 from opencv_dataflow.blocks import builtin_registry
+from opencv_dataflow.parameter_validation import ValidationError
+from opencv_dataflow.pydicom_jpeg2000 import _check_codestream
 
 pydicom = pytest.importorskip("pydicom")
 sitk = pytest.importorskip("SimpleITK")
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "examples/Optional packages/pydicom"
 JPEG2000 = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000.dcm"
+TILED = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000_tiled.dcm"
 NATIVE = EXAMPLE / "p40_two_frame_excerpt.dcm"
 CLASSIC = ROOT / "examples/SimpleITK Tools/dicom_series/data/baseline-06.dcm"
 SYNTAX = pydicom.uid.JPEG2000Lossless
@@ -44,7 +47,11 @@ def _run(type_id, path, **settings):
 
 @pytest.mark.parametrize(
     ("project", "key"),
-    [("decode_jpeg2000_frame", "selected"), ("assemble_jpeg2000_volume", "volume")],
+    [
+        ("decode_jpeg2000_frame", "selected"),
+        ("assemble_jpeg2000_volume", "volume"),
+        ("assemble_tiled_jpeg2000_volume", "volume"),
+    ],
 )
 def test_saved_jpeg2000_projects_preserve_samples_and_geometry_after_save_as(tmp_path, project, key):
     pytest.importorskip("gdcm")
@@ -94,6 +101,7 @@ def test_decodes_unsigned_byte_and_signed_twelve_bit_samples(tmp_path, signed):
         with BytesIO() as buffer:
             Image.fromarray(expected).save(
                 buffer, "JPEG2000", no_jp2=True, irreversible=False, num_resolutions=3,
+                tile_size=(20, 12),
             )
             encoded = buffer.getvalue()
     dataset.Rows, dataset.Columns = expected.shape
@@ -149,10 +157,10 @@ def test_assembles_jpeg2000_and_rle_concatenation_parts(tmp_path):
     [
         (b"\xff\x51", 6, struct.pack(">I", 32768), "dimensions differ"),
         (b"\xff\x51", 40, b"\x0f", "precision or signedness differs"),
-        (b"\xff\x51", 22, struct.pack(">I", 32), "needs one full-image tile"),
+        (b"\xff\x51", 22, struct.pack(">I", 0), "Invalid JPEG 2000 tile dimensions"),
         (b"\xff\x52", 13, b"\0", "needs reversible monochrome coding"),
         (b"\xff\x5c", 4, b"\x41", "requires unquantized wavelet coefficients"),
-        (b"\xff\x90", 6, struct.pack(">I", 18), "needs one complete tile part"),
+        (b"\xff\x90", 6, struct.pack(">I", 100_000), "tile-part length exceeds its bounds"),
         (b"\xff\x93", 2, b"\xff\x90", "packet data contains an unexpected marker"),
     ],
 )
@@ -175,6 +183,64 @@ def test_inconsistent_codestreams_never_reach_the_decoder(tmp_path, monkeypatch,
     block = _run("input.pydicom_frame", path, frame_number=2)
     assert block.state == "error" and message in block.error
     assert not block.current_emissions
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("duplicate", "tile index is out of range or duplicated"),
+        ("bad_index", "tile index is out of range or duplicated"),
+        ("missing", "does not contain every declared tile"),
+        ("past_extent", "tile-part length exceeds its bounds"),
+        ("hidden_tile", "packet data contains an unexpected marker"),
+        ("multiple_parts", "requires one tile part per tile"),
+        ("override", "tile-header marker or coding override"),
+    ],
+)
+def test_tiled_codestream_requires_consistent_tile_parts_before_decoding(tmp_path, monkeypatch, defect, message):
+    from pydicom.pixels import decoders
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Invalid JPEG 2000 tile layout reached GDCM")
+
+    monkeypatch.setattr(
+        decoders, "JPEG2000LosslessDecoder",
+        SimpleNamespace(available_plugins=("gdcm",), as_array=unexpected),
+    )
+    dataset = pydicom.dcmread(TILED)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    encoded = bytearray(second.rstrip(b"\0"))
+    start = encoded.index(b"\xff\x90")
+    next_tile = start + struct.unpack_from(">I", encoded, start + 6)[0]
+    if defect == "duplicate":
+        struct.pack_into(">H", encoded, next_tile + 4, 0)
+    elif defect == "bad_index":
+        struct.pack_into(">H", encoded, next_tile + 4, 9)
+    elif defect == "missing":
+        encoded[next_tile:] = b"\xff\xd9"
+    elif defect == "past_extent":
+        struct.pack_into(">I", encoded, next_tile + 6, len(encoded))
+    elif defect == "hidden_tile":
+        struct.pack_into(">I", encoded, start + 6, 0)
+    elif defect == "multiple_parts":
+        encoded[next_tile + 11] = 2
+    else:
+        packet_lengths = encoded.index(b"\xff\x58", next_tile)
+        encoded[packet_lengths + 1] = 0x52  # Override the main coding defaults.
+    path = tmp_path / "invalid_tiles.dcm"
+    _write(path, dataset, [first, bytes(encoded)])
+    block = _run("input.pydicom_frame", path, frame_number=2)
+    assert block.state == "error" and message in block.error
+    assert not block.current_emissions
+
+
+def test_jpeg2000_rejects_excessive_tile_grid_before_processing_tile_headers():
+    first, _ = pydicom.encaps.generate_frames(pydicom.dcmread(TILED).PixelData)
+    encoded = bytearray(first)
+    size = encoded.index(b"\xff\x51") + 6
+    struct.pack_into(">6I", encoded, size, 128, 128, 0, 0, 1, 1)
+    with pytest.raises(ValidationError, match="exceeds 4096 tiles per frame"):
+        _check_codestream(bytes(encoded), {"columns": 128, "rows": 128})
 
 
 def test_missing_gdcm_has_an_actionable_message(monkeypatch):

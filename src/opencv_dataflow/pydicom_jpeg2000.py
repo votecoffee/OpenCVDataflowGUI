@@ -7,6 +7,9 @@ from .parameter_validation import ValidationError
 from .pydicom_encapsulation import indexed_frame_ranges, read_encoded_frame
 
 
+_MAX_TILES = 4096
+
+
 def check_jpeg2000_options(options):
     from pydicom.pixels.decoders import JPEG2000LosslessDecoder
 
@@ -40,14 +43,20 @@ def _check_size(segment, options):
         raise ValidationError("JPEG 2000 needs one baseline monochrome component", "path")
     if (width - x, height - y) != (options["columns"], options["rows"]):
         raise ValidationError("JPEG 2000 codestream dimensions differ from DICOM", "path")
-    if any((x, y, tile_x, tile_y)) or (tile_width, tile_height) != (width, height):
-        raise ValidationError("JPEG 2000 needs one full-image tile with a zero origin", "path")
+    if any((x, y, tile_x, tile_y)):
+        raise ValidationError("JPEG 2000 needs zero image and tile origins in the codestream", "path")
+    if not (1 <= tile_width <= width and 1 <= tile_height <= height):
+        raise ValidationError("Invalid JPEG 2000 tile dimensions", "path")
+    tile_count = ((width + tile_width - 1) // tile_width) * ((height + tile_height - 1) // tile_height)
+    if tile_count > _MAX_TILES:
+        raise ValidationError(f"JPEG 2000 exceeds {_MAX_TILES} tiles per frame", "path")
     precision, signed = (sample & 0x7F) + 1, sample >> 7
     if (precision, signed) != (options["bits_stored"], options["pixel_representation"]):
         raise ValidationError("JPEG 2000 codestream precision or signedness differs from DICOM", "path")
+    return tile_count, min(tile_width, tile_height).bit_length() - 1
 
 
-def _check_coding(segment, options):
+def _check_coding(segment, max_levels):
     if len(segment) != 10:
         raise ValidationError("JPEG 2000 needs default precinct dimensions", "path")
     flags, progression, layers, transform_components, levels, block_x, block_y, style, wavelet = (
@@ -57,7 +66,6 @@ def _check_coding(segment, options):
         raise ValidationError("JPEG 2000 needs reversible monochrome coding", "path")
     if flags & ~0x06 or progression > 4 or layers != 1 or style & ~0x3F or block_x + block_y > 8:
         raise ValidationError("JPEG 2000 needs a baseline single-layer coding style", "path")
-    max_levels = min(options["columns"], options["rows"]).bit_length() - 1
     if levels > max_levels:
         raise ValidationError("JPEG 2000 decomposition exceeds its tile dimensions", "path")
     return levels
@@ -76,6 +84,34 @@ def _check_packets(encoded, position, end):
             raise ValidationError("JPEG 2000 packet data contains an unexpected marker", "path")
 
 
+def _check_tiles(encoded, position, end, tile_count):
+    seen = set()
+    while position < end:
+        tile_start = position
+        marker, segment, position = _marker_segment(encoded, position, end)
+        if marker != 0x90 or len(segment) != 8:
+            raise ValidationError("JPEG 2000 needs a tile-part header at each tile boundary", "path")
+        tile, size, part, parts = struct.unpack(">HIBB", segment)
+        if tile >= tile_count or tile in seen:
+            raise ValidationError("JPEG 2000 tile index is out of range or duplicated", "path")
+        if part != 0 or parts not in (0, 1):
+            raise ValidationError("JPEG 2000 requires one tile part per tile", "path")
+        tile_end = tile_start + size if size else end
+        if not position + 2 < tile_end <= end:
+            raise ValidationError("JPEG 2000 tile-part length exceeds its bounds", "path")
+        while position < tile_end and encoded[position:position + 2] != b"\xff\x93":
+            marker, _, position = _marker_segment(encoded, position, tile_end)
+            if marker not in (0x58, 0x64):  # Packet lengths and comments.
+                raise ValidationError("Unsupported JPEG 2000 tile-header marker or coding override", "path")
+        if position + 2 >= tile_end:
+            raise ValidationError("JPEG 2000 tile part is missing packet data", "path")
+        _check_packets(encoded, position + 2, tile_end)
+        seen.add(tile)
+        position = tile_end
+    if len(seen) != tile_count:
+        raise ValidationError("JPEG 2000 codestream does not contain every declared tile", "path")
+
+
 def _check_codestream(encoded, options):
     if not encoded.startswith(b"\xff\x4f"):
         raise ValidationError("DICOM JPEG 2000 needs a raw codestream", "path")
@@ -85,13 +121,13 @@ def _check_codestream(encoded, options):
     marker, segment, position = _marker_segment(encoded, 2, end)
     if marker != 0x51:
         raise ValidationError("JPEG 2000 codestream needs an image size marker", "path")
-    _check_size(segment, options)
+    tile_count, max_levels = _check_size(segment, options)
 
     levels = quantization = None
     while position < end and encoded[position:position + 2] != b"\xff\x90":
         marker, segment, position = _marker_segment(encoded, position, end)
         if marker == 0x52 and levels is None:
-            levels = _check_coding(segment, options)
+            levels = _check_coding(segment, max_levels)
         elif marker == 0x5C and quantization is None:
             quantization = segment
         elif marker != 0x64:  # Comment metadata.
@@ -99,20 +135,7 @@ def _check_codestream(encoded, options):
     if levels is None or quantization is None or len(quantization) != 2 + 3 * levels or quantization[0] & 0x1F:
         raise ValidationError("JPEG 2000 Lossless requires unquantized wavelet coefficients", "path")
 
-    tile_start = position
-    marker, segment, position = _marker_segment(encoded, position, end)
-    if marker != 0x90 or len(segment) != 8:
-        raise ValidationError("JPEG 2000 needs one complete tile part", "path")
-    tile, size, part, parts = struct.unpack(">HIBB", segment)
-    if tile != 0 or part != 0 or parts not in (0, 1) or (size and tile_start + size != end):
-        raise ValidationError("JPEG 2000 needs one complete tile part", "path")
-    while position < end and encoded[position:position + 2] != b"\xff\x93":
-        marker, _, position = _marker_segment(encoded, position, end)
-        if marker not in (0x58, 0x64):  # Packet lengths and comments may occur in the tile header.
-            raise ValidationError("Unsupported JPEG 2000 tile-header marker or coding override", "path")
-    if position + 2 >= end:
-        raise ValidationError("JPEG 2000 tile part is missing packet data", "path")
-    _check_packets(encoded, position + 2, end)
+    _check_tiles(encoded, position, end, tile_count)
 
 
 def read_jpeg2000_frame(stream, items, options):
