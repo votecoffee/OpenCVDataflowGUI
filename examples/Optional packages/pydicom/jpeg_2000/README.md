@@ -1,4 +1,4 @@
-# Read JPEG 2000 Lossless MRI frames and volumes
+# Read JPEG 2000 MRI frames and volumes
 
 Install `.[dicom-compression,simpleitk]` in the app environment.
 Open [decode_jpeg2000_frame.json](decode_jpeg2000_frame.json) and choose
@@ -24,14 +24,20 @@ Open [assemble_jpeg2000_quality_layers.json](assemble_jpeg2000_quality_layers.js
 to read the volume when each tile has two preview layers and a lossless final
 layer. The reader uses all layers and reconstructs the original stored values.
 
-The fixtures are reversible transcodes of the [two-frame PROTEAS
+Open [assemble_jpeg2000_lossy_volume.json](assemble_jpeg2000_lossy_volume.json)
+to read the general JPEG 2000 transfer syntax with irreversible compression.
+The **Header** and **Planes** outputs contain the declared lossy compression
+history. The decoded values differ from the original MRI values.
+
+The fixtures are transcodes of the [two-frame PROTEAS
 excerpt](../README.md). The pixels and geometry are from Dimitra Flouri
 and contributors' P40 baseline MRI. Run
 [make_jpeg2000_fixture.py](../make_jpeg2000_fixture.py) with python-gdcm 3.2.6
 to recreate the single-tile fixture. For the tiled fixture, pass
 `--opj-compress /path/to/opj_compress` using OpenJPEG 2.5.4. Add
 `--tile-parts` to generate the multipart fixture. Pass both `--tile-parts`
-and `--quality-layers` to generate the three-layer fixture.
+and `--quality-layers` to generate the three-layer fixture. Pass
+`--lossy` with `--opj-compress` to generate the irreversible fixture.
 [OpenJPEG release](https://github.com/uclouvain/openjpeg/releases/tag/v2.5.4) ·
 [Dataset](https://doi.org/10.5281/zenodo.23171182) ·
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

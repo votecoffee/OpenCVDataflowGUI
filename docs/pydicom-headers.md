@@ -82,6 +82,7 @@ values retain their stored polarity.
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
 | JPEG 2000 Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 1 codestream with the optional GDCM backend |
+| JPEG 2000 | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible or irreversible Part 1 codestream with the optional GDCM backend |
 | HTJ2K Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 15 codestream with the optional pylibjpeg-openjpeg backend |
 | HTJ2K | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible or irreversible Part 15 codestream with the optional pylibjpeg-openjpeg backend |
 
@@ -94,7 +95,7 @@ instance.
 [DICOM RLE encoding](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.2.html) ·
 [pydicom RLE decoder](https://pydicom.github.io/pydicom/3.0/reference/generated/pydicom.pixels.decoders.RLELosslessDecoder.html).
 
-For JPEG-LS and JPEG 2000 Lossless, install `.[dicom-compression,simpleitk]`
+For JPEG-LS Lossless and JPEG 2000, install `.[dicom-compression,simpleitk]`
 in the app environment. The existing `dicom-jpegls` extra installs the same
 GDCM dependency. The reader checks the codestream's dimensions and precision
 against the DICOM header before decoding. **Maximum encoded MiB** applies
@@ -106,15 +107,18 @@ support both codecs.
 [DICOM JPEG-LS transfer syntax](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.3.html) ·
 [pydicom decoder plugins](https://pydicom.github.io/pydicom/stable/guides/plugin_table.html).
 
-JPEG 2000 input must use the Lossless Only transfer syntax
-(`1.2.840.10008.1.2.4.90`). The reader checks signedness, reversible 5/3
-coding and unquantized coefficients. Each frame can have up to 4,096 tiles,
-32 ordered parts per tile, and 32 quality layers. The reader decodes all
-quality layers to recover the stored samples. The codestream uses zero image
+The JPEG 2000 Lossless Only transfer syntax (`1.2.840.10008.1.2.4.90`)
+requires reversible 5/3 coding and unquantized coefficients. The general
+JPEG 2000 transfer syntax (`1.2.840.10008.1.2.4.91`) accepts reversible
+coding and irreversible 9/7 coding with explicit per-sub-band quantization.
+Reversible coding under `.91` can also carry truncated data. Each frame can
+have up to 4,096 tiles, 32 ordered parts per tile, and 32 quality layers.
+The reader decodes all included layers and emits reconstructed stored values.
+The codestream uses zero image
 and tile origins and can declare custom precinct sizes for each resolution.
 Each tile may override the main coding style and quantization defaults in
-its first part header. The effective coding must be reversible and the
-unquantized coefficient table must match the tile's decomposition levels.
+its first part header. The effective coding must satisfy the transfer syntax,
+and the quantization table must match the tile's decomposition levels.
 The reader caps the combined packet count of tiles with custom precincts
 at 1,048,576 per frame.
 Multipart tiles must declare

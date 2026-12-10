@@ -22,11 +22,17 @@ class _Coding(NamedTuple):
     reversible: bool
 
 
+def is_jpeg2000_syntax(syntax):
+    from pydicom.uid import HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL, JPEG2000, JPEG2000Lossless
+
+    return syntax in (JPEG2000, JPEG2000Lossless, HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL)
+
+
 def _decoder(syntax):
     from pydicom.pixels.decoders import (
-        HTJ2KDecoder, HTJ2KLosslessDecoder, HTJ2KLosslessRPCLDecoder, JPEG2000LosslessDecoder,
+        HTJ2KDecoder, HTJ2KLosslessDecoder, HTJ2KLosslessRPCLDecoder, JPEG2000Decoder, JPEG2000LosslessDecoder,
     )
-    from pydicom.uid import HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL
+    from pydicom.uid import HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL, JPEG2000
 
     if syntax == HTJ2KLosslessRPCL:
         return HTJ2KLosslessRPCLDecoder, "pylibjpeg", "HTJ2K RPCL", "dicom-htj2k"
@@ -34,6 +40,8 @@ def _decoder(syntax):
         return HTJ2KLosslessDecoder, "pylibjpeg", "HTJ2K", "dicom-htj2k"
     if syntax == HTJ2K:
         return HTJ2KDecoder, "pylibjpeg", "HTJ2K", "dicom-htj2k"
+    if syntax == JPEG2000:
+        return JPEG2000Decoder, "gdcm", "JPEG 2000", "dicom-compression"
     return JPEG2000LosslessDecoder, "gdcm", "JPEG 2000", "dicom-compression"
 
 
@@ -140,7 +148,7 @@ def _check_quantization(segment, coding):
         if segment is None or len(segment) != 2 + 3 * coding.levels or segment[0] & 0x1F:
             raise ValidationError("JPEG 2000 Lossless requires unquantized wavelet coefficients", "path")
     elif segment is None or len(segment) != 3 + 6 * coding.levels or segment[0] & 0x1F != 2:
-        raise ValidationError("Irreversible HTJ2K requires an explicit quantization step for each sub-band", "path")
+        raise ValidationError("Irreversible JPEG 2000 requires an explicit quantization step for each sub-band", "path")
 
 
 def _check_packets(encoded, position, end):
@@ -284,10 +292,9 @@ def _check_ht_capabilities(encoded, position, end, general):
 
 
 def _check_codestream(encoded, options, *, syntax=None):
-    from pydicom.uid import HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL
+    from pydicom.uid import HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL, JPEG2000
 
     rpcl = syntax == HTJ2KLosslessRPCL
-    general = syntax == HTJ2K
     high_throughput = syntax in (HTJ2K, HTJ2KLossless, HTJ2KLosslessRPCL)
     if not encoded.startswith(b"\xff\x4f"):
         raise ValidationError("DICOM JPEG 2000 needs a raw codestream", "path")
@@ -298,9 +305,9 @@ def _check_codestream(encoded, options, *, syntax=None):
     if marker != 0x51:
         raise ValidationError("JPEG 2000 codestream needs an image size marker", "path")
     grid = _check_size(segment, options, high_throughput)
-    allow_irreversible = False
+    allow_irreversible = syntax == JPEG2000
     if high_throughput:
-        position, allow_irreversible = _check_ht_capabilities(encoded, position, end, general)
+        position, allow_irreversible = _check_ht_capabilities(encoded, position, end, syntax == HTJ2K)
     _, tile_size, _ = grid
 
     coding = quantization = None

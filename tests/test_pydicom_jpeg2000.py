@@ -22,9 +22,11 @@ JPEG2000 = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000.dcm"
 TILED = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000_tiled.dcm"
 TILE_PARTS = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000_tiled_parts.dcm"
 LAYERED = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000_tiled_parts_layers.dcm"
+LOSSY = EXAMPLE / "jpeg_2000/p40_two_frame_jpeg2000_tiled_lossy.dcm"
 NATIVE = EXAMPLE / "p40_two_frame_excerpt.dcm"
 CLASSIC = ROOT / "examples/SimpleITK Tools/dicom_series/data/baseline-06.dcm"
 SYNTAX = pydicom.uid.JPEG2000Lossless
+GENERAL_SYNTAX = pydicom.uid.JPEG2000
 
 
 def _write(path, dataset, frames, *, encoding="basic", fragments=1, syntax=SYNTAX):
@@ -177,12 +179,13 @@ def test_reads_selected_jpeg2000_frame_without_decoding_its_neighbor(tmp_path, e
     np.testing.assert_array_equal(sitk.GetArrayFromImage(block.last_result.outputs["image"].image)[0], expected)
 
 
-def test_assembles_jpeg2000_and_rle_concatenation_parts(tmp_path):
+@pytest.mark.parametrize(("fixture", "syntax"), [(JPEG2000, SYNTAX), (LOSSY, GENERAL_SYNTAX)])
+def test_assembles_jpeg2000_and_rle_concatenation_parts(tmp_path, fixture, syntax):
     pytest.importorskip("gdcm")
     parts = EXAMPLE / "enhanced_concatenation/data"
     dataset = pydicom.dcmread(parts / "part_b.dcm")
-    first, _ = pydicom.encaps.generate_frames(pydicom.dcmread(JPEG2000).PixelData)
-    _write(tmp_path / "part_b.dcm", dataset, [first], fragments=2)
+    first, _ = pydicom.encaps.generate_frames(pydicom.dcmread(fixture).PixelData)
+    _write(tmp_path / "part_b.dcm", dataset, [first], fragments=2, syntax=syntax)
     part_a = tmp_path / "part_a.dcm"
     part_a.write_bytes((parts / part_a.name).read_bytes())
     registry = builtin_registry()
@@ -196,8 +199,11 @@ def test_assembles_jpeg2000_and_rle_concatenation_parts(tmp_path):
     assert block.state == "pass", block.error
     outputs = block.last_result.outputs
     expected = pydicom.pixels.pixel_array(NATIVE, raw=True)
+    if syntax == GENERAL_SYNTAX:
+        expected = expected.copy()
+        expected[0] = pydicom.pixels.pixel_array(fixture, raw=True, index=0, decoding_plugin="gdcm")
     np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
-    assert [plane["transfer_syntax_uid"] for plane in outputs["planes"]] == [SYNTAX, pydicom.uid.RLELossless]
+    assert [plane["transfer_syntax_uid"] for plane in outputs["planes"]] == [syntax, pydicom.uid.RLELossless]
 
 
 @pytest.mark.parametrize(
@@ -663,11 +669,80 @@ def test_malformed_later_codestream_does_not_emit_partial_volume(tmp_path):
     assert not block.current_emissions
 
 
-def test_jpeg2000_transfer_syntax_must_declare_lossless(tmp_path):
+def test_general_jpeg2000_syntax_preserves_a_reversible_fixture(tmp_path):
+    pytest.importorskip("gdcm")
     dataset = pydicom.dcmread(JPEG2000)
     frames = list(pydicom.encaps.generate_frames(dataset.PixelData))
-    path = tmp_path / "unqualified_uid.dcm"
-    _write(path, dataset, frames, syntax=pydicom.uid.JPEG2000)
+    path = tmp_path / "general_reversible.dcm"
+    _write(path, dataset, frames, syntax=GENERAL_SYNTAX)
     block = _run("input.pydicom_volume", path)
-    assert block.state == "error" and "Unsupported transfer syntax" in block.error
+    assert block.state == "pass", block.error
+    outputs = block.last_result.outputs
+    assert outputs["header"]["transfer_syntax"]["uid"] == GENERAL_SYNTAX
+    expected = pydicom.pixels.pixel_array(NATIVE, raw=True)
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(outputs["image"].image), expected)
+
+
+def test_saved_lossy_jpeg2000_volume_preserves_decoded_samples_and_history(tmp_path):
+    pytest.importorskip("gdcm")
+    saved = tmp_path / "lossy.json"
+    with ProjectSession.open(EXAMPLE / "jpeg_2000/assemble_jpeg2000_lossy_volume.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        assert session.run()["passed"]
+        outputs = session.graph.blocks["volume"].last_result.outputs
+        actual = sitk.GetArrayFromImage(outputs["image"].image)
+        decoded = pydicom.pixels.pixel_array(LOSSY, raw=True, decoding_plugin="gdcm")
+        original = pydicom.pixels.pixel_array(NATIVE, raw=True)
+        np.testing.assert_array_equal(actual, decoded)
+        error = np.abs(actual.astype(np.int32) - original.astype(np.int32))
+        assert 0 < error.mean() < 8 and error.max() <= 48
+        assert outputs["info"]["grid"]["origin_xyz"] == [116, -123, 82]
+        assert outputs["header"]["transfer_syntax"]["uid"] == GENERAL_SYNTAX
+        history = outputs["header"]["compression_history"]
+        assert history["LossyImageCompression"] == "01"
+        assert history["LossyImageCompressionMethod"] == "ISO_15444_1"
+        assert 5 < float(history["LossyImageCompressionRatio"]) < 6
+        assert all(plane["compression_history"] == history for plane in outputs["planes"])
+
+
+def test_selects_a_lossy_jpeg2000_frame_from_split_fragments(tmp_path):
+    pytest.importorskip("gdcm")
+    dataset = pydicom.dcmread(LOSSY)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    path = tmp_path / "selected_lossy.dcm"
+    _write(path, dataset, [bytes(len(first)), second], syntax=GENERAL_SYNTAX, fragments=2)
+    block = _run("input.pydicom_frame", path, frame_number=2)
+    assert block.state == "pass", block.error
+    expected = pydicom.pixels.pixel_array(LOSSY, raw=True, index=1, decoding_plugin="gdcm")
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(block.last_result.outputs["image"].image)[0], expected)
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("irreversible_under_lossless_uid", "needs reversible monochrome coding"),
+        ("inconsistent_quantization", "requires an explicit quantization step for each sub-band"),
+    ],
+)
+def test_rejects_inconsistent_lossy_jpeg2000_before_decoding(tmp_path, monkeypatch, defect, message):
+    from pydicom.pixels import decoders
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Invalid JPEG 2000 codestream reached GDCM")
+
+    fake = SimpleNamespace(available_plugins=("gdcm",), as_array=unexpected)
+    monkeypatch.setattr(decoders, "JPEG2000LosslessDecoder", fake)
+    monkeypatch.setattr(decoders, "JPEG2000Decoder", fake)
+    dataset = pydicom.dcmread(LOSSY)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    syntax = SYNTAX
+    if defect == "inconsistent_quantization":
+        syntax = GENERAL_SYNTAX
+        start = second.index(b"\xff\x5c") + 4
+        second = second[:start] + b"\x41" + second[start + 1:]
+    path = tmp_path / "invalid_lossy_j2k.dcm"
+    _write(path, dataset, [first, second], syntax=syntax)
+    block = _run("input.pydicom_frame", path, frame_number=2)
+    assert block.state == "error" and message in block.error
     assert not block.current_emissions
