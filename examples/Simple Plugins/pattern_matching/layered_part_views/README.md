@@ -47,3 +47,9 @@ trainer. On **Train**, choose **Add intermediate view…** and select Reference 
 Presentation 2. Repeat with Reference and Presentation 3. Use **Compare on
 separate images…** with the interpolation tray before applying. The overlays
 show the same datum for every presentation, with the edges used by each fit.
+
+In the **With intermediate views** trainer, turn on **Use intermediate views
+to recover misses** to compare the recovery policy. Run the interpolation tray
+with a result limit of six. The captured views reach six matches, so the
+preview reports that both midpoints were skipped. Clear the checkbox to
+compare the datum accuracy from allowing all views to compete.
