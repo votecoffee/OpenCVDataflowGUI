@@ -256,6 +256,108 @@ def _tile_part_offsets(encoded):
     return offsets
 
 
+def _tlm(entries, *, sequence=0, flags=0x50):
+    index_bytes = (flags >> 4) & 3
+    length_bytes = 4 if flags & 0x40 else 2
+    body = bytes((sequence, flags)) + b"".join(
+        tile.to_bytes(index_bytes, "big") + length.to_bytes(length_bytes, "big")
+        if index_bytes else length.to_bytes(length_bytes, "big")
+        for tile, length in entries
+    )
+    return b"\xff\x55" + struct.pack(">H", len(body) + 2) + body
+
+
+@pytest.mark.parametrize("flags", [0x00, 0x10, 0x60])
+def test_decodes_complete_tile_length_tables(tmp_path, flags):
+    pytest.importorskip("gdcm")
+    dataset = pydicom.dcmread(TILED if flags == 0 else TILE_PARTS)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    first = first.rstrip(b"\0")
+    offsets = _tile_part_offsets(first)
+    entries = [(tile, end - start) for (tile, _), (start, end) in offsets.items()]
+    boundary = offsets[0, 0][0]
+    if flags:
+        data = bytearray(first)
+        for start, _ in offsets.values():
+            data[start + 11] = 0  # The main-header table supplies the counts.
+        first = bytes(data)
+    table = _tlm(entries[:4], flags=flags) + _tlm(entries[4:], sequence=1, flags=flags)
+    encoded = first[:boundary] + table + first[boundary:]
+    path = tmp_path / "table.dcm"
+    _write(path, dataset, [encoded, second], fragments=2)
+    block = _run("input.pydicom_frame", path)
+    assert block.state == "pass", block.error
+    expected = pydicom.pixels.pixel_array(NATIVE, raw=True, index=0)
+    np.testing.assert_array_equal(sitk.GetArrayFromImage(block.last_result.outputs["image"].image)[0], expected)
+
+
+@pytest.mark.parametrize(
+    ("defect", "error"),
+    [
+        ("wrong_length", "does not match the tile part"),
+        ("wrong_tile", "does not match the tile part"),
+        ("missing_entry", "does not match the tile part"),
+        ("extra_entry", "lists absent tile parts"),
+        ("segment_gap", "must start at zero and be consecutive"),
+        ("duplicate_segment", "empty, truncated, or duplicated"),
+        ("malformed_flags", "Invalid JPEG 2000 tile-length table flags"),
+        ("truncated_entry", "has an incomplete entry"),
+        ("count_conflict", "Invalid or inconsistent JPEG 2000 tile-part count"),
+    ],
+)
+def test_inconsistent_tile_length_tables_do_not_reach_gdcm(tmp_path, monkeypatch, defect, error):
+    from pydicom.pixels import decoders
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Invalid JPEG 2000 tile-length table reached GDCM")
+
+    monkeypatch.setattr(
+        decoders, "JPEG2000LosslessDecoder",
+        SimpleNamespace(available_plugins=("gdcm",), as_array=unexpected),
+    )
+    dataset = pydicom.dcmread(TILE_PARTS)
+    first, second = pydicom.encaps.generate_frames(dataset.PixelData)
+    second = second.rstrip(b"\0")
+    offsets = _tile_part_offsets(second)
+    entries = [(tile, end - start) for (tile, _), (start, end) in offsets.items()]
+    tile, length = entries[0]
+    sequence = 0
+    boundary = offsets[0, 0][0]
+    if defect in ("missing_entry", "extra_entry"):
+        last_tile = entries[-1][0]
+        mutated = bytearray(second)
+        for (index, _), (start, _) in offsets.items():
+            if index == last_tile:
+                mutated[start + 11] = 0  # Isolate the table completeness check.
+        second = bytes(mutated)
+    if defect == "wrong_length":
+        entries[0] = (tile, length + 1)
+    elif defect == "wrong_tile":
+        entries[0] = (tile + 1, length)
+    elif defect == "missing_entry":
+        entries.pop()
+    elif defect == "extra_entry":
+        entries.append(entries[-1])
+    elif defect == "segment_gap":
+        sequence = 1
+    elif defect == "count_conflict":
+        mutated = bytearray(second)
+        mutated[boundary + 11] = 3
+        second = bytes(mutated)
+    table = _tlm(entries, sequence=sequence)
+    if defect == "duplicate_segment":
+        table += table
+    if defect == "malformed_flags":
+        table = table[:5] + b"\x51" + table[6:]
+    if defect == "truncated_entry":
+        table = table[:2] + struct.pack(">H", len(table) - 3) + table[4:-1]
+    path = tmp_path / "bad_table.dcm"
+    _write(path, dataset, [first, second[:boundary] + table + second[boundary:]])
+    block = _run("input.pydicom_frame", path, frame_number=2)
+    assert block.state == "error" and error in block.error
+    assert not block.current_emissions
+
+
 def test_decodes_interleaved_tile_parts_with_implicit_final_length(tmp_path):
     pytest.importorskip("gdcm")
     dataset = pydicom.dcmread(TILE_PARTS)

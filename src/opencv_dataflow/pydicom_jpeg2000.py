@@ -85,9 +85,41 @@ def _check_packets(encoded, position, end):
             raise ValidationError("JPEG 2000 packet data contains an unexpected marker", "path")
 
 
-def _check_tiles(encoded, position, end, tile_count):
+def _tile_lengths(segments, tile_count):
+    entries = []
+    totals = [0] * tile_count
+    implicit_indices = None
+    for sequence in range(len(segments)):
+        segment = segments.get(sequence)
+        if segment is None:
+            raise ValidationError("JPEG 2000 tile-length table segments must start at zero and be consecutive", "path")
+        flags = segment[1]
+        index_bytes = (flags >> 4) & 3
+        if flags & ~0x70 or index_bytes == 3:
+            raise ValidationError("Invalid JPEG 2000 tile-length table flags", "path")
+        if implicit_indices is not None and implicit_indices != (index_bytes == 0):
+            raise ValidationError("JPEG 2000 tile-length tables must consistently encode tile indices", "path")
+        implicit_indices = index_bytes == 0
+        layout = struct.Struct(">" + ("", "B", "H")[index_bytes] + ("I" if flags & 0x40 else "H"))
+        if (len(segment) - 2) % layout.size:
+            raise ValidationError("JPEG 2000 tile-length table has an incomplete entry", "path")
+        for entry in layout.iter_unpack(segment[2:]):
+            tile = len(entries) if implicit_indices else entry[0]
+            length = entry[-1]
+            if tile >= tile_count or (index_bytes == 1 and tile == 255) or length < 14:
+                raise ValidationError("Invalid tile index or length in JPEG 2000 tile-length table", "path")
+            totals[tile] += 1
+            if totals[tile] > _MAX_PARTS_PER_TILE:
+                raise ValidationError(f"JPEG 2000 exceeds {_MAX_PARTS_PER_TILE} parts per tile", "path")
+            entries.append((tile, length))
+    return entries, totals
+
+
+def _check_tiles(encoded, position, end, tile_count, length_segments):
+    lengths, totals = _tile_lengths(length_segments, tile_count)
     received = [0] * tile_count
     declared = [0] * tile_count
+    length_index = 0
     while position < end:
         tile_start = position
         marker, segment, position = _marker_segment(encoded, position, end)
@@ -98,16 +130,20 @@ def _check_tiles(encoded, position, end, tile_count):
             raise ValidationError("JPEG 2000 tile index is out of range", "path")
         if part != received[tile]:
             raise ValidationError("JPEG 2000 tile parts are duplicated or out of sequence", "path")
-        # Admit an unspecified total only for the existing single-part layout.
-        total = parts or 1
-        if total > _MAX_PARTS_PER_TILE:
-            raise ValidationError(f"JPEG 2000 exceeds {_MAX_PARTS_PER_TILE} parts per tile", "path")
-        if part >= total or declared[tile] not in (0, total):
-            raise ValidationError("Invalid or inconsistent JPEG 2000 tile-part count", "path")
-        declared[tile] = total
         tile_end = tile_start + size if size else end
         if not position + 2 < tile_end <= end:
             raise ValidationError("JPEG 2000 tile-part length exceeds its bounds", "path")
+        if lengths:
+            if length_index == len(lengths) or lengths[length_index] != (tile, tile_end - tile_start):
+                raise ValidationError("JPEG 2000 tile-length table does not match the tile part", "path")
+            length_index += 1
+        # A complete length table can supply a count omitted from the part header.
+        total = totals[tile] or parts or 1
+        if max(total, parts) > _MAX_PARTS_PER_TILE:
+            raise ValidationError(f"JPEG 2000 exceeds {_MAX_PARTS_PER_TILE} parts per tile", "path")
+        if part >= total or parts not in (0, total) or declared[tile] not in (0, total):
+            raise ValidationError("Invalid or inconsistent JPEG 2000 tile-part count", "path")
+        declared[tile] = total
         while position < tile_end and encoded[position:position + 2] != b"\xff\x93":
             marker, _, position = _marker_segment(encoded, position, tile_end)
             if marker not in (0x58, 0x64):  # Packet lengths and comments.
@@ -117,6 +153,8 @@ def _check_tiles(encoded, position, end, tile_count):
         _check_packets(encoded, position + 2, tile_end)
         received[tile] += 1
         position = tile_end
+    if length_index != len(lengths):
+        raise ValidationError("JPEG 2000 tile-length table lists absent tile parts", "path")
     if 0 in received:
         raise ValidationError("JPEG 2000 codestream does not contain every declared tile", "path")
     if received != declared:
@@ -135,18 +173,23 @@ def _check_codestream(encoded, options):
     tile_count, max_levels = _check_size(segment, options)
 
     levels = quantization = None
+    length_segments = {}
     while position < end and encoded[position:position + 2] != b"\xff\x90":
         marker, segment, position = _marker_segment(encoded, position, end)
         if marker == 0x52 and levels is None:
             levels = _check_coding(segment, max_levels)
         elif marker == 0x5C and quantization is None:
             quantization = segment
+        elif marker == 0x55:
+            if len(segment) < 4 or segment[0] in length_segments:
+                raise ValidationError("JPEG 2000 tile-length table segment is empty, truncated, or duplicated", "path")
+            length_segments[segment[0]] = segment
         elif marker != 0x64:  # Comment metadata.
             raise ValidationError("Unsupported JPEG 2000 main-header marker", "path")
     if levels is None or quantization is None or len(quantization) != 2 + 3 * levels or quantization[0] & 0x1F:
         raise ValidationError("JPEG 2000 Lossless requires unquantized wavelet coefficients", "path")
 
-    _check_tiles(encoded, position, end, tile_count)
+    _check_tiles(encoded, position, end, tile_count, length_segments)
 
 
 def read_jpeg2000_frame(stream, items, options):
