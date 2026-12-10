@@ -13,13 +13,16 @@ Open the trainer on **Pitch and yaw**, select **Compare on separate images…**,
 and load [the labeled validation set](assets/pitch-yaw-validation.json).
 Select **Run comparison** for **Rigid reference** and **Learned parallax**
 fits with the saved training. The table reports how many of the six datums
-land within tolerance. The learned fit also reports when it reaches a
-learned motion limit. Use **Export comparison…** to save both fits and
-their numeric results.
+land within tolerance. A blue diamond marks any fit that reaches a learned
+motion limit. Select the fit below the image to zoom to that part and see the
+mode bounds and paired datum error. Choose **All fits** to return to the full
+tray. **Export comparison…** saves both overlays and the per-fit details.
 
 At the example's 0.55 acceptance threshold, the learned field finds all six
 parts within 2 source pixels. The rigid reference accepts zero. Both return
-zero on the blank frame.
+zero on the blank frame. The diamond on the lower-middle placement is **Fit 6**,
+paired with datum 5. Modes 3 and 4 reach their lower bounds there, with a datum
+error of 1.36 source pixels.
 
 ## Check capture coverage
 
