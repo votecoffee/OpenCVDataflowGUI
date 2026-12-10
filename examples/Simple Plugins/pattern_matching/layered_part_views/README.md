@@ -51,8 +51,11 @@ model** and load `assets/interpolation-tray.png` in **Inspect**. Enter
 `76 68 -3 1 1` in **Seed** and select **Add parallax sample**. This places
 the teaching datum deliberately off target. The current field scores
 about 0.18 at that pose and 0.90 after shifting the datum about 4.9 px.
-Remove that draft capture and repeat with the actual datum
-`72 71 -3 1 1` to see both scores near 0.91.
+In **Train**, switch from **Taught datum** to **Suggested datum** to inspect
+the re-centered crop and its fixed-pose score. Switch back to compare the
+two crops. **Learn parallax** uses the selected crop. The independent datum
+label for this placement is at `72 71`. The suggestion reduces the datum
+error from 5.0 to 0.19 pixels and raises the fixed-pose fit from 0.176 to 0.920.
 
 Open the trainer on **One parallax edge model** and select either of its
 saved captures on **Train**. The preview shows its aligned crop and the
