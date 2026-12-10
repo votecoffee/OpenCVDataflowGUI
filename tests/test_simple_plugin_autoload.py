@@ -161,6 +161,44 @@ with ProjectSession.open(sys.argv[1]) as session:
 
 
 @pytest.mark.local_examples
+def test_patternmatch_parallax_save_as_keeps_fit_graphics_in_filmstrip(tmp_path):
+    child("""
+import sys
+from pathlib import Path
+
+import cv2
+
+from opencv_dataflow.assistant_api import ProjectSession
+
+cv2.setNumThreads(1)
+source, relocated = map(Path, sys.argv[1:])
+with ProjectSession.open(source) as session:
+    session.save(relocated)
+
+with ProjectSession.open(relocated) as session:
+    graph = session.graph
+    graph.set_run_profile("debug")
+    graph.filmstrip_enabled = True
+    assert session.run()["passed"]
+    matcher = graph.blocks["presentations"]
+    result = matcher.last_result
+    assert result.outputs["count"] == 6
+    assert all(
+        len(match["parallax_coordinates"]) == 4
+        for match in result.outputs["matches"]["items"]
+    )
+    assert {"pose axes", "found edges", "missing edges"} <= result.drawings.keys()
+    rows = list(graph.filmstrip.rows.values())
+    assert len(rows) == 1 and rows[0]["thumbnail"]
+    assert rows[0]["override"].rank == (-1, matcher.id)
+
+    assert session.run()["complete"]
+    assert matcher.state == "fail" and matcher.last_result.outputs["count"] == 0
+""", EXAMPLES / "pattern_matching/layered_part_views/pitch_yaw_project.json",
+          tmp_path / "project.json", timeout=180)
+
+
+@pytest.mark.local_examples
 def test_recorded_rgbd_source_runs_without_starting_a_pose_worker():
     child("""
 import sys

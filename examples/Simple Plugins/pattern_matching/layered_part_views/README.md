@@ -5,8 +5,10 @@
 Open [pitch_yaw_project.json](pitch_yaw_project.json) and run the first
 frame to find six layered parts at independently varied pitch and yaw.
 **Pitch and yaw** uses one field with four learned motion modes.
-The next frame is blank and should yield zero matches. The trainer
-contains all eight aligned captures for review. The generated
+The **Image results filmstrip** shows the fit overlay with green found edges,
+red missing edges, and marked X/Y pose axes. The next frame is blank and
+should yield zero matches. The trainer contains all eight aligned captures for
+review. The generated
 [validation set](assets/pitch-yaw-validation.json) includes the six
 datum labels for comparing a future training draft.
 
