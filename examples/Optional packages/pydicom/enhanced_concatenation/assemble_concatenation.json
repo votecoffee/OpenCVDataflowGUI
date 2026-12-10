@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "PROTEAS P40 MRI — Enhanced DICOM concatenation",
+      "description": "MRI voxel samples by Flouri and PROTEAS contributors, CC BY 4.0 (doi:10.5281/zenodo.23171182). The two-frame MRI excerpt is split into two Enhanced DICOM parts. The second part uses lossless RLE.",
+      "parameters": {},
+      "position": [
+        30,
+        35
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "inventory",
+      "type": "input.pydicom_inventory",
+      "name": "Inventory the Enhanced parts",
+      "parameters": {
+        "directory": "data",
+        "path_base": "project",
+        "series_uid": "2.25.123862297804970850768266529202833047370",
+        "maximum_entries": 2048,
+        "maximum_header_mib": 2
+      },
+      "position": [
+        30,
+        310
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "catalog",
+        "series_uid",
+        "selected",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "volume",
+      "type": "input.pydicom_concatenation",
+      "name": "Assemble the two Enhanced parts",
+      "parameters": {
+        "directory": "data",
+        "path_base": "project"
+      },
+      "position": [
+        415,
+        310
+      ],
+      "exposed_inputs": [
+        "selected",
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "planes",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.review_plane",
+      "name": "Review the plane at patient Z = 83 mm",
+      "parameters": {
+        "orientation": "xy",
+        "width": 64,
+        "height": 56,
+        "pixel_spacing": 1,
+        "interpolation": "nearest",
+        "center_xyz": [
+          147.5,
+          -95.5,
+          83.0
+        ]
+      },
+      "position": [
+        800,
+        310
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    }
+  ],
+  "connections": [
+    {
+      "source": "inventory",
+      "output": "selected",
+      "target": "volume",
+      "input": "selected"
+    },
+    {
+      "source": "volume",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    }
+  ]
+}

@@ -37,7 +37,8 @@ and links. It reads a small set of Part 10 header fields before pixel data.
 limits the metadata parser's offsets for each file.
 [DICOM General Series Module](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_c.7.3.html#sect_C.7.3.1).
 
-The catalog reports image instance and declared frame counts separately.
+The catalog reports image instance and declared frame counts separately and
+lists any Concatenation UIDs in the series.
 Rejected headers have a count and up to 32 example filenames and reasons.
 A series is selectable when its instances identify one study and their SOP
 Instance UIDs are unique across the scan. Copy a Series Instance UID into
@@ -114,8 +115,30 @@ The reader then decodes one fragment at a time into the physical Z order.
 geometry and identifiers. **Planes** maps each output Z index to its
 one-based source frame and preserves per-frame rescale, display, and geometry
 metadata. Wire **Image** to **Review a medical volume plane** for display.
-This block assembles frames within one file. JPEG-family decoding and
-combining multiple enhanced instances remain planned.
+This block assembles frames within one file. Use **Assemble an Enhanced
+DICOM concatenation** for a volume split across Enhanced instances.
+
+## Assemble an Enhanced DICOM concatenation
+
+Add **Optional packages → pydicom → Assemble an Enhanced DICOM
+concatenation** (`input.pydicom_concatenation`). Wire the inventory's
+**Selected** output to the block and set both **Directory** fields to the
+folder containing the parts. Leave **Concatenation uid** blank if there
+is only one candidate. When the catalog lists several candidates, enter
+the desired UID. Set **Expected parts** when the files omit both a part
+total and a total frame count.
+
+The reader checks declared totals, part numbers, frame offsets, shared
+functional groups, dimensions and source identities. It assembles up to
+2,048 monochrome frames on one regular patient grid. It accepts native
+and lossless RLE parts with matching stored sample layouts and applies
+separate limits to the decoded volume and compressed RLE data.
+[DICOM concatenations and stacks](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.16.2.html#sect_C.7.6.16.2.2.4).
+
+**Planes** maps each output Z index back to the filename, part number,
+one-based local frame and one-based concatenation frame. **Info** contains
+the concatenation and source SOP Instance UIDs and the physical grid.
+See the [two-part PROTEAS example](<../examples/Optional packages/pydicom/enhanced_concatenation/README.md>).
 
 ## Assemble a classic series from stored samples
 

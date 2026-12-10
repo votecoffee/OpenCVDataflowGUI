@@ -9166,6 +9166,29 @@ Ticket mode and fixed value are common inspector controls.
 
 No configurable algorithm parameters.
 
+## Assemble an Enhanced DICOM concatenation (`input.pydicom_concatenation`)
+
+Input / Medical files
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+Inputs: `selected` (data).
+
+Input `selected` — Selected series manifest from Inventory DICOM image series.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `directory` | `""` | The same folder used by the upstream DICOM inventory. |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `concatenation_uid` | `""` | Choose a Concatenation UID if the selected series contains several. |
+| `expected_parts` | `0` | Value must be zero or a whole number between 2 and 2048. Use 0 for declared totals. Supply the known part count if no total is declared. |
+| `maximum_header_mib` | `8` | Value must be a whole number between 1 and 32. Maximum metadata offset per selected file. |
+| `maximum_volume_mib` | `64` | Value must be a whole number between 1 and 128. Maximum decoded byte count of the complete stack. |
+| `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum error on the regular patient grid. |
+| `maximum_encoded_frame_mib` | `32` | Value must be a whole number between 1 and 64. Maximum compressed byte count per RLE frame. |
+| `maximum_encoded_volume_mib` | `128` | Value must be a whole number between 1 and 256. Maximum combined compressed payload of all RLE parts. |
+
 ## Decode DICOM frame (stored samples) (`input.pydicom_frame`)
 
 Input / Medical files

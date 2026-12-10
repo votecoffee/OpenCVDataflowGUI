@@ -45,7 +45,7 @@ class _Slice:
     frame: dict
 
 
-def _check_selection(selection):
+def _check_selection(selection, *, single_frame=True):
     if not isinstance(selection, dict) or selection.get("model") != "dicom_series_selection_v1":
         raise ValidationError("Connect Selected from Inventory DICOM image series", "selected")
     members = selection.get("members")
@@ -57,7 +57,7 @@ def _check_selection(selection):
     ):
         raise ValidationError("DICOM series selection needs one study and series", "selected")
     if not isinstance(members, list) or not 2 <= len(members) <= _MAX_SLICES:
-        raise ValidationError("DICOM series requires 2 to 2,048 selected slices", "selected")
+        raise ValidationError("DICOM series requires 2 to 2,048 selected files", "selected")
     names, instances = set(), set()
     for member in members:
         if (
@@ -79,7 +79,7 @@ def _check_selection(selection):
             raise ValidationError("DICOM selection contains duplicate filenames or SOP Instance UIDs", "selected")
         names.add(key)
         instances.add(sop)
-        if member.get("frame_count") != 1:
+        if single_frame and member.get("frame_count") != 1:
             raise ValidationError("Stored DICOM series needs single-frame members", "selected")
     return members
 
@@ -91,6 +91,22 @@ def _regular_file_stamp(path):
     ):
         raise ValidationError("DICOM members must be regular files without links", "selected")
     return file_stamp(metadata)
+
+
+def _member_options(dataset, member, path):
+    for key, tag in _MEMBER_UIDS.items():
+        value = dataset.get(tag)
+        if value != member[key] or not value.is_valid:
+            raise ValidationError(f"{path.name} does not match the selected DICOM identity", "selected")
+    reference = dataset.get("FrameOfReferenceUID")
+    if not reference or not reference.is_valid:
+        raise ValidationError(f"{path.name} needs a valid Frame of Reference UID", "selected")
+    if dataset.get("AnatomicalOrientationType", "BIPED") != "BIPED":
+        raise ValidationError(f"{path.name} needs BIPED patient coordinates", "selected")
+    options = _sample_options(_stored_samples(dataset))
+    if member.get("size_xy") != [options["columns"], options["rows"]]:
+        raise ValidationError(f"{path.name} does not match the inventoried dimensions", "selected")
+    return options, str(reference)
 
 
 def _read_slice(path, member, limit):
@@ -115,20 +131,9 @@ def _read_slice(path, member, limit):
         rle_item = None
         if syntax == RLELossless:
             rle_item, = rle_item_ranges(stream, 1)
-    for key, tag in _MEMBER_UIDS.items():
-        value = dataset.get(tag)
-        if value != member[key] or not value.is_valid:
-            raise ValidationError(f"{path.name} does not match the selected DICOM identity", "selected")
-    reference = dataset.get("FrameOfReferenceUID")
-    if not reference or not reference.is_valid:
-        raise ValidationError(f"{path.name} needs a valid Frame of Reference UID", "selected")
-    if dataset.get("AnatomicalOrientationType", "BIPED") != "BIPED":
-        raise ValidationError(f"{path.name} needs BIPED patient coordinates", "selected")
-    options = _sample_options(_stored_samples(dataset))
+    options, reference = _member_options(dataset, member, path)
     if rle_item is not None:
         check_rle_sample_width(options["bits_allocated"])
-    if member.get("size_xy") != [options["columns"], options["rows"]]:
-        raise ValidationError(f"{path.name} does not match the inventoried dimensions", "selected")
     frame = _frame_info(dataset, 1)
     for key in _CLASSIC_DIMENSIONS:
         value = dataset.get(key)

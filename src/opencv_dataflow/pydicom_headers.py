@@ -92,7 +92,7 @@ def _read_header(stream, limit, *, tags=_READ_TAGS):
     dataset = read_dataset(
         header, is_implicit_VR=syntax.is_implicit_VR, is_little_endian=syntax.is_little_endian,
         stop_when=lambda tag, *_: tag.group >= 0x7FE0,
-        specific_tags=[tag_for_keyword(name) for name in tags],
+        specific_tags=[tag_for_keyword(tag) if isinstance(tag, str) else tag for tag in tags],
     )
     for name in ("SOPClassUID", "SOPInstanceUID"):
         uid = dataset.get(name)

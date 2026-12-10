@@ -306,6 +306,7 @@ _NATIVE_NAMES = {
     "input.pydicom_frame": ("DICOM", "Enhanced DICOM", "pixel data", "stored samples", "SimpleITK"),
     "input.pydicom_inventory": ("DICOM", "series UID", "directory", "catalog", "medical study"),
     "input.pydicom_series": ("DICOM", "native DICOM", "volume", "stored samples", "series manifest"),
+    "input.pydicom_concatenation": ("DICOM", "Enhanced DICOM", "concatenation", "parts", "volume"),
     "input.pydicom_volume": ("DICOM", "Enhanced DICOM", "volume", "stack", "SimpleITK"),
     "input.simpleitk_frames": ("4D", "fMRI", "time series", "frame index", "temporal"),
     "input.simpleitk_tiles": ("medical volume", "MetaImage", "MRC", "VTK", "streaming", "tiles", "halo"),

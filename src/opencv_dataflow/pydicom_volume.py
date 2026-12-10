@@ -21,11 +21,10 @@ _SPATIAL_DIMENSIONS = {
 }
 
 
-def _validate_dimensions(dataset, attributes):
+def _validate_dimensions(dimensions, attributes):
     for field in ("StackID", "TemporalPositionIndex", "TemporalPositionTimeOffset"):
         if len({entry.get(field) for entry in attributes}) > 1:
             raise ValidationError(f"DICOM volume contains inconsistent {field} values", "path")
-    dimensions = dataset.get("DimensionIndexSequence")
     values = [entry.get("DimensionIndexValues") for entry in attributes]
     if dimensions is None and all(value is None for value in values):
         return
@@ -150,7 +149,7 @@ class ReadDicomVolume(DicomFileSource):
         instance = header["instance"]
         frames = [_frame_info(dataset, number) for number in range(1, count + 1)]
         attributes = [frame["attributes"] for frame in frames]
-        _validate_dimensions(dataset, attributes)
+        _validate_dimensions(dataset.get("DimensionIndexSequence"), attributes)
         order, origin, spacing, direction = _stack_grid(
             instance, attributes, [cols, rows], float(self.parameters["position_tolerance_mm"])
         )

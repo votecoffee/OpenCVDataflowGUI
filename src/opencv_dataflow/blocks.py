@@ -1025,6 +1025,7 @@ def builtin_registry():
     from .silhouette_tracking import TrackObjectSilhouette
     from .simple_classifier.dataflow import ClassifyImage
     from .simpleitk_blocks import SIMPLEITK_BLOCKS
+    from .pydicom_concatenation import ReadDicomConcatenation
     from .pydicom_frame import ReadDicomFrame
     from .pydicom_headers import InspectDicomHeader
     from .pydicom_inventory import InventoryDicomSeries
@@ -1649,6 +1650,7 @@ def builtin_registry():
         ReadDicomFrame,
         InventoryDicomSeries,
         ReadStoredDicomSeries,
+        ReadDicomConcatenation,
         ReadDicomVolume,
         ForegroundDebounce,
         StabilizeCameraMotion,

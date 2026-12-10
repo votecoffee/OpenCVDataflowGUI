@@ -82,6 +82,9 @@ opencv-dataflow-api run "examples/Optional packages/pydicom/assemble_stored_seri
 See the [mixed native and RLE series](mixed_classic_series/README.md) for a
 classic stack containing files in both transfer syntaxes.
 
+See the [Enhanced concatenation example](enhanced_concatenation/README.md)
+for an MRI volume assembled from two numbered parts.
+
 ## Attribution and fixture
 
 The MRI examples use the PROTEAS P40 baseline and first follow-up scans by

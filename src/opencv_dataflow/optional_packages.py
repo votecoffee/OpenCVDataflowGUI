@@ -29,6 +29,7 @@ PACKAGE_BY_TOOL = {
     "input.pydicom_frame": "pydicom",
     "input.pydicom_inventory": "pydicom",
     "input.pydicom_series": "pydicom",
+    "input.pydicom_concatenation": "pydicom",
     "input.pydicom_volume": "pydicom",
     "input.geotiff": "Rasterio",
     "output.geotiff": "Rasterio",

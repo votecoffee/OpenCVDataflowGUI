@@ -15,10 +15,14 @@ from .tiff_page_access import file_stamp
 
 _INVENTORY_TAGS = (
     "StudyInstanceUID", "SeriesInstanceUID", "SOPClassUID", "SOPInstanceUID",
-    "Modality", "Rows", "Columns", "NumberOfFrames",
+    "Modality", "Rows", "Columns", "NumberOfFrames", "ConcatenationUID",
 )
 _MAX_REJECTION_DETAILS = 32
 _UID = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))*")
+
+
+def optional_uid(value):
+    return isinstance(value, str) and (not value or (len(value) <= 64 and bool(_UID.fullmatch(value))))
 
 
 def dicom_directory(parameters, project_dir):
@@ -52,7 +56,7 @@ def _instance(path, limit):
     study, series = dataset.get("StudyInstanceUID"), dataset.get("SeriesInstanceUID")
     if not (study and study.is_valid and series and series.is_valid):
         raise ValidationError("Missing or invalid study or series UID", "directory")
-    return {
+    row = {
         "filename": path.name,
         "study_uid": str(study),
         "series_uid": str(series),
@@ -63,6 +67,12 @@ def _instance(path, limit):
         "size_xy": [cols, rows],
         "frame_count": _frame_count(dataset),
     }
+    uid = dataset.get("ConcatenationUID")
+    if uid:
+        if not uid.is_valid:
+            raise ValidationError("Invalid DICOM Concatenation UID", "directory")
+        row["concatenation_uid"] = str(uid)
+    return row
 
 
 def _series_summary(uid, members, instance_counts):
@@ -78,6 +88,7 @@ def _series_summary(uid, members, instance_counts):
         "instance_count": len(members),
         "frame_count": sum(row["frame_count"] for row in members),
         "multi_frame_instances": sum(row["frame_count"] > 1 for row in members),
+        "concatenation_uids": sorted({row["concatenation_uid"] for row in members if "concatenation_uid" in row}),
         "repeated_sop_instance_uids": repeated,
         "selectable": len(studies) == 1 and not repeated,
     }
@@ -120,7 +131,7 @@ class InventoryDicomSeries(Block):
         if not isinstance(p["directory"], str) or "\0" in p["directory"]:
             raise ValidationError("Enter a DICOM directory path", "directory")
         uid = p["series_uid"]
-        if not isinstance(uid, str) or (uid and (len(uid) > 64 or not _UID.fullmatch(uid))):
+        if not optional_uid(uid):
             raise ValidationError("Enter a DICOM Series Instance UID", "series_uid")
 
     def _cancelled_result(self):
