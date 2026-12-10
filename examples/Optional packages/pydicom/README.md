@@ -93,8 +93,8 @@ optional `dicom-htj2k` decoder.
 The [JPEG Baseline examples](jpeg_baseline/README.md) assemble an 8-bit
 monochrome MRI volume, review a color frame and assemble an RGB volume
 in patient order.
-The [JPEG Lossless SV1 example](jpeg_lossless_sv1/README.md) assembles the
-same MRI excerpt with a first-order lossless JPEG transcode.
+The [JPEG Lossless examples](jpeg_lossless_sv1/README.md) assemble the
+same MRI excerpt from first-order and predictor-4 lossless JPEG files.
 The [native planar RGB examples](native_rgb/README.md) read uncompressed
 8- and 16-bit color volumes and expose the RGB planes for OpenCV.
 The [native YCbCr example](native_ycbcr/README.md) assembles compact

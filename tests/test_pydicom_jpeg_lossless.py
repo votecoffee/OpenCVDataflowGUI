@@ -1,6 +1,6 @@
-"""Verify first-order JPEG Lossless DICOM ingress against exact stored samples."""
+"""Verify DICOM JPEG Lossless and SV1 against exact stored samples."""
 
-import struct
+import runpy
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -18,10 +18,13 @@ CLASSIC = EXAMPLE.parent.parent / "SimpleITK Tools/dicom_series/data"
 SRC = EXAMPLE / "p40_two_frame_excerpt.dcm"
 LOSSLESS = EXAMPLE / "jpeg_lossless_sv1/p40_two_frame_jpeg_lossless_sv1.dcm"
 SYNTAX = pydicom.uid.JPEGLosslessSV1
+GENERAL = pydicom.uid.JPEGLossless
+PREDICTOR4 = EXAMPLE / "jpeg_lossless_sv1/p40_two_frame_jpeg_lossless_predictor4.dcm"
+encode_monochrome = runpy.run_path(str(EXAMPLE / "make_jpeg_lossless_fixture.py"))["encode_monochrome"]
 
 
-def _write(path, dataset, frames):
-    dataset.file_meta.TransferSyntaxUID = SYNTAX
+def _write(path, dataset, frames, *, syntax=SYNTAX):
+    dataset.file_meta.TransferSyntaxUID = syntax
     dataset.PixelData = pydicom.encaps.encapsulate(frames, fragments_per_frame=2)
     dataset["PixelData"].VR = "OB"
     pydicom.dcmwrite(path, dataset, enforce_file_format=True)
@@ -33,35 +36,16 @@ def _frame(path, **settings):
     return block
 
 
-def _first_order_jpeg(samples, precision):
-    """Create a tiny monochrome SOF3 test stream at its declared precision."""
-    rows, cols = samples.shape
-    previous = None
-    bits = []
-    for row in samples.astype(np.int32):
-        left = 1 << (precision - 1) if previous is None else int(previous[0])
-        for sample in row:
-            diff = int(sample) - left
-            left = int(sample)
-            category = abs(diff).bit_length()
-            bits.append(f"{category:05b}")
-            if category:
-                value = diff if diff > 0 else diff + (1 << category) - 1
-                bits.append(f"{value:0{category}b}")
-        previous = row
-    joined = "".join(bits)
-    joined += "1" * (-len(joined) % 8)
-    payload = int(joined, 2).to_bytes(len(joined) // 8).replace(b"\xff", b"\xff\0")
-    sof = b"\xff\xc3" + struct.pack(">HBHHBBBB", 11, precision, rows, cols, 1, 1, 0x11, 0)
-    table = b"\x00" + bytes(4) + bytes((17,)) + bytes(11) + bytes(range(17))
-    dht = b"\xff\xc4" + struct.pack(">H", len(table) + 2) + table
-    scan = b"\xff\xda\x00\x08\x01\x01\x00\x01\x00\x00"
-    return b"\xff\xd8" + sof + dht + scan + payload + b"\xff\xd9"
-
-
-def test_saved_jpeg_lossless_volume_replays_exact_samples_and_grid(tmp_path):
+@pytest.mark.parametrize(
+    ("project_name", "syntax"),
+    [
+        ("assemble_jpeg_lossless_sv1_volume.json", SYNTAX),
+        ("assemble_jpeg_lossless_predictor4_volume.json", GENERAL),
+    ],
+)
+def test_saved_jpeg_lossless_volume_replays_exact_samples_and_grid(tmp_path, project_name, syntax):
     saved = tmp_path / "review.json"
-    project = EXAMPLE / "jpeg_lossless_sv1/assemble_jpeg_lossless_sv1_volume.json"
+    project = EXAMPLE / "jpeg_lossless_sv1" / project_name
     with ProjectSession.open(project) as session:
         session.save(saved)
     with ProjectSession.open(saved) as session:
@@ -69,7 +53,7 @@ def test_saved_jpeg_lossless_volume_replays_exact_samples_and_grid(tmp_path):
         output = session.graph.blocks["volume"].last_result.outputs
         expected = pydicom.pixels.pixel_array(SRC, raw=True)
         np.testing.assert_array_equal(sitk.GetArrayFromImage(output["image"].image), expected)
-        assert output["header"]["transfer_syntax"]["uid"] == SYNTAX
+        assert output["header"]["transfer_syntax"]["uid"] == syntax
         assert output["info"]["grid"]["origin_xyz"] == [116, -123, 82]
         assert output["info"]["grid"]["spacing_xyz"] == [1, 1, 1]
         assert output["info"]["sample_domain"] == "stored"
@@ -77,7 +61,8 @@ def test_saved_jpeg_lossless_volume_replays_exact_samples_and_grid(tmp_path):
 
 
 @pytest.mark.parametrize("kind", ["series", "concatenation"])
-def test_jpeg_lossless_can_join_matching_native_or_rle_slices(tmp_path, kind):
+@pytest.mark.parametrize(("fixture", "syntax"), [(LOSSLESS, SYNTAX), (PREDICTOR4, GENERAL)])
+def test_jpeg_lossless_can_join_matching_native_or_rle_slices(tmp_path, kind, fixture, syntax):
     if kind == "series":
         source = pydicom.dcmread(CLASSIC / "baseline-07.dcm")
         other = CLASSIC / "baseline-06.dcm"
@@ -85,8 +70,8 @@ def test_jpeg_lossless_can_join_matching_native_or_rle_slices(tmp_path, kind):
         parts = EXAMPLE / "enhanced_concatenation/data"
         source = pydicom.dcmread(parts / "part_b.dcm")
         other = parts / "part_a.dcm"
-    first = next(pydicom.encaps.generate_frames(pydicom.dcmread(LOSSLESS).PixelData))
-    _write(tmp_path / "selected.dcm", source, [first])
+    first = next(pydicom.encaps.generate_frames(pydicom.dcmread(fixture).PixelData))
+    _write(tmp_path / "selected.dcm", source, [first], syntax=syntax)
     (tmp_path / other.name).write_bytes(other.read_bytes())
     registry = builtin_registry()
     parameters = {"directory": str(tmp_path)}
@@ -100,7 +85,7 @@ def test_jpeg_lossless_can_join_matching_native_or_rle_slices(tmp_path, kind):
     output = block.last_result.outputs
     expected = pydicom.pixels.pixel_array(SRC, raw=True)
     np.testing.assert_array_equal(sitk.GetArrayFromImage(output["image"].image), expected)
-    assert output["planes"][0]["transfer_syntax_uid"] == SYNTAX
+    assert output["planes"][0]["transfer_syntax_uid"] == syntax
     assert output["info"]["grid"]["origin_xyz"] == [116, -123, 82]
 
 
@@ -117,7 +102,7 @@ def test_selected_jpeg_lossless_uses_declared_precision_and_signedness(tmp_path,
     if signed:
         negative = words > mask // 2
         expected[negative] -= mask + 1
-    frame = _first_order_jpeg(words, precision)
+    frame = encode_monochrome(words, precision, 1)
     path = tmp_path / "selected.dcm"
     _write(path, dataset, [bytes(len(frame)), frame])
     block = _frame(path, frame_number=2)
@@ -127,6 +112,51 @@ def test_selected_jpeg_lossless_uses_declared_precision_and_signedness(tmp_path,
     assert actual.dtype == expected.dtype
     np.testing.assert_array_equal(actual, expected)
     assert output["frame"]["frame_number"] == 2
+
+
+@pytest.mark.parametrize("predictor", range(1, 8))
+@pytest.mark.parametrize(("precision", "signed"), [(8, False), (12, True), (16, False)])
+def test_general_lossless_preserves_samples_for_each_predictor(tmp_path, predictor, precision, signed):
+    dataset = pydicom.dcmread(SRC)
+    dataset.Rows, dataset.Columns = 3, 4
+    dataset.BitsAllocated = 8 if precision == 8 else 16
+    dataset.BitsStored, dataset.HighBit = precision, precision - 1
+    dataset.PixelRepresentation = int(signed)
+    rng = np.random.default_rng(2172)
+    dtype = np.int16 if signed else (np.uint8 if precision == 8 else np.uint16)
+    lower = -(1 << (precision - 1)) if signed else 0
+    expected = rng.integers(lower, lower + (1 << precision), size=(3, 4), dtype=dtype)
+    encoded = encode_monochrome(expected, precision, predictor)
+    path = tmp_path / "general.dcm"
+    _write(path, dataset, [bytes(len(encoded)), encoded], syntax=GENERAL)
+    block = _frame(path, frame_number=2)
+    assert block.state == "pass", block.error
+    output = block.last_result.outputs
+    actual = sitk.GetArrayFromImage(output["image"].image)[0]
+    assert actual.dtype == expected.dtype
+    np.testing.assert_array_equal(actual, expected)
+
+
+@pytest.mark.parametrize("selection", [0, 8])
+def test_general_lossless_rejects_an_invalid_predictor_before_decoding(tmp_path, monkeypatch, selection):
+    from pydicom.pixels import decoders
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("An invalid JPEG Lossless predictor reached GDCM")
+
+    monkeypatch.setattr(
+        decoders, "JPEGLosslessDecoder",
+        SimpleNamespace(available_plugins=("gdcm",), as_array=unexpected),
+    )
+    dataset = pydicom.dcmread(PREDICTOR4)
+    frames = list(pydicom.encaps.generate_frames(dataset.PixelData))
+    encoded = bytearray(frames[0])
+    encoded[encoded.index(b"\xff\xda") + 7] = selection
+    path = tmp_path / "invalid.dcm"
+    _write(path, dataset, [bytes(encoded), frames[1]], syntax=GENERAL)
+    block = _frame(path)
+    assert block.state == "error" and "needs one scan with predictor" in block.error
+    assert not block.current_emissions
 
 
 @pytest.mark.parametrize(

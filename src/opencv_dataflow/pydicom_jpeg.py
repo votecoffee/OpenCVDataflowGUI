@@ -1,4 +1,4 @@
-"""Validate and decode bounded DICOM JPEG Baseline and JPEG Lossless SV1 frames."""
+"""Validate and decode bounded DICOM JPEG Baseline and Lossless frames."""
 
 import struct
 from io import BytesIO
@@ -7,33 +7,48 @@ from .parameter_validation import ValidationError
 from .pydicom_encapsulation import indexed_frame_ranges, read_encoded_frame
 
 _CODEC = "JPEG Baseline"
-_LOSSLESS = "JPEG Lossless SV1"
+_LOSSLESS = "JPEG Lossless"
 
 
-def _decoder(lossless):
-    from pydicom.pixels.decoders import JPEGBaseline8BitDecoder, JPEGLosslessSV1Decoder
+def is_jpeg_syntax(syntax):
+    from pydicom.uid import JPEGBaseline8Bit, JPEGLossless, JPEGLosslessSV1
 
-    if lossless:
-        return _LOSSLESS, JPEGLosslessSV1Decoder, "gdcm"
-    return _CODEC, JPEGBaseline8BitDecoder, "pillow"
+    return syntax in (JPEGBaseline8Bit, JPEGLossless, JPEGLosslessSV1)
 
 
-def index_jpeg_frames(stream, frame_count, options, *, lossless=False):
-    codec, decoder, plugin = _decoder(lossless)
+def _profile(syntax):
+    from pydicom.pixels.decoders import (
+        JPEGBaseline8BitDecoder,
+        JPEGLosslessDecoder,
+        JPEGLosslessSV1Decoder,
+    )
+    from pydicom.uid import JPEGBaseline8Bit, JPEGLossless, JPEGLosslessSV1
+
+    if syntax == JPEGBaseline8Bit:
+        return _CODEC, JPEGBaseline8BitDecoder, "pillow", ()
+    if syntax == JPEGLosslessSV1:
+        return "JPEG Lossless SV1", JPEGLosslessSV1Decoder, "gdcm", (1,)
+    if syntax == JPEGLossless:
+        return _LOSSLESS, JPEGLosslessDecoder, "gdcm", range(1, 8)
+    raise ValidationError("Unsupported DICOM JPEG transfer syntax", "path")
+
+
+def index_jpeg_frames(stream, frame_count, options, *, syntax):
+    codec, decoder, plugin, predictors = _profile(syntax)
     bits = options["bits_allocated"]
     stored = options["bits_stored"]
-    if lossless:
+    if predictors:
         if options["samples_per_pixel"] != 1 or not (
             (bits, stored) == (8, 8) or (bits == 16 and 9 <= stored <= 16)
         ):
             raise ValidationError(
-                "DICOM JPEG Lossless SV1 needs 8- or 9–16-bit monochrome samples", "path"
+                f"DICOM {codec} needs 8- or 9–16-bit monochrome samples", "path"
             )
     elif (bits, stored, options["pixel_representation"]) != (8, 8, 0):
         raise ValidationError("DICOM JPEG Baseline requires unsigned 8-bit samples", "path")
     if plugin not in decoder.available_plugins:
-        if lossless:
-            raise RuntimeError("Install the dicom-compression extra for JPEG Lossless SV1 (GDCM)")
+        if predictors:
+            raise RuntimeError(f"Install the dicom-compression extra for {codec} (GDCM)")
         raise RuntimeError("Install Pillow with JPEG support in the app environment")
     return indexed_frame_ranges(stream, frame_count, codec)
 
@@ -61,7 +76,7 @@ def _huffman_ids(segment, codec, *, lossless=False):
         if lossless:
             categories = segment[position + 17:end]
             if kind != 0 or len(set(categories)) != symbols or max(categories) > 16:
-                raise ValidationError("Invalid JPEG Lossless SV1 difference categories", "path")
+                raise ValidationError(f"Invalid {codec} difference categories", "path")
         # At each length, a code can only use an unused prefix.
         remaining = 1
         for count in counts:
@@ -202,38 +217,39 @@ def _check_baseline_frame(encoded, options):
             raise ValidationError("JPEG Baseline header contains an unsupported marker", "path")
 
 
-def _check_lossless_frame(encoded, options):
+def _check_lossless_frame(encoded, options, codec, predictors):
     component = None
     huffman = set()
-    for marker, segment, end in _header_segments(encoded, _LOSSLESS):
+    for marker, segment, end in _header_segments(encoded, codec):
         if marker == 0xC3:
             if component is not None or len(segment) != 9:
-                raise ValidationError("JPEG Lossless SV1 requires one monochrome SOF3 header", "path")
+                raise ValidationError(f"{codec} requires one monochrome SOF3 header", "path")
             precision, rows, cols, count, component, sampling, table = struct.unpack(">BHHBBBB", segment)
             if (
                 precision not in (options["bits_stored"], options["bits_allocated"])
                 or (rows, cols, count) != (options["rows"], options["columns"], 1)
             ):
-                raise ValidationError("JPEG Lossless SV1 dimensions or precision differ from DICOM", "path")
+                raise ValidationError(f"{codec} dimensions or precision differ from DICOM", "path")
             if sampling != 0x11 or table != 0:
-                raise ValidationError("JPEG Lossless SV1 needs 1×1 sampling and no quantizer", "path")
+                raise ValidationError(f"{codec} needs 1×1 sampling and no quantizer", "path")
         elif marker == 0xC4:
-            huffman.update(_huffman_ids(segment, _LOSSLESS, lossless=True))
+            huffman.update(_huffman_ids(segment, codec, lossless=True))
         elif marker == 0xDA:
             if (
                 component is None or len(segment) != 6 or segment[:2] != bytes((1, component))
-                or segment[3:] != b"\x01\0\0"
+                or segment[3] not in predictors or segment[4:] != b"\0\0"
             ):
+                supported = "1" if len(predictors) == 1 else "1–7"
                 raise ValidationError(
-                    "JPEG Lossless SV1 needs one scan with predictor 1 and zero point transform", "path"
+                    f"{codec} needs one scan with predictor {supported} and zero point transform", "path"
                 )
             dc, ac = segment[2] >> 4, segment[2] & 0x0F
             if ac != 0 or (0, dc) not in huffman:
-                raise ValidationError("JPEG Lossless SV1 scan needs a defined DC table", "path")
-            _check_entropy(encoded, end, 0, _LOSSLESS)
+                raise ValidationError(f"{codec} scan needs a defined DC table", "path")
+            _check_entropy(encoded, end, 0, codec)
             return
         elif marker != 0xFE and not 0xE0 <= marker <= 0xEF:
-            raise ValidationError("JPEG Lossless SV1 header contains an unsupported marker", "path")
+            raise ValidationError(f"{codec} header contains an unsupported marker", "path")
 
 
 def _read_rgb(encoded):
@@ -248,13 +264,13 @@ def _read_rgb(encoded):
         return np.asarray(image)
 
 
-def read_jpeg_frame(stream, items, options, *, lossless=False):
+def read_jpeg_frame(stream, items, options, *, syntax):
     from pydicom.encaps import encapsulate_buffer
 
-    codec, decoder, plugin = _decoder(lossless)
+    codec, decoder, plugin, predictors = _profile(syntax)
     encoded = read_encoded_frame(stream, items, codec)
-    if lossless:
-        _check_lossless_frame(encoded, options)
+    if predictors:
+        _check_lossless_frame(encoded, options, codec, predictors)
     else:
         _check_baseline_frame(encoded, options)
     if options["samples_per_pixel"] == 3:
@@ -268,9 +284,9 @@ def read_jpeg_frame(stream, items, options, *, lossless=False):
     return pixels
 
 
-def decode_jpeg_frame(stream, frame_number, frame_count, options, maximum_bytes, *, lossless=False):
-    items = index_jpeg_frames(stream, frame_count, options, lossless=lossless)[frame_number - 1]
+def decode_jpeg_frame(stream, frame_number, frame_count, options, maximum_bytes, *, syntax):
+    items = index_jpeg_frames(stream, frame_count, options, syntax=syntax)[frame_number - 1]
     if sum(size for _, size in items) > maximum_bytes:
-        codec = _LOSSLESS if lossless else _CODEC
+        codec, _, _, _ = _profile(syntax)
         raise ValidationError(f"DICOM {codec} frame exceeds Maximum encoded MiB", "maximum_encoded_mib")
-    return read_jpeg_frame(stream, items, options, lossless=lossless)
+    return read_jpeg_frame(stream, items, options, syntax=syntax)

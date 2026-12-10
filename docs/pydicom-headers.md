@@ -81,7 +81,7 @@ values retain their stored polarity.
 | Implicit VR Little Endian, Explicit VR Little Endian, or Explicit VR Big Endian | Native 8-, 16-, or 32-bit monochrome integers, unsigned RGB with 8 stored bits in bytes or 9–16 stored bits in words, and unsigned 8-bit YBR_FULL or YBR_FULL_422 |
 | RLE Lossless | Encapsulated 8- or 16-bit monochrome integers |
 | JPEG Baseline | Encapsulated unsigned 8-bit monochrome or RGB and YBR_FULL_422 color images with Pillow |
-| JPEG Lossless SV1 | Encapsulated signed or unsigned 8-bit or 9–16-bit monochrome samples with the optional GDCM backend |
+| JPEG Lossless and JPEG Lossless SV1 | Encapsulated signed or unsigned 8-bit or 9–16-bit monochrome samples with the optional GDCM backend |
 | JPEG-LS Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend |
 | JPEG-LS Near-Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision with the optional GDCM backend and a bounded `NEAR` parameter |
 | JPEG 2000 Lossless | Encapsulated 8-bit or 9–16-bit monochrome precision in a reversible Part 1 codestream with the optional GDCM backend |
@@ -148,16 +148,18 @@ a plane or process it in OpenCV, connect **SimpleITK to OpenCV** and set
 [DICOM JPEG pixel layouts](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_8.2.html) ·
 [DICOM JPEG transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.1.html).
 
-**JPEG Lossless SV1** (`1.2.840.10008.1.2.4.70`) uses the optional GDCM
-backend. Install `.[dicom-compression,simpleitk]`. The frame, volume, classic
+**JPEG Lossless** (`1.2.840.10008.1.2.4.57`) and **JPEG Lossless SV1**
+(`1.2.840.10008.1.2.4.70`) use the optional GDCM backend. Install
+`.[dicom-compression,simpleitk]`. The frame, volume, classic
 series and Enhanced concatenation readers accept MONOCHROME1 and MONOCHROME2
 in 8- or 16-bit containers. The codestream precision may match the declared
-stored or allocated bit count. A single SOF3 scan must use predictor 1,
-zero point transform, and a defined Huffman DC table. The readers check
+stored or allocated bit count. The single SOF3 scan must use a zero point
+transform and a defined Huffman DC table. The general syntax accepts
+predictors 1–7 and the SV1 syntax requires predictor 1. The readers check
 the frame size, compressed lengths and scan markers and preserve the
-stored sample values. Restart-coded and color SOF3 profiles, and general
-JPEG Lossless (`.57`), remain separate coverage items.
-[JPEG Lossless MRI example](<../examples/Optional packages/pydicom/jpeg_lossless_sv1/README.md>) ·
+stored sample values. Restart-coded and color SOF3 profiles remain separate
+coverage items.
+[JPEG Lossless MRI examples](<../examples/Optional packages/pydicom/jpeg_lossless_sv1/README.md>) ·
 [DICOM JPEG transfer syntaxes](https://dicom.nema.org/medical/dicom/current/output/chtml/part05/sect_A.4.html#sect_A.4.1) ·
 [pydicom JPEG Lossless SV1 decoder](https://pydicom.github.io/pydicom/stable/reference/generated/pydicom.pixels.decoders.JPEGLosslessSV1Decoder.html).
 
@@ -236,8 +238,8 @@ See the [HTJ2K MRI examples](<../examples/Optional packages/pydicom/htj2k/README
 
 Add **Optional packages → pydicom → Assemble a DICOM multi-frame volume**
 (`input.pydicom_volume`). Select one Part 10 file containing 2–2,048
-frames. It accepts the native integer, RLE, JPEG Baseline, JPEG Lossless
-SV1, JPEG-LS, JPEG 2000, and HTJ2K layouts listed above.
+frames. It accepts the native integer, RLE, JPEG Baseline, JPEG Lossless,
+JPEG-LS, JPEG 2000, and HTJ2K layouts listed above.
 The block sorts the planes along the patient-space normal
 and derives Z spacing from their centers. It checks in-plane sampling and
 slice origins against the regular grid using **Position tolerance mm**.
@@ -273,7 +275,7 @@ total and a total frame count.
 The reader checks declared totals, part numbers, frame offsets, shared
 functional groups, dimensions and source identities. It assembles up to
 2,048 frames on one regular patient grid. Monochrome parts may mix native
-and RLE, JPEG Baseline, JPEG Lossless SV1, JPEG-LS, JPEG 2000, or HTJ2K with
+and RLE, JPEG Baseline, JPEG Lossless, JPEG-LS, JPEG 2000, or HTJ2K with
 matching stored sample layouts. Color parts must all use the same native color layout or
 JPEG Baseline with the same source photometric interpretation.
 Separate limits apply to the decoded volume and compressed data.
@@ -290,7 +292,7 @@ Add **Optional packages → pydicom → Assemble a classic DICOM series**
 (`input.pydicom_series`). Connect the inventory's **Selected**
 output and set the same **Directory** on both blocks. The reader accepts
 2–2,048 classic single-frame files. A monochrome selection can mix native,
-RLE, JPEG Baseline, JPEG Lossless SV1, JPEG-LS, JPEG 2000, and HTJ2K files
+RLE, JPEG Baseline, JPEG Lossless, JPEG-LS, JPEG 2000, and HTJ2K files
 when their stored sample layouts match. Color members must all use the same native color
 layout or JPEG Baseline with the same source photometric interpretation.
 The reader checks that

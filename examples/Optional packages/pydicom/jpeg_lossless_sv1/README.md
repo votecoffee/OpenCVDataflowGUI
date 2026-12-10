@@ -1,4 +1,6 @@
-# Assemble a first-order JPEG Lossless MRI
+# Assemble JPEG Lossless MRI volumes
+
+## First-order prediction
 
 Install `.[dicom-compression,simpleitk]`, open
 [assemble_jpeg_lossless_sv1_volume.json](assemble_jpeg_lossless_sv1_volume.json),
@@ -16,3 +18,14 @@ The MRI data is from Dimitra Flouri and PROTEAS contributors under **CC BY 4.0**
 [License](https://creativecommons.org/licenses/by/4.0/).
 
 SHA-256 `39a8eb8982f8cd623d1f5ab03c18e1b46d8f191672016b77f4961a97f7b53dd4`
+
+## General JPEG Lossless with predictor 4
+
+Open [assemble_jpeg_lossless_predictor4_volume.json](assemble_jpeg_lossless_predictor4_volume.json)
+to read the same MRI planes using the general JPEG Lossless transfer
+syntax (`.57`). The file uses predictor 4, which uses the left, above,
+and upper-left samples. Rebuild it with
+[make_jpeg_lossless_fixture.py](../make_jpeg_lossless_fixture.py).
+The original MRI and its CC BY 4.0 attribution apply to both examples.
+
+SHA-256 `9d1fafabd4a14032f99b8caf9d57b3e90d486de28b81abc1d3a738c53e251450`
