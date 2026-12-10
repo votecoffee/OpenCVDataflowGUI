@@ -7,6 +7,7 @@ project JSON files directly; testing and development material is in `dev`.
 | Example folder | Start here |
 | --- | --- |
 | [asymmetric_brackets](<asymmetric_brackets/README.md>) | [project.json](<asymmetric_brackets/project.json>) |
+| [layered_part_views](<layered_part_views/README.md>) | [project.json](<layered_part_views/project.json>) |
 | [visa_pcb2](<visa_pcb2/README.md>) | [project.json](<visa_pcb2/project.json>) |
 
 Use the block's Configuration popup to inspect or edit retained training. In

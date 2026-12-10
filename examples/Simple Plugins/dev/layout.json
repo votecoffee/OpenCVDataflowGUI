@@ -354,6 +354,12 @@
         ]
       },
       {
+        "folder": "layered_part_views",
+        "projects": [
+          "project.json"
+        ]
+      },
+      {
         "folder": "visa_pcb2",
         "projects": [
           "project.json"

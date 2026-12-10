@@ -19,7 +19,7 @@ is needed in the current app.
 | [SimplePaint](paint/README.md) | `flat_raster`, `inclined_crosshatch` |
 | [SimplePalletizer](palletizer/README.md) | `alternating`, `removal` |
 | [SimplePathWidth](path_width/README.md) | `calibrated_bead`, `calibrated_curve`, `fixture_capture`, `generated_bead`, `weld_bead` |
-| [SimplePatternMatch](pattern_matching/README.md) | `asymmetric_brackets`, `visa_pcb2` |
+| [SimplePatternMatch](pattern_matching/README.md) | `asymmetric_brackets`, `layered_part_views`, `visa_pcb2` |
 | [SimpleSegmentation](pixel_segmentation/README.md) | `armbench_tote`, `brick_mortar`, `cup_rim`, `pcb_laminate` |
 | [SimpleReferenceInspect](reference_inspect/README.md) | `armbench_tote`, `fixture_capture`, `generated_inspection`, `visa_pcb2` |
 | [SimpleSurfaceEnhance](surface_enhance/README.md) | `inspection`, `training` |
