@@ -267,6 +267,7 @@ _NATIVE_NAMES = {
     "inspect.bounding_rotated_rectangle": ("minAreaRect",),
     "inspect.match_template": ("matchTemplate",),
     "inspect.histogram": ("calcHist",),
+    "inspect.joint_histogram": ("calcHist",),
     "sequence.dis": ("DISOpticalFlow",),
     "sequence.gsoc_background": ("createBackgroundSubtractorGSOC",),
     "sequence.lsbp_background": ("createBackgroundSubtractorLSBP",),

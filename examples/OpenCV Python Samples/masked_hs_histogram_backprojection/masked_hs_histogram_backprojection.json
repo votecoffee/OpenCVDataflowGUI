@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Reference VisA PCB2",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "hsv",
+      "type": "cv.convert",
+      "name": "Reference to HSV",
+      "parameters": {
+        "color_format": "hsv",
+        "pixel_depth": "unchanged"
+      },
+      "position": [
+        315,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and photo credits",
+      "description": "Adapted from OpenCV's calcBackProject_Demo2.py (Apache-2.0). VisA PCB2 photography by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (CC BY 4.0). Resized and letterboxed.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "flood",
+      "type": "inspect.flood_fill",
+      "name": "Teach color from seed (260, 180)",
+      "parameters": {
+        "seed_x": 260,
+        "seed_y": 180,
+        "lower_difference": 20,
+        "upper_difference": 20,
+        "connectivity": "8",
+        "range_mode": "fixed"
+      },
+      "position": [
+        315,
+        300
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "area",
+        "bounds"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "histogram",
+      "type": "inspect.joint_histogram",
+      "name": "Masked H/S histogram (30 \u00d7 32)",
+      "parameters": {
+        "x_channel": "H",
+        "y_channel": "S",
+        "x_bins": 30,
+        "y_bins": 32,
+        "x_min": 0,
+        "x_max": 180,
+        "y_min": 0,
+        "y_max": 256
+      },
+      "position": [
+        630,
+        165
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "histogram",
+        "plot"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "projection",
+      "type": "inspect.histogram_backproject",
+      "name": "Backproject onto full PCB",
+      "parameters": {
+        "channel": "auto",
+        "normalization": "min_max",
+        "scale": 255
+      },
+      "position": [
+        950,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "histogram"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "hsv",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "flood",
+      "input": "image"
+    },
+    {
+      "source": "hsv",
+      "output": "image",
+      "target": "histogram",
+      "input": "image"
+    },
+    {
+      "source": "flood",
+      "output": "mask",
+      "target": "histogram",
+      "input": "mask"
+    },
+    {
+      "source": "hsv",
+      "output": "image",
+      "target": "projection",
+      "input": "image"
+    },
+    {
+      "source": "histogram",
+      "output": "histogram",
+      "target": "projection",
+      "input": "histogram"
+    }
+  ]
+}

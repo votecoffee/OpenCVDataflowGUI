@@ -1,0 +1,1834 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Reference VisA PCB2",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "hsv",
+      "type": "cv.convert",
+      "name": "Reference to HSV",
+      "parameters": {
+        "color_format": "hsv",
+        "pixel_depth": "unchanged"
+      },
+      "position": [
+        315,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and photo credits",
+      "description": "Adapted from OpenCV's compareHist_Demo.py (Apache-2.0). VisA PCB2 photography by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (CC BY 4.0). Resized and letterboxed.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "crop",
+      "type": "cv.crop",
+      "name": "Lower half",
+      "parameters": {
+        "x": 0,
+        "y": 160,
+        "width": 480,
+        "height": 160
+      },
+      "position": [
+        650,
+        265
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "other_file",
+      "type": "input.file",
+      "name": "Second VisA PCB2",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0621.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        575
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "other_hsv",
+      "type": "cv.convert",
+      "name": "Second PCB to HSV",
+      "parameters": {
+        "color_format": "hsv",
+        "pixel_depth": "unchanged"
+      },
+      "position": [
+        315,
+        575
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "exposure",
+      "type": "cv.blend",
+      "name": "Add 24 to BGR channels",
+      "parameters": {
+        "alpha": 1.0,
+        "beta": 0.0,
+        "gamma": 24,
+        "output_depth": "same"
+      },
+      "position": [
+        315,
+        870
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bright_hsv",
+      "type": "cv.convert",
+      "name": "Brightened PCB to HSV",
+      "parameters": {
+        "color_format": "hsv",
+        "pixel_depth": "unchanged"
+      },
+      "position": [
+        650,
+        865
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "hist_reference",
+      "type": "inspect.joint_histogram",
+      "name": "Full reference H/S",
+      "parameters": {
+        "x_channel": "H",
+        "y_channel": "S",
+        "x_bins": 50,
+        "y_bins": 60,
+        "x_min": 0,
+        "x_max": 180,
+        "y_min": 0,
+        "y_max": 256
+      },
+      "position": [
+        1000,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "histogram",
+        "plot"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compare_reference",
+      "type": "core.toolblock",
+      "name": "Full reference",
+      "parameters": {},
+      "position": [
+        1355,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "reference",
+        "sample"
+      ],
+      "exposed_outputs": [
+        "correlation",
+        "chi_square",
+        "intersection",
+        "bhattacharyya",
+        "chi_square_alt",
+        "kl_divergence"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "toolblock": {
+        "block_type": "ToolBlocks",
+        "subtype": "Reusable",
+        "toolblock_version": 1,
+        "name": "Full reference",
+        "graph": {
+          "schema_version": 1,
+          "blocks": [
+            {
+              "id": "reference",
+              "type": "flow.split",
+              "name": "Reference histogram",
+              "parameters": {
+                "branches": 2,
+                "workers": 2
+              },
+              "position": [
+                0,
+                0
+              ],
+              "exposed_inputs": [
+                "value"
+              ],
+              "exposed_outputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3",
+                "branch_4"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "sample",
+              "type": "flow.split",
+              "name": "Sample histogram",
+              "parameters": {
+                "branches": 2,
+                "workers": 2
+              },
+              "position": [
+                0,
+                320
+              ],
+              "exposed_inputs": [
+                "value"
+              ],
+              "exposed_outputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3",
+                "branch_4"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "correlation",
+              "type": "inspect.compare_histograms",
+              "name": "Correlation",
+              "parameters": {
+                "method": "correlation",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                -240
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "chi_square",
+              "type": "inspect.compare_histograms",
+              "name": "Chi Square",
+              "parameters": {
+                "method": "chi_square",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                0
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "intersection",
+              "type": "inspect.compare_histograms",
+              "name": "Intersection",
+              "parameters": {
+                "method": "intersection",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                240
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "bhattacharyya",
+              "type": "inspect.compare_histograms",
+              "name": "Bhattacharyya",
+              "parameters": {
+                "method": "bhattacharyya",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                480
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "chi_square_alt",
+              "type": "inspect.compare_histograms",
+              "name": "Chi Square Alt",
+              "parameters": {
+                "method": "chi_square_alt",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                720
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "kl_divergence",
+              "type": "inspect.compare_histograms",
+              "name": "Kl Divergence",
+              "parameters": {
+                "method": "kl_divergence",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                960
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            }
+          ],
+          "connections": [
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "correlation",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "correlation",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "chi_square",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "chi_square",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "intersection",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "intersection",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "bhattacharyya",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "bhattacharyya",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "chi_square_alt",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "chi_square_alt",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "kl_divergence",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "kl_divergence",
+              "input": "sample"
+            }
+          ]
+        },
+        "inputs": {
+          "reference": {
+            "block": "reference",
+            "port": "value"
+          },
+          "sample": {
+            "block": "sample",
+            "port": "value"
+          }
+        },
+        "outputs": {
+          "correlation": {
+            "block": "correlation",
+            "port": "value"
+          },
+          "chi_square": {
+            "block": "chi_square",
+            "port": "value"
+          },
+          "intersection": {
+            "block": "intersection",
+            "port": "value"
+          },
+          "bhattacharyya": {
+            "block": "bhattacharyya",
+            "port": "value"
+          },
+          "chi_square_alt": {
+            "block": "chi_square_alt",
+            "port": "value"
+          },
+          "kl_divergence": {
+            "block": "kl_divergence",
+            "port": "value"
+          }
+        }
+      }
+    },
+    {
+      "id": "hist_bottom",
+      "type": "inspect.joint_histogram",
+      "name": "Lower half H/S",
+      "parameters": {
+        "x_channel": "H",
+        "y_channel": "S",
+        "x_bins": 50,
+        "y_bins": 60,
+        "x_min": 0,
+        "x_max": 180,
+        "y_min": 0,
+        "y_max": 256
+      },
+      "position": [
+        1000,
+        290
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "histogram",
+        "plot"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compare_bottom",
+      "type": "core.toolblock",
+      "name": "Lower half",
+      "parameters": {},
+      "position": [
+        1355,
+        290
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "reference",
+        "sample"
+      ],
+      "exposed_outputs": [
+        "correlation",
+        "chi_square",
+        "intersection",
+        "bhattacharyya",
+        "chi_square_alt",
+        "kl_divergence"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "toolblock": {
+        "block_type": "ToolBlocks",
+        "subtype": "Reusable",
+        "toolblock_version": 1,
+        "name": "Lower half",
+        "graph": {
+          "schema_version": 1,
+          "blocks": [
+            {
+              "id": "reference",
+              "type": "flow.split",
+              "name": "Reference histogram",
+              "parameters": {
+                "branches": 2,
+                "workers": 2
+              },
+              "position": [
+                0,
+                0
+              ],
+              "exposed_inputs": [
+                "value"
+              ],
+              "exposed_outputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3",
+                "branch_4"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "sample",
+              "type": "flow.split",
+              "name": "Sample histogram",
+              "parameters": {
+                "branches": 2,
+                "workers": 2
+              },
+              "position": [
+                0,
+                320
+              ],
+              "exposed_inputs": [
+                "value"
+              ],
+              "exposed_outputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3",
+                "branch_4"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "correlation",
+              "type": "inspect.compare_histograms",
+              "name": "Correlation",
+              "parameters": {
+                "method": "correlation",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                -240
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "chi_square",
+              "type": "inspect.compare_histograms",
+              "name": "Chi Square",
+              "parameters": {
+                "method": "chi_square",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                0
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "intersection",
+              "type": "inspect.compare_histograms",
+              "name": "Intersection",
+              "parameters": {
+                "method": "intersection",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                240
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "bhattacharyya",
+              "type": "inspect.compare_histograms",
+              "name": "Bhattacharyya",
+              "parameters": {
+                "method": "bhattacharyya",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                480
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "chi_square_alt",
+              "type": "inspect.compare_histograms",
+              "name": "Chi Square Alt",
+              "parameters": {
+                "method": "chi_square_alt",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                720
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "kl_divergence",
+              "type": "inspect.compare_histograms",
+              "name": "Kl Divergence",
+              "parameters": {
+                "method": "kl_divergence",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                960
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            }
+          ],
+          "connections": [
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "correlation",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "correlation",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "chi_square",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "chi_square",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "intersection",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "intersection",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "bhattacharyya",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "bhattacharyya",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "chi_square_alt",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "chi_square_alt",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "kl_divergence",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "kl_divergence",
+              "input": "sample"
+            }
+          ]
+        },
+        "inputs": {
+          "reference": {
+            "block": "reference",
+            "port": "value"
+          },
+          "sample": {
+            "block": "sample",
+            "port": "value"
+          }
+        },
+        "outputs": {
+          "correlation": {
+            "block": "correlation",
+            "port": "value"
+          },
+          "chi_square": {
+            "block": "chi_square",
+            "port": "value"
+          },
+          "intersection": {
+            "block": "intersection",
+            "port": "value"
+          },
+          "bhattacharyya": {
+            "block": "bhattacharyya",
+            "port": "value"
+          },
+          "chi_square_alt": {
+            "block": "chi_square_alt",
+            "port": "value"
+          },
+          "kl_divergence": {
+            "block": "kl_divergence",
+            "port": "value"
+          }
+        }
+      }
+    },
+    {
+      "id": "hist_other",
+      "type": "inspect.joint_histogram",
+      "name": "Second PCB H/S",
+      "parameters": {
+        "x_channel": "H",
+        "y_channel": "S",
+        "x_bins": 50,
+        "y_bins": 60,
+        "x_min": 0,
+        "x_max": 180,
+        "y_min": 0,
+        "y_max": 256
+      },
+      "position": [
+        1000,
+        580
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "histogram",
+        "plot"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compare_other",
+      "type": "core.toolblock",
+      "name": "Second PCB",
+      "parameters": {},
+      "position": [
+        1355,
+        580
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "reference",
+        "sample"
+      ],
+      "exposed_outputs": [
+        "correlation",
+        "chi_square",
+        "intersection",
+        "bhattacharyya",
+        "chi_square_alt",
+        "kl_divergence"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "toolblock": {
+        "block_type": "ToolBlocks",
+        "subtype": "Reusable",
+        "toolblock_version": 1,
+        "name": "Second PCB",
+        "graph": {
+          "schema_version": 1,
+          "blocks": [
+            {
+              "id": "reference",
+              "type": "flow.split",
+              "name": "Reference histogram",
+              "parameters": {
+                "branches": 2,
+                "workers": 2
+              },
+              "position": [
+                0,
+                0
+              ],
+              "exposed_inputs": [
+                "value"
+              ],
+              "exposed_outputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3",
+                "branch_4"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "sample",
+              "type": "flow.split",
+              "name": "Sample histogram",
+              "parameters": {
+                "branches": 2,
+                "workers": 2
+              },
+              "position": [
+                0,
+                320
+              ],
+              "exposed_inputs": [
+                "value"
+              ],
+              "exposed_outputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3",
+                "branch_4"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "correlation",
+              "type": "inspect.compare_histograms",
+              "name": "Correlation",
+              "parameters": {
+                "method": "correlation",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                -240
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "chi_square",
+              "type": "inspect.compare_histograms",
+              "name": "Chi Square",
+              "parameters": {
+                "method": "chi_square",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                0
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "intersection",
+              "type": "inspect.compare_histograms",
+              "name": "Intersection",
+              "parameters": {
+                "method": "intersection",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                240
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "bhattacharyya",
+              "type": "inspect.compare_histograms",
+              "name": "Bhattacharyya",
+              "parameters": {
+                "method": "bhattacharyya",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                480
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "chi_square_alt",
+              "type": "inspect.compare_histograms",
+              "name": "Chi Square Alt",
+              "parameters": {
+                "method": "chi_square_alt",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                720
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "kl_divergence",
+              "type": "inspect.compare_histograms",
+              "name": "Kl Divergence",
+              "parameters": {
+                "method": "kl_divergence",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                960
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            }
+          ],
+          "connections": [
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "correlation",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "correlation",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "chi_square",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "chi_square",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "intersection",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "intersection",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "bhattacharyya",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "bhattacharyya",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "chi_square_alt",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "chi_square_alt",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "kl_divergence",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "kl_divergence",
+              "input": "sample"
+            }
+          ]
+        },
+        "inputs": {
+          "reference": {
+            "block": "reference",
+            "port": "value"
+          },
+          "sample": {
+            "block": "sample",
+            "port": "value"
+          }
+        },
+        "outputs": {
+          "correlation": {
+            "block": "correlation",
+            "port": "value"
+          },
+          "chi_square": {
+            "block": "chi_square",
+            "port": "value"
+          },
+          "intersection": {
+            "block": "intersection",
+            "port": "value"
+          },
+          "bhattacharyya": {
+            "block": "bhattacharyya",
+            "port": "value"
+          },
+          "chi_square_alt": {
+            "block": "chi_square_alt",
+            "port": "value"
+          },
+          "kl_divergence": {
+            "block": "kl_divergence",
+            "port": "value"
+          }
+        }
+      }
+    },
+    {
+      "id": "hist_bright",
+      "type": "inspect.joint_histogram",
+      "name": "Brightened reference H/S",
+      "parameters": {
+        "x_channel": "H",
+        "y_channel": "S",
+        "x_bins": 50,
+        "y_bins": 60,
+        "x_min": 0,
+        "x_max": 180,
+        "y_min": 0,
+        "y_max": 256
+      },
+      "position": [
+        1000,
+        870
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "histogram",
+        "plot"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compare_bright",
+      "type": "core.toolblock",
+      "name": "Brightened reference",
+      "parameters": {},
+      "position": [
+        1355,
+        870
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "reference",
+        "sample"
+      ],
+      "exposed_outputs": [
+        "correlation",
+        "chi_square",
+        "intersection",
+        "bhattacharyya",
+        "chi_square_alt",
+        "kl_divergence"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "toolblock": {
+        "block_type": "ToolBlocks",
+        "subtype": "Reusable",
+        "toolblock_version": 1,
+        "name": "Brightened reference",
+        "graph": {
+          "schema_version": 1,
+          "blocks": [
+            {
+              "id": "reference",
+              "type": "flow.split",
+              "name": "Reference histogram",
+              "parameters": {
+                "branches": 2,
+                "workers": 2
+              },
+              "position": [
+                0,
+                0
+              ],
+              "exposed_inputs": [
+                "value"
+              ],
+              "exposed_outputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3",
+                "branch_4"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "sample",
+              "type": "flow.split",
+              "name": "Sample histogram",
+              "parameters": {
+                "branches": 2,
+                "workers": 2
+              },
+              "position": [
+                0,
+                320
+              ],
+              "exposed_inputs": [
+                "value"
+              ],
+              "exposed_outputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3",
+                "branch_4"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "correlation",
+              "type": "inspect.compare_histograms",
+              "name": "Correlation",
+              "parameters": {
+                "method": "correlation",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                -240
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "chi_square",
+              "type": "inspect.compare_histograms",
+              "name": "Chi Square",
+              "parameters": {
+                "method": "chi_square",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                0
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "intersection",
+              "type": "inspect.compare_histograms",
+              "name": "Intersection",
+              "parameters": {
+                "method": "intersection",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                240
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "bhattacharyya",
+              "type": "inspect.compare_histograms",
+              "name": "Bhattacharyya",
+              "parameters": {
+                "method": "bhattacharyya",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                480
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "chi_square_alt",
+              "type": "inspect.compare_histograms",
+              "name": "Chi Square Alt",
+              "parameters": {
+                "method": "chi_square_alt",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                720
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "kl_divergence",
+              "type": "inspect.compare_histograms",
+              "name": "Kl Divergence",
+              "parameters": {
+                "method": "kl_divergence",
+                "normalize": true,
+                "reduction": "mean",
+                "check_threshold": false,
+                "threshold": 0.1
+              },
+              "position": [
+                350,
+                960
+              ],
+              "exposed_inputs": [
+                "reference",
+                "sample"
+              ],
+              "exposed_outputs": [
+                "value",
+                "measurements"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            }
+          ],
+          "connections": [
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "correlation",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "correlation",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "chi_square",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "chi_square",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "intersection",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "intersection",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "bhattacharyya",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "bhattacharyya",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "chi_square_alt",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "chi_square_alt",
+              "input": "sample"
+            },
+            {
+              "source": "reference",
+              "output": "branch_1",
+              "target": "kl_divergence",
+              "input": "reference"
+            },
+            {
+              "source": "sample",
+              "output": "branch_1",
+              "target": "kl_divergence",
+              "input": "sample"
+            }
+          ]
+        },
+        "inputs": {
+          "reference": {
+            "block": "reference",
+            "port": "value"
+          },
+          "sample": {
+            "block": "sample",
+            "port": "value"
+          }
+        },
+        "outputs": {
+          "correlation": {
+            "block": "correlation",
+            "port": "value"
+          },
+          "chi_square": {
+            "block": "chi_square",
+            "port": "value"
+          },
+          "intersection": {
+            "block": "intersection",
+            "port": "value"
+          },
+          "bhattacharyya": {
+            "block": "bhattacharyya",
+            "port": "value"
+          },
+          "chi_square_alt": {
+            "block": "chi_square_alt",
+            "port": "value"
+          },
+          "kl_divergence": {
+            "block": "kl_divergence",
+            "port": "value"
+          }
+        }
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "hsv",
+      "input": "image"
+    },
+    {
+      "source": "hsv",
+      "output": "image",
+      "target": "crop",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "ticket",
+      "target": "other_file",
+      "input": "ticket"
+    },
+    {
+      "source": "other_file",
+      "output": "image",
+      "target": "other_hsv",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "exposure",
+      "input": "image_a"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "exposure",
+      "input": "image_b"
+    },
+    {
+      "source": "exposure",
+      "output": "image",
+      "target": "bright_hsv",
+      "input": "image"
+    },
+    {
+      "source": "hsv",
+      "output": "image",
+      "target": "hist_reference",
+      "input": "image"
+    },
+    {
+      "source": "hist_reference",
+      "output": "histogram",
+      "target": "compare_reference",
+      "input": "reference"
+    },
+    {
+      "source": "hist_reference",
+      "output": "histogram",
+      "target": "compare_reference",
+      "input": "sample"
+    },
+    {
+      "source": "crop",
+      "output": "image",
+      "target": "hist_bottom",
+      "input": "image"
+    },
+    {
+      "source": "hist_reference",
+      "output": "histogram",
+      "target": "compare_bottom",
+      "input": "reference"
+    },
+    {
+      "source": "hist_bottom",
+      "output": "histogram",
+      "target": "compare_bottom",
+      "input": "sample"
+    },
+    {
+      "source": "other_hsv",
+      "output": "image",
+      "target": "hist_other",
+      "input": "image"
+    },
+    {
+      "source": "hist_reference",
+      "output": "histogram",
+      "target": "compare_other",
+      "input": "reference"
+    },
+    {
+      "source": "hist_other",
+      "output": "histogram",
+      "target": "compare_other",
+      "input": "sample"
+    },
+    {
+      "source": "bright_hsv",
+      "output": "image",
+      "target": "hist_bright",
+      "input": "image"
+    },
+    {
+      "source": "hist_reference",
+      "output": "histogram",
+      "target": "compare_bright",
+      "input": "reference"
+    },
+    {
+      "source": "hist_bright",
+      "output": "histogram",
+      "target": "compare_bright",
+      "input": "sample"
+    }
+  ]
+}

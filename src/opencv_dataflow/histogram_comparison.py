@@ -1,4 +1,4 @@
-"""Compare histogram outputs using OpenCV's per-channel metrics."""
+"""Compare and backproject per-channel or joint image histograms."""
 
 from statistics import mean
 
@@ -8,6 +8,7 @@ import numpy as np
 from .core import Block, Port, Result
 from .histogram import HISTOGRAM_CHANNELS
 from .images import image_format
+from .joint_histogram import is_joint_histogram, joint_image_channels, read_joint_histogram
 from .parameter_validation import ValidationError
 from .processing import finite, image_value
 from .selection import SELECTION_INPUTS, selection_mask
@@ -104,15 +105,28 @@ class CompareHistograms(Block):
     }
     parameter_help = {
         "normalize": "Compare relative counts. EMD requires equal counts when disabled.",
+        "method": "Compare matching histograms. Earth Mover's Distance uses one-dimensional bin positions.",
         "threshold": "Minimum for correlation/intersection. Maximum for the distance metrics.",
     }
 
     def process(self, inputs):
-        reference = histogram_channels(inputs["reference"])
-        sample = histogram_channels(inputs["sample"])
+        method = self.parameters["method"]
+        reference_model, sample_model = inputs["reference"], inputs["sample"]
+        if is_joint_histogram(reference_model) or is_joint_histogram(sample_model):
+            labels, ranges, counts = read_joint_histogram(reference_model)
+            other_labels, other_ranges, other_counts = read_joint_histogram(sample_model)
+            if labels != other_labels or ranges != other_ranges or counts.shape != other_counts.shape:
+                raise ValidationError("Joint histograms must use the same ordered channels, ranges and bin counts")
+            if method == "earth_movers_distance":
+                raise ValidationError("Earth Mover's Distance requires per-channel histograms", "method")
+            key = "/".join(labels)
+            reference = {key: (counts, ranges)}
+            sample = {key: (other_counts, other_ranges)}
+        else:
+            reference = histogram_channels(reference_model)
+            sample = histogram_channels(sample_model)
         if reference.keys() != sample.keys():
             raise ValueError("Histograms must have the same channels")
-        method = self.parameters["method"]
         similarity = method in ("correlation", "intersection")
         measurements = {}
         for channel, (a, edges) in reference.items():
@@ -165,7 +179,7 @@ class HistogramBackProjection(Block):
         "normalization": ("peak", "probability", "counts", "min_max"),
     }
     parameter_help = {
-        "channel": "Select the modeled channel. Auto requires exactly one compatible channel.",
+        "channel": "Select a per-channel model plane or use Auto to use both channels of a joint model.",
         "normalization": "Divide counts by their peak or sum, keep raw counts, or map "
         "the smallest and largest counts to 0 and 1. Min–max maps flat counts to zero.",
         "scale": "Multiplier applied to the resulting bin weights.",
@@ -174,9 +188,30 @@ class HistogramBackProjection(Block):
     def process(self, inputs):
         source = inputs["image"]
         image = image_value(source)
-        labels = HISTOGRAM_CHANNELS[image_format(source)]
-        channels = histogram_channels(inputs["histogram"])
+        record = inputs["histogram"]
         channel = self.parameters["channel"]
+        scale = finite(self.parameters["scale"], "Scale", 0)
+        if is_joint_histogram(record):
+            if channel != "auto":
+                raise ValidationError("Select Auto to backproject both joint histogram channels", "channel")
+            labels, ranges, counts = read_joint_histogram(record)
+            _, indexes = joint_image_channels(source, labels)
+            weights = self.weights(counts, scale)
+            projection = cv2.calcBackProject(
+                [image.astype(np.float32)], indexes, weights.astype(np.float32),
+                ranges[0] + ranges[1], scale,
+            )
+            channel = "/".join(labels)
+        else:
+            projection, channel = self.project_channel(source, image, record, channel, scale)
+        selection = selection_mask(inputs, image)
+        if selection is not None:
+            projection[selection == 0] = 0
+        return Result({"image": projection}, message=f"{channel} histogram backprojection")
+
+    def project_channel(self, source, image, record, channel, scale):
+        labels = HISTOGRAM_CHANNELS[image_format(source)]
+        channels = histogram_channels(record)
         if channel == "auto":
             common = [label for label in labels if label in channels]
             if len(common) != 1:
@@ -196,6 +231,16 @@ class HistogramBackProjection(Block):
             or not np.all(np.diff(edges.astype(np.float32).astype(float)) > 0)
         ):
             raise ValueError("Backprojection requires uniform float32-representable bin edges")
+        weights = self.weights(counts, scale)
+        in_range = (plane >= low) & (plane <= high)
+        samples = np.where(in_range, plane, low).astype(np.float32)
+        projection = cv2.calcBackProject([samples], [0], weights.astype(np.float32), [low, high], scale)
+        # The per-channel histogram includes the rightmost endpoint.
+        projection[in_range & (samples == np.float32(high))] = weights[-1] * scale
+        projection[~in_range] = 0
+        return projection, channel
+
+    def weights(self, counts, scale):
         mode = self.parameters["normalization"]
         if mode == "min_max":
             counts = counts - counts.min()
@@ -206,18 +251,7 @@ class HistogramBackProjection(Block):
             counts = counts / counts.max()
             if mode == "probability":
                 counts /= counts.sum()
-        scale = finite(self.parameters["scale"], "Scale", 0)
+        limit = np.finfo(np.float32).max
         if counts.max() > limit or counts.max() * scale > limit:
             raise ValueError("Backprojection weights exceed the float32 output range")
-        in_range = (plane >= low) & (plane <= high)
-        samples = np.where(in_range, plane, low).astype(np.float32)
-        projection = cv2.calcBackProject(
-            [samples], [0], counts.astype(np.float32), [low, high], scale
-        )
-        # Histogram includes the rightmost endpoint. OpenCV uses a half-open interval.
-        projection[in_range & (samples == np.float32(high))] = counts[-1] * scale
-        selection = selection_mask(inputs, image)
-        if selection is not None:
-            in_range &= selection != 0
-        projection[~in_range] = 0
-        return Result({"image": projection}, message=f"{channel} histogram backprojection")
+        return counts

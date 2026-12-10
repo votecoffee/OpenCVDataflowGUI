@@ -7448,7 +7448,7 @@ Inputs: `reference` (data), `sample` (data).
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `method` | `"bhattacharyya"` | `correlation`, `chi_square`, `intersection`, `bhattacharyya`, `chi_square_alt`, `kl_divergence`, `earth_movers_distance` |
+| `method` | `"bhattacharyya"` | `correlation`, `chi_square`, `intersection`, `bhattacharyya`, `chi_square_alt`, `kl_divergence`, `earth_movers_distance` Compare matching histograms. Earth Mover's Distance uses one-dimensional bin positions. |
 | `normalize` | `true` | Compare relative counts. EMD requires equal counts when disabled. |
 | `reduction` | `"mean"` | `mean`, `worst` |
 | `check_threshold` | `false` |  |
@@ -8079,7 +8079,7 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `h
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `channel` | `"auto"` | `auto`, `Gray`, `B`, `G`, `R`, `A`, `H`, `S`, `V`, `L`, `a`, `b` Select the modeled channel. Auto requires exactly one compatible channel. |
+| `channel` | `"auto"` | `auto`, `Gray`, `B`, `G`, `R`, `A`, `H`, `S`, `V`, `L`, `a`, `b` Select a per-channel model plane or use Auto to use both channels of a joint model. |
 | `normalization` | `"peak"` | `peak`, `probability`, `counts`, `min_max` Divide counts by their peak or sum, keep raw counts, or map the smallest and largest counts to 0 and 1. Min–max maps flat counts to zero. |
 | `scale` | `1.0` | Multiplier applied to the resulting bin weights. |
 
@@ -8312,6 +8312,29 @@ Input `region` — Optional circle, rectangle or polygon intersected with the ma
 | `emit_weights` | `false` | Emit the peak-normalized floating weight image and its scale metadata. |
 | `show_geometric` | `true` | Draw a uniform-support center and covariance ellipse for comparison. |
 | `ellipse_sigma` | `2.0` | Value must be a finite number between 0.1 and 10. Drawing radius in standard deviations; it is not a fitted part boundary. |
+
+## Joint channel histogram (`inspect.joint_histogram`)
+
+Image processing / Statistics
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — 8-bit color image with both selected channels.
+
+Input `mask` — Optional sample mask. Nonzero pixels contribute to the histogram.
+
+Input `region` — Optional sample region, intersected with the mask if both are connected.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `x_channel` | `"H"` | `Gray`, `B`, `G`, `R`, `A`, `H`, `S`, `V`, `L`, `a`, `b` Channel on the horizontal plot axis. Convert the input to the intended color space first. |
+| `y_channel` | `"S"` | `Gray`, `B`, `G`, `R`, `A`, `H`, `S`, `V`, `L`, `a`, `b` Channel on the vertical plot axis. Choose a different channel from X. |
+| `x_bins` | `50` | Value must be a whole number between 2 and 256. |
+| `y_bins` | `60` | Value must be a whole number between 2 and 256. |
+| `x_min` | `0` | Value must be a whole number between 0 and 256. Inclusive lower bound on the horizontal axis. |
+| `x_max` | `180` | Value must be a whole number between 0 and 256. Exclusive upper bound on the horizontal axis. |
+| `y_min` | `0` | Value must be a whole number between 0 and 256. Inclusive lower bound on the vertical axis. |
+| `y_max` | `256` | Value must be a whole number between 0 and 256. Exclusive upper bound on the vertical axis. |
 
 ## Judge strip defects (`inspect.judge_strip_defects`)
 

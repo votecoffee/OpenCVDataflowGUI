@@ -740,6 +740,7 @@ def builtin_registry():
     from .hdr_motion import MergeMotionHDR
     from .histogram import Histogram
     from .histogram_comparison import CompareHistograms, HistogramBackProjection
+    from .joint_histogram import JointHistogram
     from .hit_miss import HitOrMiss
     from .hog import HOGFeatures
     from .hog_detection import HOG_DETECTION_BLOCKS
@@ -1201,7 +1202,7 @@ def builtin_registry():
         CompareHistograms,
         *COLOR_MEASUREMENT_BLOCKS,
         ClassifyImage,
-        HistogramBackProjection,
+        HistogramBackProjection, JointHistogram,
         FitShape,
         BoundingRotatedRectangle,
         InspectWorkplaneRectangle,
