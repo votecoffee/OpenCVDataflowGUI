@@ -27,6 +27,10 @@ queries verified by the second capture, amber marks queries still unknown,
 and magenta marks any measured collision points retained in the second
 capture. Scroll to zoom and drag to pan either image. **Export comparison…**
 saves both full-resolution camera views, the orbit pair, and the reports.
+Choose a query from the list or double-click near its marker to compare
+its camera Z and 2 × 2 depth samples. In the reference control you'll see
+missing returns at that footprint. The current control shows the four
+measured returns that verify the ray. **Zoom to query** centers both views.
 
 | Project | Entry point |
 | --- | --- |
