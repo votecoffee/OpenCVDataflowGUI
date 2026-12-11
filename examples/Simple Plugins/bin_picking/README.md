@@ -30,6 +30,8 @@ In a graph, add **SimpleBinPicking · Saved jaw sweep review** from
 **Bin picking**. Give it a sealed jaw recipe with its SHA-256 and the
 project-relative sweep request. It recomputes the report, coverage chart
 and Flyaround cloud from the registered depth captures.
+**Saved jaw batch review** evaluates the primary candidate set from a batch
+sweep request and outputs a part-by-grasp matrix with candidate IDs.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
