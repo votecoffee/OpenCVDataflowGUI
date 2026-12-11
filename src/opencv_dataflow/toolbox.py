@@ -129,7 +129,7 @@ IMPLEMENTATION_MODULES = {
     "stitching": "image_stitching scan_stitching tiled_mosaic mosaic_layout_io registered_replay "
     "rotating_panorama panorama_points",
     "stereo": (
-        "stereo3d binary_stereo stereo_color disparity_speckles disparity_wls "
+        "stereo3d binary_stereo binary_stereo_costs stereo_color disparity_speckles disparity_wls "
         "disparity_evaluation quasi_dense_stereo collinear_rectification"
     ),
     "ccm": "color_calibration color_profile_files",
@@ -187,7 +187,7 @@ BLOCK_MODULES = {
         "3d.cloud_project 3d.mesh_project 3d.evaluate_depth "
         "3d.reproject_depth_region 3d.fuse_registered_depth 3d.normalize_depth "
         "3d.warp_rgbd_pose 3d.organized_mesh 3d.organized_planes 3d.mesh_texture "
-        "3d.depth_components 3d.depth_silhouette 3d.track_depth_fusion"
+        "3d.depth_components 3d.depth_silhouette 3d.track_depth_fusion 3d.track_deforming_surface"
     ),
     "rgbd": "3d.register_depth",
     "structured_light": (

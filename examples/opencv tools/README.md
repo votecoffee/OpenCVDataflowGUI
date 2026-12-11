@@ -74,6 +74,9 @@ estimate with known truth across the whole field and a selected region.
 [Quasi-dense stereo](quasi_dense_stereo/README.md) checks propagated pairs,
 signed disparity and reconstructed depth in both baseline directions.
 
+[Binary stereo cost diagnostics](binary_stereo_costs/README.md) plots
+candidate costs with the support, tie and minimum for selected stereo pixels.
+
 [Binary Census stereo](binary_stereo/README.md) compares Census/Hamming
 matching and native SGBM on an exposure-shifted pair.
 
@@ -147,6 +150,9 @@ pose and checks partial overlap, paired distances and local pose constraints.
 
 [PPF surface ranking](ppf_surface_ranking/README.md) refines and reranks two
 partly occluded surface matches among clutter.
+
+[Deforming depth surface](deforming_depth_surface/README.md) tracks a
+bending sheet and reconstructs visible 3D samples after an exposure drops.
 
 [Depth-fusion trajectory](depth_trajectory/README.md) estimates a camera path
 from a recording with a dropped depth exposure and verifies the fused surface.

@@ -120,6 +120,7 @@ BINDINGS = {
     "3d.aruco_pose": "aruco.ArucoDetector.detectMarkers solvePnP",
     "3d.disparity": "StereoBM.create StereoSGBM.create getValidDisparityROI",
     "3d.binary_disparity": "boxFilter erode",
+    "3d.binary_stereo_costs": "boxFilter",
     "3d.quasi_dense_disparity": (
         "stereo.QuasiDenseStereo.create stereo.QuasiDenseStereo.process "
         "stereo.QuasiDenseStereo.getDenseMatches stereo.QuasiDenseStereo.getSparseMatches"
@@ -132,6 +133,7 @@ BINDINGS = {
     "3d.evaluate_disparity": "applyColorMap",
     "3d.stereo_color_match": "applyColorMap",
     "3d.calibration_pose_scene": "Rodrigues",
+    "3d.track_deforming_surface": "calcOpticalFlowPyrLK",
     "3d.tsdf_color": "VolumeSettings Volume.integrateColor Volume.fetchPointsNormalsColors Volume.raycastEx",
     "3d.tsdf_fuse": "VolumeSettings Volume.integrate Volume.fetchPointsNormals Volume.raycastEx",
     "3d.tsdf_hash": "VolumeSettings Volume.integrate Volume.fetchPointsNormals Volume.setEnableGrowth",

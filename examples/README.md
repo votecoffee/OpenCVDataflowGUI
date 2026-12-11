@@ -228,6 +228,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [External stereo disparity filtering](<opencv tools/external_disparity_wls/README.md>) | Smooth a noisy disparity step and compare paired confidence against known occlusion and holes. |
 | [Disparity speckle removal](<opencv tools/disparity_speckles/README.md>) | Clean equivalent fixed-point and signed float maps and check the exact removed footprint. |
 | [Stereo disparity evaluation](<opencv tools/disparity_reference/README.md>) | Compare a synthetic estimate against fixed-point truth and inspect whole-field and regional error, coverage and confidence. |
+| [Binary stereo cost diagnostics](<opencv tools/binary_stereo_costs/README.md>) | Plot candidate costs for a textured match, a flat tie and a masked right-view occlusion. |
 | [Binary Census stereo](<opencv tools/binary_stereo/README.md>) | Compare integer Census matching and native SGBM on a known shift, an exposure change and a masked patch. |
 | [Quasi-dense stereo](<opencv tools/quasi_dense_stereo/README.md>) | Propagate corner matches and reconstruct two planes with positive and negative disparity. |
 | [Stereo exposure and color](<opencv tools/stereo_color/README.md>) | Fit correction in one region of a calibrated pair and compare StereoBM in a held-out region. |
@@ -502,6 +503,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Tilted window statistics](<opencv tools/tilted_statistics/README.md>) | Measure two diagonal patches using batched 45-degree windows. |
 | [Transpose image](<opencv tools/transpose_image/README.md>) | Reflect a crop across its anti-diagonal and map points back to the original image. |
 | [TSDF depth fusion](<opencv tools/tsdf_fusion/README.md>) | Fuse posed synthetic depth frames into a volume and render the extracted point cloud. |
+| [Deforming depth surface](<opencv tools/deforming_depth_surface/README.md>) | Track a fixed-view bending sheet through a depth hole and a dropped exposure, with analytic geometry for verification. |
 | [Depth-fusion trajectory](<opencv tools/depth_trajectory/README.md>) | Estimate a metric path from recorded depth, recover after a dropped frame and inspect the fused surface. |
 | [TV-L1 denoising](<opencv tools/tvl1_denoising/README.md>) | Fuse three aligned views to suppress impulse noise. |
 | [Unicode inspection labels](<opencv tools/unicode_annotations/README.md>) | Compose Latin, Greek and Cyrillic labels over an original 16-bit fixture with selectable drawing layers, preserved tickets and a bundled licensed font. |
