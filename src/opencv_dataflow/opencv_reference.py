@@ -229,7 +229,7 @@ BINDINGS = {
         "ximgproc.SuperpixelSLIC.getLabelContourMask"
     ),
     "cv.align_exposures": "createAlignMTB AlignMTB",
-    "cv.annotation_layer": "polylines fillPoly putText",
+    "cv.annotation_layer": "polylines fillPoly arrowedLine drawMarker",
     "cv.calibrate_debevec": "createCalibrateDebevec CalibrateDebevec",
     "cv.calibrate_robertson": "createCalibrateRobertson CalibrateRobertson",
     "cv.apply_mask": "copyTo",

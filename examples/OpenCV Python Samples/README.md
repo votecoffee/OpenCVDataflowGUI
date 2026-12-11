@@ -103,5 +103,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Locate a PCB panel with SIFT and FLANN](sift_planar_localization/README.md) | Four projects cover keypoints, brute-force matches, FLANN ratio filtering and homography localization. |
 | [Track a rotating marker with Kalman prediction](kalman_rotary_tracking/README.md) | Smooth noisy angle measurements, cross 0°, and predict through hidden or rejected observations. |
 | [Render and replay a moving planar target](procedural_planar_video/README.md) | Compare segmentation to pixel-exact masks and compare a recorded clip to the procedural source. |
+| [Draw fixture geometry and crop-aware callouts](inspection_annotations/README.md) | Author and toggle overlays on a fixture image, then review the same geometry in a crop. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

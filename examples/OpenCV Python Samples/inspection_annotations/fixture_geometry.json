@@ -1,0 +1,512 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Inspection drawing tutorial",
+      "description": "Adapted from OpenCV basic_geometric_drawing.py (Apache-2.0). Original synthetic fixture and graph are MIT. Run once, then open the filmstrip or the composed image.",
+      "parameters": {},
+      "position": [
+        0,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Original fixture plate",
+      "parameters": {
+        "path": "assets/fixture_plate.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        339
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "window",
+      "type": "cv.annotation_layer",
+      "name": "Part window",
+      "parameters": {
+        "shape": "rectangle",
+        "layer_name": "Part window",
+        "origin": [
+          52,
+          68
+        ],
+        "end": [
+          196,
+          204
+        ],
+        "vertices": [
+          [
+            8.0,
+            8.0
+          ],
+          [
+            64.0,
+            8.0
+          ],
+          [
+            64.0,
+            42.0
+          ]
+        ],
+        "radius": 12.0,
+        "ellipse_radius_x": 24.0,
+        "ellipse_radius_y": 12.0,
+        "ellipse_rotation_degrees": 0.0,
+        "ellipse_start_degrees": 0.0,
+        "ellipse_sweep_degrees": 360.0,
+        "label": "Inspection",
+        "color_rgb": [
+          248,
+          201,
+          89
+        ],
+        "thickness": 2,
+        "filled": false,
+        "line_type": "connected_8",
+        "arrow_tip_fraction": 0.3,
+        "marker_type": "cross",
+        "marker_size": 12,
+        "font_file": "",
+        "font_size": 18,
+        "font_index": 0,
+        "text_direction": "auto",
+        "text_outline": 1
+      },
+      "position": [
+        325,
+        24
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "result_graphics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "clearance",
+      "type": "cv.annotation_layer",
+      "name": "Tilted bore limit",
+      "parameters": {
+        "shape": "ellipse",
+        "layer_name": "Tilted bore limit",
+        "origin": [
+          126,
+          131
+        ],
+        "end": [
+          64.0,
+          42.0
+        ],
+        "vertices": [
+          [
+            8.0,
+            8.0
+          ],
+          [
+            64.0,
+            8.0
+          ],
+          [
+            64.0,
+            42.0
+          ]
+        ],
+        "radius": 12.0,
+        "ellipse_radius_x": 52,
+        "ellipse_radius_y": 31,
+        "ellipse_rotation_degrees": -24,
+        "ellipse_start_degrees": 0.0,
+        "ellipse_sweep_degrees": 360.0,
+        "label": "Inspection",
+        "color_rgb": [
+          65,
+          224,
+          244
+        ],
+        "thickness": 2,
+        "filled": false,
+        "line_type": "antialiased",
+        "arrow_tip_fraction": 0.3,
+        "marker_type": "cross",
+        "marker_size": 12,
+        "font_file": "",
+        "font_size": 18,
+        "font_index": 0,
+        "text_direction": "auto",
+        "text_outline": 1
+      },
+      "position": [
+        325,
+        171
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "result_graphics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "datum",
+      "type": "cv.annotation_layer",
+      "name": "Bore datum",
+      "parameters": {
+        "shape": "circle",
+        "layer_name": "Bore datum",
+        "origin": [
+          126,
+          131
+        ],
+        "end": [
+          64.0,
+          42.0
+        ],
+        "vertices": [
+          [
+            8.0,
+            8.0
+          ],
+          [
+            64.0,
+            8.0
+          ],
+          [
+            64.0,
+            42.0
+          ]
+        ],
+        "radius": 5,
+        "ellipse_radius_x": 24.0,
+        "ellipse_radius_y": 12.0,
+        "ellipse_rotation_degrees": 0.0,
+        "ellipse_start_degrees": 0.0,
+        "ellipse_sweep_degrees": 360.0,
+        "label": "Inspection",
+        "color_rgb": [
+          255,
+          113,
+          90
+        ],
+        "thickness": 2,
+        "filled": true,
+        "line_type": "connected_8",
+        "arrow_tip_fraction": 0.3,
+        "marker_type": "cross",
+        "marker_size": 12,
+        "font_file": "",
+        "font_size": 18,
+        "font_index": 0,
+        "text_direction": "auto",
+        "text_outline": 1
+      },
+      "position": [
+        325,
+        318
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "result_graphics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "keepout",
+      "type": "cv.annotation_layer",
+      "name": "Concave keep-out",
+      "parameters": {
+        "shape": "polygon",
+        "layer_name": "Concave keep-out",
+        "origin": [
+          8.0,
+          8.0
+        ],
+        "end": [
+          64.0,
+          42.0
+        ],
+        "vertices": [
+          [
+            234,
+            174
+          ],
+          [
+            276,
+            174
+          ],
+          [
+            276,
+            186
+          ],
+          [
+            256,
+            186
+          ],
+          [
+            256,
+            201
+          ],
+          [
+            234,
+            201
+          ]
+        ],
+        "radius": 12.0,
+        "ellipse_radius_x": 24.0,
+        "ellipse_radius_y": 12.0,
+        "ellipse_rotation_degrees": 0.0,
+        "ellipse_start_degrees": 0.0,
+        "ellipse_sweep_degrees": 360.0,
+        "label": "Inspection",
+        "color_rgb": [
+          250,
+          157,
+          88
+        ],
+        "thickness": 2,
+        "filled": true,
+        "line_type": "connected_8",
+        "arrow_tip_fraction": 0.3,
+        "marker_type": "cross",
+        "marker_size": 12,
+        "font_file": "",
+        "font_size": 18,
+        "font_index": 0,
+        "text_direction": "auto",
+        "text_outline": 1
+      },
+      "position": [
+        325,
+        465
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "result_graphics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "guide",
+      "type": "cv.annotation_layer",
+      "name": "Fixture datum line",
+      "parameters": {
+        "shape": "line",
+        "layer_name": "Fixture datum line",
+        "origin": [
+          48,
+          213
+        ],
+        "end": [
+          400,
+          213
+        ],
+        "vertices": [
+          [
+            8.0,
+            8.0
+          ],
+          [
+            64.0,
+            8.0
+          ],
+          [
+            64.0,
+            42.0
+          ]
+        ],
+        "radius": 12.0,
+        "ellipse_radius_x": 24.0,
+        "ellipse_radius_y": 12.0,
+        "ellipse_rotation_degrees": 0.0,
+        "ellipse_start_degrees": 0.0,
+        "ellipse_sweep_degrees": 360.0,
+        "label": "Inspection",
+        "color_rgb": [
+          116,
+          228,
+          171
+        ],
+        "thickness": 2,
+        "filled": false,
+        "line_type": "connected_8",
+        "arrow_tip_fraction": 0.3,
+        "marker_type": "cross",
+        "marker_size": 12,
+        "font_file": "",
+        "font_size": 18,
+        "font_index": 0,
+        "text_direction": "auto",
+        "text_outline": 1
+      },
+      "position": [
+        325,
+        612
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "result_graphics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "compose",
+      "type": "cv.overlay_result_graphics",
+      "name": "Compose review image",
+      "description": "Select the graphics layers to include on the review image.",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        960,
+        325
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2",
+        "graphics_3",
+        "graphics_4",
+        "graphics_5"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Use review image in filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1280,
+        325
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "window",
+      "input": "image"
+    },
+    {
+      "source": "window",
+      "output": "result_graphics",
+      "target": "compose",
+      "input": "graphics_1"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "clearance",
+      "input": "image"
+    },
+    {
+      "source": "clearance",
+      "output": "result_graphics",
+      "target": "compose",
+      "input": "graphics_2"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "datum",
+      "input": "image"
+    },
+    {
+      "source": "datum",
+      "output": "result_graphics",
+      "target": "compose",
+      "input": "graphics_3"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "keepout",
+      "input": "image"
+    },
+    {
+      "source": "keepout",
+      "output": "result_graphics",
+      "target": "compose",
+      "input": "graphics_4"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "guide",
+      "input": "image"
+    },
+    {
+      "source": "guide",
+      "output": "result_graphics",
+      "target": "compose",
+      "input": "graphics_5"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "compose",
+      "input": "image"
+    },
+    {
+      "source": "compose",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

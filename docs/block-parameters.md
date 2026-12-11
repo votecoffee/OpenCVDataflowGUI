@@ -2436,21 +2436,31 @@ Inputs: `image` (image), `points` (data, optional), `text` (text, optional).
 
 Input `image` — Reference for the annotation's pixel frame and ticket.
 
-Input `points` — One [x, y] for a circle or label, or two for a line or rectangle.
+Input `points` — Same-frame coordinates replacing geometry. Supply path vertices, two endpoints for a line, arrow or rectangle, or one center or anchor for the other shapes.
 
 Input `text` — Optional label text from an upstream tool.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `shape` | `"rectangle"` | `line`, `rectangle`, `circle`, `label` |
+| `shape` | `"rectangle"` | `line`, `rectangle`, `circle`, `label`, `polyline`, `polygon`, `ellipse`, `arrow`, `marker` |
 | `layer_name` | `"annotation"` |  |
-| `origin` | `[8.0, 8.0]` | Start, corner, circle center, or label anchor in source pixels. |
-| `end` | `[64.0, 42.0]` | Second endpoint for a line, or opposite corner for a rectangle. |
+| `origin` | `[8.0, 8.0]` | Start, corner, center, or anchor in source pixels. |
+| `end` | `[64.0, 42.0]` | Second endpoint for lines and arrows, or opposite corner for a rectangle. |
+| `vertices` | `[[8.0, 8.0], [64.0, 8.0], [64.0, 42.0]]` | [x, y] pairs for polylines and polygons. Polygons close automatically. |
 | `radius` | `12.0` | Value must be a finite number between 0.5 and 100000. Circle radius in source pixels. |
+| `ellipse_radius_x` | `24.0` | Value must be a finite number between 0.5 and 100000. Ellipse semi-axis along its local X axis in source pixels. |
+| `ellipse_radius_y` | `12.0` | Value must be a finite number between 0.5 and 100000. Ellipse semi-axis along its local Y axis in source pixels. |
+| `ellipse_rotation_degrees` | `0.0` | Value must be a finite number between -360 and 360. Clockwise rotation of the ellipse axes in source coordinates. |
+| `ellipse_start_degrees` | `0.0` | Value must be a finite number between 0 and 360. Start angle in the ellipse's local axes, measured from +X. |
+| `ellipse_sweep_degrees` | `360.0` | Value must be a finite number between 0.1 and 360. Clockwise arc length in degrees. 360 draws a complete ellipse. |
 | `label` | `"Inspection"` | Text displayed by the label shape. A wired text input takes precedence. |
 | `color_rgb` | `[255, 197, 66]` | Three whole RGB values between 0 and 255. |
-| `thickness` | `2` | Value must be a whole number between 1 and 32. Stroke width in rendered pixels for lines and outlines. |
-| `filled` | `false` | Fill the rectangle or circle. |
+| `thickness` | `2` | Value must be a whole number between 1 and 32. Stroke width in rendered pixels for paths, outlines, arrows and markers. |
+| `filled` | `false` | Fill rectangles, circles, polygons or ellipses. Partial ellipses fill a sector. |
+| `line_type` | `"connected_8"` | `connected_8`, `connected_4`, `antialiased` Rasterization mode for shapes. OpenCV antialiasing applies on 8-bit images. |
+| `arrow_tip_fraction` | `0.3` | Value must be a finite number between 0 and 1. Tip length divided by rendered arrow length. Zero omits the tip. |
+| `marker_type` | `"cross"` | `cross`, `tilted_cross`, `star`, `diamond`, `square`, `triangle_up`, `triangle_down` Symbol drawn at the mapped anchor. |
+| `marker_size` | `12` | Value must be a whole number between 1 and 1024. Marker size in rendered pixels. |
 | `font_file` | `""` | Optional project-relative TTF/OTF/TTC font; empty uses bundled Noto Sans (Latin, Greek, Cyrillic). Select a font covering other scripts. |
 | `font_size` | `18` | Value must be a whole number between 8 and 128. Label size in rendered pixels; frame transforms move its anchor only. |
 | `font_index` | `0` | Value must be a whole number between 0 and 255. Face index in a font collection (TTC); normally zero. |

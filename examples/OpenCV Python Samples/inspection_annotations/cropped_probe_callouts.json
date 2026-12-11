@@ -1,0 +1,534 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Inspection drawing tutorial",
+      "description": "Adapted from OpenCV drawing.py (Apache-2.0). Original synthetic fixture and graph are MIT. Run once, then open the filmstrip or the composed image.",
+      "parameters": {},
+      "position": [
+        0,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Original fixture plate",
+      "parameters": {
+        "path": "assets/fixture_plate.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        339
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "path",
+      "type": "cv.annotation_layer",
+      "name": "Open probe path",
+      "parameters": {
+        "shape": "polyline",
+        "layer_name": "Open probe path",
+        "origin": [
+          8.0,
+          8.0
+        ],
+        "end": [
+          64.0,
+          42.0
+        ],
+        "vertices": [
+          [
+            204,
+            182
+          ],
+          [
+            244,
+            164
+          ],
+          [
+            273,
+            170
+          ],
+          [
+            290,
+            148
+          ]
+        ],
+        "radius": 12.0,
+        "ellipse_radius_x": 24.0,
+        "ellipse_radius_y": 12.0,
+        "ellipse_rotation_degrees": 0.0,
+        "ellipse_start_degrees": 0.0,
+        "ellipse_sweep_degrees": 360.0,
+        "label": "Inspection",
+        "color_rgb": [
+          76,
+          216,
+          228
+        ],
+        "thickness": 2,
+        "filled": false,
+        "line_type": "connected_8",
+        "arrow_tip_fraction": 0.3,
+        "marker_type": "cross",
+        "marker_size": 12,
+        "font_file": "",
+        "font_size": 18,
+        "font_index": 0,
+        "text_direction": "auto",
+        "text_outline": 1
+      },
+      "position": [
+        325,
+        24
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "result_graphics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "sector",
+      "type": "cv.annotation_layer",
+      "name": "Probe sweep",
+      "parameters": {
+        "shape": "ellipse",
+        "layer_name": "Probe sweep",
+        "origin": [
+          306,
+          135
+        ],
+        "end": [
+          64.0,
+          42.0
+        ],
+        "vertices": [
+          [
+            8.0,
+            8.0
+          ],
+          [
+            64.0,
+            8.0
+          ],
+          [
+            64.0,
+            42.0
+          ]
+        ],
+        "radius": 12.0,
+        "ellipse_radius_x": 36,
+        "ellipse_radius_y": 29,
+        "ellipse_rotation_degrees": 0.0,
+        "ellipse_start_degrees": 20,
+        "ellipse_sweep_degrees": 110,
+        "label": "Inspection",
+        "color_rgb": [
+          147,
+          97,
+          220
+        ],
+        "thickness": 2,
+        "filled": true,
+        "line_type": "connected_8",
+        "arrow_tip_fraction": 0.3,
+        "marker_type": "cross",
+        "marker_size": 12,
+        "font_file": "",
+        "font_size": 18,
+        "font_index": 0,
+        "text_direction": "auto",
+        "text_outline": 1
+      },
+      "position": [
+        325,
+        171
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "result_graphics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "arrow",
+      "type": "cv.annotation_layer",
+      "name": "Approach direction",
+      "parameters": {
+        "shape": "arrow",
+        "layer_name": "Approach direction",
+        "origin": [
+          245,
+          109
+        ],
+        "end": [
+          296,
+          127
+        ],
+        "vertices": [
+          [
+            8.0,
+            8.0
+          ],
+          [
+            64.0,
+            8.0
+          ],
+          [
+            64.0,
+            42.0
+          ]
+        ],
+        "radius": 12.0,
+        "ellipse_radius_x": 24.0,
+        "ellipse_radius_y": 12.0,
+        "ellipse_rotation_degrees": 0.0,
+        "ellipse_start_degrees": 0.0,
+        "ellipse_sweep_degrees": 360.0,
+        "label": "Inspection",
+        "color_rgb": [
+          255,
+          177,
+          71
+        ],
+        "thickness": 2,
+        "filled": false,
+        "line_type": "antialiased",
+        "arrow_tip_fraction": 0.24,
+        "marker_type": "cross",
+        "marker_size": 12,
+        "font_file": "",
+        "font_size": 18,
+        "font_index": 0,
+        "text_direction": "auto",
+        "text_outline": 1
+      },
+      "position": [
+        325,
+        318
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "result_graphics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "marker",
+      "type": "cv.annotation_layer",
+      "name": "Probe datum marker",
+      "parameters": {
+        "shape": "marker",
+        "layer_name": "Probe datum marker",
+        "origin": [
+          306,
+          135
+        ],
+        "end": [
+          64.0,
+          42.0
+        ],
+        "vertices": [
+          [
+            8.0,
+            8.0
+          ],
+          [
+            64.0,
+            8.0
+          ],
+          [
+            64.0,
+            42.0
+          ]
+        ],
+        "radius": 12.0,
+        "ellipse_radius_x": 24.0,
+        "ellipse_radius_y": 12.0,
+        "ellipse_rotation_degrees": 0.0,
+        "ellipse_start_degrees": 0.0,
+        "ellipse_sweep_degrees": 360.0,
+        "label": "Inspection",
+        "color_rgb": [
+          255,
+          248,
+          216
+        ],
+        "thickness": 2,
+        "filled": false,
+        "line_type": "connected_8",
+        "arrow_tip_fraction": 0.3,
+        "marker_type": "diamond",
+        "marker_size": 17,
+        "font_file": "",
+        "font_size": 18,
+        "font_index": 0,
+        "text_direction": "auto",
+        "text_outline": 1
+      },
+      "position": [
+        325,
+        465
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "result_graphics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "label",
+      "type": "cv.annotation_layer",
+      "name": "Probe callout",
+      "parameters": {
+        "shape": "label",
+        "layer_name": "Probe callout",
+        "origin": [
+          304,
+          112
+        ],
+        "end": [
+          64.0,
+          42.0
+        ],
+        "vertices": [
+          [
+            8.0,
+            8.0
+          ],
+          [
+            64.0,
+            8.0
+          ],
+          [
+            64.0,
+            42.0
+          ]
+        ],
+        "radius": 12.0,
+        "ellipse_radius_x": 24.0,
+        "ellipse_radius_y": 12.0,
+        "ellipse_rotation_degrees": 0.0,
+        "ellipse_start_degrees": 0.0,
+        "ellipse_sweep_degrees": 360.0,
+        "label": "Probe datum",
+        "color_rgb": [
+          255,
+          248,
+          216
+        ],
+        "thickness": 2,
+        "filled": false,
+        "line_type": "connected_8",
+        "arrow_tip_fraction": 0.3,
+        "marker_type": "cross",
+        "marker_size": 12,
+        "font_file": "",
+        "font_size": 16,
+        "font_index": 0,
+        "text_direction": "auto",
+        "text_outline": 1
+      },
+      "position": [
+        325,
+        612
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "result_graphics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "crop",
+      "type": "cv.crop",
+      "name": "Crop around the probe",
+      "parameters": {
+        "x": 212,
+        "y": 68,
+        "width": 196,
+        "height": 165
+      },
+      "position": [
+        640,
+        770
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "compose",
+      "type": "cv.overlay_result_graphics",
+      "name": "Compose review image",
+      "description": "Select the graphics layers to include on the review image.",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        960,
+        325
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2",
+        "graphics_3",
+        "graphics_4",
+        "graphics_5"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Use review image in filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1280,
+        325
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "path",
+      "input": "image"
+    },
+    {
+      "source": "path",
+      "output": "result_graphics",
+      "target": "compose",
+      "input": "graphics_1"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "sector",
+      "input": "image"
+    },
+    {
+      "source": "sector",
+      "output": "result_graphics",
+      "target": "compose",
+      "input": "graphics_2"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "arrow",
+      "input": "image"
+    },
+    {
+      "source": "arrow",
+      "output": "result_graphics",
+      "target": "compose",
+      "input": "graphics_3"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "marker",
+      "input": "image"
+    },
+    {
+      "source": "marker",
+      "output": "result_graphics",
+      "target": "compose",
+      "input": "graphics_4"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "label",
+      "input": "image"
+    },
+    {
+      "source": "label",
+      "output": "result_graphics",
+      "target": "compose",
+      "input": "graphics_5"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "crop",
+      "input": "image"
+    },
+    {
+      "source": "crop",
+      "output": "image",
+      "target": "compose",
+      "input": "image"
+    },
+    {
+      "source": "compose",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

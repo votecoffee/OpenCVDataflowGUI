@@ -19,6 +19,11 @@ class GraphicObject:
     closed: bool = False
     text: str = ""
     text_style: TextStyle | None = None
+    line_type: int = cv2.LINE_8
+    tip_length: float = 0.3
+    marker_type: int = cv2.MARKER_CROSS
+    marker_size: int = 12
+    marker_thickness: int = 1
 
 
 def graphic_object(kind, points, color, **options):
@@ -33,11 +38,13 @@ def graphic_box(x, y, width, height, color):
     )
 
 
-def graphic_circle(x, y, radius, color, *, thickness=1, filled=False):
+def graphic_circle(x, y, radius, color, *, thickness=1, filled=False, line_type=cv2.LINE_8):
     angles = np.linspace(0, 2 * np.pi, 64, endpoint=False)
     points = np.column_stack((x + radius * np.cos(angles), y + radius * np.sin(angles)))
     kind = "filled_polygon" if filled else "polyline"
-    return graphic_object(kind, points, color, closed=True, thickness=thickness)
+    return graphic_object(
+        kind, points, color, closed=True, thickness=thickness, line_type=line_type,
+    )
 
 
 @dataclass(frozen=True)
@@ -143,14 +150,19 @@ def draw_object(image, graphic, transform):
     elif np.issubdtype(image.dtype, np.floating):
         color = tuple(value / 255 for value in color)
     if graphic.kind == "polyline":
-        cv2.polylines(image, [pixels], graphic.closed, color, graphic.thickness)
+        cv2.polylines(image, [pixels], graphic.closed, color, graphic.thickness, graphic.line_type)
     elif graphic.kind == "filled_polygon" and len(pixels) >= 3:
-        cv2.fillPoly(image, [pixels], color)
+        cv2.fillPoly(image, [pixels], color, graphic.line_type)
     elif graphic.kind == "marker":
-        cv2.drawMarker(image, tuple(pixels[0]), color, cv2.MARKER_CROSS, 12, 1)
+        cv2.drawMarker(
+            image, tuple(pixels[0]), color, graphic.marker_type, graphic.marker_size,
+            graphic.marker_thickness, graphic.line_type,
+        )
     elif graphic.kind == "arrow" and len(pixels) == 2:
-        cv2.arrowedLine(image, tuple(pixels[0]), tuple(pixels[1]), color,
-                        graphic.thickness, tipLength=0.3)
+        cv2.arrowedLine(
+            image, tuple(pixels[0]), tuple(pixels[1]), color, graphic.thickness, graphic.line_type,
+            tipLength=graphic.tip_length,
+        )
     elif graphic.kind in ("label", "text") and (
         graphic.text_style is not None or not graphic.text.isascii() or image.dtype != np.uint8
     ):
