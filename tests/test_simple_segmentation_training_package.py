@@ -27,7 +27,9 @@ def test_relocated_training_popup_restores_inputs_and_legacy_model_stays_support
     code = """
 import hashlib,json,sys,time
 from pathlib import Path
+from PySide6.QtCore import QCoreApplication, QEvent
 from PySide6.QtWidgets import QApplication
+from shiboken6 import isValid
 from opencv_dataflow.assistant_api import ProjectSession,make_registry
 from opencv_dataflow.plugin_dialog import PluginDialogContext
 root,out,case=Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3]
@@ -45,24 +47,36 @@ def review(session,retained):
     context=PluginDialogContext(session.graph,block)
     parameters=block.parameters.copy()
     dialog=block.create_plugin_dialog(None,parameters,context)
-    wait(dialog)
-    if retained:
-        assert 'Restored' in dialog.summary.text(),dialog.summary.text()
-        assert 'No prediction' in dialog.preview_title.text()
-        assert not dialog.preview.pixmap().isNull()
-        manifest=Path(dialog.paths['training'].text())
-        assert manifest.is_relative_to(context.project_dir/'.local')
-        assert dialog._pinned_fingerprints
-        dialog.labels.click()
-        assert dialog._editor is not None
-        expected=Path(json.loads((root/case/'training.json').read_bytes())[0]['image']).name
-        assert dialog._editor.entries[0].name==expected
-        assert not dialog._editor.preview.isChecked()
-        dialog._editor.close()
-    else:
-        assert 'legacy model' in dialog.summary.text()
-        assert not dialog.paths['training'].text()
-    dialog.reject();context._close();app.processEvents()
+    try:
+        wait(dialog)
+        if retained:
+            assert 'Restored' in dialog.summary.text(),dialog.summary.text()
+            assert 'No prediction' in dialog.preview_title.text()
+            assert not dialog.preview.pixmap().isNull()
+            manifest=Path(dialog.paths['training'].text())
+            assert manifest.is_relative_to(context.project_dir/'.local')
+            assert dialog._pinned_fingerprints
+            dialog.labels.click()
+            editor = dialog._editor
+            assert editor is not None
+            expected=Path(json.loads((root/case/'training.json').read_bytes())[0]['image']).name
+            assert editor.entries[0].name==expected
+            assert not editor.preview.isChecked()
+            assert editor.close()
+            QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+            assert not isValid(editor)
+            assert dialog._editor is None
+        else:
+            assert 'legacy model' in dialog.summary.text()
+            assert not dialog.paths['training'].text()
+    finally:
+        # The inspector schedules deletion on close. Drain it before Python exits.
+        dialog.reject()
+        context._close()
+        dialog.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        app.processEvents()
+    assert not isValid(dialog)
     assert parameters==block.parameters
 for filename in ('project.json','trained_project.json'):
     with ProjectSession.open(root/case/filename,registry) as session:
