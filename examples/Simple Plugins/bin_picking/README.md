@@ -43,6 +43,9 @@ inspect the cluster.
 **3D sweep…** shows the same witness in Flyaround with the modeled jaw
 envelope and measured depth context from its capture. The yellow marker
 follows the selected row.
+The **Sweep regions** column lists every modeled region that contains the
+point. Flyaround highlights those regions, including overlaps between
+approach, closure, retraction, and palm clearance.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
