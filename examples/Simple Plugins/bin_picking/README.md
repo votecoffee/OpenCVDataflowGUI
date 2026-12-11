@@ -36,7 +36,10 @@ Set **detail_candidate** to an ID to publish its collision witnesses, coverage
 chart and Flyaround evidence from that batch.
 For an already completed Debug run, open **Browse completed jaw batch…**
 to filter by outcome and inspect a candidate's coverage or its retained
-collision pixels and calibrated depth values.
+collision pixels and calibrated depth values. With graphics enabled,
+**Witnesses** displays the recorded depth with the measured points marked.
+Select a row to highlight its source pixel or use **Zoom to points** to
+inspect the cluster.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
