@@ -33,7 +33,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [point_cloud.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/point_cloud.py) | Pending |
 | [qrcode.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/qrcode.py) | Pending |
 | [snippets/camshift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/camshift.py) | [Teach a CamShift target](mean_shift_and_cam_shift/README.md#teach-a-camshift-target) |
-| [snippets/chromatic_aberration_correction.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/chromatic_aberration_correction.py) | Pending |
+| [snippets/chromatic_aberration_correction.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/chromatic_aberration_correction.py) | [Correct chromatic aberration](chromatic_aberration_correction/README.md) |
 | [snippets/contours.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/contours.py) | Pending |
 | [snippets/dft.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/dft.py) | [DFT snippet and inverse round trip](fourier_roundtrip/README.md) |
 | [snippets/dis_opt_flow.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/dis_opt_flow.py) | Pending |

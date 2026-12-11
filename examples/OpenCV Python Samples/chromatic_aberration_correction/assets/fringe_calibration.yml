@@ -1,0 +1,10 @@
+%YAML 1.2
+---
+image_width: 240
+image_height: 160
+blue_channel:
+   coeffs_x: [ 0., 0., 4. ]
+   coeffs_y: [ 0., 3., 0. ]
+red_channel:
+   coeffs_x: [ 0., 0., -4. ]
+   coeffs_y: [ 0., -3., 0. ]

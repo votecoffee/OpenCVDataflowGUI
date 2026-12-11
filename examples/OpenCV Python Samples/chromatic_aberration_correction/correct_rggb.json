@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample and fixture credits",
+      "description": "Adapted from OpenCV's chromatic aberration correction sample (Apache-2.0). The supplied calibration and 16-bit synthetic images are original (MIT).",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "image",
+      "type": "input.file",
+      "name": "Load 16-bit RGGB mosaic",
+      "parameters": {
+        "path": "assets/fringed_rggb16.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint16",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "calibration",
+      "type": "input.chromatic_calibration",
+      "name": "Load OpenCV calibration YAML",
+      "parameters": {
+        "path": "assets/fringe_calibration.yml",
+        "path_base": "project",
+        "node": "",
+        "camera_label": "",
+        "lens_label": "Synthetic fixture"
+      },
+      "position": [
+        0,
+        340
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "calibration",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "correct",
+      "type": "cv.correct_chromatic_aberration",
+      "name": "Demosaic and correct channel fringes",
+      "description": "Align blue and red to the green grid; inspect Valid mask for supported pixels.",
+      "parameters": {
+        "bayer_pattern": "RGGB",
+        "calibration_grid": "original",
+        "invalid_border": "replicate",
+        "maximum_displacement": 128.0,
+        "minimum_valid_fraction": 0.9,
+        "maximum_work": 250000000
+      },
+      "position": [
+        365,
+        240
+      ],
+      "exposed_inputs": [
+        "image",
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "image",
+        "valid_mask",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show corrected view in filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        690,
+        240
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "before",
+      "type": "cv.demosaic_bayer",
+      "name": "Before correction (bilinear BGR)",
+      "description": "Demosaiced comparison preview. The correction branch receives the raw mosaic.",
+      "parameters": {
+        "pattern": "RGGB",
+        "algorithm": "bilinear",
+        "color_format": "bgr",
+        "column_offset": "even",
+        "row_offset": "even",
+        "use_sensor_metadata": false
+      },
+      "position": [
+        365,
+        -75
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "image",
+      "output": "image",
+      "target": "correct",
+      "input": "image"
+    },
+    {
+      "source": "calibration",
+      "output": "calibration",
+      "target": "correct",
+      "input": "calibration"
+    },
+    {
+      "source": "correct",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    },
+    {
+      "source": "image",
+      "output": "image",
+      "target": "before",
+      "input": "image"
+    }
+  ]
+}

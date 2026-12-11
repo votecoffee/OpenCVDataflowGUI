@@ -69,5 +69,6 @@ the upstream source and explains its substitute inputs and controls.
 | [MeanShift and CamShift color tracking](mean_shift_and_cam_shift/README.md) | Follow a rotating target with two trackers and edit the CamShift teaching region. |
 | [Optical-flow tutorials](optical_flow_tutorials/README.md) | Compare sparse tracks, dense motion fields, and coverage when warping a moving target. |
 | [High dynamic range imaging](hdr_imaging/README.md) | Estimate a camera response, recover radiance, and compare Drago and Mertens display images. |
+| [Correct chromatic aberration](chromatic_aberration_correction/README.md) | Use native OpenCV calibration to remove color fringes from BGR and raw Bayer images. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.
