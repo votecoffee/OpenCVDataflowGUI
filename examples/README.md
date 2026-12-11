@@ -13,6 +13,10 @@ subject or expected result. Select a project to read its note, then choose
 **Open**. Switch the scope to **Private and local** for indexed projects stored
 in your checkout. **Include archives** adds preserved development cases.
 
+The **Guide** tab shows the project's README, including run instructions,
+expected results and local figures. Follow a linked assessment image to
+preview it in the same tab. Use **Back** to return to the guide.
+
 Choose **Open as copy…** and a new project filename to start editing in your
 workspace. The copy retains the example note, carries declared project assets
 such as trained recipes, and keeps references to shared inputs such as sample

@@ -3,13 +3,15 @@ import json
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, QUrl
+from PySide6.QtGui import QColor, QDesktopServices, QImage, QTextDocument
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog
 
 from opencv_dataflow import example_browser
 from opencv_dataflow.app import MainWindow
 from opencv_dataflow.core import Block, Graph
 from opencv_dataflow.example_browser import ExampleBrowser
+from opencv_dataflow.example_guide import ExampleGuide
 from opencv_dataflow.example_notes import ExampleNote, documented_examples, example_note
 
 
@@ -180,6 +182,84 @@ def test_open_as_copy_respects_cancellation_and_existing_files(app, tmp_path, mo
         assert not (tmp_path / "cancelled.json").exists()
     finally:
         window.close()
+
+
+def test_guide_tab_uses_the_nearest_readme_and_previews_linked_results(app, tmp_path):
+    root = tmp_path / "examples"
+    project = _example(root, "demos/part/project.json")
+    (root / "demos/README.md").write_text("# Category guide\n", encoding="utf-8")
+    guide_file = project.with_name("README.md")
+    guide_file.write_text(
+        "# Assess part placement\n\n"
+        "Press **Run once** and inspect the edge overlay.\n\n"
+        "![Inline preview](fit.png)\n\n"
+        "[View the result](fit.png)\n",
+        encoding="utf-8",
+    )
+    image = QImage(28, 14, QImage.Format.Format_RGB32)
+    image.fill(QColor("green"))
+    assert image.save(str(project.with_name("fit.png")))
+    _catalog(root / "demos", (("part/project.json", "Part", "Review the edge overlay."),))
+    browser = ExampleBrowser(root)
+    try:
+        assert browser.guide.current_path is None
+        browser.tabs.setCurrentIndex(browser.guide_tab)
+        assert browser.guide.current_path == guide_file
+        assert "Press Run once" in browser.guide.toPlainText()
+        resource = browser.guide.document().resource(
+            QTextDocument.ResourceType.ImageResource.value, QUrl("fit.png")
+        )
+        assert resource.pixelColor(0, 0) == QColor("green")
+        browser.guide.follow_link(QUrl("fit.png"))
+        assert browser.guide.current_path == project.with_name("fit.png")
+        browser.guide.go_back()
+        assert browser.guide.current_path == guide_file
+        assert "Assess part placement" in browser.guide.toPlainText()
+    finally:
+        browser.close()
+
+
+def test_guide_image_resources_are_local_and_external_links_require_a_click(
+    app, tmp_path, monkeypatch
+):
+    root = tmp_path / "examples"
+    first = _example(root, "demos/first/project.json")
+    second = _example(root, "demos/second/project.json")
+    outside = tmp_path / "outside.png"
+    image = QImage(16, 16, QImage.Format.Format_RGB32)
+    image.fill(QColor("white"))
+    assert image.save(str(outside))
+    for project, color in ((first, "red"), (second, "blue")):
+        image.fill(QColor(color))
+        assert image.save(str(project.with_name("same.png")))
+        project.with_name("README.md").write_text(
+            "# Guide\n\n![Local](same.png) "
+            "![Outside](../../../outside.png) ![Remote](https://example.com/pixel.png)\n",
+            encoding="utf-8",
+        )
+    opened = []
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url) or True)
+    guide = ExampleGuide()
+    resource_type = QTextDocument.ResourceType.ImageResource.value
+    try:
+        guide.set_example(root, first)
+        assert guide.document().resource(resource_type, QUrl("same.png")).pixelColor(0, 0) == (
+            QColor("red")
+        )
+        guide.set_example(root, second)
+        assert guide.document().resource(resource_type, QUrl("same.png")).pixelColor(0, 0) == (
+            QColor("blue")
+        )
+        assert guide.loadResource(resource_type, QUrl.fromLocalFile(str(outside))).isNull()
+        remote = QUrl("https://example.com/pixel.png")
+        assert guide.loadResource(resource_type, remote).isNull()
+        assert not opened
+        guide.follow_link(QUrl.fromLocalFile(str(outside)))
+        assert guide.current_path == second.with_name("README.md")
+        guide.follow_link(remote)
+        assert opened == [remote]
+    finally:
+        guide.close()
 
 
 @pytest.mark.local_examples

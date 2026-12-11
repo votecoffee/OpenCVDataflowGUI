@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -16,12 +16,15 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QSplitter,
+    QTabWidget,
     QTextEdit,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
+    QWidget,
 )
 
+from .example_guide import ExampleGuide
 from .example_notes import documented_examples, example_query_terms, matches_example
 
 
@@ -68,6 +71,7 @@ class ExampleBrowser(QDialog):
         self.directory = None
         self.examples = []
         self.selected_example = None
+        self.current_example = None
 
         layout = QVBoxLayout(self)
         folder_row = QHBoxLayout()
@@ -117,7 +121,27 @@ class ExampleBrowser(QDialog):
         self.details = QTextEdit()
         self.details.setReadOnly(True)
         self.details.setAccessibleName("Inspection subject and expected result")
-        split.addWidget(self.details)
+        self.tabs = QTabWidget()
+        self.tabs.addTab(self.details, "Inspection")
+        guide_tab = QWidget()
+        guide_layout = QVBoxLayout(guide_tab)
+        guide_layout.setContentsMargins(0, 0, 0, 0)
+        self.guide = ExampleGuide()
+        guide_layout.addWidget(self.guide, stretch=1)
+        back = QPushButton("Back")
+        back.setEnabled(False)
+        back.clicked.connect(self.guide.go_back)
+        self.guide.history_changed.connect(back.setEnabled)
+        self.guide_status = QLabel()
+        self.guide_status.setWordWrap(True)
+        self.guide.notice.connect(self.guide_status.setText)
+        navigation = QHBoxLayout()
+        navigation.addWidget(back)
+        navigation.addWidget(self.guide_status, stretch=1)
+        guide_layout.addLayout(navigation)
+        self.guide_tab = self.tabs.addTab(guide_tab, "Guide")
+        self.tabs.currentChanged.connect(self.refresh_guide)
+        split.addWidget(self.tabs)
         split.setSizes([530, 430])
         layout.addWidget(split, stretch=1)
 
@@ -181,13 +205,15 @@ class ExampleBrowser(QDialog):
             items.append(item)
             if example.path == previous:
                 selected = item
-        self.projects.clear()
-        self.projects.addTopLevelItems(items)
+        with QSignalBlocker(self.projects):
+            self.projects.clear()
+            self.projects.addTopLevelItems(items)
+            if items:
+                self.projects.setCurrentItem(selected or items[0])
+        self.show_note(self.projects.currentItem())
         if items:
-            self.projects.setCurrentItem(selected or items[0])
             self.status.setText(f"{len(items):,} " + ("project" if len(items) == 1 else "projects"))
         else:
-            self.show_note(None)
             self.status.setText(
                 "No matching projects" if self.examples else "No documented projects in this folder"
             )
@@ -195,15 +221,23 @@ class ExampleBrowser(QDialog):
     def show_note(self, item, previous=None):
         self.open_button.setEnabled(item is not None)
         self.copy_button.setEnabled(item is not None)
+        self.current_example = item.data(0, Qt.ItemDataRole.UserRole) if item else None
+        self.refresh_guide()
         if item is None:
             self.details.clear()
             return
-        example = item.data(0, Qt.ItemDataRole.UserRole)
+        example = self.current_example
         self.details.setPlainText(
             f"Inspects or measures\n{example.note.subject}\n\n"
             f"Purpose and expected result\n{example.note.purpose}\n\n"
             f"Project file\n{example.relative.as_posix()}"
         )
+
+    def refresh_guide(self, index=None):
+        if self.tabs.currentIndex() != self.guide_tab:
+            return
+        path = self.current_example.path if self.current_example else None
+        self.guide.set_example(self.directory, path)
 
     @property
     def selected_path(self):
