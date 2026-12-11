@@ -281,6 +281,13 @@
     ],
     "laser_profile": [
       {
+        "folder": "guided_curve",
+        "projects": [
+          "full_curve.json",
+          "gaps_and_echo.json"
+        ]
+      },
+      {
         "folder": "inspection",
         "projects": [
           "calibrated_missing.json",

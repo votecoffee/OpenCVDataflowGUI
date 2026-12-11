@@ -65,6 +65,7 @@ _PLUGIN_DISPLAY_TITLES = {
     "3d.sim_bin_grid_summary": "Simulation grid summary",
     "input.sim_pick_review": "Recorded simulation pick review",
     "3d.simple_laser_profile": "SimpleLaserProfile",
+    "3d.simple_guided_laser_profile": "SimpleLaserProfile · Guided Stripe",
     "image.simple_surface_enhance": "SimpleSurfaceEnhance",
     "3d.simple_fringe_scan": "SimpleFringeScan",
     "image.simple_deflectometry": "SimpleDeflectometry",
