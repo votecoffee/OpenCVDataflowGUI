@@ -12,6 +12,9 @@ TUM camera recording, so no camera or additional download is needed.
    results, then stop. For a bounded headless check, use `--repeat 8`. Camera motion contributes
    to the observed flow and background change; it is not object velocity.
 
+To try cached tracking, [build and configure the optional native LK bridge](../../../docs/optical-flow-pyramid-audit.md),
+then set **Pyramid backend** in the Track points block to **native_cache**.
+
 This tour demonstrates the runtime's sequence/state behavior. Dedicated optical
 flow and tracking algorithms are documented in the OpenCV tools collection.
 Next: [inspect native 3D data](../rgbd_cloud/README.md).

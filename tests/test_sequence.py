@@ -10,12 +10,14 @@ import pytest
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QInputDialog
 
+from opencv_dataflow import lk_pyramid
 from opencv_dataflow.app import MainWindow
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
 from opencv_dataflow.examples import sequence_graph
 from opencv_dataflow.image_assets import decode_image, encode_image, seal
 from opencv_dataflow.images import ImageArray
+from opencv_dataflow.lk_pyramid import BRIDGE_ENV, bridge_path, padded_bytes
 from opencv_dataflow.parallel_inspection import ParallelInspect
 from opencv_dataflow.payloads import NO_VALUE, ValuePacket, describe_value
 from opencv_dataflow.poses import local_offset, make_pose
@@ -271,6 +273,90 @@ def test_sparse_tracking_ids_and_age(metric):
     old_ids = {t["id"] for t in tracks}
     again = frame(block, moved)["tracks"]["items"]
     assert old_ids & {t["id"] for t in again}
+
+
+def test_native_tracking_requires_an_operator_configured_bridge(monkeypatch):
+    monkeypatch.delenv(BRIDGE_ENV, raising=False)
+    block = make("track_points", pyramid_backend="native_cache")
+    block.execute({"image": texture()})
+    assert block.state == "error" and BRIDGE_ENV in block.error
+    assert not block.current_emissions
+    assert not block.memory["streams"]
+
+
+@pytest.mark.parametrize("metric", ["patch", "min_eigenvalue"])
+def test_native_pyramid_tracks_like_direct_across_streams_and_resets(metric):
+    if not bridge_path():
+        pytest.skip("native LK bridge is optional")
+    direct = make("track_points", error_metric=metric, max_gap_ms=0)
+    cached = make(
+        "track_points",
+        error_metric=metric,
+        max_gap_ms=0,
+        pyramid_backend="native_cache",
+        max_streams=2,
+        overflow="evict_oldest",
+    )
+    rng = np.random.default_rng(155)
+    image = rng.integers(0, 256, (149, 185), np.uint8)
+    moved = cv2.warpAffine(image, np.float32([[1, 0, 4], [0, 1, -2]]), (185, 149))
+    assert not frame(direct, image, stream="line-a")["ready"]
+    first = frame(cached, image, stream="line-a")
+    assert not first["ready"]
+    assert first["status"]["pyramid_bytes"] == padded_bytes(image.shape, 21, 3)
+    assert list(cached.memory["streams"].values())[0]["pyramid"].nbytes > image.nbytes
+    assert not frame(cached, moved, stream="line-b")["ready"]
+
+    inverse = copy.copy(image)
+    image[:] = 0  # Cached pixels and derivative data must outlive the supplied array.
+    clone = make("track_points", **cached.parameters)
+    clone.copy_runtime_from(cached)
+    cached.reset_runtime()  # The clone retains the immutable allocation independently.
+    expected = frame(direct, moved, stream="line-a")
+    actual = frame(clone, moved, stream="line-a")
+    assert expected["ready"] and actual["ready"]
+    direct_tracks = expected["tracks"]["items"]
+    native_tracks = actual["tracks"]["items"]
+    assert [t["age"] for t in native_tracks] == [t["age"] for t in direct_tracks]
+    for field in ("point", "previous_point", "error", "fb_error"):
+        np.testing.assert_allclose(
+            [t[field] for t in native_tracks], [t[field] for t in direct_tracks],
+            rtol=0, atol=1e-4,
+        )
+    assert not frame(clone, inverse, stream="line-a", reset=True)["ready"]
+    frame(clone, inverse, stream="line-c")
+    assert len(clone.memory["streams"]) == 2
+    assert all(state["logical"] != '"line-b"' for state in clone.memory["streams"].values())
+    clone.parameters["window"] = 25
+    changed = frame(clone, inverse, stream="line-a")
+    assert changed["activations"] == 1
+    assert changed["status"]["pyramid_bytes"] == padded_bytes(image.shape, 25, 3)
+
+    too_small = make("track_points", pyramid_backend="native_cache", max_bytes_mb=0.04)
+    too_small.execute({"image": inverse})
+    assert "memory byte limit" in too_small.error
+    assert not too_small.memory["streams"]
+
+
+def test_native_bridge_load_time_does_not_count_as_a_stream_gap(monkeypatch):
+    if not bridge_path():
+        pytest.skip("native LK bridge is optional")
+    clock = [0.0]
+    original = lk_pyramid._load
+
+    def load_with_cold_start(path):
+        if clock[0] == 0.0:
+            clock[0] = 2.0
+        return original(path)
+
+    monkeypatch.setattr(lk_pyramid, "_load", load_with_cold_start)
+    block = make("track_points", pyramid_backend="native_cache")
+    monkeypatch.setattr(block, "now", lambda: clock[0])
+    image = texture()
+    assert frame(block, image)["activations"] == 1
+    clock[0] += 0.25
+    second = frame(block, image)
+    assert second["activations"] == 2 and second["ready"]
 
 
 def test_sparse_tracking_reseed_cadence_limits_and_resets_trails():
