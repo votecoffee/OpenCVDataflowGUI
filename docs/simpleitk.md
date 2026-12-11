@@ -192,6 +192,48 @@ progress callbacks. The B-spline block additionally returns fixed-grid
 physical displacement vectors for replay.
 [Saved MRI refinement](<../examples/SimpleITK Tools/intensity_registration_notebook/README.md>).
 
+## Register local medical deformation with B-splines
+
+Connect fixed and moving intensities to **Register medical B-spline
+deformation**. It accepts the same metric masks, intensity pyramid and
+worker controls as the linear registration blocks. **Mesh size xyz**
+sets the number of spline intervals along each image axis. Its default
+is two per axis. **Spline order** controls the deformation basis, and
+**Interpolation** controls intensity sampling. The control mesh stays
+fixed as the optimizer moves through the intensity pyramid.
+
+**Displacement** contains one physical X/Y or X/Y/Z vector at every
+fixed-grid voxel. Adding the vector to a fixed physical point gives the
+moving-image point to sample. Wire this output to **Displacement** on
+**Resample medical image to reference** and select **Nearest** for
+labels. The resampler checks the exact reference grid and, for fields
+carrying fit metadata, the moving grid. Standalone vector fields also
+need floating samples and the expected component count.
+
+**Transform record** preserves the fitted spline order, coefficient
+lattice and exact physical grids for replay or composition. The block
+supports up to 2 million voxels per image and 4,096 control coefficients,
+subject to the sample-iteration budget. **Info** reports the fitted mesh,
+per-level metric and displacement magnitudes.
+[B-spline MRI example](<../examples/SimpleITK Tools/bspline_notebook/README.md>).
+
+## Measure displacement Jacobian and quality
+
+Connect a 2D or 3D physical vector field to **Measure displacement
+Jacobian and quality**. **Jacobian** gives the local area ratio in 2D
+or volume ratio in 3D. A value of 1 preserves local size. Positive values
+below 1 indicate compression and values above 1 indicate expansion. The
+calculation uses the field's spacing and direction, with one-sided
+differences at image boundaries.
+
+**Fold mask** marks included voxels whose determinant is zero or
+negative. **Range mask** marks positive determinants outside the
+enabled limits. An optional co-registered integer **Mask** limits the
+counts, fractions and judgments. The determinant map still covers the
+full field grid. Set the allowed fractions to control the block's
+pass/fail decision. **Info** includes the counts, limits and percentiles.
+[SimpleITK Jacobian determinant filter](https://simpleitk.org/doxygen/v2_5/html/classitk_1_1simple_1_1DisplacementFieldJacobianDeterminantFilter.html).
+
 ## Compare medical label boundaries
 
 **Compare medical label boundaries** evaluates registered scalar label

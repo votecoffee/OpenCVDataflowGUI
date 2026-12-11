@@ -27,6 +27,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Segmentation consensus](segmentation_consensus_notebook/README.md) | Compare majority voting and STAPLE on three MRI estimates, with independent expert-label scoring. |
 | [Segmentation boundary evaluation](boundary_evaluation_notebook/README.md) | Measure contour accuracy in mm on MRI and compare two Hausdorff definitions on an annulus. |
 | [Landmark registration](landmark_notebook/README.md) | Recover a known rigid motion, exclude a perturbed landmark and replay onto the fixed MRI grid. |
+| [B-spline deformation and Jacobian](bspline_notebook/README.md) | Recover a local MRI warp, replay its fitted field on expert labels and review a determinant map in the filmstrip. |
 | [Intensity refinement](intensity_registration_notebook/README.md) | Refine noisy MRI landmarks through three image resolutions and compare expert-label overlap. |
 
 The metadata, geometry and label roundtrips have projects for cases **001**,

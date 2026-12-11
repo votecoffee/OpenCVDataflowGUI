@@ -103,8 +103,12 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
   [Landmark-seeded MRI refinement](<../examples/SimpleITK Tools/intensity_registration_notebook/README.md>).
 - [x] SI-28: [Multiresolution registration](simpleitk.md#register-medical-images-from-coarse-to-fine),
   isolated workers, progress and cancellation, and persisted transform replay.
-- [ ] SI-29: B-spline/deformable registration, displacement fields, Jacobian/quality
-  diagnostics, inverse transforms where available and composite-transform persistence.
+- [ ] SI-29: Complete deformable transform workflows.
+  - [x] [B-spline MRI example](<../examples/SimpleITK Tools/bspline_notebook/README.md>)
+    demonstrates displacement-field replay, expert-label overlap and
+    physical Jacobian quality checks.
+  - [ ] Inverse transforms where available and saved composite replay with a
+    deformable stage.
 - [ ] SI-30: Apply trained transforms to images, labels, physical points and overlays
   with explicit source/reference frames and interpolation.
 - [ ] SI-31: Public multimodal and longitudinal ground-truth/landmark example sets,

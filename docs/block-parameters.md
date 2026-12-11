@@ -14248,6 +14248,24 @@ Input `mask` — Optional integer mask. Zero-mask samples become background.
 | `minimum_samples` | `1` | Value must be a whole number between 1 and 3.2e+07. Discard components with fewer pixels or voxels. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
 
+## Measure displacement Jacobian and quality (`sitk.displacement_quality`)
+
+Image processing / Geometry
+
+Inputs: `displacement` (sitk), `mask` (sitk, optional).
+
+Input `displacement` — Physical displacement components on a calibrated 2D or 3D image grid.
+
+Input `mask` — Optional integer inclusion mask for counts and judgments.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `minimum_determinant` | `0.0` | Value must be a finite number at least 0. Lower limit for positive determinants. Zero disables the limit. |
+| `maximum_determinant` | `0.0` | Value must be a finite number at least 0. Upper limit for positive determinants. Zero disables the limit. |
+| `maximum_fold_fraction` | `0.0` | Value must be a finite number between 0 and 1. Largest allowed fraction of included voxels with determinant ≤ 0. |
+| `maximum_out_of_range_fraction` | `0.0` | Value must be a finite number between 0 and 1. Largest allowed fraction outside the positive limits. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Require the mask grid to match, and compare known tickets in same ticket mode. |
+
 ## Build a medical edge speed image (`sitk.edge_speed`)
 
 Image processing / Segmentation

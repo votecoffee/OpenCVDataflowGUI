@@ -22,7 +22,7 @@ fit a saved graph.
 | Thresholding and edge detection, notebook 33 | [CBCT fiducial measurement](fiducial_notebook/README.md) compares the radius from Otsu foreground volume and from a 3D Canny sphere fit. |
 | Landmark Registration and Notebook 21 resampling | [Known rigid MRI motion](landmark_notebook/README.md) fits paired physical landmarks and replays the fit on MRI and integer labels. |
 | Intensity registration, notebook 60 | [MRI landmark-seeded refinement](intensity_registration_notebook/README.md) compares a starting affine with a multiresolution fit and replays both on expert labels. |
-| B-spline registration | See the [registration milestone](../../docs/simpleitk-roadmap.md#m4--registration-and-reusable-medical-applications) for deformable fitting and label replay examples. |
+| ImageRegistrationMethodBSpline1 | [Known MRI deformation](bspline_notebook/README.md) fits a B-spline to MRI intensities, tests expert-label replay and maps the determinant over the fixed grid. |
 | Demons registration, notebook 66 and official Examples 1/2 | [Known MRI deformation](demons_notebook/README.md) compares label overlap and physical landmark error, with a coarse-to-fine fit and reusable displacement field. |
 
 Follow the [SimpleITK Tools gallery](README.md) for the projects available in

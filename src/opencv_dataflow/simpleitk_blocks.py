@@ -10,14 +10,12 @@ import numpy as np
 from .core import Block, Port, Result
 from .parameter_validation import NumericRange, ValidationError
 from .simpleitk_affine import medical_affine, medical_affine_transform
-from .simpleitk_demons import ApplyMedicalDisplacement, MedicalDemonsRegistration
 from .simpleitk_deformable import MedicalBSplineRegistration
+from .simpleitk_demons import ApplyMedicalDisplacement, MedicalDemonsRegistration
 from .simpleitk_displacement import displacement_transform
 from .simpleitk_fast_marching import MedicalEdgeSpeed, MedicalFastMarching
 from .simpleitk_fiducials import MeasureMedicalSphere, MedicalCanny
 from .simpleitk_geodesic import MedicalGeodesicContour
-from .simpleitk_region_growing import MedicalRegionGrow
-from .simpleitk_vector_growing import ComposeMedicalChannels, MedicalVectorConfidenceGrow
 from .simpleitk_image import (
     MAX_BYTES,
     MedicalImage,
@@ -33,11 +31,13 @@ from .simpleitk_image import (
     to_opencv,
     validate_metadata,
 )
+from .simpleitk_jacobian import MedicalDisplacementQuality
 from .simpleitk_label_boundaries import MedicalLabelBoundaries
 from .simpleitk_label_voting import MedicalLabelVote
 from .simpleitk_landmarks import MedicalLandmarkRegistration
 from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_n4 import MedicalN4BiasCorrection
+from .simpleitk_region_growing import MedicalRegionGrow
 from .simpleitk_registration import (
     MedicalAffineRegistration,
     MedicalRigidRegistration,
@@ -52,6 +52,7 @@ from .simpleitk_transforms import (
     read_transform_record,
     transform_for_images,
 )
+from .simpleitk_vector_growing import ComposeMedicalChannels, MedicalVectorConfidenceGrow
 from .simpleitk_watershed import MedicalWatershed, MedicalWatershedMarkers
 
 
@@ -749,6 +750,7 @@ SIMPLEITK_BLOCKS = (
     MedicalSimilarityRegistration,
     MedicalAffineRegistration,
     MedicalBSplineRegistration,
+    MedicalDisplacementQuality,
     ComposeMedicalTransforms,
     LoadMedicalTransform,
     SaveMedicalTransform,

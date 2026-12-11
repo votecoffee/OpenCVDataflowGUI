@@ -1,0 +1,760 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Recover a known local MRI deformation",
+      "description": "Workflow based on SimpleITK 2.5.7 ImageRegistrationMethodBSpline1. MRI and expert labels from MSD Task04 Hippocampus case 001 (CC BY-SA 4.0), Vanderbilt University Medical Center and the MSD contributors. The local deformation is synthetic.",
+      "parameters": {},
+      "position": [
+        0,
+        -480
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed",
+      "type": "input.simpleitk",
+      "name": "Fixed MRI \u00b7 case 001",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        -130
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "known",
+      "type": "input.simpleitk",
+      "name": "Synthetic deformation in physical axes",
+      "parameters": {
+        "path": "known_displacement.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        190
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Expert label map",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        700
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "moving",
+      "type": "sitk.resample",
+      "name": "Warp with the known synthetic deformation",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "float32",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        335,
+        -130
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "moved_labels",
+      "type": "sitk.resample",
+      "name": "Warp with the known synthetic deformation",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        335,
+        700
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed_mask",
+      "type": "sitk.threshold",
+      "name": "Mask intensities above 12",
+      "parameters": {
+        "lower": 13,
+        "upper": 1000,
+        "inside": 1,
+        "outside": 0
+      },
+      "position": [
+        670,
+        -460
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "moving_mask",
+      "type": "sitk.threshold",
+      "name": "Mask intensities above 12",
+      "parameters": {
+        "lower": 13,
+        "upper": 1000,
+        "inside": 1,
+        "outside": 0
+      },
+      "position": [
+        670,
+        200
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "register",
+      "type": "sitk.register_bspline",
+      "name": "Fit local deformation from MRI intensities",
+      "parameters": {
+        "initialization": "geometry_centers",
+        "initial_offset_xyz": [],
+        "metric": "mean_squares",
+        "histogram_bins": 40,
+        "shrink_factors": [
+          2,
+          1
+        ],
+        "smoothing_sigmas": [
+          1.0,
+          0.0
+        ],
+        "smoothing_sigma_units": "physical",
+        "sampling": "all",
+        "sampling_fraction": 0.25,
+        "sampling_fractions_per_level": [],
+        "sampling_seed": 1,
+        "interpolation": "linear",
+        "learning_rate": 2.0,
+        "min_step": 0.001,
+        "iterations": 60,
+        "relaxation_factor": 0.5,
+        "gradient_tolerance": 1e-06,
+        "learning_rate_estimation": "never",
+        "maximum_step": 0.0,
+        "outside_value": 0.0,
+        "input_alignment": "same_ticket",
+        "execution_mode": "isolated",
+        "worker_timeout_seconds": 120.0,
+        "worker_memory_mib": 2048,
+        "worker_threads": 4,
+        "mesh_size_xyz": [
+          3,
+          3,
+          3
+        ],
+        "spline_order": 3
+      },
+      "position": [
+        1005,
+        -95
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "fixed",
+        "moving",
+        "fixed_mask",
+        "moving_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "displacement",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "quality",
+      "type": "sitk.displacement_quality",
+      "name": "Measure local volume change",
+      "description": "Determinants around 1 preserve volume. Nonpositive determinants flag probable folds.",
+      "parameters": {
+        "minimum_determinant": 0.7,
+        "maximum_determinant": 1.35,
+        "maximum_fold_fraction": 0.0,
+        "maximum_out_of_range_fraction": 0.0,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        1340,
+        265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "jacobian",
+        "fold_mask",
+        "range_mask",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "recover_labels",
+      "type": "sitk.resample",
+      "name": "Replay the fitted field on integer labels",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        1340,
+        600
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "before",
+      "type": "sitk.label_overlap",
+      "name": "Before: shifted label 1 vs expert",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        670,
+        1035
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "after",
+      "type": "sitk.label_overlap",
+      "name": "After: recovered label 1 vs expert",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1675,
+        700
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "moving_view_window",
+      "type": "sitk.window",
+      "name": "Moving MRI display range",
+      "parameters": {
+        "lower": 10.0,
+        "upper": 110.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        1340,
+        -460
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "moving_view",
+      "type": "sitk.to_opencv",
+      "name": "Moving MRI \u00b7 slice 15",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 15,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1675,
+        -460
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "aligned_view_window",
+      "type": "sitk.window",
+      "name": "Aligned MRI display range",
+      "parameters": {
+        "lower": 10.0,
+        "upper": 110.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        1340,
+        -95
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "aligned_view",
+      "type": "sitk.to_opencv",
+      "name": "Aligned MRI \u00b7 slice 15",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 15,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1675,
+        -95
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "jacobian_view_window",
+      "type": "sitk.window",
+      "name": "Jacobian determinant display range",
+      "parameters": {
+        "lower": 0.65,
+        "upper": 1.35,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        1675,
+        265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "jacobian_view",
+      "type": "sitk.to_opencv",
+      "name": "Jacobian determinant \u00b7 slice 15",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 15,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        2010,
+        265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "compare_mri",
+      "type": "cv.join_images",
+      "name": "Moving and aligned MRI",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        2010,
+        -330
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "MRI alignment and Jacobian",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        2345,
+        -90
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show all three slices in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2680,
+        -90
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "moving",
+      "input": "image"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "moving",
+      "input": "reference"
+    },
+    {
+      "source": "known",
+      "output": "image",
+      "target": "moving",
+      "input": "displacement"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "moved_labels",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "moved_labels",
+      "input": "reference"
+    },
+    {
+      "source": "known",
+      "output": "image",
+      "target": "moved_labels",
+      "input": "displacement"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "fixed_mask",
+      "input": "image"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "moving_mask",
+      "input": "image"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "register",
+      "input": "fixed"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "register",
+      "input": "moving"
+    },
+    {
+      "source": "fixed_mask",
+      "output": "image",
+      "target": "register",
+      "input": "fixed_mask"
+    },
+    {
+      "source": "moving_mask",
+      "output": "image",
+      "target": "register",
+      "input": "moving_mask"
+    },
+    {
+      "source": "register",
+      "output": "displacement",
+      "target": "quality",
+      "input": "displacement"
+    },
+    {
+      "source": "moved_labels",
+      "output": "image",
+      "target": "recover_labels",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "recover_labels",
+      "input": "reference"
+    },
+    {
+      "source": "register",
+      "output": "displacement",
+      "target": "recover_labels",
+      "input": "displacement"
+    },
+    {
+      "source": "moved_labels",
+      "output": "image",
+      "target": "before",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "before",
+      "input": "reference"
+    },
+    {
+      "source": "recover_labels",
+      "output": "image",
+      "target": "after",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "after",
+      "input": "reference"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "moving_view_window",
+      "input": "image"
+    },
+    {
+      "source": "moving_view_window",
+      "output": "image",
+      "target": "moving_view",
+      "input": "image"
+    },
+    {
+      "source": "register",
+      "output": "image",
+      "target": "aligned_view_window",
+      "input": "image"
+    },
+    {
+      "source": "aligned_view_window",
+      "output": "image",
+      "target": "aligned_view",
+      "input": "image"
+    },
+    {
+      "source": "quality",
+      "output": "jacobian",
+      "target": "jacobian_view_window",
+      "input": "image"
+    },
+    {
+      "source": "jacobian_view_window",
+      "output": "image",
+      "target": "jacobian_view",
+      "input": "image"
+    },
+    {
+      "source": "moving_view",
+      "output": "image",
+      "target": "compare_mri",
+      "input": "image_a"
+    },
+    {
+      "source": "aligned_view",
+      "output": "image",
+      "target": "compare_mri",
+      "input": "image_b"
+    },
+    {
+      "source": "compare_mri",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "jacobian_view",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}
