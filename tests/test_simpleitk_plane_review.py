@@ -1,9 +1,13 @@
 """Check physical sampling, display controls and label overlays on medical planes."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import validate_graph
 from opencv_dataflow.blocks import builtin_registry
+from opencv_dataflow.core import Graph
 from opencv_dataflow.payloads import NO_VALUE
 from opencv_dataflow.simpleitk_image import MedicalImage
 
@@ -99,3 +103,48 @@ def test_rejects_unregistered_label_grid_and_invalid_plane_settings():
     assert "perpendicular" in probe.error
     assert block.execute({"image": volume, "center": [[5, 2, 2]]}) is None
     assert "inside the volume" in block.error
+
+
+def test_saved_mri_project_shares_anchor_and_label_across_four_planes(tmp_path):
+    root = Path(__file__).resolve().parents[1] / "examples/SimpleITK Tools"
+    registry = builtin_registry()
+    graph = Graph.load(root / "plane_review/hippocampus_001.json", registry)
+    path = tmp_path / "mri-planes.json"
+    try:
+        graph.save(path)
+    finally:
+        graph.close()
+    graph = Graph.load(path, registry)
+    try:
+        assert validate_graph(graph)["valid"]
+        graph.set_run_profile("balanced")
+        graph.filmstrip_enabled = True
+        graph.run()
+        ids = set()
+        for name in ("xy", "xz", "yz", "oblique"):
+            block = graph.blocks[name]
+            assert block.state == "pass", block.error
+            result = block.last_result
+            assert result.outputs["plane"]["center_xyz"] == [-19, -38, 12]
+            assert set(np.unique(result.outputs["mask"])) == {0, 255}
+            assert result.outputs["mask"][48, 48] == 255
+            assert result.outputs["preview"].shape == (97, 97, 3)
+            assert result.payloads["image"]["ticket"]["value"] == "hippocampus_001"
+            ids.add(result.payloads["image"]["spatial"]["root_id"])
+        assert len(ids) == 4
+        comparison = graph.blocks["comparison"].last_result
+        joined = comparison.outputs["image"]
+        assert joined.shape == (198, 198, 3)
+        for name, left, top in (
+            ("xy", 0, 0),
+            ("xz", 101, 0),
+            ("yz", 0, 101),
+            ("oblique", 101, 101),
+        ):
+            expected = graph.blocks[name].last_result.outputs["preview"]
+            np.testing.assert_array_equal(joined[top : top + 97, left : left + 97], expected)
+        (row,) = graph.filmstrip.snapshot()
+        assert row["override"].detail
+        assert row["ticket"] == comparison.payloads["image"]["ticket"]
+    finally:
+        graph.close()

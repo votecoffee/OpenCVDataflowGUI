@@ -1,0 +1,523 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read real MRI volume",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "labels",
+      "type": "input.simpleitk",
+      "name": "Read expert label volume",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        300
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "probe",
+      "type": "sitk.index_to_physical",
+      "name": "Choose a point in the expert label",
+      "parameters": {
+        "rows": [
+          [
+            18,
+            37,
+            11
+          ]
+        ],
+        "frame_id": "",
+        "fail_if_outside": false
+      },
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "coordinates"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside",
+        "inside_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "xy",
+      "type": "sitk.review_plane",
+      "name": "XY plane",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10.0,
+        "window_upper": 110.0,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        650,
+        -125
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "xz",
+      "type": "sitk.review_plane",
+      "name": "XZ plane",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xz",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10.0,
+        "window_upper": 110.0,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        650,
+        125
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "yz",
+      "type": "sitk.review_plane",
+      "name": "YZ plane",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "yz",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10.0,
+        "window_upper": 110.0,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        650,
+        375
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "oblique",
+      "type": "sitk.review_plane",
+      "name": "Oblique plane",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "oblique",
+        "oblique_axes": [
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            0.6
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10.0,
+        "window_upper": 110.0,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        650,
+        625
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon — CC BY-SA 4.0",
+      "description": "Task04 Hippocampus MRI and expert annotation from Vanderbilt University Medical Center and MSD contributors. Four planes share one physical point. Amber marks the original label 1 annotation. Dataset: registry.opendata.aws/msd/.",
+      "parameters": {},
+      "position": [
+        0,
+        -210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "upper",
+      "type": "cv.join_images",
+      "name": "XY and XZ",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 4,
+        "fill_value": 0.0
+      },
+      "position": [
+        980,
+        0
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "lower",
+      "type": "cv.join_images",
+      "name": "YZ and oblique",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 4,
+        "fill_value": 0.0
+      },
+      "position": [
+        980,
+        485
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare four MRI planes",
+      "parameters": {
+        "direction": "vertical",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 4,
+        "fill_value": 0.0
+      },
+      "position": [
+        1300,
+        245
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the MRI comparison by ticket",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1600,
+        245
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "probe",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "xy",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "xy",
+      "input": "labels"
+    },
+    {
+      "source": "probe",
+      "output": "coordinates",
+      "target": "xy",
+      "input": "center"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "xz",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "xz",
+      "input": "labels"
+    },
+    {
+      "source": "probe",
+      "output": "coordinates",
+      "target": "xz",
+      "input": "center"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "yz",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "yz",
+      "input": "labels"
+    },
+    {
+      "source": "probe",
+      "output": "coordinates",
+      "target": "yz",
+      "input": "center"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "oblique",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "oblique",
+      "input": "labels"
+    },
+    {
+      "source": "probe",
+      "output": "coordinates",
+      "target": "oblique",
+      "input": "center"
+    },
+    {
+      "source": "xy",
+      "output": "preview",
+      "target": "upper",
+      "input": "image_a"
+    },
+    {
+      "source": "xz",
+      "output": "preview",
+      "target": "upper",
+      "input": "image_b"
+    },
+    {
+      "source": "yz",
+      "output": "preview",
+      "target": "lower",
+      "input": "image_a"
+    },
+    {
+      "source": "oblique",
+      "output": "preview",
+      "target": "lower",
+      "input": "image_b"
+    },
+    {
+      "source": "upper",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "lower",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

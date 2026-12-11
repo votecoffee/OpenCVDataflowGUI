@@ -409,22 +409,62 @@ source tickets when available, attaches the destination ticket and
 reports points outside either grid. **Moving to fixed** is available
 for invertible affine-only records.
 
-## Review a medical volume plane
+<a id="review-a-medical-volume-plane"></a>
 
-**Review a medical volume plane** samples XY, XZ, YZ or an oblique
-plane from a native scalar 3D image. Set the **Center**, plane
-dimensions and pixel spacing in physical units. The raw **Image**
-preserves sampled intensities. **Preview** uses the display window and
-can tint a label from a co-registered integer volume. Wired physical
-landmarks appear as cyan graphics only when they project inside the
-preview and fall within **Point tolerance** of its plane.
+## Review a physical plane through a volume
 
-Wire **Preview** and **Result graphics** from the same plane to
-**Overlay result graphics** to compose a downstream annotated image.
-Enable result graphics for the plane when using Balanced profile.
-Run in **Debug** before opening **Review linked volume slices** so
-the review window can use the captured image, points and label volume
-from the completed execution.
+Connect a scalar 3D SimpleITK volume to **Image** on **Review a medical
+volume plane** (`sitk.review_plane`). Pick **Orientation** and a center
+in native physical units. The default center is halfway between the first
+and last voxel centers along each axis. You can wire a single
+**Voxel index to physical point** result to **Center** and reuse it across
+several views. Run the graph again after changing that shared point.
+
+- **XY**, **XZ** and **YZ** follow the volume's native index axes. An
+  **oblique** plane takes two perpendicular physical XYZ directions for
+  columns and rows. Square **Pixel spacing** gives a scale-correct display
+  even when the original voxel spacing differs along each axis.
+- **Preview** renders the resampled plane in 8-bit color. The display window
+  can follow the sampled range or use entered raw-value limits. **Image**
+  emits float64 intensities before the window and overlay. Samples outside
+  the volume have value zero.
+- Wire a registered integer **Labels** volume on the same grid to display the
+  selected **Label** in amber. The **Mask** output contains the same
+  selection as a binary image. Labels always use nearest-neighbor sampling.
+- Wire **Points** in the reviewed volume's physical frame. **Point
+  tolerance** is the maximum perpendicular distance from the plane, in
+  physical units. Points within that distance and visible crop appear as
+  cyan crosses in the result graphics and linked slice review. The
+  measured input and visible counts are reported by **Plane**. The
+  outputs keep their original pixel values.
+
+Wire **Preview** and **Result graphics** from the same plane to **Overlay
+result graphics** to compose an annotated image. Enable result graphics
+on the review plane when running in Balanced.
+
+**Plane** supplies the physical position of the upper-left pixel center,
+plus the physical step vectors for columns and rows. Follow the normal
+`spatial.to_root` mapping first if a downstream block changes the raster
+coordinates. This plane has its own pixel frame and is intended for review
+or downstream OpenCV work. Use **SimpleITK to OpenCV** when you need an
+original voxel slice that can be reinserted into the source volume.
+[SimpleITK resampling API](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ResampleImageFilter.html)
+· [Four-plane MRI example](<../examples/SimpleITK Tools/plane_review/README.md>).
+
+### Browse linked slices
+
+Run once in **Debug**, select a **Review a medical volume plane** block and
+click **Review linked volume slices…** in the block inspector. The window
+opens XY, XZ and YZ slices around the completed plane's center. An oblique
+block also opens its oblique view. The ticket in the title identifies the
+completed volume being reviewed.
+
+Click a view to move the crosshair, scroll over a view to move through its
+slices, or enter X, Y and Z voxel indices. Every view tracks the same physical
+point. **Reset position** returns to the completed plane's center voxel.
+The intensity window and label visibility apply to all views. The
+window reviews a private copy of the completed inputs. Navigation and
+display settings stay in the window, and the graph continues independently.
 
 [Composite MRI landmark example](<../examples/SimpleITK Tools/composite_transform_notebook/README.md#review-physical-landmarks>).
 

@@ -48,8 +48,10 @@ No broad regression suite was repeated for this increment.
   uses frame-checked coordinate documents, continuous or nearest indices and per-point bounds.
   The [MRI replay](<../examples/SimpleITK Tools/physical_coordinates/README.md>) verifies subvoxel
   round trips and shows the visible points on a physical review plane.
-- [ ] SI-17: Orthogonal/oblique multiplanar review with spacing-aware aspect ratios,
-  slice navigation, window/level controls and label overlays.
+- [x] SI-17: [Physical plane review](simpleitk.md#review-a-physical-plane-through-a-volume)
+  samples orthogonal and oblique views with square physical pixels, intensity windows and label overlays.
+  The [linked viewer](simpleitk.md#browse-linked-slices) supports click, scroll, voxel-index and reset navigation.
+  The [MRI example](<../examples/SimpleITK Tools/plane_review/README.md>) shows all four views on one ticket.
 - [ ] SI-18: Streaming/tiled volumes, work/memory budgets and explicit 4D/time/channel support.
 
 Exit: a public multi-series or multi-volume dataset replays without changing patient,

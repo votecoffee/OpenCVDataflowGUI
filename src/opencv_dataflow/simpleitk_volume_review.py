@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QPushButton,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -117,7 +118,7 @@ class MedicalVolumeReviewDialog(QDialog):
         self._size = np.array(self.volume.GetSize())
         self._spacing = np.array(self.volume.GetSpacing())
         self._direction = np.array(self.volume.GetDirection()).reshape(3, 3)
-        self._indices = self._nearest_index(plane["center_xyz"])
+        self._initial_indices = self._nearest_index(plane["center_xyz"])
         ticket = result.payload.get("ticket")
         title = "Linked volume review"
         if ticket is not None:
@@ -135,10 +136,14 @@ class MedicalVolumeReviewDialog(QDialog):
             control.setObjectName(f"voxel_{name.lower()}")
             control.setAccessibleName(f"{name} voxel index")
             control.setRange(0, int(self._size[axis]) - 1)
-            control.setValue(self._indices[axis])
+            control.setValue(self._initial_indices[axis])
             control.valueChanged.connect(self._schedule)
             controls.addWidget(control)
             self.indices[axis] = control
+        self.reset_position_button = QPushButton("Reset position")
+        self.reset_position_button.setToolTip("Return to the completed plane’s center voxel.")
+        self.reset_position_button.clicked.connect(self._reset_position)
+        controls.addWidget(self.reset_position_button)
         controls.addStretch(1)
         window = self._display["window"]
         self.auto = QCheckBox("Auto window")
@@ -208,6 +213,10 @@ class MedicalVolumeReviewDialog(QDialog):
         index = self._nearest_index(physical)
         for axis in axes:
             self.indices[axis].setValue(index[axis])
+
+    def _reset_position(self):
+        for axis, index in enumerate(self._initial_indices):
+            self.indices[axis].setValue(index)
 
     def _step(self, axis, steps):
         control = self.indices[axis]
