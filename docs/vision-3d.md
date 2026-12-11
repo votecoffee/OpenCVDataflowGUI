@@ -681,6 +681,19 @@ camera-facing normals and source-grid UVs. Organized PCD can supply an
 acquisition viewpoint for depth and normal orientation.
 [Organized depth mesh example](<../examples/custom tools/organized_depth_mesh/README.md>)
 
+**Inspect triangle mesh topology** reports duplicate and low-area triangles,
+free-edge loops, nonmanifold edges, conflicting winding and disconnected
+vertex fans. The mesh port rejects out-of-range and repeated face indices
+with the affected face count and sample indices. Boundaries follow the imported
+indices. Separate OBJ vertices at an attribute seam may create free edges.
+Area is the sum of input triangle areas in squared mesh units. The volume
+output uses cubed mesh units and requires one closed, consistently wound
+convex shell. Its qualification checks vertex support planes and compares
+area and signed volume with the convex hull. The report carries the reason
+whenever volume is unavailable. Enable **Require closed** or **Require volume**
+to use those checks as pass criteria.
+[Mesh validity example](<../examples/custom tools/mesh_validity/README.md>)
+
 **Project mesh to color and depth** renders triangles on a rectified pinhole
 camera grid. It clips near and far surfaces, supports winding-based culling,
 and uses the closest surface for color and depth. The mesh and camera must
@@ -712,6 +725,22 @@ supported bins. The selected cloud retains original XYZ, frame, units and
 point attributes. The report gives signed distances to the section plane
 and the overall observed extents in meters.
 [Stepped channel example](<../examples/custom tools/cloud_sections/README.md>)
+
+**Measure surface against a datum** accepts a fixture pose or fitted plane
+in the cloud frame. The pose's local XY defines the datum and local +Z
+defines positive height. A plane uses its supplied normal and the closest
+point to the cloud origin. Its U axis follows projected cloud X, or
+projected cloud Y when X is nearly parallel to the normal.
+
+In the fixed U/V footprint, signed deviation is height minus nominal.
+Separate inclusive limits apply below and above nominal. Peak-to-valley
+is the height spread between enclosing planes parallel to the datum.
+The deviation raster shows the greatest absolute deviation in each
+supported cell, with its sign. The defect mask and original defect rows
+include every height violation, including observations in sparse cells.
+Coverage counts cells meeting **Minimum points per cell** over the whole
+footprint. The raster starts at high V and decreases with image row.
+[Nominal, raised and warped surface example](<../examples/custom tools/cloud_datum/README.md>)
 
 ## Motion, fusion and structured light
 

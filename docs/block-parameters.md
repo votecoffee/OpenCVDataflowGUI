@@ -306,6 +306,34 @@ Input `reference` — Nominal XYZ with optional oriented normals, in the measure
 | `tie_tolerance_m` | `1e-09` | Value must be a finite number between 0 and 1e+12. Withhold row identity and sign for near-tied distances. |
 | `max_points_per_cloud` | `250000` | Value must be a whole number between 1 and 1e+06. Maximum number of points admitted per cloud. |
 
+## Measure surface against a datum (`3d.cloud_datum`)
+
+3D vision / Point clouds
+
+Inputs: `cloud` (cloud), `datum` (data).
+
+Input `cloud` — Measured points in meters or millimeters.
+
+Input `datum` — Fitted plane or pose mapping datum-local XY and positive Z into the cloud.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `u_min_m` | `-0.1` | Value must be a finite number between -1e+12 and 1e+12. Inclusive lower U edge of the measured footprint in meters. |
+| `u_max_m` | `0.1` | Value must be a finite number between -1e+12 and 1e+12. Inclusive upper U edge of the measured footprint in meters. |
+| `v_min_m` | `-0.1` | Value must be a finite number between -1e+12 and 1e+12. Inclusive lower V edge of the measured footprint in meters. |
+| `v_max_m` | `0.1` | Value must be a finite number between -1e+12 and 1e+12. Inclusive upper V edge of the measured footprint in meters. |
+| `grid_width` | `32` | Value must be a whole number between 1 and 1024. Number of equal cells along U. |
+| `grid_height` | `32` | Value must be a whole number between 1 and 1024. Number of equal cells along V. Image rows go from high V to low V. |
+| `minimum_points_per_cell` | `1` | Value must be a whole number between 1 and 2e+06. Required samples to publish a cell value in the deviation map. |
+| `minimum_coverage` | `0.0` | Value must be a finite number between 0 and 1. Required fraction of footprint cells with sufficient samples. |
+| `nominal_height_m` | `0.0` | Value must be a finite number between -1e+12 and 1e+12. Expected signed height from the datum along its positive normal. |
+| `negative_tolerance_m` | `0.002` | Value must be a finite number between 0 and 1e+12. Inclusive allowed distance below the nominal height. |
+| `positive_tolerance_m` | `0.002` | Value must be a finite number between 0 and 1e+12. Inclusive allowed distance above the nominal height. |
+| `minimum_in_tolerance_fraction` | `1.0` | Value must be a finite number between 0 and 1. Required fraction of in-window points inside the band. |
+| `check_peak_to_valley` | `false` | Apply a limit to overall datum-parallel height spread. |
+| `maximum_peak_to_valley_m` | `0.004` | Value must be a finite number between 0 and 1e+12. Maximum observed highest minus lowest datum height. |
+| `max_input_points` | `250000` | Value must be a whole number between 1 and 2e+06. Maximum number of cloud rows admitted to measurement. |
+
 ## Filter point cloud (`3d.cloud_filter`)
 
 3D vision / Point clouds
@@ -1115,6 +1143,22 @@ Input `model` — A trained bank from Train RGB-D pose template.
 | `maximum_anchor_error_mm` | `5.0` | Value must be a finite number between 0.5 and 100. Maximum 3D distance from the median anchor displacement. |
 | `minimum_anchor_fraction` | `0.65` | Value must be a finite number between 0.25 and 1. Minimum fraction of trained anchors supporting the same shift. |
 | `maximum_reprojection_rms_px` | `2.5` | Value must be a finite number between 0.1 and 20. Maximum return projection error at the inlier anchors. |
+
+## Inspect triangle mesh topology (`3d.mesh_inspect`)
+
+3D vision / Mesh geometry
+
+Inputs: `mesh` (mesh).
+
+Input `mesh` — Indexed triangle mesh with a declared frame and length unit.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `minimum_triangle_area` | `0.0` | Value must be a finite number between 0 and 1e+30. Flag triangles at or below this area in squared input units. |
+| `require_closed` | `false` | Fail when any edge has only one incident face. |
+| `require_volume` | `false` | Fail unless a single convex shell qualifies for volume. |
+| `max_faces` | `250000` | Value must be a whole number between 1 and 1e+06. Maximum number of triangles admitted to the topology check. |
+| `max_support_tests` | `10000000` | Value must be a whole number between 1 and 2.5e+08. Limit on face-plane tests against referenced vertices for volume. |
 
 ## Project mesh to color and depth (`3d.mesh_project`)
 

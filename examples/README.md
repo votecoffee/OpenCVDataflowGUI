@@ -245,6 +245,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Measure local point-cloud normals and curvature](<custom tools/cloud_surface_quality/README.md>) | Keeps 313 plane and sphere points, rejects eight unusable neighborhoods, and feeds aligned curvature into region growing. |
 | [Compare OBJ and PLY point-cloud interchange](<custom tools/cloud_obj_interchange/README.md>) | Both encodings recover the same 12 ordered XYZ, normal and color rows in the folded-coupon frame. |
 | [Compare OBJ and PLY triangle meshes](<custom tools/mesh_interchange/README.md>) | Both encodings recover the same four triangles, normals, RGB and texture coordinates. |
+| [Triangle mesh validity and measurement](<custom tools/mesh_validity/README.md>) | Measure a closed box and diagnose its open and nonmanifold controls. |
 | [Compare aligned point-cloud dimensions](<custom tools/cloud_dimensional_comparison/README.md>) | Compares 30 matched rows. Review three out-of-tolerance measurements separately from measured extras and missing reference rows. |
 | [Compare a measured scan to a reference mesh](<custom tools/scan_mesh_comparison/README.md>) | Distinguishes two signed deviations, two open-edge measurements and one unsupported scan row. |
 | [Merge registered scans](<custom tools/cloud_scan_merge/README.md>) | Combine three views in one metric frame and inspect eight retained points and their scan provenance. |
@@ -252,6 +253,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Keep gaps in an organized depth mesh](<custom tools/organized_depth_mesh/README.md>) | Mesh a stepped depth scan twice and see how a depth-jump limit controls bridging. |
 | [Measure a rotated point-cloud cuboid](<custom tools/oriented_cloud_extents/README.md>) | Compare PCA axes and a fixture reference for an 82 × 34 × 13 mm cuboid. The cube control shows when the PCA pose is withheld. |
 | [Virtual point-cloud sections](<custom tools/cloud_sections/README.md>) | Measure widths at two fixture-relative heights and verify a missing profile bin. |
+| [Surface measurement against a datum](<custom tools/cloud_datum/README.md>) | Distinguish nominal, uniformly raised and warped scans using signed deviations and coverage. |
 | [Trace point-cloud inspection attributes](<custom tools/cloud_inspection_attributes/README.md>) | Follow intensity, confidence and original source IDs through registered merge, filtering and voxel sampling. |
 | [ChArUco board](<opencv tools/charuco_board/README.md>) | Identify corners on a cropped target and recover the board pose. |
 | [ChArUco calibration validation](<opencv tools/validate_charuco_calibration/README.md>) | Check the fitted profile on a separate cropped board and identify the worst corner. |

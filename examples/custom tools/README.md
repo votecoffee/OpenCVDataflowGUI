@@ -44,6 +44,9 @@ rotated cuboid and compares PCA with known fixture axes.
 [Virtual point-cloud sections](cloud_sections/README.md) measures two
 fixture-relative profiles on a stepped channel and verifies a gap.
 
+[Surface measurement against a datum](cloud_datum/README.md) checks signed
+height, peak-to-valley spread and grid coverage on three registered scans.
+
 [Cloud inspection attributes](cloud_inspection_attributes/README.md)
 traces intensity, confidence and source indices through measured-row operations.
 
@@ -83,6 +86,9 @@ depth step.
 
 [Mesh interchange](mesh_interchange/README.md) compares topology and per-vertex
 attributes on the same folded panel encoded as OBJ and PLY.
+
+[Triangle mesh validity and measurement](mesh_validity/README.md) compares
+area, volume and topology across three box fixtures.
 
 [Dimensional cloud comparison](cloud_dimensional_comparison/README.md) separates
 measured defects from differences in scan coverage.

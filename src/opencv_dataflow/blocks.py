@@ -657,6 +657,7 @@ def builtin_registry():
     from .classification_evaluation import CLASSIFICATION_EVALUATION_BLOCKS
     from .cloud_clustering import ClusterPointCloud
     from .cloud_comparison import CompareCloudDimensions
+    from .cloud_datum import MeasureCloudDatum
     from .cloud_extents import MeasureOrientedCloud
     from .cloud_features import RegisterCloudFeatures
     from .cloud_io import CLOUD_IO_BLOCKS
@@ -826,6 +827,7 @@ def builtin_registry():
     )
     from .matrix_svd import MatrixSVD
     from .mesh_comparison import CompareScanToMesh
+    from .mesh_inspection import InspectTriangleMesh
     from .mesh_projection import ProjectMesh
     from .mesh_texture import BakeMeshTexture
     from .metadata_blocks import CreateImageMetadata
@@ -1416,6 +1418,7 @@ def builtin_registry():
         RecordedCloud,
         MeasureOrientedCloud,
         MeasureCloudSection,
+        MeasureCloudDatum,
         MergeCloudScans,
         QueryCloudOctree,
         RejectCloudOutliers,
@@ -1443,6 +1446,7 @@ def builtin_registry():
         CompareScanToMesh,
         ProjectMesh,
         BakeMeshTexture,
+        InspectTriangleMesh,
         MeshOrganizedDepth,
         FindOrganizedPlanes,
         StereoDemo,
