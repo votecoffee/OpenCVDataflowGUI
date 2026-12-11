@@ -73,6 +73,7 @@ _PLUGIN_DISPLAY_TITLES = {
     "3d.simple_fringe_scan": "SimpleFringeScan",
     "3d.simple_fringe_projector_response": "SimpleFringeScan · Projector Response",
     "3d.simple_fringe_projector_patterns": "SimpleFringeScan · Projector Patterns",
+    "3d.simple_fringe_capture_stability": "SimpleFringeScan · Capture Stability",
     "image.simple_deflectometry": "SimpleDeflectometry",
     "image.simple_deflectometry_repeatability": "SimpleDeflectometry · Learn Repeatability",
     "image.simple_deflectometry_repeatability_compare": "SimpleDeflectometry · Inspect Repeatability",

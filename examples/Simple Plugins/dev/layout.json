@@ -241,6 +241,14 @@
     ],
     "fringe_scan": [
       {
+        "folder": "capture_stability",
+        "projects": [
+          "clipped_witness.json",
+          "consistent.json",
+          "shifted_target.json"
+        ]
+      },
+      {
         "folder": "projector_response",
         "projects": [
           "clipped_ramp.json",

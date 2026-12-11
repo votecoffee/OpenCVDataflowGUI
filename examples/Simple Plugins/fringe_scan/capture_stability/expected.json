@@ -1,0 +1,22 @@
+{
+  "source": "Generated camera controls and existing analytic plane stack",
+  "consistent": {
+    "changed_pixels": 0,
+    "usable_pixels": 6912,
+    "forwarded": true
+  },
+  "shifted_target": {
+    "target_translation_px": [
+      9,
+      0
+    ],
+    "changed_pixels": 360,
+    "usable_pixels": 6912,
+    "forwarded": false
+  },
+  "clipped_witness": {
+    "changed_pixels": 0,
+    "usable_pixels": 5184,
+    "forwarded": false
+  }
+}

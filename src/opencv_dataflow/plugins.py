@@ -51,6 +51,7 @@ SIMPLE_EXTRA_PROVIDERS = {
     "3d.simple_fringe_scan": ("opencv_simple_fringe_scan", "dataflow", "Structured light"),
     "3d.simple_fringe_projector_response": ("opencv_simple_fringe_scan", "dataflow", "Structured light"),
     "3d.simple_fringe_projector_patterns": ("opencv_simple_fringe_scan", "dataflow", "Structured light"),
+    "3d.simple_fringe_capture_stability": ("opencv_simple_fringe_scan", "dataflow", "Structured light"),
     "image.simple_deflectometry": ("opencv_simple_deflectometry", "dataflow", "Deflectometry"),
     "3d.simple_deflectometry_reflection": ("opencv_simple_deflectometry", "dataflow", "Deflectometry"),
     "image.simple_deflectometry_screen": ("opencv_simple_deflectometry", "dataflow", "Deflectometry"),

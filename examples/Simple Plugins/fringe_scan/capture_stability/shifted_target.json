@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "recorded",
+      "type": "input.simple_fringe_capture",
+      "name": "Load recorded stack",
+      "parameters": {
+        "capture_path": "assets/analytic.sfs",
+        "sha256": "3cc00bf4a2f183ac7e4fbff7244fa04171ecb836f14df19977537cd3debd2468"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "capture"
+      ],
+      "thumbnail": false
+    },
+    {
+      "id": "stability",
+      "type": "3d.simple_fringe_capture_stability",
+      "name": "Compare capture bookends",
+      "parameters": {
+        "before_image": "assets/before.png",
+        "after_image": "assets/shifted_target.png",
+        "capture_id": "analytic_clean",
+        "pixel_grid": "rendered_camera_original",
+        "exposure_s": 0.01,
+        "pattern_id": "simulated fixed white reference"
+      },
+      "position": [
+        380,
+        0
+      ],
+      "exposed_inputs": [
+        "capture"
+      ],
+      "exposed_outputs": [
+        "capture",
+        "report",
+        "difference",
+        "changed",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "scan",
+      "type": "3d.simple_fringe_scan",
+      "name": "Reconstruct accepted stack",
+      "parameters": {
+        "recipe_path": "assets/analytic.sfs",
+        "sha256": "3cc00bf4a2f183ac7e4fbff7244fa04171ecb836f14df19977537cd3debd2468",
+        "minimum_coverage": 0.95
+      },
+      "position": [
+        760,
+        0
+      ],
+      "exposed_inputs": [
+        "capture"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "report",
+        "coverage"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    }
+  ],
+  "connections": [
+    {
+      "source": "recorded",
+      "output": "capture",
+      "target": "stability",
+      "input": "capture"
+    },
+    {
+      "source": "stability",
+      "output": "capture",
+      "target": "scan",
+      "input": "capture"
+    }
+  ]
+}

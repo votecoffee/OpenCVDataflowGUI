@@ -7,6 +7,7 @@ project JSON files directly; testing and development material is in `dev`.
 | Example folder | Start here |
 | --- | --- |
 | [projector_response](<projector_response/README.md>) | [uniform.json](<projector_response/uniform.json>) |
+| [capture_stability](<capture_stability/README.md>) | [shifted_target.json](<capture_stability/shifted_target.json>) |
 | [inspection](<inspection/README.md>) | [analytic_clean.json](<inspection/analytic_clean.json>) |
 
 [Training walkthrough and checks](dev/training_workflow/README.md) show how to audit the
