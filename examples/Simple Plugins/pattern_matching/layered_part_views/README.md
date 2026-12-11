@@ -150,6 +150,25 @@ about 1.81 pixels RMS. Its gap from the other draft captures drops to
 0.00 pixels RMS with +30° in the list. Select +30° to see that it still
 adds about 0.18 pixels RMS beyond a draft containing +29°.
 
+### Align a teaching datum using landmarks
+
+Open [parallax_project.json](parallax_project.json) and select **One
+parallax edge model**. Open the [+30° teaching view](assets/capture-yaw-30deg.png)
+on **Inspect** and enter `57 52 0 1 1` as an approximate **Seed**.
+Choose **Align teaching datum from landmarks…**.
+
+Use the upper-left and lower-right corners of the base silhouette in the
+same order on both crops. Their approximate crop coordinates are below.
+
+| Crop | Landmark 1 | Landmark 2 |
+| --- | --- | --- |
+| Reference | (6, 12) | (89, 74) |
+| Teaching capture | (7, 15) | (79, 77) |
+
+Select **Use landmark datum** to move the teaching pose near the
+generated datum at (53, 55). **Preview parallax capture…** shows tracking
+with the corrected alignment before you add or replace a capture.
+
 ## Replay the captured-view comparison
 
 Open [project.json](project.json) and select **Run once**. Both matchers search
