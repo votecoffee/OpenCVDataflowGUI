@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "scene_cloud",
+      "type": "input.cloud",
+      "name": "Load scene cloud",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "path": "assets/ambiguous.ply",
+        "units": "mm",
+        "frame": "gauge"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    },
+    {
+      "id": "scene",
+      "type": "3d.simple_cloud_height_map",
+      "name": "Rasterize scene",
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "rows": 36,
+        "columns": 64,
+        "pitch_x": 0.5,
+        "pitch_y": 0.25,
+        "origin_x": -16.0,
+        "origin_y": -4.0,
+        "max_height_span": 0.125
+      },
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "height",
+        "grid",
+        "valid",
+        "report",
+        "overlay",
+        "surface"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface"
+    },
+    {
+      "id": "reference_cloud",
+      "type": "input.cloud",
+      "name": "Load reference cloud",
+      "position": [
+        0,
+        190
+      ],
+      "parameters": {
+        "path": "assets/reference.ply",
+        "units": "mm",
+        "frame": "gauge"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    },
+    {
+      "id": "reference",
+      "type": "3d.simple_cloud_height_map",
+      "name": "Rasterize reference",
+      "position": [
+        280,
+        190
+      ],
+      "parameters": {
+        "rows": 36,
+        "columns": 64,
+        "pitch_x": 0.5,
+        "pitch_y": 0.25,
+        "origin_x": -16.0,
+        "origin_y": -4.0,
+        "max_height_span": 0.125
+      },
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "height",
+        "grid",
+        "valid",
+        "report",
+        "overlay",
+        "surface"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface"
+    },
+    {
+      "id": "footprint",
+      "type": "input.file",
+      "name": "Measurement footprint",
+      "position": [
+        280,
+        380
+      ],
+      "parameters": {
+        "path": "assets/footprint.png",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "volume",
+      "type": "3d.simple_height_volume",
+      "name": "Height change volume",
+      "position": [
+        665,
+        100
+      ],
+      "parameters": {},
+      "exposed_inputs": [
+        "scene",
+        "reference",
+        "scene_grid",
+        "reference_grid",
+        "footprint"
+      ],
+      "exposed_outputs": [
+        "added",
+        "removed",
+        "net",
+        "report",
+        "difference",
+        "valid",
+        "overlay",
+        "surface"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface"
+    }
+  ],
+  "connections": [
+    {
+      "source": "scene_cloud",
+      "output": "cloud",
+      "target": "scene",
+      "input": "cloud"
+    },
+    {
+      "source": "reference_cloud",
+      "output": "cloud",
+      "target": "reference",
+      "input": "cloud"
+    },
+    {
+      "source": "footprint",
+      "output": "image",
+      "target": "volume",
+      "input": "footprint"
+    },
+    {
+      "source": "scene",
+      "output": "height",
+      "target": "volume",
+      "input": "scene"
+    },
+    {
+      "source": "scene",
+      "output": "grid",
+      "target": "volume",
+      "input": "scene_grid"
+    },
+    {
+      "source": "reference",
+      "output": "height",
+      "target": "volume",
+      "input": "reference"
+    },
+    {
+      "source": "reference",
+      "output": "grid",
+      "target": "volume",
+      "input": "reference_grid"
+    }
+  ]
+}

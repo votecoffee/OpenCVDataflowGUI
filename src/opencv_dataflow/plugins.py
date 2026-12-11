@@ -22,7 +22,7 @@ PIXEL_SEGMENTATION_TYPES = (
 PATH_WIDTH_TYPES = ("inspect.simple_path_width",)
 REFERENCE_INSPECT_TYPES = ("inspect.simple_reference",)
 LOCATE_3D_TYPES = ("3d.simple_locate",)
-MEASURE_3D_TYPES = ("3d.simple_measure", "3d.simple_height_volume")
+MEASURE_3D_TYPES = ("3d.simple_measure", "3d.simple_height_volume", "3d.simple_cloud_height_map")
 BIN_PICKING_TYPES = ("3d.simple_bin_picking",)
 
 # Application-selected providers, including the recorded sources used by examples.

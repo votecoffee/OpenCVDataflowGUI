@@ -35,6 +35,14 @@
     ],
     "3d_measure": [
       {
+        "folder": "height_map_raster",
+        "projects": [
+          "ambiguous.json",
+          "complete.json",
+          "tless_coverage.json"
+        ]
+      },
+      {
         "folder": "height_map_volume",
         "projects": [
           "complete.json",

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "T-LESS_cloud",
+      "type": "input.cloud",
+      "name": "Load T-LESS cloud",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "path": "assets/tless13.ply",
+        "units": "mm",
+        "frame": "camera"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    },
+    {
+      "id": "T-LESS",
+      "type": "3d.simple_cloud_height_map",
+      "name": "Rasterize T-LESS",
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "rows": 110,
+        "columns": 126,
+        "pitch_x": 1.25,
+        "pitch_y": 1.25,
+        "origin_x": -108.0,
+        "origin_y": -140.0,
+        "max_height_span": 5.0,
+        "view_from": "negative_z"
+      },
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "height",
+        "grid",
+        "valid",
+        "report",
+        "overlay",
+        "surface"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface"
+    }
+  ],
+  "connections": [
+    {
+      "source": "T-LESS_cloud",
+      "output": "cloud",
+      "target": "T-LESS",
+      "input": "cloud"
+    }
+  ]
+}
