@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Independent control",
+      "parameters": {
+        "path": "assets/clean.png",
+        "path_base": "project",
+        "color_format": "gray"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ]
+    },
+    {
+      "id": "inspection",
+      "type": "inspect.simple_reference",
+      "name": "Reference mean and standard deviation",
+      "parameters": {
+        "recipe_path": "assets/mean.sri",
+        "sha256": "a55ad0debe4e0a6b1260615a6ed812296cb440e772fa0c2614972f43f9bc5d9c",
+        "render_overlay": true,
+        "render_assessment": true
+      },
+      "position": [
+        420,
+        0
+      ],
+      "node_size": "large",
+      "thumbnail": true,
+      "exposed_inputs": [
+        "image"
+      ],
+      "preview_output": "assessment",
+      "exposed_outputs": [
+        "assessment",
+        "inspection",
+        "defect_mask",
+        "defect_area"
+      ]
+    },
+    {
+      "id": "robust",
+      "type": "inspect.simple_reference",
+      "name": "Reference median and scaled MAD",
+      "parameters": {
+        "recipe_path": "assets/robust.sri",
+        "sha256": "24bd837f7de5467bb56e885b820f34d77a3640650179a09d8dab0a14ce5c7e4d",
+        "render_overlay": true,
+        "render_assessment": true
+      },
+      "position": [
+        420,
+        390
+      ],
+      "node_size": "large",
+      "thumbnail": true,
+      "exposed_inputs": [
+        "image"
+      ],
+      "preview_output": "assessment",
+      "exposed_outputs": [
+        "assessment",
+        "inspection",
+        "defect_mask",
+        "defect_area"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "inspection",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "robust",
+      "input": "image"
+    }
+  ]
+}

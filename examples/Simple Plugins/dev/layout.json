@@ -452,6 +452,13 @@
     ],
     "reference_inspect": [
       {
+        "folder": "robust_statistics",
+        "projects": [
+          "changed.json",
+          "clean.json"
+        ]
+      },
+      {
         "folder": "armbench_tote",
         "projects": [
           "project.json"
