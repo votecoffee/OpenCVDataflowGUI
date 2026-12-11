@@ -378,6 +378,12 @@ lifts selected pixels into camera XYZ and reports skipped requests.
 round-trips physical depth through uint16 with scale, invalid codes and an error
 report. The public Stage 3 checklist reaches **77/131 (58.8%)**.
 
+**RGB-D pose warping (S3-76)** uses a calibrated pose to move registered color and
+depth into a named camera frame. The [example](<../examples/opencv tools/rgbd_pose_warp/README.md>)
+checks 20 foreground/background collisions, verifies pixel ownership and
+reconstructs a colored point cloud using the emitted target camera. Public
+3D coverage reaches **78/131 (59.5%)**.
+
 **Multi-output super-resolution (S2-58)** adds `ml.super_resolution_multi` using
 the unchanged pinned Apache-2 LapSRN x8 export. One Classic CPU named DNN forward
 delivers requested 2×/4×/8× heads. Ordered two/three-image groups, per-scale ports
@@ -4266,7 +4272,7 @@ testable inspection workflows.
 | --- | --- | --- | --- |
 | 1 | [OpenCV core and baseline 2D](https://github.com/votecoffee/OpenCVDataflowGUI/issues/17) | **175/175 complete (100%)** on the public checklist. Floating-point EXR and TIFF have cross-reader qualification (S1-125). The optional [native LK bridge](optical-flow-pyramid-audit.md) qualifies reusable image and derivative pyramids (S1-155). | Common inspection workflows run headlessly with examples and validated parameter, pixel-depth, selection and coordinate contracts. Use the binding inventory to evaluate candidate APIs. |
 | 2 | [ML and DNN](https://github.com/votecoffee/OpenCVDataflowGUI/issues/15) | **62/62 complete (100%)** within the tracked checklist. The final item qualifies trained MIT SuperPoint v6 extraction and planar LightGlue matching on controlled CPU examples. | Versioned model and preprocessing fixtures reproduce CPU results. Measure accelerator support on each backend used. |
-| 3 | 3D and calibrated geometry | **77/131 complete (58.8%)** on the public checklist. Depth preparation and sparse sampling (S3-73–S3-75) join the calibrated stereo, rig, pose and reconstruction workflows. Next qualify RGB-D view warping, point-cloud search, sampling and cleanup in [milestone 6](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/6). Continue offline hand-eye work in [milestone 2](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/2). | Held-out targets meet declared geometric tolerances. Recorded sequences demonstrate frame, unit and memory bounds. Live robot pose exchange follows offline geometry and acquisition timestamp validation. |
+| 3 | 3D and calibrated geometry | **78/131 complete (59.5%)** on the public checklist. Depth preparation, sparse sampling and RGB-D view warping (S3-73–S3-76) join the calibrated stereo, rig, pose and reconstruction workflows. Next qualify point-cloud search, sampling and cleanup in [milestone 6](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/6). Continue offline hand-eye work in [milestone 2](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/2). | Held-out targets meet declared geometric tolerances. Recorded sequences demonstrate frame, unit and memory bounds. Live robot pose exchange follows offline geometry and acquisition timestamp validation. |
 | 4 | Contrib expansion | Select extra-module tools by workflow value, starting with segmentation, texture, restoration and specialized feature or motion methods from the [coverage backlog](opencv-coverage.md). | Each selected tool has a qualified Python path on a supported build and ships with a CPU fixture, example and documented limits. |
 | 5 | Application-specific ToolBlocks | Package reusable tray orientation, conveyor pick selection, depth-assisted bin picking, surface and bead inspection, OCR/code grading, color checks and robot-frame measurements. | Each package has documented ports and calibration assumptions, known-good and known-bad validation sets, and repeatable ticket verdicts and reasons. Hardware-dependent acceptance is tracked separately. |
 
