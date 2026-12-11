@@ -26,6 +26,12 @@ from saturation-filtered or selected neutral patches in 8-bit and 16-bit charts.
 [Fast global smoother](fast_global_smoother/README.md) compares self-guided
 and registered-guide filtering with a controlled noisy edge.
 
+[Joint bilateral filtering](joint_bilateral_filter/README.md) uses a registered
+8-bit guide to preserve a faint stripe in a noisy 16-bit image.
+
+[Rolling guidance filtering](rolling_guidance_filter/README.md) compares one
+and four passes on a textured plate with a cutout.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 

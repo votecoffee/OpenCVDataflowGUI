@@ -343,6 +343,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Generalized Hough matching](<opencv tools/generalized_hough/README.md>) | Locate two copies of a template shape, then restrict the search results to a region. |
 | [Gram matrix](<opencv tools/gram_matrix/README.md>) | Compute feature covariance and reuse the learned offset for a new batch. |
 | [Fast global smoother](<opencv tools/fast_global_smoother/README.md>) | Compare self-guided and registered-guide smoothing on a noisy edge target, including region-limited output. |
+| [Joint bilateral filter](<opencv tools/joint_bilateral_filter/README.md>) | Use a registered 8-bit color guide to preserve faint features on a noisy 16-bit target. |
+| [Rolling guidance filter](<opencv tools/rolling_guidance_filter/README.md>) | Compare successive passes that suppress fine texture while preserving the plate outline and cutout. |
 | [Guided edge-preserving filter](<opencv tools/guided_filter/README.md>) | Smooth a noisy image while preserving its main intensity edge. |
 | [Hand–eye calibration](<opencv tools/hand_eye_calibration/README.md>) | Fit a robot-mounted camera from paired poses and compose its pose in the robot base frame. |
 | [Robot-world and hand–eye](<opencv tools/robot_world/README.md>) | Jointly recover the mount and station poses for fixed and robot-mounted cameras, then verify on held-out target images. |
