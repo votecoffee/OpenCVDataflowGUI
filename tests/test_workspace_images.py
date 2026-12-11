@@ -13,7 +13,7 @@ import pytest
 from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QPainterPathStroker, QWheelEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QFileDialog, QPushButton
+from PySide6.QtWidgets import QFileDialog, QPushButton, QSplitter
 
 from opencv_dataflow.app import MainWindow
 from opencv_dataflow.blocks import ImageFile, builtin_registry, demo_graph
@@ -296,7 +296,8 @@ def test_viewport_overview_navigation_and_initial_view_is_clean(app):
     assert window.view.transform().m11() < 0.2
     overview = window.view.overview
     assert overview.isVisible()
-    workspace = window.centralWidget()
+    workspace = window.view.parentWidget()
+    assert isinstance(workspace, QSplitter)
     for width, sizes in ((1500, [210, 940]), (1200, [180, 540])):
         window.resize(width, 920)
         workspace.setSizes(sizes)

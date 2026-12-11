@@ -1990,7 +1990,7 @@ class MainWindow(QMainWindow):
         self.production_timer.start()
         self.refresh_production()
         self.statusBar().showMessage("Demo ready · Run once to inspect two shapes")
-        QTimer.singleShot(0, self.view.restore_view)
+        QTimer.singleShot(0, self.view, self.view.restore_view)
 
     def select_block(self, block):
         if self.block_editor is not None:

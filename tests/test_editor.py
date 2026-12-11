@@ -9,7 +9,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import cv2
 import numpy as np
 import pytest
-from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QFont, QHelpEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
@@ -44,6 +44,17 @@ def pump_until(app, predicate, seconds=8):
             return
         QTest.qWait(10)
     raise AssertionError("Qt condition timed out")
+
+
+def test_pending_view_restore_is_cancelled_when_the_window_is_deleted(app, monkeypatch):
+    calls = []
+    monkeypatch.setattr(CanvasView, "restore_view", lambda view: calls.append(view))
+    window = MainWindow()
+    window.close()
+    window.deleteLater()
+    QCoreApplication.sendPostedEvents(window, QEvent.Type.DeferredDelete)
+    app.processEvents()
+    assert not calls
 
 
 def test_live_results_debounce_use_captured_input_and_leave_configuration_untouched(
@@ -1441,7 +1452,7 @@ def test_file_menu_opens_example_from_disk(app, monkeypatch):
     file_menu = window.menuBar().actions()[0].menu()
     entries = {action.text(): action for action in file_menu.actions()}
     try:
-        assert all("example" not in name.lower() for name in entries)
+        assert [name for name in entries if "example" in name.lower()] == ["Browse examples…"]
         assert "Load demo" not in entries
         assert "Load starter inspection" not in entries
         monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, **k: (str(project), ""))

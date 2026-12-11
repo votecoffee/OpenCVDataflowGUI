@@ -639,6 +639,13 @@ despite an eight-level brightness change. Selected contrib coverage reaches
 **31/102 (30.4%)** and overall coverage **399/470 (84.9%)**.
 [DAISY descriptors](<../examples/opencv tools/daisy_descriptors/README.md>)
 
+The 62-module regression checkpoint ran 987 cases across vision,
+project persistence, runtime, plugins and the offscreen editor. It passed
+984 cases and found three stale test expectations for Windows line endings,
+the example browser and the workspace splitter. All three passed after
+correction. The checkpoint also added coverage for closing the editor before
+its queued viewport restoration.
+
 **Multi-output super-resolution (S2-58)** adds `ml.super_resolution_multi` using
 the unchanged pinned Apache-2 LapSRN x8 export. One Classic CPU named DNN forward
 delivers requested 2×/4×/8× heads. Ordered two/three-image groups, per-scale ports
