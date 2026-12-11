@@ -1182,6 +1182,20 @@ Input `transform` — Rigid source-optical to target-optical pose, in meters or 
 | `emit_region` | `true` | Encode the exact target mask as a reusable scanline region. |
 | `maximum_region_runs` | `100000` | Value must be a whole number between 1 and 1e+06. Bound the exact region encoding. |
 
+## Camera rotation homography (`3d.rotation_homography`)
+
+3D vision / Camera models
+
+Inputs: `source_camera` (data), `target_camera` (data), `source_to_target` (data).
+
+Input `source_camera` — Pinhole model for the undistorted moving view.
+
+Input `target_camera` — Pinhole model for the undistorted reference view.
+
+Input `source_to_target` — Rigid pose that rotates source camera rays into the target frame. The two optical centers must coincide.
+
+No configurable algorithm parameters.
+
 ## Separate support plane and foreground (`3d.separate_depth_plane`)
 
 3D vision / RGB-D

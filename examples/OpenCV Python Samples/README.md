@@ -62,5 +62,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Watershed from distance peaks](watershed_from_distance_peaks/README.md) | Split three touching shapes and inspect the distance map, seed markers, and final labels. |
 | [Robust line fitting with outliers](robust_line_fit/README.md) | Compare all six native line fits on one fixed set of 100 observations. |
 | [Part orientation with contour PCA](contour_pca_orientation/README.md) | Compare boundary-sample axes, withhold ambiguous orientation, and align a region to a stable pose. |
+| [Panorama from calibrated rotation](calibrated_rotation_panorama/README.md) | Compose known camera rotations, solve the pixel homography, and stitch two views. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

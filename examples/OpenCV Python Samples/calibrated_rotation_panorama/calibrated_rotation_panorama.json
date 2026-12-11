@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "center",
+      "type": "input.file",
+      "name": "Reference camera image",
+      "parameters": {
+        "path": "../../opencv tools/rotating_panorama/assets/center.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        -50
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "right",
+      "type": "input.file",
+      "name": "View rotated 36\u00b0 right",
+      "parameters": {
+        "path": "../../opencv tools/rotating_panorama/assets/right.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        210
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": null
+      }
+    },
+    {
+      "id": "compare",
+      "type": "cv.join_images",
+      "name": "Calibrated views side by side",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 50,
+        "fill_value": 0.0
+      },
+      "position": [
+        350,
+        -85
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "right_intrinsics",
+      "type": "3d.camera",
+      "name": "Moving camera \u00b7 pinhole",
+      "parameters": {
+        "fx": 420.0,
+        "fy": 420.0,
+        "cx": 240.0,
+        "cy": 180.0,
+        "width": 480,
+        "height": 360,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "right"
+      },
+      "position": [
+        335,
+        445
+      ],
+      "exposed_inputs": [
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "world_to_right",
+      "type": "3d.pose",
+      "name": "World into right camera",
+      "parameters": {
+        "rvec": [
+          0,
+          -0.6283185307179586,
+          0
+        ],
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "source_frame": "world",
+        "target_frame": "right",
+        "units": "m"
+      },
+      "position": [
+        335,
+        755
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "center_intrinsics",
+      "type": "3d.camera",
+      "name": "Reference camera \u00b7 pinhole",
+      "parameters": {
+        "fx": 420.0,
+        "fy": 420.0,
+        "cx": 240.0,
+        "cy": 180.0,
+        "width": 480,
+        "height": 360,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "center"
+      },
+      "position": [
+        645,
+        445
+      ],
+      "exposed_inputs": [
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "world_to_center",
+      "type": "3d.pose",
+      "name": "World into center camera",
+      "parameters": {
+        "rvec": [
+          0,
+          0.0,
+          0
+        ],
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "source_frame": "world",
+        "target_frame": "center",
+        "units": "m"
+      },
+      "position": [
+        645,
+        755
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "invert",
+      "type": "3d.compose",
+      "name": "Invert world-to-moving rotation",
+      "parameters": {
+        "operation": "inverse"
+      },
+      "position": [
+        960,
+        750
+      ],
+      "exposed_inputs": [
+        "first",
+        "second"
+      ],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "relative",
+      "type": "3d.compose",
+      "name": "Compose moving into reference rotation",
+      "parameters": {
+        "operation": "compose"
+      },
+      "position": [
+        1270,
+        750
+      ],
+      "exposed_inputs": [
+        "first",
+        "second"
+      ],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "homography",
+      "type": "3d.rotation_homography",
+      "name": "Convert calibrated rotation to pixel warp",
+      "parameters": {},
+      "position": [
+        1580,
+        445
+      ],
+      "exposed_inputs": [
+        "source_camera",
+        "target_camera",
+        "source_to_target"
+      ],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "stitch",
+      "type": "cv.stitch_image_pair",
+      "name": "Stitch with reference pixels preferred",
+      "parameters": {
+        "transform_source": "shared_frame",
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "interpolation": "linear",
+        "blend": "prefer_a",
+        "multiband_backend": "float64",
+        "multiband_bands": 4,
+        "multiband_native_weights": "float32",
+        "seam_cost": "color_gradient",
+        "seam_resolution": "auto",
+        "seam_terminal_cost": 10000.0,
+        "seam_bad_region_penalty": 1000.0,
+        "min_overlap_pixels": 500,
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1900,
+        115
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b",
+        "transform",
+        "mask_a",
+        "region_a",
+        "mask_b",
+        "region_b"
+      ],
+      "exposed_outputs": [
+        "image",
+        "coverage",
+        "overlap",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture",
+      "description": "Adapted from OpenCV's rotating-camera homography tutorial (Apache-2.0). Uses two of the repository's synthetic pinhole views.",
+      "parameters": {},
+      "position": [
+        0,
+        -365
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "center",
+      "output": "ticket",
+      "target": "right",
+      "input": "ticket"
+    },
+    {
+      "source": "center",
+      "output": "image",
+      "target": "compare",
+      "input": "image_a"
+    },
+    {
+      "source": "right",
+      "output": "image",
+      "target": "compare",
+      "input": "image_b"
+    },
+    {
+      "source": "world_to_right",
+      "output": "transform",
+      "target": "invert",
+      "input": "first"
+    },
+    {
+      "source": "invert",
+      "output": "transform",
+      "target": "relative",
+      "input": "first"
+    },
+    {
+      "source": "world_to_center",
+      "output": "transform",
+      "target": "relative",
+      "input": "second"
+    },
+    {
+      "source": "right_intrinsics",
+      "output": "camera",
+      "target": "homography",
+      "input": "source_camera"
+    },
+    {
+      "source": "center_intrinsics",
+      "output": "camera",
+      "target": "homography",
+      "input": "target_camera"
+    },
+    {
+      "source": "relative",
+      "output": "transform",
+      "target": "homography",
+      "input": "source_to_target"
+    },
+    {
+      "source": "center",
+      "output": "image",
+      "target": "stitch",
+      "input": "image_a"
+    },
+    {
+      "source": "right",
+      "output": "image",
+      "target": "stitch",
+      "input": "image_b"
+    },
+    {
+      "source": "homography",
+      "output": "transform",
+      "target": "stitch",
+      "input": "transform"
+    }
+  ]
+}

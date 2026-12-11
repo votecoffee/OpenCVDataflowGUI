@@ -730,6 +730,7 @@ def builtin_registry():
     from .frequency_response import MeasureFrequencyResponse
     from .generalized_hough import FindGuilTemplate, FindHoughTemplate
     from .geometry3d import GEOMETRY3D_BLOCKS
+    from .rotation_homography import RotationHomography
     from .gram_matrix import GramMatrix
     from .gray_level_cooccurrence import GrayLevelCooccurrence
     from .hand_eye import HandEyeCalibration
@@ -1331,6 +1332,7 @@ def builtin_registry():
         *DISK_BLOCKS,
         *ALIKED_BLOCKS,
         *GEOMETRY3D_BLOCKS,
+        RotationHomography,
         PlanarPoseHypotheses,
         MakeLandmarkView,
         ReconstructSparseViews,

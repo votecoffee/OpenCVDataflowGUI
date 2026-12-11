@@ -8,6 +8,12 @@ The [eight projects](<../examples/opencv tools/rotating_panorama/README.md>) sho
 unordered overlap, input reordering, rejected and partial components, masks,
 high-depth pixels and a contradictory view.
 
+When the relative rotation and intrinsics are already known,
+`3d.rotation_homography` computes the moving-to-reference pixel warp.
+The [calibrated rotation project](<../examples/OpenCV Python Samples/calibrated_rotation_panorama/README.md>)
+uses it with `cv.stitch_image_pair` to produce a perspective mosaic.
+Both grids must be undistorted and share one optical center.
+
 ## Sources and registration
 
 Connect a `flow.batch` group to Views. Sources must have matching pixel depth,
