@@ -44,13 +44,15 @@ def test_video_source_resumes_without_open_handle_and_stops_at_eof(clip):
             assert result.outputs["image"].shape == (40, 60)
             assert result.outputs["image"].mean() == pytest.approx(20 + index * 30, abs=3)
             info = result.outputs["info"]
-            assert info["frame_index"] == index
+            assert info["frame_index"] == result.outputs["frame_index"] == index
             assert info["timestamp_ms"] == pytest.approx(index * 100)
             assert result.payloads["image"]["video_frame"] == info
             assert result.payloads["image"]["spatial"]["image_size"] == [60, 40]
             assert result.outputs["ticket"]["value"] == f"source.avi#{index:06d}"
         assert resume.exhausted
-        assert resume.execute({}).outputs["image"] is NO_VALUE
+        exhausted = resume.execute({}).outputs
+        assert exhausted["image"] is NO_VALUE
+        assert exhausted["frame_index"] is NO_VALUE
     finally:
         source.close()
         resume.close()

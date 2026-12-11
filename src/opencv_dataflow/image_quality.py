@@ -57,24 +57,32 @@ class CompareImageQuality(Block):
         "threshold": "Minimum for SSIM/PSNR, maximum for error metrics.",
         "peak_value": "Maximum sample value for PSNR. Default is 255 for uint8 images.",
     }
+    output_help = {
+        "measurements": "Metric, scalar value and units. SSIM also reports named channel means."
+    }
 
     def process(self, inputs):
         a, b = matching_images(inputs)
-        selected = selection_mask(
+        mask = selection_mask(
             inputs, a, match_mask_frame=self.parameters["mask_alignment"] == "same_frame"
         )
-        selected = selected != 0 if selected is not None else None
+        selected = mask != 0 if mask is not None else None
         if selected is not None and not selected.any():
             raise ValueError("Quality comparison requires at least one selected pixel")
         metric = self.parameters["metric"]
         quality_map = NO_VALUE
+        measurements = {}
         if metric == "ssim":
             if a.dtype != np.uint8:
                 raise ValueError("OpenCV SSIM uses an 8-bit scale. Convert both inputs to uint8.")
             _, quality_map = cv2.quality.QualitySSIM_compute(a, b)
             quality_map = quality_map.astype(np.float32)
-            samples = quality_map if selected is None else quality_map[selected]
-            value = float(np.mean(samples, dtype=np.float64))
+            channels = (
+                ("gray",) if a.ndim == 2 else ("blue", "green", "red", "alpha")[: a.shape[2]]
+            )
+            scores = cv2.mean(quality_map, mask=mask)[: len(channels)]
+            value = sum(scores) / len(scores)
+            measurements["channels"] = dict(zip(channels, scores, strict=True))
         elif metric == "mse":
             _, quality_map = cv2.quality.QualityMSE_compute(a, b)
             samples = quality_map if selected is None else quality_map[selected]
@@ -110,7 +118,7 @@ class CompareImageQuality(Block):
         return Result(
             {
                 "value": value,
-                "measurements": {"metric": metric, "value": value, "units": units},
+                "measurements": {"metric": metric, "value": value, "units": units, **measurements},
                 "map": quality_map,
             },
             graphics=graphics,

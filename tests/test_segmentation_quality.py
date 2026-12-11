@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from opencv_dataflow.blocks import builtin_registry
+from opencv_dataflow.images import ImageArray
 from opencv_dataflow.payloads import NO_VALUE, ValuePacket, frame
 
 
@@ -62,6 +63,39 @@ def test_quality_defect_and_selection(metric):
     masked = block.execute({"image_a": reference, "image_b": sample, "mask": selection})
     assert masked is not None, block.error
     assert masked.passed
+    if metric == "ssim":
+        assert set(masked.outputs["measurements"]["channels"]) == {"gray"}
+
+
+@pytest.mark.parametrize("encoding", ["rgb", "rgba"])
+def test_ssim_reports_selected_color_channels(encoding):
+    reference = np.full((24, 36, len(encoding)), 100, np.uint8)
+    sample = reference.copy()
+    sample[:, 14:24, 0] = 180
+    sample[:, 24:, 2] = 40
+    if encoding == "rgba":
+        sample[:, :14, 3] = 60
+    mask = np.zeros(reference.shape[:2], np.uint8)
+    mask[:, :14] = 255
+    block = builtin_registry().create("inspect.image_quality")
+    result = block.execute(
+        {
+            "image_a": ImageArray(reference, encoding),
+            "image_b": ImageArray(sample, encoding),
+            "mask": mask,
+        }
+    )
+    assert result is not None, block.error
+    channels = result.outputs["measurements"]["channels"]
+    order = ("blue", "green", "red", "alpha")[: len(encoding)]
+    assert tuple(channels) == order
+    expected = []
+    for channel in order:
+        index = encoding.index(channel[0])
+        _, plane = cv2.quality.QualitySSIM_compute(reference[..., index], sample[..., index])
+        expected.append(plane[mask > 0].mean(dtype=np.float64))
+    np.testing.assert_allclose(list(channels.values()), expected, atol=1e-7)
+    assert result.outputs["value"] == pytest.approx(np.mean(expected))
 
 
 @pytest.mark.parametrize("mode", ["rectangle", "binary_mask", "labels"])

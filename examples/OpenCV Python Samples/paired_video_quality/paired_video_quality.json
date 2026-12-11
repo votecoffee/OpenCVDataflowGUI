@@ -1,0 +1,379 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV video quality tutorial",
+      "description": "Adapted from OpenCV video-input-psnr-ssim.py (Apache-2.0). The bundled reference and candidate clips are synthetic (MIT). Run all and open side-by-side results to review blue-channel bias, blur, and recovery.",
+      "position": [
+        0,
+        -220
+      ],
+      "parameters": {},
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "input.video_file",
+      "name": "Reference video",
+      "description": "",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "path": "assets/reference.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "frame_index"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "reference_index",
+      "type": "flow.ticket",
+      "name": "Reference frame index",
+      "description": "Use the decoder index to match the corresponding frame in the other recording.",
+      "position": [
+        325,
+        0
+      ],
+      "parameters": {
+        "mode": "external",
+        "value": 1
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "value",
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "value"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "candidate",
+      "type": "input.video_file",
+      "name": "Candidate video",
+      "description": "",
+      "position": [
+        0,
+        245
+      ],
+      "parameters": {
+        "path": "assets/candidate.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "frame_index"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "candidate_index",
+      "type": "flow.ticket",
+      "name": "Candidate frame index",
+      "description": "Use the decoder index to match the corresponding frame in the other recording.",
+      "position": [
+        325,
+        245
+      ],
+      "parameters": {
+        "mode": "external",
+        "value": 1
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "value",
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "value"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "pairs",
+      "type": "flow.join",
+      "name": "Join matching frame indices",
+      "description": "",
+      "position": [
+        635,
+        110
+      ],
+      "parameters": {
+        "branches": 2,
+        "max_pending": 64,
+        "max_bytes_mb": 128.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "branch_1",
+        "branch_2"
+      ],
+      "exposed_outputs": [
+        "branch_1",
+        "branch_2"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "psnr",
+      "type": "inspect.image_quality",
+      "name": "Whole-frame PSNR (dB)",
+      "description": "Mark a pair below 30 dB as failed and measure channel similarity on that pair.",
+      "position": [
+        950,
+        -110
+      ],
+      "parameters": {
+        "metric": "psnr",
+        "mask_alignment": "same_frame",
+        "check_threshold": true,
+        "threshold": 30.0,
+        "peak_value": 255.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "gate",
+      "type": "flow.case",
+      "name": "Inspect pairs below 30 dB",
+      "description": "Send the reference to SSIM only when PSNR is below 30 dB. If you change the trigger, update the PSNR threshold too.",
+      "position": [
+        1270,
+        -100
+      ],
+      "parameters": {
+        "path": "ticket.value",
+        "cases": [
+          30
+        ],
+        "comparison": "less_than",
+        "modulo": 0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "value",
+        "selector"
+      ],
+      "exposed_outputs": [
+        "case_1"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "ssim",
+      "type": "inspect.image_quality",
+      "name": "SSIM by B, G and R channel",
+      "description": "Read the Measurements output for B/G/R means from the local similarity map.",
+      "position": [
+        1585,
+        0
+      ],
+      "parameters": {
+        "metric": "ssim",
+        "mask_alignment": "same_frame",
+        "check_threshold": false,
+        "threshold": 0.95,
+        "peak_value": 255.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": "map"
+    },
+    {
+      "id": "panels",
+      "type": "cv.join_images",
+      "name": "Reference left, candidate right",
+      "description": "",
+      "position": [
+        970,
+        290
+      ],
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 24
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show paired frame in filmstrip",
+      "description": "",
+      "position": [
+        1290,
+        290
+      ],
+      "parameters": {
+        "priority": 0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "reference_index",
+      "input": "value"
+    },
+    {
+      "source": "reference",
+      "output": "frame_index",
+      "target": "reference_index",
+      "input": "ticket"
+    },
+    {
+      "source": "candidate",
+      "output": "image",
+      "target": "candidate_index",
+      "input": "value"
+    },
+    {
+      "source": "candidate",
+      "output": "frame_index",
+      "target": "candidate_index",
+      "input": "ticket"
+    },
+    {
+      "source": "reference_index",
+      "output": "value",
+      "target": "pairs",
+      "input": "branch_1"
+    },
+    {
+      "source": "candidate_index",
+      "output": "value",
+      "target": "pairs",
+      "input": "branch_2"
+    },
+    {
+      "source": "pairs",
+      "output": "branch_1",
+      "target": "psnr",
+      "input": "image_a"
+    },
+    {
+      "source": "pairs",
+      "output": "branch_2",
+      "target": "psnr",
+      "input": "image_b"
+    },
+    {
+      "source": "pairs",
+      "output": "branch_1",
+      "target": "panels",
+      "input": "image_a"
+    },
+    {
+      "source": "pairs",
+      "output": "branch_2",
+      "target": "panels",
+      "input": "image_b"
+    },
+    {
+      "source": "pairs",
+      "output": "branch_1",
+      "target": "gate",
+      "input": "value"
+    },
+    {
+      "source": "psnr",
+      "output": "value",
+      "target": "gate",
+      "input": "selector"
+    },
+    {
+      "source": "gate",
+      "output": "case_1",
+      "target": "ssim",
+      "input": "image_a"
+    },
+    {
+      "source": "pairs",
+      "output": "branch_2",
+      "target": "ssim",
+      "input": "image_b"
+    },
+    {
+      "source": "panels",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

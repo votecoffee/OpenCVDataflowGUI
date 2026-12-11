@@ -193,6 +193,22 @@ def test_buffers_fail_closed_on_limit(kind, inputs):
     assert not block.runtime["pending"]
 
 
+def test_case_select_waits_for_a_connected_selector():
+    registry, graph = builtin_registry(), Graph()
+    source = graph.add(registry.create("input.demo"))
+    selector = graph.add(registry.create("flow.case", parameters={"cases": [1]}))
+    router = graph.add(registry.create("flow.case", parameters={"cases": [1, 2]}))
+    graph.connect(source.id, "ticket", selector.id, "value")
+    graph.connect(selector.id, "case_1", router.id, "selector")
+    graph.connect(source.id, "image", router.id, "value")
+
+    graph.run()
+    assert router.current_emissions["case_1"]
+    graph.run()
+    assert router.state == "inactive"
+    assert not router.current_emissions
+
+
 def test_case_select_executes_only_selected_branch_and_merge_fifo():
     r, graph = builtin_registry(), Graph()
     source = graph.add(r.create("input.demo"))

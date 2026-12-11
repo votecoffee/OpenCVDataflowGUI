@@ -82,5 +82,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Replay ChArUco board detection and pose](charuco_board_pose_replay/README.md) | Inspect marker and corner IDs, pose axes, and ticket results through board loss and recovery. |
 | [Filter video with a Laplacian pyramid](laplacian_video_filtering/README.md) | Compare four detail and coarse gain settings on the same ticketed video frame. |
 | [Track two planar targets in a video](planar_target_tracking/README.md) | Track two taught outlines through perspective change, occlusion, loss, and reacquisition. |
+| [Compare two videos with PSNR and SSIM](paired_video_quality/README.md) | Pair recordings by frame index and measure SSIM by channel below 30 dB. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

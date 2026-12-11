@@ -40,7 +40,10 @@ def video_path(block):
 class VideoFile(ReplaySource):
     type_id, title, category = "input.video_file", "Video file", "Input"
     block_type, subtype = "Input", "Video"
-    outputs = (Port("image"), Port("info", "data"))
+    outputs = (Port("image"), Port("info", "data"), Port("frame_index", "integer", required=False))
+    output_help = {
+        "frame_index": "Zero-based decoded frame index, before stride. Repeats if the file loops."
+    }
     defaults = {
         "path": "",
         "path_base": "working_directory",
@@ -202,7 +205,10 @@ class VideoFile(ReplaySource):
     def process(self, inputs):
         state = self._sequence
         if state["selected"] is None:
-            return Result({"image": NO_VALUE, "info": NO_VALUE}, message="No video frame available")
+            return Result(
+                {"image": NO_VALUE, "info": NO_VALUE, "frame_index": NO_VALUE},
+                message="No video frame available",
+            )
         p = self.parameters
         index = state["next"]
         try:
@@ -229,7 +235,7 @@ class VideoFile(ReplaySource):
             state["finished"] = True
             raise
         return Result(
-            {"image": output, "info": info},
+            {"image": output, "info": info, "frame_index": index},
             payloads={
                 "image": {
                     "video_frame": info,

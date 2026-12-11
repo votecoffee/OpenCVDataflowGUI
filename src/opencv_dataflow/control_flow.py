@@ -250,7 +250,10 @@ class SelectEntry(FlowBlock):
 
 class CaseSelect(FlowBlock):
     type_id, title = "flow.case", "Case select"
-    inputs = (Port("value", "any"), Port("selector", "data", required=False))
+    inputs = (
+        Port("value", "any"),
+        Port("selector", "data", required=False, required_when_connected=True),
+    )
     outputs = (*tuple(Port(f"case_{i}", "any") for i in range(1, 5)), Port("default", "any"))
     defaults = {"path": "ticket.value", "cases": [0, 1, 2, 3], "comparison": "equals", "modulo": 0}
     parameter_choices = {"comparison": ("equals", "less_than", "greater_than", "range")}
