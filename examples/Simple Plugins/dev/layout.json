@@ -201,6 +201,15 @@
     ],
     "deflectometry": [
       {
+        "folder": "portable_phase",
+        "projects": [
+          "analytic_change.json",
+          "analytic_clean.json",
+          "analytic_missing.json",
+          "sofast_self_review.json"
+        ]
+      },
+      {
         "folder": "repeatability",
         "projects": [
           "heldout_good.json",

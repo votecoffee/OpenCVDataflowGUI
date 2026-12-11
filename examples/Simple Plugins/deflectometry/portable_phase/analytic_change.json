@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "deflect",
+      "type": "image.simple_deflectometry",
+      "name": "SimpleDeflectometry",
+      "description": "Exact completed reference/inspection pattern evidence. Wrapped phase only; no measured shape.",
+      "parameters": {
+        "recipe_path": "assets/analytic/c68618b1b1564169e6c371a778d43ef8ecc6539f2123b80e51f76874790369fc.sdef",
+        "sha256": "c68618b1b1564169e6c371a778d43ef8ecc6539f2123b80e51f76874790369fc",
+        "source": "capture archive",
+        "render_graphics": true,
+        "capture_archive_path": "assets/analytic/analytic_change.sdp",
+        "capture_archive_sha256": "818dad59ec3b379b2ff5191288c4d8600946efd50f8e26d5634f5c1a5169b402"
+      },
+      "position": [
+        450,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "capture"
+      ],
+      "exposed_outputs": [
+        "image",
+        "maps",
+        "report",
+        "coverage",
+        "count",
+        "changed_pixels",
+        "overlay",
+        "overview"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    }
+  ],
+  "connections": []
+}
