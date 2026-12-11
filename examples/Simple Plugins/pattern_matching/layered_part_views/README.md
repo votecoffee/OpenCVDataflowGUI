@@ -168,6 +168,9 @@ same order on both crops. Their approximate crop coordinates are below.
 Select **Use landmark datum** to move the teaching pose near the
 generated datum at (53, 55). **Preview parallax capture…** shows tracking
 with the corrected alignment before you add or replace a capture.
+To keep the reference landmarks for later, clear the temporary **Seed**,
+select **Stage recipe**, and apply the configuration. The reference
+points reappear in the landmark editor after **Save As** and reopening.
 
 ## Replay the captured-view comparison
 
