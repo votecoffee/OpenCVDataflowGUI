@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Track a rotating marker through missing observations",
+      "description": "Adapted from OpenCV kalman.py (Apache-2.0). The fixture is synthetic (MIT). The dim cross marks ground truth. The bright marker is measured, with three hidden frames and one outlier.",
+      "position": [
+        0,
+        -280
+      ],
+      "node_size": "large",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "video",
+      "type": "input.video_file",
+      "name": "Replay the rotating dial",
+      "description": "",
+      "position": [
+        0,
+        115
+      ],
+      "node_size": "large",
+      "parameters": {
+        "path": "assets/rotating_marker.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "mask",
+      "type": "cv.threshold",
+      "name": "Select the bright marker",
+      "description": "",
+      "position": [
+        320,
+        115
+      ],
+      "node_size": "large",
+      "parameters": {
+        "value": 220.0,
+        "invert": false,
+        "max_value": 255.0,
+        "mode": "binary"
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "observe",
+      "type": "region.measure",
+      "name": "Read the marker centroid",
+      "description": "",
+      "position": [
+        640,
+        115
+      ],
+      "node_size": "large",
+      "parameters": {
+        "min_area": 0,
+        "max_area": 0,
+        "min_coverage": 0.0,
+        "max_coverage": 1.0
+      },
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "centroid",
+        "area"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "track",
+      "type": "sequence.track_rotary_angle",
+      "name": "Filter and predict rotary angle",
+      "description": "",
+      "position": [
+        960,
+        115
+      ],
+      "node_size": "large",
+      "parameters": {
+        "warmup": 2,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0.0,
+        "observation_format": "centroid",
+        "period": "360",
+        "pivot": [
+          120,
+          102
+        ],
+        "dt_seconds": 0.1,
+        "measurement_sigma_degrees": 5.4,
+        "acceleration_sigma_deg_s2": 10.0,
+        "initial_velocity_deg_s": 0.0,
+        "initial_velocity_sigma_deg_s": 100.0,
+        "maximum_innovation_degrees": 32.0,
+        "max_missed": 3,
+        "display_radius": 72
+      },
+      "exposed_inputs": [
+        "image",
+        "observation"
+      ],
+      "exposed_outputs": [
+        "angle_degrees",
+        "predicted_angle_degrees",
+        "forecast_angle_degrees",
+        "velocity_deg_s",
+        "pose",
+        "overlay",
+        "report",
+        "status"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review the estimate by frame",
+      "description": "",
+      "position": [
+        1325,
+        115
+      ],
+      "node_size": "large",
+      "parameters": {
+        "priority": 0
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "video",
+      "output": "image",
+      "target": "mask",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "observe",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "observe",
+      "input": "mask"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "track",
+      "input": "image"
+    },
+    {
+      "source": "observe",
+      "output": "centroid",
+      "target": "track",
+      "input": "observation"
+    },
+    {
+      "source": "track",
+      "output": "overlay",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

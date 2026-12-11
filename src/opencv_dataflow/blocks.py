@@ -770,6 +770,7 @@ def builtin_registry():
     from .image_statistics import ImageSummaryStatistics
     from .image_stitching import StitchImagePair
     from .image_tracking import TrackImageParts
+    from .rotary_tracking import TrackRotaryAngle
     from .image_validity import CheckImageValidity, ReplaceNonfiniteSamples
     from .input_shifts import INPUT_SHIFT_BLOCKS
     from .instance_segmentation import INSTANCE_BLOCKS
@@ -1102,6 +1103,7 @@ def builtin_registry():
         EstimateMotionBlur,
         EstimateScanlineMotion,
         TrackImageParts,
+        TrackRotaryAngle,
         DescribeBoxAppearance,
         ResampleImageProfile,
         *REFRESH_TRACKING_BLOCKS,

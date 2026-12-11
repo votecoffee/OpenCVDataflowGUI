@@ -68,6 +68,7 @@ BINDINGS = {
         "KalmanFilter calcOpticalFlowPyrLK goodFeaturesToTrack estimateAffinePartial2D"
     ),
     "sequence.track_image": "KalmanFilter KalmanFilter.predict KalmanFilter.correct",
+    "sequence.track_rotary_angle": "KalmanFilter KalmanFilter.predict KalmanFilter.correct",
     "inspect.scanline_motion": "goodFeaturesToTrack calcOpticalFlowPyrLK",
     "sequence.restore_neighbors": "Sobel GaussianBlur blur boxFilter erode dilate",
     "sequence.replay_trajectory": "warpAffine",

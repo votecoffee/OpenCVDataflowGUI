@@ -41,7 +41,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [snippets/fitline.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/fitline.py) | [Robust line fitting with outliers](robust_line_fit/README.md) |
 | [snippets/houghcircles.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/houghcircles.py) | [Resolve closely spaced circle centers](hough_circle_spacing/README.md) |
 | [snippets/houghlines.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/houghlines.py) | [Measure a broken grid with Hough lines](hough_broken_grid/README.md) |
-| [snippets/kalman.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/kalman.py) | Pending |
+| [snippets/kalman.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/kalman.py) | [Track a rotating marker with Kalman prediction](kalman_rotary_tracking/README.md) |
 | [snippets/kmeans.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/kmeans.py) | [Compare K-means fits on five point clouds](kmeans_sample_clouds/README.md) |
 | [snippets/laplace.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/laplace.py) | [Compare smoothing before Laplacian on video](laplacian_video_edges/README.md) |
 | [snippets/lk_track.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/lk_track.py) | [Trace Lucas–Kanade points through an occlusion](lk_track_trails/README.md) |
