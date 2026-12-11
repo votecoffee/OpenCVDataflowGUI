@@ -32,6 +32,10 @@ and registered-guide filtering with a controlled noisy edge.
 [Rolling guidance filtering](rolling_guidance_filter/README.md) compares one
 and four passes on a textured plate with a cutout.
 
+[Extended inpainting](extended_inpainting/README.md) compares three repairs against a known periodic texture and identifies the estimated pixels.
+
+[DCT denoising](dct_denoising/README.md) checks noise reduction and edge retention using whole-frame and circle-limited writes.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 

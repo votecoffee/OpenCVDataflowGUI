@@ -341,6 +341,8 @@ BINDINGS = {
     "cv.image_arithmetic": "add subtract multiply divide min max absdiff",
     "cv.image_pyramid": "pyrDown",
     "cv.in_range": "inRange",
+    "cv.dct_denoise": "xphoto.dctDenoising",
+    "cv.extended_inpaint": "xphoto.inpaint",
     "cv.inpaint": "inpaint",
     "cv.insert_channel": "insertChannel",
     "cv.mean_shift_filter": "pyrMeanShiftFiltering",
