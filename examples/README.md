@@ -246,6 +246,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Compare OBJ and PLY point-cloud interchange](<custom tools/cloud_obj_interchange/README.md>) | Both encodings recover the same 12 ordered XYZ, normal and color rows in the folded-coupon frame. |
 | [Compare OBJ and PLY triangle meshes](<custom tools/mesh_interchange/README.md>) | Both encodings recover the same four triangles, normals, RGB and texture coordinates. |
 | [Triangle mesh validity and measurement](<custom tools/mesh_validity/README.md>) | Measure a closed box and diagnose its open and nonmanifold controls. |
+| [Mesh simplification for bounded review](<custom tools/mesh_simplification/README.md>) | Reduce a curved panel under a displacement bound while retaining its perimeter, opening and vertex attributes. |
 | [Compare aligned point-cloud dimensions](<custom tools/cloud_dimensional_comparison/README.md>) | Compares 30 matched rows. Review three out-of-tolerance measurements separately from measured extras and missing reference rows. |
 | [Compare a measured scan to a reference mesh](<custom tools/scan_mesh_comparison/README.md>) | Distinguishes two signed deviations, two open-edge measurements and one unsupported scan row. |
 | [Merge registered scans](<custom tools/cloud_scan_merge/README.md>) | Combine three views in one metric frame and inspect eight retained points and their scan provenance. |
@@ -273,6 +274,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Fisheye camera calibration](<opencv tools/fisheye_calibration/README.md>) | Fit a wide-angle camera from eight board views, validate a held-out image and rectify with the fitted profile. |
 | [Omnidirectional camera calibration](<opencv tools/omnidir_calibration/README.md>) | Fit a Mei-model camera, validate a held-out target near the sensor edge and rectify to a perspective grid. |
 | [ChArUco lens calibration](<opencv tools/charuco_lens_calibration/README.md>) | Batch eight target views and fit a lens profile from their visible corners. |
+| [Refine calibration target geometry](<opencv tools/refine_calibration_target/README.md>) | Compare a released warped target with a fixed nominal target on independent views and points. |
 | [Check image samples](<opencv tools/image_validity/README.md>) | Detect a missing depth patch and use the valid-pixel mask to measure the corresponding intensity pixels. |
 | [Check stabilization on a second plane](<opencv tools/stabilization_validation/README.md>) | Detect accumulated drift in a separate inspection region while the background fit still passes. |
 | [Check stabilization on recorded depth variation](<opencv tools/recorded_stabilization_validation/README.md>) | Verify drift rejection and recovery using depth-separated patches in a recorded camera sequence. |

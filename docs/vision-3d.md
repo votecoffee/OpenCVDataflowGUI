@@ -108,6 +108,17 @@ capture declaration and pixel grid before rectifying. Derived lens maps and
 stereo reprojection preserve the selected revision.
 [Setup and runnable examples](calibration-revisions.md)
 
+**Refine calibration target geometry** fits a pinhole lens and shared target
+coordinates with OpenCV's object-release calibration. Supply ordered complete
+observations of one rigid target and assign separate fitting and holdout views.
+Choose the fixed point and a measured baseline from point 0 to set the scale.
+OpenCV locks both anchor positions and the final point's Z coordinate.
+The target output gives the refined XYZ and standard deviations conditional on
+those locks. On each held-out view the block solves pose from a configured
+subset, then scores the remaining points. The fixed-target mode provides
+a nominal-geometry control with the same input and reporting.
+[Warped target and nominal control](<../examples/opencv tools/refine_calibration_target/README.md>)
+
 ## Review sparse stereo correspondences
 
 **Check epipolar correspondences** accepts ordered left and right point
@@ -693,6 +704,19 @@ area and signed volume with the convex hull. The report carries the reason
 whenever volume is unavailable. Enable **Require closed** or **Require volume**
 to use those checks as pass criteria.
 [Mesh validity example](<../examples/custom tools/mesh_validity/README.md>)
+
+**Simplify triangle mesh for review** reduces an oriented manifold mesh toward
+a face budget by contracting interior edges into original vertices. It holds
+every indexed boundary segment in place, including holes and attribute seams.
+Retained vertices carry their original coordinates, RGB, normals and UVs.
+Choose a displacement limit in mesh units or as a fraction of the referenced
+bounding-box diagonal. The vertex correspondence gives a conservative
+two-way surface displacement bound. The block also limits changes to the face
+normals and checks topology before emitting a mesh. If constraints or the
+edge-check limit prevent reaching the face budget, it emits the qualified
+partial result with failed status. Use the original mesh for metrology,
+volume or global self-intersection analysis.
+[Bounded mesh simplification example](<../examples/custom tools/mesh_simplification/README.md>)
 
 **Project mesh to color and depth** renders triangles on a rectified pinhole
 camera grid. It clips near and far surfaces, supports winding-based culling,

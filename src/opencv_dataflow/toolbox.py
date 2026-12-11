@@ -163,7 +163,7 @@ BLOCK_MODULES = {
         "3d.check_epipolar 3d.refine_epipolar 3d.independent_relative_pose "
         "3d.calibration_pose_scene input.opencv_calibration "
         "3d.rectify_uncalibrated_stereo 3d.fisheye_calibrate "
-        "3d.omnidir_calibrate 3d.wide_stereo_calibrate"
+        "3d.omnidir_calibrate 3d.wide_stereo_calibrate calibration.refine_target"
     ),
     "geometry": (
         "inspect.affine inspect.homography collection.clip_lines inspect.find_rectangles "
@@ -252,6 +252,7 @@ _NATIVE_NAMES = {
     "3d.scan_mesh_compare": ("scan to mesh", "closest triangle", "surface deviation"),
     "3d.mesh_project": ("triangleRasterize", "triangleRasterizeColor", "triangleRasterizeDepth"),
     "3d.mesh_inspect": ("mesh validity", "boundaries", "nonmanifold", "surface area", "volume"),
+    "3d.mesh_simplify": ("mesh decimation", "edge collapse", "face budget", "reduction"),
     "3d.mesh_texture": ("triangleRasterizeDepth", "UV", "texture atlas"),
     "input.cloud": ("obj", "ply", "pcd", "loadPointCloud"),
     "output.cloud": ("obj", "ply", "pcd", "savePointCloud"),
@@ -335,6 +336,7 @@ _NATIVE_NAMES = {
     "sequence.lk_grid_flow": ("calcOpticalFlowPyrLK",),
     "sequence.track_points": ("calcOpticalFlowPyrLK",),
     "calibration.lens": ("calibrateCamera", "calib3d"),
+    "calibration.refine_target": ("calibrateCameraRO", "calibrateCameraROExtended", "release object"),
     "inspect.homography": ("findHomography", "calib3d"),
     "3d.pnp": ("solvePnP", "calib3d"),
     "3d.planar_pose_hypotheses": ("solvePnPGeneric", "IPPE", "IPPE square"),

@@ -90,6 +90,9 @@ attributes on the same folded panel encoded as OBJ and PLY.
 [Triangle mesh validity and measurement](mesh_validity/README.md) compares
 area, volume and topology across three box fixtures.
 
+[Mesh simplification for bounded review](mesh_simplification/README.md)
+reduces a crowned panel and preserves its perimeter, cutout and retained attributes.
+
 [Dimensional cloud comparison](cloud_dimensional_comparison/README.md) separates
 measured defects from differences in scan coverage.
 

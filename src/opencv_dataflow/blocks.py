@@ -829,6 +829,7 @@ def builtin_registry():
     from .mesh_comparison import CompareScanToMesh
     from .mesh_inspection import InspectTriangleMesh
     from .mesh_projection import ProjectMesh
+    from .mesh_simplification import SimplifyTriangleMesh
     from .mesh_texture import BakeMeshTexture
     from .metadata_blocks import CreateImageMetadata
     from .mil_tracking import MILSequence
@@ -987,6 +988,7 @@ def builtin_registry():
     from .svm_blocks import SVM_BLOCKS
     from .synthetic_planar_scene import SyntheticPlanarScene
     from .table_sort import SortNumericTable
+    from .target_calibration import LoadTargetCalibrationObservations, RefineCalibrationTarget
     from .template_instances import FindTemplateInstances
     from .tensor_comparison import CompareImageTensors
     from .text_rules import VerifyText
@@ -1079,6 +1081,8 @@ def builtin_registry():
         DetectCharucoBoard,
         GenerateFiducialTarget,
         LensCalibration,
+        LoadTargetCalibrationObservations,
+        RefineCalibrationTarget,
         ValidateLensCalibration,
         CheckChessboardQuality,
         HandEyeCalibration,
@@ -1447,6 +1451,7 @@ def builtin_registry():
         ProjectMesh,
         BakeMeshTexture,
         InspectTriangleMesh,
+        SimplifyTriangleMesh,
         MeshOrganizedDepth,
         FindOrganizedPlanes,
         StereoDemo,
