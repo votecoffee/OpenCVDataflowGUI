@@ -4,13 +4,13 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication, QDialog
+from PySide6.QtWidgets import QApplication, QDialog, QFileDialog
 
 from opencv_dataflow import example_browser
 from opencv_dataflow.app import MainWindow
-from opencv_dataflow.core import Graph
+from opencv_dataflow.core import Block, Graph
 from opencv_dataflow.example_browser import ExampleBrowser
-from opencv_dataflow.example_notes import documented_examples, example_note
+from opencv_dataflow.example_notes import ExampleNote, documented_examples, example_note
 
 
 @pytest.fixture(scope="module")
@@ -105,6 +105,79 @@ def test_browse_menu_opens_selected_project_through_editor(app, tmp_path, monkey
         assert window.path == path
         assert "Blue board" in window.example_note.text()
         assert not window.dirty
+    finally:
+        window.close()
+
+
+class _CopyAssets(Block):
+    type_id = "test.example_copy_assets"
+    defaults = {"recipe_path": "recipes/model.bin", "sample": "sample.png"}
+    project_path_parameters = ("sample",)
+
+
+def test_browse_can_open_an_editable_copy_with_a_persisted_note(app, tmp_path, monkeypatch):
+    root = tmp_path / "examples"
+    source = root / "demos/board/project.json"
+    recipe = source.parent / "recipes/model.bin"
+    recipe.parent.mkdir(parents=True)
+    recipe.write_bytes(b"sealed model")
+    sample = source.parent / "sample.png"
+    sample.write_bytes(b"sample bytes used as a reference")
+    graph = Graph()
+    graph.add(_CopyAssets(block_id="locator"))
+    graph.save(source)
+    original = source.read_bytes()
+    note = ExampleNote("Blue board", "Review the contour.")
+    _catalog(root / "demos", (("board/project.json", *note),))
+    monkeypatch.setattr(example_browser, "default_examples_directory", lambda: root)
+    destination = tmp_path / "work"
+    destination.mkdir()
+    saved = destination / "board-copy.json"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a, **k: (str(saved), ""))
+    window = MainWindow()
+    window.registry.register(_CopyAssets)
+    try:
+        QTimer.singleShot(0, lambda: QApplication.activeModalWidget().copy_button.click())
+        window.browse_examples()
+        assert window.path == saved and not window.dirty
+        assert source.read_bytes() == original
+        assert (destination / "recipes/model.bin").read_bytes() == recipe.read_bytes()
+        copied_sample = window.root_graph.blocks["locator"].parameters["sample"]
+        assert (destination / copied_sample).resolve() == sample
+        assert window.root_graph.example_note == note
+        window.open_path(saved)
+        assert "Review the contour." in window.example_note.text()
+        assert window.root_graph.example_note == note
+        assert not window.root_graph.program_status()["started"]
+    finally:
+        window.close()
+
+
+def test_open_as_copy_respects_cancellation_and_existing_files(app, tmp_path, monkeypatch):
+    root = tmp_path / "examples"
+    source = _example(root, "demos/board/project.json")
+    _catalog(root / "demos", (("board/project.json", "Board", "Review the contour."),))
+    example, = documented_examples(root)
+    original = source.read_bytes()
+    existing = tmp_path / "kept.json"
+    existing.write_bytes(b"keep this file")
+    window = MainWindow()
+    window.open_path(source)
+    warnings = []
+    confirms = []
+    monkeypatch.setattr(window, "warn", warnings.append)
+    monkeypatch.setattr(window, "confirm_discard", lambda: confirms.append(1) or False)
+    try:
+        for path in ("", str(source), str(existing), str(tmp_path / "cancelled.json")):
+            monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a, **k: (path, ""))
+            window.open_example_copy(example)
+        assert confirms == [1]
+        assert len(warnings) == 2
+        assert all("new filename" in warning for warning in warnings)
+        assert window.path == source
+        assert source.read_bytes() == original
+        assert existing.read_bytes() == b"keep this file"
+        assert not (tmp_path / "cancelled.json").exists()
     finally:
         window.close()
 

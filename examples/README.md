@@ -13,6 +13,11 @@ subject or expected result. Select a project to read its note, then choose
 **Open**. Switch the scope to **Private and local** for indexed projects stored
 in your checkout. **Include archives** adds preserved development cases.
 
+Choose **Open as copy…** and a new project filename to start editing in your
+workspace. The copy retains the example note, carries declared project assets
+such as trained recipes, and keeps references to shared inputs such as sample
+photos according to the editor's Save As rules.
+
 The note also appears above the canvas when you open the project directly.
 The same notes are available in these catalogs.
 

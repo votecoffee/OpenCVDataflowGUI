@@ -59,13 +59,15 @@ def _category(relative):
 
 
 class ExampleBrowser(QDialog):
+    COPY_RESULT = 2
+
     def __init__(self, directory=None, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Browse examples")
         self.resize(1000, 590)
         self.directory = None
         self.examples = []
-        self.selected_path = None
+        self.selected_example = None
 
         layout = QVBoxLayout(self)
         folder_row = QHBoxLayout()
@@ -125,6 +127,11 @@ class ExampleBrowser(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         self.open_button = buttons.button(QDialogButtonBox.StandardButton.Open)
+        self.copy_button = buttons.addButton(
+            "Open as copy…", QDialogButtonBox.ButtonRole.ActionRole,
+        )
+        self.copy_button.setToolTip("Save an editable project at a new location and open it.")
+        self.copy_button.clicked.connect(lambda: self._choose(self.COPY_RESULT))
         footer = QHBoxLayout()
         self.status = QLabel()
         footer.addWidget(self.status, stretch=1)
@@ -187,6 +194,7 @@ class ExampleBrowser(QDialog):
 
     def show_note(self, item, previous=None):
         self.open_button.setEnabled(item is not None)
+        self.copy_button.setEnabled(item is not None)
         if item is None:
             self.details.clear()
             return
@@ -197,8 +205,15 @@ class ExampleBrowser(QDialog):
             f"Project file\n{example.relative.as_posix()}"
         )
 
+    @property
+    def selected_path(self):
+        return self.selected_example.path if self.selected_example is not None else None
+
     def accept(self):
+        self._choose(QDialog.DialogCode.Accepted)
+
+    def _choose(self, result):
         item = self.projects.currentItem()
         if item is not None:
-            self.selected_path = item.data(0, Qt.ItemDataRole.UserRole).path
-            super().accept()
+            self.selected_example = item.data(0, Qt.ItemDataRole.UserRole)
+            self.done(result)

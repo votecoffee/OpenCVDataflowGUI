@@ -15,6 +15,7 @@ import numpy as np
 
 from .activity import ActivityLog, report
 from .diagnostics import BlockLogger, exception_message
+from .example_notes import ExampleNote
 from .fail_reasons import normalize_reasons
 from .graphics_layers import RESULT_GRAPHICS, GraphicDrawing, GraphicsBundle, graphics_bundle
 from .outcomes import (
@@ -852,6 +853,7 @@ class Graph:
         self.filmstrip_enabled = False
         self.groups = []
         self.viewport = {}
+        self.example_note: ExampleNote | None = None
         self.run_profile = PROFILES["debug"]
         self.branch_workers = "auto"
         self.graphics_mode = "inherit"
@@ -1718,6 +1720,7 @@ class Graph:
             **({"program": copy.deepcopy(self.program)} if self.program != DEFAULT_PROGRAM else {}),
             **({"groups": copy.deepcopy(self.groups)} if self.groups else {}),
             **({"viewport": copy.deepcopy(self.viewport)} if self.viewport else {}),
+            **({"example_note": self.example_note._asdict()} if self.example_note else {}),
             **({"run_profile": self.run_profile.name} if self.run_profile.name != "debug" else {}),
             **({"branch_workers": self.branch_workers} if self.branch_workers != "auto" else {}),
             **({"graphics_mode": self.graphics_mode} if self.graphics_mode != "inherit" else {}),
@@ -1754,6 +1757,7 @@ class Graph:
         if data.get("schema_version") != 1:
             raise ValueError("Unsupported project schema version")
         graph = cls()
+        graph.example_note = ExampleNote.from_project(data.get("example_note"))
         graph.set_program(data.get("program", {}))
         graph._program_hooks = _depth == 0
         graph.set_run_profile(data.get("run_profile", "debug"))

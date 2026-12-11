@@ -11,6 +11,15 @@ class ExampleNote(NamedTuple):
     subject: str
     purpose: str
 
+    @classmethod
+    def from_project(cls, value):
+        if not isinstance(value, dict):
+            return None
+        subject, purpose = value.get("subject"), value.get("purpose")
+        if not all(isinstance(text, str) and text.strip() for text in (subject, purpose)):
+            return None
+        return cls(subject.strip(), purpose.strip())
+
 
 class CatalogExample(NamedTuple):
     path: Path

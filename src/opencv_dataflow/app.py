@@ -12,7 +12,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PySide6.QtCore import QEvent, QSignalBlocker, Qt, QThread, QTimer, Signal
+from PySide6.QtCore import QEvent, QSignalBlocker, QStandardPaths, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
@@ -2453,7 +2453,7 @@ class MainWindow(QMainWindow):
         self.show_graph(graph)
         self.populate_library()
         self.path, self.dirty = path, False
-        note = example_note(path) if path is not None else None
+        note = graph.example_note or (example_note(path) if path is not None else None)
         self.example_note.setText(
             f"Inspection subject — {note.subject}\nPurpose and expected result — {note.purpose}"
             if note else ""
@@ -2505,10 +2505,45 @@ class MainWindow(QMainWindow):
             return
         browser = ExampleBrowser(parent=self)
         try:
-            if browser.exec() == QDialog.DialogCode.Accepted and self.confirm_discard():
+            result = browser.exec()
+            if result == ExampleBrowser.COPY_RESULT:
+                self.open_example_copy(browser.selected_example)
+            elif result == QDialog.DialogCode.Accepted and self.confirm_discard():
                 self.open_project_selection(browser.selected_path)
         finally:
             browser.deleteLater()
+
+    def open_example_copy(self, example):
+        from .assistant_api import ProjectSession
+
+        if self.runner:
+            return
+        documents = QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.DocumentsLocation
+        )
+        name = example.path.parent.name if example.path.stem == "project" else example.path.stem
+        proposed = Path(documents or Path.home()) / f"{name}-copy.json"
+        selected, _ = QFileDialog.getSaveFileName(
+            self, "Save example copy", str(proposed), filter="Dataflow (*.json)",
+            options=QFileDialog.Option.DontConfirmOverwrite,
+        )
+        if not selected:
+            return
+        destination = Path(selected)
+        if not destination.suffix:
+            destination = destination.with_suffix(".json")
+        try:
+            if destination.resolve() == example.path.resolve() or destination.exists():
+                raise FileExistsError("Choose a new filename for the example copy.")
+            if not self.confirm_discard():
+                return
+            with ProjectSession.open(example.path, self.registry) as session:
+                session.graph.example_note = example.note
+                saved = session.save(destination)
+            self.open_path(saved["path"])
+            self.statusBar().showMessage(f"Opened working copy · {destination.name}")
+        except Exception as exc:
+            self.warn(str(exc))
 
     def open_project_selection(self, path):
         try:
