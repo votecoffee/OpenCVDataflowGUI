@@ -165,7 +165,7 @@ BLOCK_MODULES = {
         "3d.rectify_uncalibrated_stereo 3d.fisheye_calibrate "
         "3d.omnidir_calibrate 3d.wide_stereo_calibrate"
     ),
-    "geometry": "inspect.affine inspect.homography collection.clip_lines",
+    "geometry": "inspect.affine inspect.homography collection.clip_lines inspect.find_rectangles",
     "features": (
         "inspect.affine_features inspect.evaluate_features "
         "inspect.fast inspect.orb inspect.sift inspect.akaze inspect.kaze inspect.brisk "

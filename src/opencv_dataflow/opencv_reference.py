@@ -352,6 +352,7 @@ BINDINGS = {
     "inspect.align_ecc": "findTransformECCMultiScale findTransformECCWithMask",
     "inspect.approximate_contour": "approxPolyDP",
     "inspect.find_quadrilateral": "findContours approxPolyDP isContourConvex",
+    "inspect.find_rectangles": "Canny threshold findContours approxPolyDP intersectConvexConvex",
     "inspect.approximate_convex_contour": "approxPolyN",
     "inspect.aruco_markers": "aruco.ArucoDetector.detectMarkers",
     "inspect.brisque_quality": "quality.QualityBRISQUE_create quality.QualityBRISQUE.compute",

@@ -890,6 +890,7 @@ def builtin_registry():
     from .raster_hough_lines import HoughPolarLines
     from .raw_sensor import RAW_SENSOR_BLOCKS
     from .recipe_blocks import RecipeField, RecipeSelect
+    from .rectangles import FindRectangles
     from .refresh_tracking import REFRESH_TRACKING_BLOCKS
     from .region_contrast import MeasureRegionContrast
     from .region_proposals import GraphSegments, SelectiveSearchProposals
@@ -1164,6 +1165,7 @@ def builtin_registry():
         HoughPointSetLines,
         HoughPolarLines,
         *CONTOUR_ANALYSIS_BLOCKS,
+        FindRectangles,
         ContourDistanceMap,
         ContourEnclosures,
         ContourPCAOrientation,

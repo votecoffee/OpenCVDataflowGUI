@@ -7936,6 +7936,33 @@ Input `image` — A uint8 monochrome mask. Nonzero pixels indicate foreground.
 | `border_margin` | `1` | Value must be a whole number between 0 and 16384. Reject contours closer than this many pixels to an image edge. |
 | `maximum_candidates` | `8` | Value must be a whole number between 1 and 128. Inspect up to this many contours, largest area first. |
 
+## Find near-right-angle rectangles (`inspect.find_rectangles`)
+
+Inspection / Geometry
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `mask` — Keep rectangles whose center and four vertices are inside the selection.
+
+Input `region` — Intersect a region with the optional mask for center and vertex selection.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `channel_mode` | `"per_channel"` | `per_channel`, `grayscale` Sweep color channels separately, or sweep one luminance plane. |
+| `smoothing_kernel` | `5` | Value must be a positive odd integer between 1 and 31. Odd Gaussian kernel width in pixels. Use 1 to skip smoothing. |
+| `threshold_step` | `26` | Value must be a whole number between 4 and 254. Repeat a binary contour pass at multiples of this 8-bit level. |
+| `use_canny` | `true` | Also run a Canny edge pass before the binary threshold sweep. |
+| `canny_low` | `0.0` | Value must be a finite number between 0 and 4096. |
+| `canny_high` | `50.0` | Value must be a finite number between 0 and 4096. |
+| `canny_aperture` | `"5"` | `3`, `5`, `7` Sobel aperture for the Canny pass. |
+| `canny_dilate` | `1` | Value must be a whole number between 0 and 4. Number of 3 × 3 dilation passes after Canny. Zero keeps the edges. |
+| `perimeter_fraction` | `0.02` | Value must be a finite number between 0.001 and 0.25. Polygon approximation tolerance as a fraction of contour perimeter. |
+| `minimum_area` | `1000.0` | Value must be a finite number at least 1. Minimum area of the fitted quadrilateral in square pixels. |
+| `border_margin` | `1` | Value must be a whole number between 0 and 4096. Minimum distance of all vertices from the image boundary in pixels. |
+| `angle_tolerance` | `5.74` | Value must be a finite number between 0 and 45. Maximum deviation from 90 degrees at any fitted corner. |
+| `maximum_side_ratio` | `0.0` | Value must be zero or a finite number at least 1. Longest side divided by shortest side. Zero accepts any ratio. |
+| `duplicate_iou` | `0.75` | Value must be a finite number between 0.1 and 1. Suppress fits at or above this polygon intersection-over-union. |
+
 ## Fit circle or arc (`inspect.fit_circle_arc`)
 
 Inspection / Measurements

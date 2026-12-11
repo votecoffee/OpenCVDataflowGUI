@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Find near-right-angle rectangles",
+      "position": [
+        0,
+        -240
+      ],
+      "description": "Adapted from OpenCV squares.py (Apache-2.0). The fixtures are synthetic (MIT). Run all to detect rectangles and reject skewed quadrilaterals and other shapes.",
+      "parameters": {},
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "files",
+      "type": "input.file",
+      "name": "Replay three shape fixtures",
+      "position": [
+        0,
+        45
+      ],
+      "description": "",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/01_color_and_rotation.png",
+          "assets/02_dark_and_tilted.png",
+          "assets/03_no_rectangle.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "rectangles",
+      "type": "inspect.find_rectangles",
+      "name": "Sweep channels and retain rectangle fits",
+      "position": [
+        360,
+        45
+      ],
+      "description": "A channel sweep detects a near-isoluminant colored rectangle. Geometric tests and duplicate suppression return one contour per fitted rectangle.",
+      "parameters": {
+        "channel_mode": "per_channel",
+        "smoothing_kernel": 5,
+        "threshold_step": 26,
+        "use_canny": true,
+        "canny_low": 0.0,
+        "canny_high": 50.0,
+        "canny_aperture": "5",
+        "canny_dilate": 1,
+        "perimeter_fraction": 0.02,
+        "minimum_area": 1000.0,
+        "border_margin": 1,
+        "angle_tolerance": 5.74,
+        "maximum_side_ratio": 0.0,
+        "duplicate_iou": 0.75
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "rectangles",
+        "count",
+        "measurements",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "film",
+      "type": "output.filmstrip_image",
+      "name": "Display the rectangle outlines",
+      "position": [
+        720,
+        45
+      ],
+      "description": "",
+      "parameters": {
+        "priority": 0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "files",
+      "output": "image",
+      "target": "rectangles",
+      "input": "image"
+    },
+    {
+      "source": "rectangles",
+      "output": "overlay",
+      "target": "film",
+      "input": "image"
+    }
+  ]
+}
