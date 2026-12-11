@@ -7,11 +7,11 @@ import numpy as np
 import pytest
 
 from opencv_dataflow.blocks import builtin_registry
-from opencv_dataflow.color_tsdf import FuseColorTSDF, PackPosedRGBD
+from opencv_dataflow.color_tsdf import ExtractPosedDepth, FuseColorTSDF, PackPosedRGBD
 from opencv_dataflow.core import Graph
 from opencv_dataflow.geometry3d_common import camera_record, pose_record
 from opencv_dataflow.images import DepthArray, ImageArray
-from opencv_dataflow.payloads import NO_VALUE, ValuePacket, frame
+from opencv_dataflow.payloads import NO_VALUE, FlowGroup, ValuePacket, frame
 from opencv_dataflow.tickets import TicketClock
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples/opencv tools/colored_tsdf_fusion"
@@ -104,3 +104,34 @@ def test_pack_rejects_mixed_capture_tickets():
     }
     block = PackPosedRGBD()
     assert block.execute(fields) is None and "same capture" in block.error
+
+
+def test_extract_posed_depth_preserves_batch_order_and_capture_tickets():
+    clock = TicketClock()
+    packed, expected = [], []
+    color = ImageArray(np.zeros((48, 64, 3), np.uint8), "rgb")
+    for index in (2, 1):
+        depth = DepthArray(np.full((48, 64), 1.0 + index / 10), "m")
+        ticket = clock.issue(f"capture_{index}")
+        context = {"ticket": ticket, "spatial": frame((64, 48), str(index))}
+        depth_packet = ValuePacket(depth, context)
+        transform = np.eye(4)
+        transform[0, 3] = index / 10
+        pose = pose_record(transform, "camera", "world")
+        result = PackPosedRGBD().execute({"color": color, "depth": depth_packet, "pose": pose})
+        packed.append(ValuePacket(result.outputs["view"], {"ticket": ticket}))
+        expected.append((depth_packet, pose))
+    extractor = ExtractPosedDepth()
+    result = extractor.execute({"views": FlowGroup(tuple(packed), ("right", "left"))})
+    frames, poses = result.outputs["frames"], result.outputs["poses"]
+    assert frames.labels == ("right", "left")
+    for packet, pose, (depth, expected_pose) in zip(frames.items, poses, expected, strict=True):
+        np.testing.assert_array_equal(packet.value, depth.value)
+        assert packet.payload["ticket"] == depth.payload["ticket"]
+        assert packet.payload["spatial"] == depth.payload["spatial"] and pose == expected_pose
+
+    original = packed[0].value
+    mixed = list(original.items)
+    mixed[original.labels.index("pose")] = ValuePacket(poses[0], {"ticket": expected[1][0].payload["ticket"]})
+    assert extractor.execute({"views": FlowGroup(tuple(mixed), original.labels)}) is None
+    assert "same capture" in extractor.error

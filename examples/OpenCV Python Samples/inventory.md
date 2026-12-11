@@ -124,4 +124,4 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [tutorial_code/videoio/videocapture_obsensor.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/videoio/videocapture_obsensor.py) | Pending |
 | [video.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/video.py) | Pending capture demo and shared capture factory |
 | [visualize_mono_calibration.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/visualize_mono_calibration.py) | [Review a saved OpenCV pinhole calibration](mono_calibration_file/README.md) |
-| [volume.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/volume.py) | Pending |
+| [volume.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/volume.py) | [Compare three OpenCV TSDF volumes](volume_reconstruction/README.md) |

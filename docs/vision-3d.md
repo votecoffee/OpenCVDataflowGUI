@@ -31,6 +31,7 @@ Open these projects with **File → Open…**.
 | [TSDF fusion](<../examples/opencv tools/tsdf_fusion/tsdf_fusion.json>) | Integrate a posed synthetic depth plane and inspect the reconstructed surface. |
 | [ColorTSDF fusion and raycast](<../examples/opencv tools/colored_tsdf_fusion/README.md>) | Fuse registered RGB-D preserving surface color and render it from an independent pose. |
 | [HashTSDF growth](<../examples/opencv tools/hash_tsdf_growth/README.md>) | Compare a growing sparse volume with a volume whose growth stops after the first view. |
+| [TSDF, HashTSDF and ColorTSDF comparison](<../examples/OpenCV Python Samples/volume_reconstruction/README.md>) | Extract aligned depth and pose outputs from one RGB-D batch and compare the three reconstructions. |
 | [TSDF mesh](<../examples/skimage tools/tsdf_mesh/README.md>) | Extract a metric triangle surface and preserve the gap in observed depth. |
 
 Run once, then use **Results > 3D point-cloud viewer…**. Choose a retained cloud

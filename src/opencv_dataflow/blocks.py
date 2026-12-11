@@ -884,7 +884,7 @@ def builtin_registry():
     from .prompt_mask_decode import DecodePromptMasks
     from .prompt_segmentation import EfficientSAMInference, SegmentationPrompts
     from .ptcloud3d import PTCLOUD3D_BLOCKS
-    from .color_tsdf import FuseColorTSDF, PackPosedRGBD
+    from .color_tsdf import ExtractPosedDepth, FuseColorTSDF, PackPosedRGBD
     from .hash_tsdf import FuseHashedTSDF
     from .pyramids import PYRAMID_BLOCKS
     from .qr_append import ReadQRAppend
@@ -1380,6 +1380,7 @@ def builtin_registry():
         *VISION3D_MODULE_BLOCKS,
         *PTCLOUD3D_BLOCKS,
         PackPosedRGBD,
+        ExtractPosedDepth,
         FuseColorTSDF,
         FuseHashedTSDF,
         TrackDepthFusion,

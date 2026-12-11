@@ -92,6 +92,35 @@ def _views(group):
     return [("view", _fields(group))]
 
 
+class ExtractPosedDepth(Tool3D):
+    type_id, title, subtype = "3d.extract_posed_depth", "Extract posed depth frames", "RGB-D"
+    description = "Split packed RGB-D views into the aligned depth group and camera poses."
+    inputs = (Port("views", "any"),)
+    outputs = (Port("frames", "any"), Port("poses", "data", visual_type="pose"))
+    input_help = {"views": "One packed posed RGB-D view or an ordered batch of packed views."}
+    output_help = {
+        "frames": "Depth packets in capture order with original member tickets and payloads.",
+        "poses": "Camera-to-world poses in the same order as Frames.",
+    }
+    payload_reference = "views"
+    process_inputs_readonly = parallel_safe = preview_safe = True
+
+    def process(self, inputs):
+        frames, poses, labels = [], [], []
+        depth_port = Port("depth", "depth")
+        for label, fields in _views(inputs["views"]):
+            _check_tickets(fields)
+            validate_value(depth_port, fields["depth"].value)
+            pose = fields["pose"].value
+            if not isinstance(pose, dict) or pose.get("units") not in METERS:
+                raise ValidationError("Packed depth views need metric camera-to-world pose records")
+            rigid(pose)
+            frames.append(fields["depth"])
+            poses.append(pose)
+            labels.append(label)
+        return Result({"frames": FlowGroup(tuple(frames), tuple(labels)), "poses": poses})
+
+
 def _view_transform(fields, model, size, grid_policy):
     _check_tickets(fields)
     shape = size[::-1]

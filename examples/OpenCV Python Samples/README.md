@@ -98,5 +98,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Compare DIS spatial and temporal propagation](dis_propagation/README.md) | Review two moving lanes as one reverses, with both propagation modes and an unseeded baseline. |
 | [Trace Lucas–Kanade points through an occlusion](lk_track_trails/README.md) | Compare fixed-interval and count-based corner replenishment, with short point trails. |
 | [Review a saved OpenCV pinhole calibration](mono_calibration_file/README.md) | Load native calibration data and check three fitted poses in board and camera coordinates. |
+| [Compare three OpenCV TSDF volumes](volume_reconstruction/README.md) | Fuse the same posed RGB-D batch with TSDF, HashTSDF and ColorTSDF, then inspect metric depth and paint. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

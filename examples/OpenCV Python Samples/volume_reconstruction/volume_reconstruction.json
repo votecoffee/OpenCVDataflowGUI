@@ -1,0 +1,687 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Compare three OpenCV TSDF volumes",
+      "position": [
+        0,
+        -270
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV volume.py (Apache-2.0). The painted depth step is synthetic (MIT). The same three posed views feed each volume.",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "view_1",
+      "type": "input.rgbd_recording",
+      "name": "Capture 1",
+      "position": [
+        0,
+        0
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/view_1.json",
+        "repeat": "stop",
+        "maximum_skew_ms": 5.0,
+        "display_max_m": 5.0
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "depth"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "pose_1",
+      "type": "3d.pose",
+      "name": "Camera pose 1",
+      "position": [
+        0,
+        205
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "rvec": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "translation": [
+          -0.055,
+          0.0,
+          0.0
+        ],
+        "source_frame": "camera",
+        "target_frame": "panel",
+        "units": "m"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "packed_1",
+      "type": "3d.pack_posed_rgbd",
+      "name": "Pack capture 1",
+      "position": [
+        340,
+        70
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {},
+      "exposed_inputs": [
+        "color",
+        "depth",
+        "pose"
+      ],
+      "exposed_outputs": [
+        "view"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "view_2",
+      "type": "input.rgbd_recording",
+      "name": "Capture 2",
+      "position": [
+        0,
+        420
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/view_2.json",
+        "repeat": "stop",
+        "maximum_skew_ms": 5.0,
+        "display_max_m": 5.0
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "depth"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "pose_2",
+      "type": "3d.pose",
+      "name": "Camera pose 2",
+      "position": [
+        0,
+        625
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "rvec": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "translation": [
+          0.0,
+          -0.025,
+          0.04
+        ],
+        "source_frame": "camera",
+        "target_frame": "panel",
+        "units": "m"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "packed_2",
+      "type": "3d.pack_posed_rgbd",
+      "name": "Pack capture 2",
+      "position": [
+        340,
+        490
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {},
+      "exposed_inputs": [
+        "color",
+        "depth",
+        "pose"
+      ],
+      "exposed_outputs": [
+        "view"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "view_3",
+      "type": "input.rgbd_recording",
+      "name": "Capture 3",
+      "position": [
+        0,
+        840
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/view_3.json",
+        "repeat": "stop",
+        "maximum_skew_ms": 5.0,
+        "display_max_m": 5.0
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "depth"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "pose_3",
+      "type": "3d.pose",
+      "name": "Camera pose 3",
+      "position": [
+        0,
+        1045
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "rvec": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "translation": [
+          0.06,
+          0.017,
+          0.02
+        ],
+        "source_frame": "camera",
+        "target_frame": "panel",
+        "units": "m"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "packed_3",
+      "type": "3d.pack_posed_rgbd",
+      "name": "Pack capture 3",
+      "position": [
+        340,
+        910
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {},
+      "exposed_inputs": [
+        "color",
+        "depth",
+        "pose"
+      ],
+      "exposed_outputs": [
+        "view"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "batch",
+      "type": "flow.batch",
+      "name": "Collect the same three captures",
+      "position": [
+        680,
+        430
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "size": 3,
+        "distinct_sources": true,
+        "max_pending": 64,
+        "max_bytes_mb": 128.0
+      },
+      "exposed_inputs": [
+        "item_1",
+        "item_2",
+        "item_3"
+      ],
+      "exposed_outputs": [
+        "group"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "extract",
+      "type": "3d.extract_posed_depth",
+      "name": "Separate depth and poses",
+      "position": [
+        1030,
+        320
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {},
+      "exposed_inputs": [
+        "views"
+      ],
+      "exposed_outputs": [
+        "frames",
+        "poses"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "camera",
+      "type": "3d.camera",
+      "name": "Capture intrinsics",
+      "position": [
+        1030,
+        20
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "fx": 108.0,
+        "fy": 112.0,
+        "cx": 43.5,
+        "cy": 31.5,
+        "width": 88,
+        "height": 64,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "camera"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "target_camera",
+      "type": "3d.camera",
+      "name": "Raycast intrinsics",
+      "position": [
+        1030,
+        660
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "fx": 116.0,
+        "fy": 120.0,
+        "cx": 47.5,
+        "cy": 35.5,
+        "width": 96,
+        "height": 72,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "inspection_camera"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "target_pose",
+      "type": "3d.pose",
+      "name": "Raycast pose",
+      "position": [
+        1030,
+        850
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "rvec": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "translation": [
+          0.025,
+          0.02,
+          0.075
+        ],
+        "source_frame": "inspection_camera",
+        "target_frame": "panel",
+        "units": "m"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "tsdf",
+      "type": "3d.tsdf_fuse",
+      "name": "Fixed depth TSDF",
+      "position": [
+        1390,
+        0
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "resolution": [
+          80,
+          64,
+          48
+        ],
+        "voxel_size_m": 0.0125,
+        "volume_origin_m": [
+          -0.52,
+          -0.4,
+          0.7
+        ],
+        "truncation_m": 0.035,
+        "max_weight": 64,
+        "max_depth_m": 2.0,
+        "raycast_step_factor": 0.25,
+        "input_units": "m",
+        "units_per_sample": 0.001,
+        "sample_step": 1,
+        "max_points": 200000
+      },
+      "exposed_inputs": [
+        "frames",
+        "poses",
+        "camera",
+        "target_camera",
+        "target_pose"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "depth",
+        "valid_mask",
+        "raycast_report"
+      ],
+      "thumbnail": true,
+      "preview_output": "depth"
+    },
+    {
+      "id": "hash",
+      "type": "3d.tsdf_hash",
+      "name": "Sparse HashTSDF",
+      "position": [
+        1390,
+        345
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "camera_poses": [],
+        "growth_mode": "bounded",
+        "block_resolution": "8",
+        "block_limit": 320,
+        "maximum_workspace_mib": 192,
+        "voxel_size_m": 0.0125,
+        "volume_origin_m": [
+          -0.52,
+          -0.4,
+          0.7
+        ],
+        "truncation_m": 0.035,
+        "max_weight": 32,
+        "max_depth_m": 2.0,
+        "surface_tolerance_m": 0.025,
+        "input_units": "m",
+        "units_per_sample": 0.001,
+        "sample_step": 1,
+        "max_points": 200000
+      },
+      "exposed_inputs": [
+        "frames",
+        "poses",
+        "camera"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    },
+    {
+      "id": "color",
+      "type": "3d.tsdf_color",
+      "name": "Fixed ColorTSDF",
+      "position": [
+        1390,
+        660
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "resolution": [
+          80,
+          64,
+          48
+        ],
+        "volume_origin_m": [
+          -0.52,
+          -0.4,
+          0.7
+        ],
+        "voxel_size_m": 0.0125,
+        "truncation_m": 0.035,
+        "max_weight": 64,
+        "max_depth_m": 2.0,
+        "input_units": "m",
+        "units_per_sample": 0.001,
+        "sample_step": 1,
+        "max_points": 200000,
+        "raycast_step_factor": 0.25,
+        "grid_policy": "calibrated_grid",
+        "minimum_confidence": 0.0,
+        "maximum_workspace_mib": 160
+      },
+      "exposed_inputs": [
+        "views",
+        "camera",
+        "target_camera",
+        "target_pose"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "depth",
+        "color",
+        "valid_mask",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "color"
+    }
+  ],
+  "connections": [
+    {
+      "source": "view_1",
+      "output": "image",
+      "target": "packed_1",
+      "input": "color"
+    },
+    {
+      "source": "view_1",
+      "output": "depth",
+      "target": "packed_1",
+      "input": "depth"
+    },
+    {
+      "source": "pose_1",
+      "output": "transform",
+      "target": "packed_1",
+      "input": "pose"
+    },
+    {
+      "source": "packed_1",
+      "output": "view",
+      "target": "batch",
+      "input": "item_1"
+    },
+    {
+      "source": "view_2",
+      "output": "image",
+      "target": "packed_2",
+      "input": "color"
+    },
+    {
+      "source": "view_2",
+      "output": "depth",
+      "target": "packed_2",
+      "input": "depth"
+    },
+    {
+      "source": "pose_2",
+      "output": "transform",
+      "target": "packed_2",
+      "input": "pose"
+    },
+    {
+      "source": "packed_2",
+      "output": "view",
+      "target": "batch",
+      "input": "item_2"
+    },
+    {
+      "source": "view_3",
+      "output": "image",
+      "target": "packed_3",
+      "input": "color"
+    },
+    {
+      "source": "view_3",
+      "output": "depth",
+      "target": "packed_3",
+      "input": "depth"
+    },
+    {
+      "source": "pose_3",
+      "output": "transform",
+      "target": "packed_3",
+      "input": "pose"
+    },
+    {
+      "source": "packed_3",
+      "output": "view",
+      "target": "batch",
+      "input": "item_3"
+    },
+    {
+      "source": "batch",
+      "output": "group",
+      "target": "extract",
+      "input": "views"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "tsdf",
+      "input": "camera"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "hash",
+      "input": "camera"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "color",
+      "input": "camera"
+    },
+    {
+      "source": "extract",
+      "output": "frames",
+      "target": "tsdf",
+      "input": "frames"
+    },
+    {
+      "source": "extract",
+      "output": "poses",
+      "target": "tsdf",
+      "input": "poses"
+    },
+    {
+      "source": "extract",
+      "output": "frames",
+      "target": "hash",
+      "input": "frames"
+    },
+    {
+      "source": "extract",
+      "output": "poses",
+      "target": "hash",
+      "input": "poses"
+    },
+    {
+      "source": "target_camera",
+      "output": "camera",
+      "target": "tsdf",
+      "input": "target_camera"
+    },
+    {
+      "source": "target_pose",
+      "output": "transform",
+      "target": "tsdf",
+      "input": "target_pose"
+    },
+    {
+      "source": "target_camera",
+      "output": "camera",
+      "target": "color",
+      "input": "target_camera"
+    },
+    {
+      "source": "target_pose",
+      "output": "transform",
+      "target": "color",
+      "input": "target_pose"
+    },
+    {
+      "source": "batch",
+      "output": "group",
+      "target": "color",
+      "input": "views"
+    }
+  ]
+}
