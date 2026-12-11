@@ -29,8 +29,8 @@ BUNDLES = {
         "facca2aa6e2d4d3d175be48caae8ef4912bab15fe690d4ad3ab5a2ccacf133ee",
     ),
     "opencv_simple_bin_picking": (
-        "opencv_simple_bin_picking-0.1.0.dev42-py3-none-any.whl",
-        "1773e76d6c591332e7a6f6366f1e942345abbf4b262a9269681e52c05a0e0a4c",
+        "opencv_simple_bin_picking-0.1.0.dev43-py3-none-any.whl",
+        "4f476d609a8fa647da695a3dcdd2b6286622851e948ce96a2270a8a198b239a0",
     ),
     "opencv_simple_deflectometry": (
         "opencv_simple_deflectometry-0.1.0.dev23-py3-none-any.whl",

@@ -32,6 +32,8 @@ project-relative sweep request. It recomputes the report, coverage chart
 and Flyaround cloud from the registered depth captures.
 **Saved jaw batch review** evaluates the primary candidate set from a batch
 sweep request and outputs a part-by-grasp matrix with candidate IDs.
+Set **detail_candidate** to an ID to publish its collision witnesses, coverage
+chart and Flyaround evidence from that batch.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
