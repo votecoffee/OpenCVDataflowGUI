@@ -125,6 +125,9 @@ BINDINGS = {
     "3d.evaluate_disparity": "applyColorMap",
     "3d.stereo_color_match": "applyColorMap",
     "3d.calibration_pose_scene": "Rodrigues",
+    "3d.tsdf_color": "VolumeSettings Volume.integrateColor Volume.fetchPointsNormalsColors Volume.raycastEx",
+    "3d.tsdf_fuse": "VolumeSettings Volume.integrate Volume.fetchPointsNormals Volume.raycastEx",
+    "3d.tsdf_hash": "VolumeSettings Volume.integrate Volume.fetchPointsNormals Volume.setEnableGrowth",
     "input.opencv_calibration": "FileStorage FileNode",
     "3d.essential_pose": "findEssentialMat recoverPose",
     "3d.independent_relative_pose": (
