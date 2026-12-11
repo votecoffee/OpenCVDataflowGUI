@@ -1,5 +1,9 @@
 # Pick selectively from a crowded tote
 
+In Results, open **overlay** for the live camera view. In the obstructed
+case, magenta shows measured points from the neighboring package inside
+the tool sweep. Open **graphics** in Flyaround to inspect the approach in 3D.
+
 Open a project and use **Run once**. Select the picker’s result thumbnail and
 open **Flyaround** to inspect the bin, cup, sweep and points used as evidence.
 The linked assessments show eligible contacts in green, rejected contacts in

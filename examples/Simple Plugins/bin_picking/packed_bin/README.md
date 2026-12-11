@@ -1,5 +1,9 @@
 # Unload a packed bin from the top
 
+Open **overlay** in Results after each run. The yellow cup marks the highest
+eligible contact on that capture. The empty frame has no yellow cup.
+Purple pixels on the missing-return control show unobserved depth.
+
 Start with 18 box-shaped parts at three heights. Several upper parts are
 offset, so the camera sees an exposed strip of the part below. The renderer
 returns only the first surface hit by each camera ray. The picker receives

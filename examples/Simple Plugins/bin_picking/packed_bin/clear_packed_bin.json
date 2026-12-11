@@ -81,7 +81,8 @@
         "count",
         "tcp",
         "pregrasp",
-        "graphics"
+        "graphics",
+        "overlay"
       ],
       "thumbnail": true,
       "preview_output": "graphics"

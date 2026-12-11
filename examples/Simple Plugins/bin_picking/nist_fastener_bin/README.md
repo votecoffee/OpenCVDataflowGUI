@@ -1,5 +1,9 @@
 # Screen a suction tool on real bins of fasteners
 
+In Results, open **overlay** to compare the current candidate decisions
+on the registered color grid. The compact screw case shows a yellow ring
+at its first-ranked contact. The nut cases show the hold evidence.
+
 These projects replay NIST M12 screw and nut piles from a Zivid structured-light
 camera. Use **Run once** and open the **SimpleBinPicking** thumbnail in
 **Flyaround**. The graph ranks the highest eligible measured contact first.

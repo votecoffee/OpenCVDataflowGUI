@@ -1,5 +1,12 @@
 # SimpleBinPicking examples
 
+Use **graphics** for the native Flyaround point cloud and **overlay** in
+Results for the current camera view of the suction plan. Yellow marks the
+first-ranked cup, green the eligible alternatives, red the rejected contacts,
+amber unknown evidence and magenta observed sweep collisions. Use the
+packed-bin examples to see changes across recaptures, WISDOM to inspect an
+obstructed target and NIST to compare suction tooling on real metal parts.
+
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
 project JSON files directly; testing and development material is in `dev`.
