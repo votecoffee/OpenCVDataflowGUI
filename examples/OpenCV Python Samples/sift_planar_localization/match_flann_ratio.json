@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Filter PCB matches with FLANN",
+      "position": [
+        0,
+        -285
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV SURF_FLANN_matching_Demo.py (Apache-2.0) using SIFT. PCB images from VisA (CC BY 4.0), Zou et al., ECCV 2022. registry.opendata.aws/visa/. The panel is cropped and the scene is composited with a simulated occluder.",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "query_image",
+      "type": "input.file",
+      "name": "Reference PCB panel",
+      "position": [
+        0,
+        20
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "query",
+      "type": "inspect.sift",
+      "name": "Find reference keypoints",
+      "position": [
+        325,
+        20
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "max_features": 700,
+        "octave_layers": 3,
+        "contrast_threshold": 0.04,
+        "edge_threshold": 10.0,
+        "sigma": 1.6,
+        "descriptor_depth": "float32",
+        "precise_upscale": false
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "train_image",
+      "type": "input.file",
+      "name": "Cluttered scene",
+      "position": [
+        0,
+        365
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/scene.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "train",
+      "type": "inspect.sift",
+      "name": "Find scene keypoints",
+      "position": [
+        325,
+        365
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "max_features": 1050,
+        "octave_layers": 3,
+        "contrast_threshold": 0.04,
+        "edge_threshold": 10.0,
+        "sigma": 1.6,
+        "descriptor_depth": "float32",
+        "precise_upscale": false
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "match",
+      "type": "inspect.match_flann",
+      "name": "FLANN with a 0.70 ratio",
+      "position": [
+        670,
+        210
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "mode": "ratio",
+        "ratio": 0.7,
+        "max_distance": 1000.0,
+        "trees": 5,
+        "checks": 256
+      },
+      "exposed_inputs": [
+        "query",
+        "train"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "inspect.evaluate_features",
+      "name": "Review matches against the known warp",
+      "position": [
+        1010,
+        215
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "reference_transform": [
+          [
+            1.068508805459758,
+            -0.20588752876387348,
+            273.0
+          ],
+          [
+            0.08881838738527711,
+            1.0229853719072175,
+            89.0
+          ],
+          [
+            2.961186293944322e-05,
+            -0.00016410402551132562,
+            1.0
+          ]
+        ],
+        "reprojection_tolerance": 2.5,
+        "border_margin": 0.0,
+        "ranking": "distance",
+        "match_threshold": 1000.0,
+        "minimum_correspondences": 1,
+        "minimum_repeatability": 0.0,
+        "minimum_precision": 0.0,
+        "minimum_recall": 0.0,
+        "maximum_features": 2000,
+        "maximum_pairs": 4000000,
+        "maximum_geometry_edges": 100000,
+        "maximum_matches": 10000,
+        "maximum_curve_points": 64,
+        "maximum_image_pixels": 8388608,
+        "preview_width": 1200,
+        "preview_height": 600,
+        "maximum_graphic_matches": 200
+      },
+      "exposed_inputs": [
+        "query",
+        "train",
+        "query_image",
+        "train_image",
+        "matches"
+      ],
+      "exposed_outputs": [
+        "metrics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    }
+  ],
+  "connections": [
+    {
+      "source": "query_image",
+      "output": "image",
+      "target": "query",
+      "input": "image"
+    },
+    {
+      "source": "train_image",
+      "output": "image",
+      "target": "train",
+      "input": "image"
+    },
+    {
+      "source": "query",
+      "output": "features",
+      "target": "match",
+      "input": "query"
+    },
+    {
+      "source": "train",
+      "output": "features",
+      "target": "match",
+      "input": "train"
+    },
+    {
+      "source": "query",
+      "output": "features",
+      "target": "review",
+      "input": "query"
+    },
+    {
+      "source": "query_image",
+      "output": "image",
+      "target": "review",
+      "input": "query_image"
+    },
+    {
+      "source": "train",
+      "output": "features",
+      "target": "review",
+      "input": "train"
+    },
+    {
+      "source": "train_image",
+      "output": "image",
+      "target": "review",
+      "input": "train_image"
+    },
+    {
+      "source": "match",
+      "output": "matches",
+      "target": "review",
+      "input": "matches"
+    }
+  ]
+}

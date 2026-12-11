@@ -1,0 +1,86 @@
+{
+  "dataset": "VisA",
+  "dataset_release": "VisA_20220922",
+  "license": "CC-BY-4.0",
+  "publisher": "https://registry.opendata.aws/visa/",
+  "panel_source": {
+    "filename": "visa-pcb2-0621.png",
+    "sha256": "13daf00298a1da4792230c28f011b37f5203d775837fab75afde514d07e5f248",
+    "crop_xywh": [
+      94,
+      57,
+      270,
+      205
+    ]
+  },
+  "distractor_source": {
+    "filename": "visa-pcb2-0000.png",
+    "sha256": "f0bde89a9c4adc33c69d601e00f1ad4bd2de5d4b224c0f62c13cbe26875aa196",
+    "crop_xywh": [
+      57,
+      90,
+      170,
+      136
+    ],
+    "clockwise_rotation_degrees": 90
+  },
+  "scene_changes": "Photo crops composited onto synthetic background with a small simulated occluder.",
+  "panel_corners": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      269.0,
+      0.0
+    ],
+    [
+      269.0,
+      204.0
+    ],
+    [
+      0.0,
+      204.0
+    ]
+  ],
+  "scene_corners": [
+    [
+      273.0,
+      89.0
+    ],
+    [
+      556.0,
+      112.0
+    ],
+    [
+      532.0,
+      330.0
+    ],
+    [
+      239.0,
+      308.0
+    ]
+  ],
+  "panel_to_scene": [
+    [
+      1.068508805459758,
+      -0.20588752876387348,
+      273.0
+    ],
+    [
+      0.08881838738527711,
+      1.0229853719072175,
+      89.0
+    ],
+    [
+      2.961186293944322e-05,
+      -0.00016410402551132562,
+      1.0
+    ]
+  ],
+  "asset_sha256": {
+    "panel.png": "33fea4d3244f9551dafac821d7779ba706339effe78a6e42cfdfb71d80517b6c",
+    "scene.png": "b72a1b900bdef5604c05a032e5898d6a2d6dbf30e3d175f5cbe8c74b3e54f310",
+    "scene_without_panel.png": "389f4ea6f0d9e50e52546f7098134bf2931f1647f065afe9b5267a2ac2fc8cbd"
+  }
+}

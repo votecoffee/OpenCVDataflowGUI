@@ -1,0 +1,454 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Locate a PCB panel in clutter",
+      "position": [
+        0,
+        -285
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV SURF_FLANN_matching_homography_Demo.py (Apache-2.0) using SIFT. PCB images from VisA (CC BY 4.0), Zou et al., ECCV 2022. registry.opendata.aws/visa/. The panel is cropped and the scene is composited with a simulated occluder.",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "query_image",
+      "type": "input.file",
+      "name": "Reference PCB panel",
+      "position": [
+        0,
+        20
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "query",
+      "type": "inspect.sift",
+      "name": "Find reference keypoints",
+      "position": [
+        325,
+        20
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "max_features": 700,
+        "octave_layers": 3,
+        "contrast_threshold": 0.04,
+        "edge_threshold": 10.0,
+        "sigma": 1.6,
+        "descriptor_depth": "float32",
+        "precise_upscale": false
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "train_image",
+      "type": "input.file",
+      "name": "Cluttered scene",
+      "position": [
+        0,
+        365
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/scene.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "train",
+      "type": "inspect.sift",
+      "name": "Find scene keypoints",
+      "position": [
+        325,
+        365
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "max_features": 1050,
+        "octave_layers": 3,
+        "contrast_threshold": 0.04,
+        "edge_threshold": 10.0,
+        "sigma": 1.6,
+        "descriptor_depth": "float32",
+        "precise_upscale": false
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "match",
+      "type": "inspect.match_flann",
+      "name": "FLANN with a 0.75 ratio",
+      "position": [
+        670,
+        210
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "mode": "ratio",
+        "ratio": 0.75,
+        "max_distance": 1000.0,
+        "trees": 5,
+        "checks": 256
+      },
+      "exposed_inputs": [
+        "query",
+        "train"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fit",
+      "type": "inspect.homography",
+      "name": "Fit the panel homography",
+      "position": [
+        1005,
+        120
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "ransac_pixels": 2.5,
+        "min_inliers": 30,
+        "min_inlier_ratio": 0.55,
+        "method": "ransac",
+        "max_iterations": 2000,
+        "confidence": 0.995
+      },
+      "exposed_inputs": [
+        "matches"
+      ],
+      "exposed_outputs": [
+        "transform",
+        "inliers"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "region",
+      "type": "region.shape",
+      "name": "Define panel boundary",
+      "position": [
+        670,
+        535
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          0,
+          0,
+          270,
+          205
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "region"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "corners",
+      "type": "cv.transform_points",
+      "name": "Inspect projected corners",
+      "position": [
+        1350,
+        0
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "pixel_points": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            269.0,
+            0.0
+          ],
+          [
+            269.0,
+            204.0
+          ],
+          [
+            0.0,
+            204.0
+          ]
+        ],
+        "invert": false
+      },
+      "exposed_inputs": [
+        "transform"
+      ],
+      "exposed_outputs": [
+        "points"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "input_failure_policies": {
+        "transform": "reject_failed"
+      }
+    },
+    {
+      "id": "projected",
+      "type": "region.transform",
+      "name": "Locate the panel in the scene",
+      "position": [
+        1350,
+        345
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "direction": "forward",
+        "interpolation": "nearest",
+        "threshold": 0.5
+      },
+      "exposed_inputs": [
+        "image",
+        "region",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "mask",
+        "region"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay",
+      "input_failure_policies": {
+        "transform": "reject_failed"
+      }
+    },
+    {
+      "id": "footprint",
+      "type": "region.measure",
+      "name": "Check the visible panel footprint",
+      "position": [
+        1690,
+        345
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "min_area": 58000,
+        "max_area": 70000,
+        "min_coverage": 0.0,
+        "max_coverage": 1.0
+      },
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "area",
+        "bounds"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "query_image",
+      "output": "image",
+      "target": "query",
+      "input": "image"
+    },
+    {
+      "source": "train_image",
+      "output": "image",
+      "target": "train",
+      "input": "image"
+    },
+    {
+      "source": "query",
+      "output": "features",
+      "target": "match",
+      "input": "query"
+    },
+    {
+      "source": "train",
+      "output": "features",
+      "target": "match",
+      "input": "train"
+    },
+    {
+      "source": "match",
+      "output": "matches",
+      "target": "fit",
+      "input": "matches"
+    },
+    {
+      "source": "query_image",
+      "output": "image",
+      "target": "region",
+      "input": "image"
+    },
+    {
+      "source": "fit",
+      "output": "transform",
+      "target": "corners",
+      "input": "transform"
+    },
+    {
+      "source": "fit",
+      "output": "transform",
+      "target": "projected",
+      "input": "transform"
+    },
+    {
+      "source": "train_image",
+      "output": "image",
+      "target": "projected",
+      "input": "image"
+    },
+    {
+      "source": "region",
+      "output": "region",
+      "target": "projected",
+      "input": "region"
+    },
+    {
+      "source": "train_image",
+      "output": "image",
+      "target": "footprint",
+      "input": "image"
+    },
+    {
+      "source": "projected",
+      "output": "mask",
+      "target": "footprint",
+      "input": "mask"
+    }
+  ]
+}

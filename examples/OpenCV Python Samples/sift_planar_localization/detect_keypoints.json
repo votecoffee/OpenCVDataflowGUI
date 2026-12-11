@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Detect SIFT keypoints on a PCB",
+      "position": [
+        0,
+        -285
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV SURF_detection_Demo.py (Apache-2.0) using SIFT. PCB images from VisA (CC BY 4.0), Zou et al., ECCV 2022. registry.opendata.aws/visa/. The panel is cropped and the scene is composited with a simulated occluder.",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "query_image",
+      "type": "input.file",
+      "name": "Reference PCB panel",
+      "position": [
+        0,
+        20
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/panel.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "query",
+      "type": "inspect.sift",
+      "name": "Find reference keypoints",
+      "position": [
+        325,
+        20
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "max_features": 700,
+        "octave_layers": 3,
+        "contrast_threshold": 0.04,
+        "edge_threshold": 10.0,
+        "sigma": 1.6,
+        "descriptor_depth": "float32",
+        "precise_upscale": false
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    }
+  ],
+  "connections": [
+    {
+      "source": "query_image",
+      "output": "image",
+      "target": "query",
+      "input": "image"
+    }
+  ]
+}

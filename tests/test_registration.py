@@ -255,6 +255,32 @@ def test_sift_features_match_a_known_translation_and_respect_roi(descriptor_dept
     np.testing.assert_allclose(np.asarray(matrix)[:2, 2], [7, 11], atol=0.5)
 
 
+def test_sift_nearest_uses_one_way_brute_force_and_the_distance_limit():
+    def features(first_elements):
+        descriptors = np.zeros((len(first_elements), 128), np.float32)
+        descriptors[:, 0] = first_elements
+        return {
+            "algorithm": "SIFT", "descriptor_size": 128, "descriptor_depth": "float32",
+            "image_size": [32, 32],
+            "keypoints": [{"point": [x, 8]} for x in range(len(first_elements))],
+            "descriptors": descriptors.tolist(),
+        }
+
+    query, train = features([0, 3.1, 6]), features([1, 5])
+    block = run("inspect.match_sift", {"query": query, "train": train}, {"mode": "nearest"})
+    expected = cv2.BFMatcher(cv2.NORM_L2).match(
+        np.float32(query["descriptors"]), np.float32(train["descriptors"])
+    )
+    rows = block.last_result.outputs["matches"]["matches"]
+    assert [(row["query_index"], row["train_index"], row["distance"]) for row in rows] == [
+        (match.queryIdx, match.trainIdx, match.distance) for match in expected
+    ]
+    assert rows[1]["train_index"] == rows[2]["train_index"]
+    block.parameters["max_distance"] = 1.5
+    filtered = block.execute({"query": query, "train": train}).outputs["matches"]["matches"]
+    assert [row["query_index"] for row in filtered] == [0, 2]
+
+
 def test_sift_matcher_handles_empty_features_and_rejects_other_descriptors():
     image = np.zeros((64, 80), np.uint8)
     blank = run("inspect.sift", {"image": image}).last_result.outputs["features"]

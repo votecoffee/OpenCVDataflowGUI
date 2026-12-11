@@ -798,10 +798,10 @@ class MatchORB(Block):
 
 def descriptor_match_result(inputs, query, train, qpoints, tpoints, norm, mode, ratio, maximum):
     selected = []
-    if mode == "cross_check" and len(query) and len(train):
+    if mode in ("nearest", "cross_check") and len(query) and len(train):
         selected = [
             m
-            for m in cv2.BFMatcher(norm, crossCheck=True).match(query, train)
+            for m in cv2.BFMatcher(norm, crossCheck=mode == "cross_check").match(query, train)
             if m.distance <= maximum
         ]
     elif len(query) and len(train) >= 2:
@@ -886,12 +886,13 @@ class MatchSIFT(Block):
     block_type, subtype = "Inspection", "Matching"
     inputs, outputs = MatchORB.inputs, MatchORB.outputs
     defaults = {"ratio": 0.75, "max_distance": 250.0, "mode": "ratio", "norm": "l2"}
-    parameter_choices = {"mode": ("ratio", "cross_check"), "norm": ("l1", "l2")}
+    parameter_choices = {"mode": ("ratio", "cross_check", "nearest"), "norm": ("l1", "l2")}
     parameter_ranges = {
         "ratio": NumericRange(0.000001, 0.999999),
         "max_distance": NumericRange(0),
     }
     parameter_help = {
+        "mode": "Nearest keeps one best train match per query. Cross check requires mutual nearest neighbors.",
         "ratio": "Reject a nearest neighbor too similar in distance to the runner-up.",
         "max_distance": "Maximum descriptor distance using the selected norm.",
     }
