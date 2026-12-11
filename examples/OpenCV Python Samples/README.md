@@ -64,5 +64,7 @@ the upstream source and explains its substitute inputs and controls.
 | [Part orientation with contour PCA](contour_pca_orientation/README.md) | Compare boundary-sample axes, withhold ambiguous orientation, and align a region to a stable pose. |
 | [Panorama from calibrated rotation](calibrated_rotation_panorama/README.md) | Compose known camera rotations, solve the pixel homography, and stitch two views. |
 | [Automatic panorama and scan stitching](automatic_panorama_and_scan/README.md) | Replay three rotating views or reassemble three planar PCB tiles with automatic registration. |
+| [Background subtraction replay](background_subtraction_replay/README.md) | Compare MOG2 and KNN on a ticketed video as a part arrives, stops and leaves. |
+| [Known-foreground background subtraction](known_foreground_background_subtraction/README.md) | Compare four independent MOG2 and KNN branches with and without a known-foreground mask. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

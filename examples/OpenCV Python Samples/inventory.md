@@ -13,7 +13,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [aruco_detect_board_charuco.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/aruco_detect_board_charuco.py) | Pending |
 | [asift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/asift.py) | Pending |
 | [audio_spectrogram.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/audio_spectrogram.py) | Pending |
-| [background_subtractor_mask.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/background_subtractor_mask.py) | Pending |
+| [background_subtractor_mask.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/background_subtractor_mask.py) | [Known-foreground background subtraction](known_foreground_background_subtraction/README.md) |
 | [calibrate.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/calibrate.py) | Pending |
 | [camera_calibration_show_extrinsics.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/camera_calibration_show_extrinsics.py) | Pending |
 | [color_correction_model.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/color_correction_model.py) | Pending |
@@ -115,7 +115,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [tutorial_code/ml/introduction_to_pca/introduction_to_pca.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/ml/introduction_to_pca/introduction_to_pca.py) | [Part orientation with contour PCA](contour_pca_orientation/README.md) |
 | [tutorial_code/objectDetection/aruco_nested_detection.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/objectDetection/aruco_nested_detection.py) | Pending |
 | [tutorial_code/photo/hdr_imaging/hdr_imaging.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/photo/hdr_imaging/hdr_imaging.py) | Pending |
-| [tutorial_code/video/background_subtraction/bg_sub.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/background_subtraction/bg_sub.py) | Pending |
+| [tutorial_code/video/background_subtraction/bg_sub.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/background_subtraction/bg_sub.py) | [Background subtraction replay](background_subtraction_replay/README.md) |
 | [tutorial_code/video/meanshift/camshift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/meanshift/camshift.py) | Pending |
 | [tutorial_code/video/meanshift/meanshift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/meanshift/meanshift.py) | Pending |
 | [tutorial_code/video/optical_flow/optical_flow.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/optical_flow/optical_flow.py) | Pending |

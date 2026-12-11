@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample and fixture credits",
+      "description": "Adapted from OpenCV tutorial_code/video/background_subtraction/bg_sub.py (Apache-2.0). Bundled video is an original synthetic fixture (MIT). Both models warm up on the empty scene. Compare their masks after frame 11.",
+      "parameters": {},
+      "position": [
+        0,
+        -210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "video",
+      "type": "input.video_file",
+      "name": "Replay part arrival, dwell and exit",
+      "parameters": {
+        "path": "../assets/part_enters_stops_leaves.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "position": [
+        0,
+        135
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "mog2",
+      "type": "sequence.mog2",
+      "name": "MOG2",
+      "description": "Independent model. Inspect Mask for foreground and Background for learned pixels.",
+      "parameters": {
+        "warmup": 8,
+        "max_streams": 4,
+        "max_bytes_mb": 256.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0.0,
+        "history": 40,
+        "learning_rate": 0.15,
+        "detect_shadows": false,
+        "shadow_threshold": 0.5,
+        "shadow_value": 127,
+        "include_shadows": false,
+        "reference_path": "",
+        "reference_sha256": "",
+        "reference_camera_id": "",
+        "reference_calibration_id": "",
+        "reference_replay_passes": 32,
+        "reference_replay_rate": 0.5,
+        "maximum_reference_work": 64000000,
+        "reference_update": "frozen",
+        "variance_threshold": 16.0,
+        "new_mixture_threshold": 9.0,
+        "mixtures": 5,
+        "background_ratio": 0.9,
+        "initial_variance": 15.0,
+        "minimum_variance": 4.0,
+        "maximum_variance": 75.0,
+        "complexity_reduction": 0.05
+      },
+      "position": [
+        345,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "background",
+        "ready"
+      ],
+      "thumbnail": true,
+      "preview_output": "mask"
+    },
+    {
+      "id": "knn",
+      "type": "sequence.knn_background",
+      "name": "KNN",
+      "description": "Independent model. Inspect Mask for foreground and Background for learned pixels.",
+      "parameters": {
+        "warmup": 8,
+        "max_streams": 4,
+        "max_bytes_mb": 256.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0.0,
+        "history": 40,
+        "learning_rate": 0.15,
+        "detect_shadows": false,
+        "shadow_threshold": 0.5,
+        "shadow_value": 127,
+        "include_shadows": false,
+        "reference_path": "",
+        "reference_sha256": "",
+        "reference_camera_id": "",
+        "reference_calibration_id": "",
+        "reference_replay_passes": 32,
+        "reference_replay_rate": 0.5,
+        "maximum_reference_work": 64000000,
+        "reference_update": "frozen",
+        "squared_distance_threshold": 400.0,
+        "samples": 7,
+        "neighbors": 2
+      },
+      "position": [
+        345,
+        300
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "background",
+        "ready"
+      ],
+      "thumbnail": true,
+      "preview_output": "mask"
+    }
+  ],
+  "connections": [
+    {
+      "source": "video",
+      "output": "image",
+      "target": "mog2",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "knn",
+      "input": "image"
+    }
+  ]
+}

@@ -53,3 +53,14 @@ It is distributed under the repository's MIT license.
   using OpenCV's default LINE_8 rasterization.
 
 SHA-256 376a5b269cc7a56c490ae5e9985a8a59b7bb09a85498bc310d74cd270dbf872d
+
+## Background subtraction replay
+
+[part_enters_stops_leaves.avi](part_enters_stops_leaves.avi) is an original synthetic 42-frame color
+clip, 192 × 128 at 10 fps, encoded as lossless FFV1 in AVI. The background
+is a fixed gray grid and guide marks. A 28 × 24 rectangle of BGR
+(30, 45, 230) appears in frame 12, moves right 18 pixels per frame through
+frame 15, stays through frame 34 and leaves at frame 35. Frame numbers are
+zero-based. The asset is distributed under the repository's MIT license.
+
+SHA-256 a0b7b61dea5ce25cbf489375261d65adc13f0e40818ebbb71d7aae7c0279426f
