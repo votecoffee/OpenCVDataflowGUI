@@ -1,0 +1,99 @@
+{
+  "schema": "opencv.bin_grid.ranked_acceptance/v1",
+  "qualification": "native_headless_simulator",
+  "backend_version": "0.1.1",
+  "worker_source_commit": "9023f366c8c99ff6dcefc7d1347f6f29c244a543",
+  "simulation_only": true,
+  "fixture_session_id": "52eba9e7-c985-4ebf-8218-e721ac1a917d",
+  "gazebo_partition": "opencv_bin_pick_fixed_20261211_706654",
+  "ros_domain_id": 130,
+  "camera_mode": "fixed_overhead_capture_at_start",
+  "pregrasp_candidate_budget": 3,
+  "ranked_pregrasp_selections": 6,
+  "cells_placed": 6,
+  "placements": [
+    {
+      "cell": 1,
+      "object_id": "part_02",
+      "final_xyz_m": [
+        0.3500024826522021,
+        0.3588962204198725,
+        0.21999999018934466
+      ],
+      "distance_m": 0.0011037823721932627
+    },
+    {
+      "cell": 2,
+      "object_id": "part_04",
+      "final_xyz_m": [
+        0.4499979240466503,
+        0.35930874397402035,
+        0.21999999018934466
+      ],
+      "distance_m": 0.0006912591432536127
+    },
+    {
+      "cell": 3,
+      "object_id": "part_06",
+      "final_xyz_m": [
+        0.5500024557491008,
+        0.35972126830698936,
+        0.21999999018934466
+      ],
+      "distance_m": 0.0002787425110894717
+    },
+    {
+      "cell": 4,
+      "object_id": "part_01",
+      "final_xyz_m": [
+        0.350004456831599,
+        0.4987618602526391,
+        0.21999999018934466
+      ],
+      "distance_m": 0.00123814776882209
+    },
+    {
+      "cell": 5,
+      "object_id": "part_03",
+      "final_xyz_m": [
+        0.45000445507284453,
+        0.49928023076034855,
+        0.21999999018934466
+      ],
+      "distance_m": 0.0007197830271121437
+    },
+    {
+      "cell": 6,
+      "object_id": "part_05",
+      "final_xyz_m": [
+        0.5500044919021513,
+        0.49979860125924824,
+        0.21999999018934466
+      ],
+      "distance_m": 0.00020144882739191777
+    }
+  ],
+  "all_observed_detached": true,
+  "moveit_attachments": [],
+  "remaining_bin_candidates": 0,
+  "observed_arm_stationary_at_end": true,
+  "arm_actions": 37,
+  "sampled_post_retiming_state_checks": 2812,
+  "maximum_final_grid_error_m": 0.00123814776882209,
+  "continuous_collision_certificate": false,
+  "friction_grasp_validated": false,
+  "initial_observation_attempt": {
+    "status": "held",
+    "stage": "observation",
+    "worker_reply": "Motion planning failed: 99999",
+    "arm_actions": 0
+  },
+  "owned_processes_remaining": 0,
+  "evidence_sha256": {
+    "final-camera.png": "c093d5ea0416bf658dd9d9c519ccef38fcb92e2679b7106bc4cedf906ce7e57f",
+    "final-source-depth-and-color.npz": "b7b4c2eebbef68e4d148f3f7f97d7401cba052d8ccb5a8c736c10cd51d860589",
+    "final-observation.json": "b4a34cbed1b4fb7dea58db85b27e0a0e036d6c1a075323b5fb09599a2af709e6",
+    "verified-motion.json": "12862744392ca1aa2860e952a318064abd0a2f48fcd351cacecfd177973eb71b",
+    "episode/summary.json": "a46ca792d0000e41b87411276b3645df662603f6e2707823d92cd8c5957d2b48"
+  }
+}

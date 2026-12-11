@@ -16,7 +16,8 @@
         "part_center_z_m": 0.22,
         "park_x_m": 0.15,
         "park_y_m": -0.4,
-        "park_z_m": 0.6
+        "park_z_m": 0.6,
+        "move_to_observation_pose": false
       },
       "position": [
         0,
@@ -71,7 +72,8 @@
         "archive_directory": ".local/bin-grid-runs",
         "planning_time_s": 10.0,
         "velocity_scale": 0.3,
-        "acceleration_scale": 0.3
+        "acceleration_scale": 0.3,
+        "pregrasp_candidate_limit": 3
       },
       "position": [
         660,

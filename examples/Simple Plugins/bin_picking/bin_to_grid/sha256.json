@@ -5,8 +5,8 @@
   "build.py": "a68bcf4c64a35926af9591a70fd32082daa9d885a0ef5c9ef1bf78a7ddf333de",
   "final-camera.png": "7f8642f54ddbefb8e526d0cc609aa4763698a8a5d4c0d86cca4a03a96c99747b",
   "plugin.py": "7af038ac46795e78c64c9df999724de94fd58e14ecbc2c009fd25ac0005435c6",
-  "project.json": "a5ba3a4a61b092be0aabfe62d72c7c4aa80b1f204b35f4df1f1dcbbd4df9b048",
-  "README.md": "8d93c4774188dc950476033957df8c7db6c5e431cfa6704c73da36dc5daa0756",
+  "project.json": "23fef526d2ddb852929e5dbd9c130b7a66fd8ed2a2b55fcbbe3e7cb4811bfe30",
+  "README.md": "a2d506f4d8cb758fc0ae7c09f46f4a678e87b5822ccc191ff6e51c849e424a22",
   "result.ply": "2e4d66c8dc8840e1fc2d8603a94615a36a689f38dab071eb5700e1940062ec44",
   "result.png": "2871fd1ad61b878a43fca072f5c0775ae2e008fbe64f87aa23c5a4585a646056",
   "review.json": "12cce5b0f6c99231d621633b546384d7a651ce6219870c79ae1cd7cbee173a6d",
@@ -80,5 +80,6 @@
   "assets/run/cell-06/before.png": "6cadf057b8cd47891eb9e554f5acb9464224c5e9c28362de7f831059af7b2129",
   "assets/run/cell-06/outcome.json": "4a6828998bbb13ea353e18507c44a66853a927fd0200096e15400ca610f4f708",
   "run_project.py": "4fe0d235d148d5d4b1a2c564bafa979f6a19d9afbd01efa2d11e4669860f6fc9",
-  "motion_review/sha256.json": "c567c9b665665427f6fafe170f9d0dd88f7755d012bc97d6791a338e1cc1c8d0"
+  "motion_review/sha256.json": "c567c9b665665427f6fafe170f9d0dd88f7755d012bc97d6791a338e1cc1c8d0",
+  "ranked_grid_acceptance.json": "896ecec631d725eee22502a8823487e34d10f4f21c416d8d8665dbd39573dd8b"
 }

@@ -41,6 +41,10 @@ If changing the number of cells, set **Batch serial entries → Size** to the sa
 rows-times-columns count so every outcome reaches the summary.
 Enable simulation, then Run once. This deliberately performs real simulated
 trajectory actions; it is not a preview. Opening/validation performs no I/O.
+This example captures from the current stationary arm using the fixed
+overhead camera. Enable **Move to observation pose** on the grid block
+when the first capture needs a different arm position. The grid runs the
+final park move after placement.
 
 Each invocation recaptures the camera; no scene is broadcast across the six picks.
 The app may repaint only after the whole graph completes. The activity log names
@@ -70,6 +74,14 @@ In-place Reset is disabled after its native clock rewind interrupted joint/TF
 feedback. Stop the fixture and prepare a fresh overlay/partition to repeat.
 
 ## Evidence and limits
+
+The [ranked fixed-camera episode](ranked_grid_acceptance.json) completed
+six picks and placements with backend 0.1.1. It used the ranked pregrasp
+screen before each pick. Independent final feedback confirmed six
+detached parts, zero remaining bin candidates, and maximum grid error
+of 1.2381 mm. The 37 arm actions had 2,812 sampled retiming checks.
+The separate initial-observation attempt held before arm motion when
+the planner could not find a route to its observation pose.
 
 The native app run completed **6/6 placements**, **37 successful arm
 trajectories**, and six observed lifts/releases. Independent final evaluation
