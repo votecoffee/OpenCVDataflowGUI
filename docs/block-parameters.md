@@ -14553,6 +14553,30 @@ Input `reference` — Image on the moving grid to use for the inverse. Optional.
 | `tolerance` | `0.005` | Value must be a finite number at least 4.94066e-324. Maximum accepted forward round-trip residual in physical units. |
 | `minimum_valid_fraction` | `1.0` | Value must be a finite number between 0 and 1. Required validated fraction. When partial output is allowed, consult Valid mask. |
 
+## Measure medical label shape and intensity (`sitk.label_statistics`)
+
+Image processing / Measurements
+
+Inputs: `labels` (sitk), `intensity` (sitk, optional), `mask` (sitk, optional).
+
+Input `labels` — Scalar integer 2D or 3D label image. Each ID yields one measurement row.
+
+Input `intensity` — Optional calibrated scalar image on the label grid.
+
+Input `mask` — Optional same-grid integer mask. Only nonzero mask samples contribute.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `label_ids` | `[]` | Integer IDs to measure. Empty selects up to 512 nonbackground IDs. |
+| `background_label` | `0` | Label ID excluded in all selections. |
+| `require_all_labels` | `true` | Fail if an explicitly requested label is absent after masking. |
+| `compute_perimeter` | `true` | Estimate the perimeter in 2D or the surface area in 3D. |
+| `compute_oriented_box` | `false` | Measure the box fitted to the physical principal axes. |
+| `histogram_bins` | `128` | Value must be a whole number between 2 and 4096. Number of bins used for the approximate intensity median. |
+| `length_unit` | `"source units"` | Name of the grid's existing length unit. This setting does not rescale. |
+| `frame_id` | `""` | Shared physical frame name for wiring centroids into other medical tools. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
 ## Compare medical label boundaries (`sitk.label_boundaries`)
 
 Image processing / Measurements

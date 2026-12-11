@@ -1,0 +1,490 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read real MRI intensity",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "labels",
+      "type": "input.simpleitk",
+      "name": "Read expert hippocampus labels",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        260
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "measure",
+      "type": "sitk.label_statistics",
+      "name": "Measure both expert labels",
+      "description": "Measure each selected label in physical units, with optional intensity statistics.",
+      "parameters": {
+        "label_ids": [],
+        "background_label": 0,
+        "require_all_labels": true,
+        "compute_perimeter": true,
+        "compute_oriented_box": true,
+        "histogram_bins": 128,
+        "length_unit": "mm",
+        "frame_id": "msd:hippocampus_001",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        345,
+        190
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "measurements",
+        "centroids",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "one",
+      "type": "sitk.label_statistics",
+      "name": "Find the label 1 physical centroid",
+      "description": "Measure each selected label in physical units, with optional intensity statistics.",
+      "parameters": {
+        "label_ids": [
+          1
+        ],
+        "background_label": 0,
+        "require_all_labels": true,
+        "compute_perimeter": false,
+        "compute_oriented_box": false,
+        "histogram_bins": 128,
+        "length_unit": "mm",
+        "frame_id": "msd:hippocampus_001",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        345,
+        420
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "measurements",
+        "centroids",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "view",
+      "type": "sitk.review_plane",
+      "name": "Review MRI at label 1 centroid",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "msd:hippocampus_001",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        730,
+        245
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "graphics_mode": "on"
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon — CC BY-SA 4.0",
+      "description": "Task04 Hippocampus MRI and expert labels from Vanderbilt University Medical Center and MSD contributors. Two label IDs are measured, and the first label's measured physical centroid locates the review plane. Dataset: registry.opendata.aws/msd/.",
+      "parameters": {},
+      "position": [
+        0,
+        -220
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "two",
+      "type": "sitk.label_statistics",
+      "name": "Find label 2 centroid",
+      "description": "Measure each selected label in physical units, with optional intensity statistics.",
+      "parameters": {
+        "label_ids": [
+          2
+        ],
+        "background_label": 0,
+        "require_all_labels": true,
+        "compute_perimeter": false,
+        "compute_oriented_box": false,
+        "histogram_bins": 128,
+        "length_unit": "mm",
+        "frame_id": "msd:hippocampus_001",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        345,
+        700
+      ],
+      "exposed_inputs": [
+        "labels",
+        "intensity",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "measurements",
+        "centroids",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "view_two",
+      "type": "sitk.review_plane",
+      "name": "Review MRI at label 2 centroid",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "msd:hippocampus_001",
+        "width": 97,
+        "height": 97,
+        "pixel_spacing": 0.55,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 2,
+        "label_opacity": 0.45
+      },
+      "position": [
+        730,
+        555
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "graphics_mode": "on"
+    },
+    {
+      "id": "mark_one",
+      "type": "cv.overlay_result_graphics",
+      "name": "Draw centroid for label 1",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1060,
+        245
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mark_two",
+      "type": "cv.overlay_result_graphics",
+      "name": "Draw centroid for label 2",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1060,
+        555
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare the expert label centroids",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 4,
+        "fill_value": 0.0
+      },
+      "position": [
+        1400,
+        395
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show measured centroids by ticket",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1730,
+        395
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "measure",
+      "input": "labels"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "measure",
+      "input": "intensity"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "one",
+      "input": "labels"
+    },
+    {
+      "source": "one",
+      "output": "centroids",
+      "target": "view",
+      "input": "center"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "view",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "view",
+      "input": "labels"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "two",
+      "input": "labels"
+    },
+    {
+      "source": "two",
+      "output": "centroids",
+      "target": "view_two",
+      "input": "center"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "view_two",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "view_two",
+      "input": "labels"
+    },
+    {
+      "source": "one",
+      "output": "centroids",
+      "target": "view",
+      "input": "points"
+    },
+    {
+      "source": "view",
+      "output": "preview",
+      "target": "mark_one",
+      "input": "image"
+    },
+    {
+      "source": "view",
+      "output": "result_graphics",
+      "target": "mark_one",
+      "input": "graphics_1"
+    },
+    {
+      "source": "two",
+      "output": "centroids",
+      "target": "view_two",
+      "input": "points"
+    },
+    {
+      "source": "view_two",
+      "output": "preview",
+      "target": "mark_two",
+      "input": "image"
+    },
+    {
+      "source": "view_two",
+      "output": "result_graphics",
+      "target": "mark_two",
+      "input": "graphics_1"
+    },
+    {
+      "source": "mark_one",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "mark_two",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

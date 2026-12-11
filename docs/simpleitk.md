@@ -40,6 +40,7 @@ which extra to install.
 | `sitk.multi_otsu` | Fit multiple thresholds and report class counts |
 | `sitk.label_select`, `sitk.apply_mask` | Select exact labels and apply integer masks |
 | `sitk.label_compose` | Merge labels with explicit conflict policies |
+| `sitk.label_statistics` | [Measure each label](#measure-label-shape-and-intensity) and emit calibrated centroids |
 | `sitk.watershed_markers` | Place UInt32 seeds at voxel or physical coordinates on a reference grid |
 | `sitk.watershed` | Flood an intensity or gradient surface into labels, with optional markers and a slice review |
 | `sitk.edge_speed` | [Build a gradient-based speed map](<../examples/SimpleITK Tools/fast_marching_edge_speed/README.md#use-the-tools-in-another-graph>) with sigmoid or reciprocal mapping |
@@ -573,6 +574,41 @@ window reviews a private copy of the completed inputs. Navigation and
 display settings stay in the window, and the graph continues independently.
 
 [Composite MRI landmark example](<../examples/SimpleITK Tools/composite_transform_notebook/README.md#review-physical-landmarks>).
+
+## Measure label shape and intensity
+
+Connect a 2D or 3D integer **Labels** image to **Measure medical label shape
+and intensity** (`sitk.label_statistics`). Each ID yields one row, including
+when that label covers disconnected regions. Leave **Label IDs** empty to
+discover up to 512 nonbackground IDs, or list the IDs to measure. The
+optional **Mask** restricts measurements to its nonzero samples. The original
+labels pass through unchanged.
+
+- **Measurements** contains sample counts, physical area in 2D or volume in
+  3D, the number of samples on the image border, and index bounding boxes
+  in XYZ start-and-size form. It also contains physical and continuous-index
+  centroids, principal moments, and a physical eigenvector row for each moment.
+  Principal-axis signs are arbitrary, and equal moments do not identify
+  distinct directions within their shared eigenspace.
+- Enable **Compute perimeter** for SimpleITK's boundary-length estimate in
+  2D or surface-area estimate in 3D. **Compute oriented box** produces
+  physical box vertices and side lengths along the principal axes.
+  **Length unit** labels the units already used by the source grid.
+- Wire a scalar **Intensity** image for minimum, maximum, sum, mean,
+  sample variance, sample standard deviation, and histogram median. The
+  median can vary with **Histogram bins**. Both auxiliary images must share
+  the exact label grid. **Same ticket** also checks ticket values when present.
+- **Centroids** emits one physical point per measured ID, in ascending ID
+  order. To drive a **Review a medical volume plane** center, select one ID
+  and give the two blocks the same **Frame ID** after confirming they share
+  a calibrated physical space.
+
+Requested IDs absent after masking are listed in **Measurements**. **Require
+all labels** turns a missing ID into a failed judgment and still publishes any
+measurements that were available.
+[SimpleITK shape statistics](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1LabelShapeStatisticsImageFilter.html)
+· [SimpleITK intensity statistics](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1LabelIntensityStatisticsImageFilter.html)
+· [MRI label example](<../examples/SimpleITK Tools/label_statistics/README.md>).
 
 ## Compare medical label boundaries
 

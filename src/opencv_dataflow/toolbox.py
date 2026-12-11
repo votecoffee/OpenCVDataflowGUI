@@ -219,6 +219,10 @@ _NATIVE_NAMES = {
     "sitk.gradient": ("medical derivative", "gradient vector", "gradient magnitude"),
     "sitk.laplacian": ("medical second derivative", "LoG", "Laplacian of Gaussian"),
     "sitk.multi_otsu": ("OtsuMultipleThresholdsImageFilter", "intensity classes", "Multi Otsu"),
+    "sitk.label_statistics": (
+        "LabelShapeStatisticsImageFilter", "LabelIntensityStatisticsImageFilter",
+        "centroid", "surface area", "oriented bounding box",
+    ),
     "sitk.label_select": ("label IDs", "include exclude labels", "binary mask"),
     "sitk.apply_mask": ("medical mask", "mask intensity", "outside fill"),
     "sitk.label_compose": ("merge label maps", "combine masks", "conflict policy"),

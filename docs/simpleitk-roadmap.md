@@ -98,10 +98,9 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   MRI examples compare masked fits, complementary masks and explicit conflict policies.
 - [x] [Notebook 34 consensus](<../examples/SimpleITK Tools/segmentation_consensus_notebook/README.md>):
   compare majority voting and STAPLE probabilities against independent expert labels.
-- [ ] SI-25: Physical label-shape/intensity statistics, surfaces, centroids, bounding boxes,
-  principal axes and per-label result collections.
-- [x] [Notebook 33 spherical fiducial](<../examples/SimpleITK Tools/fiducial_notebook/README.md>):
-  compare Otsu volume and a 3D Canny edge fit on a public calibrated CBCT crop.
+- [x] SI-25: [Physical label shape and intensity](simpleitk.md#measure-label-shape-and-intensity)
+  include sample counts, area or volume, perimeter or surface estimates, centroids, physical axes,
+  index and oriented boxes, and scalar intensity statistics. The MRI example reviews both centroids.
 - [x] SI-26: [Segmentation boundary evaluation](<../examples/SimpleITK Tools/boundary_evaluation_notebook/README.md>)
   reports directed surface distances, HD95, foreground Hausdorff, overlap and physical-size
   errors by label. Missing labels have an explicit policy.

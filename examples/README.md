@@ -487,6 +487,7 @@ Install the optional `simpleitk` extra in the app environment.
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
 | [Mask MRI intensities](<SimpleITK Tools/apply_mask/README.md>) | Compare the MRI inside and outside an expert label. |
 | [Compose medical labels](<SimpleITK Tools/label_composition/README.md>) | Reconstruct the expert map and inspect shifted-mask conflicts. |
+| [Measure expert label geometry](<SimpleITK Tools/label_statistics/README.md>) | Compare calibrated volumes, centroid views, and intensity statistics. |
 | [Select medical labels](<SimpleITK Tools/label_selection/README.md>) | Keep one exact ID and exclude it to create a complementary mask. |
 | [Compare Multi-Otsu fits](<SimpleITK Tools/multi_otsu/README.md>) | Inspect whole-volume and masked fits with a common label palette. |
 | [Compare diffusion and Gaussian smoothing](<SimpleITK Tools/anisotropic_diffusion/README.md>) | Review gradient and curvature diffusion beside the original MRI and Gaussian smoothing. |

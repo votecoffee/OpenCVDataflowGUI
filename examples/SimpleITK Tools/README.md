@@ -21,6 +21,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Verified metadata sidecars](metadata_sidecar/README.md) | Restore exact geometry and tags from a hash-bound file pair, then export a new verified pair. |
 | [Mask MRI intensities](<apply_mask/README.md>) | Compare the MRI inside and outside an expert label. |
 | [Compose medical labels](<label_composition/README.md>) | Reconstruct the expert map and inspect shifted-mask conflicts. |
+| [Measure expert label geometry](label_statistics/README.md) | Measure both expert labels and review the MRI at their physical centroids. |
 | [Select medical labels](<label_selection/README.md>) | Keep one exact ID and exclude it to create a complementary mask. |
 | [Compare Multi-Otsu fits](<multi_otsu/README.md>) | Inspect whole-volume and masked fits with a common label palette. |
 | [Compare diffusion and Gaussian smoothing](anisotropic_diffusion/README.md) | Review both diffusion methods and Gaussian smoothing on the same MRI plane. |
