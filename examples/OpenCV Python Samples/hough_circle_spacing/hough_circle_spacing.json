@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Resolve closely spaced circle centers",
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV houghcircles.py (Apache-2.0). The circle fixture is original (MIT). The same accumulator threshold is used in both branches.",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Read the synthetic fixture",
+      "position": [
+        0,
+        125
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/fixture.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "median",
+      "type": "cv.median_blur",
+      "name": "Median blur, 5 pixels",
+      "position": [
+        330,
+        125
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "kernel": 5
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "spacing_10",
+      "type": "inspect.hough_circles",
+      "name": "Centers at least 10 pixels apart",
+      "position": [
+        675,
+        0
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "dp": 1.0,
+        "min_distance": 10,
+        "edge_threshold": 200.0,
+        "center_threshold": 30.0,
+        "min_radius": 5,
+        "max_radius": 30,
+        "method": "gradient"
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "circles",
+        "count",
+        "votes",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "spacing_30",
+      "type": "inspect.hough_circles",
+      "name": "Centers at least 30 pixels apart",
+      "position": [
+        675,
+        255
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "dp": 1.0,
+        "min_distance": 30,
+        "edge_threshold": 200.0,
+        "center_threshold": 30.0,
+        "min_radius": 5,
+        "max_radius": 30,
+        "method": "gradient"
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "circles",
+        "count",
+        "votes",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare the two center-spacing limits",
+      "position": [
+        1020,
+        125
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 0.0
+      },
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "median",
+      "input": "image"
+    },
+    {
+      "source": "median",
+      "output": "image",
+      "target": "spacing_10",
+      "input": "image"
+    },
+    {
+      "source": "median",
+      "output": "image",
+      "target": "spacing_30",
+      "input": "image"
+    },
+    {
+      "source": "spacing_10",
+      "output": "overlay",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "spacing_30",
+      "output": "overlay",
+      "target": "comparison",
+      "input": "image_b"
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Measure a broken grid with Hough lines",
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV's standard and probabilistic Hough line tutorials and its houghlines.py snippet (Apache-2.0). The drawn grid is original (MIT).",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Read the synthetic fixture",
+      "position": [
+        0,
+        125
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/fixture.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "edges",
+      "type": "cv.canny",
+      "name": "Canny 50 / 150",
+      "position": [
+        320,
+        125
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "low": 50,
+        "high": 150,
+        "l2_gradient": false,
+        "aperture": "3"
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "polar",
+      "type": "inspect.hough_polar_lines",
+      "name": "Standard Hough peaks",
+      "position": [
+        650,
+        -15
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "vote_mode": "binary",
+        "minimum_votes": 201,
+        "maximum_lines": 32,
+        "minimum_lines": 1,
+        "rho_step": 1.0,
+        "theta_min_degrees": 0.0,
+        "theta_max_degrees": 180.0,
+        "theta_step_degrees": 1.0,
+        "support_distance": 0.0
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "polar_lines",
+        "collection",
+        "count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "prob",
+      "type": "inspect.hough_lines",
+      "name": "Probabilistic segments",
+      "position": [
+        650,
+        265
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "votes": 100,
+        "min_length": 100.0,
+        "max_gap": 10.0,
+        "rho": 1.0,
+        "theta_degrees": 1.0
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "segments",
+        "collection",
+        "count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "draw_polar",
+      "type": "collection.draw",
+      "name": "Show supported spans",
+      "position": [
+        980,
+        -15
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "color": [
+          80,
+          230,
+          140
+        ],
+        "thickness": 2,
+        "draw_bounds": false,
+        "draw_centers": false,
+        "labels": "none"
+      },
+      "exposed_inputs": [
+        "image",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "draw_prob",
+      "type": "collection.draw",
+      "name": "Show segment endpoints",
+      "position": [
+        980,
+        265
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "color": [
+          80,
+          190,
+          255
+        ],
+        "thickness": 2,
+        "draw_bounds": false,
+        "draw_centers": false,
+        "labels": "none"
+      },
+      "exposed_inputs": [
+        "image",
+        "collection"
+      ],
+      "exposed_outputs": [
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare standard and probabilistic Hough",
+      "position": [
+        1310,
+        125
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 0.0
+      },
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "edges",
+      "input": "image"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "polar",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "draw_polar",
+      "input": "image"
+    },
+    {
+      "source": "polar",
+      "output": "collection",
+      "target": "draw_polar",
+      "input": "collection"
+    },
+    {
+      "source": "edges",
+      "output": "image",
+      "target": "prob",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "draw_prob",
+      "input": "image"
+    },
+    {
+      "source": "prob",
+      "output": "collection",
+      "target": "draw_prob",
+      "input": "collection"
+    },
+    {
+      "source": "draw_polar",
+      "output": "overlay",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "draw_prob",
+      "output": "overlay",
+      "target": "comparison",
+      "input": "image_b"
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Rebuild a mask from its contour tree",
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV contours.py (Apache-2.0). The binary fixture is original (MIT). Compare what changes when holes and islands one level deeper are included.",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Read the synthetic fixture",
+      "position": [
+        0,
+        125
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/fixture.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "tree",
+      "type": "inspect.contour_hierarchy",
+      "name": "Find the full contour tree",
+      "position": [
+        325,
+        125
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "approximation": "simple",
+        "draw_overlay": true
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "hierarchy",
+        "count",
+        "hole_count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "depth_0",
+      "type": "collection.rasterize_contours",
+      "name": "Outer contours only",
+      "position": [
+        670,
+        -145
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "selection": "all",
+        "items": [],
+        "topology": "hierarchy",
+        "include_descendants": true,
+        "maximum_depth": 0,
+        "mode": "filled",
+        "thickness": 1,
+        "line_type": "8_connected",
+        "subpixel_bits": 0,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "invert": false,
+        "alignment": "same_frame",
+        "check_pixels": false,
+        "minimum_pixels": 0,
+        "maximum_pixels": 64000000
+      },
+      "exposed_inputs": [
+        "collection",
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "count",
+        "pixel_count"
+      ],
+      "thumbnail": true,
+      "preview_output": "mask"
+    },
+    {
+      "id": "depth_1",
+      "type": "collection.rasterize_contours",
+      "name": "Include holes",
+      "position": [
+        670,
+        71
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "selection": "all",
+        "items": [],
+        "topology": "hierarchy",
+        "include_descendants": true,
+        "maximum_depth": 1,
+        "mode": "filled",
+        "thickness": 1,
+        "line_type": "8_connected",
+        "subpixel_bits": 0,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "invert": false,
+        "alignment": "same_frame",
+        "check_pixels": false,
+        "minimum_pixels": 0,
+        "maximum_pixels": 64000000
+      },
+      "exposed_inputs": [
+        "collection",
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "count",
+        "pixel_count"
+      ],
+      "thumbnail": true,
+      "preview_output": "mask"
+    },
+    {
+      "id": "depth_2",
+      "type": "collection.rasterize_contours",
+      "name": "Include islands",
+      "position": [
+        670,
+        287
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "selection": "all",
+        "items": [],
+        "topology": "hierarchy",
+        "include_descendants": true,
+        "maximum_depth": 2,
+        "mode": "filled",
+        "thickness": 1,
+        "line_type": "8_connected",
+        "subpixel_bits": 0,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "invert": false,
+        "alignment": "same_frame",
+        "check_pixels": false,
+        "minimum_pixels": 0,
+        "maximum_pixels": 64000000
+      },
+      "exposed_inputs": [
+        "collection",
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "count",
+        "pixel_count"
+      ],
+      "thumbnail": true,
+      "preview_output": "mask"
+    },
+    {
+      "id": "depth_3",
+      "type": "collection.rasterize_contours",
+      "name": "Full tree",
+      "position": [
+        670,
+        503
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "selection": "all",
+        "items": [],
+        "topology": "hierarchy",
+        "include_descendants": true,
+        "maximum_depth": 3,
+        "mode": "filled",
+        "thickness": 1,
+        "line_type": "8_connected",
+        "subpixel_bits": 0,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "invert": false,
+        "alignment": "same_frame",
+        "check_pixels": false,
+        "minimum_pixels": 0,
+        "maximum_pixels": 64000000
+      },
+      "exposed_inputs": [
+        "collection",
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "count",
+        "pixel_count"
+      ],
+      "thumbnail": true,
+      "preview_output": "mask"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "tree",
+      "input": "image"
+    },
+    {
+      "source": "tree",
+      "output": "collection",
+      "target": "depth_0",
+      "input": "collection"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "depth_0",
+      "input": "image"
+    },
+    {
+      "source": "tree",
+      "output": "collection",
+      "target": "depth_1",
+      "input": "collection"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "depth_1",
+      "input": "image"
+    },
+    {
+      "source": "tree",
+      "output": "collection",
+      "target": "depth_2",
+      "input": "collection"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "depth_2",
+      "input": "image"
+    },
+    {
+      "source": "tree",
+      "output": "collection",
+      "target": "depth_3",
+      "input": "collection"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "depth_3",
+      "input": "image"
+    }
+  ]
+}
