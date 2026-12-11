@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Synthetic target and truth",
+      "description": "Adapted from OpenCV tst_scene_render.py (Apache-2.0). Generated scene and example are MIT. Run All, then inspect the per-frame mask comparison, including when the target is clipped.",
+      "parameters": {},
+      "position": [
+        0,
+        -230
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "scene",
+      "type": "input.synthetic_planar_scene",
+      "name": "Render target and ground truth",
+      "parameters": {
+        "width": 208,
+        "height": 144,
+        "target_width": 88,
+        "target_height": 60,
+        "background_gray": 40,
+        "frame_count": 16,
+        "cycle_frames": 16,
+        "fps": 20.0,
+        "travel_x": 82.0,
+        "travel_y": 28.0,
+        "rotation_degrees": 22.0,
+        "scale_amplitude": 0.12,
+        "keystone": 0.18,
+        "noise_sigma": 2.0,
+        "seed": 69,
+        "repeat": "stop"
+      },
+      "position": [
+        0,
+        45
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "foreground_mask",
+        "transform",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "segment",
+      "type": "cv.compare_pixels",
+      "name": "Segment the bright target",
+      "parameters": {
+        "operation": "greater",
+        "scalar": 120.0,
+        "alignment": "same_frame",
+        "tolerance": 0.0,
+        "channel_rule": "all",
+        "include_alpha": false
+      },
+      "position": [
+        325,
+        -15
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a"
+      ],
+      "exposed_outputs": [
+        "mask"
+      ],
+      "thumbnail": true,
+      "preview_output": "mask"
+    },
+    {
+      "id": "compare",
+      "type": "inspect.mask_boundary",
+      "name": "Judge against exact mask",
+      "documentation": "<p>Measure directed inner-boundary pixel-center distances and selected missing/extra foreground area. Holes and disconnected components participate. Selection restricts queries and area counts, while distance targets retain the full uncut boundaries. Distance maps are zero outside their companion boundary masks; missing targets withhold distance maps and statistics rather than inventing finite distances.</p><p>Both combines the two directed sample sets, so mean/RMS/percentile are weighted by boundary pixel counts. Tolerance is inclusive. Beyond-tolerance area excludes differences within that distance of the opposite boundary. Image borders are an explicit exterior assumption. All measurements use current-grid pixels, not physical or automatically rescaled pyramid units. Float32 distances use a four-epsilon relative roundoff guard (at least four float32 epsilons) for all tolerance tests; tolerances of one million pixels or more need no guard. No registration is performed.</p><p><a href=\"https://docs.opencv.org/5.0/main_modules/imgproc_misc.html\">OpenCV distance transform reference</a>.</p>",
+      "parameters": {
+        "alignment": "same_frame",
+        "tickets": "sample",
+        "foreground": "nonzero",
+        "connectivity": "8",
+        "image_border": "background",
+        "distance_type": "euclidean",
+        "l2_mask": "precise",
+        "direction": "both",
+        "statistic": "maximum",
+        "percentile": 95.0,
+        "tolerance": 0.0,
+        "check_boundary": true,
+        "check_area": true,
+        "area_basis": "raw",
+        "maximum_missing_pixels": 0,
+        "maximum_extra_pixels": 0,
+        "empty_policy": "fail",
+        "graphics_points": 4096
+      },
+      "position": [
+        660,
+        45
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "reference",
+        "sample",
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "measurements",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Draw boundary on scene",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        980,
+        45
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review the annotated frames",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1300,
+        45
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "scene",
+      "output": "image",
+      "target": "segment",
+      "input": "image_a"
+    },
+    {
+      "source": "scene",
+      "output": "foreground_mask",
+      "target": "compare",
+      "input": "reference"
+    },
+    {
+      "source": "segment",
+      "output": "mask",
+      "target": "compare",
+      "input": "sample"
+    },
+    {
+      "source": "scene",
+      "output": "image",
+      "target": "compare",
+      "input": "image"
+    },
+    {
+      "source": "compare",
+      "output": "image",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "compare",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "overlay",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

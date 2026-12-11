@@ -960,6 +960,7 @@ def builtin_registry():
     from .superpixels import SuperpixelsLSC, SuperpixelsSEEDS, SuperpixelsSLIC
     from .superpoint_features import SuperPointONNXFeatures
     from .svm_blocks import SVM_BLOCKS
+    from .synthetic_planar_scene import SyntheticPlanarScene
     from .table_sort import SortNumericTable
     from .template_instances import FindTemplateInstances
     from .tensor_comparison import CompareImageTensors
@@ -1005,6 +1006,7 @@ def builtin_registry():
         *CONNECTION_HEALTH_BLOCKS,
         *ROS2_BLOCKS,
         ImageFile,
+        SyntheticPlanarScene,
         VideoFile,
         RecordedCapture,
         PacedVideoFile,

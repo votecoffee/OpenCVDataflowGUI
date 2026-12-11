@@ -349,6 +349,7 @@ BINDINGS = {
     "input.file": "imdecode imdecodeWithMetadata",
     "input.tiff_file": "imdecodemulti",
     "input.tiff_page": "imdecodemulti",
+    "input.synthetic_planar_scene": "getPerspectiveTransform warpPerspective copyTo",
     "input.video_file": "VideoCapture.open VideoCapture.read",
     "input.rgbd_recording": "imdecode",
     "3d.register_rgbd": "projectPoints",

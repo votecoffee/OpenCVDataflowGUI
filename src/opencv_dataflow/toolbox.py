@@ -114,7 +114,7 @@ IMPLEMENTATION_MODULES = {
         "native_background sequence_tools"
     ),
     "videoio": (
-        "capture_settings network_video paced_video video_buffer video_files "
+        "capture_settings network_video paced_video synthetic_planar_scene video_buffer video_files "
         "video_time video_timing"
     ),
     "objdetect": "aruco_markers charuco code_readers fiducial_targets qr_encoding qr_append",

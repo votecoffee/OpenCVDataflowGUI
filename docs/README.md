@@ -44,6 +44,7 @@
 | Live network video, decoder ownership, deadlines and reconnect | [Network video](network-video.md) |
 | Timestamp-paced files, playback policy, loop/reset and Stop/Resume | [Paced video replay](paced-video.md) |
 | Requested camera settings, backend readback, decoded geometry and recorded qualification | [Capture negotiation](capture-negotiation.md) |
+| Ticketed synthetic video, exact segmentation masks and transform ground truth | [Synthetic planar target](<../examples/OpenCV Python Samples/procedural_planar_video/README.md#use-it-in-your-own-graph>) |
 | OpenCV FileStorage pinhole calibration import, board poses and unit selection | [Calibration import and visualization](<../examples/OpenCV Python Samples/mono_calibration_file/README.md>) |
 | Binary corners, endpoints and junctions with signed kernels | [Hit-or-miss morphology](hit-or-miss.md) |
 | Sparse-mask contours with bounded run input and flat native polygons | [Run-linked contours](run-contours.md) |
