@@ -7085,6 +7085,26 @@ Ticket mode and fixed value are common inspector controls.
 | `filename_ticket` | `true` | Use the manifest ticket or image filename in automatic number mode. |
 | `metadata_sidecar` | `"ignore"` | `ignore`, `require` Require a matching .sitk.json for each supplied image or label. |
 
+## Read medical time frames (`input.simpleitk_frames`)
+
+Input / I/O
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | 4D XYZT inline uncompressed .mha or single-file .nii/.nii.gz. |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `first_frame` | `0` | Value must be a whole number between 0 and 2.14748e+09. Zero-based index of the first selected time frame. |
+| `frame_count` | `1` | Value must be a whole number between 0 and 4096. Number of frames. Zero selects through the end at the chosen stride. |
+| `frame_stride` | `1` | Value must be a whole number between 1 and 2.14748e+09. Number of source frames to advance per activation. |
+| `repeat` | `"stop"` | `stop`, `loop` Stop after the selected frames or loop. Reset flow state to reopen the source. |
+| `metaimage_time_unit` | `"unspecified"` | `unspecified`, `seconds`, `milliseconds`, `microseconds` Time unit attached to MetaImage coordinates. |
+| `read_policy` | `"stream_or_bounded"` | `stream_or_bounded`, `require_streaming` Require native streaming or permit a bounded full-source decode. |
+| `maximum_decode_mib` | `128` | Value must be a whole number between 1 and 256. Decoded sample bytes per read, including any full-source decode. |
+| `maximum_replay_mib` | `4096` | Value must be a whole number between 1 and 65536. Total decoded sample bytes per traversal, including fallback reads. |
+
 ## Replay medical volume tiles (`input.simpleitk_tiles`)
 
 Input / I/O

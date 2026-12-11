@@ -214,6 +214,7 @@ _MODULE_BY_BLOCK = {
 }
 _NATIVE_NAMES = {
     "input.simpleitk_cases": ("medical volume set", "MRI cases", "paired labels", "replay"),
+    "input.simpleitk_frames": ("4D volume", "fMRI", "BOLD", "time frames", "NIfTI replay"),
     "input.simpleitk_tiles": (
         "medical volume", "MetaImage", "MRC", "VTK", "streaming", "tiles", "halo",
     ),

@@ -14,6 +14,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | --- | --- |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [Paired DICOM series](dicom_series/README.md) | Select two series by UID, verify physical slice order and review each volume under its own ticket. |
+| [Replay BOLD fMRI time frames](fmri_time_frames/README.md) | Select alternate frames, check their timestamps and compare the resulting center slices. |
 | [Replay and assemble MRI tiles](tiled_mri/README.md) | Inspect halo bounds and assemble a thresholded volume on the MRI grid. |
 | [Reassemble cryo-EM density](cryo_em_tiles/README.md) | Compare two encodings of the same real density crop tile for tile. |
 | [Replay paired MRI cases](volume_replay/README.md) | Use Run All with paired images and labels, filename tickets and per-case overlap. |

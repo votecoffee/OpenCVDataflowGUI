@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "OpenNeuro BOLD MRI time frames",
+      "description": "OpenNeuro ds000001, Schonberg and contributors, CC0, doi:10.18112/openneuro.ds000001.v1.0.0. This excerpt keeps four acquired BOLD frames and their coordinates. Run All selects excerpt frames 0 and 2 (source frames 12 and 14).",
+      "parameters": {},
+      "position": [
+        0,
+        -180
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "frames",
+      "type": "input.simpleitk_frames",
+      "name": "Read alternate frames from the excerpt",
+      "description": "Select a 3D frame or replay a range from a checked 4D medical time series.",
+      "parameters": {
+        "path": "openneuro_bold_excerpt.mha",
+        "path_base": "project",
+        "first_frame": 0,
+        "frame_count": 2,
+        "frame_stride": 2,
+        "repeat": "stop",
+        "metaimage_time_unit": "seconds",
+        "read_policy": "require_streaming",
+        "maximum_decode_mib": 1,
+        "maximum_replay_mib": 1
+      },
+      "position": [
+        0,
+        60
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.review_plane",
+      "name": "Review center slice of each frame",
+      "description": "Sample a 3D medical volume and review labels and physical landmarks on the plane.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 96,
+        "height": 72,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 0.0,
+        "window_upper": 1150.0,
+        "label": 1,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        340,
+        60
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review each time frame by ticket",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        670,
+        60
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "frames",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "review",
+      "output": "preview",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}
