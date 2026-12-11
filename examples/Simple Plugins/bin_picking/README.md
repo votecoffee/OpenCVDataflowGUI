@@ -11,6 +11,11 @@ Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the
 [clearance and pose hold controls](inspection/README.md).
 
+To inspect one recorded alternative, open **Review completed bin-picking
+evidence…**, select its row, and click **Camera overlay…**. The view follows
+your selection. **Export candidate…** saves the image and checksum with
+the recorded decision.
+
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
 project JSON files directly; testing and development material is in `dev`.

@@ -7,6 +7,8 @@ box shows a yellow taught grasp. The obstacle and unknown controls show
 magenta measured collisions and amber unverified queries respectively.
 The two real T-LESS cases reject the supplied pose and show its candidate
 marker. Use **Cloud / graphics** to rotate the original plan in Flyaround.
+To see a specific rejected or unknown alternative, open **Review completed
+bin-picking evidence…**, select it, then click **Camera overlay…**.
 
 | Project | Entry point |
 | --- | --- |
