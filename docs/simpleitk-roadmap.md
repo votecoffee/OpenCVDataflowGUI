@@ -98,10 +98,11 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
 
 - [x] [Landmark initialization](<../examples/SimpleITK Tools/landmark_notebook/README.md>)
   fits a physical transform and replays the grid-bound record on MRI and labels.
-- [ ] SI-27: Translation/rigid/similarity/affine intensity registration,
-  reference/moving image direction, metrics, sampling and optimizer controls.
-- [ ] SI-28: Multiresolution registration schedules and bounded training workers,
-  progress/cancellation reporting and reproducible persisted transforms.
+- [x] SI-27: Translation, rigid, similarity and affine intensity registration,
+  with fixed-to-moving records, metrics, sampling and optimizer controls.
+  [Landmark-seeded MRI refinement](<../examples/SimpleITK Tools/intensity_registration_notebook/README.md>).
+- [x] SI-28: [Multiresolution registration](simpleitk.md#register-medical-images-from-coarse-to-fine),
+  isolated workers, progress and cancellation, and persisted transform replay.
 - [ ] SI-29: B-spline/deformable registration, displacement fields, Jacobian/quality
   diagnostics, inverse transforms where available and composite-transform persistence.
 - [ ] SI-30: Apply trained transforms to images, labels, physical points and overlays

@@ -1,0 +1,922 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Refine a landmark fit with image intensities",
+      "description": "Companion to SimpleITK Notebook 60 (Apache-2.0). MRI and expert labels from MSD Task04 Hippocampus case 001 (CC BY-SA 4.0), Vanderbilt University Medical Center and the MSD contributors. The graph creates a controlled affine perturbation.",
+      "parameters": {},
+      "position": [
+        0,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed",
+      "type": "input.simpleitk",
+      "name": "Fixed MRI \u00b7 case 001",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        80
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Fixed expert label map",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        620
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "moving",
+      "type": "sitk.resample",
+      "name": "Apply the known affine distortion",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1.0460067695687993,
+            -0.02739599056729408,
+            -0.07451726625527995,
+            2.957136890083783
+          ],
+          [
+            0.07314391866727626,
+            0.9398056490278132,
+            -0.0015216117866940523,
+            -1.721073577105391
+          ],
+          [
+            0.05495275405509103,
+            0.034854006315593836,
+            1.0382893920903797,
+            1.9561446795702437
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "resampling_settings": "block"
+      },
+      "position": [
+        335,
+        120
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "moved_labels",
+      "type": "sitk.resample",
+      "name": "Apply the known affine distortion",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1.0460067695687993,
+            -0.02739599056729408,
+            -0.07451726625527995,
+            2.957136890083783
+          ],
+          [
+            0.07314391866727626,
+            0.9398056490278132,
+            -0.0015216117866940523,
+            -1.721073577105391
+          ],
+          [
+            0.05495275405509103,
+            0.034854006315593836,
+            1.0382893920903797,
+            1.9561446795702437
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "resampling_settings": "block"
+      },
+      "position": [
+        335,
+        620
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed_mask",
+      "type": "sitk.threshold",
+      "name": "Select useful intensity samples",
+      "parameters": {
+        "lower": 13.0,
+        "upper": 1000.0,
+        "inside": 1,
+        "outside": 0
+      },
+      "position": [
+        670,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "moving_mask",
+      "type": "sitk.threshold",
+      "name": "Select useful intensity samples",
+      "parameters": {
+        "lower": 13.0,
+        "upper": 1000.0,
+        "inside": 1,
+        "outside": 0
+      },
+      "position": [
+        670,
+        430
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "seed",
+      "type": "sitk.register_landmarks",
+      "name": "Fit a starting affine from noisy landmark pairs",
+      "parameters": {
+        "model": "affine",
+        "fixed_points_xyz": [
+          [
+            -9.0,
+            -14.0,
+            9.0
+          ],
+          [
+            -25.0,
+            -16.0,
+            12.0
+          ],
+          [
+            -14.0,
+            -34.0,
+            15.0
+          ],
+          [
+            -27.0,
+            -29.0,
+            27.0
+          ],
+          [
+            -10.0,
+            -29.0,
+            27.0
+          ],
+          [
+            -22.0,
+            -37.0,
+            22.0
+          ],
+          [
+            -16.0,
+            -25.0,
+            18.0
+          ],
+          [
+            -27.0,
+            -24.0,
+            17.0
+          ],
+          [
+            -16.0,
+            -22.0,
+            23.0
+          ]
+        ],
+        "moving_points_xyz": [
+          [
+            -11.45257258888175,
+            -12.009897127973314,
+            8.180187147018254
+          ],
+          [
+            -26.883807903869663,
+            -12.632728123800993,
+            11.669480811811894
+          ],
+          [
+            -15.534061991520769,
+            -32.89719357339984,
+            15.27749251049896
+          ],
+          [
+            -28.066150757377283,
+            -25.691892488511876,
+            27.25622888408985
+          ],
+          [
+            -11.685199518436061,
+            -27.67638618233912,
+            25.950680653210664
+          ],
+          [
+            -24.380784104288864,
+            -35.307245387759025,
+            21.35271151088819
+          ],
+          [
+            -17.675420969918815,
+            -23.770689872557014,
+            16.885644843175832
+          ],
+          [
+            -27.96673437318264,
+            -21.43574614328915,
+            15.679950709954943
+          ],
+          [
+            -13.096040541333032,
+            -23.211844981902928,
+            23.85112722627878
+          ]
+        ],
+        "fixed_frame_id": "hippocampus.fixed",
+        "moving_frame_id": "hippocampus.moving",
+        "weights": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        670,
+        90
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "fixed",
+        "moving"
+      ],
+      "exposed_outputs": [
+        "transform",
+        "residuals",
+        "info",
+        "transform_record"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "refine",
+      "type": "sitk.register_affine",
+      "name": "Refine at three resolutions",
+      "parameters": {
+        "initialization": "geometry_centers",
+        "initial_offset_xyz": [],
+        "metric": "correlation",
+        "histogram_bins": 40,
+        "shrink_factors": [
+          4,
+          2,
+          1
+        ],
+        "smoothing_sigmas": [
+          2.0,
+          1.0,
+          0.0
+        ],
+        "smoothing_sigma_units": "physical",
+        "sampling": "all",
+        "sampling_fraction": 0.25,
+        "sampling_fractions_per_level": [],
+        "sampling_seed": 1,
+        "interpolation": "linear",
+        "learning_rate": 1.0,
+        "min_step": 0.001,
+        "iterations": 180,
+        "relaxation_factor": 0.5,
+        "gradient_tolerance": 1e-06,
+        "learning_rate_estimation": "never",
+        "maximum_step": 0.0,
+        "outside_value": 0.0,
+        "input_alignment": "same_ticket",
+        "execution_mode": "in_process",
+        "worker_timeout_seconds": 120.0,
+        "worker_memory_mib": 2048,
+        "worker_threads": 4,
+        "initial_transform": [],
+        "center_xyz": []
+      },
+      "position": [
+        1005,
+        410
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "fixed",
+        "moving",
+        "fixed_mask",
+        "moving_mask",
+        "initial_transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "transform",
+        "info",
+        "transform_record"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "initial_image",
+      "type": "sitk.resample",
+      "name": "Replay the landmark seed on the MRI",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "float32",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        1005,
+        85
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "initial_labels",
+      "type": "sitk.resample",
+      "name": "Replay transform on labels with nearest interpolation",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        1005,
+        795
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "aligned_labels",
+      "type": "sitk.resample",
+      "name": "Replay transform on labels with nearest interpolation",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        1005,
+        1100
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "before",
+      "type": "sitk.label_overlap",
+      "name": "Moved vs expert label 1",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1340,
+        795
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "initial",
+      "type": "sitk.label_overlap",
+      "name": "Landmark seed vs expert label 1",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1340,
+        1100
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "after",
+      "type": "sitk.label_overlap",
+      "name": "Intensity fit vs expert label 1",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1340,
+        1405
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "seed_view_window",
+      "type": "sitk.window",
+      "name": "Landmark seed \u00b7 display window",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 125.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        1340,
+        85
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "seed_view",
+      "type": "sitk.to_opencv",
+      "name": "Landmark seed on the fixed MRI grid",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 15,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1675,
+        85
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "fit_view_window",
+      "type": "sitk.window",
+      "name": "Intensity fit \u00b7 display window",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 125.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        1340,
+        410
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fit_view",
+      "type": "sitk.to_opencv",
+      "name": "Intensity fit on the fixed MRI grid",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 15,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1675,
+        410
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare landmark seed and intensity fit",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        2010,
+        225
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the refinement on the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2345,
+        225
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "moving",
+      "input": "image"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "moving",
+      "input": "reference"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "moved_labels",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "moved_labels",
+      "input": "reference"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "fixed_mask",
+      "input": "image"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "moving_mask",
+      "input": "image"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "seed",
+      "input": "fixed"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "seed",
+      "input": "moving"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "refine",
+      "input": "fixed"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "refine",
+      "input": "moving"
+    },
+    {
+      "source": "fixed_mask",
+      "output": "image",
+      "target": "refine",
+      "input": "fixed_mask"
+    },
+    {
+      "source": "moving_mask",
+      "output": "image",
+      "target": "refine",
+      "input": "moving_mask"
+    },
+    {
+      "source": "seed",
+      "output": "transform",
+      "target": "refine",
+      "input": "initial_transform"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "initial_image",
+      "input": "image"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "initial_image",
+      "input": "reference"
+    },
+    {
+      "source": "seed",
+      "output": "transform_record",
+      "target": "initial_image",
+      "input": "transform"
+    },
+    {
+      "source": "moved_labels",
+      "output": "image",
+      "target": "initial_labels",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "initial_labels",
+      "input": "reference"
+    },
+    {
+      "source": "seed",
+      "output": "transform_record",
+      "target": "initial_labels",
+      "input": "transform"
+    },
+    {
+      "source": "moved_labels",
+      "output": "image",
+      "target": "aligned_labels",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "aligned_labels",
+      "input": "reference"
+    },
+    {
+      "source": "refine",
+      "output": "transform_record",
+      "target": "aligned_labels",
+      "input": "transform"
+    },
+    {
+      "source": "moved_labels",
+      "output": "image",
+      "target": "before",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "before",
+      "input": "reference"
+    },
+    {
+      "source": "initial_labels",
+      "output": "image",
+      "target": "initial",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "initial",
+      "input": "reference"
+    },
+    {
+      "source": "aligned_labels",
+      "output": "image",
+      "target": "after",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "after",
+      "input": "reference"
+    },
+    {
+      "source": "initial_image",
+      "output": "image",
+      "target": "seed_view_window",
+      "input": "image"
+    },
+    {
+      "source": "seed_view_window",
+      "output": "image",
+      "target": "seed_view",
+      "input": "image"
+    },
+    {
+      "source": "refine",
+      "output": "image",
+      "target": "fit_view_window",
+      "input": "image"
+    },
+    {
+      "source": "fit_view_window",
+      "output": "image",
+      "target": "fit_view",
+      "input": "image"
+    },
+    {
+      "source": "seed_view",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "fit_view",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

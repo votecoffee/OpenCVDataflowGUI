@@ -11,6 +11,7 @@ from .core import Block, Port, Result
 from .parameter_validation import NumericRange, ValidationError
 from .simpleitk_affine import medical_affine, medical_affine_transform
 from .simpleitk_demons import ApplyMedicalDisplacement, MedicalDemonsRegistration
+from .simpleitk_deformable import MedicalBSplineRegistration
 from .simpleitk_displacement import displacement_transform
 from .simpleitk_fast_marching import MedicalEdgeSpeed, MedicalFastMarching
 from .simpleitk_fiducials import MeasureMedicalSphere, MedicalCanny
@@ -37,6 +38,12 @@ from .simpleitk_label_voting import MedicalLabelVote
 from .simpleitk_landmarks import MedicalLandmarkRegistration
 from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_n4 import MedicalN4BiasCorrection
+from .simpleitk_registration import (
+    MedicalAffineRegistration,
+    MedicalRigidRegistration,
+    MedicalSimilarityRegistration,
+    MedicalTranslationRegistration,
+)
 from .simpleitk_staple import MedicalStaple
 from .simpleitk_transforms import (
     ComposeMedicalTransforms,
@@ -737,6 +744,11 @@ SIMPLEITK_BLOCKS = (
     MedicalLabelBoundaries,
     MedicalResample,
     MedicalLandmarkRegistration,
+    MedicalTranslationRegistration,
+    MedicalRigidRegistration,
+    MedicalSimilarityRegistration,
+    MedicalAffineRegistration,
+    MedicalBSplineRegistration,
     ComposeMedicalTransforms,
     LoadMedicalTransform,
     SaveMedicalTransform,

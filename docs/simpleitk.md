@@ -169,6 +169,29 @@ an optional exact SHA-256. **Compose medical transforms** chains records
 whose intermediate grids match, so the final resampling needs one pass.
 [Saved MRI landmark example](<../examples/SimpleITK Tools/landmark_notebook/README.md>).
 
+## Register medical images from coarse to fine
+
+Translation, rigid, similarity and affine blocks fit a physical
+fixed-to-moving transform from image intensities. Choose mean squares,
+correlation or Mattes mutual information. Use separate same-grid masks
+to limit the metric, and set a seed when sampling only a fraction of
+the voxels. The affine block can start from a wired landmark matrix.
+
+Set **Shrink factors** from coarse to fine and provide a smoothing
+sigma for each level. With **Physical** units, sigmas are in the
+same units as the image spacing. Inspect **Info** for the sampled
+points, metric values, iteration count and stopping conditions.
+**Transform record** can replay the result on a different image type
+with the same recorded grid, such as integer labels with nearest
+interpolation.
+
+**Isolated** execution runs the native fit in an owned worker with a
+timeout, thread limit and Windows job memory budget. Cancelling that
+worker suppresses partial results. In-process execution uses native
+progress callbacks. The B-spline block additionally returns fixed-grid
+physical displacement vectors for replay.
+[Saved MRI refinement](<../examples/SimpleITK Tools/intensity_registration_notebook/README.md>).
+
 ## Compare medical label boundaries
 
 **Compare medical label boundaries** evaluates registered scalar label

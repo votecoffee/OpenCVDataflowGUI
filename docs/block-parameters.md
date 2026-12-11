@@ -14516,6 +14516,96 @@ Input `output_mask` — Optional same-grid integer mask clipped onto the result 
 | `replace_value` | `1` | Value must be a whole number between 1 and 255. Foreground label value in the UInt8 output. Background is zero. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
 
+## Register medical affine transform (`sitk.register_affine`)
+
+Image processing / Geometry
+
+Inputs: `fixed` (sitk), `moving` (sitk), `fixed_mask` (sitk, optional), `moving_mask` (sitk, optional), `initial_transform` (data, optional).
+
+Input `fixed` — Reference intensities. Defines the physical output grid.
+
+Input `moving` — Intensities to align. Its ticket identifies the result.
+
+Input `fixed_mask` — Optional nonzero integer mask on the fixed image grid.
+
+Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
+
+Input `initial_transform` — Optional starting fixed-to-moving matrix from a preceding block.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `initialization` | `"geometry_centers"` | `geometry_centers`, `explicit_offset` Match the physical grid centers or use a specified starting offset. |
+| `initial_offset_xyz` | `[]` | Starting fixed-to-moving XY or XYZ offset. Empty starts at zero. |
+| `metric` | `"mean_squares"` | `mean_squares`, `correlation`, `mattes_mi` Choose mean squares, correlation or Mattes mutual information. |
+| `histogram_bins` | `40` | Value must be a whole number between 8 and 256. Histogram bin count for Mattes mutual information. |
+| `shrink_factors` | `[1]` | One to sixteen integer factors in coarse-to-fine order. |
+| `smoothing_sigmas` | `[0.0]` | One nonnegative Gaussian sigma per level. Zero skips smoothing. |
+| `smoothing_sigma_units` | `"physical"` | `physical`, `voxels` Interpret smoothing sigmas in physical units or voxels. |
+| `sampling` | `"all"` | `all`, `regular`, `random` All voxel centers, regular sampling or seeded random sampling. |
+| `sampling_fraction` | `0.25` | Value must be a finite number between 4.94066e-324 and 1. Fraction used with regular or random sampling. |
+| `sampling_fractions_per_level` | `[]` | Optional fractions for regular or random sampling. Empty uses one fraction throughout. |
+| `sampling_seed` | `1` | Value must be a whole number between 1 and 4.29497e+09. Seed used with regular or random sampling. |
+| `interpolation` | `"linear"` | `linear`, `bspline` Interpolator used for metric evaluation and final intensity resampling. |
+| `learning_rate` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting optimizer step size. |
+| `min_step` | `0.001` | Value must be a finite number at least 4.94066e-324. Stop when the optimizer step becomes smaller than this value. |
+| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at each resolution. |
+| `relaxation_factor` | `0.5` | Value must be a finite number between 4.94066e-324 and 1. Factor used to reduce the step when the search direction changes. |
+| `gradient_tolerance` | `1e-06` | Value must be a finite number at least 0. Stop when the gradient magnitude is below this value. |
+| `learning_rate_estimation` | `"never"` | `never`, `once`, `each_iteration` When the native optimizer estimates the learning rate. |
+| `maximum_step` | `0.0` | Value must be a finite number at least 0. Maximum estimated step in physical units. Zero uses the native estimate. |
+| `outside_value` | `0.0` | Value must be a finite number. Intensity written outside the moving image after resampling. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grids. Same ticket checks each mask and the initial transform against its associated image. |
+| `execution_mode` | `"in_process"` | `in_process`, `isolated` Use the app process or a supervised worker. |
+| `worker_timeout_seconds` | `120.0` | Value must be a finite number between 0.1 and 3600. Wall-clock budget for an isolated fit and resampling. |
+| `worker_memory_mib` | `2048` | Value must be a whole number between 256 and 65536. Windows job memory limit for an isolated worker in MiB. |
+| `worker_threads` | `4` | Value must be a whole number between 1 and 64. Maximum SimpleITK threads in the isolated worker. |
+| `initial_transform` | `[]` | Starting 3×3 or 4×4 homogeneous fixed-to-moving matrix. A connected initial transform takes priority. Empty uses the initialization mode. |
+| `center_xyz` | `[]` | Physical XY or XYZ optimizer pivot. Empty uses the fixed grid center. |
+
+## Register medical B-spline deformation (`sitk.register_bspline`)
+
+Image processing / Geometry
+
+Inputs: `fixed` (sitk), `moving` (sitk), `fixed_mask` (sitk, optional), `moving_mask` (sitk, optional).
+
+Input `fixed` — Reference intensities. Defines the physical output grid.
+
+Input `moving` — Intensities to align. Its ticket identifies the result.
+
+Input `fixed_mask` — Optional nonzero integer mask on the fixed image grid.
+
+Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `initialization` | `"geometry_centers"` | `geometry_centers`, `explicit_offset` Match the physical grid centers or use a specified starting offset. |
+| `initial_offset_xyz` | `[]` | Starting uniform physical displacement. Empty starts at zero. |
+| `metric` | `"mean_squares"` | `mean_squares`, `correlation`, `mattes_mi` Choose mean squares, correlation or Mattes mutual information. |
+| `histogram_bins` | `40` | Value must be a whole number between 8 and 256. Histogram bin count for Mattes mutual information. |
+| `shrink_factors` | `[1]` | One to sixteen integer factors in coarse-to-fine order. |
+| `smoothing_sigmas` | `[0.0]` | One nonnegative Gaussian sigma per level. Zero skips smoothing. |
+| `smoothing_sigma_units` | `"physical"` | `physical`, `voxels` Interpret smoothing sigmas in physical units or voxels. |
+| `sampling` | `"all"` | `all`, `regular`, `random` All voxel centers, regular sampling or seeded random sampling. |
+| `sampling_fraction` | `0.25` | Value must be a finite number between 4.94066e-324 and 1. Fraction used with regular or random sampling. |
+| `sampling_fractions_per_level` | `[]` | Optional fractions for regular or random sampling. Empty uses one fraction throughout. |
+| `sampling_seed` | `1` | Value must be a whole number between 1 and 4.29497e+09. Seed used with regular or random sampling. |
+| `interpolation` | `"linear"` | `linear`, `bspline` Interpolator used for metric evaluation and final intensity resampling. |
+| `learning_rate` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting optimizer step size. |
+| `min_step` | `0.001` | Value must be a finite number at least 4.94066e-324. Stop when the optimizer step becomes smaller than this value. |
+| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at each resolution. |
+| `relaxation_factor` | `0.5` | Value must be a finite number between 4.94066e-324 and 1. Factor used to reduce the step when the search direction changes. |
+| `gradient_tolerance` | `1e-06` | Value must be a finite number at least 0. Stop when the gradient magnitude is below this value. |
+| `learning_rate_estimation` | `"never"` | `never`, `once`, `each_iteration` When the native optimizer estimates the learning rate. |
+| `maximum_step` | `0.0` | Value must be a finite number at least 0. Maximum estimated step in physical units. Zero uses the native estimate. |
+| `outside_value` | `0.0` | Value must be a finite number. Intensity written outside the moving image after resampling. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match each mask grid and, in same ticket mode, its image ticket. |
+| `execution_mode` | `"in_process"` | `in_process`, `isolated` Use the app process or a supervised worker. |
+| `worker_timeout_seconds` | `120.0` | Value must be a finite number between 0.1 and 3600. Wall-clock budget for an isolated fit and resampling. |
+| `worker_memory_mib` | `2048` | Value must be a whole number between 256 and 65536. Windows job memory limit for an isolated worker in MiB. |
+| `worker_threads` | `4` | Value must be a whole number between 1 and 64. Maximum SimpleITK threads in the isolated worker. |
+| `mesh_size_xyz` | `[]` | B-spline mesh intervals per axis. Empty uses two intervals per axis. |
+| `spline_order` | `3` | `1`, `2`, `3` Degree of the local deformation basis, independent of image interpolation. |
+
 ## Register medical images with Demons (`sitk.register_demons`)
 
 Image processing / Registration
@@ -14571,6 +14661,139 @@ Input `moving_points` — Corresponding physical rows or a SimpleITK physical-co
 | `moving_frame_id` | `""` | Frame name for moving coordinate documents. Blank uses the moving image. |
 | `weights` | `[]` | One weight per pair. Zero excludes a pair. Empty uses equal weights. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Same ticket compares each point list to its corresponding image. |
+
+## Register medical rigid transform (`sitk.register_rigid`)
+
+Image processing / Geometry
+
+Inputs: `fixed` (sitk), `moving` (sitk), `fixed_mask` (sitk, optional), `moving_mask` (sitk, optional).
+
+Input `fixed` — Reference intensities. Defines the physical output grid.
+
+Input `moving` — Intensities to align. Its ticket identifies the result.
+
+Input `fixed_mask` — Optional nonzero integer mask on the fixed image grid.
+
+Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `initialization` | `"geometry_centers"` | `geometry_centers`, `explicit_offset` Match the physical grid centers or use a specified starting offset. |
+| `initial_offset_xyz` | `[]` | Starting translation at the rotation center in explicit offset mode. |
+| `metric` | `"mean_squares"` | `mean_squares`, `correlation`, `mattes_mi` Choose mean squares, correlation or Mattes mutual information. |
+| `histogram_bins` | `40` | Value must be a whole number between 8 and 256. Histogram bin count for Mattes mutual information. |
+| `shrink_factors` | `[1]` | One to sixteen integer factors in coarse-to-fine order. |
+| `smoothing_sigmas` | `[0.0]` | One nonnegative Gaussian sigma per level. Zero skips smoothing. |
+| `smoothing_sigma_units` | `"physical"` | `physical`, `voxels` Interpret smoothing sigmas in physical units or voxels. |
+| `sampling` | `"all"` | `all`, `regular`, `random` All voxel centers, regular sampling or seeded random sampling. |
+| `sampling_fraction` | `0.25` | Value must be a finite number between 4.94066e-324 and 1. Fraction used with regular or random sampling. |
+| `sampling_fractions_per_level` | `[]` | Optional fractions for regular or random sampling. Empty uses one fraction throughout. |
+| `sampling_seed` | `1` | Value must be a whole number between 1 and 4.29497e+09. Seed used with regular or random sampling. |
+| `interpolation` | `"linear"` | `linear`, `bspline` Interpolator used for metric evaluation and final intensity resampling. |
+| `learning_rate` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting optimizer step size. |
+| `min_step` | `0.001` | Value must be a finite number at least 4.94066e-324. Stop when the optimizer step becomes smaller than this value. |
+| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at each resolution. |
+| `relaxation_factor` | `0.5` | Value must be a finite number between 4.94066e-324 and 1. Factor used to reduce the step when the search direction changes. |
+| `gradient_tolerance` | `1e-06` | Value must be a finite number at least 0. Stop when the gradient magnitude is below this value. |
+| `learning_rate_estimation` | `"never"` | `never`, `once`, `each_iteration` When the native optimizer estimates the learning rate. |
+| `maximum_step` | `0.0` | Value must be a finite number at least 0. Maximum estimated step in physical units. Zero uses the native estimate. |
+| `outside_value` | `0.0` | Value must be a finite number. Intensity written outside the moving image after resampling. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match each mask grid and, in same ticket mode, its image ticket. |
+| `execution_mode` | `"in_process"` | `in_process`, `isolated` Use the app process or a supervised worker. |
+| `worker_timeout_seconds` | `120.0` | Value must be a finite number between 0.1 and 3600. Wall-clock budget for an isolated fit and resampling. |
+| `worker_memory_mib` | `2048` | Value must be a whole number between 256 and 65536. Windows job memory limit for an isolated worker in MiB. |
+| `worker_threads` | `4` | Value must be a whole number between 1 and 64. Maximum SimpleITK threads in the isolated worker. |
+| `center_xyz` | `[]` | Physical XY or XYZ rotation center. Empty uses the fixed grid center. |
+| `initial_rotation_degrees` | `[]` | One angle in 2D or the angles about X, Y and Z in 3D. Empty uses zero. |
+| `rotation_order` | `"xyz"` | `xyz`, `yxz` Order of applied rotations in 3D. Has no effect in 2D. |
+
+## Register medical similarity transform (`sitk.register_similarity`)
+
+Image processing / Geometry
+
+Inputs: `fixed` (sitk), `moving` (sitk), `fixed_mask` (sitk, optional), `moving_mask` (sitk, optional).
+
+Input `fixed` — Reference intensities. Defines the physical output grid.
+
+Input `moving` — Intensities to align. Its ticket identifies the result.
+
+Input `fixed_mask` — Optional nonzero integer mask on the fixed image grid.
+
+Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `initialization` | `"geometry_centers"` | `geometry_centers`, `explicit_offset` Match the physical grid centers or use a specified starting offset. |
+| `initial_offset_xyz` | `[]` | Starting translation at the rotation center in explicit offset mode. |
+| `metric` | `"mean_squares"` | `mean_squares`, `correlation`, `mattes_mi` Choose mean squares, correlation or Mattes mutual information. |
+| `histogram_bins` | `40` | Value must be a whole number between 8 and 256. Histogram bin count for Mattes mutual information. |
+| `shrink_factors` | `[1]` | One to sixteen integer factors in coarse-to-fine order. |
+| `smoothing_sigmas` | `[0.0]` | One nonnegative Gaussian sigma per level. Zero skips smoothing. |
+| `smoothing_sigma_units` | `"physical"` | `physical`, `voxels` Interpret smoothing sigmas in physical units or voxels. |
+| `sampling` | `"all"` | `all`, `regular`, `random` All voxel centers, regular sampling or seeded random sampling. |
+| `sampling_fraction` | `0.25` | Value must be a finite number between 4.94066e-324 and 1. Fraction used with regular or random sampling. |
+| `sampling_fractions_per_level` | `[]` | Optional fractions for regular or random sampling. Empty uses one fraction throughout. |
+| `sampling_seed` | `1` | Value must be a whole number between 1 and 4.29497e+09. Seed used with regular or random sampling. |
+| `interpolation` | `"linear"` | `linear`, `bspline` Interpolator used for metric evaluation and final intensity resampling. |
+| `learning_rate` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting optimizer step size. |
+| `min_step` | `0.001` | Value must be a finite number at least 4.94066e-324. Stop when the optimizer step becomes smaller than this value. |
+| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at each resolution. |
+| `relaxation_factor` | `0.5` | Value must be a finite number between 4.94066e-324 and 1. Factor used to reduce the step when the search direction changes. |
+| `gradient_tolerance` | `1e-06` | Value must be a finite number at least 0. Stop when the gradient magnitude is below this value. |
+| `learning_rate_estimation` | `"never"` | `never`, `once`, `each_iteration` When the native optimizer estimates the learning rate. |
+| `maximum_step` | `0.0` | Value must be a finite number at least 0. Maximum estimated step in physical units. Zero uses the native estimate. |
+| `outside_value` | `0.0` | Value must be a finite number. Intensity written outside the moving image after resampling. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match each mask grid and, in same ticket mode, its image ticket. |
+| `execution_mode` | `"in_process"` | `in_process`, `isolated` Use the app process or a supervised worker. |
+| `worker_timeout_seconds` | `120.0` | Value must be a finite number between 0.1 and 3600. Wall-clock budget for an isolated fit and resampling. |
+| `worker_memory_mib` | `2048` | Value must be a whole number between 256 and 65536. Windows job memory limit for an isolated worker in MiB. |
+| `worker_threads` | `4` | Value must be a whole number between 1 and 64. Maximum SimpleITK threads in the isolated worker. |
+| `center_xyz` | `[]` | Physical XY or XYZ rotation center. Empty uses the fixed grid center. |
+| `initial_rotation_degrees` | `[]` | One angle in 2D or the angles about X, Y and Z in 3D. Empty uses zero. |
+| `rotation_order` | `"xyz"` | `xyz`, `yxz` Order of applied rotations in 3D. Has no effect in 2D. |
+| `initial_scale` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting positive uniform scale from fixed space to moving space. |
+
+## Register medical translation (`sitk.register_translation`)
+
+Image processing / Geometry
+
+Inputs: `fixed` (sitk), `moving` (sitk), `fixed_mask` (sitk, optional), `moving_mask` (sitk, optional).
+
+Input `fixed` — Reference intensities. Defines the physical output grid.
+
+Input `moving` — Intensities to align. Its ticket identifies the result.
+
+Input `fixed_mask` — Optional nonzero integer mask on the fixed image grid.
+
+Input `moving_mask` — Optional nonzero integer mask on the moving image grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `initialization` | `"geometry_centers"` | `geometry_centers`, `explicit_offset` Match the physical grid centers or use a specified starting offset. |
+| `initial_offset_xyz` | `[]` | Starting fixed-to-moving XY or XYZ offset. Empty starts at zero. |
+| `metric` | `"mean_squares"` | `mean_squares`, `correlation`, `mattes_mi` Choose mean squares, correlation or Mattes mutual information. |
+| `histogram_bins` | `40` | Value must be a whole number between 8 and 256. Histogram bin count for Mattes mutual information. |
+| `shrink_factors` | `[1]` | One to sixteen integer factors in coarse-to-fine order. |
+| `smoothing_sigmas` | `[0.0]` | One nonnegative Gaussian sigma per level. Zero skips smoothing. |
+| `smoothing_sigma_units` | `"physical"` | `physical`, `voxels` Interpret smoothing sigmas in physical units or voxels. |
+| `sampling` | `"all"` | `all`, `regular`, `random` All voxel centers, regular sampling or seeded random sampling. |
+| `sampling_fraction` | `0.25` | Value must be a finite number between 4.94066e-324 and 1. Fraction used with regular or random sampling. |
+| `sampling_fractions_per_level` | `[]` | Optional fractions for regular or random sampling. Empty uses one fraction throughout. |
+| `sampling_seed` | `1` | Value must be a whole number between 1 and 4.29497e+09. Seed used with regular or random sampling. |
+| `interpolation` | `"linear"` | `linear`, `bspline` Interpolator used for metric evaluation and final intensity resampling. |
+| `learning_rate` | `1.0` | Value must be a finite number at least 4.94066e-324. Starting optimizer step size. |
+| `min_step` | `0.001` | Value must be a finite number at least 4.94066e-324. Stop when the optimizer step becomes smaller than this value. |
+| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum optimizer iterations at each resolution. |
+| `relaxation_factor` | `0.5` | Value must be a finite number between 4.94066e-324 and 1. Factor used to reduce the step when the search direction changes. |
+| `gradient_tolerance` | `1e-06` | Value must be a finite number at least 0. Stop when the gradient magnitude is below this value. |
+| `learning_rate_estimation` | `"never"` | `never`, `once`, `each_iteration` When the native optimizer estimates the learning rate. |
+| `maximum_step` | `0.0` | Value must be a finite number at least 0. Maximum estimated step in physical units. Zero uses the native estimate. |
+| `outside_value` | `0.0` | Value must be a finite number. Intensity written outside the moving image after resampling. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match each mask grid and, in same ticket mode, its image ticket. |
+| `execution_mode` | `"in_process"` | `in_process`, `isolated` Use the app process or a supervised worker. |
+| `worker_timeout_seconds` | `120.0` | Value must be a finite number between 0.1 and 3600. Wall-clock budget for an isolated fit and resampling. |
+| `worker_memory_mib` | `2048` | Value must be a whole number between 256 and 65536. Windows job memory limit for an isolated worker in MiB. |
+| `worker_threads` | `4` | Value must be a whole number between 1 and 64. Maximum SimpleITK threads in the isolated worker. |
 
 ## Resample medical image to reference (`sitk.resample`)
 
