@@ -269,6 +269,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Trace point-cloud inspection attributes](<custom tools/cloud_inspection_attributes/README.md>) | Follow intensity, confidence and original source IDs through registered merge, filtering and voxel sampling. |
 | [ChArUco board](<opencv tools/charuco_board/README.md>) | Identify corners on a cropped target and recover the board pose. |
 | [ChArUco calibration validation](<opencv tools/validate_charuco_calibration/README.md>) | Check the fitted profile on a separate cropped board and identify the worst corner. |
+| [Omnidirectional stereo reconstruction](<opencv tools/omnidir_stereo_reconstruction/README.md>) | Compare perspective and angular metric clouds for two colored planes with known depth and a masked right patch. |
 | [Wide-angle stereo](<opencv tools/wide_angle_stereo/README.md>) | Fit fisheye and omnidirectional rigs, rectify a held-out view pair and recover metric depth. |
 | [Depth-backed region reprojection](<opencv tools/depth_region_projection/README.md>) | Transfer a synthetic physical patch from fisheye to omnidirectional pixels and measure its target coverage. |
 | [Confidence-weighted depth smoothing](<opencv tools/depth_smoothing/README.md>) | Reduce noise on two depth planes separated by a sharp step and project retained samples into a point cloud. |
@@ -339,6 +340,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Guided edge-preserving filter](<opencv tools/guided_filter/README.md>) | Smooth a noisy image while preserving its main intensity edge. |
 | [Hand–eye calibration](<opencv tools/hand_eye_calibration/README.md>) | Fit a robot-mounted camera from paired poses and compose its pose in the robot base frame. |
 | [Robot-world and hand–eye](<opencv tools/robot_world/README.md>) | Jointly recover the mount and station poses for fixed and robot-mounted cameras, then verify on held-out target images. |
+| [Bundler reconstruction import](<opencv tools/bundler_reconstruction/README.md>) | Import cameras and colored points, apply a measured baseline and project a held-out image. |
 | [Sparse multi-view reconstruction](<opencv tools/sparse_multiview/README.md>) | Rebuild 35 partially observed ChArUco landmarks and refine two poses with a fixed metric baseline. |
 | [Metric scene-scale recovery](<opencv tools/scene_scale/README.md>) | Scale a unitless four-view reconstruction with surveyed landmarks and verify eight held-out targets. |
 | [Metric matched 3D transforms](<opencv tools/matched_3d_transforms/README.md>) | Fit four source-to-target models with mixed units and five mismatched landmarks in each branch. |

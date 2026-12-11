@@ -104,7 +104,7 @@ IMPLEMENTATION_MODULES = {
         "robot_world workplane"
     ),
     "geometry": "circle_fitting contour_analysis convex_overlap geometry3d line_pair shape_fitting "
-    "planar_pose scene_scale sparse_multiview translation_registration triangulation voronoi",
+    "planar_pose scene_scale sparse_multiview bundler_reconstruction translation_registration triangulation voronoi",
     "video": (
         "background_reference color_tracking ecc_registration flow_files flow_refinement "
         "flow_warp flow_glyphs frame_interpolation "
@@ -129,7 +129,8 @@ IMPLEMENTATION_MODULES = {
     "stitching": "image_stitching scan_stitching tiled_mosaic mosaic_layout_io registered_replay "
     "rotating_panorama panorama_points",
     "stereo": (
-        "stereo3d binary_stereo binary_stereo_costs stereo_color disparity_speckles disparity_wls "
+        "stereo3d stereo_omnidir_reconstruction binary_stereo binary_stereo_costs "
+        "stereo_color disparity_speckles disparity_wls "
         "disparity_evaluation quasi_dense_stereo collinear_rectification"
     ),
     "ccm": "color_calibration color_profile_files",

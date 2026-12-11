@@ -37,6 +37,7 @@ BINDINGS = {
         "dnn.readNetFromONNX dnn.Net.setInput dnn.Net.forward dilate resize cvtColor"
     ),
     "3d.reconstruct_sparse_views": "undistortPoints projectPoints",
+    "input.bundler_reconstruction": "projectPoints",
     "3d.recover_scene_scale": "estimateAffine3D",
     "3d.mesh_texture": "triangleRasterizeDepth",
     "3d.estimate_matched_transform": "estimateAffine3D estimateTranslation3D",
@@ -207,6 +208,9 @@ BINDINGS = {
     "3d.validate_stereo_calibration": "solvePnP solvePnPRefineLM projectPoints",
     "3d.wide_stereo_calibrate": "fisheye.stereoCalibrate omnidir.stereoCalibrate",
     "3d.rectify_collinear": "stereoRectify initUndistortRectifyMap remap undistortPoints",
+    "3d.omnidir_stereo_reconstruct": (
+        "omnidir.stereoReconstruct omnidir.initUndistortRectifyMap omnidir.stereoRectify"
+    ),
     "3d.stereo_rectify": (
         "stereoRectify fisheye.stereoRectify omnidir.stereoRectify "
         "initUndistortRectifyMap fisheye.initUndistortRectifyMap "

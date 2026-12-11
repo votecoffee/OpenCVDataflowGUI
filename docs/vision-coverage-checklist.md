@@ -16,9 +16,9 @@ native calls or graph blocks implement it.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
-| 3. 3D imagery and point clouds | 124 | 3 | 4 | 131 | 94.7% |
+| 3. 3D imagery and point clouds | 126 | 3 | 2 | 131 | 96.2% |
 | 4. Selected contrib | 20 | 3 | 79 | 102 | 19.6% |
-| **Overall** | 381 | 6 | 83 | 470 | 81.1% |
+| **Overall** | 383 | 6 | 81 | 470 | 81.5% |
 
 <!-- coverage-summary:end -->
 
@@ -577,8 +577,8 @@ fixture or result needed to close the item.
 
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
-| S3-124 | Reconstruct metric surfaces from wide-angle stereo | omnidir.stereoReconstruct | Planned | Use a calibrated wide-angle pair with known depth. Verify projection mode, disparity scale and invalid support, and compare colored XYZ output and image provenance against the reference. |
-| S3-125 | Import an external sparse reconstruction | sfm.importReconstruction or a validated Bundler reader | Planned | Load known camera intrinsics, extrinsics and sparse points together. Verify camera-to-world convention, scale status and held-out reprojection, and reject unsupported formats explicitly. |
+| S3-124 | Reconstruct metric surfaces from wide-angle stereo | omnidir.stereoReconstruct | Complete | 3d.omnidir_stereo_reconstruct uses native rectified views and float pixel disparity, checks both matching footprints and lifts perspective or angular rays into metric XYZ. The [two-plane example](<../examples/opencv tools/omnidir_stereo_reconstruction/README.md>) verifies geometry, color, low disparities and image provenance. |
+| S3-125 | Import an external sparse reconstruction | sfm.importReconstruction or a validated Bundler reader | Complete | input.bundler_reconstruction reads v0.3 cameras, tracks and colored structure with stable indices. The [held-out projection example](<../examples/opencv tools/bundler_reconstruction/README.md>) verifies camera-to-world orientation, unitless and measured-baseline scale, and independent camera projection. |
 | S3-126 | Generate and detect random-pattern calibration targets | randpattern.RandomPatternGenerator and RandomPatternCornerFinder or a tested equivalent | Planned | Render a repeatable target with known physical size, recover labeled correspondences from a cropped or tilted view, and verify their target coordinates and held-out reprojection. |
 
 ### Calibration evidence and spatial measurements

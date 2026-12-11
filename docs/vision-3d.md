@@ -352,6 +352,16 @@ for the existing disparity and cloud blocks. Fisheye exposes balance and FOV
 scale. Omnidirectional rectification exposes the shared output focal length.
 [Input format and examples](<../examples/opencv tools/wide_angle_stereo/README.md>)
 
+**Reconstruct omnidirectional stereo** takes raw 8-bit views and a calibrated
+metric Mei rig. Perspective mode uses a virtual focal length in pixels.
+Longitude/latitude mode uses angular spans and triangulates from the calibrated
+stereo rays. Both modes emit disparity in pixels and rectified camera-Z in
+meters. Raw camera masks are rectified and checked against each matching
+footprint. The metric cloud uses the rectified left frame and keeps its
+pixel-to-color links. The report records the virtual grid, rotations,
+baseline, and pixel counts.
+[Omnidirectional stereo reconstruction example](<../examples/opencv tools/omnidir_stereo_reconstruction/README.md>)
+
 **Reproject depth-backed region** transfers a source selection through a
 rigid source-to-target camera pose. Each camera can be pinhole, fisheye
 or omnidirectional. It lifts selected pixels using positive axial camera
@@ -1101,6 +1111,21 @@ the anchors' world frame and units, including unitless coordinates when no
 metric baseline was supplied. Landmark IDs are stored alongside cloud rows in
 metadata. This workflow takes supplied correspondences and initial camera
 poses. [Four-view example and independent holdout](<../examples/opencv tools/sparse_multiview/README.md>)
+
+**Import Bundler reconstruction** reads Bundler v0.3 cameras, colored sparse
+points and tracked feature observations. It preserves the original world
+axes and camera indices, including unregistered slots. Exported poses use
+OpenCV's right, down and forward camera coordinates. Provide the original
+image sizes in camera slot order to obtain pixel camera models and
+top-left image observations. The report includes reprojection errors and
+identifies points that project behind their recorded cameras.
+
+The default unitless scale preserves the original point coordinates.
+Known Baseline scales the points and extrinsic translations together from
+a measured camera-center distance in meters. Connect the selected camera
+and world-to-camera pose to **Project cloud and check visibility** to
+render a calibrated view of the imported points.
+[Bundler import and held-out camera example](<../examples/opencv tools/bundler_reconstruction/README.md>)
 
 **Recover metric scene scale** fits a positive scale, proper rotation and
 translation from a unitless reconstruction to measured landmark coordinates.

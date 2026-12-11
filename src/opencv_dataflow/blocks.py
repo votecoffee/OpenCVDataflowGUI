@@ -630,6 +630,7 @@ def builtin_registry():
     from .batch_inference import BATCH_INFERENCE_BLOCKS
     from .binary_stereo import BinaryStereoDisparity
     from .binary_stereo_costs import InspectBinaryStereoCosts
+    from .bundler_reconstruction import ImportBundlerReconstruction
     from .blob_detection import SimpleBlobDetection
     from .blur_estimation import EstimateMotionBlur
     from .calibration import (
@@ -988,6 +989,7 @@ def builtin_registry():
     from .stack_blur import StackBlur
     from .stereo3d import STEREO3D_BLOCKS
     from .stereo_color import MatchStereoColor
+    from .stereo_omnidir_reconstruction import ReconstructOmnidirStereo
     from .stereo_rectified_camera import StereoRectifiedCamera
     from .stereo_validation import ValidateStereoCalibration
     from .stream_stabilization import StabilizeStream
@@ -1413,6 +1415,7 @@ def builtin_registry():
         RecoverPlanarCameraMotion,
         MakeLandmarkView,
         ReconstructSparseViews,
+        ImportBundlerReconstruction,
         RecoverSceneScale,
         EstimateMatchedTransform,
         DeclareCalibrationCapture,
@@ -1429,6 +1432,7 @@ def builtin_registry():
         *STEREO3D_BLOCKS,
         BackprojectDepthPixels,
         MatchStereoColor,
+        ReconstructOmnidirStereo,
         StereoRectifiedCamera,
         RectifyCollinearCameras,
         RecordedRGBD,
