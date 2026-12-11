@@ -8891,6 +8891,7 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `edge_blur_size` | `5` | Value must be zero or a positive odd integer between 1 and 31. Color mode edge blur aperture. Zero disables it. |
 | `max_regions` | `1000` | Value must be a whole number between 1 and 10000. Maximum number of retained regions in native detector order. |
 | `draw_overlay` | `true` |  |
+| `outline` | `"box"` | `box`, `convex_hull` Draw either each bounding box or the convex hull of its detected pixels. |
 
 ## Multiscale ridge response (`inspect.multiscale_ridges`)
 

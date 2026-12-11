@@ -1,0 +1,284 @@
+[
+  {
+    "frame_index": 0,
+    "glyphs": []
+  },
+  {
+    "frame_index": 1,
+    "glyphs": [
+      {
+        "glyph": "A",
+        "polarity": "dark",
+        "bounds": [
+          54,
+          84,
+          35,
+          46
+        ]
+      },
+      {
+        "glyph": "7",
+        "polarity": "dark",
+        "bounds": [
+          95,
+          84,
+          33,
+          46
+        ]
+      },
+      {
+        "glyph": "K",
+        "polarity": "bright",
+        "bounds": [
+          177,
+          84,
+          32,
+          46
+        ]
+      },
+      {
+        "glyph": "3",
+        "polarity": "bright",
+        "bounds": [
+          218,
+          84,
+          33,
+          47
+        ]
+      }
+    ]
+  },
+  {
+    "frame_index": 2,
+    "glyphs": [
+      {
+        "glyph": "A",
+        "polarity": "dark",
+        "bounds": [
+          67,
+          87,
+          35,
+          46
+        ]
+      },
+      {
+        "glyph": "7",
+        "polarity": "dark",
+        "bounds": [
+          108,
+          87,
+          33,
+          46
+        ]
+      },
+      {
+        "glyph": "K",
+        "polarity": "bright",
+        "bounds": [
+          190,
+          87,
+          32,
+          46
+        ]
+      },
+      {
+        "glyph": "3",
+        "polarity": "bright",
+        "bounds": [
+          231,
+          87,
+          33,
+          47
+        ]
+      }
+    ]
+  },
+  {
+    "frame_index": 3,
+    "glyphs": [
+      {
+        "glyph": "A",
+        "polarity": "dark",
+        "bounds": [
+          80,
+          81,
+          35,
+          46
+        ]
+      },
+      {
+        "glyph": "7",
+        "polarity": "dark",
+        "bounds": [
+          121,
+          81,
+          33,
+          46
+        ]
+      },
+      {
+        "glyph": "K",
+        "polarity": "bright",
+        "bounds": [
+          203,
+          81,
+          32,
+          46
+        ]
+      },
+      {
+        "glyph": "3",
+        "polarity": "bright",
+        "bounds": [
+          244,
+          81,
+          33,
+          47
+        ]
+      }
+    ]
+  },
+  {
+    "frame_index": 4,
+    "glyphs": [
+      {
+        "glyph": "A",
+        "polarity": "dark",
+        "bounds": [
+          93,
+          84,
+          35,
+          46
+        ]
+      },
+      {
+        "glyph": "7",
+        "polarity": "dark",
+        "bounds": [
+          134,
+          84,
+          33,
+          46
+        ]
+      },
+      {
+        "glyph": "K",
+        "polarity": "bright",
+        "bounds": [
+          216,
+          84,
+          32,
+          46
+        ]
+      },
+      {
+        "glyph": "3",
+        "polarity": "bright",
+        "bounds": [
+          257,
+          84,
+          33,
+          47
+        ]
+      }
+    ]
+  },
+  {
+    "frame_index": 5,
+    "glyphs": []
+  },
+  {
+    "frame_index": 6,
+    "glyphs": [
+      {
+        "glyph": "A",
+        "polarity": "dark",
+        "bounds": [
+          119,
+          81,
+          35,
+          46
+        ]
+      },
+      {
+        "glyph": "7",
+        "polarity": "dark",
+        "bounds": [
+          160,
+          81,
+          33,
+          46
+        ]
+      },
+      {
+        "glyph": "K",
+        "polarity": "bright",
+        "bounds": [
+          242,
+          81,
+          32,
+          46
+        ]
+      },
+      {
+        "glyph": "3",
+        "polarity": "bright",
+        "bounds": [
+          283,
+          81,
+          33,
+          47
+        ]
+      }
+    ]
+  },
+  {
+    "frame_index": 7,
+    "glyphs": [
+      {
+        "glyph": "A",
+        "polarity": "dark",
+        "bounds": [
+          132,
+          84,
+          35,
+          46
+        ]
+      },
+      {
+        "glyph": "7",
+        "polarity": "dark",
+        "bounds": [
+          173,
+          84,
+          33,
+          46
+        ]
+      },
+      {
+        "glyph": "K",
+        "polarity": "bright",
+        "bounds": [
+          255,
+          84,
+          32,
+          46
+        ]
+      },
+      {
+        "glyph": "3",
+        "polarity": "bright",
+        "bounds": [
+          296,
+          84,
+          33,
+          47
+        ]
+      }
+    ]
+  },
+  {
+    "frame_index": 8,
+    "glyphs": []
+  }
+]

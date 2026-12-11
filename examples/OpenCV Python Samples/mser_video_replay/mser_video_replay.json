@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Stable intensity regions in a moving label",
+      "position": [
+        0,
+        -220
+      ],
+      "description": "Adapted from OpenCV's MSER video snippet (Apache-2.0). The synthetic conveyor clip is MIT. Run all and inspect the green hulls around bright and dark markings.",
+      "parameters": {},
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "video",
+      "type": "input.video_file",
+      "name": "Replay moving labels",
+      "position": [
+        0,
+        60
+      ],
+      "description": "",
+      "parameters": {
+        "path": "assets/moving_labels.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "mser",
+      "type": "inspect.mser",
+      "name": "Outline stable bright and dark regions",
+      "position": [
+        350,
+        60
+      ],
+      "description": "MSER looks for pixel groups that persist across nearby intensity thresholds. Min and Max area reject small specks and the full panels.",
+      "parameters": {
+        "mode": "grayscale",
+        "polarity": "both",
+        "delta": 8,
+        "min_area": 70,
+        "max_area": 1600,
+        "max_variation": 0.6,
+        "min_diversity": 0.2,
+        "max_evolution": 200,
+        "area_threshold": 1.01,
+        "min_margin": 0.003,
+        "edge_blur_size": 5,
+        "max_regions": 1000,
+        "draw_overlay": true,
+        "outline": "convex_hull"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "regions",
+        "count",
+        "mask",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show MSER outlines in the filmstrip",
+      "position": [
+        700,
+        60
+      ],
+      "description": "",
+      "parameters": {
+        "priority": 0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "video",
+      "output": "image",
+      "target": "mser",
+      "input": "image"
+    },
+    {
+      "source": "mser",
+      "output": "overlay",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

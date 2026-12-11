@@ -45,7 +45,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [snippets/kmeans.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/kmeans.py) | Pending |
 | [snippets/laplace.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/laplace.py) | Pending |
 | [snippets/lk_track.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/lk_track.py) | Pending |
-| [snippets/mser.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/mser.py) | Pending |
+| [snippets/mser.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/mser.py) | [Outline stable intensity regions in a moving label](mser_video_replay/README.md) |
 | [snippets/opt_flow.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/opt_flow.py) | Pending |
 | [snippets/squares.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/squares.py) | Pending |
 | [snippets/stitching.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/stitching.py) | [Automatic panorama and scan stitching](automatic_panorama_and_scan/README.md) |

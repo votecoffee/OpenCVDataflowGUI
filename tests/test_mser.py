@@ -58,6 +58,29 @@ def test_mser_roi_keeps_only_whole_regions_and_reports_truncation(extrema):
     assert result.outputs["regions"]["truncated"]
 
 
+def test_mser_convex_hulls_match_native_preview_and_keep_measurements(extrema):
+    registry = builtin_registry()
+    settings = {"min_area": 35, "max_area": 3000}
+    box = registry.create("inspect.mser", parameters=settings).execute({"image": extrema})
+    hull = registry.create(
+        "inspect.mser", parameters={**settings, "outline": "convex_hull"}
+    ).execute({"image": extrema})
+    assert box is not None and hull is not None
+    assert box.outputs["regions"] == hull.outputs["regions"]
+    np.testing.assert_array_equal(box.outputs["mask"], hull.outputs["mask"])
+    assert not np.array_equal(box.outputs["overlay"], hull.outputs["overlay"])
+
+    native = cv2.MSER_create(5, 35, 3000).detectRegions(extrema)[0]
+    expected = cv2.cvtColor(extrema, cv2.COLOR_GRAY2BGR)
+    drawing = hull.drawings["MSER regions"]
+    for region, obj in zip(native, drawing.objects, strict=True):
+        points = cv2.convexHull(region.reshape(-1, 1, 2))
+        np.testing.assert_array_equal(obj.points, points[:, 0])
+        assert obj.kind == "polyline" and obj.closed
+        cv2.polylines(expected, [points], True, (70, 220, 140), 2)
+    np.testing.assert_array_equal(hull.outputs["overlay"], expected)
+
+
 def test_mser_color_uses_native_regions_for_rgb_input():
     rng = np.random.default_rng(2)
     bgr = cv2.GaussianBlur(rng.integers(0, 256, (100, 140, 3), dtype=np.uint8), (5, 5), 1)

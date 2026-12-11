@@ -936,8 +936,13 @@ class MSERRegions(Block):
         "edge_blur_size": 5,
         "max_regions": 1000,
         "draw_overlay": True,
+        "outline": "box",
     }
-    parameter_choices = {"mode": ("grayscale", "color"), "polarity": ("both", "bright", "dark")}
+    parameter_choices = {
+        "mode": ("grayscale", "color"),
+        "polarity": ("both", "bright", "dark"),
+        "outline": ("box", "convex_hull"),
+    }
     parameter_ranges = {
         "delta": NumericRange(1, 255, whole=True),
         "min_area": NumericRange(1, 1_000_000, whole=True),
@@ -959,6 +964,7 @@ class MSERRegions(Block):
         "min_margin": "Color mode minimum stability margin.",
         "edge_blur_size": "Color mode edge blur aperture. Zero disables it.",
         "max_regions": "Maximum number of retained regions in native detector order.",
+        "outline": "Draw either each bounding box or the convex hull of its detected pixels.",
     }
 
     def validate_parameters(self, parameters=None):
@@ -1015,11 +1021,20 @@ class MSERRegions(Block):
                 }
             )
             mask[ys, xs] = 255
+            if overlay is NO_VALUE and not draw:
+                continue
             color = (70, 220, 140)
-            if overlay is not NO_VALUE:
-                cv2.rectangle(overlay, (x, y), (x + width - 1, y + height - 1), color, 2)
-            if draw:
-                objects.append(graphic_box(x, y, width, height, color))
+            if p["outline"] == "convex_hull":
+                hull = cv2.convexHull(region.reshape(-1, 1, 2))
+                if overlay is not NO_VALUE:
+                    cv2.polylines(overlay, [hull], True, color, 2)
+                if draw:
+                    objects.append(graphic_object("polyline", hull[:, 0], color, closed=True))
+            else:
+                if overlay is not NO_VALUE:
+                    cv2.rectangle(overlay, (x, y), (x + width - 1, y + height - 1), color, 2)
+                if draw:
+                    objects.append(graphic_box(x, y, width, height, color))
         count = len(items)
         return Result(
             {
