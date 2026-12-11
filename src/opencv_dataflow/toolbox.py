@@ -99,8 +99,8 @@ IMPLEMENTATION_MODULES = {
         "tiff_page_access"
     ),
     "calib": (
-        "calibration calibration_validation chessboard_quality hand_eye multicamera_calibration "
-        "remap_maps "
+        "calibration calibration_capture calibration_validation chessboard_quality hand_eye multicamera_calibration "
+        "random_pattern remap_maps "
         "robot_world workplane"
     ),
     "geometry": "circle_fitting contour_analysis convex_overlap geometry3d line_pair shape_fitting "

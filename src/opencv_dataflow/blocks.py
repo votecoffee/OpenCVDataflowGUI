@@ -642,6 +642,7 @@ def builtin_registry():
         SaveCalibration,
         Undistort,
     )
+    from .calibration_capture import AuditCalibrationCapture
     from .calibration_revisions import DeclareCalibrationCapture
     from .calibration_validation import (
         FitPlanarCalibration,
@@ -932,6 +933,7 @@ def builtin_registry():
     from .quasi_dense_stereo import QuasiDenseDisparity
     from .raster_hough_lines import HoughPolarLines
     from .raw_sensor import RAW_SENSOR_BLOCKS
+    from .random_pattern import DetectRandomPatternTarget, GenerateRandomPatternTarget
     from .recipe_blocks import RecipeField, RecipeSelect
     from .rectangles import FindRectangles
     from .refresh_tracking import REFRESH_TRACKING_BLOCKS
@@ -1100,7 +1102,10 @@ def builtin_registry():
         DetectCharucoBoard,
         DetectMarkedCheckerboard,
         GenerateFiducialTarget,
+        GenerateRandomPatternTarget,
+        DetectRandomPatternTarget,
         LensCalibration,
+        AuditCalibrationCapture,
         LoadTargetCalibrationObservations,
         RefineCalibrationTarget,
         RegisterCameraPair,

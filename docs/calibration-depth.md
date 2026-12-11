@@ -39,6 +39,13 @@ plot markers and scalar threshold outputs.
 
 ## Grid origin and physical coordinates
 
+[Random-pattern targets](<../examples/opencv tools/random_pattern_calibration/README.md>)
+support cropped or occluded views of a printed planar texture. Wire the
+generator's reference raster and target geometry to the detector. Connect the
+detector's labeled image points and physical XYZ points to a calibrated pose
+tool. The detector suppresses the point connectors when geometric support or
+coverage falls below the configured limits.
+
 Use [Check chessboard quality](<../examples/opencv tools/chessboard_quality/README.md>) to
 measure blur and exposure and forward only accepted checkerboard images.
 
@@ -103,6 +110,13 @@ estimated standard deviations. The report names each image and retains
 the input order. Set **Max view RMS pixels** to apply a separate limit
 to the worst view. Zero leaves that check off. The overall and worst-view
 checks emit distinct failure reasons. [Lens fit report example](<../examples/opencv tools/lens_fit_report/README.md>)
+
+Connect the fit report to **Audit calibration capture set** to check image and
+edge coverage and whether captures varied in tilt and distance. An optional
+repeat fit quantifies differences in the fitted lens parameters and pixel
+projections on common camera rays. Validate both fits on a separate image
+using **Validate lens calibration** and connect those reports to the audit.
+[Calibration capture audit example](<../examples/opencv tools/calibration_capture_audit/README.md>)
 
 Connect the calibration output to Undistort lens along with the image. The tool
 checks matrix validity, image dimensions and its reprojection-error limit. Save

@@ -94,6 +94,12 @@ model and checks a separate target near the sensor edge.
 [Calibration revisions](calibration_revisions/README.md) demonstrates named
 rig versions, archived maps and a rejected capture mismatch.
 
+[Random-pattern calibration](random_pattern_calibration/README.md) recovers
+labeled metric correspondences from a partly hidden printable texture.
+
+[Calibration capture audit](calibration_capture_audit/README.md) checks
+image coverage, pose diversity and repeat fits on an independent target view.
+
 [Omnidirectional stereo reconstruction](omnidir_stereo_reconstruction/README.md)
 compares perspective and angular metric reconstruction of the same scene.
 

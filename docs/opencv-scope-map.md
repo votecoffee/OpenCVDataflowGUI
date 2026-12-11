@@ -594,7 +594,7 @@ and video stabilization classes require a different backend or a tested equivale
 
 | API | Graph disposition | Checklist IDs |
 | --- | --- | --- |
-| `cv::ccalib::CustomPattern`, `cv::randpattern::RandomPatternCornerFinder`, `cv::randpattern::RandomPatternGenerator`, `cv::multicalib::MultiCameraCalibration` | These source classes lack direct wheel bindings. S3-70 qualifies surveyed ArUco layouts and partial-view adjustment. Random-pattern detection is tracked in S3-126. | S3-70, S3-126 |
+| `cv::ccalib::CustomPattern`, `cv::randpattern::RandomPatternCornerFinder`, `cv::randpattern::RandomPatternGenerator`, `cv::multicalib::MultiCameraCalibration` | These source classes lack direct wheel bindings. S3-70 qualifies surveyed ArUco layouts and partial-view adjustment. S3-126 generates and matches random textures using SIFT and a robust homography. | S3-70, S3-126 |
 | `cv2.omnidir.calibrate` | Fit a lens model with held-out edge reprojections. | S3-05 |
 | `cv2.omnidir.initUndistortRectifyMap`, `cv2.omnidir.projectPoints`, `cv2.omnidir.undistortImage`, `cv2.omnidir.undistortPoints` | Share the lens projection contract with camera rays, calibrated remap and coverage. 3d.reproject_depth_region uses these rays to transfer a region across camera grids with metric Z and target visibility diagnostics. | S3-05, S3-09, S3-55 |
 | `cv2.omnidir.stereoCalibrate`, `cv2.omnidir.stereoRectify` | Fit and rectify the wide-angle pair before disparity or depth validation. | S3-14 |
@@ -774,7 +774,7 @@ measurements that need new outputs and validation.
 | `cv2.fisheye.initUndistortRectifyMap`, `cv2.fisheye.undistortImage` | Map construction and direct resampling follow the existing declared fisheye camera and rectification contracts. Fitting the profile remains separate. | S3-04, S3-09, S3-14 |
 | `cv2.rectangleIntersectionArea` | Axis-aligned intersection is a geometry helper within footprint overlap and detection evaluation. | S1-33, S2-23 |
 | `cv2.fitLine` | Image fits supply individual lines and frame-aware line-pair corners, angles and gaps. Optional Simple3DMeasure supplies consensus/TLS spatial lines and section measurements; the native XYZ fitLine adapter and its robust-distance/point-identity qualification remain open. | S1-33, S1-174, S3-129 |
-| `cv2.calibrateCameraExtended` | Shipped fit diagnostics support capture-set assessment. Add coverage, pose diversity and repeatability checks on the set. | S3-02, S3-127 |
+| `cv2.calibrateCameraExtended` | Fit diagnostics support capture-set assessment through image occupancy, target-pose diversity, independent fit comparison and held-out target validation. | S3-02, S3-127 |
 | `cv2.projectPoints`, `cv2.projectPointsSepJ` | Use projection derivatives or perturbation trials within calibrated uncertainty measurement. Preserve covariance assumptions and output units. | S3-09, S3-128 |
 | `Edge-spread and spatial-frequency response` | `inspect.slanted_edge` derives selected ESF/LSF/SFR and MTF50/10 on the current pixel grid, with explicit sample pitch, windowing, derivative correction, Nyquist bounds and unsupported-edge reports. Qualified against analytic Gaussian edges; no ISO compliance claim. | S1-175 |
 | `Custom BRISK sampling layouts` | Treat custom radii, sample counts and comparison ordering as extensions of the existing descriptor contract. Qualify persisted settings and matching compatibility before claiming support for the extension. | S1-43 |

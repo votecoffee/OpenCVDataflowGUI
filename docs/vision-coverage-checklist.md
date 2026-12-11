@@ -16,9 +16,9 @@ native calls or graph blocks implement it.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
-| 3. 3D imagery and point clouds | 126 | 3 | 2 | 131 | 96.2% |
+| 3. 3D imagery and point clouds | 128 | 2 | 1 | 131 | 97.7% |
 | 4. Selected contrib | 20 | 3 | 79 | 102 | 19.6% |
-| **Overall** | 383 | 6 | 81 | 470 | 81.5% |
+| **Overall** | 385 | 5 | 80 | 470 | 81.9% |
 
 <!-- coverage-summary:end -->
 
@@ -579,13 +579,13 @@ fixture or result needed to close the item.
 | --- | --- | --- | --- | --- |
 | S3-124 | Reconstruct metric surfaces from wide-angle stereo | omnidir.stereoReconstruct | Complete | 3d.omnidir_stereo_reconstruct uses native rectified views and float pixel disparity, checks both matching footprints and lifts perspective or angular rays into metric XYZ. The [two-plane example](<../examples/opencv tools/omnidir_stereo_reconstruction/README.md>) verifies geometry, color, low disparities and image provenance. |
 | S3-125 | Import an external sparse reconstruction | sfm.importReconstruction or a validated Bundler reader | Complete | input.bundler_reconstruction reads v0.3 cameras, tracks and colored structure with stable indices. The [held-out projection example](<../examples/opencv tools/bundler_reconstruction/README.md>) verifies camera-to-world orientation, unitless and measured-baseline scale, and independent camera projection. |
-| S3-126 | Generate and detect random-pattern calibration targets | randpattern.RandomPatternGenerator and RandomPatternCornerFinder or a tested equivalent | Planned | Render a repeatable target with known physical size, recover labeled correspondences from a cropped or tilted view, and verify their target coordinates and held-out reprojection. |
+| S3-126 | Generate and detect random-pattern calibration targets | SIFT_create, BFMatcher and findHomography | Complete | calibration.generate_random_pattern prints to declared physical dimensions and calibration.detect_random_pattern identifies metric points with stable reference IDs. The [partial-view example](<../examples/opencv tools/random_pattern_calibration/README.md>) verifies cropped and occluded observations and hidden-point reprojection. |
 
 ### Calibration evidence and spatial measurements
 
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
-| S3-127 | Assess calibration capture coverage and parameter stability | calibrateCameraExtended diagnostics and target observation geometry | Partial | calibration.lens reports per-view error and parameter deviations and rejects duplicate views. Assess image coverage and target-pose diversity across a capture set. Flag weak geometry and compare fitted parameters against repeat captures and held-out image points. |
+| S3-127 | Assess calibration capture coverage and parameter stability | calibrateCameraExtended, Rodrigues and projectPoints | Complete | calibration.audit_capture qualifies image and edge coverage, tilt and depth diversity, repeated pinhole fits and held-out validation. The [capture audit examples](<../examples/opencv tools/calibration_capture_audit/README.md>) contrast independent varied captures with a low-residual weak set. |
 | S3-128 | Estimate uncertainty on calibrated image measurements | projectPoints Jacobians and covariance propagation or measured perturbation trials | Planned | Propagate declared pixel, pose and calibration uncertainty into physical dimensions or target positions. Preserve units and parameter correlations, report modeling assumptions, and compare predicted intervals with repeated synthetic and recorded observations. |
 | S3-129 | Fit a spatial line or axis to measured 3D points | fitLine on XYZ with a robust distance choice | Partial | Optional Simple3DMeasure 0.1.0.dev2 supplies bounded deterministic consensus/TLS lines, radial residuals, frame/unit-aware angle, separation, probe and observed-span measurements, plus generated controls and recorded section examples with unchanged failure guards. Qualify a native XYZ fitLine adapter with selectable robust distances, retained point IDs, sign ambiguity and coincident/underconstrained rejection. Recorded sections use supplied fixtures and do not establish dimensional accuracy. |
 
