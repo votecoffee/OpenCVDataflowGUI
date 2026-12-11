@@ -109,3 +109,13 @@ For multipart payloads, use the separately qualified
 Native references: [QR/ArUco detector](https://docs.opencv.org/5.0/main_modules/classcv_1_1QRCodeDetectorAruco.html),
 [QR controls](https://docs.opencv.org/5.0/main_modules/structcv_1_1QRCodeDetectorAruco_1_1Params.html),
 and the [pinned OpenCV 5.0 implementation](https://github.com/opencv/opencv/blob/5.0.0/modules/objdetect/src/qrcode.cpp).
+
+## Locate QR symbols without decoding
+
+**Locate QR symbols** (`inspect.detect_qr`) uses `detect` or `detectMulti`
+with the standard or ArUco backend. Its **Detections** output contains
+image-space corners and centers, with no payload text. **Minimum detections**
+compares the number of located symbols. Combine a detector with **Read QR
+codes** when a job tracks both label presence and readable content. Masks
+and regions restrict the search while outputs stay on the input grid.
+See [the OpenCV QR sample projects](<../examples/OpenCV Python Samples/qr_code_detection/README.md>).

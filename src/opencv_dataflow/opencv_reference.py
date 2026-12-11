@@ -388,6 +388,9 @@ BINDINGS = {
     "inspect.orb": "ORB_create Feature2D.detectAndCompute",
     "inspect.phase_correlation": "phaseCorrelate",
     "inspect.read_barcode": "barcode.BarcodeDetector.detectAndDecodeWithType",
+    "inspect.detect_qr": (
+        "QRCodeDetector QRCodeDetectorAruco GraphicalCodeDetector.detect GraphicalCodeDetector.detectMulti"
+    ),
     "inspect.read_qr": (
         "QRCodeDetector QRCodeDetectorAruco GraphicalCodeDetector.detectAndDecode "
         "GraphicalCodeDetector.detectAndDecodeMulti QRCodeDetector.detectAndDecodeCurved"

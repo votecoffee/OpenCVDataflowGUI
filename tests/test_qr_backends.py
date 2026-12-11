@@ -9,7 +9,7 @@ import pytest
 
 from opencv_dataflow.block_xml import save_block_xml
 from opencv_dataflow.blocks import builtin_registry
-from opencv_dataflow.code_readers import ReadQRCode
+from opencv_dataflow.code_readers import DetectQRCode, ReadQRCode
 from opencv_dataflow.core import Graph
 from opencv_dataflow.images import ImageArray
 from opencv_dataflow.parameter_validation import ValidationError
@@ -62,6 +62,55 @@ def test_native_read_preserves_geometry_modules_ticket_and_source(backend, mode,
     assert outline.closed and text.text == record["text"]
     assert x_axis.kind == y_axis.kind == "arrow"
     assert result.event_data["qr_backend"] == backend
+
+
+@pytest.mark.parametrize("backend", ["standard", "aruco"])
+@pytest.mark.parametrize("mode", ["single", "multi"])
+def test_locate_qr_returns_only_geometry_with_ticket_and_input_grid(backend, mode):
+    image, _ = label()
+    spatial = frame(image.shape[1::-1], "camera")
+    ticket = TicketClock().issue("camera")
+    detector = DetectQRCode(parameters={"backend": backend, "mode": mode})
+    result = detector.execute({"image": ValuePacket(image, {"ticket": ticket, "spatial": spatial})})
+    assert result is not None, detector.error
+    assert result.passed and result.outputs["count"] == 1
+    (symbol,) = result.outputs["detections"]
+    assert symbol["backend"] == backend and symbol["mode"] == mode
+    assert "text" not in symbol
+    np.testing.assert_allclose(
+        symbol["corners"], [[24, 24], [149, 24], [149, 149], [24, 149]], atol=1
+    )
+    assert result.payloads["detections"]["ticket"] == ticket
+    assert result.payloads["detections"]["spatial"] == spatial
+    outline, x_axis, y_axis, text = result.drawings["located QR symbols"].objects
+    assert outline.closed and text.text == "QR symbol"
+    assert x_axis.kind == y_axis.kind == "arrow"
+
+
+@pytest.mark.parametrize(("mode", "method"), [("single", "detect"), ("multi", "detectMulti")])
+def test_locate_dispatches_detection_only_and_handles_empty_detection(monkeypatch, mode, method):
+    from types import SimpleNamespace
+
+    calls = []
+
+    def locate(image):
+        calls.append(image.shape)
+        return False, None
+
+    native = SimpleNamespace(**{method: locate})
+    monkeypatch.setattr("opencv_dataflow.code_readers.make_detector", lambda _: native)
+    image, _ = label()
+    detector = DetectQRCode(parameters={"mode": mode, "draw_overlay": False})
+    result = detector.execute({"image": image})
+    assert calls == [image.shape]
+    assert result is not None, detector.error
+    assert not result.passed
+    assert result.outputs["count"] == 0 and result.outputs["detections"] == []
+    assert result.outputs["overlay"] is NO_VALUE
+    assert [reason["code"] for reason in result.fail_reasons] == ["qr_detection_count_below_minimum"]
+    result = detector.execute({"image": image, "mask": np.zeros_like(image)})
+    assert result is not None and not result.passed
+    assert calls == [image.shape]
 
 
 def test_all_native_aruco_and_qr_fields_are_exposed_with_controls_and_help():

@@ -16,6 +16,30 @@ from .qr_detector import DEFAULTS, HELP, RANGES, REFINEMENT, make_detector, vali
 from .selection import SELECTION_INPUTS, selection_mask
 
 
+QR_DEFAULTS = {
+    **DEFAULTS,
+    "mode": "multi",
+    "eps_x": 0.2,
+    "eps_y": 0.1,
+    "use_alignment_markers": True,
+}
+QR_CHOICES = {
+    "backend": ("standard", "aruco"),
+    "aruco_corner_refinement": tuple(REFINEMENT),
+}
+QR_RANGES = {
+    **RANGES,
+    "eps_x": NumericRange(0),
+    "eps_y": NumericRange(0),
+}
+QR_HELP = {
+    **HELP,
+    "eps_x": "Standard backend only: horizontal finder-pattern scan tolerance.",
+    "eps_y": "Standard backend only: vertical finder-pattern scan tolerance.",
+    "use_alignment_markers": "Standard only: refine QR geometry using alignment markers.",
+}
+
+
 def barcode_image(inputs):
     gray = gray_image(inputs["image"], (np.uint8,))
     mask = selection_mask(inputs, gray)
@@ -24,17 +48,28 @@ def barcode_image(inputs):
     return (np.where(mask, gray, np.uint8(255)) if mask.any() else None), mask
 
 
-def code_record(value, symbology, corners):
+def qr_search_image(inputs, parameters):
+    source = inputs["image"]
+    if source.shape[0] * source.shape[1] > parameters["maximum_pixels"]:
+        raise ValidationError("Image exceeds the configured QR pixel limit", "maximum_pixels")
+    image, _ = barcode_image(inputs)
+    return image
+
+
+def code_geometry(symbology, corners):
     corners = np.asarray(corners)
     return {
-        "text": value,
         "symbology": symbology,
         "corners": corners.tolist(),
         "center": corners.mean(axis=0).tolist(),
     }
 
 
-def code_graphics(code, corner_order):
+def code_record(value, symbology, corners):
+    return {"text": value, **code_geometry(symbology, corners)}
+
+
+def code_graphics(code, corner_order, *, default_label=""):
     corners = np.asarray(code["corners"], dtype=float)
     top_left, top_right, bottom_right, bottom_left = corners[list(corner_order)]
     origin = np.asarray(code["center"])
@@ -45,8 +80,25 @@ def code_graphics(code, corner_order):
         graphic_object("polyline", corners, color, closed=True),
         graphic_object("arrow", (origin, origin + 0.35 * axis_x), (40, 40, 240)),
         graphic_object("arrow", (origin, origin + 0.35 * axis_y), (40, 220, 40)),
-        graphic_object("label", (corners.min(axis=0),), color, text=code["text"]),
+        graphic_object("label", (corners.min(axis=0),), color, text=code.get("text", default_label)),
     )
+
+
+def annotated_codes(block, source, codes, corner_order, layer_name, *, default_label=""):
+    overlay = overlay_image(source) if block.parameters["draw_overlay"] else None
+    if overlay is None and not block.generate_graphics:
+        return None, {}
+    objects = tuple(
+        graphic
+        for code in codes
+        for graphic in code_graphics(code, corner_order, default_label=default_label)
+    )
+    if overlay is not None and objects:
+        transform = np.eye(3)
+        for graphic in objects:
+            draw_object(overlay, graphic, transform)
+    drawings = {layer_name: GraphicDrawing(objects)} if block.generate_graphics and objects else {}
+    return overlay, drawings
 
 
 class CodeReader(Block):
@@ -73,18 +125,9 @@ class CodeReader(Block):
 
     def code_result(self, source, codes, **extra):
         minimum = int(self.parameters["minimum_reads"])
-        overlay = overlay_image(source) if self.parameters["draw_overlay"] else None
-        objects = (
-            tuple(
-                graphic for code in codes for graphic in code_graphics(code, self.pose_corner_order)
-            )
-            if overlay is not None or self.generate_graphics
-            else ()
+        overlay, drawings = annotated_codes(
+            self, source, codes, self.pose_corner_order, "decoded codes"
         )
-        if overlay is not None and objects:
-            transform = np.eye(3)
-            for graphic in objects:
-                draw_object(overlay, graphic, transform)
         count = len(codes)
         outputs = {
             "codes": codes,
@@ -100,9 +143,7 @@ class CodeReader(Block):
         return Result(
             outputs,
             graphics={"decoded codes": overlay} if overlay is not None else {},
-            drawings={"decoded codes": GraphicDrawing(objects)}
-            if self.generate_graphics and objects
-            else {},
+            drawings=drawings,
             passed=count >= minimum,
             message=f"Decoded {count} codes (minimum {minimum})",
             payloads=payloads,
@@ -114,34 +155,15 @@ class ReadQRCode(CodeReader):
     type_id, title = "inspect.read_qr", "Read QR codes"
     preview_safe = parallel_safe = process_inputs_readonly = True
     outputs = (*CodeReader.outputs, Port("rectified", required=False), Port("info", "data", False))
-    defaults = {
-        **CodeReader.defaults,
-        **DEFAULTS,
-        "mode": "multi",
-        "eps_x": 0.2,
-        "eps_y": 0.1,
-        "use_alignment_markers": True,
-    }
-    parameter_choices = {
-        "mode": ("multi", "single", "curved"),
-        "backend": ("standard", "aruco"),
-        "aruco_corner_refinement": tuple(REFINEMENT),
-    }
-    parameter_ranges = {
-        **CodeReader.parameter_ranges,
-        **RANGES,
-        "eps_x": NumericRange(0),
-        "eps_y": NumericRange(0),
-    }
+    defaults = {**CodeReader.defaults, **QR_DEFAULTS}
+    parameter_choices = {**QR_CHOICES, "mode": ("multi", "single", "curved")}
+    parameter_ranges = {**CodeReader.parameter_ranges, **QR_RANGES}
     parameter_help = {
-        **HELP,
+        **QR_HELP,
         "mode": (
             "Multi reads all decoded symbols; single chooses one. Curved requires standard. "
             "Its native quadrilateral is approximate, not the curved surface boundary."
         ),
-        "eps_x": "Standard backend only: horizontal finder-pattern scan tolerance.",
-        "eps_y": "Standard backend only: vertical finder-pattern scan tolerance.",
-        "use_alignment_markers": "Standard only: refine QR geometry using alignment markers.",
     }
 
     def validate_parameters(self, parameters=None):
@@ -154,9 +176,7 @@ class ReadQRCode(CodeReader):
 
     def process(self, inputs):
         source = inputs["image"]
-        if source.shape[0] * source.shape[1] > self.parameters["maximum_pixels"]:
-            raise ValidationError("Image exceeds the configured QR pixel limit", "maximum_pixels")
-        image, _ = barcode_image(inputs)
+        image = qr_search_image(inputs, self.parameters)
         if image is None:
             return self.qr_result(source, [], None)
         detector = make_detector(self.parameters)
@@ -226,6 +246,75 @@ class ReadQRCode(CodeReader):
         return result
 
 
+class DetectQRCode(Block):
+    """Locate flat QR symbols without attempting to decode their payloads."""
+
+    type_id, title = "inspect.detect_qr", "Locate QR symbols"
+    category, block_type, subtype = CodeReader.category, CodeReader.block_type, CodeReader.subtype
+    inputs = SELECTION_INPUTS
+    outputs = (Port("detections", "data"), Port("count", "number"), Port("overlay", required=False))
+    preview_safe = parallel_safe = process_inputs_readonly = composes_result_image = True
+    defaults = {**QR_DEFAULTS, "minimum_detections": 1, "draw_overlay": True}
+    parameter_choices = {**QR_CHOICES, "mode": ("multi", "single")}
+    parameter_ranges = {**QR_RANGES, "minimum_detections": NumericRange(0, 4095, whole=True)}
+    parameter_help = {
+        **QR_HELP,
+        "mode": "Locate one flat symbol or all detectable flat symbols. No payload is read.",
+        "minimum_detections": "Minimum number of located symbols needed to pass.",
+    }
+    output_help = {
+        "detections": "QR quadrilaterals and centers on the input image grid.",
+        "count": "Number of located symbols. The block does not attempt payload decoding.",
+    }
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        validate_qr(self.parameters if parameters is None else parameters)
+
+    def process(self, inputs):
+        source, p = inputs["image"], self.parameters
+        search = qr_search_image(inputs, p)
+        detections = []
+        if search is not None:
+            detector = make_detector(p)
+            locate = detector.detectMulti if p["mode"] == "multi" else detector.detect
+            found, points = locate(search)
+            if found and points is not None:
+                if not np.isfinite(points).all():
+                    raise ValidationError("OpenCV returned nonfinite QR corners")
+                detections = [
+                    {
+                        **code_geometry("QR_CODE", corners),
+                        "backend": p["backend"],
+                        "mode": p["mode"],
+                        "corner_model": "native_detection_quadrilateral",
+                    }
+                    for corners in np.asarray(points).reshape(-1, 4, 2)
+                ]
+        overlay, drawings = annotated_codes(
+            self, source, detections, (0, 1, 2, 3), "located QR symbols", default_label="QR symbol"
+        )
+        count = len(detections)
+        minimum = p["minimum_detections"]
+        passed = count >= minimum
+        return Result(
+            {
+                "detections": detections,
+                "count": count,
+                "overlay": (
+                    image_with_payload(overlay, self.input_payloads["image"])
+                    if overlay is not None else NO_VALUE
+                ),
+            },
+            payloads={name: self.input_payloads["image"] for name in ("detections", "count", "overlay")},
+            graphics={"located QR symbols": overlay} if overlay is not None else {},
+            drawings=drawings,
+            passed=passed,
+            message=f"Located {count} QR symbols (minimum {minimum})",
+            fail_reasons=[] if passed else ["qr_detection_count_below_minimum"],
+        )
+
+
 class ReadLinearBarcode(CodeReader):
     type_id, title = "inspect.read_barcode", "Read linear barcodes"
     pose_corner_order = (1, 2, 3, 0)  # OpenCV linear corners start at bottom left.
@@ -265,4 +354,4 @@ class ReadLinearBarcode(CodeReader):
         return texts, symbologies, points
 
 
-CODE_READER_BLOCKS = (ReadQRCode, ReadLinearBarcode)
+CODE_READER_BLOCKS = (ReadQRCode, DetectQRCode, ReadLinearBarcode)

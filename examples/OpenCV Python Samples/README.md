@@ -70,5 +70,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Optical-flow tutorials](optical_flow_tutorials/README.md) | Compare sparse tracks, dense motion fields, and coverage when warping a moving target. |
 | [High dynamic range imaging](hdr_imaging/README.md) | Estimate a camera response, recover radiance, and compare Drago and Mertens display images. |
 | [Correct chromatic aberration](chromatic_aberration_correction/README.md) | Use native OpenCV calibration to remove color fringes from BGR and raw Bayer images. |
+| [Locate and read QR codes](qr_code_detection/README.md) | Compare both OpenCV backends and see why a detected QR symbol may be unreadable. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.
