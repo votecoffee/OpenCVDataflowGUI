@@ -1,0 +1,445 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Fit and save a local deformation and global translation",
+      "description": "MRI and expert labels from MSD Task04 Hippocampus case 001 (CC BY-SA 4.0), Vanderbilt University Medical Center and the MSD contributors. The example adds a controlled synthetic deformation and translation.",
+      "parameters": {},
+      "position": [
+        0,
+        -390
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed",
+      "type": "input.simpleitk",
+      "name": "Original MRI \u00b7 case 001",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "known",
+      "type": "input.simpleitk",
+      "name": "Known local deformation",
+      "parameters": {
+        "path": "../bspline_notebook/known_displacement.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        280
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "local_image",
+      "type": "sitk.resample",
+      "name": "Apply the known local warp",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "float32",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        335,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "global_image",
+      "type": "sitk.resample",
+      "name": "Add the known global translation",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "float32",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1,
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            1,
+            0,
+            -3
+          ],
+          [
+            0,
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "resampling_settings": "block"
+      },
+      "position": [
+        670,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed_mask",
+      "type": "sitk.threshold",
+      "name": "Select useful intensity samples",
+      "parameters": {
+        "lower": 13,
+        "upper": 1000,
+        "inside": 1,
+        "outside": 0
+      },
+      "position": [
+        670,
+        -395
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "local_mask",
+      "type": "sitk.threshold",
+      "name": "Select useful intensity samples",
+      "parameters": {
+        "lower": 13,
+        "upper": 1000,
+        "inside": 1,
+        "outside": 0
+      },
+      "position": [
+        670,
+        295
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fit_local",
+      "type": "sitk.register_bspline",
+      "name": "Fit fixed-to-local B-spline",
+      "parameters": {
+        "initialization": "geometry_centers",
+        "initial_offset_xyz": [],
+        "metric": "mean_squares",
+        "histogram_bins": 40,
+        "shrink_factors": [
+          2,
+          1
+        ],
+        "smoothing_sigmas": [
+          1.0,
+          0.0
+        ],
+        "smoothing_sigma_units": "physical",
+        "sampling": "all",
+        "sampling_fraction": 0.25,
+        "sampling_fractions_per_level": [],
+        "sampling_seed": 1,
+        "interpolation": "linear",
+        "learning_rate": 2.0,
+        "min_step": 0.001,
+        "iterations": 60,
+        "relaxation_factor": 0.5,
+        "gradient_tolerance": 1e-06,
+        "learning_rate_estimation": "never",
+        "maximum_step": 0.0,
+        "outside_value": 0.0,
+        "input_alignment": "same_ticket",
+        "execution_mode": "isolated",
+        "worker_timeout_seconds": 120.0,
+        "worker_memory_mib": 2048,
+        "worker_threads": 4,
+        "mesh_size_xyz": [
+          3,
+          3,
+          3
+        ],
+        "spline_order": 3
+      },
+      "position": [
+        1005,
+        -180
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "fixed",
+        "moving",
+        "fixed_mask",
+        "moving_mask"
+      ],
+      "exposed_outputs": [
+        "transform_record",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fit_global",
+      "type": "sitk.register_translation",
+      "name": "Fit local-to-moving translation",
+      "parameters": {
+        "initialization": "geometry_centers",
+        "initial_offset_xyz": [],
+        "metric": "mean_squares",
+        "histogram_bins": 40,
+        "shrink_factors": [
+          2,
+          1
+        ],
+        "smoothing_sigmas": [
+          1.0,
+          0.0
+        ],
+        "smoothing_sigma_units": "physical",
+        "sampling": "all",
+        "sampling_fraction": 0.25,
+        "sampling_fractions_per_level": [],
+        "sampling_seed": 1,
+        "interpolation": "linear",
+        "learning_rate": 1.0,
+        "min_step": 0.001,
+        "iterations": 70,
+        "relaxation_factor": 0.5,
+        "gradient_tolerance": 1e-06,
+        "learning_rate_estimation": "never",
+        "maximum_step": 0.0,
+        "outside_value": 0.0,
+        "input_alignment": "same_ticket",
+        "execution_mode": "isolated",
+        "worker_timeout_seconds": 120.0,
+        "worker_memory_mib": 2048,
+        "worker_threads": 4
+      },
+      "position": [
+        1005,
+        180
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "fixed",
+        "moving"
+      ],
+      "exposed_outputs": [
+        "transform_record",
+        "info",
+        "offset_xyz"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "compose",
+      "type": "sitk.compose_transforms",
+      "name": "Compose the two physical mappings",
+      "parameters": {},
+      "position": [
+        1340,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "first",
+        "second"
+      ],
+      "exposed_outputs": [
+        "record",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "save_chain",
+      "type": "sitk.save_transform",
+      "name": "Write a new transform record",
+      "description": "The save block requires a new filename. The bundled verified record stays separate.",
+      "parameters": {
+        "path": "fitted-mri-chain.transform.json"
+      },
+      "position": [
+        1675,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "record"
+      ],
+      "exposed_outputs": [
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "local_image",
+      "input": "image"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "local_image",
+      "input": "reference"
+    },
+    {
+      "source": "known",
+      "output": "image",
+      "target": "local_image",
+      "input": "displacement"
+    },
+    {
+      "source": "local_image",
+      "output": "image",
+      "target": "global_image",
+      "input": "image"
+    },
+    {
+      "source": "local_image",
+      "output": "image",
+      "target": "global_image",
+      "input": "reference"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "fixed_mask",
+      "input": "image"
+    },
+    {
+      "source": "local_image",
+      "output": "image",
+      "target": "local_mask",
+      "input": "image"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "fit_local",
+      "input": "fixed"
+    },
+    {
+      "source": "local_image",
+      "output": "image",
+      "target": "fit_local",
+      "input": "moving"
+    },
+    {
+      "source": "fixed_mask",
+      "output": "image",
+      "target": "fit_local",
+      "input": "fixed_mask"
+    },
+    {
+      "source": "local_mask",
+      "output": "image",
+      "target": "fit_local",
+      "input": "moving_mask"
+    },
+    {
+      "source": "local_image",
+      "output": "image",
+      "target": "fit_global",
+      "input": "fixed"
+    },
+    {
+      "source": "global_image",
+      "output": "image",
+      "target": "fit_global",
+      "input": "moving"
+    },
+    {
+      "source": "fit_local",
+      "output": "transform_record",
+      "target": "compose",
+      "input": "first"
+    },
+    {
+      "source": "fit_global",
+      "output": "transform_record",
+      "target": "compose",
+      "input": "second"
+    },
+    {
+      "source": "compose",
+      "output": "record",
+      "target": "save_chain",
+      "input": "record"
+    }
+  ]
+}

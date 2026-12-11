@@ -29,6 +29,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Landmark registration](landmark_notebook/README.md) | Recover a known rigid motion, exclude a perturbed landmark and replay onto the fixed MRI grid. |
 | [B-spline deformation and Jacobian](bspline_notebook/README.md) | Recover a local MRI warp, replay its fitted field on expert labels and review a determinant map in the filmstrip. |
 | [Inverse displacement round trip](inverse_displacement_notebook/README.md) | Verify a reverse field against the forward map, restore the MRI and expert labels, and review residuals. |
+| [Composite MRI fitting and replay](composite_transform_notebook/README.md) | Save a fitted B-spline and translation chain and reopen it for single-pass replay on MRI and expert labels. |
 | [Intensity refinement](intensity_registration_notebook/README.md) | Refine noisy MRI landmarks through three image resolutions and compare expert-label overlap. |
 
 The metadata, geometry and label roundtrips have projects for cases **001**,

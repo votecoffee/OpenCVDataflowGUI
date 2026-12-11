@@ -169,6 +169,27 @@ an optional exact SHA-256. **Compose medical transforms** chains records
 whose intermediate grids match, so the final resampling needs one pass.
 [Saved MRI landmark example](<../examples/SimpleITK Tools/landmark_notebook/README.md>).
 
+## Compose medical transforms for one resampling pass
+
+On **Compose medical transforms**, connect the record that maps points
+from the final reference grid to **First**. Connect the next record
+toward the moving source image to **Second**. Each stage's moving grid
+must match the next stage's fixed grid. A record can mix affine-family
+stages and B-splines. The persisted **Record** lists the stages in point
+traversal order. SimpleITK processes a native composite from the back
+of its queue; the block handles that ordering when loading the record.
+[SimpleITK CompositeTransform reference](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1CompositeTransform.html).
+
+Wire **Record** directly to the resampler's **Transform** input, or
+store it with **Save medical transform record** and use **Load medical
+transform record** for repeat runs. The resampler evaluates the full mapping for each output voxel.
+For intensities, **Resampling settings → Record** uses the final
+stage's stored interpolation and fill settings. For integer labels,
+use **Block** settings and **Nearest** interpolation. A project-local
+relative transform record travels with **Save As**.
+
+[MRI fitting and replay projects](<../examples/SimpleITK Tools/composite_transform_notebook/README.md>).
+
 ## Register medical images from coarse to fine
 
 Translation, rigid, similarity and affine blocks fit a physical
