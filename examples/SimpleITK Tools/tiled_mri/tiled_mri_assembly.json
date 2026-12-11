@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "PROTEAS MRI tiled threshold",
+      "description": "PROTEAS P40 baseline T1 MRI by Flouri and contributors. CC BY 4.0, doi:10.5281/zenodo.23171182. This smaller crop is stored as uncompressed MetaImage to read it one physical tile at a time. Threshold each tile, keep its core and assemble a volume after all eight cores arrive.",
+      "parameters": {},
+      "position": [
+        0,
+        -130
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tiles",
+      "type": "input.simpleitk_tiles",
+      "name": "Read overlapping MRI tiles",
+      "description": "Read an uncompressed 3D MetaImage as bounded tiles with optional overlap.",
+      "parameters": {
+        "path": "proteas_baseline_tile_crop.mha",
+        "path_base": "project",
+        "tile_size_xyz": [
+          24,
+          18,
+          6
+        ],
+        "halo_xyz": [
+          2,
+          2,
+          1
+        ],
+        "maximum_tiles": 16,
+        "maximum_tile_mib": 1,
+        "maximum_replay_mib": 1,
+        "repeat": "stop"
+      },
+      "position": [
+        0,
+        80
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "review",
+      "type": "sitk.review_plane",
+      "name": "Review assembled threshold volume",
+      "description": "Sample a 3D medical volume and review labels and physical landmarks on the plane.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 47,
+        "height": 35,
+        "pixel_spacing": 1.0,
+        "interpolation": "nearest",
+        "window": "auto",
+        "window_lower": 0.0,
+        "window_upper": 255.0,
+        "label": 1,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        1320,
+        80
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "threshold",
+      "type": "sitk.threshold",
+      "name": "Threshold MRI intensities",
+      "parameters": {
+        "lower": 300.0,
+        "upper": 1800.0,
+        "inside": 255,
+        "outside": 0
+      },
+      "position": [
+        330,
+        80
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "core",
+      "type": "sitk.trim_tile",
+      "name": "Keep each tile core",
+      "description": "Keep the nonoverlapping core of a medical volume tile on its physical grid.",
+      "parameters": {},
+      "position": [
+        660,
+        80
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "assembled",
+      "type": "sitk.assemble_tiles",
+      "name": "Assemble threshold volume",
+      "description": "Collect all cores from one medical replay and emit a complete physical volume.",
+      "parameters": {
+        "maximum_workspace_mib": 64
+      },
+      "position": [
+        990,
+        80
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review finished volume by ticket",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1650,
+        80
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "tiles",
+      "output": "image",
+      "target": "threshold",
+      "input": "image"
+    },
+    {
+      "source": "threshold",
+      "output": "image",
+      "target": "core",
+      "input": "image"
+    },
+    {
+      "source": "core",
+      "output": "image",
+      "target": "assembled",
+      "input": "image"
+    },
+    {
+      "source": "assembled",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "review",
+      "output": "preview",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

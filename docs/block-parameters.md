@@ -7085,6 +7085,24 @@ Ticket mode and fixed value are common inspector controls.
 | `filename_ticket` | `true` | Use the manifest ticket or image filename in automatic number mode. |
 | `metadata_sidecar` | `"ignore"` | `ignore`, `require` Require a matching .sitk.json for each supplied image or label. |
 
+## Replay medical volume tiles (`input.simpleitk_tiles`)
+
+Input / I/O
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Streamable 3D MetaImage, MRC (.mrc/.rec/.map) or binary legacy VTK volume. |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `tile_size_xyz` | `[128, 128, 32]` | Core width, height and depth in voxels. Edge tiles are clipped. |
+| `halo_xyz` | `[0, 0, 0]` | Extra voxels on both sides of each core axis, clipped at the source boundary. |
+| `maximum_tiles` | `4096` | Value must be a whole number between 1 and 4096. Reject the grid before reading pixels if it needs more tile reads. |
+| `maximum_tile_mib` | `32` | Value must be a whole number between 1 and 256. Maximum decoded sample bytes for one tile, including its halo. |
+| `maximum_replay_mib` | `4096` | Value must be a whole number between 1 and 65536. Maximum decoded sample bytes for one full traversal. |
+| `repeat` | `"stop"` | `stop`, `loop` Stop after the last tile or loop. Reset flow state to reopen the source. |
+
 ## Read DICOM series (`input.simpleitk_dicom_series`)
 
 Input / I/O
@@ -14606,6 +14624,28 @@ Input `coordinates` — Wired coordinate rows or a SimpleITK coordinate document
 | `frame_id` | `""` | Shared physical frame name. Blank scopes coordinates to the supplied image. |
 | `fail_if_outside` | `false` | Fail if any point is outside the image footprint. Still report it. |
 | `index_mode` | `"continuous"` | `continuous`, `nearest` Return subvoxel indices or round to the nearest voxel with ties toward +∞. |
+
+## Trim medical tile halo (`sitk.trim_tile`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk).
+
+Input `image` — Native source tile or same-grid processed tile with its replay payload.
+
+No configurable algorithm parameters.
+
+## Assemble medical tile cores (`sitk.assemble_tiles`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk).
+
+Input `image` — A core from Trim medical tile halo, with its medical tile payload.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `maximum_workspace_mib` | `64` | Value must be a whole number between 1 and 768. Budget for retained cores, the assembly array and native volume. |
 
 ## Read medical metadata (`sitk.read_metadata`)
 

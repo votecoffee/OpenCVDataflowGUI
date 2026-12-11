@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "EMD-1894 alphaB-crystallin · binary VTK",
+      "description": "Electron Microscopy Data Bank EMD-1894 by Braun and contributors (CC0). This crop keeps the original density samples and spatial values. Run All reads eight tiles and rebuilds the crop from their cores.",
+      "parameters": {},
+      "position": [
+        0,
+        -130
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tiles",
+      "type": "input.simpleitk_tiles",
+      "name": "Stream binary VTK density tiles",
+      "description": "Stream a supported 3D medical volume as bounded tiles with optional overlap.",
+      "parameters": {
+        "path": "emd_1894_crop.vtk",
+        "path_base": "project",
+        "tile_size_xyz": [
+          18,
+          15,
+          6
+        ],
+        "halo_xyz": [
+          2,
+          2,
+          1
+        ],
+        "maximum_tiles": 8,
+        "maximum_tile_mib": 1,
+        "maximum_replay_mib": 1,
+        "repeat": "stop"
+      },
+      "position": [
+        0,
+        80
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "core",
+      "type": "sitk.trim_tile",
+      "name": "Trim tile halos",
+      "description": "Keep the nonoverlapping core of a medical volume tile on its physical grid.",
+      "parameters": {},
+      "position": [
+        330,
+        80
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "assembled",
+      "type": "sitk.assemble_tiles",
+      "name": "Reassemble density cores",
+      "description": "Collect all cores from one medical replay and emit a complete physical volume.",
+      "parameters": {
+        "maximum_workspace_mib": 64
+      },
+      "position": [
+        660,
+        80
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "sitk.review_plane",
+      "name": "Review reconstructed density",
+      "description": "Sample a 3D medical volume and review labels and physical landmarks on the plane.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 35,
+        "height": 29,
+        "pixel_spacing": 1.8,
+        "interpolation": "linear",
+        "window": "auto",
+        "window_lower": 0.0,
+        "window_upper": 255.0,
+        "label": 1,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        990,
+        80
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review finished volume by ticket",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1320,
+        80
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "tiles",
+      "output": "image",
+      "target": "core",
+      "input": "image"
+    },
+    {
+      "source": "core",
+      "output": "image",
+      "target": "assembled",
+      "input": "image"
+    },
+    {
+      "source": "assembled",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "review",
+      "output": "preview",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

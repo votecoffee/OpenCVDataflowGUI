@@ -20,6 +20,8 @@ which extra to install.
 | `input.simpleitk` | Read a 2D image or 3D volume with an optional required metadata sidecar |
 | `input.simpleitk_cases` | [Replay an ordered medical case set](#replay-paired-medical-volumes) on one ticket per row |
 | `input.simpleitk_dicom_series` | Discover series UIDs and reconstruct one physically checked classic DICOM stack |
+| `input.simpleitk_tiles` | [Replay volume tiles](#replay-medical-volume-tiles) with halo and byte budgets |
+| `sitk.trim_tile` / `sitk.assemble_tiles` | [Trim halos and assemble a complete physical volume](#assemble-processed-medical-tiles) |
 | `output.simpleitk` | Create a new single-file NIfTI, MetaImage or NRRD image with optional verified metadata |
 | `sitk.to_opencv` | Extract a 2D scalar/color image or a selected physical volume slice; expose bridge metadata |
 | `sitk.from_opencv` | Reconstruct a medical image using attached or explicitly wired bridge metadata |
@@ -181,6 +183,74 @@ shows the case and reference overlays side by side and reports overlap for each 
 Use `opencv-dataflow-api run <project> --all-images --report <new-file.json>`
 to capture per-case results. For sets over 1,000 rows, set `--max-runs` at
 least as high as the number of rows.
+
+## Replay medical volume tiles
+
+Add **SimpleITK → I/O → Replay medical volume tiles**. The block checks
+the file header and the complete tile plan before reading any tile pixels.
+
+| Format | Supported layout |
+| --- | --- |
+| MetaImage `.mha` | Uncompressed binary 3D with an inline pixel payload. Uses native SimpleITK streaming. |
+| MRC `.mrc/.rec/.map` | Orthogonal 3D volume in XYZ axis order, with zero grid start and finite header origin and spacing. Supports signed 16-bit, unsigned 16-bit and 32-bit floating-point samples in either byte order. |
+| Legacy VTK `.vtk` | Binary `STRUCTURED_POINTS` with explicit origin and spacing and a `POINT_DATA` scalar array of one to four components. |
+
+MRC and VTK use checked binary row reads and create a SimpleITK image
+from the requested tile. MRC retains coordinates in ångströms. VTK uses
+the numeric coordinates in the header with unspecified units.
+[MRC format](https://www.ccpem.ac.uk/mrc-format/mrc2014/) ·
+[VTK legacy format](https://docs.vtk.org/en/latest/vtk_file_formats/vtk_legacy_file_format.html) ·
+[SimpleITK ImageFileReader](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1ImageFileReader.html).
+
+Set **Tile size XYZ** to the core size in voxels. Set **Halo XYZ** to the
+number of extra voxels to read on each side. Core and halo bounds clip to
+the source volume. Each activation produces one tile, with X advancing
+fastest, then Y, then Z. **Run All** replays the grid from the beginning.
+**Continuous** loops and **Reset Flow State** reopens the source. The
+default ticket is the filename followed by `#tile=` and a one-based index.
+If the source file changes during replay, reset before running it again.
+
+The native **Image** output contains the tile plus halo. Its spacing,
+direction, scalar or vector type and physical origin come from the source
+grid. **Info** reports the source grid, zero-based XYZ core and read bounds,
+the core offset inside the output, and decoded byte counts. The same
+document travels in the image's `medical_tile` payload. Use the core bounds
+when counting or assembling results so overlapping halo voxels contribute
+only once.
+
+**Maximum tiles** caps the work count. **Maximum tile MiB** caps each
+expanded tile's decoded samples. **Maximum replay MiB** caps the sum of
+decoded samples for one traversal, including overlapping reads. These
+budgets measure sample bytes. Application previews, runtime copies and
+native overhead contribute separately to process memory.
+The [tiled PROTEAS MRI example](<../examples/SimpleITK Tools/tiled_mri/README.md>)
+replays eight tiles from MetaImage. The [cryo-EM example](<../examples/SimpleITK Tools/cryo_em_tiles/README.md>)
+replays and assembles the same public density crop from MRC and VTK.
+
+## Assemble processed medical tiles
+
+Connect **Replay medical volume tiles** through any same-grid medical
+processing to **Trim medical tile halo**, then **Assemble medical tile cores**
+under **SimpleITK → Geometry**. The processing block needs to preserve the
+tile's size, spacing, origin and direction and pass along its `medical_tile`
+payload. A filter may change pixel type if every core uses the same output
+type and component count. Choose a halo that covers the operation's
+neighborhood for the results you intend to compare.
+
+The trim tool crops each core in physical coordinates. The assembler checks
+the incoming geometry, tile number and bounds against the replay grid.
+It tracks one traversal at a time and accepts its cores in any order.
+**Info** shows coverage as tiles arrive and records when a new traversal
+replaces an incomplete one. Duplicate and retired-traversal cores are rejected.
+No volume is emitted until every core arrives. The final volume has its own
+ticket. A failed status on any accepted core carries forward to that volume.
+
+**Maximum workspace MiB** caps the estimated sample bytes of the retained
+cores, assembly array and native output. Ordinary native image size limits
+also apply to the finished volume. Previews and runtime copies have separate
+memory costs.
+The [tiled MRI threshold example](<../examples/SimpleITK Tools/tiled_mri/README.md#assemble-a-threshold-volume>)
+adds a filmstrip entry for the volume after all eight cores have arrived.
 
 ## Save and restore bound medical metadata
 

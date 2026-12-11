@@ -52,7 +52,12 @@ No broad regression suite was repeated for this increment.
   samples orthogonal and oblique views with square physical pixels, intensity windows and label overlays.
   The [linked viewer](simpleitk.md#browse-linked-slices) supports click, scroll, voxel-index and reset navigation.
   The [MRI example](<../examples/SimpleITK Tools/plane_review/README.md>) shows all four views on one ticket.
-- [ ] SI-18: Streaming/tiled volumes, work/memory budgets and explicit 4D/time/channel support.
+- [ ] SI-18: Bounded streaming and independent 4D/time replay.
+  - [x] [3D volume tiles](simpleitk.md#replay-medical-volume-tiles) check count and decoded-byte budgets.
+    Supports inline MetaImage, MRC and binary legacy VTK.
+  - [x] [Trim and assemble cores](simpleitk.md#assemble-processed-medical-tiles) with geometry and coverage checks.
+    The MRI and cryo-EM projects verify the complete volume against the original samples.
+  - [ ] Publish bounded 4D frame selection and its time-coordinate example.
 
 Exit: a public multi-series or multi-volume dataset replays without changing patient,
 series, slice or physical-frame associations; metadata exports remain bound to the

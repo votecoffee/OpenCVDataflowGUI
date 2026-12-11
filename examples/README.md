@@ -490,6 +490,8 @@ Install the optional `simpleitk` extra in the app environment.
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |
 | [Paired DICOM MRI series](<SimpleITK Tools/dicom_series/README.md>) | Select series by UID and reconstruct a volume from physically ordered slices. |
+| [Replay and assemble MRI tiles](<SimpleITK Tools/tiled_mri/README.md>) | Inspect overlapping tile bounds and assemble a thresholded MRI volume. |
+| [Reassemble cryo-EM density](<SimpleITK Tools/cryo_em_tiles/README.md>) | Reconstruct the same density volume from MRC and binary VTK tiles. |
 | [Replay paired MRI cases](<SimpleITK Tools/volume_replay/README.md>) | Run All with image and label pairs, one ticket per case and side-by-side overlays. |
 | [Verified medical sidecars](<SimpleITK Tools/metadata_sidecar/README.md>) | Preserve exact medical geometry and tags across image file reads and writes. |
 | [PROTEAS registration benchmarks](<SimpleITK Tools/proteas_benchmark/README.md>) | Recover known shifts across MRI contrasts or visits and score the held-out labels. |

@@ -7,3 +7,6 @@
 # Exact serialized bytes are pinned by the medical transform reader.
 *.transform.json text eol=lf
 *.dcm binary
+*.mha binary
+*.mrc binary
+"examples/SimpleITK Tools/cryo_em_tiles/*.vtk" binary
