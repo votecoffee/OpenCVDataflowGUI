@@ -21,6 +21,18 @@ and [evaluation](evaluation.json).
 Both profiles correctly identify one of six pit images. The evaluation
 retains the wrong labels and their scores so an operator can inspect them.
 
+![Three held-out steel defect crops with publisher annotations, winning and runner-up scores, and confusion for both profiles](result_views/steel-case-reviews.png)
+
+[Open the three-case review](result_views/steel-case-reviews.png). Color and
+layout correctly identifies this inclusion, Surface texture correctly identifies
+this scratch, and both profiles misclassify the pictured pit. Confusion is the
+runner-up score divided by the winning score, expressed as a percentage. The
+gallery uses publisher truth for its Correct and Misclassified labels.
+
+[Open the full test confusion matrices](result_views/steel-class-counts.png).
+Each row contains six test images from one publisher class.
+[Rebuild the previews](../../dev/README.md#rebuild-the-pcb-and-steel-result-previews).
+
 The published defect annotations all agree within each selected frame. Images
 keep the original JPEG bytes. Each class has 18 training, six validation and
 six test images. Groups of ten consecutive source numbers stay in one split.
@@ -32,5 +44,6 @@ classifies flagged defects and has no good-surface class.
 **CR7-DET v1**, Shengquan Jiang and Xiaoyu Wang, Zenodo, 2024.
 Original camera images and YOLO labels are licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The table records
-the original member paths, label IDs and file hashes. Selected images are
-unmodified. [Dataset and license](https://doi.org/10.5281/zenodo.14264153)
+the original member paths, label IDs and file hashes. The gallery scales selected
+photos for display and draws the publisher's annotation boxes.
+[Dataset and license](https://doi.org/10.5281/zenodo.14264153)
