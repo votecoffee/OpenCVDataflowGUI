@@ -14337,6 +14337,29 @@ Inputs: `image` (sitk), `reference` (sitk).
 | `geometry_tolerance` | `1e-06` | Value must be a finite number between 0 and 0.001. Absolute tolerance for spacing/origin/direction. No implicit registration or resampling is performed. |
 | `allow_integral_float` | `true` | Accept floating label files only when every voxel is finite and exactly a whole number. Probability maps are rejected. |
 
+## Vote on medical labels (`sitk.label_vote`)
+
+Image processing / Segmentation
+
+Inputs: `labels` (sitk), `labels_b` (sitk), `labels_c` (sitk, optional), `labels_d` (sitk, optional), `labels_e` (sitk, optional).
+
+Input `labels` — First scalar integer label map. Defines the output grid, pixel type and ticket.
+
+Input `labels_b` — Aligned scalar integer labels with the same ID meanings.
+
+Input `labels_c` — Aligned scalar integer labels with the same ID meanings.
+
+Input `labels_d` — Aligned scalar integer labels with the same ID meanings.
+
+Input `labels_e` — Aligned scalar integer labels with the same ID meanings.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `mode` | `"plurality"` | `plurality`, `majority` Plurality takes the leading label. Majority requires more than half the votes. |
+| `tie_break` | `"undecided"` | `undecided`, `input_order` For plurality ties, use the undecided label or the first tied vote by port. |
+| `undecided_label` | `0` | Label to write where the configured rule has no winner. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
 ## Measure a medical sphere (`sitk.measure_sphere`)
 
 Image processing / Measurements
@@ -14477,6 +14500,30 @@ Input `initial_displacement` — Optional fixed-grid physical vectors into the m
 | `first_order_exponential` | `false` | Use first-order exponentiation with diffeomorphic Demons. |
 | `classic_moving_gradient` | `false` | Use the moving gradient with the classic Demons method. |
 | `review_slice` | `-1` | Value must be a whole number between -1 and 65535. Fixed Z slice for magenta/green alignment review. -1 selects middle. |
+
+## Estimate medical label consensus (STAPLE) (`sitk.staple`)
+
+Image processing / Segmentation
+
+Inputs: `labels` (sitk), `labels_b` (sitk), `labels_c` (sitk, optional), `labels_d` (sitk, optional), `labels_e` (sitk, optional).
+
+Input `labels` — First label estimate. Its grid, tags and ticket define the outputs.
+
+Input `labels_b` — Another aligned scalar integer label estimate.
+
+Input `labels_c` — Another aligned scalar integer label estimate.
+
+Input `labels_d` — Another aligned scalar integer label estimate.
+
+Input `labels_e` — Another aligned scalar integer label estimate.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `foreground_value` | `1` | One integer label ID to fuse. All other labels count as background. |
+| `probability_threshold` | `0.95` | Value must be a finite number between 0 and 1. Probabilities strictly greater than this become foreground. |
+| `confidence_weight` | `1.0` | Value must be a finite number at least 1e-06. Multiplier for the native foreground prevalence prior. |
+| `max_iterations` | `100` | Value must be a whole number between 1 and 1000. Cap the number of native estimation iterations. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Require matching physical grids. Same ticket also checks known tickets. |
 
 ## Medical binary threshold (`sitk.threshold`)
 

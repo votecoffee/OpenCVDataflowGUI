@@ -75,7 +75,9 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   builds edge-dependent speeds and verifies reached voxels and physical arrival times.
 - [x] [Geodesic active contours](<../examples/SimpleITK Tools/geodesic_fast_marching/README.md>)
   evolve a starting mask or signed field and measure overlap against expert labels.
-- [ ] SI-24: Multi-Otsu, label selection, label voting/fusion, masking and label-safe composition.
+- [ ] SI-24: Multi-Otsu, label selection, masking and label-safe composition.
+- [x] [Notebook 34 consensus](<../examples/SimpleITK Tools/segmentation_consensus_notebook/README.md>):
+  compare majority voting and STAPLE probabilities against independent expert labels.
 - [ ] SI-25: Physical label-shape/intensity statistics, surfaces, centroids, bounding boxes,
   principal axes and per-label result collections.
 - [x] [Notebook 33 spherical fiducial](<../examples/SimpleITK Tools/fiducial_notebook/README.md>):

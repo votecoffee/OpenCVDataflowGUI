@@ -10,7 +10,7 @@ fit a saved graph.
 | --- | --- |
 | Image basics, metadata, viewing and reading | [MRI-to-OpenCV metadata roundtrip](metadata_roundtrip/README.md) covers image read, geometry, intensity windowing and viewing. |
 | Resampling and transformations | [Physical geometry roundtrip](geometry_roundtrip/README.md) covers crop and resize with geometry recovery. See the [medical roadmap](../../docs/simpleitk-roadmap.md#m4--registration-and-reusable-medical-applications) for native transforms. |
-| Segmentation evaluation, notebook 34 | [Label roundtrip](label_roundtrip/README.md) reports Dice and Jaccard for a known label roundtrip. The scored branch in the [marker watershed project](watershed_notebook/README.md) compares a segmentation with expert labels. |
+| Segmentation evaluation, notebook 34 | [MRI consensus](segmentation_consensus_notebook/README.md) compares majority vote and STAPLE with expert-label overlap. [Label roundtrip](label_roundtrip/README.md) measures a controlled label change. |
 | Watersheds, notebook 32 | [Compare levels and markers](watershed_notebook/README.md) demonstrates automatic basin suppression, labeled seeds and overlay review. |
 | DICOM metadata and series reader | The [acquisition milestone](../../docs/simpleitk-roadmap.md#m2--acquisition-metadata-persistence-and-volume-review) tracks the dedicated series reader and metadata workflows. Series export is a separate acceptance item. |
 | N4 Bias Field Correction | [MRI with an imposed gain](n4_known_gain/README.md) compares positive and Otsu fitting masks and reports full-resolution error against the original. |

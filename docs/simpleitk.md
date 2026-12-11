@@ -137,6 +137,33 @@ Integral-valued floating label files are accepted only after checking every voxe
 for finite whole numbers. Turn off **Allow integral float** to require native
 integer label types. Fractional probability maps are rejected.
 
+## Vote on aligned label maps
+
+**Vote on medical labels** combines two to five registered integer maps.
+The first map supplies the grid, output pixel type and ticket. **Majority**
+requires more than half the votes, and **Plurality** takes the leading label.
+Set an **Undecided label** or use connector order to resolve plurality ties.
+The agreement and disagreement outputs identify where the source masks differ.
+
+## Estimate label consensus with STAPLE
+
+Connect two to five aligned integer label maps to **Estimate medical
+label consensus (STAPLE)**. The first map defines the physical grid,
+tags and ticket. **Same ticket** checks known tickets across the inputs.
+Use **Physical grid** when separately ticketed label maps are already
+registered. All maps still need the exact same grid.
+
+**Foreground value** selects one label. The block returns a Float64
+foreground probability map and a UInt8 consensus mask for probabilities
+strictly above **Probability threshold**. **Confidence weight** scales
+the foreground prevalence prior, which must lie strictly between zero
+and one. The fit needs both foreground and background observations.
+Inspect **Info** for per-port fitted sensitivity and specificity and
+whether the iteration cap was reached. These are estimates from the
+input masks. Use a separate reference to measure overlap.
+
+[Saved majority-vote and STAPLE comparison](<../examples/SimpleITK Tools/segmentation_consensus_notebook/README.md>).
+
 ## Morphology and connected components
 
 **Medical image morphology** operates on scalar 2D or 3D images. Choose

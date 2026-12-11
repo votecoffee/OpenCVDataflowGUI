@@ -30,8 +30,10 @@ from .simpleitk_image import (
     to_opencv,
     validate_metadata,
 )
+from .simpleitk_label_voting import MedicalLabelVote
 from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_n4 import MedicalN4BiasCorrection
+from .simpleitk_staple import MedicalStaple
 from .simpleitk_watershed import MedicalWatershed, MedicalWatershedMarkers
 
 
@@ -561,6 +563,8 @@ SIMPLEITK_BLOCKS = (
     MedicalRegionGrow,
     MedicalMorphology,
     MedicalConnectedComponents,
+    MedicalLabelVote,
+    MedicalStaple,
     ComposeMedicalChannels,
     MedicalVectorConfidenceGrow,
     MedicalEdgeSpeed,
