@@ -35,8 +35,9 @@ No broad regression suite was repeated for this increment.
 
 ## M2 — Acquisition, metadata persistence and volume review
 
-- [ ] SI-13: Explicit DICOM series selection and GDCM ordering; per-slice tags,
-  mixed/inconsistent spacing/orientation detection and series identity.
+- [x] SI-13: [DICOM series acquisition](simpleitk.md#read-a-dicom-series)
+  selects a classic single-frame stack by UID, checks GDCM physical slice
+  ordering and geometry, and reports slice tags and series identity.
 - [x] SI-14: [Verified medical metadata sidecars](simpleitk.md#save-and-restore-bound-medical-metadata)
   bind exact geometry and string tags to encoded image bytes and support
   exclusive paired publication and verified recovery.

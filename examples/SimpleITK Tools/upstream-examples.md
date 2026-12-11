@@ -14,7 +14,7 @@ fit a saved graph.
 | Segmentation evaluation, notebook 34 | [MRI consensus](segmentation_consensus_notebook/README.md) compares majority vote and STAPLE with expert-label overlap. [Label roundtrip](label_roundtrip/README.md) measures a controlled label change. |
 | Surface-distance evaluation, notebook 34 | [MRI and annulus comparisons](boundary_evaluation_notebook/README.md) report physical surface errors and show where the foreground and boundary definitions of Hausdorff differ. |
 | Watersheds, notebook 32 | [Compare levels and markers](watershed_notebook/README.md) demonstrates automatic basin suppression, labeled seeds and overlay review. |
-| DICOM metadata and series reader | The [acquisition milestone](../../docs/simpleitk-roadmap.md#m2--acquisition-metadata-persistence-and-volume-review) tracks the dedicated series reader and metadata workflows. Series export is a separate acceptance item. |
+| DICOM series reader | [Paired PROTEAS MRI](dicom_series/README.md) discovers and selects series from one folder, checks physical slice order and reports per-slice tags. |
 | N4 Bias Field Correction | [MRI with an imposed gain](n4_known_gain/README.md) compares positive and Otsu fitting masks and reports full-resolution error against the original. |
 | Fast Marching Segmentation | [Edge-guided MRI fronts](fast_marching_edge_speed/README.md) maps gradients to speeds, compares stopping times, and verifies arrival maps. |
 | Level-set segmentation, notebook 31 | [Geodesic contour on MRI](geodesic_fast_marching/README.md) refines a seeded mask with a shared edge potential and measures before/after Dice. |

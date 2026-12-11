@@ -316,13 +316,18 @@ from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.toolbox import block_entry
 r=builtin_registry()
 for cls in r.types.values():
-    if cls.__module__.endswith('.simpleitk_blocks'):
+    if cls.category == 'SimpleITK':
         assert block_entry(cls).path[0] == 'SimpleITK'
         r.create(cls.type_id).validate_parameters()
 assert block_entry(r.types['skimage.multi_otsu']).path[0] == 'scikit-image'
 assert block_entry(r.types['inspect.simple_classify_image']).path[0] == 'Simple Plugins'
-b=r.create('input.simpleitk', parameters={'path':'missing.nii.gz'}); b.execute({})
-assert b.state == 'error' and 'simpleitk' in b.error
+for kind, limits in (
+    ('input.simpleitk', {'path': 'missing.nii.gz'}),
+    ('input.simpleitk_dicom_series', {'directory': 'missing'}),
+):
+    b = r.create(kind, parameters=limits)
+    b.execute({})
+    assert b.state == 'error' and 'simpleitk' in b.error
 assert 'SimpleITK' not in sys.modules
 print('Optional dependency isolated')
 """

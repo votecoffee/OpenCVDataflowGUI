@@ -1,0 +1,68 @@
+{
+  "baseline": {
+    "series_uid": "2.25.312635768893582507217573511969156430838",
+    "files": [
+      [
+        "baseline-07.dcm",
+        "3ffb710d4b99d6df65363d46abacbcfd1d09952dc1af626b8dca4ddee80a0438"
+      ],
+      [
+        "baseline-06.dcm",
+        "4d1097211470173217003cb9bd71695b1b4ddf2ab4eba60b7e777dcfaa7eb7dd"
+      ],
+      [
+        "baseline-05.dcm",
+        "dcbe424d5ba88d907f4ff109fcff486a905afc74359a09e010fe334bff29b4e8"
+      ],
+      [
+        "baseline-04.dcm",
+        "bcd7be13ca1f4b4f9b46db69eb3ae7317c668f30f5e4e4b6499084cf9eeeace0"
+      ],
+      [
+        "baseline-03.dcm",
+        "95493475b9b9f9ac99779850765e4b45b51b71b80c156507a45174725f2cf2ab"
+      ],
+      [
+        "baseline-02.dcm",
+        "5c0a18de4b3a262cc5090ce8b298b601f8149c2a212bdc12cba1a65fcff524cb"
+      ],
+      [
+        "baseline-01.dcm",
+        "243a02db1dc1773fa612e74282c24251395041bf14540befc07cbe332afe6546"
+      ]
+    ]
+  },
+  "followup": {
+    "series_uid": "2.25.40190568475022329037174587885669660052",
+    "files": [
+      [
+        "followup-07.dcm",
+        "6b1e53dc1b673c410b9649ca3afab15c42ad3737572adcaf69162ec4474232ad"
+      ],
+      [
+        "followup-06.dcm",
+        "5cee73e0eefd15c0c42aca256e0d0c4bb1a811766ebb3a6627afe070f635673e"
+      ],
+      [
+        "followup-05.dcm",
+        "480d1be1029d776410aec354229810bff5e72346ecc32a5e43cddb8bb384698e"
+      ],
+      [
+        "followup-04.dcm",
+        "d23dc8abbfaecc760e0385600fc152e5e829a6a02ce8dbc6bb68d366a616318e"
+      ],
+      [
+        "followup-03.dcm",
+        "f00d7fe75c5106ab8dc5c9fc17f6fdb4193823360199194e18913f576a9e2b12"
+      ],
+      [
+        "followup-02.dcm",
+        "c48d19a7a785de87741f6c7061a2984d8f9cd12f9977fabf1af22e356fc1a7c3"
+      ],
+      [
+        "followup-01.dcm",
+        "034763c57c0e8ddabcb1a3d05f197279172d9f9eda96f530fd1df3c474994739"
+      ]
+    ]
+  }
+}

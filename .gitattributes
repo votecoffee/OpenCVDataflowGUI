@@ -6,3 +6,4 @@
 "/examples/opencv tools/run_contours/truth.json" text eol=lf
 # Exact serialized bytes are pinned by the medical transform reader.
 *.transform.json text eol=lf
+*.dcm binary

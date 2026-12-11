@@ -22,6 +22,7 @@ from .simpleitk_coordinates import (
 )
 from .simpleitk_deformable import MedicalBSplineRegistration
 from .simpleitk_demons import ApplyMedicalDisplacement, MedicalDemonsRegistration
+from .simpleitk_dicom import ReadDicomSeries
 from .simpleitk_displacement import displacement_transform
 from .simpleitk_fast_marching import MedicalEdgeSpeed, MedicalFastMarching
 from .simpleitk_fiducials import MeasureMedicalSphere, MedicalCanny
@@ -117,7 +118,8 @@ class ReadMedicalImage(MedicalTool):
         "metadata_sidecar": ("ignore", "require"),
     }
     parameter_help = {
-        "path": "Single 2D/3D medical image, such as NIfTI, MetaImage or NRRD.",
+        "path": "Single 2D/3D medical image, such as NIfTI, MetaImage or NRRD. "
+        "Use Read DICOM series for a folder of single-frame slices.",
         "metadata_sidecar": "Require a matching .sitk.json file and restore its exact metadata.",
     }
     preview_safe = False
@@ -1054,6 +1056,7 @@ class MedicalLabelOverlap(MedicalTool):
 
 SIMPLEITK_BLOCKS = (
     ReadMedicalImage,
+    ReadDicomSeries,
     WriteMedicalImage,
     MedicalToOpenCV,
     OpenCVToMedical,

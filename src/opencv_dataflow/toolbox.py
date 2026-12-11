@@ -213,6 +213,7 @@ _MODULE_BY_BLOCK = {
     type_id: module for module, types in BLOCK_MODULES.items() for type_id in types.split()
 }
 _NATIVE_NAMES = {
+    "input.simpleitk_dicom_series": ("DICOM", "GDCM", "medical series", "DICOM slices"),
     "3d.tsdf_mesh": ("TSDF", "marching cubes", "surface reconstruction"),
     "3d.cloud_project": ("projectPoints", "z-buffer", "occlusion"),
     "3d.separate_depth_plane": ("depthTo3d", "RANSAC", "foreground segmentation"),

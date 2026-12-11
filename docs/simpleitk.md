@@ -18,6 +18,7 @@ which extra to install.
 | Block ID | Purpose |
 | --- | --- |
 | `input.simpleitk` | Read a 2D image or 3D volume with an optional required metadata sidecar |
+| `input.simpleitk_dicom_series` | Discover series UIDs and reconstruct one physically checked classic DICOM stack |
 | `output.simpleitk` | Create a new single-file NIfTI, MetaImage or NRRD image with optional verified metadata |
 | `sitk.to_opencv` | Extract a 2D scalar/color image or a selected physical volume slice; expose bridge metadata |
 | `sitk.from_opencv` | Reconstruct a medical image using attached or explicitly wired bridge metadata |
@@ -116,6 +117,27 @@ Medical file formats have their own dictionary restrictions: NIfTI does not pres
 tags, and the tested native MHA/NRRD readers rename colon-delimited keys. In-memory
 tag preservation and native pixel/physical-grid file round trips are tested
 separately. Lossless bound metadata sidecars are a roadmap item.
+
+## Read a DICOM series
+
+Set **Directory** on **Read DICOM series**. A folder with one series can
+use a blank **Series UID**. When several are present, **Info** lists their
+UIDs and the reader waits for a selection before emitting a volume. The
+optional **Series UID** input overrides the configured value. Relative
+directory paths use the project folder by default.
+
+GDCM uses physical slice positions to order the files. The reader checks
+study, series and frame identity, decoded sample type, orientation, in-plane
+spacing and slice origins before emitting a regular volume in LPS
+coordinates. **Position tolerance mm** controls the physical checks.
+This reader accepts 2 to 2,048 scalar single-frame slices.
+[SimpleITK DICOM series reader](https://simpleitk.readthedocs.io/en/v2.5.7/link_DicomSeriesReader_docs.html).
+
+**Slices** lists each filename, position and selected header tags in
+volume order. Add public lowercase `group|element` keys through
+**Extra tags**. **Image** carries the checked series identity and source
+ticket through the graph.
+[Paired PROTEAS DICOM example](<../examples/SimpleITK Tools/dicom_series/README.md>).
 
 ## Save and restore bound medical metadata
 
