@@ -25,6 +25,7 @@ from .simpleitk_image import (
     to_opencv,
     validate_metadata,
 )
+from .simpleitk_n4 import MedicalN4BiasCorrection
 from .simpleitk_watershed import MedicalWatershed, MedicalWatershedMarkers
 
 
@@ -544,6 +545,7 @@ SIMPLEITK_BLOCKS = (
     InsertMedicalSlice,
     MedicalWindow,
     MedicalGaussian,
+    MedicalN4BiasCorrection,
     MedicalThreshold,
     MedicalOtsu,
     MedicalWatershedMarkers,

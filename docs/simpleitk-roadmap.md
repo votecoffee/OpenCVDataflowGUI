@@ -57,7 +57,9 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
 
 - [ ] SI-19: Reference-grid resampling with explicit transform direction,
   interpolation, default/background value and nearest-neighbor label handling.
-- [ ] SI-20: N4 bias correction with masks, shrink factors and convergence controls.
+- [x] SI-20: [Native N4 bias correction](<../examples/SimpleITK Tools/n4_known_gain/README.md>)
+  with masks, shrink factors, convergence controls and full-resolution correction.
+  The known-gain MRI replay compares two automatic mask strategies.
 - [ ] SI-21: Physical anisotropic/curvature diffusion, bilateral/median filtering
   and LoG/gradient/Laplacian tools with explicit spacing behavior.
 - [ ] SI-22: 3D binary/grayscale morphology and connected-component/relabel workflows,

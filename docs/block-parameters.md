@@ -14226,6 +14226,32 @@ Inputs: `image` (sitk), `reference` (sitk).
 | `geometry_tolerance` | `1e-06` | Value must be a finite number between 0 and 0.001. Absolute tolerance for spacing/origin/direction. No implicit registration or resampling is performed. |
 | `allow_integral_float` | `true` | Accept floating label files only when every voxel is finite and exactly a whole number. Probability maps are rejected. |
 
+## Medical N4 bias correction (`sitk.n4_bias_correction`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `mask` (sitk, optional).
+
+Input `image` — Scalar medical intensities. Only positive samples are used for the fit.
+
+Input `mask` — Optional scalar integer mask on the image's physical grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `shrink_xyz` | `[2]` | Fit on a smaller grid. Use one factor or one per native axis. |
+| `iterations_per_level` | `[30, 20, 10]` | Iteration limit for each native B-spline fitting level. |
+| `convergence_threshold` | `0.001` | Value must be a finite number between 0 and 1. Advance a fitting level when the native convergence is small. |
+| `control_points_xyz` | `[4]` | Initial B-spline control points, one value or one per native axis. |
+| `spline_order` | `3` | Value must be a whole number between 1 and 5. Order of the fitted B-spline. |
+| `histogram_bins` | `200` | Value must be a whole number between 16 and 512. Bins used for native histogram sharpening. |
+| `bias_field_fwhm` | `0.15` | Value must be a finite number between 1.17549e-38 and 3.40282e+38. Width of the native Gaussian deconvolution kernel. |
+| `wiener_filter_noise` | `0.01` | Value must be a finite number between 1.17549e-38 and 3.40282e+38. Noise term for the native Wiener deconvolution. |
+| `automatic_mask` | `"positive"` | `positive`, `otsu` Without a wired mask, use positive voxels or Otsu foreground. |
+| `mask_rule` | `"nonzero"` | `nonzero`, `equals` With a wired mask, select nonzero values or one exact integer label. |
+| `mask_value` | `1` | Exact integer label used by the Equals rule. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+| `work_units` | `0` | Value must be a whole number between 0 and 8. Native work units for the fitting filter. Zero uses the runtime default. |
+
 ## Medical Otsu threshold (`sitk.otsu`)
 
 Image processing / Segmentation

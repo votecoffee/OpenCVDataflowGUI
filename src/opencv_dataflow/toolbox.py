@@ -305,7 +305,7 @@ def block_entry(block):
         path = ("User", kind, subtype)
     elif kind == INDUSTRIAL:
         path = (INDUSTRIAL, subtype)
-    elif file == "simpleitk_blocks":
+    elif block.category == "SimpleITK":
         path = ("SimpleITK", subtype)
     elif file == "multiscale_ridges":
         path = ("scikit-image", "Filtering")

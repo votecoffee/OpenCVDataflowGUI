@@ -1,0 +1,501 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "N4 correction on a known gain field",
+      "description": "Adapted from SimpleITK N4 Bias Field Correction (Apache-2.0). The original MRI is from Medical Segmentation Decathlon Task04 Hippocampus (CC BY-SA 4.0). The other volume applies a known multiplicative gradient.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "input.simpleitk",
+      "name": "Original MRI \u00b7 reference",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        15
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "msd-hippocampus-001"
+      }
+    },
+    {
+      "id": "biased",
+      "type": "input.simpleitk",
+      "name": "MRI with imposed gain",
+      "parameters": {
+        "path": "assets/biased_mri.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        235
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "msd-hippocampus-001"
+      }
+    },
+    {
+      "id": "reference_view_window",
+      "type": "sitk.window",
+      "name": "Set display window",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 200.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        330,
+        15
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "reference_view",
+      "type": "sitk.to_opencv",
+      "name": "Original MRI slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 14,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        660,
+        15
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "before_view_window",
+      "type": "sitk.window",
+      "name": "Set display window",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 200.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        330,
+        235
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "before_view",
+      "type": "sitk.to_opencv",
+      "name": "Biased MRI slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 14,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        660,
+        235
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "positive",
+      "type": "sitk.n4_bias_correction",
+      "name": "N4 \u00b7 positive mask",
+      "parameters": {
+        "shrink_xyz": [
+          2
+        ],
+        "iterations_per_level": [
+          35,
+          20,
+          10
+        ],
+        "convergence_threshold": 0.001,
+        "control_points_xyz": [
+          4
+        ],
+        "spline_order": 3,
+        "histogram_bins": 200,
+        "bias_field_fwhm": 0.15,
+        "wiener_filter_noise": 0.01,
+        "automatic_mask": "positive",
+        "mask_rule": "nonzero",
+        "mask_value": 1,
+        "input_alignment": "same_ticket",
+        "work_units": 4
+      },
+      "position": [
+        330,
+        455
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "bias",
+        "fit_mask",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "positive_view_window",
+      "type": "sitk.window",
+      "name": "Set display window",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 200.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        660,
+        455
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "positive_view",
+      "type": "sitk.to_opencv",
+      "name": "Corrected \u00b7 positive mask",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 14,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        990,
+        455
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "otsu",
+      "type": "sitk.n4_bias_correction",
+      "name": "N4 \u00b7 otsu mask",
+      "parameters": {
+        "shrink_xyz": [
+          2
+        ],
+        "iterations_per_level": [
+          35,
+          20,
+          10
+        ],
+        "convergence_threshold": 0.001,
+        "control_points_xyz": [
+          4
+        ],
+        "spline_order": 3,
+        "histogram_bins": 200,
+        "bias_field_fwhm": 0.15,
+        "wiener_filter_noise": 0.01,
+        "automatic_mask": "otsu",
+        "mask_rule": "nonzero",
+        "mask_value": 1,
+        "input_alignment": "same_ticket",
+        "work_units": 4
+      },
+      "position": [
+        330,
+        685
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "bias",
+        "fit_mask",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "otsu_view_window",
+      "type": "sitk.window",
+      "name": "Set display window",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 200.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        660,
+        685
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "otsu_view",
+      "type": "sitk.to_opencv",
+      "name": "Corrected \u00b7 otsu mask",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 14,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        990,
+        685
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "bias_view_window",
+      "type": "sitk.window",
+      "name": "Set display window",
+      "parameters": {
+        "lower": 0.5,
+        "upper": 1.9,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        660,
+        915
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "bias_view",
+      "type": "sitk.to_opencv",
+      "name": "Estimated gain \u00b7 positive mask",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 14,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        990,
+        915
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review positive-mask correction",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1330,
+        455
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "reference_view_window",
+      "input": "image"
+    },
+    {
+      "source": "reference_view_window",
+      "output": "image",
+      "target": "reference_view",
+      "input": "image"
+    },
+    {
+      "source": "biased",
+      "output": "image",
+      "target": "before_view_window",
+      "input": "image"
+    },
+    {
+      "source": "before_view_window",
+      "output": "image",
+      "target": "before_view",
+      "input": "image"
+    },
+    {
+      "source": "biased",
+      "output": "image",
+      "target": "positive",
+      "input": "image"
+    },
+    {
+      "source": "positive",
+      "output": "image",
+      "target": "positive_view_window",
+      "input": "image"
+    },
+    {
+      "source": "positive_view_window",
+      "output": "image",
+      "target": "positive_view",
+      "input": "image"
+    },
+    {
+      "source": "biased",
+      "output": "image",
+      "target": "otsu",
+      "input": "image"
+    },
+    {
+      "source": "otsu",
+      "output": "image",
+      "target": "otsu_view_window",
+      "input": "image"
+    },
+    {
+      "source": "otsu_view_window",
+      "output": "image",
+      "target": "otsu_view",
+      "input": "image"
+    },
+    {
+      "source": "positive",
+      "output": "bias",
+      "target": "bias_view_window",
+      "input": "image"
+    },
+    {
+      "source": "bias_view_window",
+      "output": "image",
+      "target": "bias_view",
+      "input": "image"
+    },
+    {
+      "source": "positive_view",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

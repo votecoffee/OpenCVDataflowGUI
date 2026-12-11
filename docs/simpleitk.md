@@ -26,6 +26,7 @@ which extra to install.
 | `sitk.insert_slice` | Reinsert a processed full slice into its original 3D reference volume |
 | `sitk.window` | Explicit raw-intensity window and chosen output sample type |
 | `sitk.gaussian` | Recursive Gaussian smoothing with sigma in physical units |
+| `sitk.n4_bias_correction` | [Fit a smooth multiplicative bias field](<../examples/SimpleITK Tools/n4_known_gain/README.md#use-the-tool-in-another-project>) and correct the original physical grid |
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
 | `sitk.watershed_markers` | Place UInt32 seeds at voxel or physical coordinates on a reference grid |

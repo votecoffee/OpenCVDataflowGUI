@@ -13,7 +13,8 @@ fit a saved graph.
 | Segmentation evaluation, notebook 34 | [Label roundtrip](label_roundtrip/README.md) reports Dice and Jaccard for a known label roundtrip. The scored branch in the [marker watershed project](watershed_notebook/README.md) compares a segmentation with expert labels. |
 | Watersheds, notebook 32 | [Compare levels and markers](watershed_notebook/README.md) demonstrates automatic basin suppression, labeled seeds and overlay review. |
 | DICOM metadata and series reader | The [acquisition milestone](../../docs/simpleitk-roadmap.md#m2--acquisition-metadata-persistence-and-volume-review) tracks the dedicated series reader and metadata workflows. Series export is a separate acceptance item. |
-| Fast marching, region growing, level sets, and N4 bias correction | The [volumetric processing milestone](../../docs/simpleitk-roadmap.md#m3--volumetric-processing-segmentation-and-measurements) maps these to tool coverage and examples as they are published. |
+| N4 Bias Field Correction | [MRI with an imposed gain](n4_known_gain/README.md) compares positive and Otsu fitting masks and reports full-resolution error against the original. |
+| Fast marching, region growing and level sets | The [volumetric processing milestone](../../docs/simpleitk-roadmap.md#m3--volumetric-processing-segmentation-and-measurements) maps these to tool coverage and examples as they are published. |
 | Landmarks, intensity registration and B-splines | See the [registration milestone](../../docs/simpleitk-roadmap.md#m4--registration-and-reusable-medical-applications) for transforms, validation datasets and replay. |
 | Demons registration, notebook 66 and official Examples 1/2 | [Known MRI deformation](demons_notebook/README.md) compares label overlap and physical landmark error, with a coarse-to-fine fit and reusable displacement field. |
 
