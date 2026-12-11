@@ -11,7 +11,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [_coverage.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/_coverage.py) | Upstream maintenance utility that scans usage in samples |
 | [_doc.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/_doc.py) | Upstream maintenance utility that generates sample documentation |
 | [aruco_detect_board_charuco.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/aruco_detect_board_charuco.py) | Pending |
-| [asift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/asift.py) | Pending |
+| [asift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/asift.py) | [Affine-invariant matching](affine_invariant_matching/README.md) |
 | [audio_spectrogram.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/audio_spectrogram.py) | Pending |
 | [background_subtractor_mask.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/background_subtractor_mask.py) | [Known-foreground background subtraction](known_foreground_background_subtraction/README.md) |
 | [calibrate.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/calibrate.py) | Pending |

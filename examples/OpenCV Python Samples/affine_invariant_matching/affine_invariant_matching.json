@@ -1,0 +1,727 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV affine matching sample",
+      "description": "Adapted from OpenCV asift.py (Apache-2.0). VisA PCB2 photograph by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (CC BY 4.0). Resized, letterboxed, and warped in the graph.",
+      "parameters": {},
+      "position": [
+        0,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Open VisA PCB2 photograph",
+      "description": "",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "truth",
+      "type": "cv.control_point_transform",
+      "name": "Set the reference corner mapping",
+      "description": "Change Target points to change the viewing angle. The same mapping creates the warped image and scores both sets of matches.",
+      "parameters": {
+        "model": "perspective",
+        "source_points": [
+          [
+            0,
+            0
+          ],
+          [
+            479,
+            0
+          ],
+          [
+            479,
+            319
+          ],
+          [
+            0,
+            319
+          ]
+        ],
+        "target_points": [
+          [
+            80,
+            30
+          ],
+          [
+            255,
+            45
+          ],
+          [
+            359,
+            285
+          ],
+          [
+            193,
+            270
+          ]
+        ],
+        "solver": "lu"
+      },
+      "position": [
+        0,
+        380
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "warp",
+      "type": "cv.warp_perspective",
+      "name": "Create the oblique PCB view",
+      "description": "",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "width": 0,
+        "height": 0,
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 40.0,
+        "inverse_map": false
+      },
+      "position": [
+        326,
+        360
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "sift_match",
+      "type": "inspect.match_sift",
+      "name": "Single-view SIFT descriptor matches",
+      "description": "",
+      "parameters": {
+        "ratio": 0.75,
+        "max_distance": 450.0,
+        "mode": "ratio",
+        "norm": "l2"
+      },
+      "position": [
+        990,
+        103
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "query",
+        "train"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "sift_evaluate",
+      "type": "inspect.evaluate_features",
+      "name": "Score single-view sift against known warp",
+      "description": "",
+      "parameters": {
+        "reference_transform": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "reprojection_tolerance": 3.0,
+        "border_margin": 0.0,
+        "ranking": "distance",
+        "match_threshold": 450.0,
+        "minimum_correspondences": 1,
+        "minimum_repeatability": 0.0,
+        "minimum_precision": 0.0,
+        "minimum_recall": 0.0,
+        "maximum_features": 1800,
+        "maximum_pairs": 4000000,
+        "maximum_geometry_edges": 100000,
+        "maximum_matches": 10000,
+        "maximum_curve_points": 64,
+        "maximum_image_pixels": 8388608,
+        "preview_width": 1200,
+        "preview_height": 600,
+        "maximum_graphic_matches": 65
+      },
+      "position": [
+        1325,
+        -35
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "query_image",
+        "train_image",
+        "query",
+        "train",
+        "transform",
+        "matches"
+      ],
+      "exposed_outputs": [
+        "metrics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "sift_query",
+      "type": "inspect.sift",
+      "name": "Single-view SIFT on reference",
+      "description": "",
+      "parameters": {
+        "max_features": 1800,
+        "octave_layers": 3,
+        "contrast_threshold": 0.04,
+        "edge_threshold": 10.0,
+        "sigma": 1.6,
+        "descriptor_depth": "float32",
+        "precise_upscale": true
+      },
+      "position": [
+        655,
+        -35
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features",
+        "count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "sift_train",
+      "type": "inspect.sift",
+      "name": "Single-view SIFT on oblique image",
+      "description": "",
+      "parameters": {
+        "max_features": 1800,
+        "octave_layers": 3,
+        "contrast_threshold": 0.04,
+        "edge_threshold": 10.0,
+        "sigma": 1.6,
+        "descriptor_depth": "float32",
+        "precise_upscale": true
+      },
+      "position": [
+        655,
+        250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features",
+        "count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "affine_match",
+      "type": "inspect.match_sift",
+      "name": "Affine-sampled SIFT descriptor matches",
+      "description": "",
+      "parameters": {
+        "ratio": 0.75,
+        "max_distance": 450.0,
+        "mode": "ratio",
+        "norm": "l2"
+      },
+      "position": [
+        990,
+        748
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "query",
+        "train"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "affine_evaluate",
+      "type": "inspect.evaluate_features",
+      "name": "Score affine-sampled sift against known warp",
+      "description": "",
+      "parameters": {
+        "reference_transform": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "reprojection_tolerance": 3.0,
+        "border_margin": 0.0,
+        "ranking": "distance",
+        "match_threshold": 450.0,
+        "minimum_correspondences": 1,
+        "minimum_repeatability": 0.0,
+        "minimum_precision": 0.0,
+        "minimum_recall": 0.0,
+        "maximum_features": 1800,
+        "maximum_pairs": 4000000,
+        "maximum_geometry_edges": 100000,
+        "maximum_matches": 10000,
+        "maximum_curve_points": 64,
+        "maximum_image_pixels": 8388608,
+        "preview_width": 1200,
+        "preview_height": 600,
+        "maximum_graphic_matches": 65
+      },
+      "position": [
+        1325,
+        610
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "query_image",
+        "train_image",
+        "query",
+        "train",
+        "transform",
+        "matches"
+      ],
+      "exposed_outputs": [
+        "metrics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "affine_query",
+      "type": "inspect.affine_features",
+      "name": "Affine-sampled SIFT on reference",
+      "description": "",
+      "parameters": {
+        "backend": "sift",
+        "view_mode": "generated",
+        "min_tilt": 0,
+        "max_tilt": 4,
+        "tilt_step": 1.4142135623730951,
+        "rotate_step_base": 72.0,
+        "custom_views": [
+          [
+            1.0,
+            0.0
+          ],
+          [
+            2.0,
+            0.0
+          ],
+          [
+            2.0,
+            90.0
+          ]
+        ],
+        "features_per_view": 175,
+        "max_features": 1800,
+        "sift_octave_layers": 3,
+        "sift_contrast_threshold": 0.04,
+        "sift_edge_threshold": 10.0,
+        "sift_sigma": 1.6,
+        "sift_descriptor_depth": "float32",
+        "sift_precise_upscale": true,
+        "orb_scale_factor": 1.2,
+        "orb_levels": 8,
+        "orb_fast_threshold": 20,
+        "orb_edge_threshold": 31,
+        "orb_first_level": 0,
+        "orb_wta_k": "2",
+        "orb_score_type": "harris",
+        "orb_patch_size": 31
+      },
+      "position": [
+        655,
+        610
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features",
+        "count",
+        "sampling"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "affine_train",
+      "type": "inspect.affine_features",
+      "name": "Affine-sampled SIFT on oblique image",
+      "description": "",
+      "parameters": {
+        "backend": "sift",
+        "view_mode": "generated",
+        "min_tilt": 0,
+        "max_tilt": 4,
+        "tilt_step": 1.4142135623730951,
+        "rotate_step_base": 72.0,
+        "custom_views": [
+          [
+            1.0,
+            0.0
+          ],
+          [
+            2.0,
+            0.0
+          ],
+          [
+            2.0,
+            90.0
+          ]
+        ],
+        "features_per_view": 175,
+        "max_features": 1800,
+        "sift_octave_layers": 3,
+        "sift_contrast_threshold": 0.04,
+        "sift_edge_threshold": 10.0,
+        "sift_sigma": 1.6,
+        "sift_descriptor_depth": "float32",
+        "sift_precise_upscale": true,
+        "orb_scale_factor": 1.2,
+        "orb_levels": 8,
+        "orb_fast_threshold": 20,
+        "orb_edge_threshold": 31,
+        "orb_first_level": 0,
+        "orb_wta_k": "2",
+        "orb_score_type": "harris",
+        "orb_patch_size": 31
+      },
+      "position": [
+        655,
+        895
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features",
+        "count",
+        "sampling"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "homography",
+      "type": "inspect.homography",
+      "name": "Fit affine SIFT matches with RANSAC",
+      "description": "",
+      "parameters": {
+        "ransac_pixels": 3.0,
+        "min_inliers": 24,
+        "min_inlier_ratio": 0.4,
+        "method": "ransac",
+        "max_iterations": 2000,
+        "confidence": 0.995
+      },
+      "position": [
+        1325,
+        980
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "matches"
+      ],
+      "exposed_outputs": [
+        "transform",
+        "inliers"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "inspect.review_matches",
+      "name": "Review RANSAC inliers",
+      "description": "",
+      "parameters": {
+        "show": "inliers",
+        "max_pairs": 50,
+        "gap": 16,
+        "line_width": 1,
+        "endpoints": true
+      },
+      "position": [
+        1662,
+        975
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "query_image",
+        "train_image",
+        "matches",
+        "fit"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "warp",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "transform",
+      "target": "warp",
+      "input": "transform"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "sift_query",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "sift_evaluate",
+      "input": "query_image"
+    },
+    {
+      "source": "sift_query",
+      "output": "features",
+      "target": "sift_match",
+      "input": "query"
+    },
+    {
+      "source": "sift_query",
+      "output": "features",
+      "target": "sift_evaluate",
+      "input": "query"
+    },
+    {
+      "source": "warp",
+      "output": "image",
+      "target": "sift_train",
+      "input": "image"
+    },
+    {
+      "source": "warp",
+      "output": "image",
+      "target": "sift_evaluate",
+      "input": "train_image"
+    },
+    {
+      "source": "sift_train",
+      "output": "features",
+      "target": "sift_match",
+      "input": "train"
+    },
+    {
+      "source": "sift_train",
+      "output": "features",
+      "target": "sift_evaluate",
+      "input": "train"
+    },
+    {
+      "source": "truth",
+      "output": "transform",
+      "target": "sift_evaluate",
+      "input": "transform"
+    },
+    {
+      "source": "sift_match",
+      "output": "matches",
+      "target": "sift_evaluate",
+      "input": "matches"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "affine_query",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "affine_evaluate",
+      "input": "query_image"
+    },
+    {
+      "source": "affine_query",
+      "output": "features",
+      "target": "affine_match",
+      "input": "query"
+    },
+    {
+      "source": "affine_query",
+      "output": "features",
+      "target": "affine_evaluate",
+      "input": "query"
+    },
+    {
+      "source": "warp",
+      "output": "image",
+      "target": "affine_train",
+      "input": "image"
+    },
+    {
+      "source": "warp",
+      "output": "image",
+      "target": "affine_evaluate",
+      "input": "train_image"
+    },
+    {
+      "source": "affine_train",
+      "output": "features",
+      "target": "affine_match",
+      "input": "train"
+    },
+    {
+      "source": "affine_train",
+      "output": "features",
+      "target": "affine_evaluate",
+      "input": "train"
+    },
+    {
+      "source": "truth",
+      "output": "transform",
+      "target": "affine_evaluate",
+      "input": "transform"
+    },
+    {
+      "source": "affine_match",
+      "output": "matches",
+      "target": "affine_evaluate",
+      "input": "matches"
+    },
+    {
+      "source": "affine_match",
+      "output": "matches",
+      "target": "homography",
+      "input": "matches"
+    },
+    {
+      "source": "affine_match",
+      "output": "matches",
+      "target": "review",
+      "input": "matches"
+    },
+    {
+      "source": "homography",
+      "output": "transform",
+      "target": "review",
+      "input": "fit"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "review",
+      "input": "query_image"
+    },
+    {
+      "source": "warp",
+      "output": "image",
+      "target": "review",
+      "input": "train_image"
+    }
+  ]
+}

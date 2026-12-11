@@ -76,5 +76,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Stereo matching and point cloud](stereo_matching_point_cloud/README.md) | Estimate disparity and recover the known depths of two textured surfaces. |
 | [View an OBJ as points and triangles](point_cloud_and_mesh/README.md) | Compare colored point samples with a wireframe of the same mechanical part. |
 | [Recover pose and sparse structure from two views](essential_matrix_reconstruction/README.md) | Match SIFT features, recover relative camera pose, and inspect a sparse cloud at unknown or known scale. |
+| [Match an oblique PCB with affine-sampled SIFT](affine_invariant_matching/README.md) | Compare single-view and affine-sampled matches against a known warp and inspect RANSAC inliers. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.
