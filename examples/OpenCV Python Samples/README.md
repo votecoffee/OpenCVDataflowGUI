@@ -90,5 +90,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Compare K-means fits on five point clouds](kmeans_sample_clouds/README.md) | Fit three, five, and seven clusters to the same 440 samples and compare the plots. |
 | [Compare smoothing before Laplacian on video](laplacian_video_edges/README.md) | Compare edge and scratch responses after median, Gaussian, and box smoothing. |
 | [Find near-right-angle rectangles](rectangle_detection/README.md) | Sweep color channels and reject skewed shapes while retaining a low-luminance-contrast rectangle. |
+| [Compare morphology kernel shapes](morphology_kernel_shapes/README.md) | See when rectangle, ellipse, cross, diamond and custom kernels join neighboring features. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

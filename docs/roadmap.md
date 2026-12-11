@@ -21,7 +21,7 @@ pose, calibration or encoder evidence. See the [example data policy](../examples
 ## OpenCV Python sample projects
 
 The [sample collection](<../examples/OpenCV Python Samples/README.md>) includes
-86 runnable projects and an inventory of all 117 pinned source files.
+87 runnable projects and an inventory of all 117 pinned source files.
 
 Track the [OpenCV Python Samples collection](https://github.com/votecoffee/OpenCVDataflowGUI/issues/22)
 under Inspection and ML expansion. Expand `examples/OpenCV Python Samples/`

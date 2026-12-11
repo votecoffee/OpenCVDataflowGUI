@@ -25,7 +25,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [grabcut.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/grabcut.py) | [GrabCut with rectangles and labeled seeds](grabcut_initialization/README.md) |
 | [lappyr.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/lappyr.py) | [Laplacian pyramid video filtering](laplacian_video_filtering/README.md) |
 | [macbeth_chart_detection.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/macbeth_chart_detection.py) | [Color chart and correction](color_chart_samples/README.md) |
-| [morphology.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/morphology.py) | Pending |
+| [morphology.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/morphology.py) | [Compare morphology kernel shapes](morphology_kernel_shapes/README.md) |
 | [mouse_and_match.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/mouse_and_match.py) | [Correlate a selected image patch](patch_correlation_map/README.md) |
 | [odometry.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/odometry.py) | [Compare three RGB-D odometry modes](rgbd_odometry/README.md) |
 | [opencv_version.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/opencv_version.py) | Pending |

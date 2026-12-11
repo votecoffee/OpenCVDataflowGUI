@@ -1,0 +1,479 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Compare morphology kernel shapes",
+      "position": [
+        0,
+        -300
+      ],
+      "description": "Adapted from OpenCV morphology.py (Apache-2.0). The binary test image is synthetic (MIT). Dilation shows each kernel on an isolated point and reveals which neighboring points it connects.",
+      "parameters": {},
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Original kernel probes",
+      "position": [
+        0,
+        390
+      ],
+      "description": "",
+      "parameters": {
+        "path": "assets/kernel_probes.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "rect",
+      "type": "cv.morphology",
+      "name": "Rectangle",
+      "position": [
+        360,
+        -80
+      ],
+      "description": "",
+      "parameters": {
+        "operation": "dilate",
+        "shape": "rect",
+        "kernel": 15,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "ellipse",
+      "type": "cv.morphology",
+      "name": "Ellipse",
+      "position": [
+        360,
+        148
+      ],
+      "description": "",
+      "parameters": {
+        "operation": "dilate",
+        "shape": "ellipse",
+        "kernel": 15,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "cross",
+      "type": "cv.morphology",
+      "name": "Cross",
+      "position": [
+        360,
+        376
+      ],
+      "description": "",
+      "parameters": {
+        "operation": "dilate",
+        "shape": "cross",
+        "kernel": 15,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "diamond",
+      "type": "cv.morphology",
+      "name": "Diamond",
+      "position": [
+        360,
+        604
+      ],
+      "description": "",
+      "parameters": {
+        "operation": "dilate",
+        "shape": "diamond",
+        "kernel": 15,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "custom",
+      "type": "cv.morphology",
+      "name": "Custom diagonal",
+      "position": [
+        360,
+        832
+      ],
+      "description": "",
+      "parameters": {
+        "operation": "dilate",
+        "shape": "custom",
+        "kernel": 15,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [
+          [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+          [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+        ],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "pair_top",
+      "type": "cv.join_images",
+      "name": "Join preview panels",
+      "position": [
+        700,
+        40
+      ],
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 38
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "row_top",
+      "type": "cv.join_images",
+      "name": "Join preview panels",
+      "position": [
+        1030,
+        40
+      ],
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 38
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "pair_bottom",
+      "type": "cv.join_images",
+      "name": "Join preview panels",
+      "position": [
+        700,
+        670
+      ],
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 38
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "row_bottom",
+      "type": "cv.join_images",
+      "name": "Join preview panels",
+      "position": [
+        1030,
+        670
+      ],
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 38
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare the source and five kernels",
+      "position": [
+        1360,
+        350
+      ],
+      "description": "",
+      "parameters": {
+        "direction": "vertical",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 38
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "rect",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "ellipse",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "cross",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "diamond",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "custom",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "pair_top",
+      "input": "image_a"
+    },
+    {
+      "source": "rect",
+      "output": "image",
+      "target": "pair_top",
+      "input": "image_b"
+    },
+    {
+      "source": "pair_top",
+      "output": "image",
+      "target": "row_top",
+      "input": "image_a"
+    },
+    {
+      "source": "ellipse",
+      "output": "image",
+      "target": "row_top",
+      "input": "image_b"
+    },
+    {
+      "source": "cross",
+      "output": "image",
+      "target": "pair_bottom",
+      "input": "image_a"
+    },
+    {
+      "source": "diamond",
+      "output": "image",
+      "target": "pair_bottom",
+      "input": "image_b"
+    },
+    {
+      "source": "pair_bottom",
+      "output": "image",
+      "target": "row_bottom",
+      "input": "image_a"
+    },
+    {
+      "source": "custom",
+      "output": "image",
+      "target": "row_bottom",
+      "input": "image_b"
+    },
+    {
+      "source": "row_top",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "row_bottom",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    }
+  ]
+}
