@@ -194,6 +194,13 @@ separate images…**. Add
 to see the fit and count for both alignments. Close the comparison to see
 the pass counts on the capture preview and decide whether to replace it.
 
+To compare individual parts, choose **Open validation set…** and load
+[`interpolation-validation.json`](assets/interpolation-validation.json).
+It uses the six known datum locations from the generated tray. Run the
+comparison and select a datum below the overlays to zoom both views to
+the same part. The summary computes RMS error on datums matched by both
+models and shows how many were returned on only one side.
+
 To keep the realignment, choose **Replace capture**, **Learn parallax**,
 and **Stage recipe**, then **Apply configuration**. Reopen the project to
 review the adjusted crop again.

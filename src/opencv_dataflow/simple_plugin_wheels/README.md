@@ -7,7 +7,7 @@ are distributed separately. SimpleClassify is integrated directly in the host.
 | Package | SHA-256 |
 | --- | --- |
 | [opencv_defect_segmentation-0.1.0.dev14-py3-none-any.whl](opencv_defect_segmentation-0.1.0.dev14-py3-none-any.whl) | `c5446a1ce958619858db7d0ae5ca828f340bd647a1e70a4fae0a3f7866b0e73a` |
-| [opencv_geometric_pattern_match-0.1.0.dev45-py3-none-any.whl](opencv_geometric_pattern_match-0.1.0.dev45-py3-none-any.whl) | `304b69925510171231b25eb91bae4f8a6e59b9701d1a811e695b350995efb2ed` |
+| [opencv_geometric_pattern_match-0.1.0.dev46-py3-none-any.whl](opencv_geometric_pattern_match-0.1.0.dev46-py3-none-any.whl) | `56b60a74b47f4166524f791e7e167f57dbdbf783f96009bf8a164dede14b7788` |
 | [opencv_simple_3d_locate-0.1.0.dev35-py3-none-any.whl](opencv_simple_3d_locate-0.1.0.dev35-py3-none-any.whl) | `cfd92a68c7e19eaf3f114e9e40d551a4c18a66fe963d9de683a43215e6d09799` |
 | [opencv_simple_3d_measure-0.1.0.dev21-py3-none-any.whl](opencv_simple_3d_measure-0.1.0.dev21-py3-none-any.whl) | `3889979b187e4e96be89400ef0df911670f28fd5f0094339601e37b43e8c479f` |
 | [opencv_simple_bead_dispense-0.1.0.dev6-py3-none-any.whl](opencv_simple_bead_dispense-0.1.0.dev6-py3-none-any.whl) | `facca2aa6e2d4d3d175be48caae8ef4912bab15fe690d4ad3ab5a2ccacf133ee` |
