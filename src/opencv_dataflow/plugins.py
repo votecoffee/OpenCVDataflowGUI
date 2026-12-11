@@ -43,6 +43,7 @@ SIMPLE_EXTRA_PROVIDERS = {
         "opencv_simple_surface_enhance", "dataflow", "Photometric inspection"
     ),
     "image.simple_surface_map": ("opencv_simple_surface_enhance", "dataflow", "Photometric inspection"),
+    "3d.simple_surface_relief": ("opencv_simple_surface_enhance", "dataflow", "Photometric inspection"),
     "3d.simple_fringe_scan": ("opencv_simple_fringe_scan", "dataflow", "Structured light"),
     "image.simple_deflectometry": ("opencv_simple_deflectometry", "dataflow", "Deflectometry"),
     "3d.simple_deflectometry_reflection": ("opencv_simple_deflectometry", "dataflow", "Deflectometry"),

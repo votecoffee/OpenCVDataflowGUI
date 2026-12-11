@@ -67,6 +67,7 @@ _PLUGIN_DISPLAY_TITLES = {
     "3d.simple_laser_profile": "SimpleLaserProfile",
     "3d.simple_guided_laser_profile": "SimpleLaserProfile · Guided Stripe",
     "image.simple_surface_enhance": "SimpleSurfaceEnhance",
+    "3d.simple_surface_relief": "SimpleSurfaceEnhance · Anchored Relief",
     "3d.simple_fringe_scan": "SimpleFringeScan",
     "image.simple_deflectometry": "SimpleDeflectometry",
     "3d.simple_foundation_pose": "SimpleFoundationPose",

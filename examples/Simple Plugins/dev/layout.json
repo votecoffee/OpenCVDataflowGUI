@@ -456,6 +456,14 @@
     ],
     "surface_enhance": [
       {
+        "folder": "anchored_relief",
+        "projects": [
+          "complete.json",
+          "detached.json",
+          "martine.json"
+        ]
+      },
+      {
         "folder": "inspection",
         "projects": [
           "analytic_clean.json",

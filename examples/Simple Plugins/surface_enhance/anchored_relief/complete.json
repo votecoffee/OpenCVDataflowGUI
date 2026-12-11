@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "fit",
+      "type": "image.simple_surface_enhance",
+      "name": "Fit normals from lighting",
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "maps",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "overview",
+      "parameters": {
+        "source": "capture manifest",
+        "capture_manifest": "assets/complete_capture.json",
+        "recipe_path": "assets/rendered_reference.sse",
+        "sha256": "db415108888b9194172bb72598fdcb34b26cec9a1d039f3d080e01f288fddca7"
+      }
+    },
+    {
+      "id": "relief",
+      "type": "3d.simple_surface_relief",
+      "name": "Integrate anchored height",
+      "position": [
+        355,
+        0
+      ],
+      "exposed_inputs": [
+        "maps"
+      ],
+      "exposed_outputs": [
+        "height",
+        "grid",
+        "valid",
+        "report",
+        "gradient_error",
+        "surface",
+        "overlay",
+        "gradient_overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface",
+      "parameters": {
+        "pitch_x": 0.4,
+        "pitch_y": 0.55,
+        "origin_x": -13.0,
+        "origin_y": -14.5,
+        "frame": "relief_fixture",
+        "datum_pixel": [
+          17,
+          21
+        ],
+        "datum_height": 2.2241225000000004
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": "fit",
+      "output": "maps",
+      "target": "relief",
+      "input": "maps"
+    }
+  ]
+}

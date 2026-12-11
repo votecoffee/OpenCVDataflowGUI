@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "fit",
+      "type": "image.simple_surface_enhance",
+      "name": "Fit normals from lighting",
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "maps",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "overview",
+      "parameters": {
+        "source": "capture manifest",
+        "capture_manifest": "assets/martine_orthographic_capture.json",
+        "recipe_path": "assets/martine_rectified_reference.sse",
+        "sha256": "0ce1b451e85fd78a69b64ce5d036e6fe7567d77bedda53f197517f17938b5cd1"
+      }
+    },
+    {
+      "id": "relief",
+      "type": "3d.simple_surface_relief",
+      "name": "Integrate anchored height",
+      "position": [
+        355,
+        0
+      ],
+      "exposed_inputs": [
+        "maps"
+      ],
+      "exposed_outputs": [
+        "height",
+        "grid",
+        "valid",
+        "report",
+        "gradient_error",
+        "surface",
+        "overlay",
+        "gradient_overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface",
+      "parameters": {
+        "pitch_x": 0.6,
+        "pitch_y": 0.6,
+        "origin_x": -15.123476074308607,
+        "origin_y": -221.61062659540235,
+        "frame": "camera",
+        "datum_pixel": [
+          28,
+          28
+        ],
+        "datum_height": 816.6438221049385,
+        "minimum_coverage": 0.9
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": "fit",
+      "output": "maps",
+      "target": "relief",
+      "input": "maps"
+    }
+  ]
+}
