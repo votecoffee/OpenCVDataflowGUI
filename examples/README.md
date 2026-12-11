@@ -232,6 +232,9 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Point-cloud octree queries](<custom tools/cloud_octree_query/README.md>) | Checks nearest and inclusive-radius neighbors on a colored PLY. Inspect duplicate source rows, distances and the capped results. |
 | [Point-cloud sampling](<custom tools/cloud_sampling/README.md>) | Compares 20 seeded random and farthest samples. Farthest sampling covers the input within 160 mm on this fixture. |
 | [Representative voxel sampling](<custom tools/voxel_representatives/README.md>) | Retains six original rows on a 10 × 20 × 30 mm voxel grid. Compare measured attributes with centroid averages. |
+| [Separate independent parts in a point cloud](<custom tools/cloud_clustering/README.md>) | Finds three nine-point parts in an interleaved tray scan. The count and extent limits reject ten other rows. |
+| [Point-cloud outlier rejection](<custom tools/cloud_outlier_rejection/README.md>) | Both radius and statistical filters remove six labeled outliers and preserve the panel's 198 surface and edge points. |
+| [Separate touching point-cloud surfaces](<custom tools/cloud_region_growing/README.md>) | Compare one merged region with two distinct faces. The tighter curvature limit leaves ten seam samples unassigned. |
 | [ChArUco board](<opencv tools/charuco_board/README.md>) | Identify corners on a cropped target and recover the board pose. |
 | [ChArUco calibration validation](<opencv tools/validate_charuco_calibration/README.md>) | Check the fitted profile on a separate cropped board and identify the worst corner. |
 | [Wide-angle stereo](<opencv tools/wide_angle_stereo/README.md>) | Fit fisheye and omnidirectional rigs, rectify a held-out view pair and recover metric depth. |

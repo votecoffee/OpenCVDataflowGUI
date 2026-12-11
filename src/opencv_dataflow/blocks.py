@@ -655,10 +655,13 @@ def builtin_registry():
     from .chromatic_aberration import ChromaticModel, CorrectChromaticAberration, LoadChromaticModel
     from .circle_fitting import FitCircleArc
     from .classification_evaluation import CLASSIFICATION_EVALUATION_BLOCKS
+    from .cloud_clustering import ClusterPointCloud
     from .cloud_features import RegisterCloudFeatures
     from .cloud_io import CLOUD_IO_BLOCKS
     from .cloud_octree import QueryCloudOctree
+    from .cloud_outliers import RejectCloudOutliers
     from .cloud_projection import ProjectCloudVisibility
+    from .cloud_region_growing import GrowCloudRegions
     from .cloud_sampling import SampleCloud
     from .cloud_tools import CLOUD_BLOCKS
     from .cluster_models import CLUSTER_MODEL_BLOCKS
@@ -1396,6 +1399,9 @@ def builtin_registry():
         RegisterCloudFeatures,
         *CLOUD_IO_BLOCKS,
         QueryCloudOctree,
+        RejectCloudOutliers,
+        ClusterPointCloud,
+        GrowCloudRegions,
         ProjectCloudVisibility,
         *VISION3D_MODULE_BLOCKS,
         *PTCLOUD3D_BLOCKS,

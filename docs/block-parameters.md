@@ -262,6 +262,25 @@ Input `region` — Limit rejection to this region, intersected with the mask if 
 | `input_units` | `"m"` | `m`, `mm` Physical units for a depth array without explicit units. |
 | `units_per_sample` | `0.001` | Value must be a finite number between 1e-09 and 1000. Physical units per uint16 count, in the chosen input units. |
 
+## Cluster point cloud by distance (`3d.cloud_cluster`)
+
+3D vision / Point clouds
+
+Inputs: `cloud` (cloud).
+
+Input `cloud` — Metric XYZ in meters or millimeters. Original scan rows retain IDs.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `radius_m` | `0.01` | Value must be a finite number between 1e-09 and 1e+12. Inclusive XYZ distance in meters. Neighbor chains form one cluster. |
+| `minimum_points` | `3` | Value must be a whole number between 1 and 1e+06. Smallest accepted point count per cluster. |
+| `maximum_points` | `0` | Value must be a whole number between 0 and 1e+06. Largest accepted point count per cluster. Zero disables this limit. |
+| `minimum_extent_m` | `0.0` | Value must be a finite number between 0 and 1e+12. Smallest accepted longest XYZ axis extent in meters. |
+| `maximum_extent_m` | `0.0` | Value must be a finite number between 0 and 1e+12. Largest accepted longest XYZ axis extent. Zero disables this limit. |
+| `max_input_points` | `250000` | Value must be a whole number between 1 and 1e+06. Maximum cloud size admitted to the spatial index. |
+| `max_neighbor_pairs` | `2000000` | Value must be a whole number between 1 and 6e+06. Maximum unique unordered pairs admitted to the radius graph. |
+| `max_clusters` | `256` | Value must be a whole number between 1 and 4096. Maximum accepted clusters per result. Exceeding this limit fails the run. |
+
 ## Filter point cloud (`3d.cloud_filter`)
 
 3D vision / Point clouds
@@ -321,6 +340,23 @@ Input `queries` — List of XYZ rows in the cloud frame, or record with points, 
 | `resolution_m` | `0.01` | Value must be a finite number between 1e-09 and 2e+12. Maximum cell side at deepest level in resolution mode. |
 | `max_input_points` | `250000` | Value must be a whole number between 1 and 1e+06. Reject larger input clouds before building temporary index arrays. |
 
+## Reject point-cloud outliers (`3d.cloud_outlier`)
+
+3D vision / Point clouds
+
+Inputs: `cloud` (cloud).
+
+Input `cloud` — XYZ in meters or millimeters. Coincident rows retain separate identities.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"radius"` | `radius`, `statistical` Filter by neighborhood count or mean distance to nearest neighbors. |
+| `radius_m` | `0.01` | Value must be a finite number between 1e-09 and 1e+12. Inclusive radius in meters, independent of the cloud's stored units. |
+| `minimum_neighbors` | `3` | Value must be a whole number between 1 and 1e+06. Radius count required to retain a row. The query row is excluded. |
+| `statistical_neighbors` | `12` | Value must be a whole number between 1 and 256. Requested nearest other rows, capped by the available points. |
+| `standard_deviations` | `2.0` | Value must be a finite number between 0 and 100. Retain local means up to the global mean plus this multiple of SD. |
+| `max_input_points` | `250000` | Value must be a whole number between 1 and 1e+06. Maximum cloud size admitted to the index. |
+
 ## Project cloud and check visibility (`3d.cloud_project`)
 
 3D vision / Point clouds
@@ -345,6 +381,27 @@ Input `region` — Select target pixels, intersecting the mask when supplied.
 | `reference_tolerance_m` | `0.01` | Value must be a finite number between 0 and 100. Maximum Z difference for agreement with observed target depth. |
 | `reference_units` | `"m"` | `m`, `mm` Length units for a depth reference without declared units. |
 | `reference_units_per_sample` | `0.001` | Value must be a finite number between 1e-09 and 1000. Physical units per raw uint16 reference count. |
+
+## Grow point-cloud surface regions (`3d.cloud_region_grow`)
+
+3D vision / Point clouds
+
+Inputs: `cloud` (cloud), `curvature` (data, optional).
+
+Input `cloud` — Metric XYZ. Uses stored normals when present or estimates them from neighbors.
+
+Input `curvature` — Optional source-order ratios from 0 to 1/3. Null marks an unusable row.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `radius_m` | `0.01` | Value must be a finite number between 1e-09 and 1e+12. Maximum XYZ distance in meters for surface fits and region links. |
+| `normal_angle_deg` | `20.0` | Value must be a finite number between 0 and 90. Maximum unsigned angle between linked normals, in degrees. |
+| `maximum_curvature` | `0.05` | Value must be a finite number between 0 and 0.333333. Maximum smallest-to-total variance ratio for a region member. |
+| `fit_neighbors` | `24` | Value must be a whole number between 3 and 128. Maximum nearest rows per local fit, including the center. |
+| `minimum_points` | `3` | Value must be a whole number between 1 and 1e+06. Smallest accepted region by row count. |
+| `max_input_points` | `250000` | Value must be a whole number between 1 and 1e+06. Maximum cloud size admitted to the spatial index. |
+| `max_neighbor_pairs` | `2000000` | Value must be a whole number between 1 and 6e+06. Maximum unique unordered pairs admitted to the radius graph. |
+| `max_regions` | `256` | Value must be a whole number between 1 and 4096. Maximum accepted regions per result. Exceeding this limit fails the run. |
 
 ## Render point cloud (`3d.cloud_render`)
 

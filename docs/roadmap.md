@@ -391,6 +391,13 @@ projects with brute-force neighbor checks, equal-budget coverage comparison and
 deterministic voxel ties. Selected points retain their source rows and
 attributes. Public 3D coverage reaches **81/131 (61.8%)**.
 
+**Point-cloud cleanup and segmentation (S3-80–S3-82)** qualifies radius and
+statistical outlier rejection, distance-based clustering and normal/curvature
+region growing. The [3D workflow guide](vision-3d.md) links three original PLY
+projects covering folded-panel edge retention, separated tray parts, and
+touching faces. Work limits preserve the distinction between rejected rows and
+an aborted classification. Public 3D coverage reaches **84/131 (64.1%)**.
+
 **Multi-output super-resolution (S2-58)** adds `ml.super_resolution_multi` using
 the unchanged pinned Apache-2 LapSRN x8 export. One Classic CPU named DNN forward
 delivers requested 2×/4×/8× heads. Ordered two/three-image groups, per-scale ports
@@ -4279,7 +4286,7 @@ testable inspection workflows.
 | --- | --- | --- | --- |
 | 1 | [OpenCV core and baseline 2D](https://github.com/votecoffee/OpenCVDataflowGUI/issues/17) | **175/175 complete (100%)** on the public checklist. Floating-point EXR and TIFF have cross-reader qualification (S1-125). The optional [native LK bridge](optical-flow-pyramid-audit.md) qualifies reusable image and derivative pyramids (S1-155). | Common inspection workflows run headlessly with examples and validated parameter, pixel-depth, selection and coordinate contracts. Use the binding inventory to evaluate candidate APIs. |
 | 2 | [ML and DNN](https://github.com/votecoffee/OpenCVDataflowGUI/issues/15) | **62/62 complete (100%)** within the tracked checklist. The final item qualifies trained MIT SuperPoint v6 extraction and planar LightGlue matching on controlled CPU examples. | Versioned model and preprocessing fixtures reproduce CPU results. Measure accelerator support on each backend used. |
-| 3 | 3D and calibrated geometry | **81/131 complete (61.8%)** on the public checklist. Depth preparation, sparse sampling RGB-D view warping, point-cloud search and sampling (S3-73–S3-79) join the calibrated stereo, rig, pose and reconstruction workflows. Next qualify point-cloud cleanup, clustering and region growing in [milestone 6](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/6). Continue offline hand-eye work in [milestone 2](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/2). | Held-out targets meet declared geometric tolerances. Recorded sequences demonstrate frame, unit and memory bounds. Live robot pose exchange follows offline geometry and acquisition timestamp validation. |
+| 3 | 3D and calibrated geometry | **84/131 complete (64.1%)** on the public checklist. Metric depth, RGB-D view warping, and point-cloud search, sampling, cleanup and segmentation (S3-73–S3-82) join the calibrated stereo, rig, pose and reconstruction workflows. Next qualify robust surface fitting, normal quality and point-cloud interchange in [milestone 6](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/6). Continue offline hand-eye work in [milestone 2](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/2). | Held-out targets meet declared geometric tolerances. Recorded sequences demonstrate frame, unit and memory bounds. Live robot pose exchange follows offline geometry and acquisition timestamp validation. |
 | 4 | Contrib expansion | Select extra-module tools by workflow value, starting with segmentation, texture, restoration and specialized feature or motion methods from the [coverage backlog](opencv-coverage.md). | Each selected tool has a qualified Python path on a supported build and ships with a CPU fixture, example and documented limits. |
 | 5 | Application-specific ToolBlocks | Package reusable tray orientation, conveyor pick selection, depth-assisted bin picking, surface and bead inspection, OCR/code grading, color checks and robot-frame measurements. | Each package has documented ports and calibration assumptions, known-good and known-bad validation sets, and repeatable ticket verdicts and reasons. Hardware-dependent acceptance is tracked separately. |
 

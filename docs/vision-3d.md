@@ -542,6 +542,30 @@ available in Debug and Balanced.
   in its arrays. Build and search also use temporary memory. Query and point
   budgets bound their inputs, and the index is rebuilt on each invocation.
   [Octree query example](<../examples/custom tools/cloud_octree_query/README.md>)
+- **Reject point-cloud outliers** splits a metric scan into retained and
+  removed rows. Radius mode counts other rows within an inclusive distance
+  in meters and retains rows at or above the minimum count. Statistical
+  mode averages each row's K nearest other distances and keeps means at
+  or below the global mean plus the selected multiple of population standard
+  deviation. K adapts to the number of available rows. Coincident rows
+  count separately. Both outputs preserve source order, units, frame,
+  colors, normals and source pixels. The index size and per-query memory
+  are bounded with an input point budget and batches.
+  [Folded-panel example](<../examples/custom tools/cloud_outlier_rejection/README.md>)
+- **Cluster point cloud by distance** groups scan rows linked by an
+  inclusive XYZ radius in meters. It filters groups by point count and
+  longest XYZ axis extent. Each accepted cluster includes bounds and original
+  row indices. Optional labels align with the input rows and use 0 for
+  rejected rows. Both cloud outputs preserve scan order and point attributes.
+  Point, neighbor-pair and accepted-cluster limits bound the work and results.
+  [Tray clustering example](<../examples/custom tools/cloud_clustering/README.md>)
+- **Grow point-cloud surface regions** links metric XYZ neighbors that meet
+  the unsigned normal-angle limit. It uses normals stored in the cloud, or
+  estimates normals in bounded local PCA fits. Curvature can come from the
+  same fits or a per-row input. Invalid or high-curvature points remain
+  unassigned and cannot bridge regions. Labels, source row IDs, and both
+  cloud subsets preserve source provenance. The pinned OpenCV 5 Python wheel
+  uses the SciPy and NumPy fallback. [Touching-faces example](<../examples/custom tools/cloud_region_growing/README.md>)
 - **Measure point cloud** reports bounds, extent, centroid and PCA axes.
 - **Register clouds by local features** estimates the source-to-target pose
   for partly overlapping metric clouds. It compares neighbor distances and
