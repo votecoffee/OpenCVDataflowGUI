@@ -102,3 +102,48 @@ def test_color_chart_example_executes_headlessly():
         assert graph.blocks["fit"].last_result.outputs["statistics"]["used_patches"] >= 20
     finally:
         graph.close()
+
+@pytest.mark.parametrize("suffix", [".yml", ".xml", ".json"])
+@pytest.mark.parametrize("linearization", ["identity", "gamma", "color_polynomial"])
+def test_native_ccm_file_roundtrip_and_existing_file_protection(tmp_path, suffix, linearization):
+    registry = builtin_registry()
+    reference = reference_colors()
+    fitter = registry.create("calibration.fit_ccm", parameters={
+        "matrix_type": "affine", "linearization": linearization,
+    })
+    fitted = fitter.execute({"patches": (0.91 * reference).tolist(), "reference": reference.tolist()})
+    assert fitted is not None, fitter.error
+    original = fitted.outputs["model"]
+    path = tmp_path / ("café" + suffix)
+    writer = registry.create("output.color_correction_model", parameters={"path": str(path)})
+    assert writer.execute({"model": original}) is not None, writer.error
+    saved = path.read_bytes()
+
+    loader = registry.create("input.color_correction_model", parameters={"path": path.name})
+    loader.project_dir = tmp_path
+    loaded = loader.execute({})
+    assert loaded is not None, loader.error
+    restored = loaded.outputs["model"]
+    direct = registry.create("calibration.apply_ccm")
+    image = np.arange(12, 147, dtype=np.uint8).reshape(3, 15, 3)
+    expected = direct.execute({"image": image, "model": original}).outputs["image"]
+    actual = direct.execute({"image": image, "model": restored}).outputs["image"]
+    np.testing.assert_array_equal(actual, expected)
+
+    assert writer.execute({"model": original}) is None
+    assert "existing color profiles are preserved" in writer.error
+    assert path.read_bytes() == saved
+
+
+def test_native_ccm_loader_bounds_matrix_before_reading_native_model(tmp_path):
+    path = tmp_path / "invalid.json"
+    path.write_text(json.dumps({"ColorCorrectionModel": {
+        "ccm": {"type_id": "opencv-matrix", "rows": 100000, "cols": 3, "dt": "d", "data": [1]},
+        "csEnum": cv2.ccm.COLOR_SPACE_SRGB, "ccm_type": cv2.ccm.CCM_LINEAR,
+        "distance": cv2.ccm.DISTANCE_CIE2000, "linear_type": cv2.ccm.LINEARIZATION_GAMMA,
+        "deg": 3,
+    }}), encoding="utf-8")
+    block = builtin_registry().create("input.color_correction_model", parameters={"path": str(path)})
+    assert block.execute({}) is None
+    assert "unsupported matrix dimensions" in block.error
+    assert not block.current_emissions

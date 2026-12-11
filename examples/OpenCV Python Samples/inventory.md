@@ -16,7 +16,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [background_subtractor_mask.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/background_subtractor_mask.py) | [Known-foreground background subtraction](known_foreground_background_subtraction/README.md) |
 | [calibrate.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/calibrate.py) | Pending |
 | [camera_calibration_show_extrinsics.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/camera_calibration_show_extrinsics.py) | Pending |
-| [color_correction_model.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/color_correction_model.py) | Pending |
+| [color_correction_model.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/color_correction_model.py) | [Color chart and correction](color_chart_samples/README.md) |
 | [common.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/common.py) | Shared UI, drawing and utility helpers used by samples including morphology and watershed |
 | [demo.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/demo.py) | Pending |
 | [drawing.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/drawing.py) | Pending |
@@ -24,7 +24,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [floodfill.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/floodfill.py) | [Fixed and floating flood fill](flood_fill_ranges/README.md) |
 | [grabcut.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/grabcut.py) | [GrabCut with rectangles and labeled seeds](grabcut_initialization/README.md) |
 | [lappyr.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/lappyr.py) | Pending |
-| [macbeth_chart_detection.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/macbeth_chart_detection.py) | Pending |
+| [macbeth_chart_detection.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/macbeth_chart_detection.py) | [Color chart and correction](color_chart_samples/README.md) |
 | [morphology.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/morphology.py) | Pending |
 | [mouse_and_match.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/mouse_and_match.py) | [Correlate a selected image patch](patch_correlation_map/README.md) |
 | [odometry.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/odometry.py) | Pending |

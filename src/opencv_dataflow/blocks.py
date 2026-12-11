@@ -666,6 +666,7 @@ def builtin_registry():
     from .coded_rig_observations import LoadCodedRigObservations
     from .collection_tools import COLLECTION_BLOCKS
     from .color_calibration import COLOR_CALIBRATION_BLOCKS
+    from .color_profile_files import LoadColorCorrection, SaveColorCorrection
     from .color_measurement import COLOR_MEASUREMENT_BLOCKS
     from .color_tracking import ColorDistributionTracker
     from .confidence_calibration import CONFIDENCE_BLOCKS
@@ -1054,6 +1055,8 @@ def builtin_registry():
         Undistort,
         ColorBalance,
         *COLOR_CALIBRATION_BLOCKS,
+        LoadColorCorrection,
+        SaveColorCorrection,
         PixelToPhysical,
         InspectPlanarDistance,
         FitPlanarCalibration,

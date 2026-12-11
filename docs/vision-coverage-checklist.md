@@ -613,7 +613,7 @@ fixture or result needed to close the item.
 | S4-08 | Gradient-based image quality | quality.QualityGMSD_compute | Planned | Compare spatial degradation of aligned images, emit the native map and verify score ordering with blur and noise. |
 | S4-09 | Binary perceptual hashes | img_hash.AverageHash/PHash/BlockMeanHash/MarrHildrethHash | Complete | cv.image_hash, inspect.compare_image_hashes. Exact and near-duplicate comparison with declared hash type. |
 | S4-10 | Color and radial perceptual hashes | img_hash.ColorMomentHash, RadialVarianceHash | Planned | Preserve native descriptor encoding and verify distance for color moments and similarity for radial variance. Check score direction and thresholds on rotated, resampled and changed fixtures. |
-| S4-11 | Fit a color correction model | ccm.ColorCorrectionModel fit | Complete | calibration.fit_ccm. Fit a correction on declared chart samples and report residuals. |
+| S4-11 | Fit a color correction model | ccm.ColorCorrectionModel fit | Complete | calibration.fit_ccm. Fit a correction on declared chart samples and report residuals. Load and save validated native FileStorage profiles with input.color_correction_model and output.color_correction_model. |
 | S4-12 | Gray-world white balance | xphoto.createGrayworldWB | Planned | Verify neutral patch recovery and saturation handling. |
 | S4-13 | Fast global edge-preserving smoothing | ximgproc.createFastGlobalSmootherFilter | Planned | Remove small intensity variations while preserving measured edges on a selected image. |
 | S4-14 | Joint bilateral filtering | ximgproc.jointBilateralFilter | Planned | Verify image detail transfer using an aligned guide and typed image output. |

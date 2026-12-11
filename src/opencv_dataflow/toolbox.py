@@ -132,7 +132,7 @@ IMPLEMENTATION_MODULES = {
         "stereo3d binary_stereo stereo_color disparity_speckles "
         "disparity_evaluation quasi_dense_stereo"
     ),
-    "ccm": "color_calibration",
+    "ccm": "color_calibration color_profile_files",
     "quality": "image_quality",
     "img_hash": "image_hash",
     "rgbd": "ptcloud3d rgbd_registration",

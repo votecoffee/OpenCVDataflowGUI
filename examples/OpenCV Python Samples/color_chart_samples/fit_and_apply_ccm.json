@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV and fixture credits",
+      "description": "Adapted from OpenCV color-chart samples (Apache-2.0). Original synthetic captures and profile from OpenCV MCC24 reference values.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "chart_image",
+      "type": "input.file",
+      "name": "Load the simulated calibration chart",
+      "parameters": {
+        "path": "assets/cast_macbeth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "chart",
+      "type": "calibration.detect_color_chart",
+      "name": "Find the 24-patch chart",
+      "parameters": {
+        "chart": "macbeth",
+        "maximum_charts": 1,
+        "minimum_charts": 1,
+        "maximum_detection_error": 0.1,
+        "minimum_image_size": 1000,
+        "draw_overlay": true
+      },
+      "position": [
+        348,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "charts",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "fit",
+      "type": "calibration.fit_ccm",
+      "name": "Fit a Macbeth correction",
+      "parameters": {
+        "chart_index": 0,
+        "reference_chart": "macbeth",
+        "reference_rgb": [],
+        "reference_encoding": "srgb",
+        "matrix_type": "linear",
+        "distance": "ciede2000",
+        "linearization": "gamma",
+        "gamma": 2.2,
+        "polynomial_degree": 3,
+        "initial": "least_squares",
+        "saturation_low": 0.0,
+        "saturation_high": 0.98,
+        "weights": [],
+        "lightness_weight_exponent": 0.0,
+        "maximum_iterations": 500,
+        "epsilon": 0.0001
+      },
+      "position": [
+        697,
+        0
+      ],
+      "exposed_inputs": [
+        "patches"
+      ],
+      "exposed_outputs": [
+        "model",
+        "matrix",
+        "statistics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "query",
+      "type": "input.file",
+      "name": "Load a separate color sample",
+      "parameters": {
+        "path": "assets/cast_query.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        319
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "apply",
+      "type": "calibration.apply_ccm",
+      "name": "Correct the query colors",
+      "parameters": {
+        "model": {}
+      },
+      "position": [
+        1046,
+        270
+      ],
+      "exposed_inputs": [
+        "image",
+        "model"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show corrected query",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1368,
+        270
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "chart_image",
+      "output": "image",
+      "target": "chart",
+      "input": "image"
+    },
+    {
+      "source": "chart",
+      "output": "charts",
+      "target": "fit",
+      "input": "patches"
+    },
+    {
+      "source": "query",
+      "output": "image",
+      "target": "apply",
+      "input": "image"
+    },
+    {
+      "source": "fit",
+      "output": "model",
+      "target": "apply",
+      "input": "model"
+    },
+    {
+      "source": "apply",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

@@ -272,7 +272,7 @@ def valid_native_matrix(matrix, rows, columns):
     return values.shape == (rows * columns,) and np.isfinite(values).all()
 
 
-def load_ccm(value):
+def validated_ccm(value):
     if not isinstance(value, dict) or value.get("model") != "color_correction_v1":
         raise ValueError("Connect or configure a fitted color correction model")
     native = value.get("opencv")
@@ -322,7 +322,11 @@ def load_ccm(value):
         "deg": degree,
         "saturated_threshold": [low, high],
     }
-    encoded = json.dumps({"ColorCorrectionModel": safe}, allow_nan=False)
+    return safe
+
+
+def load_ccm(value):
+    encoded = json.dumps({"ColorCorrectionModel": validated_ccm(value)}, allow_nan=False)
     if len(encoded) > 16_384:
         raise ValueError("Color correction model exceeds its size limit")
     storage = cv2.FileStorage(encoded, cv2.FileStorage_READ | cv2.FileStorage_MEMORY)

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV and fixture credits",
+      "description": "Adapted from OpenCV color-chart samples (Apache-2.0). Original synthetic captures and profile from OpenCV MCC24 reference values.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "chart_image",
+      "type": "input.file",
+      "name": "Load the simulated calibration chart",
+      "parameters": {
+        "path": "assets/cast_macbeth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "chart",
+      "type": "calibration.detect_color_chart",
+      "name": "Find the 24-patch chart",
+      "parameters": {
+        "chart": "macbeth",
+        "maximum_charts": 1,
+        "minimum_charts": 1,
+        "maximum_detection_error": 0.1,
+        "minimum_image_size": 1000,
+        "draw_overlay": true
+      },
+      "position": [
+        348,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "charts",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    }
+  ],
+  "connections": [
+    {
+      "source": "chart_image",
+      "output": "image",
+      "target": "chart",
+      "input": "image"
+    }
+  ]
+}

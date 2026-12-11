@@ -99,6 +99,8 @@ BINDINGS = {
     "cv.refine_flow": "VariationalRefinement_create VariationalRefinement.calc",
     "sequence.color_tracker": "meanShift CamShift calcHist calcBackProject",
     "cv.correct_chromatic_aberration": "correctChromaticAberration",
+    "input.color_correction_model": "FileStorage ccm.ColorCorrectionModel.read",
+    "output.color_correction_model": "FileStorage ccm.ColorCorrectionModel.write",
     "input.chromatic_calibration": "loadChromaticAberrationParams",
     "ml.svm_train": "ml.SVM_create ml.SVM.train ml.SVM.write",
     "ml.svm_predict": "ml.SVM.predict",

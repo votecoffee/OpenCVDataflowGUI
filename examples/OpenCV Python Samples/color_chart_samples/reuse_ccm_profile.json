@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV and fixture credits",
+      "description": "Adapted from OpenCV color-chart samples (Apache-2.0). Original synthetic captures and profile from OpenCV MCC24 reference values.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "profile",
+      "type": "input.color_correction_model",
+      "name": "Load the native YAML correction",
+      "parameters": {
+        "path": "assets/sample_ccm.yml",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "model",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "query",
+      "type": "input.file",
+      "name": "Load a separate color sample",
+      "parameters": {
+        "path": "assets/cast_query.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        319
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "apply",
+      "type": "calibration.apply_ccm",
+      "name": "Correct the query colors",
+      "parameters": {
+        "model": {}
+      },
+      "position": [
+        355,
+        270
+      ],
+      "exposed_inputs": [
+        "image",
+        "model"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show corrected query",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        703,
+        270
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "query",
+      "output": "image",
+      "target": "apply",
+      "input": "image"
+    },
+    {
+      "source": "profile",
+      "output": "model",
+      "target": "apply",
+      "input": "model"
+    },
+    {
+      "source": "apply",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}
