@@ -20,7 +20,9 @@ return, an ambiguous depth margin, or inadequate camera coverage. To
 compare a second calibrated view of a stationary bin, pin the first jaw
 completion, capture the second, and enable **Compare unknown rays from
 the same stationary scene**. The comparison follows the selected
-reference candidate to the matching instance and taught grasp.
+reference candidate to the matching instance and taught grasp. Open
+**Camera rays…** to see newly verified and still unknown queries on the two
+depth images, along with the current capture's measured collision markers.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable

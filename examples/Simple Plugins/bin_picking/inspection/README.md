@@ -22,6 +22,12 @@ reference candidate 0 and enable **Compare unknown rays from the same
 stationary scene**. The control recovers all 33 retained queries and
 reports zero measured collisions in the current capture.
 
+Open **Camera rays…** to see the same queries in each camera. Green marks
+queries verified by the second capture, amber marks queries still unknown,
+and magenta marks any measured collision points retained in the second
+capture. Scroll to zoom and drag to pan either image. **Export comparison…**
+saves both full-resolution camera views, the orbit pair, and the reports.
+
 | Project | Entry point |
 | --- | --- |
 | jaw clear | [jaw_clear.json](jaw_clear.json) |
