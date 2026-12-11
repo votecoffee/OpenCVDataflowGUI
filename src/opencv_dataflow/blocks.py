@@ -908,6 +908,7 @@ def builtin_registry():
         load_installed_reference_inspect,
         register_simple_providers,
     )
+    from .fast_lines import FastLineSegments
     from .point_set_lines import HoughPointSetLines
     from .polar_image import PolarImageWarp
     from .projection_matrix import InspectProjectionMatrix
@@ -943,6 +944,7 @@ def builtin_registry():
     from .region_proposals import GraphSegments, SelectiveSearchProposals
     from .regions import REGION_BLOCKS
     from .registered_replay import ReplayRegisteredViews
+    from .compact_descriptors import BriefDescriptor, FreakDescriptor
     from .registration import REGISTRATION_BLOCKS
     from .regression import REGRESSION_BLOCKS
     from .remap_maps import BuildLensMaps, LensMapDisplacement, UndistortLensPoints
@@ -1190,6 +1192,8 @@ def builtin_registry():
         TileImage,
         *FEATURE_BLOCKS,
         *REGISTRATION_BLOCKS,
+        BriefDescriptor,
+        FreakDescriptor,
         AffineFeatures,
         PairOrderedPoints, ReviewFeatureMatches,
         AlignECC,
@@ -1243,6 +1247,7 @@ def builtin_registry():
         *COLLECTION_BLOCKS,
         SimpleBlobDetection,
         HoughPointSetLines,
+        FastLineSegments,
         HoughPolarLines,
         *CONTOUR_ANALYSIS_BLOCKS,
         FindRectangles,

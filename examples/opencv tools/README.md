@@ -36,6 +36,10 @@ and four passes on a textured plate with a cutout.
 
 [DCT denoising](dct_denoising/README.md) checks noise reduction and edge retention using whole-frame and circle-limited writes.
 
+[Fast line detection](fast_line_detection/README.md) measures three known edge orientations and sorts detected segments by length.
+
+[Compact binary descriptors](compact_binary_descriptors/README.md) compare BRIEF and FREAK against a known translation.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 
