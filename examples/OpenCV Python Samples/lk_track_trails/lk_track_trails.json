@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Trace LK features through a brief occlusion",
+      "position": [
+        0,
+        -270
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV lk_track.py (Apache-2.0). The marker clip is synthetic (MIT). The marker is hidden in frames 12 and 13 and returns on frame 14.",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "video",
+      "type": "input.video_file",
+      "name": "Replay the moving marker",
+      "position": [
+        0,
+        165
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/marker_occlusion.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "periodic",
+      "type": "sequence.track_points",
+      "name": "Seed every five frames",
+      "position": [
+        365,
+        10
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "warmup": 2,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0,
+        "max_points": 500,
+        "quality": 0.3,
+        "min_distance": 7.0,
+        "block_size": 7,
+        "gradient_size": "3",
+        "harris": false,
+        "harris_k": 0.04,
+        "window": 15,
+        "max_level": 2,
+        "iterations": 10,
+        "epsilon": 0.03,
+        "min_eigenvalue": 0.0001,
+        "error_metric": "patch",
+        "max_error": 18.0,
+        "fb_tolerance": 1.0,
+        "fb_distance": "max_axis",
+        "reseed_below": 20,
+        "reseed_interval": 5,
+        "trail_length": 10,
+        "min_tracks": 3,
+        "min_track_age": 2
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "tracks",
+        "overlay",
+        "status"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "reactive",
+      "type": "sequence.track_points",
+      "name": "Refill when tracks are scarce",
+      "position": [
+        365,
+        315
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "warmup": 2,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0,
+        "max_points": 500,
+        "quality": 0.3,
+        "min_distance": 7.0,
+        "block_size": 7,
+        "gradient_size": "3",
+        "harris": false,
+        "harris_k": 0.04,
+        "window": 15,
+        "max_level": 2,
+        "iterations": 10,
+        "epsilon": 0.03,
+        "min_eigenvalue": 0.0001,
+        "error_metric": "patch",
+        "max_error": 18.0,
+        "fb_tolerance": 1.0,
+        "fb_distance": "max_axis",
+        "reseed_below": 20,
+        "reseed_interval": 0,
+        "trail_length": 10,
+        "min_tracks": 3,
+        "min_track_age": 2
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "tracks",
+        "overlay",
+        "status"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show periodic tracks in the filmstrip",
+      "position": [
+        725,
+        10
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "priority": 0
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "video",
+      "output": "image",
+      "target": "periodic",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "reactive",
+      "input": "image"
+    },
+    {
+      "source": "periodic",
+      "output": "overlay",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

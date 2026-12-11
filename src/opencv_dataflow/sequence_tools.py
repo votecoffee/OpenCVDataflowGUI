@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 
 from .core import Block, Port, Result
+from .graphics_layers import GraphicDrawing, draw_object, graphic_object
 from .image_assets import decode_image, encode_image
 from .images import ImageArray, image_format, opencv_image
 from .parameter_validation import NumericRange, ValidationError
@@ -605,7 +606,10 @@ class TrackPointsSequence(SequenceBlock):
         "error_metric": "patch",
         "max_error": 30.0,
         "fb_tolerance": 1.0,
+        "fb_distance": "euclidean",
         "reseed_below": 50,
+        "reseed_interval": 0,
+        "trail_length": 1,
         "min_tracks": 3,
         "min_track_age": 2,
     }
@@ -613,11 +617,20 @@ class TrackPointsSequence(SequenceBlock):
         **SEQUENCE_CHOICES,
         "gradient_size": ("3", "5", "7"),
         "error_metric": ("patch", "min_eigenvalue"),
+        "fb_distance": ("euclidean", "max_axis"),
+    }
+    parameter_ranges = {
+        "reseed_interval": NumericRange(0, 10000, whole=True),
+        "trail_length": NumericRange(1, 120, whole=True),
     }
     parameter_help = {
         **SEQUENCE_HELP,
         "fb_tolerance": "Forward/backward pixel tolerance; 0 disables the backward check.",
+        "fb_distance": "Euclidean distance or the largest absolute x/y round-trip error.",
         "max_error": "Patch-error limit; not applied when requesting minimum eigenvalues.",
+        "reseed_below": "Refill below this count in count-based mode. An empty tracker always seeds in that mode.",
+        "reseed_interval": "Seed on frame 0 and every N frames per stream. Zero uses the point-count threshold.",
+        "trail_length": "Positions per active track, oldest to newest. One draws only the current point.",
     }
 
     def step(self, inputs, state, mask):
@@ -627,6 +640,8 @@ class TrackPointsSequence(SequenceBlock):
         minimum = integer(p["min_tracks"], "Minimum tracks", 1, maximum)
         age_min = integer(p["min_track_age"], "Minimum track age", 2, 10000)
         reseed = integer(p["reseed_below"], "Reseed threshold", 0, maximum)
+        reseed_interval = integer(p["reseed_interval"], "Reseed interval", 0, 10000)
+        trail_length = integer(p["trail_length"], "Trail length", 1, 120)
         quality = finite(p["quality"], "Quality", 0)
         distance = finite(p["min_distance"], "Minimum distance", 0)
         block = integer(p["block_size"], "Corner block size", 3, 63, odd=True)
@@ -638,6 +653,7 @@ class TrackPointsSequence(SequenceBlock):
         eigen = finite(p["min_eigenvalue"], "Minimum eigenvalue", 0)
         error_max = finite(p["max_error"], "Maximum error", 0)
         fb = finite(p["fb_tolerance"], "Forward/backward tolerance", 0)
+        fb_order = np.inf if p["fb_distance"] == "max_axis" else None
         if not 0 < quality <= 1 or epsilon <= 0:
             raise ValueError("Invalid tracking quality or epsilon")
         records, lost, positions, ids, ages = [], [], [], [], []
@@ -676,7 +692,7 @@ class TrackPointsSequence(SequenceBlock):
                     old = points[index, 0]
                     error = float(errors[index, 0]) if errors is not None else float("inf")
                     fb_error = (
-                        float(np.linalg.norm(backward[index, 0] - old))
+                        float(np.linalg.norm(backward[index, 0] - old, ord=fb_order))
                         if backward is not None
                         else 0.0
                     )
@@ -715,7 +731,12 @@ class TrackPointsSequence(SequenceBlock):
                             "fb_error": fb_error,
                         }
                     )
-        if len(positions) < reseed or not positions:
+        reseed_due = (
+            state["activations"] % reseed_interval == 0
+            if reseed_interval
+            else len(positions) < reseed or not positions
+        )
+        if reseed_due and len(positions) < maximum:
             seed_mask = np.full(gray.shape, 255, np.uint8) if mask is None else mask.copy()
             for point in positions:
                 cv2.circle(
@@ -725,24 +746,23 @@ class TrackPointsSequence(SequenceBlock):
                     0,
                     -1,
                 )
-            if maximum > len(positions):
-                new = cv2.goodFeaturesToTrack(
-                    gray,
-                    maximum - len(positions),
-                    quality,
-                    distance,
-                    mask=seed_mask,
-                    blockSize=block,
-                    gradientSize=int(p["gradient_size"]),
-                    useHarrisDetector=p["harris"],
-                    k=harris_k,
-                )
-                for point in [] if new is None else new.reshape(-1, 2):
-                    state["next_id"] = state.get("next_id", 0) + 1
-                    ident = f"{state['generation']}:{state['next_id']}"
-                    positions.append(point.tolist())
-                    ids.append(ident)
-                    ages.append(1)
+            new = cv2.goodFeaturesToTrack(
+                gray,
+                maximum - len(positions),
+                quality,
+                distance,
+                mask=seed_mask,
+                blockSize=block,
+                gradientSize=int(p["gradient_size"]),
+                useHarrisDetector=p["harris"],
+                k=harris_k,
+            )
+            for point in [] if new is None else new.reshape(-1, 2):
+                state["next_id"] = state.get("next_id", 0) + 1
+                ident = f"{state['generation']}:{state['next_id']}"
+                positions.append(point.tolist())
+                ids.append(ident)
+                ages.append(1)
         state.update(
             previous=gray.copy(),
             points=np.asarray(positions, np.float32).reshape(-1, 1, 2),
@@ -750,15 +770,35 @@ class TrackPointsSequence(SequenceBlock):
             ages=ages,
         )
         overlay = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
-        for point, age in zip(positions, ages):
+        previous_trails = state.get("trails", {})
+        trails = {}
+        trail_objects = []
+        for ident, point, age in zip(ids, positions, ages):
+            color = (40, 220, 70) if age >= age_min else (40, 180, 240)
+            if trail_length > 1:
+                path = np.asarray([point], dtype=np.float32)
+                prior = previous_trails.get(ident)
+                if prior is not None:
+                    path = np.concatenate((prior[1 - trail_length:], path))
+                    if self.generate_graphics:
+                        trail_objects.append(graphic_object("polyline", path, color, thickness=1))
+                trails[ident] = path
             cv2.circle(
                 overlay,
                 tuple(np.rint(point).astype(int)),
                 3,
-                (40, 220, 70) if age >= age_min else (40, 180, 240),
+                color,
                 1,
             )
         mature = [record for record in records if record["age"] >= age_min]
+        if trail_length > 1:
+            state["trails"] = trails
+            for record in mature:
+                record["trail"] = trails[record["id"]].tolist()
+        if trail_objects:
+            identity = np.eye(3)
+            for trail in trail_objects:
+                draw_object(overlay, trail, identity)
         output = {
             "model": "point_tracks_v1",
             "items": mature,
@@ -773,9 +813,11 @@ class TrackPointsSequence(SequenceBlock):
             {
                 "tracked": len(mature),
                 "active_points": len(positions),
+                "reseeded": len(positions) - len(records),
                 "reason": "ready" if len(mature) >= minimum else "insufficient_tracks",
             },
             {"tracking preview": ImageArray(overlay, "bgr")},
+            drawings={"track trails": GraphicDrawing(tuple(trail_objects))} if trail_objects else {},
         )
 
 

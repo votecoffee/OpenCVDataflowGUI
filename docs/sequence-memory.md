@@ -116,6 +116,16 @@ The dense-flow value has a compact report description and a `vectors` NumPy arra
 custom consumers. See the [OpenCV tracking API](https://docs.opencv.org/4.x/dc/d6b/group__video__track.html)
 for the native Farneback and Lucas-Kanade parameter semantics.
 
+**Track points** can replenish corners below a point count or on a fixed cadence.
+Set **Reseed interval** to zero for count-based replenishment. A positive interval
+seeds on the first activation of each stream and every N activations afterward.
+**Status** reports the number of newly seeded points as `reseeded`. Set
+**Trail length** above one to draw short paths and include a chronological
+`trail` in each mature track record. Expose **Result graphics** to pass the
+path objects to an overlay block. Lost IDs discard their paths, and the
+sequence memory budget includes the saved positions. See the
+[tracking replay](<../examples/OpenCV Python Samples/lk_track_trails/README.md>).
+
 DIS uses OpenCV's Dense Inverse Search. Level zero is the full-resolution grid.
 Automatic coarsest scale is bounded by the image and patch size. The preset's
 finest scale can reduce for a smaller input. An explicit incompatible scale

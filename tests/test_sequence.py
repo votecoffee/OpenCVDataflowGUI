@@ -264,12 +264,45 @@ def test_sparse_tracking_ids_and_age(metric):
     assert out["ready"]
     tracks = out["tracks"]["items"]
     assert len(tracks) >= 3 and all(t["age"] == 2 for t in tracks)
+    assert all("trail" not in track for track in tracks)
     np.testing.assert_allclose(
         np.median([t["displacement"] for t in tracks], axis=0), [2, 1], atol=0.25
     )
     old_ids = {t["id"] for t in tracks}
     again = frame(block, moved)["tracks"]["items"]
     assert old_ids & {t["id"] for t in again}
+
+
+def test_sparse_tracking_reseed_cadence_limits_and_resets_trails():
+    block = make("track_points", trail_length=3, reseed_interval=4, fb_distance="max_axis")
+    block.exposed_outputs.append("result_graphics")
+    image = texture()
+    assert frame(block, image)["status"]["reseeded"] > 0
+    no_points = np.zeros_like(image)
+    for index in (1, 2, 3):
+        out = frame(block, image, mask=no_points) if index == 1 else frame(block, image)
+        assert out["status"]["active_points"] == out["status"]["reseeded"] == 0
+        assert out["tracks"] is NO_VALUE
+        (state,) = block.memory["streams"].values()
+        assert not state["trails"]
+    seeded = frame(block, image)
+    assert seeded["status"]["reseeded"] > 0 and not seeded["ready"]
+
+    first_tracks = frame(block, image)["tracks"]["items"]
+    assert all(len(track["trail"]) == 2 for track in first_tracks)
+    frame(block, image)
+    out = frame(block, image)
+    assert out["ready"]
+    for track in out["tracks"]["items"]:
+        assert track["age"] == 4 and len(track["trail"]) == 3
+        assert track["trail"][-2:] == [track["previous_point"], track["point"]]
+    (layer,) = out["result_graphics"].layers
+    assert len(layer.objects) == len(out["tracks"]["items"])
+    assert all(item.kind == "polyline" and len(item.points) == 3 for item in layer.objects)
+    reset = frame(block, image, reset=True)
+    assert reset["status"]["reseeded"] > 0 and not reset["ready"]
+    assert reset["status"]["generation"] != out["status"]["generation"]
+    assert all(len(track["trail"]) == 2 for track in frame(block, image)["tracks"]["items"])
 
 
 def test_featureless_tracking_does_not_become_ready_from_count_alone():

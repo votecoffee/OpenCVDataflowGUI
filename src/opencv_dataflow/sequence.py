@@ -43,6 +43,7 @@ class SequenceStep:
     details: dict = field(default_factory=dict)
     graphics: dict = field(default_factory=dict)
     output_frames: dict = field(default_factory=dict)
+    drawings: dict = field(default_factory=dict)
 
 
 class SequenceBlock(Block):
@@ -241,6 +242,7 @@ class SequenceBlock(Block):
                     outputs,
                     payloads=payloads,
                     graphics=step.graphics,
+                    drawings=step.drawings if ready else {},
                     event_data={"sequence": status},
                     message=f"{phase} · {state['learning']}/{needed} activations · {stream}",
                 )
