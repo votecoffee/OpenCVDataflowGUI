@@ -235,6 +235,26 @@ Manual mode applies explicit red/green/blue gains. Integer outputs saturate at
 their dtype maximum; float outputs preserve amplified numeric values. Alpha is
 preserved. This is channel-gain correction, not a full color-chart/ICC calibration.
 
+## Recover relative pose and triangulate two views
+
+**Relative pose from two calibrated cameras** accepts a feature match
+record with Query on the left and Train on the right, or two point lists
+in the same correspondence order. Supply intrinsics for each source grid
+and give the camera models distinct frame names. The block supports
+pinhole, fisheye and forward omnidirectional rays. Use source pixels
+with their original intrinsics and distortion parameters.
+
+The block filters by positive depth, parallax, and source-pixel
+reprojection error. **Pose** transforms left-camera coordinates to
+right-camera coordinates. **Cloud** uses the left frame and retains the
+original match row for each point. Supply **Baseline length** and
+**Baseline units** when the camera separation is measured. Otherwise,
+translation and cloud coordinates are expressed in baseline lengths.
+Connect **Fit** to **Review feature matches** with the same match record
+and images to show accepted and rejected pairs.
+
+[Two-view reconstruction sample](<../examples/OpenCV Python Samples/essential_matrix_reconstruction/README.md>)
+
 ## Depth and RGB-D
 
 Depth image file decodes a single-channel uint16 or floating image. Set

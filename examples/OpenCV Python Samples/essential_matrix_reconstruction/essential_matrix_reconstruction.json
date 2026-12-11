@@ -1,0 +1,396 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV two-view reconstruction sample",
+      "description": "Adapted from OpenCV essential_mat_reconstr.py (Apache-2.0). Original pinhole views of six textured depth planes (MIT). Recover pose and sparse structure from image features.",
+      "parameters": {},
+      "position": [
+        0,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "left",
+      "type": "input.file",
+      "name": "Load left camera view",
+      "description": "",
+      "parameters": {
+        "path": "assets/depth_tiles_left.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "sift_left",
+      "type": "inspect.sift",
+      "name": "Find SIFT features on the left",
+      "description": "",
+      "parameters": {
+        "max_features": 700,
+        "octave_layers": 3,
+        "contrast_threshold": 0.04,
+        "edge_threshold": 10.0,
+        "sigma": 1.6,
+        "descriptor_depth": "float32",
+        "precise_upscale": true
+      },
+      "position": [
+        345,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "intrinsics_left",
+      "type": "3d.camera",
+      "name": "Left pinhole intrinsics",
+      "description": "",
+      "parameters": {
+        "fx": 680.0,
+        "fy": 680.0,
+        "cx": 320.0,
+        "cy": 240.0,
+        "width": 640,
+        "height": 480,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "left_camera"
+      },
+      "position": [
+        665,
+        580
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "right",
+      "type": "input.file",
+      "name": "Load right camera view",
+      "description": "",
+      "parameters": {
+        "path": "assets/depth_tiles_right.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        280
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "sift_right",
+      "type": "inspect.sift",
+      "name": "Find SIFT features on the right",
+      "description": "",
+      "parameters": {
+        "max_features": 700,
+        "octave_layers": 3,
+        "contrast_threshold": 0.04,
+        "edge_threshold": 10.0,
+        "sigma": 1.6,
+        "descriptor_depth": "float32",
+        "precise_upscale": true
+      },
+      "position": [
+        345,
+        280
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "features"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "intrinsics_right",
+      "type": "3d.camera",
+      "name": "Right pinhole intrinsics",
+      "description": "",
+      "parameters": {
+        "fx": 680.0,
+        "fy": 680.0,
+        "cx": 320.0,
+        "cy": 240.0,
+        "width": 640,
+        "height": 480,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "right_camera"
+      },
+      "position": [
+        665,
+        860
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "match",
+      "type": "inspect.match_flann",
+      "name": "Match SIFT descriptors with FLANN",
+      "description": "",
+      "parameters": {
+        "mode": "ratio",
+        "ratio": 0.75,
+        "max_distance": 450.0,
+        "trees": 5,
+        "checks": 50
+      },
+      "position": [
+        675,
+        145
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "query",
+        "train"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "pose",
+      "type": "3d.independent_relative_pose",
+      "name": "Recover pose and triangulate matches",
+      "description": "",
+      "parameters": {
+        "method": "ransac",
+        "confidence": 0.999,
+        "iterations": 3000,
+        "normalized_threshold": 0.0014705882352941176,
+        "maximum_reprojection_px": 1.25,
+        "minimum_inliers": 24,
+        "minimum_inlier_fraction": 0.6,
+        "minimum_parallax_deg": 0.7,
+        "maximum_depth_baselines": 24.0,
+        "minimum_ray_cosine": 0.05,
+        "maximum_inversion_error_px": 0.1,
+        "refit": true,
+        "baseline_length": 0.0,
+        "baseline_units": "m"
+      },
+      "position": [
+        1010,
+        325
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "matches",
+        "camera_left",
+        "camera_right"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "cloud",
+        "fit",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "point cloud"
+    },
+    {
+      "id": "review",
+      "type": "inspect.review_matches",
+      "name": "Review accepted and rejected pairs",
+      "description": "",
+      "parameters": {
+        "show": "all",
+        "max_pairs": 40,
+        "gap": 16,
+        "line_width": 1,
+        "endpoints": true
+      },
+      "position": [
+        1370,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "query_image",
+        "train_image",
+        "matches",
+        "fit"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "render",
+      "type": "3d.cloud_render",
+      "name": "Look across the six depth planes",
+      "description": "",
+      "parameters": {
+        "width": 720,
+        "height": 480,
+        "yaw_degrees": 54.0,
+        "pitch_degrees": -17.0,
+        "max_drawn_points": 20000,
+        "point_size": 3
+      },
+      "position": [
+        1370,
+        340
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "left",
+      "output": "image",
+      "target": "sift_left",
+      "input": "image"
+    },
+    {
+      "source": "right",
+      "output": "image",
+      "target": "sift_right",
+      "input": "image"
+    },
+    {
+      "source": "left",
+      "output": "image",
+      "target": "review",
+      "input": "query_image"
+    },
+    {
+      "source": "sift_left",
+      "output": "features",
+      "target": "match",
+      "input": "query"
+    },
+    {
+      "source": "intrinsics_left",
+      "output": "camera",
+      "target": "pose",
+      "input": "camera_left"
+    },
+    {
+      "source": "right",
+      "output": "image",
+      "target": "review",
+      "input": "train_image"
+    },
+    {
+      "source": "sift_right",
+      "output": "features",
+      "target": "match",
+      "input": "train"
+    },
+    {
+      "source": "intrinsics_right",
+      "output": "camera",
+      "target": "pose",
+      "input": "camera_right"
+    },
+    {
+      "source": "match",
+      "output": "matches",
+      "target": "pose",
+      "input": "matches"
+    },
+    {
+      "source": "match",
+      "output": "matches",
+      "target": "review",
+      "input": "matches"
+    },
+    {
+      "source": "pose",
+      "output": "fit",
+      "target": "review",
+      "input": "fit"
+    },
+    {
+      "source": "pose",
+      "output": "cloud",
+      "target": "render",
+      "input": "cloud"
+    }
+  ]
+}

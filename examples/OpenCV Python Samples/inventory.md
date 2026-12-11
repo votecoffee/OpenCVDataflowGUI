@@ -20,7 +20,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [common.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/common.py) | Shared UI, drawing and utility helpers used by samples including morphology and watershed |
 | [demo.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/demo.py) | Pending |
 | [drawing.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/drawing.py) | Pending |
-| [essential_mat_reconstr.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/essential_mat_reconstr.py) | Pending |
+| [essential_mat_reconstr.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/essential_mat_reconstr.py) | [Relative pose and sparse reconstruction](essential_matrix_reconstruction/README.md) |
 | [floodfill.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/floodfill.py) | [Fixed and floating flood fill](flood_fill_ranges/README.md) |
 | [grabcut.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/grabcut.py) | [GrabCut with rectangles and labeled seeds](grabcut_initialization/README.md) |
 | [lappyr.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/lappyr.py) | Pending |
