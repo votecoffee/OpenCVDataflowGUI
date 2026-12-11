@@ -668,6 +668,7 @@ def builtin_registry():
     from .cloud_region_growing import GrowCloudRegions
     from .cloud_sampling import SampleCloud
     from .cloud_surface_quality import MeasureCloudSurfaceQuality
+    from .cloud_tiles import TiledCloudRadius
     from .cloud_tools import CLOUD_BLOCKS
     from .cluster_models import CLUSTER_MODEL_BLOCKS
     from .clustering import KMeansImage, KMeansSamples
@@ -824,6 +825,7 @@ def builtin_registry():
     from .matrix_svd import MatrixSVD
     from .mesh_comparison import CompareScanToMesh
     from .mesh_projection import ProjectMesh
+    from .mesh_texture import BakeMeshTexture
     from .metadata_blocks import CreateImageMetadata
     from .mil_tracking import MILSequence
     from .monocular_depth import MonocularDepth
@@ -1413,6 +1415,7 @@ def builtin_registry():
         MergeCloudScans,
         QueryCloudOctree,
         RejectCloudOutliers,
+        TiledCloudRadius,
         CompareCloudDimensions,
         ClusterPointCloud,
         GrowCloudRegions,
@@ -1435,6 +1438,7 @@ def builtin_registry():
         *TSDF_MESH_BLOCKS,
         CompareScanToMesh,
         ProjectMesh,
+        BakeMeshTexture,
         MeshOrganizedDepth,
         FindOrganizedPlanes,
         StereoDemo,

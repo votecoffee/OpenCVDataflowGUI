@@ -227,6 +227,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Recorded RGB-D](<opencv tools/recorded_rgbd/README.md>) | Replay staggered color and depth, align confidence with the nearest surface and build a colored point cloud. |
 | [RGB-D pose warp](<opencv tools/rgbd_pose_warp/README.md>) | Move registered color and depth into a target camera and rebuild its colored point cloud. |
 | [Rasterize a triangle mesh onto a calibrated camera](<opencv tools/mesh_projection/README.md>) | Compare 909 covered pixels with all windings to 840 after culling. Inspect optical-axis depth and the nearest visible color. |
+| [Registered mesh texture](<opencv tools/mesh_texture/README.md>) | Bake a camera image into two UV islands and compare nearest and bilinear occlusion support. |
 | [Verify a local ICP registration](<opencv tools/icp_registration/README.md>) | Recovers a known pose from 288 reciprocal pairs. A strict overlap limit and a geometrically ambiguous plane fail separately. |
 | [Rank 3D surface matches in clutter](<opencv tools/ppf_surface_ranking/README.md>) | Refines native PPF candidates and ranks the two true instances by verified coverage and fit. |
 | [Metric depth encoding](<opencv tools/metric_depth_encoding/README.md>) | Encode a metric image to uint16 and decode it with preserved scale, invalid codes and error statistics. |
@@ -237,6 +238,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Representative voxel sampling](<custom tools/voxel_representatives/README.md>) | Retains six original rows on a 10 × 20 × 30 mm voxel grid. Compare measured attributes with centroid averages. |
 | [Separate independent parts in a point cloud](<custom tools/cloud_clustering/README.md>) | Finds three nine-point parts in an interleaved tray scan. The count and extent limits reject ten other rows. |
 | [Point-cloud outlier rejection](<custom tools/cloud_outlier_rejection/README.md>) | Both radius and statistical filters remove six labeled outliers and preserve the panel's 198 surface and edge points. |
+| [Tiled radius filtering](<custom tools/tiled_cloud_radius/README.md>) | Check cross-tile neighborhoods and export dense rows from a large binary PLY scan. |
 | [Separate touching point-cloud surfaces](<custom tools/cloud_region_growing/README.md>) | Compare one merged region with two distinct faces. The tighter curvature limit leaves ten seam samples unassigned. |
 | [Fit a plane and sphere through point-cloud clutter](<custom tools/cloud_model_fitting/README.md>) | Recovers 63 plane and 72 sphere inliers. Review metric coefficients, signed residuals and outlier rows. |
 | [Measure local point-cloud normals and curvature](<custom tools/cloud_surface_quality/README.md>) | Keeps 313 plane and sphere points, rejects eight unusable neighborhoods, and feeds aligned curvature into region growing. |

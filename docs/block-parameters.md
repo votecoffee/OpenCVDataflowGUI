@@ -1113,6 +1113,36 @@ Input `transform` — Optional mesh-to-camera rigid transform in metric units.
 | `max_triangles` | `100000` | Value must be a whole number between 1 and 250000. Maximum input and clipped output triangle count. |
 | `max_pixel_tests` | `25000000` | Value must be a whole number between 1 and 2.5e+08. Conservative limit on candidate pixels across clipped triangle bounds. |
 
+## Bake camera image to mesh UVs (`3d.mesh_texture`)
+
+3D vision / Mesh geometry
+
+Inputs: `image` (image), `mesh` (mesh), `camera` (data), `transform` (data, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Rectified gray or RGB-family image registered to the camera.
+
+Input `mesh` — Metric triangle mesh with normalized non-overlapping UVs, V up.
+
+Input `camera` — Rectified pinhole intrinsics and named frame for the source image.
+
+Input `transform` — Mesh-to-camera rigid transform when the named frames differ.
+
+Input `mask` — Optional uint8 selection on the source camera image.
+
+Input `region` — Optional region on the source camera image, intersected with the mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `texture_width` | `512` | Value must be a whole number between 1 and 4096. Width of the destination atlas in texels. |
+| `texture_height` | `512` | Value must be a whole number between 1 and 4096. Height of the destination atlas in texels. |
+| `sampling` | `"bilinear"` | `nearest`, `bilinear` In bilinear mode, every contributing pixel must be visible and selected. |
+| `minimum_z_m` | `0.05` | Value must be a finite number between 1e-06 and 100000. Positive near clip distance along camera Z, in meters. |
+| `maximum_z_m` | `10.0` | Value must be a finite number between 1e-06 and 100000. Far clip distance along camera Z, in meters. |
+| `visibility_tolerance_m` | `0.001` | Value must be a finite number between 0 and 1000. Absolute depth agreement tolerance at each source pixel center. |
+| `minimum_coverage` | `0.0` | Value must be a finite number between 0 and 1. Required fraction of rasterized UV texels with valid image support. |
+| `max_triangles` | `100000` | Value must be a whole number between 1 and 250000. Maximum input triangle count and clipped visibility triangle count. |
+| `max_pixel_tests` | `25000000` | Value must be a whole number between 1 and 2.5e+08. Combined conservative camera and atlas triangle pixel-work limit. |
+
 ## Decode and scale metric depth (`3d.normalize_depth`)
 
 3D vision / Depth
@@ -7192,6 +7222,28 @@ Ticket mode and fixed value are common inspector controls.
 | `frame` | `"file"` |  |
 | `max_points` | `1000000` | Value must be a whole number between 1 and 2e+06. Limit on declared point rows, including empty pixels in an organized PCD. |
 | `track_source_rows` | `false` | Record original zero-based file rows if source_index is absent. |
+
+## Filter a large PLY cloud by tiles (`input.cloud_tiled_radius`)
+
+Input / Point clouds
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Vertex-only binary little-endian PLY, up to 256 MiB. |
+| `output_path` | `""` | Optional new PLY file. Leave blank to report counts only. |
+| `scratch_directory` | `""` | Temporary index folder. Defaults to the system temp folder. |
+| `units` | `"m"` | `m`, `mm` Units for files without Dataflow metadata. |
+| `frame` | `"file"` | Coordinate frame for files without Dataflow metadata. |
+| `radius_m` | `0.01` | Value must be a finite number between 1e-09 and 1e+12. Inclusive Euclidean radius in meters. |
+| `minimum_neighbors` | `3` | Value must be a whole number between 1 and 249999. Required number of other rows. Coincident rows count separately. |
+| `tile_size_m` | `0.08` | Value must be a finite number between 2e-09 and 1e+16. Cubic tile edge in meters. Must be at least twice the radius. |
+| `max_source_rows` | `4000000` | Value must be a whole number between 1 and 1.6e+07. Limit on source rows, including nonfinite XYZ. |
+| `max_window_points` | `100000` | Value must be a whole number between 1 and 250000. Maximum points in the core tile and its radius halo. |
+| `max_tiles` | `250000` | Value must be a whole number between 1 and 1e+06. Maximum occupied core tiles to process. |
+| `max_index_mib` | `512` | Value must be a whole number between 1 and 4096. Maximum size of the temporary SQLite index, in MiB. |
 
 ## Load coded rig captures (`input.coded_rig_observations`)
 
