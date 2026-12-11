@@ -1,0 +1,40 @@
+{
+  "reference": "../../assets/showcase/visa-pcb2-0000.png",
+  "reference_sha256": "f0bde89a9c4adc33c69d601e00f1ad4bd2de5d4b224c0f62c13cbe26875aa196",
+  "crop_origin_xy": [
+    [
+      0,
+      0
+    ],
+    [
+      116,
+      9
+    ],
+    [
+      224,
+      18
+    ]
+  ],
+  "crop_size_wh": [
+    256,
+    296
+  ],
+  "capture_gains": [
+    1.0,
+    0.8,
+    0.65
+  ],
+  "anchor_index": 0,
+  "glare_rect_xywh": [
+    195,
+    118,
+    28,
+    64
+  ],
+  "glare_view_index": 0,
+  "sha256": {
+    "view_1.png": "48b9c85272ec2ff81012c115e547dcbdf04ce14607dd4366d1c6c663aea80abc",
+    "view_2.png": "0abf2d7996a27bf5e9a4b7cb35295d12b587c5bb588b666a7ecdff58f8e5c4eb",
+    "view_3.png": "7acc9158a11a097106f334a34df8f6db21b32666e626a6c1a84325ffa7623fa6"
+  }
+}

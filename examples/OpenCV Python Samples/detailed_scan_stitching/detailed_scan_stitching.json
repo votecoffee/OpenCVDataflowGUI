@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Detailed stitching of a PCB scan",
+      "position": [
+        0,
+        -275
+      ],
+      "description": "Adapted from OpenCV stitching_detailed.py (Apache-2.0). Photograph: VisA PCB2 normal 0000, Yang Zou et al. (ECCV 2022), CC BY 4.0. This project crops and darkens views and adds one synthetic glare spot. See the example README for sources.",
+      "parameters": {},
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load three overlapping PCB views",
+      "position": [
+        0,
+        120
+      ],
+      "description": "",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/view_1.png",
+          "assets/view_2.png",
+          "assets/view_3.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "batch",
+      "type": "flow.batch",
+      "name": "Collect all three views",
+      "position": [
+        325,
+        130
+      ],
+      "description": "",
+      "parameters": {
+        "size": 3,
+        "distinct_sources": false,
+        "max_pending": 64,
+        "max_bytes_mb": 128.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "item_1"
+      ],
+      "exposed_outputs": [
+        "group"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "raw",
+      "type": "cv.stitch_scan_sequence",
+      "name": "Raw stitch",
+      "position": [
+        660,
+        -110
+      ],
+      "description": "Use the first available sample at each pixel.",
+      "parameters": {
+        "motion_model": "translation",
+        "max_features": 1400,
+        "match_ratio": 0.75,
+        "max_descriptor_distance": 250.0,
+        "inlier_pixels": 2.0,
+        "min_inliers": 10,
+        "min_inlier_ratio": 0.4,
+        "max_scale_ratio": 1.15,
+        "max_rotation_degrees": 15.0,
+        "min_overlap_pixels": 64,
+        "loop_closure": false,
+        "max_loop_drift_pixels": 8.0,
+        "interpolation": "linear",
+        "blend": "prefer_first",
+        "feather_width": 32,
+        "multiband_backend": "float64",
+        "multiband_bands": 4,
+        "multiband_native_weights": "float32",
+        "seam_cost": "color_gradient",
+        "seam_resolution": "auto",
+        "seam_terminal_cost": 10000.0,
+        "seam_bad_region_penalty": 1000.0,
+        "exposure": "none",
+        "min_exposure_samples": 64,
+        "max_exposure_gain": 2.0,
+        "max_exposure_offset_fraction": 0.25
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "views"
+      ],
+      "exposed_outputs": [
+        "image",
+        "coverage",
+        "overlap",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "seam",
+      "type": "cv.stitch_scan_sequence",
+      "name": "Exposure correction and graph-cut seams",
+      "position": [
+        660,
+        170
+      ],
+      "description": "Estimate brightness gains and choose source pixels with a content-aware seam.",
+      "parameters": {
+        "motion_model": "translation",
+        "max_features": 1400,
+        "match_ratio": 0.75,
+        "max_descriptor_distance": 250.0,
+        "inlier_pixels": 2.0,
+        "min_inliers": 10,
+        "min_inlier_ratio": 0.4,
+        "max_scale_ratio": 1.15,
+        "max_rotation_degrees": 15.0,
+        "min_overlap_pixels": 64,
+        "loop_closure": false,
+        "max_loop_drift_pixels": 8.0,
+        "interpolation": "linear",
+        "blend": "graph_cut",
+        "feather_width": 32,
+        "multiband_backend": "float64",
+        "multiband_bands": 4,
+        "multiband_native_weights": "float32",
+        "seam_cost": "color_gradient",
+        "seam_resolution": "auto",
+        "seam_terminal_cost": 10000.0,
+        "seam_bad_region_penalty": 1000.0,
+        "exposure": "gain",
+        "min_exposure_samples": 64,
+        "max_exposure_gain": 2.0,
+        "max_exposure_offset_fraction": 0.25
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "views"
+      ],
+      "exposed_outputs": [
+        "image",
+        "coverage",
+        "overlap",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "bands",
+      "type": "cv.stitch_scan_sequence",
+      "name": "Exposure correction and multiband blend",
+      "position": [
+        660,
+        450
+      ],
+      "description": "Estimate the same gains and combine aligned pixels with four pyramid reductions.",
+      "parameters": {
+        "motion_model": "translation",
+        "max_features": 1400,
+        "match_ratio": 0.75,
+        "max_descriptor_distance": 250.0,
+        "inlier_pixels": 2.0,
+        "min_inliers": 10,
+        "min_inlier_ratio": 0.4,
+        "max_scale_ratio": 1.15,
+        "max_rotation_degrees": 15.0,
+        "min_overlap_pixels": 64,
+        "loop_closure": false,
+        "max_loop_drift_pixels": 8.0,
+        "interpolation": "linear",
+        "blend": "multiband",
+        "feather_width": 32,
+        "multiband_backend": "float64",
+        "multiband_bands": 4,
+        "multiband_native_weights": "float32",
+        "seam_cost": "color_gradient",
+        "seam_resolution": "auto",
+        "seam_terminal_cost": 10000.0,
+        "seam_bad_region_penalty": 1000.0,
+        "exposure": "gain",
+        "min_exposure_samples": 64,
+        "max_exposure_gain": 2.0,
+        "max_exposure_offset_fraction": 0.25
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "views"
+      ],
+      "exposed_outputs": [
+        "image",
+        "coverage",
+        "overlap",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "batch",
+      "input": "item_1"
+    },
+    {
+      "source": "batch",
+      "output": "group",
+      "target": "raw",
+      "input": "views"
+    },
+    {
+      "source": "batch",
+      "output": "group",
+      "target": "seam",
+      "input": "views"
+    },
+    {
+      "source": "batch",
+      "output": "group",
+      "target": "bands",
+      "input": "views"
+    }
+  ]
+}

@@ -86,5 +86,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Select texture by grain direction](directional_texture/README.md) | Segment one grain orientation and reject crosshatching and flat patches. |
 | [Compare three RGB-D odometry modes](rgbd_odometry/README.md) | Recover a known camera move, then reproject the reference depth and inspect the colored point cloud. |
 | [Outline stable intensity regions in a moving label](mser_video_replay/README.md) | Replay bright and dark markings and compare convex hulls with boxes. |
+| [Compare seams and exposure in a PCB mosaic](detailed_scan_stitching/README.md) | Compare raw, graph-cut and multiband stitching across brightness changes and simulated glare. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.
