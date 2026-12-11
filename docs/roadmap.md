@@ -433,6 +433,16 @@ suppresses nearby duplicate poses. The cluttered fixture recovers two known
 instances and changes their order relative to native voting. Public 3D
 coverage reaches **92/131 (70.2%)**.
 
+**Registered scan merging and TSDF qualification (S3-92–S3-95)** completes
+four public checklist items. [Registered scan merging](<../examples/custom tools/cloud_scan_merge/README.md>)
+combines views in a shared metric frame and preserves per-scan row provenance
+and inspection attributes. The previously published [ColorTSDF and target
+raycast](<../examples/opencv tools/colored_tsdf_fusion/README.md>) and
+[bounded HashTSDF](<../examples/opencv tools/hash_tsdf_growth/README.md>)
+were rechecked on the supported build. The fixtures cover known paint and
+depth, a different camera view, and rejection before a scan exceeds the
+growth budget. Public 3D coverage reaches **96/131 (73.3%)**.
+
 **Multi-output super-resolution (S2-58)** adds `ml.super_resolution_multi` using
 the unchanged pinned Apache-2 LapSRN x8 export. One Classic CPU named DNN forward
 delivers requested 2×/4×/8× heads. Ordered two/three-image groups, per-scale ports
@@ -4321,7 +4331,7 @@ testable inspection workflows.
 | --- | --- | --- | --- |
 | 1 | [OpenCV core and baseline 2D](https://github.com/votecoffee/OpenCVDataflowGUI/issues/17) | **175/175 complete (100%)** on the public checklist. Floating-point EXR and TIFF have cross-reader qualification (S1-125). The optional [native LK bridge](optical-flow-pyramid-audit.md) qualifies reusable image and derivative pyramids (S1-155). | Common inspection workflows run headlessly with examples and validated parameter, pixel-depth, selection and coordinate contracts. Use the binding inventory to evaluate candidate APIs. |
 | 2 | [ML and DNN](https://github.com/votecoffee/OpenCVDataflowGUI/issues/15) | **62/62 complete (100%)** within the tracked checklist. The final item qualifies trained MIT SuperPoint v6 extraction and planar LightGlue matching on controlled CPU examples. | Versioned model and preprocessing fixtures reproduce CPU results. Measure accelerator support on each backend used. |
-| 3 | 3D and calibrated geometry | **92/131 complete (70.2%)** on the public checklist. Metric depth, RGB-D view warping, and point-cloud processing, OBJ interchange, mesh projection, dimensional comparison and registration quality (S3-73–S3-91) join the calibrated stereo, rig, pose and reconstruction workflows. Next qualify registered scan merging and color TSDF reconstruction in [milestone 6](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/6). Continue offline hand-eye work in [milestone 2](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/2). | Held-out targets meet declared geometric tolerances. Recorded sequences demonstrate frame, unit and memory bounds. Live robot pose exchange follows offline geometry and acquisition timestamp validation. |
+| 3 | 3D and calibrated geometry | **96/131 complete (73.3%)** on the public checklist. Metric depth, RGB-D view warping, and point-cloud processing, OBJ interchange, mesh projection, dimensional comparison, registration, scan merging and volumetric reconstruction (S3-73–S3-95) join the calibrated stereo, rig, pose and reconstruction workflows. Next qualify organized binary PCD interchange and meshing from an organized depth grid in [milestone 6](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/6). Continue offline hand-eye work in [milestone 2](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/2). | Held-out targets meet declared geometric tolerances. Recorded sequences demonstrate frame, unit and memory bounds. Live robot pose exchange follows offline geometry and acquisition timestamp validation. |
 | 4 | Contrib expansion | Select extra-module tools by workflow value, starting with segmentation, texture, restoration and specialized feature or motion methods from the [coverage backlog](opencv-coverage.md). | Each selected tool has a qualified Python path on a supported build and ships with a CPU fixture, example and documented limits. |
 | 5 | Application-specific ToolBlocks | Package reusable tray orientation, conveyor pick selection, depth-assisted bin picking, surface and bead inspection, OCR/code grading, color checks and robot-frame measurements. | Each package has documented ports and calibration assumptions, known-good and known-bad validation sets, and repeatable ticket verdicts and reasons. Hardware-dependent acceptance is tracked separately. |
 

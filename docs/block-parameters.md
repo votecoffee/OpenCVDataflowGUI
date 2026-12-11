@@ -328,6 +328,39 @@ Inputs: `cloud` (cloud).
 
 No configurable algorithm parameters.
 
+## Merge registered point-cloud scans (`3d.cloud_merge`)
+
+3D vision / Point clouds
+
+Inputs: `cloud_1` (cloud, optional), `pose_1` (data, optional), `cloud_2` (cloud, optional), `pose_2` (data, optional), `cloud_3` (cloud, optional), `pose_3` (data, optional), `cloud_4` (cloud, optional), `pose_4` (data, optional), `scans` (any, optional).
+
+Input `cloud_1` — Metric cloud to merge. Earlier ports have priority in overlap.
+
+Input `cloud_2` — Metric cloud to merge. Earlier ports have priority in overlap.
+
+Input `cloud_3` — Metric cloud to merge. Earlier ports have priority in overlap.
+
+Input `cloud_4` — Metric cloud to merge. Earlier ports have priority in overlap.
+
+Input `pose_1` — Rigid source-to-target pose for the associated cloud, in m or mm.
+
+Input `pose_2` — Rigid source-to-target pose for the associated cloud, in m or mm.
+
+Input `pose_3` — Rigid source-to-target pose for the associated cloud, in m or mm.
+
+Input `pose_4` — Rigid source-to-target pose for the associated cloud, in m or mm.
+
+Input `scans` — Alternative input with 2–64 grouped metric clouds already in one named frame.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `target_frame` | `""` | Named output frame. Blank uses the first scan or its pose target. |
+| `output_units` | `"m"` | `m`, `mm` Metric units used in the emitted point cloud. |
+| `merge_mode` | `"append"` | `append`, `prefer_earlier` Append all points or drop later points near earlier retained scans. |
+| `overlap_radius_m` | `0.001` | Value must be a finite number between 1e-12 and 1e+20. Inclusive Euclidean distance in meters for overlap suppression. |
+| `attribute_policy` | `"common"` | `common`, `require_matching` Keep common RGB and normals plus available scalar columns, or require matching inputs. |
+| `max_input_points` | `250000` | Value must be a whole number between 1 and 1e+06. Combined point budget before allocation or overlap suppression. |
+
 ## Fit point-cloud plane or sphere (`3d.cloud_model_fit`)
 
 3D vision / Point clouds
@@ -735,6 +768,16 @@ Input `region` — Optional image-space region on the estimate grid.
 | `confidence_cutoff` | `0.5` | Value must be a finite number between 0 and 1. Split evaluated values below this confidence and at or above it. |
 | `preview_max_px` | `4.0` | Value must be a finite number at least 1e-06. Error magnitude that saturates the color preview, in disparity pixels. |
 
+## Extract posed depth frames (`3d.extract_posed_depth`)
+
+3D vision / RGB-D
+
+Inputs: `views` (any).
+
+Input `views` — One packed posed RGB-D view or an ordered batch of packed views.
+
+No configurable algorithm parameters.
+
 ## Fill small depth holes (`3d.fill_depth_holes`)
 
 3D vision / Depth
@@ -1123,6 +1166,22 @@ Input `observations` — Batch or list of ChArUco observations of one board and 
 | `fix_p2` | `false` | Hold coefficient p2 at zero. |
 | `minimum_views` | `3` | Value must be a whole number between 3 and 64. Smallest accepted number of fitted views, including after exclusions. |
 | `view_policy` | `"require_all"` | `require_all`, `allow_subset` Require every view or accept those that pass initialization. |
+
+## Pack posed RGB-D view (`3d.pack_posed_rgbd`)
+
+3D vision / RGB-D
+
+Inputs: `color` (image), `depth` (depth), `pose` (data), `confidence` (image, optional).
+
+Input `color` — Color aligned to the depth grid.
+
+Input `depth` — Registered metric camera Z.
+
+Input `pose` — Rigid pose mapping the camera to the world frame.
+
+Input `confidence` — Optional confidence plane, float [0,1] or unsigned integer full scale.
+
+No configurable algorithm parameters.
 
 ## Decode absolute phase-shift coordinates (`3d.phase_shift_decode`)
 
@@ -1828,11 +1887,46 @@ Inputs: `points_left` (data), `points_right` (data), `projection_left` (data), `
 | `max_reprojection_error` | `3.0` |  |
 | `positive_depth` | `true` |  |
 
+## Fuse posed RGB-D frames (ColorTSDF) (`3d.tsdf_color`)
+
+3D vision / Volumetric reconstruction
+
+Inputs: `views` (any), `camera` (data), `target_camera` (data, optional), `target_pose` (data, optional).
+
+Input `views` — One packed posed RGB-D view or a group of up to 64 packed views.
+
+Input `camera` — Common undistorted pinhole intrinsics for the registered optical grid.
+
+Input `target_camera` — Undistorted pinhole intrinsics and raster size for the requested view.
+
+Input `target_pose` — Rigid target-camera-to-world transform in meters or millimeters.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `resolution` | `[64, 64, 64]` | Fixed XYZ volume dimensions. Each dimension must be a multiple of eight. |
+| `volume_origin_m` | `[-0.64, -0.64, 0.5]` | Minimum corner of the volume in the world frame, in meters. |
+| `voxel_size_m` | `0.02` | Value must be a finite number between 1e-05 and 100. Metric voxel edge length. |
+| `truncation_m` | `0.06` | Value must be a finite number between 1e-05 and 100. Signed-distance band in meters. |
+| `max_weight` | `64` | Value must be a whole number between 1 and 255. Cap on the native running TSDF observation weight. |
+| `max_depth_m` | `5.0` | Value must be a finite number between 0.001 and 10000. Discard observations past this camera Z in meters. |
+| `input_units` | `"m"` | `m`, `mm` Physical units of untagged depth. |
+| `units_per_sample` | `0.001` | Value must be a finite number between 1e-09 and 1000. Physical units per raw uint16 depth sample. |
+| `sample_step` | `1` | Value must be a whole number between 1 and 256. Keep every nth extracted point in XYZ order. |
+| `max_points` | `200000` | Value must be a whole number between 1 and 2e+06. Maximum colored points after sampling. |
+| `raycast_step_factor` | `0.25` | Value must be a finite number between 0.001 and 1. Native ray-march step as a fraction of the truncation distance. |
+| `grid_policy` | `"shared_root"` | `shared_root`, `calibrated_grid` Require compatible provenance or explicitly assert calibrated alignment. |
+| `minimum_confidence` | `0.0` | Value must be a finite number between 0 and 1. Discard zero confidence and values below this threshold. |
+| `maximum_workspace_mib` | `192` | Value must be a whole number between 1 and 512. Budget for native volume, extraction and frame workspace. |
+
 ## Fuse posed depth frames (TSDF) (`3d.tsdf_fuse`)
 
 3D vision / Volumetric reconstruction
 
-Inputs: `depth` (depth, optional), `frames` (any, optional), `poses` (data), `camera` (data).
+Inputs: `depth` (depth, optional), `frames` (any, optional), `poses` (data), `camera` (data), `target_camera` (data, optional), `target_pose` (data, optional).
+
+Input `target_camera` — Undistorted pinhole intrinsics and raster size for the requested view.
+
+Input `target_pose` — Rigid target-camera-to-world transform in meters or millimeters.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
@@ -1847,6 +1941,38 @@ Inputs: `depth` (depth, optional), `frames` (any, optional), `poses` (data), `ca
 | `units_per_sample` | `0.001` |  |
 | `sample_step` | `1` |  |
 | `max_points` | `200000` |  |
+
+## Fuse depth into a bounded HashTSDF (`3d.tsdf_hash`)
+
+3D vision / Volumetric reconstruction
+
+Inputs: `depth` (depth, optional), `frames` (any, optional), `poses` (data, optional), `camera` (data).
+
+Input `depth` — Single depth frame, or connect a group to Frames.
+
+Input `frames` — Ordered group of aligned metric depth frames with one pose per frame.
+
+Input `poses` — One camera-to-world pose per depth frame. Overrides the saved poses.
+
+Input `camera` — Common undistorted pinhole intrinsics.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `camera_poses` | `[]` | Saved pose records in capture order if the Poses connector is unwired. |
+| `growth_mode` | `"bounded"` | `bounded`, `seed_only` Allow bounded growth or freeze allocations after the first accepted frame. |
+| `block_resolution` | `"8"` | `8`, `16` Voxels on each edge of a native hash block. |
+| `block_limit` | `512` | Value must be a whole number between 1 and 8192. Maximum number of conservatively reserved blocks. |
+| `maximum_workspace_mib` | `192` | Value must be a whole number between 1 and 512. Budget for native pool, extraction and depth workspace. |
+| `voxel_size_m` | `0.02` | Value must be a finite number between 1e-05 and 10. Metric voxel edge length. |
+| `volume_origin_m` | `[-0.64, -0.64, 0.5]` | World XYZ of the block-grid origin in meters. |
+| `truncation_m` | `0.06` | Value must be a finite number between 1e-05 and 10. Native integration band in meters. |
+| `max_weight` | `32` | Value must be a whole number between 1 and 255. Native observation weight saturation. |
+| `max_depth_m` | `5.0` | Value must be a finite number between 0.001 and 1000. Exclude camera depths beyond this range before allocation. |
+| `surface_tolerance_m` | `0.025` | Value must be a finite number between 1e-06 and 10. Maximum camera Z difference for a supported surface point. |
+| `input_units` | `"m"` | `m`, `mm` Units for untagged depth. |
+| `units_per_sample` | `0.001` | Value must be a finite number between 1e-09 and 1000. Physical units per untagged uint16 depth count. |
+| `sample_step` | `1` | Value must be a whole number between 1 and 256. Keep every nth supported point in sorted XYZ order. |
+| `max_points` | `200000` | Value must be a whole number between 1 and 2e+06. Maximum cloud size after sampling. |
 
 ## Fuse posed depth into a mesh (`3d.tsdf_mesh`)
 

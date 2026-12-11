@@ -580,6 +580,12 @@ available in Debug and Balanced.
   quality threshold, and passes curvature in the same row order as the
   accepted cloud. Source diagnostics retain all row positions.
   [Surface quality example](<../examples/custom tools/cloud_surface_quality/README.md>)
+- **Merge registered point-cloud scans** combines posed scans in one metric
+  frame, rotates normals, and keeps available inspection scalars and source
+  identities. Append retains every measurement. Prefer earlier suppresses
+  later rows near retained rows from earlier scans. Optional provenance
+  records source pixels, individual capture tickets and output row spans.
+  [Registered scan merge example](<../examples/custom tools/cloud_scan_merge/README.md>)
 - **Measure point cloud** reports bounds, extent, centroid and PCA axes.
 - **Compare point-cloud dimensions** checks measured and reference points
   in both directions within a metric correspondence radius. It accepts
@@ -641,6 +647,15 @@ pixels. The coverage mask is available in every mode.
 [Calibrated mesh projection example](<../examples/opencv tools/mesh_projection/README.md>)
 
 ## Motion, fusion and structured light
+
+**ColorTSDF** integrates registered RGB-D with camera-to-world poses and can
+exclude low-confidence depth before native fusion. **Target camera** and
+**Target pose** render a separate calibrated view with optical-axis depth,
+target-frame normals and validity. Rendered RGB is available from ColorTSDF.
+**HashTSDF** admits a conservative block reservation per frame and can limit
+growth to the region reserved by the first view.
+[Color fusion and raycast](<../examples/opencv tools/colored_tsdf_fusion/README.md>) ·
+[Bounded HashTSDF growth](<../examples/opencv tools/hash_tsdf_growth/README.md>)
 
 **RGB-D frame odometry** wraps OpenCV 5 `ptcloud` two-frame motion with depth,
 RGB or joint RGB-D modes. Supply matched intrinsics for both frames and, for

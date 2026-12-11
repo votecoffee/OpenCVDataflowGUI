@@ -236,6 +236,7 @@ _NATIVE_NAMES = {
     "input.simpleitk_dicom_series": ("DICOM", "GDCM", "medical series", "DICOM slices"),
     "3d.tsdf_mesh": ("TSDF", "marching cubes", "surface reconstruction"),
     "3d.cloud_compare": ("dimensional comparison", "cloud deviation", "point to plane", "overlap"),
+    "3d.cloud_merge": ("scan merge", "registered views", "duplicate suppression", "provenance"),
     "3d.cloud_project": ("projectPoints", "z-buffer", "occlusion"),
     "3d.scan_mesh_compare": ("scan to mesh", "closest triangle", "surface deviation"),
     "3d.mesh_project": ("triangleRasterize", "triangleRasterizeColor", "triangleRasterizeDepth"),

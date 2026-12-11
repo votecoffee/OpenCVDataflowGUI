@@ -68,3 +68,6 @@ measured defects from differences in scan coverage.
 
 [Scan-to-mesh comparison](scan_mesh_comparison/README.md) distinguishes signed
 surface deviations, open boundaries and points beyond the search radius.
+
+[Registered scan merging](cloud_scan_merge/README.md) combines three posed clouds
+and tests cross-scan overlap suppression and provenance.
