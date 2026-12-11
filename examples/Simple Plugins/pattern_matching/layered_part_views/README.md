@@ -61,9 +61,10 @@ Open [capture_coverage_project.json](capture_coverage_project.json) and
 open the trainer on **Four teaching angles**. On **Train**, select
 **Check capture coverage…**. The tool fits each aligned crop both with
 its own edge tracks included and with them left out. The ±9° crops still
-fit when omitted. The +23° crop drops below the 0.55 cutoff when left out.
-Select that row to compare the overlays and see which learned limits it
-reaches. The report includes the shift from the placed datum.
+fit when omitted. The left-out +23° crop scores about 0.63 with a datum
+shift of about 3.5 px. Its fixed-datum fit scores about 0.44 against the
+0.55 cutoff. Select that row to compare the overlays and see which
+learned limits it reaches.
 
 **At taught pose** scores the left-out capture with its teaching alignment
 held fixed. Select **Show left-out fit at taught pose** to compare that
@@ -76,6 +77,11 @@ Open [parallax_project.json](parallax_project.json) and select **Run once**.
 single trained edge set. Open **Results** to see its fitted projections, found
 and missing edges, and datum pose. The next input is blank and yields zero
 matches. The other matcher shows the historical captured-view fit.
+
+When a deformation coordinate reaches its learned limit, the matcher
+holds it there for steps that would push it outward and solves with the
+remaining coordinates. Apply the same recipe to the held-out images to
+see the fits and any reached limits.
 
 To try a teaching-alignment check, open the trainer on **One parallax edge
 model** and load `assets/interpolation-tray.png` in **Inspect**. Enter
