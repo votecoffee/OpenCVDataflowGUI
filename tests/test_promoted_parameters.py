@@ -1,0 +1,255 @@
+"""Public ToolBlock settings in the runner, persisted project, API and editor."""
+
+import copy
+
+import numpy as np
+import pytest
+from PySide6.QtWidgets import QComboBox, QDialog, QMessageBox
+
+from opencv_dataflow.app import MainWindow
+from opencv_dataflow.assistant_api import ProjectSession
+from opencv_dataflow.block_xml import load_block_xml, save_block_xml
+from opencv_dataflow.blocks import builtin_registry
+from opencv_dataflow.core import Block, Graph
+from opencv_dataflow.examples import parallel_parts_graph
+from opencv_dataflow.parameter_validation import ValidationError
+from opencv_dataflow.program_documentation import render_program_documentation
+from opencv_dataflow.recipes import reference
+from opencv_dataflow.toolblock_editor import InterfaceDialog
+from opencv_dataflow.toolblocks import Binding, ParameterBinding, ToolBlock, encapsulate
+
+
+def threshold_tool(registry):
+    graph = Graph()
+    leaf = graph.add(
+        registry.create("cv.threshold", block_id="threshold", parameters={"value": 90})
+    )
+    tool = ToolBlock(
+        graph,
+        {"image": Binding(leaf.id, "image"), "wired_threshold": Binding(leaf.id, "value")},
+        {"image": Binding(leaf.id, "image"), "used": Binding(leaf.id, "threshold")},
+        parameter_bindings={
+            "cutoff": ParameterBinding(leaf.id, "value"),
+            "method": ParameterBinding(leaf.id, "mode"),
+            "invert": ParameterBinding(leaf.id, "invert"),
+        },
+        parameters={"cutoff": 145},
+    )
+    return tool, leaf
+
+
+def test_promoted_values_follow_child_recipe_and_wired_precedence(monkeypatch):
+    tool, leaf = threshold_tool(builtin_registry())
+    image = np.array([[20, 100, 160, 250]], np.uint8)
+    configured = leaf.parameters
+
+    assert tool.execute({"image": image}).outputs["used"] == 145
+    assert tool.parameter_choices["method"] == leaf.parameter_choices["mode"]
+    assert tool.parameter_ranges["cutoff"] == leaf.parameter_ranges["value"]
+    assert leaf.parameters is configured and leaf.parameters["value"] == 90
+
+    recipe = tool.graph.recipes.put("Production", {"threshold": 180})
+    tool.graph.recipes.activate(reference(recipe), project_default=True)
+    leaf.recipe_bindings = {"value": "settings.threshold"}
+    assert tool.execute({"image": image}).outputs["used"] == 180
+    assert leaf.last_recipe_parameters == {"value": 180}
+    assert tool.execute({"image": image, "wired_threshold": 55}).outputs["used"] == 55
+    assert tool.parameters["cutoff"] == 145 and leaf.parameters is configured
+
+    def fail(_values):
+        raise RuntimeError("fixture failure")
+
+    monkeypatch.setattr(leaf, "process", fail)
+    assert tool.execute({"image": image}) is None
+    assert tool.state == "error" and "fixture failure" in tool.error
+    assert leaf.parameters is configured and tool.parameters["cutoff"] == 145
+    tool.close()
+
+
+def test_promoted_parameter_types_and_cross_field_errors_are_named():
+    tool, _ = threshold_tool(builtin_registry())
+    with pytest.raises(ValidationError) as wrong_type:
+        tool.validate_parameters({**tool.parameters, "cutoff": True})
+    assert wrong_type.value.fields == ("cutoff",)
+    with pytest.raises(ValidationError) as cross_field:
+        tool.validate_parameters({**tool.parameters, "method": "trunc", "invert": True})
+    assert set(cross_field.value.fields) == {"method", "invert"}
+    tool.close()
+
+
+def test_parameter_binding_rename_and_nested_grouping_preserve_outer_value():
+    registry = builtin_registry()
+    inner, leaf = threshold_tool(registry)
+    middle = Graph()
+    middle.add(inner)
+    outer = ToolBlock(
+        middle,
+        {"image": Binding(inner.id, "image")},
+        {"used": Binding(inner.id, "used")},
+        parameter_bindings={"final_cutoff": ParameterBinding(inner.id, "cutoff")},
+        parameters={"final_cutoff": 190},
+    )
+    with pytest.raises(ValueError, match="enclosing promotion"):
+        inner.update_interface(
+            inner.input_bindings, inner.output_bindings, middle, outer, parameter_bindings={}
+        )
+    renamed = {**inner.parameter_bindings, "threshold_value": inner.parameter_bindings["cutoff"]}
+    del renamed["cutoff"]
+    inner.update_interface(
+        inner.input_bindings, inner.output_bindings, middle, outer, parameter_bindings=renamed
+    )
+    assert outer.parameter_bindings["final_cutoff"] == ParameterBinding(inner.id, "threshold_value")
+    assert inner.parameters["threshold_value"] == 145
+
+    child = encapsulate(inner.graph, [leaf.id], "Threshold stage", registry, inner)
+    binding = ParameterBinding(child.id, "threshold_value")
+    assert inner.parameter_bindings["threshold_value"] == binding
+    assert child.parameter_bindings["threshold_value"] == ParameterBinding(leaf.id, "value")
+    image = np.zeros((4, 4), np.uint8)
+    assert outer.execute({"image": image}).outputs["used"] == 190
+    assert child.parameters["threshold_value"] == 90 and inner.parameters["threshold_value"] == 145
+    outer.close()
+
+
+def test_promoted_settings_roundtrip_through_package_project_api_and_xml(tmp_path):
+    registry = builtin_registry()
+    tool, leaf = threshold_tool(registry)
+    package = tmp_path / "threshold.toolblock.json"
+    tool.export(package)
+    assert tool.definition()["toolblock_version"] == 2
+    a = ToolBlock.read(package, registry)
+    b = ToolBlock.read(package, registry)
+    a.parameters["cutoff"] = 170
+    assert b.parameters["cutoff"] == 145
+    assert a.graph.blocks[leaf.id].parameters["value"] == 90
+
+    project = Graph()
+    project.add(a)
+    path = tmp_path / "inspection.json"
+    project.save(path)
+    malformed = copy.deepcopy(project.to_dict())
+    malformed["blocks"][0]["toolblock"]["toolblock_version"] = 1
+    with pytest.raises(ValueError, match="require ToolBlock version 2"):
+        Graph.from_dict(malformed, registry)
+
+    with ProjectSession.open(path, registry) as session:
+        public = session.inspect()["ports"][0]["promoted_parameters"]
+        assert public["cutoff"]["binding"] == {"block": leaf.id, "parameter": "value"}
+        assert public["method"]["choices"] == list(tool.parameter_choices["method"])
+        session.apply([{"op": "update", "id": a.id, "fields": {"parameters": {"cutoff": 205}}}])
+        assert session.graph.blocks[a.id].parameters["cutoff"] == 205
+        assert session.graph.blocks[a.id].graph.blocks[leaf.id].parameters["value"] == 90
+        preset = tmp_path / "threshold.core.toolblock.xml"
+        save_block_xml(session.graph.blocks[a.id], preset)
+        loaded = load_block_xml(project, a.id, preset, registry)
+        assert loaded.parameters["cutoff"] == 205
+        assert loaded.parameter_bindings == a.parameter_bindings
+        documentation = render_program_documentation(project, "Inspection")
+        assert "Promoted parameters" in documentation and "Threshold.value" in documentation
+    project.close()
+    a.close()
+    b.close()
+    tool.close()
+
+
+def test_editor_promotes_typed_settings_and_restores_them(app, monkeypatch):
+    window = MainWindow()
+    graph = window.graph
+    child = next(b for b in graph.blocks.values() if b.type_id == "cv.gaussian_blur")
+    tool = encapsulate(graph, [child.id], "Preprocess", window.registry)
+    window.scene.rebuild(tool.id)
+    window.mark_dirty()
+
+    dialog = InterfaceDialog(tool, graph)
+    dialog.add_terminal("parameters", "blur_size", ParameterBinding(child.id, "kernel"))
+    dialog.add_terminal("parameters", "border_mode", ParameterBinding(child.id, "border"))
+    dialog.apply()
+    assert dialog.result() == QDialog.DialogCode.Accepted
+    window.scene.rebuild(tool.id)
+    window.mark_dirty()
+
+    field = window.inspector.fields["blur_size"]
+    border = window.inspector.fields["border_mode"]
+    assert isinstance(border, QComboBox) and border.findText("replicate") >= 0
+    field.setText("4")
+    assert not window.inspector.apply() and "odd" in field.toolTip()
+    field.setText("7")
+    border.setCurrentText("replicate")
+    assert window.inspector.apply()
+    assert tool.parameters == {"blur_size": 7, "border_mode": "replicate"}
+    assert tool.graph.blocks[child.id].parameters["kernel"] == 5
+
+    window.replace_graph(Graph.from_dict(graph.to_dict(), window.registry))
+    restored = window.graph.blocks[tool.id]
+    assert restored.parameters == {"blur_size": 7, "border_mode": "replicate"}
+    window.enter_toolblock(restored)
+    window.scene.nodes[child.id].setSelected(True)
+    assert "Preprocess / blur_size" in window.inspector.fields["kernel"].toolTip()
+    warnings = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: warnings.append(args[-1]))
+    window.scene.delete_selected()
+    assert child.id in window.graph.blocks and "blur_size" in warnings[0]
+    window.dirty = False
+    window.close()
+
+
+def test_parallel_inspection_clones_the_saved_promoted_template():
+    registry = builtin_registry()
+    graph = parallel_parts_graph(registry)
+    block = next(b for b in graph.blocks.values() if b.type_id == "flow.inspect_each")
+    tool = block.inspection
+    tool.update_interface(
+        tool.input_bindings,
+        tool.output_bindings,
+        graph,
+        parameter_bindings={"blob_count": ParameterBinding("part_blobs", "expected_count")},
+    )
+    tool.parameters["blob_count"] = 2
+    restored = Graph.from_dict(graph.to_dict(), registry)
+    restored.run()
+    result = restored.blocks[block.id].last_result
+    assert result is not None, restored.blocks[block.id].error
+    assert result.outputs["pass_count"] == 0 and result.outputs["fail_count"] == 25
+    assert tool.graph.blocks["part_blobs"].parameters["expected_count"] == 1
+    graph.close()
+    restored.close()
+
+
+def test_save_as_preserves_public_aliases_named_like_project_path_fields(tmp_path):
+    class Labels(Block):
+        type_id = "custom.labels"
+        defaults = {"style": "project", "primary": "part A", "secondary": "part B"}
+
+    registry = builtin_registry()
+    registry.register(Labels)
+    inner = Graph()
+    child = inner.add(registry.create(Labels.type_id))
+    tool = ToolBlock(
+        inner,
+        {},
+        {},
+        parameter_bindings={
+            "path_base": ParameterBinding(child.id, "style"),
+            "path": ParameterBinding(child.id, "primary"),
+            "recipe_path": ParameterBinding(child.id, "secondary"),
+        },
+    )
+    graph = Graph()
+    graph.add(tool)
+    graph.bind_project_dir(tmp_path)
+    new = tmp_path / "new"
+    new.mkdir()
+    path = new / "job.json"
+    graph.save(path)
+    restored = Graph.load(path, registry)
+    assert (
+        restored.blocks[tool.id].parameters
+        == tool.parameters
+        == {
+            "path_base": "project",
+            "path": "part A",
+            "recipe_path": "part B",
+        }
+    )
+    graph.close()
+    restored.close()

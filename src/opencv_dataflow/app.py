@@ -591,7 +591,9 @@ class Inspector(QWidget):
                 field.hide()
                 button.clicked.connect(self.choose_result_graphics)
                 self.form.addRow("Graphic layers", button)
-            elif key in ("path", "model_path", "range_path", "weights_path", "vocabulary_path"):
+            elif not isinstance(block, ToolBlock) and key in (
+                "path", "model_path", "range_path", "weights_path", "vocabulary_path"
+            ):
                 row = QWidget()
                 row_layout = QHBoxLayout(row)
                 row_layout.setContentsMargins(0, 0, 0, 0)
@@ -1041,6 +1043,12 @@ class Inspector(QWidget):
         self.validation_label.setVisible(bool(message))
         if self.block is None:
             return
+        owner = self.window.graph_stack[-1][1] if self.window.graph_stack else None
+        promoted = {
+            binding.parameter: name
+            for name, binding in owner.parameter_bindings.items()
+            if binding.block == self.block.id
+        } if owner is not None else {}
         for key, field in self.fields.items():
             invalid = key in keys
             field.setStyleSheet("border: 1px solid #ffac70;" if invalid else "")
@@ -1049,7 +1057,8 @@ class Inspector(QWidget):
             detail = f"Value must be {limits.describe()}." if limits else ""
             if invalid:
                 detail = message
-            field.setToolTip("\n".join(part for part in (help_text, detail) if part))
+            public = f"Default from {owner.name} / {promoted[key]}." if key in promoted else ""
+            field.setToolTip("\n".join(part for part in (help_text, detail, public) if part))
         if self.kernel_parameters:
             invalid = any(key in self.kernel_parameters for key in keys)
             self.kernel_button.setStyleSheet("border: 1px solid #ffac70;" if invalid else "")
@@ -2354,6 +2363,7 @@ class MainWindow(QMainWindow):
         )
         self.branch_workers_choice.blockSignals(False)
         self.scene.graph = graph
+        self.scene.toolblock_owner = self.graph_stack[-1][1] if self.graph_stack else None
         self.inspector.select(None)
         self.scene.rebuild(selected)
         self.update_navigation()

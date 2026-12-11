@@ -152,6 +152,11 @@ The API does not maintain a second set of scheduler or conversion rules.
 `program` configures first-run startup, per-cycle Before/After run, shutdown
 scripts, initial JSON variables, owned service commands and Save As assets. See
 [program lifecycle](../../../docs/program-lifecycle.md) for the schema and API.
+When a ToolBlock has promoted settings, `inspect` includes
+`promoted_parameters` in that block's port entry, with the child binding,
+default, choices and value constraints. Update those public values on
+the ToolBlock using an `update` operation with `fields.parameters`.
+
 Inspect/validate/apply/save do not execute hooks or launch services. Explicit run
 does so when extensions are enabled. Python sessions retain services until
 `close()`; CLI receipts include final shutdown activity and program status.

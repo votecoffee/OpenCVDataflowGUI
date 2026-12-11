@@ -29,6 +29,20 @@ execution, and outputs.
 
 ![Nested ToolBlock editing](images/toolblock-editor.png)
 
+## Promote a child setting
+
+Open **Public terminals** on a ToolBlock, then select **Promote parameter**.
+Name the public setting and select its child parameter. Set the value on
+the outer block using the child's input control, choices and validation.
+Export a configured instance to use its public values as the defaults for a
+new import.
+
+Each instance keeps its own values. During execution they supply defaults
+to the child blocks. Active child recipes and wired values retain their
+usual precedence. To rename a promoted setting, keep its target binding.
+Remove a promotion before deleting its child or changing that child to an
+incompatible configuration.
+
 ## Class structure
 
 ```text
@@ -43,6 +57,7 @@ Block
         graph: Graph containing Block instances
         input_bindings: public name -> Binding(child id, input name)
         output_bindings: public name -> Binding(child id, output name)
+        parameter_bindings: public name -> ParameterBinding(child id, parameter name)
         definition / export / from_definition
 ```
 
@@ -64,7 +79,9 @@ that binding in Public terminals before the job can be saved or run.
 Definitions and embedded projects contain JSON configuration only. Import creates
 independent graph instances; native resources and prior execution histories are not
 copied. Library entries are session snapshots, not shared live definitions, and
-there is no automatic update propagation. Versioned shared libraries, parameter
-promotion, explicit boundary nodes, and an operator job manager are future work.
+there is no automatic update propagation. Definitions that expose promoted
+settings use ToolBlock version 2. Existing version 1 definitions still load.
+Versioned shared libraries, explicit boundary nodes, and an operator job
+manager are future work.
 The loader limits nesting to 16 levels. Cancellation and resource cleanup recurse
 through nested ToolBlocks, subject to the same cooperative-stop limits as other tools.

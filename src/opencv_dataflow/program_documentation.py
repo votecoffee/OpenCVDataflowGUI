@@ -249,6 +249,18 @@ def canvas_sections(graph, prefix, title, interface=None):
                 "<h3>Public terminals</h3>",
                 table(("Direction", "Terminal", "Block port"), bindings),
             ]
+        if interface.parameter_bindings:
+            parameters = [
+                (
+                    escape(name),
+                    link(anchors[b.block], f"{graph.blocks[b.block].name}.{b.parameter}"),
+                )
+                for name, b in interface.parameter_bindings.items()
+            ]
+            parts += [
+                "<h3>Promoted parameters</h3>",
+                table(("Public parameter", "Child setting"), parameters),
+            ]
     if graph.connections:
         rows = []
         for wire in graph.connections:

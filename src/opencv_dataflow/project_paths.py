@@ -41,7 +41,11 @@ def rebase_project_paths(graph, destination, project_path=None):
                 for relative in block.project_assets():
                     assets.copy(original, relative)
                 fields = set(block.project_path_parameters) - set(block.project_asset_parameters)
-                if block.parameters.get("path_base") == "project" and block.block_type != "Output":
+                if (
+                    block.type_id != "core.toolblock"
+                    and block.parameters.get("path_base") == "project"
+                    and block.block_type != "Output"
+                ):
                     fields.update(STANDARD_FIELDS)
                 parameters = copy.deepcopy(block.parameters)
                 for field in fields & parameters.keys():

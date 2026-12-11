@@ -26,6 +26,7 @@ from .port_types import connection_mode
 from .project_paths import rebase_project_paths
 from .queued_execution import QueuedExecution, background_queue
 from .runner import describe
+from .toolblocks import ToolBlock
 from .visual_style import NODE_SIZES
 
 API_VERSION = 1
@@ -76,20 +77,24 @@ def catalog(registry=None, query=""):
     return records
 
 
+def _parameter_schema(block):
+    result = {}
+    for name, default in block.defaults.items():
+        limits = block.parameter_ranges.get(name)
+        result[name] = {
+            "default": copy.deepcopy(default),
+            "choices": list(block.parameter_choices.get(name, ())),
+            "help": block.parameter_help.get(name, ""),
+            "range": asdict(limits) if limits else None,
+        }
+    return result
+
+
 def block_schema(type_id, registry=None):
     """Resolve one block, including dynamic/source ports and parameter metadata."""
     registry = registry if registry is not None else make_registry()
     block = registry.create(type_id)
     try:
-        parameters = {}
-        for name, default in block.defaults.items():
-            limits = block.parameter_ranges.get(name)
-            parameters[name] = {
-                "default": copy.deepcopy(default),
-                "choices": list(block.parameter_choices.get(name, ())),
-                "help": block.parameter_help.get(name, ""),
-                "range": asdict(limits) if limits else None,
-            }
         return {
             "type": type_id,
             "title": block_display_title(block),
@@ -109,7 +114,7 @@ def block_schema(type_id, registry=None):
                 {**asdict(p), "exposed": p.name in block.exposed_outputs}
                 for p in block.output_ports
             ],
-            "parameters": parameters,
+            "parameters": _parameter_schema(block),
             "opencv_functions": BINDINGS.get(type_id, "").split(),
             "capabilities": {
                 "parallel_safe": block.parallel_safe,
@@ -362,6 +367,10 @@ class ProjectSession:
         ports = []
         for current, scope, _ in _graphs(self.graph):
             for block in current.blocks.values():
+                bindings = block.parameter_bindings if isinstance(block, ToolBlock) else {}
+                promoted = _parameter_schema(block) if bindings else {}
+                for name, binding in bindings.items():
+                    promoted[name]["binding"] = asdict(binding)
                 ports.append(
                     {
                         "scope": list(scope),
@@ -369,6 +378,7 @@ class ProjectSession:
                         "type": block.type_id,
                         "inputs": [asdict(p) for p in block.inputs],
                         "outputs": [asdict(p) for p in block.output_ports],
+                        **({"promoted_parameters": promoted} if promoted else {}),
                     }
                 )
         return {

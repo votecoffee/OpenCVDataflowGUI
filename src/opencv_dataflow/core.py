@@ -1784,7 +1784,9 @@ class Graph:
                 from .toolblocks import ToolBlock
 
                 block = ToolBlock.from_definition(
-                    item["toolblock"], registry, _depth + 1, block_id=item["id"]
+                    item["toolblock"], registry, _depth + 1,
+                    block_id=item["id"],
+                    parameters=item.get("parameters", item["toolblock"].get("parameters")),
                 )
             else:
                 block = registry.create(
