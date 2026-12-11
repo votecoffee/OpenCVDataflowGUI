@@ -176,6 +176,17 @@ To keep the reference landmarks for later, clear the temporary **Seed**,
 select **Stage recipe**, and apply the configuration. The reference
 points reappear in the landmark editor after **Save As** and reopening.
 
+### Realign a saved teaching crop
+
+In a copy of [parallax_project.json](parallax_project.json), select a saved
+capture on **Train** and choose **Realign selected capture…**. Use the same
+two base corners shown above on the reference and saved crop. Open the
+side-by-side preview with **Use landmark datum** and check the datum and
+tracked edges. Darkened border pixels fall outside the saved crop after
+alignment. Choose **Replace capture**, **Learn parallax**, and **Stage
+recipe**, then **Apply configuration**. Reopen the project to review the
+adjusted crop again.
+
 ## Replay the captured-view comparison
 
 Open [project.json](project.json) and select **Run once**. Both matchers search
