@@ -2,6 +2,11 @@
 
 Open a project below in OpenCVDataflowGUI. The app loads its Simple Plugin automatically.
 
+Run in **Debug** and open **Result / overlay**. The red outline marks
+the palm sweep region intersected by the magenta measured depth
+points. The expected result is a hold with zero eligible grasps.
+**Cloud / graphics** shows the same obstacle in Flyaround.
+
 | Project | Entry point |
 | --- | --- |
 | project | [project.json](project.json) |

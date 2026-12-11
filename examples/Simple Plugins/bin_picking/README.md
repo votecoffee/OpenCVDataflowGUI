@@ -7,6 +7,10 @@ amber unknown evidence and magenta observed sweep collisions. Use the
 packed-bin examples to see changes across recaptures, WISDOM to inspect an
 obstructed target and NIST to compare suction tooling on real metal parts.
 
+Jaw projects also show a depth-grid **Result / overlay**. Start with the
+[palm sweep collision](jaw_obstacle/README.md) or compare the
+[clearance and pose hold controls](inspection/README.md).
+
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
 project JSON files directly; testing and development material is in `dev`.

@@ -2,6 +2,12 @@
 
 Open a project below in OpenCVDataflowGUI. The app loads its Simple Plugin automatically.
 
+Run in **Debug** and open **Result / overlay** on the jaw block. The clear
+box shows a yellow taught grasp. The obstacle and unknown controls show
+magenta measured collisions and amber unverified queries respectively.
+The two real T-LESS cases reject the supplied pose and show its candidate
+marker. Use **Cloud / graphics** to rotate the original plan in Flyaround.
+
 | Project | Entry point |
 | --- | --- |
 | jaw clear | [jaw_clear.json](jaw_clear.json) |
