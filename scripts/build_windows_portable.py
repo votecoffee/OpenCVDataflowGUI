@@ -38,6 +38,31 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def copy_starter_example(source, destination):
+    """Ship the public PCB project, its source image and its searchable note."""
+    for relative in (
+        "demos/starter_inspection/starter_inspection.json",
+        "demos/starter_inspection/README.md",
+        "assets/showcase/visa-pcb2-0000.png",
+    ):
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / relative, target)
+    catalog = Path("demos/PROJECT_NOTES.md")
+    link = "(<starter_inspection/starter_inspection.json>)"
+    rows = [line for line in (source / catalog).read_text(encoding="utf-8").splitlines()
+            if line.startswith("| [") and link in line]
+    if len(rows) != 1:
+        raise ValueError("Expected one catalog note for the bundled PCB project")
+    (destination / catalog).write_text(
+        "# Bundled PCB example\n\n"
+        "| Project | Inspects or measures | Purpose and expected result |\n"
+        "| --- | --- | --- |\n"
+        f"{rows[0]}\n",
+        encoding="utf-8",
+    )
+
+
 def build(python_zip, wheels, app_wheel, vc, stage, output):
     if sysconfig.get_platform() != "win-amd64" or sys.version_info[:2] != (3, 14):
         raise ValueError("Build with standard Windows x64 CPython 3.14")
@@ -90,16 +115,7 @@ def build(python_zip, wheels, app_wheel, vc, stage, output):
     shutil.copy2(ROOT / "LICENSE", bundle / "LICENSE")
     shutil.copy2(ROOT / "docs/windows-portable.md", bundle / "README.md")
 
-    # Only the public example and its explicitly listed, attributed source asset.
-    example_root = ROOT / "examples"
-    for relative in (
-        "demos/starter_inspection/starter_inspection.json",
-        "demos/starter_inspection/README.md",
-        "assets/showcase/visa-pcb2-0000.png",
-    ):
-        destination = bundle / "examples" / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(example_root / relative, destination)
+    copy_starter_example(ROOT / "examples", bundle / "examples")
     (bundle / "IMAGE-SOURCES.md").write_text(
         "# PCB example image\n\n"
         "VisA PCB2 photograph 0000, by Yang Zou, Jongheon Jeong, Latha Pemula, "

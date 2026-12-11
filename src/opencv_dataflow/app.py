@@ -64,6 +64,7 @@ from .core import DISPLAY_RESULT_FIELDS, Graph, block_display_title
 from .diagnostic_viewer import DiagnosticViewer
 from .diagnostics import exception_message
 from .documentation_editor import DocumentationEditor
+from .example_browser import ExampleBrowser
 from .example_notes import example_note
 from .examples import starter_graph
 from .filmstrip_viewer import FilmstripViewer
@@ -2074,6 +2075,7 @@ class MainWindow(QMainWindow):
         for title, shortcut, callback in (
             ("New", QKeySequence.StandardKey.New, self.new_project),
             ("Open…", QKeySequence.StandardKey.Open, self.open_project),
+            ("Browse examples…", None, self.browse_examples),
             ("Save", QKeySequence.StandardKey.Save, self.save_project),
             ("Save as…", QKeySequence.StandardKey.SaveAs, lambda: self.save_project(True)),
             ("Export program documentation…", None, self.export_program_guide),
@@ -2496,10 +2498,23 @@ class MainWindow(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, "Open project or ToolBlock",
                                              filter="Dataflow (*.json)")
         if path:
-            try:
-                self.open_path(path)
-            except Exception as exc:
-                self.warn(str(exc))
+            self.open_project_selection(path)
+
+    def browse_examples(self):
+        if self.runner:
+            return
+        browser = ExampleBrowser(parent=self)
+        try:
+            if browser.exec() == QDialog.DialogCode.Accepted and self.confirm_discard():
+                self.open_project_selection(browser.selected_path)
+        finally:
+            browser.deleteLater()
+
+    def open_project_selection(self, path):
+        try:
+            self.open_path(path)
+        except Exception as exc:
+            self.warn(str(exc))
 
     def save_project(self, save_as=False):
         if self.runner:

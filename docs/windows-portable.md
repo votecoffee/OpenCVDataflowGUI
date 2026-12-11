@@ -5,8 +5,8 @@ start the editor. The ZIP contains Python 3.14, OpenCV 5 contrib, and the
 desktop runtime. The launcher is unsigned. Keep the executable beside the
 `runtime` folder when moving it.
 
-Press **Run once** to try the built-in graph. To run the included photographed
-PCB example, open `examples/demos/starter_inspection/starter_inspection.json`.
+Press **Run once** to try the built-in graph. Find the included photographed
+PCB project under **File → Browse examples…**. Open it and press **Run once**.
 Select **Measure the PCB foreground** and open its **Results** tab after the
 run. The expected result is one measured foreground component.
 

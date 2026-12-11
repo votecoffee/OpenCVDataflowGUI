@@ -84,8 +84,10 @@ The status bar shows the active mode. For a deployed inspection, use the
 
 Use **Program → Settings and scripts…** for [startup/run/shutdown hooks and managed services](docs/program-lifecycle.md), including self-starting ROS demos.
 
-Explore the [example catalog](examples/README.md) for runnable projects and the
-[workflow guide](docs/workflow-guide.md) for editor, inspection, and runtime details.
+Use **File → Browse examples…** to find runnable projects by inspection subject
+or expected result. The [example catalog](examples/README.md) also lists the
+projects. See the [workflow guide](docs/workflow-guide.md) for editor,
+inspection and runtime details.
 Use [camera health monitoring](docs/camera-health.md) to train fixed-reference
 position, lighting and focus checks with warning/alarm limits.
 Use [connection health monitors](docs/connection-health.md) for independent ROS,

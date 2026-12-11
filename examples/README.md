@@ -8,8 +8,13 @@ Third-party examples retain their attribution and on-canvas comments.
 
 ## What each project inspects or measures
 
-Open an example to see its inspection subject and expected result above the
-canvas. The same notes are available before you open a project.
+Choose **File → Browse examples…** to search by project name, inspection
+subject or expected result. Select a project to read its note, then choose
+**Open**. Switch the scope to **Private and local** for indexed projects stored
+in your checkout. **Include archives** adds preserved development cases.
+
+The note also appears above the canvas when you open the project directly.
+The same notes are available in these catalogs.
 
 - [Applications](applications/PROJECT_NOTES.md) and [Demos](demos/PROJECT_NOTES.md)
 - [Simple Plugins](<Simple Plugins/PROJECT_NOTES.md>) and [Industrial integration](<industrial integration/PROJECT_NOTES.md>)

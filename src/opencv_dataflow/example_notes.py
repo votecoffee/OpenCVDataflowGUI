@@ -12,8 +12,18 @@ class ExampleNote(NamedTuple):
     purpose: str
 
 
+class CatalogExample(NamedTuple):
+    path: Path
+    relative: Path
+    note: ExampleNote
+    local: bool
+    archived: bool
+
+
 _ROW = re.compile(r"^\| \[[^\]]+\]\(<([^>]+)>\) \| ([^|]+) \| ([^|]+) \|$")
 _NOTES_FILENAME = "PROJECT_NOTES.md"
+_LOCAL_NOTES_FILENAME = "PROJECT_NOTES.local.md"
+_ARCHIVE_FOLDERS = {"dev", ".local", "snapshots", "releases", "artifact_store"}
 _MAX_NOTE_FILE_BYTES = 2 * 1024 * 1024
 
 
@@ -64,6 +74,45 @@ def example_note(project, cache=None):
         if note is not None:
             return note
         if folder == examples:
-            local_notes = _notes_at(examples, "PROJECT_NOTES.local.md", cache)
+            local_notes = _notes_at(examples, _LOCAL_NOTES_FILENAME, cache)
             return local_notes.get(project.relative_to(examples).as_posix())
     return None
+
+
+def example_query_terms(query):
+    return query.replace("\\", "/").casefold().split()
+
+
+def matches_example(terms, relative, note):
+    if not terms:
+        return True
+    searchable = " ".join((relative.as_posix(), *(note or ()))).casefold()
+    return all(term in searchable for term in terms)
+
+
+def documented_examples(directory):
+    """List existing projects from the notes without parsing or loading their graphs."""
+    root = Path(directory).resolve()
+    # Load the category catalogs first, then the checkout-wide and local fallbacks.
+    catalogs = [
+        *sorted(root.glob(f"*/{_NOTES_FILENAME}")),
+        root / _NOTES_FILENAME,
+        root / _LOCAL_NOTES_FILENAME,
+    ]
+    examples = {}
+    for catalog in catalogs:
+        if catalog.parent.resolve() != catalog.parent:
+            continue
+        for target, note in _read_notes(catalog.parent, catalog.name).items():
+            path = catalog.parent / target
+            if path in examples or not path.is_file() or path.resolve() != path:
+                continue
+            relative = path.relative_to(root)
+            folders = {part.casefold() for part in relative.parts[:-1]}
+            local = (
+                relative.parts[0].casefold() == "private" or catalog.name == _LOCAL_NOTES_FILENAME
+            )
+            examples[path] = CatalogExample(
+                path, relative, note, local, bool(folders & _ARCHIVE_FOLDERS),
+            )
+    return sorted(examples.values(), key=lambda example: example.relative.as_posix().casefold())

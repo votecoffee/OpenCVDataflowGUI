@@ -22,7 +22,7 @@ from .assistant_api import (
     validate_graph,
 )
 from .diagnostics import exception_message
-from .example_notes import example_note
+from .example_notes import example_note, example_query_terms, matches_example
 from .port_types import connection_mode
 
 
@@ -69,7 +69,7 @@ def example_index(root, query=""):
         "SimpleITK Tools",
         "user_tools",
     )
-    terms = query.replace("\\", "/").casefold().split()
+    terms = example_query_terms(query)
     records = []
     note_cache = {}
     visible = None
@@ -106,8 +106,7 @@ def example_index(root, query=""):
             if path.stat().st_size > 4 * 1024 * 1024:
                 continue
             note = example_note(path, note_cache)
-            searchable = " ".join((relative.as_posix(), *(note or ()))).casefold()
-            if not all(term in searchable for term in terms):
+            if not matches_example(terms, relative, note):
                 continue
             try:
                 data = _read(path)
