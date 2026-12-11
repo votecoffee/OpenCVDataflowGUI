@@ -969,9 +969,9 @@ the configured interpolation and constant border.
 ## Planar fiducial targets
 
 **Generate planar fiducial target** creates a single ArUco marker, an ArUco
-grid or a ChArUco board from a predefined dictionary. Configure the marker
-IDs, border width, physical lengths, DPI and white margin. The raster uses
-integer pixel geometry. At the reported page size it preserves the configured
+grid or a ChArUco board from a predefined or connected custom dictionary.
+Configure the marker IDs, border width, physical lengths, DPI and white
+margin. The raster uses integer pixel geometry. At the reported page size it preserves the configured
 ArUco marker edge or the ChArUco square pitch. The report gives the effective
 dimensions of all rasterized features in the selected physical units.
 
@@ -980,6 +980,17 @@ width and height. Use the measured dimensions of the printed board for
 calibration. The runnable example verifies each layout using image detection,
 including custom IDs and legacy ChArUco parity.
 [Target generator example](<../examples/opencv tools/fiducial_targets/README.md>)
+
+**Create custom ArUco dictionary** generates or extends a seeded code
+family and measures minimum Hamming separation between IDs and their
+rotations. Choose a correction budget within the reported safe range.
+**Save ArUco dictionary** stores canonical codewords in stable ID order.
+**Load ArUco dictionary** verifies the checksum and requalifies the
+dictionary. Select Custom in the renderer, marker detector or ChArUco
+detector and connect the dictionary. The 3D marker pose block uses the
+same record. Custom target and ChArUco observation records retain the
+dictionary for downstream geometry.
+[Custom dictionary example](<../examples/opencv tools/custom_aruco_dictionary/README.md>)
 
 ## Planar pose hypotheses
 
@@ -994,6 +1005,22 @@ The block emits **Hypotheses** and flags **Ambiguous** when the top scores fall
 within the configured RMS gap. **Pose** emits only when the ambiguity gate
 allows a single transform. Connecting the source image adds drawable normals
 to the preview. [Near-frontal and oblique example](<../examples/opencv tools/planar_pose_hypotheses/README.md>)
+
+## Planar camera motion from two views
+
+**Recover planar camera motion** takes two calibrated pinhole views and
+ordered correspondences from a shared plane. It fits on undistorted
+pixels and retains the motion alternatives that put the inlier points
+in front of both cameras. The report includes native visibility,
+reprojection RMS and plane-normal checks.
+
+The hypotheses store translation divided by the perpendicular source
+camera-to-plane distance. A measured plane or configured distance
+supplies scale, and the plane normal gates the motion alternatives.
+The single pose output requires exactly one metric hypothesis. A
+rotation-only fit returns a rotation hypothesis. Optional source and
+target images display the inlier and outlier markers.
+[Two-view planar motion example](<../examples/opencv tools/planar_camera_motion/README.md>)
 
 ## Sparse multi-view reconstruction
 

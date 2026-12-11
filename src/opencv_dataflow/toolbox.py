@@ -117,7 +117,7 @@ IMPLEMENTATION_MODULES = {
         "capture_settings network_video paced_video synthetic_planar_scene video_buffer video_files "
         "video_time video_timing"
     ),
-    "objdetect": "aruco_markers charuco code_readers fiducial_targets qr_encoding qr_append",
+    "objdetect": "aruco_dictionary aruco_markers charuco code_readers fiducial_targets qr_encoding qr_append",
     "xobjdetect": "hog hog_detection cascade_detection",
     "dnn": "batch_inference detection_decode detection_fusion dnn_blocks dnn_profiling soft_nms "
     "tensor_comparison multiscale_super_resolution "
@@ -157,7 +157,7 @@ BLOCK_MODULES = {
     ),
     "imgcodecs": "input.file input.depth_file input.raw_yuv input.raw_sensor output.image",
     "calib": (
-        "3d.camera 3d.project 3d.inspect_projection_matrix 3d.undistort_points "
+        "3d.camera 3d.project 3d.inspect_projection_matrix 3d.undistort_points 3d.planar_camera_motion "
         "3d.stereo_rig 3d.stereo_calibrate "
         "3d.validate_stereo_calibration 3d.calibrate_multicamera 3d.validate_multicamera "
         "3d.stereo_rectify 3d.stereo_rectified_camera 3d.rectify_camera "

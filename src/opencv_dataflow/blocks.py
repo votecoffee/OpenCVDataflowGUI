@@ -622,6 +622,7 @@ def builtin_registry():
     from .animation_replay import PacedAnimationFile
     from .annotation import AnnotationLayer
     from .annoy_blocks import ANNOY_BLOCKS
+    from .aruco_dictionary import CreateArucoDictionary, LoadArucoDictionary, SaveArucoDictionary
     from .aruco_markers import DetectArucoMarkers
     from .background_reference import CaptureBackgroundReference, SaveBackgroundReference
     from .basic_processing import BASIC_PROCESSING_BLOCKS
@@ -880,6 +881,7 @@ def builtin_registry():
     from .photo_filters import PHOTO_FILTER_BLOCKS
     from .pick_selection import SelectPickCandidate
     from .pixel_moments import PixelMoments
+    from .planar_motion import RecoverPlanarCameraMotion
     from .planar_pose import PlanarPoseHypotheses
     from .plugins import (
         BIN_PICKING_TYPES,
@@ -1086,6 +1088,9 @@ def builtin_registry():
         DetectCascade,
         CalibrationGrid,
         DetectArucoMarkers,
+        CreateArucoDictionary,
+        LoadArucoDictionary,
+        SaveArucoDictionary,
         DetectCharucoBoard,
         DetectMarkedCheckerboard,
         GenerateFiducialTarget,
@@ -1400,6 +1405,7 @@ def builtin_registry():
         IndependentRelativePose,
         RotationHomography,
         PlanarPoseHypotheses,
+        RecoverPlanarCameraMotion,
         MakeLandmarkView,
         ReconstructSparseViews,
         RecoverSceneScale,

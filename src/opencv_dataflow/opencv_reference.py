@@ -143,6 +143,7 @@ BINDINGS = {
     "3d.rectify_uncalibrated_stereo": "stereoRectifyUncalibrated warpPerspective",
     "3d.fundamental": "findFundamentalMat",
     "3d.planar_pose_hypotheses": "solvePnPGeneric projectPoints",
+    "3d.planar_camera_motion": "findHomography decomposeHomographyMat filterHomographyDecompByVisibleRefpoints",
     "3d.pnp": "solvePnP solvePnPRansac solvePnPRefineLM solvePnPRefineVVS",
     "3d.project": "projectPoints fisheye.projectPoints omnidir.projectPoints",
     "3d.unwrap_phase": (
@@ -377,6 +378,7 @@ BINDINGS = {
     "inspect.find_rectangles": "Canny threshold findContours approxPolyDP intersectConvexConvex",
     "inspect.approximate_convex_contour": "approxPolyN",
     "inspect.aruco_markers": "aruco.ArucoDetector.detectMarkers",
+    "calibration.create_aruco_dictionary": "aruco.extendDictionary aruco.Dictionary.getMarkerBits",
     "inspect.brisque_quality": "quality.QualityBRISQUE_create quality.QualityBRISQUE.compute",
     "inspect.blobs": "connectedComponentsWithStatsWithAlgorithm",
     "inspect.bounding_convex_polygon": "convexHull",
