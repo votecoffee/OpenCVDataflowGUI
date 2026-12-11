@@ -62,3 +62,9 @@ depth step.
 
 [Mesh interchange](mesh_interchange/README.md) compares topology and per-vertex
 attributes on the same folded panel encoded as OBJ and PLY.
+
+[Dimensional cloud comparison](cloud_dimensional_comparison/README.md) separates
+measured defects from differences in scan coverage.
+
+[Scan-to-mesh comparison](scan_mesh_comparison/README.md) distinguishes signed
+surface deviations, open boundaries and points beyond the search radius.

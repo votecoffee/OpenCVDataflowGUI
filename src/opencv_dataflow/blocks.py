@@ -656,6 +656,7 @@ def builtin_registry():
     from .circle_fitting import FitCircleArc
     from .classification_evaluation import CLASSIFICATION_EVALUATION_BLOCKS
     from .cloud_clustering import ClusterPointCloud
+    from .cloud_comparison import CompareCloudDimensions
     from .cloud_features import RegisterCloudFeatures
     from .cloud_io import CLOUD_IO_BLOCKS
     from .cloud_model_fitting import FitCloudModel
@@ -818,6 +819,7 @@ def builtin_registry():
         MeasureMatrixDiagonal,
     )
     from .matrix_svd import MatrixSVD
+    from .mesh_comparison import CompareScanToMesh
     from .mesh_projection import ProjectMesh
     from .metadata_blocks import CreateImageMetadata
     from .mil_tracking import MILSequence
@@ -1403,6 +1405,7 @@ def builtin_registry():
         *CLOUD_IO_BLOCKS,
         QueryCloudOctree,
         RejectCloudOutliers,
+        CompareCloudDimensions,
         ClusterPointCloud,
         GrowCloudRegions,
         FitCloudModel,
@@ -1422,6 +1425,7 @@ def builtin_registry():
         MatchLINEMODPose,
         *CAMERA_PROJECTOR_BLOCKS,
         *TSDF_MESH_BLOCKS,
+        CompareScanToMesh,
         ProjectMesh,
         StereoDemo,
     ):

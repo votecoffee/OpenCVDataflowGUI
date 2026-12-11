@@ -240,6 +240,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Measure local point-cloud normals and curvature](<custom tools/cloud_surface_quality/README.md>) | Keeps 313 plane and sphere points, rejects eight unusable neighborhoods, and feeds aligned curvature into region growing. |
 | [Compare OBJ and PLY point-cloud interchange](<custom tools/cloud_obj_interchange/README.md>) | Both encodings recover the same 12 ordered XYZ, normal and color rows in the folded-coupon frame. |
 | [Compare OBJ and PLY triangle meshes](<custom tools/mesh_interchange/README.md>) | Both encodings recover the same four triangles, normals, RGB and texture coordinates. |
+| [Compare aligned point-cloud dimensions](<custom tools/cloud_dimensional_comparison/README.md>) | Compares 30 matched rows. Review three out-of-tolerance measurements separately from measured extras and missing reference rows. |
+| [Compare a measured scan to a reference mesh](<custom tools/scan_mesh_comparison/README.md>) | Distinguishes two signed deviations, two open-edge measurements and one unsupported scan row. |
 | [ChArUco board](<opencv tools/charuco_board/README.md>) | Identify corners on a cropped target and recover the board pose. |
 | [ChArUco calibration validation](<opencv tools/validate_charuco_calibration/README.md>) | Check the fitted profile on a separate cropped board and identify the worst corner. |
 | [Wide-angle stereo](<opencv tools/wide_angle_stereo/README.md>) | Fit fisheye and omnidirectional rigs, rectify a held-out view pair and recover metric depth. |

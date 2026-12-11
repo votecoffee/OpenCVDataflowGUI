@@ -414,6 +414,15 @@ metric depth and coverage on a calibrated camera grid. The saved render
 matches independent pixel rays for clipping, winding and occlusion. Public
 3D coverage reaches **88/131 (67.2%)**.
 
+**Dimensional comparison (S3-88–S3-89)** adds bidirectional cloud comparison
+and bounded scan-to-mesh distance. Both workflows retain original scan rows,
+evaluate metric tolerance separately from usable coverage, and publish
+signed distances when the correspondence and normals support a sign. The
+[cloud comparison](<../examples/custom tools/cloud_dimensional_comparison/README.md>)
+and [reference mesh](<../examples/custom tools/scan_mesh_comparison/README.md>)
+projects include passing, tolerance-failure and coverage-failure branches.
+Public 3D coverage reaches **90/131 (68.7%)**.
+
 **Multi-output super-resolution (S2-58)** adds `ml.super_resolution_multi` using
 the unchanged pinned Apache-2 LapSRN x8 export. One Classic CPU named DNN forward
 delivers requested 2×/4×/8× heads. Ordered two/three-image groups, per-scale ports
@@ -4302,7 +4311,7 @@ testable inspection workflows.
 | --- | --- | --- | --- |
 | 1 | [OpenCV core and baseline 2D](https://github.com/votecoffee/OpenCVDataflowGUI/issues/17) | **175/175 complete (100%)** on the public checklist. Floating-point EXR and TIFF have cross-reader qualification (S1-125). The optional [native LK bridge](optical-flow-pyramid-audit.md) qualifies reusable image and derivative pyramids (S1-155). | Common inspection workflows run headlessly with examples and validated parameter, pixel-depth, selection and coordinate contracts. Use the binding inventory to evaluate candidate APIs. |
 | 2 | [ML and DNN](https://github.com/votecoffee/OpenCVDataflowGUI/issues/15) | **62/62 complete (100%)** within the tracked checklist. The final item qualifies trained MIT SuperPoint v6 extraction and planar LightGlue matching on controlled CPU examples. | Versioned model and preprocessing fixtures reproduce CPU results. Measure accelerator support on each backend used. |
-| 3 | 3D and calibrated geometry | **88/131 complete (67.2%)** on the public checklist. Metric depth, RGB-D view warping, and point-cloud processing, OBJ interchange and calibrated mesh projection (S3-73–S3-87) join the calibrated stereo, rig, pose and reconstruction workflows. Next qualify dimensional comparison between clouds and from a scan to a reference mesh in [milestone 6](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/6). Continue offline hand-eye work in [milestone 2](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/2). | Held-out targets meet declared geometric tolerances. Recorded sequences demonstrate frame, unit and memory bounds. Live robot pose exchange follows offline geometry and acquisition timestamp validation. |
+| 3 | 3D and calibrated geometry | **90/131 complete (68.7%)** on the public checklist. Metric depth, RGB-D view warping, and point-cloud processing, OBJ interchange, mesh projection and dimensional comparison (S3-73–S3-89) join the calibrated stereo, rig, pose and reconstruction workflows. Next qualify ICP overlap diagnostics and refinement and ranking of surface-match hypotheses in [milestone 6](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/6). Continue offline hand-eye work in [milestone 2](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/2). | Held-out targets meet declared geometric tolerances. Recorded sequences demonstrate frame, unit and memory bounds. Live robot pose exchange follows offline geometry and acquisition timestamp validation. |
 | 4 | Contrib expansion | Select extra-module tools by workflow value, starting with segmentation, texture, restoration and specialized feature or motion methods from the [coverage backlog](opencv-coverage.md). | Each selected tool has a qualified Python path on a supported build and ships with a CPU fixture, example and documented limits. |
 | 5 | Application-specific ToolBlocks | Package reusable tray orientation, conveyor pick selection, depth-assisted bin picking, surface and bead inspection, OCR/code grading, color checks and robot-frame measurements. | Each package has documented ports and calibration assumptions, known-good and known-bad validation sets, and repeatable ticket verdicts and reasons. Hardware-dependent acceptance is tracked separately. |
 

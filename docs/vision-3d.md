@@ -581,6 +581,21 @@ available in Debug and Balanced.
   accepted cloud. Source diagnostics retain all row positions.
   [Surface quality example](<../examples/custom tools/cloud_surface_quality/README.md>)
 - **Measure point cloud** reports bounds, extent, centroid and PCA axes.
+- **Compare point-cloud dimensions** checks measured and reference points
+  in both directions within a metric correspondence radius. It accepts
+  aligned m/mm inputs in the same frame. Use Euclidean tolerances or
+  signed limits projected onto uniquely matched, oriented reference
+  normals. Distinct fail reasons cover overlap, signed coverage and
+  tolerance. Pair records retain row order, and cloud outputs isolate
+  dimensional defects, extra measured points and missing reference points.
+  [Dimensional comparison example](<../examples/custom tools/cloud_dimensional_comparison/README.md>)
+- **Compare scan to reference mesh** measures the closest position on a
+  triangle in an aligned metric mesh. It reports open boundaries separately
+  from unsupported rows and dimensional defects. Signed inspection uses
+  triangle winding and compatible incident normals at shared edges or
+  vertices. A distance limit controls eligible support. Query budgets limit
+  work, and correspondence records preserve scan order and original face IDs.
+  [Reference-panel example](<../examples/custom tools/scan_mesh_comparison/README.md>)
 - **Register clouds by local features** estimates the source-to-target pose
   for partly overlapping metric clouds. It compares neighbor distances and
   covariance shape in a configured radius, uses reciprocal descriptor
