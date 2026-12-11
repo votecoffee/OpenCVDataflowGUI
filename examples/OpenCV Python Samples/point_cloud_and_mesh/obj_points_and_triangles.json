@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample and original OBJ",
+      "description": "Adapted from OpenCV point_cloud.py (Apache-2.0). The bundled triangulated collar is original geometry (MIT). Open the same object's Mesh wireframe and vertex cloud.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mesh",
+      "type": "input.mesh",
+      "name": "Load the triangulated collar",
+      "parameters": {
+        "path": "assets/inspection_collar.obj",
+        "units": "mm",
+        "frame": "collar",
+        "max_vertices": 250000,
+        "max_faces": 250000
+      },
+      "position": [
+        0,
+        28
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "mesh",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "Mesh wireframe"
+    },
+    {
+      "id": "vertices",
+      "type": "3d.mesh_vertices",
+      "name": "View mesh vertices as yellow points",
+      "parameters": {
+        "fallback_rgb": [
+          255,
+          255,
+          0
+        ]
+      },
+      "position": [
+        372,
+        28
+      ],
+      "exposed_inputs": [
+        "mesh"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": "point cloud"
+    },
+    {
+      "id": "render",
+      "type": "3d.cloud_render",
+      "name": "Render the isolated point samples",
+      "parameters": {
+        "width": 640,
+        "height": 480,
+        "yaw_degrees": 36.0,
+        "pitch_degrees": -25.0,
+        "max_drawn_points": 20000,
+        "point_size": 3
+      },
+      "position": [
+        739,
+        28
+      ],
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "mesh",
+      "output": "mesh",
+      "target": "vertices",
+      "input": "mesh"
+    },
+    {
+      "source": "vertices",
+      "output": "cloud",
+      "target": "render",
+      "input": "cloud"
+    }
+  ]
+}

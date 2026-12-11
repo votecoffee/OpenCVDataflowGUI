@@ -30,7 +30,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [odometry.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/odometry.py) | Pending |
 | [opencv_version.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/opencv_version.py) | Pending |
 | [plane_tracker.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/plane_tracker.py) | Pending |
-| [point_cloud.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/point_cloud.py) | Pending |
+| [point_cloud.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/point_cloud.py) | [View an OBJ as points and triangles](point_cloud_and_mesh/README.md) |
 | [qrcode.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/qrcode.py) | [Locate and read QR codes](qr_code_detection/README.md) |
 | [snippets/camshift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/camshift.py) | [Teach a CamShift target](mean_shift_and_cam_shift/README.md#teach-a-camshift-target) |
 | [snippets/chromatic_aberration_correction.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/chromatic_aberration_correction.py) | [Correct chromatic aberration](chromatic_aberration_correction/README.md) |

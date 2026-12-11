@@ -493,8 +493,15 @@ distance field and uses scikit-image marching cubes on supported cells. It
 accepts one depth image or a group of posed images. All eight corners of a
 surface cell must satisfy the configured observation count. `TriangleMesh`
 carries vertices, triangle indices, units and the world frame on a typed
-`mesh` port. **Save triangle mesh as PLY** writes a new bounded binary PLY.
-The mesh path requires the optional `skimage` extra.
+`mesh` port. Fusion requires the optional `skimage` extra.
+
+**Load triangle mesh (OBJ / PLY)** reads bounded, triangulated files with
+optional vertex attributes, units and a named coordinate frame. **Save
+triangle mesh (OBJ / PLY)** writes a fresh geometry file while retaining
+these attributes. **Mesh vertices to point cloud** exposes the vertex positions
+and RGB with the mesh's units and frame. Use the mesh wireframe to inspect
+topology and the cloud output for Flyaround. See
+[the OBJ points and triangles project](<../examples/OpenCV Python Samples/point_cloud_and_mesh/README.md>).
 [Mesh example](<../examples/skimage tools/tsdf_mesh/README.md>)
 
 **Fuse posed depth frames (TSDF)** uses native OpenCV 5 `Volume`/`VolumeSettings`.
