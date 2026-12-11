@@ -214,7 +214,9 @@
         "folder": "tless_mesh_grid",
         "projects": [
           "project.json",
-          "review.json"
+          "review.json",
+          "shifted_ranked_project.json",
+          "shifted_ranked_review.json"
         ]
       },
       {

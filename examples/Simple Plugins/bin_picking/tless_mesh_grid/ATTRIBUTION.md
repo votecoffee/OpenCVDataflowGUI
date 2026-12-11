@@ -23,6 +23,9 @@ Changes: convert CAD millimetres to metres without changing origin/axes;
 export original triangles to STL; derive a convex collision hull and a fixed
 upper-surface template. The arrangement, material, robot/table/bin, mass,
 envelope inertia and assisted axial grasp are authored simulation inputs.
+The shifted ranked variant uses the same geometry and template in a second
+authored arrangement. Its retained images and cloud overlays show simulated
+first-return observations of these parts.
 New simulator poses are ground truth for that new scene; they are not the
 original dataset's camera poses or grasp-success labels. T-LESS supplies no
 ground-truth grasp labels. Original example/fixture code is MIT.

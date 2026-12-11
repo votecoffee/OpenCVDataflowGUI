@@ -66,6 +66,38 @@ T-LESS provides pose ground truth; it supplies no ground-truth grasps.
 
 ## Native results
 
+### Shifted stacks with ranked pregrasp
+
+Open [shifted_ranked_review.json](shifted_ranked_review.json) to inspect a second
+native run. It starts on **Cell 6**, with Flyaround showing the pregrasp motion
+and **Motion review image** showing the approach hold. Cells 1–5 show the
+completed picks. Use **Last part before and after pregrasp** to compare the
+camera views. The outline marks the last part's prior footprint.
+
+The shifted fixture moves and rotates the three stacks while retaining the
+original CAD, detector template, camera and support settings. The overhead
+camera proposed all three upper parts in the first capture. Each lower part was
+first proposed after its corresponding upper part was removed. Five parts
+settled and released into the grid, with maximum independent position error
+of **1.1361 mm**. The episode executed **31 arm moves** with **2,826 sampled
+post-retiming checks**.
+
+On the last part, the ranked pregrasp and its move completed. The straight-line
+approach planner returned about **96.6%** of the required path and the app held
+before executing it or requesting attachment. Independent simulator pose
+feedback confirmed the sixth part stayed in the bin. Every one of the 186
+previously depth-supported pixels in its footprint returned a nearer surface
+in the post-hold image with the arm over the part. A capture with zero visible
+candidates therefore cannot confirm an empty bin from that arm position.
+
+The [shifted live graph](shifted_ranked_project.json) starts disabled. For a
+native replay, prepare a fresh overlay with [scene_shifted.json](scene_shifted.json)
+and use the same allocated runtime and simulation runner described above.
+[Acceptance](shifted-ranked-acceptance.json) preserves the planning error,
+camera-proposal order and paired receipt counts.
+
+### Original stacked fixture
+
 ![Isometric recorded replay](isometric.gif)
 
 The isometric animation reconstructs recorded joint feedback and assisted part
