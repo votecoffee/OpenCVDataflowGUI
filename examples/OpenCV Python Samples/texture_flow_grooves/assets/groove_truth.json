@@ -1,0 +1,13 @@
+{
+  "center_xy": [
+    199.5,
+    169.5
+  ],
+  "angle_convention": "Unsigned image-grid degrees. Right is 0, down is 90.",
+  "probe_annulus_radii": [
+    78,
+    120
+  ],
+  "flat_center_radius": 34,
+  "flat_exterior_radius": 160
+}

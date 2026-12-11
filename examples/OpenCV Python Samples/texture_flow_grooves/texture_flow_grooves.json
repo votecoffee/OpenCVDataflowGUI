@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Visualize the direction of circular grooves",
+      "position": [
+        0,
+        -255
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV texture_flow.py (Apache-2.0). The groove rings are synthetic (MIT). A tangent follows a groove. A normal points across it. The gray hub has no direction.",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Show the circular groove fixture",
+      "position": [
+        0,
+        100
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/concentric_grooves.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "tangent",
+      "type": "inspect.structure_tensor",
+      "name": "Glyphs along the grooves",
+      "position": [
+        335,
+        -15
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "block_size": 15,
+        "gradient_size": "3",
+        "border": "reflect_101",
+        "orientation_basis": "tangent",
+        "min_energy": 1e-06,
+        "min_coherence": 0.8,
+        "glyph_step": 12,
+        "glyph_length": 14.0,
+        "max_glyphs": 1000
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "orientation",
+        "coherence",
+        "valid",
+        "orientation_preview"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "normal",
+      "type": "inspect.structure_tensor",
+      "name": "Glyphs across the grooves",
+      "position": [
+        335,
+        240
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "block_size": 15,
+        "gradient_size": "3",
+        "border": "reflect_101",
+        "orientation_basis": "normal",
+        "min_energy": 1e-06,
+        "min_coherence": 0.8,
+        "glyph_step": 12,
+        "glyph_length": 14.0,
+        "max_glyphs": 1000
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "orientation",
+        "coherence",
+        "valid",
+        "orientation_preview"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Tangent left, normal right",
+      "position": [
+        690,
+        95
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 8,
+        "fill_value": 35
+      },
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "tangent",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "normal",
+      "input": "image"
+    },
+    {
+      "source": "tangent",
+      "output": "overlay",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "normal",
+      "output": "overlay",
+      "target": "comparison",
+      "input": "image_b"
+    }
+  ]
+}

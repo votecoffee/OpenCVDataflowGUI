@@ -49,7 +49,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [snippets/opt_flow.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/opt_flow.py) | Pending |
 | [snippets/squares.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/squares.py) | [Find near-right-angle rectangles](rectangle_detection/README.md) |
 | [snippets/stitching.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/stitching.py) | [Automatic panorama and scan stitching](automatic_panorama_and_scan/README.md) |
-| [snippets/texture_flow.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/texture_flow.py) | Pending |
+| [snippets/texture_flow.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/texture_flow.py) | [Visualize the direction of circular grooves](texture_flow_grooves/README.md) |
 | [snippets/watershed.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/watershed.py) | [Watershed with editable seeds](watershed_with_point_seeds/README.md) |
 | [stereo_match.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/stereo_match.py) | [Stereo matching and point cloud](stereo_matching_point_cloud/README.md) |
 | [stitching_detailed.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/stitching_detailed.py) | [Compare seams and exposure in a PCB mosaic](detailed_scan_stitching/README.md) |
