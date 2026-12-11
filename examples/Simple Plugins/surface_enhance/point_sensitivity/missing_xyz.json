@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "fit",
+      "type": "image.simple_surface_enhance",
+      "name": "Fit surface using point lights",
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "maps",
+        "report",
+        "fit_geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": "overview",
+      "parameters": {
+        "source": "capture manifest",
+        "capture_manifest": "assets/missing_xyz_capture.json",
+        "recipe_path": "assets/near_field_reference.sse",
+        "sha256": "0e2ae135e2809af2a05fba6d54458f33d44c20addf14cd9c601d20fa262b89b4",
+        "point_calibration": "assets/lamps.json",
+        "xyz_manifest": "assets/missing_xyz_grid.json"
+      }
+    },
+    {
+      "id": "sensitivity",
+      "type": "image.simple_surface_light_sensitivity",
+      "name": "Review sensitivity to a missing light",
+      "position": [
+        430,
+        0
+      ],
+      "exposed_inputs": [
+        "maps",
+        "fit_geometry"
+      ],
+      "exposed_outputs": [
+        "angle",
+        "limiting_light",
+        "tested",
+        "coverage",
+        "status",
+        "report",
+        "overlay",
+        "angle_view"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay",
+      "parameters": {}
+    }
+  ],
+  "connections": [
+    {
+      "source": "fit",
+      "output": "maps",
+      "target": "sensitivity",
+      "input": "maps"
+    },
+    {
+      "source": "fit",
+      "output": "fit_geometry",
+      "target": "sensitivity",
+      "input": "fit_geometry"
+    }
+  ]
+}

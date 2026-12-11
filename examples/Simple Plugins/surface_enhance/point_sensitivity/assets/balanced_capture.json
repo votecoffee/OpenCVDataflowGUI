@@ -1,0 +1,101 @@
+{
+  "schema": "simple_surface_capture/v1",
+  "input_scale": 1,
+  "response": "linear",
+  "capture_id": "balanced",
+  "pixel_grid": "near_field_grid",
+  "frame": "camera",
+  "input_ceiling": 1.0,
+  "black_level": 0.0,
+  "mask": "balanced_mask.npy",
+  "lights": [
+    {
+      "image": "balanced_light_00.npy",
+      "id": "lamp00",
+      "direction": [
+        0.6,
+        0.0,
+        -0.8
+      ],
+      "relative_intensity": 1.0,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "balanced_light_01.npy",
+      "id": "lamp01",
+      "direction": [
+        0.4242640687119285,
+        0.4242640687119285,
+        -0.8
+      ],
+      "relative_intensity": 1.0,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "balanced_light_02.npy",
+      "id": "lamp02",
+      "direction": [
+        3.6739403974420595e-17,
+        0.6,
+        -0.8
+      ],
+      "relative_intensity": 1.0,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "balanced_light_03.npy",
+      "id": "lamp03",
+      "direction": [
+        -0.42426406871192845,
+        0.4242640687119285,
+        -0.8
+      ],
+      "relative_intensity": 1.0,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "balanced_light_04.npy",
+      "id": "lamp04",
+      "direction": [
+        -0.6,
+        7.347880794884119e-17,
+        -0.8
+      ],
+      "relative_intensity": 1.0,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "balanced_light_05.npy",
+      "id": "lamp05",
+      "direction": [
+        -0.4242640687119286,
+        -0.42426406871192845,
+        -0.8
+      ],
+      "relative_intensity": 1.0,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "balanced_light_06.npy",
+      "id": "lamp06",
+      "direction": [
+        -1.1021821192326178e-16,
+        -0.6,
+        -0.8
+      ],
+      "relative_intensity": 1.0,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "balanced_light_07.npy",
+      "id": "lamp07",
+      "direction": [
+        0.4242640687119284,
+        -0.4242640687119286,
+        -0.8
+      ],
+      "relative_intensity": 1.0,
+      "exposure_s": 1.0
+    }
+  ]
+}

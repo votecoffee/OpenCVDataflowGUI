@@ -69,8 +69,8 @@ BUNDLES = {
         "150b6fb76df002469608e624787abfa891476ede8c2682173acd4167951acf33",
     ),
     "opencv_simple_surface_enhance": (
-        "opencv_simple_surface_enhance-0.1.0.dev24-py3-none-any.whl",
-        "550bc39808d0f4ad0958dd691ca55b4e899503b712c3db3641bfb6893ec03d2c",
+        "opencv_simple_surface_enhance-0.1.0.dev25-py3-none-any.whl",
+        "23932f495e3e2fa0c666177f9de4ea21ec05b0bf9765278e9e8b78c572fdc8e8",
     ),
     "opencv_simple_weld": (
         "opencv_simple_weld-0.1.0.dev6-py3-none-any.whl",

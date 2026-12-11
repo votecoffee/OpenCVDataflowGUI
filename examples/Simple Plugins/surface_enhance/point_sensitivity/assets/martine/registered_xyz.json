@@ -1,0 +1,9 @@
+{
+  "schema": "simple_surface_registered_xyz/v1",
+  "capture_id": "martine_lambertian_view00",
+  "pixel_grid": "martine_lambertian_view00_crop_step6",
+  "frame": "camera",
+  "units": "m",
+  "xyz_m": "xyz_m.npy",
+  "xyz_sha256": "774ab6c58647bcc148eac8dcb55c50378c521820efb2eb19b5b7eb5290edaf54"
+}

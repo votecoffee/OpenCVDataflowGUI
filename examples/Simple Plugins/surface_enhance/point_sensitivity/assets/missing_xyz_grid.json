@@ -1,0 +1,9 @@
+{
+  "schema": "simple_surface_registered_xyz/v1",
+  "frame": "camera",
+  "units": "m",
+  "capture_id": "missing_xyz",
+  "pixel_grid": "near_field_grid",
+  "xyz_m": "missing_xyz_xyz.npy",
+  "xyz_sha256": "40087711fc2e032a82e43a46473eb517bf2cc45f47a05aff068990e39730ae61"
+}
