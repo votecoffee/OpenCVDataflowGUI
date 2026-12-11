@@ -23,6 +23,9 @@ the same stationary scene**. The comparison follows the selected
 reference candidate to the matching instance and taught grasp. Open
 **Camera rays…** to see newly verified and still unknown queries on the two
 depth images, along with the current capture's measured collision markers.
+For saved multi-view sweep replays, the SimpleBinPicking CLI's
+`plot-sweep` command charts how many previously unresolved queries each
+capture verifies and lists the measured collisions per view.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
