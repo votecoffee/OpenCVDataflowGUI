@@ -14184,6 +14184,40 @@ Inputs: `image` (sitk), `metadata` (data, optional).
 | `remove_tags` | `[]` | Tag keys to erase after merging metadata. |
 | `apply_geometry` | `false` | Explicitly copy geometry from metadata input; actual image dimensions must match. Does not resample pixels. |
 
+## Build a medical edge speed image (`sitk.edge_speed`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `gradient_sigma` | `0.7` | Value must be a finite number at least 0. Physical Gaussian gradient sigma. Zero uses finite differences. |
+| `mapping` | `"sigmoid"` | `sigmoid`, `reciprocal` Choose a falling sigmoid or the reciprocal 1 / (1 + gradient / scale). |
+| `gradient_scale` | `3.0` | Value must be a finite number between 1e-06 and 1e+12. Positive gradient scale. A smaller scale gives a steeper speed change. |
+| `midpoint` | `8.0` | Value must be a finite number between 0 and 1e+12. Gradient giving speed 0.5 with sigmoid mapping. |
+
+## Medical fast marching (`sitk.fast_marching`)
+
+Image processing / Segmentation
+
+Inputs: `speed` (sitk), `seeds` (data, optional), `mask` (sitk, optional).
+
+Input `speed` — Scalar finite nonnegative speeds. Zero forms a barrier.
+
+Input `seeds` — Coordinate rows or a frame-checked physical or index coordinate document.
+
+Input `mask` — Optional same-grid integer domain mask. Zero blocks propagation.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `seeds_xyz` | `[]` | Zero-based XY/XYZ index or physical rows. Wired seeds override these. |
+| `seed_space` | `"index"` | `index`, `physical` Coordinate space for raw rows. A typed document declares its own space. |
+| `frame_id` | `""` | Shared physical frame name used to validate wired coordinate documents. |
+| `stop_time` | `10.0` | Value must be a finite number between 0 and 8.98847e+307. Include arrivals up to this time. Zero retains just the seeds. |
+| `normalization_factor` | `1.0` | Value must be a finite number at least 4.94066e-324. Divide input speeds by this value before front propagation. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
+
 ## OpenCV to SimpleITK (`sitk.from_opencv`)
 
 Image processing / Converters

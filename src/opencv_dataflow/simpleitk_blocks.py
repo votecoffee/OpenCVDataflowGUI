@@ -10,6 +10,7 @@ import numpy as np
 from .core import Block, Port, Result
 from .parameter_validation import NumericRange, ValidationError
 from .simpleitk_demons import ApplyMedicalDisplacement, MedicalDemonsRegistration
+from .simpleitk_fast_marching import MedicalEdgeSpeed, MedicalFastMarching
 from .simpleitk_image import (
     MAX_BYTES,
     MedicalImage,
@@ -550,6 +551,8 @@ SIMPLEITK_BLOCKS = (
     MedicalOtsu,
     MedicalWatershedMarkers,
     MedicalWatershed,
+    MedicalFastMarching,
+    MedicalEdgeSpeed,
     MedicalDemonsRegistration,
     ApplyMedicalDisplacement,
     MedicalLabelOverlap,

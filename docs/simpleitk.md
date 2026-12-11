@@ -31,6 +31,8 @@ which extra to install.
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
 | `sitk.watershed_markers` | Place UInt32 seeds at voxel or physical coordinates on a reference grid |
 | `sitk.watershed` | Flood an intensity or gradient surface into labels, with optional markers and a slice review |
+| `sitk.edge_speed` | [Build a gradient-based speed map](<../examples/SimpleITK Tools/fast_marching_edge_speed/README.md#use-the-tools-in-another-graph>) with sigmoid or reciprocal mapping |
+| `sitk.fast_marching` | Propagate a front from seeds and report native arrival times and reached voxels |
 | `sitk.register_demons` | [Fit a physical displacement field](<../examples/SimpleITK Tools/demons_notebook/README.md#use-the-blocks-in-another-project>) using native Demons filters |
 | `sitk.apply_displacement` | Reuse a fixed-to-moving displacement field to resample intensities or labels |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |

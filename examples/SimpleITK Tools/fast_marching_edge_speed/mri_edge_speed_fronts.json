@@ -1,0 +1,554 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Edge-guided front propagation on MRI",
+      "description": "Adapted from SimpleITK Fast Marching Segmentation (Apache-2.0). MSD Task04 Hippocampus case 001 (CC BY-SA 4.0), original MRI from Vanderbilt University Medical Center and the MSD contributors. The filmstrip shows the early front on the left and the later front on the right.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Original MRI \u00b7 case 001",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        168
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "speed",
+      "type": "sitk.edge_speed",
+      "name": "Slow the front at strong edges",
+      "parameters": {
+        "gradient_sigma": 0.7,
+        "mapping": "sigmoid",
+        "gradient_scale": 3.0,
+        "midpoint": 8.0
+      },
+      "position": [
+        335,
+        264
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "gradient",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "mri_view",
+      "type": "sitk.to_opencv",
+      "name": "MRI slice at the seed",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        982,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "speed_view",
+      "type": "sitk.to_opencv",
+      "name": "Computed speed slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        658,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "early",
+      "type": "sitk.fast_marching",
+      "name": "Propagate until time 6",
+      "parameters": {
+        "seeds_xyz": [
+          [
+            18,
+            37,
+            11
+          ]
+        ],
+        "seed_space": "index",
+        "frame_id": "",
+        "stop_time": 6.0,
+        "normalization_factor": 1.0,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        660,
+        294
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "speed"
+      ],
+      "exposed_outputs": [
+        "image",
+        "arrival",
+        "count",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "early_slice",
+      "type": "sitk.to_opencv",
+      "name": "Reached mask \u00b7 time 6",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        980,
+        294
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "early_mask",
+      "type": "cv.intensity_lut",
+      "name": "Scale reached mask to display white",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.00392156862745098,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1322,
+        294
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "early_overlay",
+      "type": "cv.alpha_over",
+      "name": "Highlight reached region \u00b7 time 6",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.54,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1650,
+        294
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "late",
+      "type": "sitk.fast_marching",
+      "name": "Propagate until time 12",
+      "parameters": {
+        "seeds_xyz": [
+          [
+            18,
+            37,
+            11
+          ]
+        ],
+        "seed_space": "index",
+        "frame_id": "",
+        "stop_time": 12.0,
+        "normalization_factor": 1.0,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        660,
+        612
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "speed"
+      ],
+      "exposed_outputs": [
+        "image",
+        "arrival",
+        "count",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "late_slice",
+      "type": "sitk.to_opencv",
+      "name": "Reached mask \u00b7 time 12",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        980,
+        612
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "late_mask",
+      "type": "cv.intensity_lut",
+      "name": "Scale reached mask to display white",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.00392156862745098,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1322,
+        612
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "late_overlay",
+      "type": "cv.alpha_over",
+      "name": "Highlight reached region \u00b7 time 12",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.54,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1650,
+        612
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "arrival_view",
+      "type": "sitk.to_opencv",
+      "name": "Arrival time slice \u00b7 -1 unreached",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        980,
+        928
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare reached regions side by side",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        1978,
+        360
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Use front comparison in filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2305,
+        360
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "speed",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "mri_view",
+      "input": "image"
+    },
+    {
+      "source": "speed",
+      "output": "image",
+      "target": "speed_view",
+      "input": "image"
+    },
+    {
+      "source": "speed",
+      "output": "image",
+      "target": "early",
+      "input": "speed"
+    },
+    {
+      "source": "early",
+      "output": "image",
+      "target": "early_slice",
+      "input": "image"
+    },
+    {
+      "source": "early_slice",
+      "output": "image",
+      "target": "early_mask",
+      "input": "image"
+    },
+    {
+      "source": "early_mask",
+      "output": "image",
+      "target": "early_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "early_mask",
+      "output": "image",
+      "target": "early_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "mri_view",
+      "output": "image",
+      "target": "early_overlay",
+      "input": "background"
+    },
+    {
+      "source": "speed",
+      "output": "image",
+      "target": "late",
+      "input": "speed"
+    },
+    {
+      "source": "late",
+      "output": "image",
+      "target": "late_slice",
+      "input": "image"
+    },
+    {
+      "source": "late_slice",
+      "output": "image",
+      "target": "late_mask",
+      "input": "image"
+    },
+    {
+      "source": "late_mask",
+      "output": "image",
+      "target": "late_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "late_mask",
+      "output": "image",
+      "target": "late_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "mri_view",
+      "output": "image",
+      "target": "late_overlay",
+      "input": "background"
+    },
+    {
+      "source": "late",
+      "output": "arrival",
+      "target": "arrival_view",
+      "input": "image"
+    },
+    {
+      "source": "early_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "late_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}
