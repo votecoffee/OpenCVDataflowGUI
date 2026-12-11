@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "PROTEAS MRI metadata round trip",
+      "description": "PROTEAS P40 baseline MRI by Flouri and the PROTEAS contributors. CC BY 4.0, version DOI 10.5281/zenodo.23171182. Re-encoded from the paired-series crop. The verified branch restores the generated DICOM tags and a multiline source note.",
+      "parameters": {},
+      "position": [
+        0,
+        -210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "verified",
+      "type": "input.simpleitk",
+      "name": "Read with verified sidecar",
+      "parameters": {
+        "path": "proteas_baseline.nii.gz",
+        "path_base": "project",
+        "metadata_sidecar": "require"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ordinary",
+      "type": "input.simpleitk",
+      "name": "Read native NIfTI header",
+      "parameters": {
+        "path": "proteas_baseline.nii.gz",
+        "path_base": "project",
+        "metadata_sidecar": "ignore"
+      },
+      "position": [
+        0,
+        240
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "restored_metadata",
+      "type": "sitk.read_metadata",
+      "name": "Inspect restored tags and geometry",
+      "parameters": {},
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ordinary_metadata",
+      "type": "sitk.read_metadata",
+      "name": "Inspect native NIfTI metadata",
+      "parameters": {},
+      "position": [
+        300,
+        240
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "view",
+      "type": "sitk.review_plane",
+      "name": "Review verified MRI slice",
+      "description": "Sample a 3D medical volume and review labels and physical landmarks on the plane.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 64,
+        "height": 56,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "auto",
+        "window_lower": 0.0,
+        "window_upper": 255.0,
+        "label": 1,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        300,
+        480
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the verified slice in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        660,
+        480
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "verified",
+      "output": "image",
+      "target": "restored_metadata",
+      "input": "image"
+    },
+    {
+      "source": "ordinary",
+      "output": "image",
+      "target": "ordinary_metadata",
+      "input": "image"
+    },
+    {
+      "source": "verified",
+      "output": "image",
+      "target": "view",
+      "input": "image"
+    },
+    {
+      "source": "view",
+      "output": "preview",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

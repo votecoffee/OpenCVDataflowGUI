@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Export a verified MRI and sidecar",
+      "description": "PROTEAS P40 baseline MRI by Flouri and the PROTEAS contributors, CC BY 4.0, DOI 10.5281/zenodo.23171182. Save a working copy to write the generated pair alongside that copy.",
+      "parameters": {},
+      "position": [
+        0,
+        -300
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Read the verified MRI",
+      "parameters": {
+        "path": "proteas_baseline.nii.gz",
+        "path_base": "project",
+        "metadata_sidecar": "require"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "write",
+      "type": "output.simpleitk",
+      "name": "Write a new image and sidecar",
+      "parameters": {
+        "path": "restored-mri.nii.gz",
+        "path_base": "project",
+        "compression": true,
+        "metadata_sidecar": true
+      },
+      "position": [
+        335,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "write",
+      "input": "image"
+    }
+  ]
+}

@@ -37,8 +37,9 @@ No broad regression suite was repeated for this increment.
 
 - [ ] SI-13: Explicit DICOM series selection and GDCM ordering; per-slice tags,
   mixed/inconsistent spacing/orientation detection and series identity.
-- [ ] SI-14: Lossless metadata sidecars bound to image hashes, conflict-safe paired
-  publication/recovery and exact geometry/tag reload for restrictive file formats.
+- [x] SI-14: [Verified medical metadata sidecars](simpleitk.md#save-and-restore-bound-medical-metadata)
+  bind exact geometry and string tags to encoded image bytes and support
+  exclusive paired publication and verified recovery.
 - [ ] SI-15: Finite volume/image sets, filename tickets, paired label/reference inputs
   and deterministic replay with per-case reports.
 - [ ] SI-16: Physical index/point conversion blocks and typed physical coordinate frames.

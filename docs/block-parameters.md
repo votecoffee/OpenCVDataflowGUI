@@ -7066,8 +7066,9 @@ Ticket mode and fixed value are common inspector controls.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `path` | `""` | Single 2D/3D medical image, such as NIfTI, MetaImage or NRRD. DICOM series assembly is a separate planned tool. |
+| `path` | `""` | Single 2D/3D medical image, such as NIfTI, MetaImage or NRRD. |
 | `path_base` | `"project"` | `project`, `working_directory` |
+| `metadata_sidecar` | `"ignore"` | `ignore`, `require` Require a matching .sitk.json file and restore its exact metadata. |
 
 ## Synthetic stereo / RGB-D (`input.stereo_demo`)
 
@@ -12714,6 +12715,7 @@ Inputs: `image` (sitk).
 | `path` | `""` | New single-file .nii/.nii.gz/.mha/.nrrd destination; existing files are preserved. Physical geometry is written by SimpleITK. |
 | `path_base` | `"project"` | `project`, `working_directory` |
 | `compression` | `true` |  |
+| `metadata_sidecar` | `false` | Also save exact geometry and string tags bound to the image SHA-256. |
 
 ## Write multipage TIFF (`output.tiff_file`)
 

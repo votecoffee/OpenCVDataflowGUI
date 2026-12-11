@@ -13,6 +13,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | Folder | Projects and review points |
 | --- | --- |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
+| [Verified metadata sidecars](metadata_sidecar/README.md) | Restore exact geometry and tags from a hash-bound file pair, then export a new verified pair. |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |
 | [Watershed notebook](watershed_notebook/README.md) | Compare basin suppression and labeled marker flooding on real MRI, with label overlap and a review image. |

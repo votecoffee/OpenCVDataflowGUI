@@ -335,14 +335,16 @@ def test_project_json_xml_and_toolbox_group_roundtrip(tmp_path):
     from opencv_dataflow.toolbox import block_entry
 
     registry = builtin_registry()
+    sidecar = {"input.simpleitk": "require", "output.simpleitk": True}
     items = []
     for kind, cls in registry.types.items():
-        if cls.__module__.endswith(".simpleitk_blocks"):
-            block = registry.create(kind, block_id=kind)
+        if cls.category == "SimpleITK":
+            parameters = {"metadata_sidecar": sidecar[kind]} if kind in sidecar else None
+            block = registry.create(kind, block_id=kind, parameters=parameters)
             assert block_entry(cls).path[0] == "SimpleITK"
             items.append(block.to_project_item())
-    assert len(items) == 12
-    data = {"schema_version": 1, "blocks": items, "connections": []}
+    assert sidecar.keys() <= {item["type"] for item in items}
+    data = {**Graph().to_dict(), "blocks": items}
     restored = Graph.from_dict(json.loads(json.dumps(data)), registry)
     assert restored.to_dict() == data
     path = tmp_path / "medical.xml"

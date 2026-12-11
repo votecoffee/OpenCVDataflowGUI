@@ -9,6 +9,7 @@ fit a saved graph.
 | Upstream topic | Example or next step |
 | --- | --- |
 | Image basics, metadata, viewing and reading | [MRI-to-OpenCV metadata roundtrip](metadata_roundtrip/README.md) covers image read, geometry, intensity windowing and viewing. |
+| Medical image file metadata | [Verified MRI sidecars](metadata_sidecar/README.md) compare native header fields with exact restored tags and geometry. |
 | Resampling and transformations | [Physical geometry roundtrip](geometry_roundtrip/README.md) covers crop and resize with geometry recovery. See the [medical roadmap](../../docs/simpleitk-roadmap.md#m4--registration-and-reusable-medical-applications) for native transforms. |
 | Segmentation evaluation, notebook 34 | [MRI consensus](segmentation_consensus_notebook/README.md) compares majority vote and STAPLE with expert-label overlap. [Label roundtrip](label_roundtrip/README.md) measures a controlled label change. |
 | Surface-distance evaluation, notebook 34 | [MRI and annulus comparisons](boundary_evaluation_notebook/README.md) report physical surface errors and show where the foreground and boundary definitions of Hausdorff differ. |

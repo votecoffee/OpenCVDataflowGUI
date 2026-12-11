@@ -17,8 +17,8 @@ which extra to install.
 
 | Block ID | Purpose |
 | --- | --- |
-| `input.simpleitk` | Read a single 2D image or 3D volume using native medical I/O |
-| `output.simpleitk` | Exclusively create a new `.nii`, `.nii.gz`, `.mha` or `.nrrd` file |
+| `input.simpleitk` | Read a 2D image or 3D volume with an optional required metadata sidecar |
+| `output.simpleitk` | Create a new single-file NIfTI, MetaImage or NRRD image with optional verified metadata |
 | `sitk.to_opencv` | Extract a 2D scalar/color image or a selected physical volume slice; expose bridge metadata |
 | `sitk.from_opencv` | Reconstruct a medical image using attached or explicitly wired bridge metadata |
 | `sitk.read_metadata` | Expose geometry, pixel description and string tags as editable JSON data |
@@ -116,6 +116,27 @@ Medical file formats have their own dictionary restrictions: NIfTI does not pres
 tags, and the tested native MHA/NRRD readers rename colon-delimited keys. In-memory
 tag preservation and native pixel/physical-grid file round trips are tested
 separately. Lossless bound metadata sidecars are a roadmap item.
+
+## Save and restore bound medical metadata
+
+Enable **Metadata sidecar** on **Write medical image** when the exact
+origin, spacing, orientation or string tags must survive file I/O.
+For single-file NIfTI, MetaImage and NRRD, the writer stores the
+metadata in `<image filename>.sitk.json` with the image file's
+SHA-256 and encoded byte count.
+
+Set **Metadata sidecar** to **Require** on **Read medical image** and
+keep the pair together. The reader verifies the encoded bytes,
+decodes a private snapshot, checks the sample dimensions and type,
+then restores the exact geometry and tags. **Info** includes the
+checked image hash and sidecar revision. **Ignore** reads the native
+image header.
+
+The writer publishes the sidecar first and the image last using
+exclusive file creation. If only the sidecar was published, retry
+with the same metadata and byte-identical image encoding to complete
+the pair. For different contents, choose a fresh filename.
+[Verified read and paired export examples](<../examples/SimpleITK Tools/metadata_sidecar/README.md>).
 
 ## Ground-truth examples and measurement scope
 
