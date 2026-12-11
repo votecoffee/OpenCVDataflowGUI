@@ -66,6 +66,7 @@ project JSON files directly; testing and development material is in `dev`.
 | [jaw_obstacle](<jaw_obstacle/README.md>) | [project.json](<jaw_obstacle/project.json>) |
 | [Compare suction cups on measured fastener piles](<nist_fastener_bin/README.md>) | [Screws with a 6 mm cup](<nist_fastener_bin/screws_compact.json>) · [Hex nuts with a 6 mm cup](<nist_fastener_bin/nuts_compact.json>) |
 | [pregrasp_screen](<pregrasp_screen/README.md>) | [alternate_selected.json](<pregrasp_screen/alternate_selected.json>) |
+| [Review recorded path and hold evidence](<recorded_grid/README.md>) | [Completed six-pick grid](<recorded_grid/completed_grid.json>) · [Observation-pose hold](<recorded_grid/observation_hold.json>) |
 | [Unload a packed bin or pick one SKU](<packed_bin/README.md>) | [Clear packed bin](<packed_bin/clear_packed_bin.json>) · [Select housings](<packed_bin/pick_target_housings.json>) · [Missing depth](<packed_bin/hold_for_another_view.json>) |
 | [suction_generated](<suction_generated/README.md>) | [project.json](<suction_generated/project.json>) |
 | [suction_tless](<suction_tless/README.md>) | [project.json](<suction_tless/project.json>) |

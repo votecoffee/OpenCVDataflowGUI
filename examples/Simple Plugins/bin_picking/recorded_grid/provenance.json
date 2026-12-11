@@ -1,0 +1,18 @@
+{
+  "source": "native ROS 2 / Gazebo fixture recordings",
+  "simulation_only": true,
+  "outcome_transformation": "Only the archive path was made project-relative.",
+  "source_outcome_sha256": {
+    "completed": {
+      "cell-01": "6e736a0bfc895bd60bebdc1e1262f64948f3b4a76b4de523cdf91a2040c0536a",
+      "cell-02": "dd47b6964e837a723343e4f46ef37a2eeb083f177bca57bfa48d65873cca5804",
+      "cell-03": "9f7d29614ec0e95fc373a61d0a1c613b778e5610862c5cbc53025f96db76eb35",
+      "cell-04": "fb8e776967b97012308a5522c1c333adfa7e5d636e41e64be6021ed7c6351e8e",
+      "cell-05": "42cad20dad1562964e5c2ae669b7a1dfd699811373d61b2ef8c8ebe0629eafb2",
+      "cell-06": "d29c06f6887b2155f9becf6d927f73814871c6438cbba1a379ad36d62d86fb8d"
+    },
+    "hold": {
+      "cell-01": "1b9e9f1bbcfbd833e01f99156253f05eb673bc95515272844513942717423359"
+    }
+  }
+}

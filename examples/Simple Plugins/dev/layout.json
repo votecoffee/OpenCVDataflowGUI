@@ -192,6 +192,13 @@
         ]
       },
       {
+        "folder": "recorded_grid",
+        "projects": [
+          "completed_grid.json",
+          "observation_hold.json"
+        ]
+      },
+      {
         "folder": "suction_generated",
         "projects": [
           "project.json"

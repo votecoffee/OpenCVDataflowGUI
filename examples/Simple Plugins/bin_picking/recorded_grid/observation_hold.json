@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "review",
+      "type": "input.sim_pick_review",
+      "name": "Observation-pose planning hold",
+      "description": "Cell 1 held before the pick block captured an image.",
+      "documentation": "Diagnose a native MoveIt hold at the initial observation pose. The failed plan was reported before the arm moved or the pick captured an image. The separate camera image shows the isolated fixture after the hold.",
+      "parameters": {
+        "archive_directory": "assets/hold/run",
+        "cell": 1
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "outcome",
+        "before",
+        "after",
+        "graphics",
+        "motion",
+        "motion_summary",
+        "approach_lift_review",
+        "approach_lift",
+        "ticket",
+        "motion_review",
+        "motion_review_image"
+      ],
+      "thumbnail": true,
+      "preview_output": "motion_review_image"
+    },
+    {
+      "id": "camera",
+      "type": "input.file",
+      "name": "Independent camera after the hold",
+      "parameters": {
+        "path": "assets/hold/camera.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        420,
+        5
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "summary",
+      "type": "input.file",
+      "name": "Episode outcomes for all six cells",
+      "parameters": {
+        "path": "assets/hold/summary.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        420,
+        250
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": []
+}

@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "review",
+      "type": "input.sim_pick_review",
+      "name": "Recorded pick and placement",
+      "description": "Orbit the planned and observed tool paths. Open Motion review image for the eight-stage audit.",
+      "documentation": "Review the recorded motion for a six-part simulated bin unload. Select any cell, orbit the planned and observed TCP paths, and compare stage evidence and final grid placement.",
+      "parameters": {
+        "archive_directory": "assets/completed/run",
+        "cell": 6
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "outcome",
+        "before",
+        "after",
+        "graphics",
+        "motion",
+        "motion_summary",
+        "approach_lift_review",
+        "approach_lift",
+        "ticket",
+        "motion_review",
+        "motion_review_image"
+      ],
+      "thumbnail": true,
+      "preview_output": "motion"
+    },
+    {
+      "id": "camera",
+      "type": "input.file",
+      "name": "Independent final grid image",
+      "parameters": {
+        "path": "assets/completed/camera.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        420,
+        5
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "summary",
+      "type": "input.file",
+      "name": "Episode outcomes for all six cells",
+      "parameters": {
+        "path": "assets/completed/summary.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        420,
+        250
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": []
+}

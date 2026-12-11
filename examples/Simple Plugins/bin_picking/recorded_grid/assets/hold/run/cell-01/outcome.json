@@ -1,0 +1,894 @@
+{
+  "schema": "bin_grid_pick_v1",
+  "run_id": "68d59be1-5197-47c4-b7d2-5575b9be91c1",
+  "cell": 1,
+  "grid_xyz_m": [
+    0.35,
+    0.36,
+    0.22
+  ],
+  "status": "held",
+  "simulation_only": true,
+  "assistance": "pose_gated_fixed_joint",
+  "friction_grasp_validated": false,
+  "perception": "first_return_depth",
+  "collision_geometry": "privileged_simulator",
+  "receipts": [
+    {
+      "operation": "fixture_status",
+      "parameters": {},
+      "result": {
+        "session_id": "c58a90b3-8b02-4c61-a83b-e490d4ad031c",
+        "run_id": "87c8ab8e-5b07-4709-85f1-77686b009cd6",
+        "scene_sha256": "4d2b71c9409c994ef294d433dfc9eb6e53977fe166366b6a057638e65621cd5a",
+        "ready": true,
+        "attachments": {
+          "part_01": "configured_detached_unobserved",
+          "part_02": "configured_detached_unobserved",
+          "part_03": "configured_detached_unobserved",
+          "part_04": "configured_detached_unobserved",
+          "part_05": "configured_detached_unobserved",
+          "part_06": "configured_detached_unobserved"
+        },
+        "pending": null
+      },
+      "correlation": {
+        "request_id": "24b89441-82e4-40d5-be2f-723156a37589",
+        "run_id": "68d59be1-5197-47c4-b7d2-5575b9be91c1",
+        "server_id": "77a0c387-d380-470a-98b0-37d352292492",
+        "environment": [
+          "c58a90b3-8b02-4c61-a83b-e490d4ad031c",
+          "87c8ab8e-5b07-4709-85f1-77686b009cd6",
+          "4d2b71c9409c994ef294d433dfc9eb6e53977fe166366b6a057638e65621cd5a"
+        ]
+      },
+      "wall_s": 0.019714699999894947
+    },
+    {
+      "operation": "inspect_scene",
+      "parameters": {},
+      "result": {
+        "world_ids": [],
+        "attached_ids": [],
+        "robot_state": {
+          "joint_state": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": "world"
+            },
+            "name": [
+              "shoulder_pan_joint",
+              "shoulder_lift_joint",
+              "elbow_joint",
+              "wrist_1_joint",
+              "wrist_2_joint",
+              "wrist_3_joint",
+              "gripper_left_finger_joint",
+              "gripper_right_finger_joint"
+            ],
+            "position": [
+              1.1841995793850542e-22,
+              -1.569999999999996,
+              3.362447408049818e-15,
+              -1.5699999999999885,
+              -5.3553804868473274e-15,
+              -2.979539316365908e-22,
+              0.040000000000000493,
+              0.03999999999999951
+            ],
+            "velocity": [],
+            "effort": []
+          },
+          "multi_dof_joint_state": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": "world"
+            },
+            "joint_names": [],
+            "transforms": [],
+            "twist": [],
+            "wrench": []
+          },
+          "attached_collision_objects": [],
+          "is_diff": false
+        },
+        "world_from_tcp": [
+          [
+            0.9999987317275395,
+            -0.0015926529165062103,
+            5.377209094659108e-15,
+            0.0008095456837926439
+          ],
+          [
+            -3.3203583112151325e-13,
+            -2.0510304565846127e-10,
+            0.9999999999999998,
+            0.3529000001676104
+          ],
+          [
+            -0.0015926529165062103,
+            -0.9999987317275394,
+            -2.051032677030662e-10,
+            1.0793996143727498
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "arm_stationary": true
+      },
+      "correlation": {
+        "request_id": "2836e86c-52c7-4bb6-9db7-676eab570b9d",
+        "run_id": "68d59be1-5197-47c4-b7d2-5575b9be91c1",
+        "server_id": "77a0c387-d380-470a-98b0-37d352292492",
+        "environment": [
+          "c58a90b3-8b02-4c61-a83b-e490d4ad031c",
+          "87c8ab8e-5b07-4709-85f1-77686b009cd6",
+          "4d2b71c9409c994ef294d433dfc9eb6e53977fe166366b6a057638e65621cd5a"
+        ]
+      },
+      "wall_s": 0.020987799998692935
+    },
+    {
+      "operation": "configure_planner",
+      "parameters": {},
+      "result": {
+        "id": "opencv_rrt_connect",
+        "pipeline": "ompl",
+        "parameters": {
+          "longest_valid_segment_fraction": "0.0001",
+          "range": "0.25",
+          "type": "geometric::RRTConnect"
+        },
+        "previous": {},
+        "scope": "new named profile in this isolated server; defaults unchanged"
+      },
+      "correlation": {
+        "request_id": "42f21602-2f5c-461e-b799-c26223615788",
+        "run_id": "68d59be1-5197-47c4-b7d2-5575b9be91c1",
+        "server_id": "77a0c387-d380-470a-98b0-37d352292492",
+        "environment": [
+          "c58a90b3-8b02-4c61-a83b-e490d4ad031c",
+          "87c8ab8e-5b07-4709-85f1-77686b009cd6",
+          "4d2b71c9409c994ef294d433dfc9eb6e53977fe166366b6a057638e65621cd5a"
+        ]
+      },
+      "wall_s": 0.014817000002949499
+    },
+    {
+      "operation": "gripper",
+      "parameters": {
+        "opening_m": 0.056
+      },
+      "result": {
+        "opening_m": 0.056,
+        "error_code": 0
+      },
+      "correlation": {
+        "request_id": "5b39b6bc-5b7f-4a52-a8cc-2f0be7b87cfe",
+        "run_id": "68d59be1-5197-47c4-b7d2-5575b9be91c1",
+        "server_id": "77a0c387-d380-470a-98b0-37d352292492",
+        "environment": [
+          "c58a90b3-8b02-4c61-a83b-e490d4ad031c",
+          "87c8ab8e-5b07-4709-85f1-77686b009cd6",
+          "4d2b71c9409c994ef294d433dfc9eb6e53977fe166366b6a057638e65621cd5a"
+        ]
+      },
+      "wall_s": 1.1068899999991118
+    },
+    {
+      "operation": "sync_scene",
+      "parameters": {},
+      "result": {
+        "collision_geometry": "privileged simulator geometry",
+        "scene_sha256": "db3ef403145907f771ff106f12610c33b5e413d80840e5fedb5f6bee5f0415e9"
+      },
+      "correlation": {
+        "request_id": "c552451b-b15e-43e0-add9-e650667e1de0",
+        "run_id": "68d59be1-5197-47c4-b7d2-5575b9be91c1",
+        "server_id": "77a0c387-d380-470a-98b0-37d352292492",
+        "environment": [
+          "c58a90b3-8b02-4c61-a83b-e490d4ad031c",
+          "87c8ab8e-5b07-4709-85f1-77686b009cd6",
+          "4d2b71c9409c994ef294d433dfc9eb6e53977fe166366b6a057638e65621cd5a"
+        ]
+      },
+      "wall_s": 0.02863960000104271
+    },
+    {
+      "operation": "inspect_scene",
+      "parameters": {},
+      "motion_stage": "observation",
+      "result": {
+        "world_ids": [
+          "bin_floor",
+          "bin_x_max",
+          "bin_x_min",
+          "bin_y_max",
+          "bin_y_min",
+          "part_01",
+          "part_02",
+          "part_03",
+          "part_04",
+          "part_05",
+          "part_06",
+          "table_top"
+        ],
+        "attached_ids": [],
+        "robot_state": {
+          "joint_state": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": "world"
+            },
+            "name": [
+              "shoulder_pan_joint",
+              "shoulder_lift_joint",
+              "elbow_joint",
+              "wrist_1_joint",
+              "wrist_2_joint",
+              "wrist_3_joint",
+              "gripper_left_finger_joint",
+              "gripper_right_finger_joint"
+            ],
+            "position": [
+              -1.1197300371466417e-22,
+              -1.569999999999996,
+              3.3624510130220428e-15,
+              -1.5699999999999885,
+              -5.411842374963642e-15,
+              -7.045297463186552e-22,
+              0.028003193200665286,
+              0.028003193200664557
+            ],
+            "velocity": [],
+            "effort": []
+          },
+          "multi_dof_joint_state": {
+            "header": {
+              "stamp": {
+                "sec": 0,
+                "nanosec": 0
+              },
+              "frame_id": "world"
+            },
+            "joint_names": [],
+            "transforms": [],
+            "twist": [],
+            "wrench": []
+          },
+          "attached_collision_objects": [],
+          "is_diff": false
+        },
+        "world_from_tcp": [
+          [
+            0.9999987317275395,
+            -0.0015926529165061459,
+            5.6269008549825195e-15,
+            0.0008095456837926439
+          ],
+          [
+            -3.322854144616194e-13,
+            -2.0510304565846127e-10,
+            0.9999999999999998,
+            0.3529000001676104
+          ],
+          [
+            -0.0015926529165061457,
+            -0.9999987317275394,
+            -2.051032677030662e-10,
+            1.0793996143727498
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "arm_stationary": true
+      },
+      "correlation": {
+        "request_id": "bf46e278-ff7f-4cd0-9d29-3eeeb668b8f7",
+        "run_id": "68d59be1-5197-47c4-b7d2-5575b9be91c1",
+        "server_id": "77a0c387-d380-470a-98b0-37d352292492",
+        "environment": [
+          "c58a90b3-8b02-4c61-a83b-e490d4ad031c",
+          "87c8ab8e-5b07-4709-85f1-77686b009cd6",
+          "4d2b71c9409c994ef294d433dfc9eb6e53977fe166366b6a057638e65621cd5a"
+        ]
+      },
+      "wall_s": 0.008432700000412297
+    },
+    {
+      "operation": "plan_pose",
+      "parameters": {
+        "world_from_tcp": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.15
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            -0.4
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.6
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "planning_time_s": 10.0,
+        "velocity_scale": 0.3,
+        "acceleration_scale": 0.3
+      },
+      "motion_stage": "observation",
+      "reason": "Motion planning failed: 99999",
+      "request_id": "a3b1f3f5-07a6-4248-9208-e5cf5d09331f",
+      "reply_status": "error",
+      "worker_held": false,
+      "correlation": {
+        "request_id": "a3b1f3f5-07a6-4248-9208-e5cf5d09331f",
+        "run_id": "68d59be1-5197-47c4-b7d2-5575b9be91c1",
+        "server_id": "77a0c387-d380-470a-98b0-37d352292492",
+        "environment": [
+          "c58a90b3-8b02-4c61-a83b-e490d4ad031c",
+          "87c8ab8e-5b07-4709-85f1-77686b009cd6",
+          "4d2b71c9409c994ef294d433dfc9eb6e53977fe166366b6a057638e65621cd5a"
+        ]
+      },
+      "wall_s": 10.166831400001684
+    }
+  ],
+  "kinematic_model": {
+    "model": "serial_chain_review_v1",
+    "units": "m",
+    "root": "world",
+    "tip": "gripper_tcp",
+    "joints": [
+      {
+        "name": "base_joint",
+        "kind": "fixed",
+        "parent": "world",
+        "child": "base_link",
+        "origin": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "bounds": null
+      },
+      {
+        "name": "base_link-base_link_inertia",
+        "kind": "fixed",
+        "parent": "base_link",
+        "child": "base_link_inertia",
+        "origin": [
+          [
+            -1.0,
+            -1.2246467991473532e-16,
+            0.0,
+            0.0
+          ],
+          [
+            1.2246467991473532e-16,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "bounds": null
+      },
+      {
+        "name": "shoulder_pan_joint",
+        "kind": "revolute",
+        "parent": "base_link_inertia",
+        "child": "shoulder_link",
+        "origin": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.1625
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "bounds": [
+          -6.283185307179586,
+          6.283185307179586
+        ]
+      },
+      {
+        "name": "shoulder_lift_joint",
+        "kind": "revolute",
+        "parent": "shoulder_link",
+        "child": "upper_arm_link",
+        "origin": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -2.0510348974767112e-10,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            -2.0510348974767112e-10,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "bounds": [
+          -6.283185307179586,
+          6.283185307179586
+        ]
+      },
+      {
+        "name": "elbow_joint",
+        "kind": "revolute",
+        "parent": "upper_arm_link",
+        "child": "forearm_link",
+        "origin": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -0.425
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "bounds": [
+          -3.141592653589793,
+          3.141592653589793
+        ]
+      },
+      {
+        "name": "wrist_1_joint",
+        "kind": "revolute",
+        "parent": "forearm_link",
+        "child": "wrist_1_link",
+        "origin": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -0.3922
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.1333
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "bounds": [
+          -6.283185307179586,
+          6.283185307179586
+        ]
+      },
+      {
+        "name": "wrist_2_joint",
+        "kind": "revolute",
+        "parent": "wrist_1_link",
+        "child": "wrist_2_link",
+        "origin": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -2.0510348974767112e-10,
+            -1.0,
+            -0.0997
+          ],
+          [
+            0.0,
+            1.0,
+            -2.0510348974767112e-10,
+            -2.044881182297852e-11
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "bounds": [
+          -6.283185307179586,
+          6.283185307179586
+        ]
+      },
+      {
+        "name": "wrist_3_joint",
+        "kind": "revolute",
+        "parent": "wrist_2_link",
+        "child": "wrist_3_link",
+        "origin": [
+          [
+            1.0,
+            -1.2246467993985327e-16,
+            1.2246467988961737e-16,
+            0.0
+          ],
+          [
+            -1.2246467991473532e-16,
+            -2.0510360076997358e-10,
+            1.0,
+            0.0996
+          ],
+          [
+            -1.2246467991473532e-16,
+            -1.0,
+            -2.0510360076997358e-10,
+            -2.042830148012698e-11
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "bounds": [
+          -6.283185307179586,
+          6.283185307179586
+        ]
+      },
+      {
+        "name": "wrist_3-flange",
+        "kind": "fixed",
+        "parent": "wrist_3_link",
+        "child": "flange",
+        "origin": [
+          [
+            1.232595164407831e-32,
+            1.0,
+            -1.1102230246251565e-16,
+            0.0
+          ],
+          [
+            -1.1102230246251565e-16,
+            1.1102230246251565e-16,
+            1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            1.1102230246251565e-16,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "bounds": null
+      },
+      {
+        "name": "flange-tool0",
+        "kind": "fixed",
+        "parent": "flange",
+        "child": "tool0",
+        "origin": [
+          [
+            1.1102230246251565e-16,
+            -1.1102230246251565e-16,
+            1.0,
+            0.0
+          ],
+          [
+            1.0,
+            1.232595164407831e-32,
+            -1.1102230246251565e-16,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            1.1102230246251565e-16,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "bounds": null
+      },
+      {
+        "name": "tool0_gripper_mount",
+        "kind": "fixed",
+        "parent": "tool0",
+        "child": "gripper_mount_link",
+        "origin": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.01
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "bounds": null
+      },
+      {
+        "name": "gripper_mount_base",
+        "kind": "fixed",
+        "parent": "gripper_mount_link",
+        "child": "gripper_base_link",
+        "origin": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.01
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "bounds": null
+      },
+      {
+        "name": "gripper_tcp_joint",
+        "kind": "fixed",
+        "parent": "gripper_base_link",
+        "child": "gripper_tcp",
+        "origin": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.1
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "bounds": null
+      }
+    ],
+    "collision_geometry": false,
+    "sha256": "dd3244c9bde1876358eeec033733bfa54bef6dca12856d3e0f8b9cefc4b70284",
+    "robot_description_sha256": "d154911c910b2823e6a4c39037870bfefa1bbecf439231d821c44f807dc19a29",
+    "source": "MoveIt robot_description parameter; no mesh geometry"
+  },
+  "phase": "plan_pose",
+  "reason": "Motion planning failed: 99999",
+  "automatic_retry": false,
+  "archive": "assets/hold/run/cell-01"
+}
