@@ -87,5 +87,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Compare three RGB-D odometry modes](rgbd_odometry/README.md) | Recover a known camera move, then reproject the reference depth and inspect the colored point cloud. |
 | [Outline stable intensity regions in a moving label](mser_video_replay/README.md) | Replay bright and dark markings and compare convex hulls with boxes. |
 | [Compare seams and exposure in a PCB mosaic](detailed_scan_stitching/README.md) | Compare raw, graph-cut and multiband stitching across brightness changes and simulated glare. |
+| [Compare K-means fits on five point clouds](kmeans_sample_clouds/README.md) | Fit three, five, and seven clusters to the same 440 samples and compare the plots. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

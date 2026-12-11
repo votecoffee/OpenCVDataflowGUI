@@ -42,7 +42,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [snippets/houghcircles.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/houghcircles.py) | Pending |
 | [snippets/houghlines.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/houghlines.py) | Pending |
 | [snippets/kalman.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/kalman.py) | Pending |
-| [snippets/kmeans.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/kmeans.py) | Pending |
+| [snippets/kmeans.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/kmeans.py) | [Compare K-means fits on five point clouds](kmeans_sample_clouds/README.md) |
 | [snippets/laplace.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/laplace.py) | Pending |
 | [snippets/lk_track.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/lk_track.py) | Pending |
 | [snippets/mser.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/mser.py) | [Outline stable intensity regions in a moving label](mser_video_replay/README.md) |
