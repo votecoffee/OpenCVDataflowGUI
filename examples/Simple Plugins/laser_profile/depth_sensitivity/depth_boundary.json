@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load laser image",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "path": "assets/stripe.png",
+        "path_base": "project",
+        "color_format": "unchanged"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "laser",
+      "type": "3d.simple_laser_profile",
+      "name": "Measure original stripe",
+      "position": [
+        355,
+        0
+      ],
+      "parameters": {
+        "recipe_path": "assets/depth_boundary.slp",
+        "sha256": "a10517d2467cda7f53b59889be44ea868a1ce15009832633a1ce80c72c3e39a0"
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "report",
+        "cloud",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "sensitivity",
+      "type": "3d.simple_laser_depth_sensitivity",
+      "name": "Review depth sensitivity",
+      "parameters": {},
+      "position": [
+        720,
+        0
+      ],
+      "exposed_inputs": [
+        "profile"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "chart",
+        "report",
+        "coverage",
+        "peak_mm"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "laser",
+      "input": "image"
+    },
+    {
+      "source": "laser",
+      "output": "report",
+      "target": "sensitivity",
+      "input": "profile"
+    }
+  ]
+}

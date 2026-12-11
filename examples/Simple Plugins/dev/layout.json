@@ -321,6 +321,14 @@
     ],
     "laser_profile": [
       {
+        "folder": "depth_sensitivity",
+        "projects": [
+          "comfortable.json",
+          "depth_boundary.json",
+          "shallow.json"
+        ]
+      },
+      {
         "folder": "parallel_replay",
         "projects": [
           "complete.json",

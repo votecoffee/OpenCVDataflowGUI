@@ -40,6 +40,7 @@ SIMPLE_EXTRA_PROVIDERS = {
     "3d.simple_laser_profile": ("opencv_simple_laser_profile", "dataflow", "Laser profiles"),
     "3d.simple_guided_laser_profile": ("opencv_simple_laser_profile", "dataflow", "Laser profiles"),
     "3d.simple_laser_motion_scan": ("opencv_simple_laser_profile", "dataflow", "Laser profiles"),
+    "3d.simple_laser_depth_sensitivity": ("opencv_simple_laser_profile", "dataflow", "Laser profiles"),
     "image.simple_surface_enhance": (
         "opencv_simple_surface_enhance", "dataflow", "Photometric inspection"
     ),

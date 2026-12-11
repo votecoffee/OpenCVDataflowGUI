@@ -1,0 +1,29 @@
+{
+  "comfortable": {
+    "focal_length_px": 460,
+    "reference_z_m": 0.6,
+    "plane_transverse_to_axial_normal_ratio": 0.4,
+    "probe_px": 0.25,
+    "expected_baseline_bins": 360,
+    "working_depth_m": null
+  },
+  "shallow": {
+    "focal_length_px": 460,
+    "reference_z_m": 0.6,
+    "plane_transverse_to_axial_normal_ratio": 8.0,
+    "probe_px": 0.25,
+    "expected_baseline_bins": 360,
+    "working_depth_m": null
+  },
+  "depth_boundary": {
+    "focal_length_px": 460,
+    "reference_z_m": 0.6,
+    "plane_transverse_to_axial_normal_ratio": 8.0,
+    "probe_px": 0.25,
+    "expected_baseline_bins": 360,
+    "working_depth_m": [
+      0.59,
+      0.601
+    ]
+  }
+}
