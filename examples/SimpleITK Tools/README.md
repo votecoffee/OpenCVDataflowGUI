@@ -31,6 +31,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Inverse displacement round trip](inverse_displacement_notebook/README.md) | Verify a reverse field against the forward map, restore the MRI and expert labels, and review residuals. |
 | [Composite MRI fitting and replay](composite_transform_notebook/README.md) | Save a fitted B-spline and translation chain and reopen it for single-pass replay on MRI and expert labels. |
 | [Composite MRI landmark replay](composite_transform_notebook/README.md#review-physical-landmarks) | Map expert-label voxel centers to moving physical coordinates and review both slice overlays. |
+| [PROTEAS MRI registration benchmarks](proteas_benchmark/README.md) | Recover known physical shifts across contrasts and visits, then compare held-out label Dice. |
 | [Intensity refinement](intensity_registration_notebook/README.md) | Refine noisy MRI landmarks through three image resolutions and compare expert-label overlap. |
 
 The metadata, geometry and label roundtrips have projects for cases **001**,

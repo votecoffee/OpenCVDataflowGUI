@@ -388,6 +388,17 @@ mask excludes zero samples before labeling. Check `count` for retained
 objects and `info` for count details and size per label.
 [Notebook 30 MRI cleanup](<../examples/SimpleITK Tools/morphology_notebook/README.md>).
 
+## Benchmark MRI registration across contrasts and visits
+
+The [PROTEAS projects](<../examples/SimpleITK Tools/proteas_benchmark/README.md>)
+apply a known translation to a moving volume and its reference labels.
+Mutual information fits the images. A separate nearest-neighbor
+resampler transfers the fit to the held-out labels. Compare the fitted
+offset to the inverse of the injected shift and check Dice against the
+unshifted moving labels. The original baseline-to-follow-up label
+overlap is a separate measurement because the study annotations can
+differ between visits.
+
 ## Grow medical regions from seed points
 
 Connect a scalar 2D or 3D medical image to **Grow medical regions from

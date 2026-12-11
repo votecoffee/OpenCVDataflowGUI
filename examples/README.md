@@ -477,16 +477,17 @@ Measurements, thresholding, morphology and mesh extraction using scikit-image. S
 
 ## SimpleITK Tools
 
-The separate [SimpleITK Tools](<SimpleITK Tools/README.md>) folder contains three
-public Medical Segmentation Decathlon MRI cases with expert labels (CC BY-SA 4.0).
-Each workflow has projects for cases 001, 003 and 004, with attribution and expected
-measurements. Install the optional `simpleitk` extra in the app environment.
+The [SimpleITK Tools gallery](<SimpleITK Tools/README.md>) includes
+Medical Segmentation Decathlon MRI with expert labels and cropped PROTEAS
+MRI from two visits. Each guide provides attribution and expected measurements.
+Install the optional `simpleitk` extra in the app environment.
 
 | Example | Demonstrates |
 | --- | --- |
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |
+| [PROTEAS registration benchmarks](<SimpleITK Tools/proteas_benchmark/README.md>) | Recover known shifts across MRI contrasts or visits and score the held-out labels. |
 
 ## Custom tools
 
