@@ -13,8 +13,8 @@ BUNDLES = {
         "c5446a1ce958619858db7d0ae5ca828f340bd647a1e70a4fae0a3f7866b0e73a",
     ),
     "opencv_geometric_pattern_match": (
-        "opencv_geometric_pattern_match-0.1.0.dev42-py3-none-any.whl",
-        "683721c1790ce73f473b04cdb0183ebbe07a8eea92474c9fb780357bc6ae9ece",
+        "opencv_geometric_pattern_match-0.1.0.dev43-py3-none-any.whl",
+        "7188a26675667ce5fb82e9e61330d547e9bfc44583ce716fe20d80e19c0fe215",
     ),
     "opencv_simple_3d_locate": (
         "opencv_simple_3d_locate-0.1.0.dev35-py3-none-any.whl",

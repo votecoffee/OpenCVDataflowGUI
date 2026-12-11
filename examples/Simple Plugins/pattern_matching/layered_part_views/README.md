@@ -165,6 +165,10 @@ same order on both crops. Their approximate crop coordinates are below.
 | Reference | (6, 12) | (89, 74) |
 | Teaching capture | (7, 15) | (79, 77) |
 
+With the reference marks in place, **Suggest capture landmarks** can
+fill the teaching crop. Review both points against the base silhouette
+and use **Undo point** to revise a mark before applying it.
+
 Select **Use landmark datum** to move the teaching pose near the
 generated datum at (53, 55). **Preview parallax capture…** shows tracking
 with the corrected alignment before you add or replace a capture.
