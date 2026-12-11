@@ -130,9 +130,13 @@ Leave **Add to draft** selected and open **Trial on separate images…**.
 Open the [+34° validation set](assets/capture-contribution-validation.json)
 and select **Run comparison**. On this separate generated view, the
 datum error falls from 3.55 to 0.45 source pixels and the fit score rises
-from 0.605 to 0.829. Close the trial to return to the same preview. To keep
-this result, choose **Add capture**, clear **Seed**, and select
-**Learn parallax**.
+from 0.605 to 0.829. Close the trial, select **Capture 1**, and reopen
+**Trial on separate images…** to compare a replacement. The +34° image,
+expected datum and tolerance are already loaded. Select **Run comparison**.
+Both choices give about 0.45 source pixels of datum error on this view.
+To keep the added view, close the trial, choose **Add to draft** and
+**Add capture**, clear **Seed**, then select **Learn parallax**. The final
+**Compare on separate images…** opens with the same validation inputs.
 
 ### Check for overlapping draft captures
 
