@@ -903,13 +903,27 @@ Inputs: `patterns` (any), `points` (data, optional), `white` (image, optional), 
 
 Inputs: `source` (cloud), `target` (cloud), `initial_pose` (data, optional).
 
+Input `source` — Moving point cloud with unit normals.
+
+Input `target` — Fixed point cloud with unit normals using the same length units.
+
+Input `initial_pose` — Optional rigid transform from source frame to target frame.
+
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `iterations` | `100` |  |
-| `tolerance` | `0.005` |  |
-| `rejection_scale` | `2.5` |  |
-| `pyramid_levels` | `4` |  |
-| `max_residual` | `0.05` |  |
+| `iterations` | `100` | Value must be a whole number between 1 and 10000. Maximum native ICP iterations. |
+| `tolerance` | `0.005` | Value must be a finite number at least 1e-12. Native ICP convergence tolerance. |
+| `rejection_scale` | `2.5` | Value must be a finite number at least 1e-12. Native outlier rejection scale. |
+| `pyramid_levels` | `4` | Value must be a whole number between 1 and 10. Number of levels in the native ICP refinement. |
+| `max_residual` | `0.05` | Value must be a finite number at least 0. Maximum residual returned by OpenCV. |
+| `quality_checks` | `false` | Check the refined pose with independent nearest-point diagnostics. |
+| `correspondence_radius` | `0.01` | Value must be a finite number between 1e-12 and 1e+20. Inclusive overlap radius in the input clouds' length units. |
+| `minimum_source_overlap` | `0.25` | Value must be a finite number between 0 and 1. Minimum fraction of source rows with a nearby target. |
+| `minimum_target_overlap` | `0.25` | Value must be a finite number between 0 and 1. Minimum fraction of target rows with a nearby source. |
+| `minimum_inliers` | `6` | Value must be a whole number between 6 and 1e+06. Minimum number of unique reciprocal nearest pairs. |
+| `maximum_inlier_rmse` | `0.0` | Value must be a finite number between 0 and 1e+20. Inlier RMSE limit in cloud units. Zero disables it. |
+| `minimum_constraint_ratio` | `0.001` | Value must be a finite number between 1e-06 and 1. Minimum smallest-to-largest singular value ratio of the normalized pose Jacobian. |
+| `max_points_per_cloud` | `250000` | Value must be a whole number between 6 and 1e+06. Maximum points per input when quality checks are enabled. |
 
 ## Relative pose from two calibrated cameras (`3d.independent_relative_pose`)
 
@@ -1212,10 +1226,24 @@ Inputs: `model` (data), `scene` (cloud).
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `scene_sample_step` | `0.2` |  |
-| `scene_distance` | `0.05` |  |
-| `max_matches` | `5` |  |
-| `minimum_votes` | `1` |  |
+| `scene_sample_step` | `0.2` | Value must be a finite number between 0.001 and 1. Native PPF scene sampling ratio. |
+| `scene_distance` | `0.05` | Value must be a finite number between 0.001 and 1. Native PPF relative scene distance step. |
+| `max_matches` | `5` | Value must be a whole number between 1 and 100. Maximum poses emitted after ranking. |
+| `minimum_votes` | `1` | Value must be a whole number between 1 and 1e+09. Ignore native candidates with fewer votes. |
+| `ranking` | `"votes"` | `votes`, `refined_geometry` Sort by native votes or refine and check support in the scene. |
+| `candidate_limit` | `8` | Value must be a whole number between 1 and 32. Highest-vote candidates admitted to geometric ranking. |
+| `refinement_passes` | `2` | Value must be a whole number between 1 and 4. Maximum number of local ICP refinements with refreshed pairs. |
+| `refinement_distance` | `0.015` | Value must be a finite number between 1e-12 and 1e+20. Radius in cloud units for reciprocal pairs supplied to ICP. |
+| `correspondence_radius` | `0.005` | Value must be a finite number between 1e-12 and 1e+20. Distance in cloud units for independent model coverage. |
+| `minimum_model_overlap` | `0.3` | Value must be a finite number between 0 and 1. Minimum fraction of model points supported by the scene. |
+| `minimum_inliers` | `6` | Value must be a whole number between 6 and 5000. Minimum reciprocal nearest pairs. |
+| `maximum_inlier_rmse` | `0.003` | Value must be a finite number between 1e-12 and 1e+20. Maximum geometric inlier RMSE in cloud units. |
+| `duplicate_translation` | `0.005` | Value must be a finite number between 0 and 1e+20. Maximum model-center separation in cloud units for duplicates. |
+| `duplicate_rotation_deg` | `5.0` | Value must be a finite number between 0 and 180. Maximum relative angle in degrees for duplicate poses. |
+| `icp_iterations` | `50` | Value must be a whole number between 1 and 1000. Maximum native ICP iterations for each candidate. |
+| `icp_tolerance` | `0.005` | Value must be a finite number at least 1e-12. Native ICP convergence tolerance. |
+| `icp_rejection_scale` | `2.5` | Value must be a finite number at least 1e-12. Native ICP outlier rejection scale. |
+| `icp_pyramid_levels` | `1` | Value must be a whole number between 1 and 4. Number of native ICP pyramid levels. |
 
 ## Train 3D PPF surface model (`3d.ppf_train`)
 
