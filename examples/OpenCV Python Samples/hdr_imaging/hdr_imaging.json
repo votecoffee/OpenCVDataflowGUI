@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "HDR tutorial and fixture",
+      "description": "Adapted from OpenCV's hdr_imaging.py (Apache-2.0). The four bundled exposure images are original synthetic fixtures (MIT). Click Run All to send the whole bracket through the graph.",
+      "parameters": {},
+      "position": [
+        0,
+        -160
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "files",
+      "type": "input.file",
+      "name": "Replay 8, 32, 128 and 512 ms",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/08ms.png",
+          "assets/32ms.png",
+          "assets/128ms.png",
+          "assets/512ms.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        115
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "bracket",
+      "type": "flow.batch",
+      "name": "Collect four exposures in order",
+      "parameters": {
+        "size": 4,
+        "distinct_sources": false,
+        "max_pending": 64,
+        "max_bytes_mb": 128.0
+      },
+      "position": [
+        274,
+        115
+      ],
+      "exposed_inputs": [
+        "item_1"
+      ],
+      "exposed_outputs": [
+        "group",
+        "queued"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "response",
+      "type": "cv.calibrate_debevec",
+      "name": "Fit the camera response",
+      "description": "Estimate 256 response values per color channel from the timed bracket.",
+      "parameters": {
+        "reference_index": 0,
+        "exposure_times": [
+          0.008,
+          0.032,
+          0.128,
+          0.512
+        ],
+        "samples": 70,
+        "smoothness": 10.0,
+        "random": false
+      },
+      "position": [
+        554,
+        -90
+      ],
+      "exposed_inputs": [
+        "exposures"
+      ],
+      "exposed_outputs": [
+        "response"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "hdr",
+      "type": "cv.merge_debevec",
+      "name": "Recover float32 radiance",
+      "description": "Linear relative radiance on the 32 ms grid, using the fitted response.",
+      "parameters": {
+        "reference_index": 1,
+        "exposure_times": [
+          0.008,
+          0.032,
+          0.128,
+          0.512
+        ]
+      },
+      "position": [
+        833,
+        113
+      ],
+      "exposed_inputs": [
+        "exposures",
+        "response"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "drago",
+      "type": "cv.tonemap_hdr",
+      "name": "Drago display image",
+      "parameters": {
+        "method": "drago",
+        "gamma": 2.2,
+        "output_depth": "uint8",
+        "saturation": 1.0,
+        "bias": 0.85,
+        "intensity": 0.0,
+        "light_adaptation": 1.0,
+        "color_adaptation": 0.0,
+        "contrast_scale": 0.7
+      },
+      "position": [
+        1112,
+        113
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "mertens",
+      "type": "cv.fuse_exposures",
+      "name": "Mertens fused display image",
+      "description": "Blend exposed detail directly without exposure times or a response table.",
+      "parameters": {
+        "reference_index": 1,
+        "contrast_weight": 1.0,
+        "saturation_weight": 1.0,
+        "exposure_weight": 0.0,
+        "output_depth": "uint8"
+      },
+      "position": [
+        833,
+        454
+      ],
+      "exposed_inputs": [
+        "exposures"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "files",
+      "output": "image",
+      "target": "bracket",
+      "input": "item_1"
+    },
+    {
+      "source": "bracket",
+      "output": "group",
+      "target": "response",
+      "input": "exposures"
+    },
+    {
+      "source": "bracket",
+      "output": "group",
+      "target": "hdr",
+      "input": "exposures"
+    },
+    {
+      "source": "response",
+      "output": "response",
+      "target": "hdr",
+      "input": "response"
+    },
+    {
+      "source": "hdr",
+      "output": "image",
+      "target": "drago",
+      "input": "image"
+    },
+    {
+      "source": "bracket",
+      "output": "group",
+      "target": "mertens",
+      "input": "exposures"
+    }
+  ]
+}
