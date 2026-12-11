@@ -39,6 +39,32 @@ Inputs: `image` (image), `camera` (data).
 | `axis_length` | `0.02` |  |
 | `max_reprojection_error` | `3.0` |  |
 
+## Backproject depth pixels (`3d.backproject_depth_pixels`)
+
+3D vision / RGB-D
+
+Inputs: `depth` (depth), `camera` (data), `points` (data, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `depth` — Positive axial camera Z. Zero, nonfinite, and uint16 65535 are invalid.
+
+Input `camera` — Matching undistorted pinhole intrinsics and named optical frame.
+
+Input `points` — List of [x, y] pairs on this depth grid. Duplicates preserve request order.
+
+Input `mask` — Optional raster selection applied at the sampled pixel center.
+
+Input `region` — Optional region intersected with the raster selection.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `pixel_points` | `[[0, 0]]` | Ordered fallback [x, y] requests when the points port is unwired. |
+| `pixel_sampling` | `"nearest"` | `nearest`, `integer` Nearest snaps to the pixel center, with halves rounded upward. |
+| `input_units` | `"m"` | `m`, `mm` Units of untagged float depth or scaled uint16 depth. |
+| `units_per_sample` | `0.001` | Value must be a finite number between 1e-09 and 1000. Length in input units per uint16 count. Floats already have units. |
+| `output_units` | `"m"` | `m`, `mm` Length units of the resulting camera-space XYZ values. |
+| `minimum_valid_fraction` | `0.0` | Value must be a finite number between 0 and 1. Minimum fraction of all requests that must produce valid XYZ. |
+| `max_points` | `10000` | Value must be a whole number between 1 and 50000. Maximum requests per run, including duplicates and rejected points. |
+
 ## Binary Census stereo disparity (`3d.binary_disparity`)
 
 3D vision / Stereo
@@ -210,6 +236,31 @@ Input `right_image` — Optional right source image for diagnostics.
 | `max_distance` | `1.5` | Value must be a finite number between 0 and 100000. Both point-to-line distances must be at or below this pixel tolerance. |
 | `minimum_inlier_ratio` | `1.0` | Value must be a finite number between 0 and 1. Minimum fraction of all input pairs that must meet the tolerance. |
 | `max_drawn_pairs` | `32` | Value must be a whole number between 0 and 512. Draw this many pairs in input order. Zero hides epipolar graphics. |
+
+## Clean time-of-flight depth (`3d.clean_tof_depth`)
+
+3D vision / Depth
+
+Inputs: `depth` (depth), `confidence` (image, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `confidence` — Aligned monochrome float in [0, 1] or full-scale uint8/uint16.
+
+Input `mask` — Limit rejection to this mask. Neighbors outside it can contribute.
+
+Input `region` — Limit rejection to this region, intersected with the mask if supplied.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `minimum_confidence` | `0.25` | Value must be a finite number between 0 and 1. Only positive confidence at or above this value is trusted. |
+| `reject_flying_pixels` | `true` | Reject samples bracketed by nearer and farther ranges. |
+| `reject_isolated_outliers` | `true` | Reject isolated samples offset from a coherent local surface. |
+| `radius` | `2` | Value must be a whole number between 1 and 4. Square neighborhood radius in pixels. Borders use real pixels only. |
+| `agreement_m` | `0.025` | Value must be a finite number between 1e-06 and 100. A trusted neighbor within this distance in meters protects the sample. |
+| `minimum_separation_m` | `0.12` | Value must be a finite number between 1e-06 and 1000. Minimum distance to a conflicting neighbor, in meters. |
+| `edge_support` | `2` | Value must be a whole number between 1 and 40. Minimum trusted neighbors on each side of a flying-pixel candidate. |
+| `outlier_support` | `6` | Value must be a whole number between 1 and 80. Minimum trusted neighbors on a coherent surface with a depth span of up to twice the agreement distance. |
+| `input_units` | `"m"` | `m`, `mm` Physical units for a depth array without explicit units. |
+| `units_per_sample` | `0.001` | Value must be a finite number between 1e-09 and 1000. Physical units per uint16 count, in the chosen input units. |
 
 ## Filter point cloud (`3d.cloud_filter`)
 
@@ -773,6 +824,23 @@ Input `model` — A trained bank from Train RGB-D pose template.
 | `minimum_anchor_fraction` | `0.65` | Value must be a finite number between 0.25 and 1. Minimum fraction of trained anchors supporting the same shift. |
 | `maximum_reprojection_rms_px` | `2.5` | Value must be a finite number between 0.1 and 20. Maximum return projection error at the inlier anchors. |
 
+## Decode and scale metric depth (`3d.normalize_depth`)
+
+3D vision / Depth
+
+Inputs: `samples` (depth).
+
+Input `samples` — Positive camera Z or uint16 sensor codes with optional scale metadata.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `input_units` | `"m"` | `m`, `mm` Units of untagged floating inputs. A typed depth supplies its own units. |
+| `meters_per_code` | `0.001` | Value must be a finite number between 1e-09 and 1000. Physical step for a uint16 input without encoding metadata. |
+| `invalid_code` | `65535` | Value must be a whole number between 0 and 65535. Additional invalid code for untagged uint16. Zero is always invalid. |
+| `output_units` | `"m"` | `m`, `mm` Units of the decoded metric values. |
+| `output_format` | `"float32"` | `float32`, `float64` Values outside the selected float format's range are invalid. |
+| `display_max_m` | `5.0` | Value must be a finite number between 0.001 and 100000. Depth preview upper bound in meters. Independent of conversion. |
+
 ## RGB-D frame odometry (`3d.odometry`)
 
 3D vision / RGB-D motion
@@ -978,6 +1046,19 @@ Inputs: `cloud` (cloud).
 Inputs: `points` (data), `camera` (data), `transform` (data).
 
 No configurable algorithm parameters.
+
+## Quantize metric depth to uint16 (`3d.quantize_depth`)
+
+3D vision / Depth
+
+Inputs: `depth` (depth).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `input_units` | `"m"` | `m`, `mm` Units of untagged floating inputs. A typed depth supplies its own units. |
+| `meters_per_code` | `0.001` | Value must be a finite number between 1e-09 and 1000. Physical step size. Round in-range values to the nearest code. |
+| `invalid_code` | `65535` | `0`, `65535` Reserve code zero or 65535. Code zero never represents positive depth. |
+| `out_of_range` | `"invalidate"` | `invalidate`, `clip` Invalidate or clamp positive depth outside the representable range. |
 
 ## Quasi-dense stereo disparity (`3d.quasi_dense_disparity`)
 

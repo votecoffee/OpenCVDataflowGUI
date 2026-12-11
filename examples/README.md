@@ -225,6 +225,9 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Quasi-dense stereo](<opencv tools/quasi_dense_stereo/README.md>) | Propagate corner matches and reconstruct two planes with positive and negative disparity. |
 | [Stereo exposure and color](<opencv tools/stereo_color/README.md>) | Fit correction in one region of a calibrated pair and compare StereoBM in a held-out region. |
 | [Recorded RGB-D](<opencv tools/recorded_rgbd/README.md>) | Replay staggered color and depth, align confidence with the nearest surface and build a colored point cloud. |
+| [Metric depth encoding](<opencv tools/metric_depth_encoding/README.md>) | Encode a metric image to uint16 and decode it with preserved scale, invalid codes and error statistics. |
+| [Sparse depth backprojection](<opencv tools/sparse_depth_backprojection/README.md>) | Lift selected depth pixels into metric camera XYZ with per-request diagnostics. |
+| [Time-of-flight depth cleanup](<custom tools/tof_depth_cleanup/README.md>) | Replay a moving depth step, flag suspect samples and reconstruct the retained depths. |
 | [ChArUco board](<opencv tools/charuco_board/README.md>) | Identify corners on a cropped target and recover the board pose. |
 | [ChArUco calibration validation](<opencv tools/validate_charuco_calibration/README.md>) | Check the fitted profile on a separate cropped board and identify the worst corner. |
 | [Wide-angle stereo](<opencv tools/wide_angle_stereo/README.md>) | Fit fisheye and omnidirectional rigs, rectify a held-out view pair and recover metric depth. |

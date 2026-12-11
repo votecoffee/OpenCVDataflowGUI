@@ -305,6 +305,36 @@ decrease when the target view has lower magnification.
    Depth limits are in rig units. Use `input_scale=0.0625` for raw OpenCV int16
    disparity and `1` for this app's already-scaled disparity.
 
+**Backproject depth pixels** takes a list of image XY requests and an
+undistorted pinhole camera calibrated for the input depth grid. Nearest
+sampling snaps to an integer pixel center, with ties rounded upward. Integer
+sampling rejects fractional coordinates. An optional mask and region restrict
+the sampled pixels. Each report row identifies the request index, the source
+pixel and its row-major index when sampled, and the cloud row and XYZ when
+valid. Depth is camera Z. XYZ uses the named optical frame, with X increasing
+right and Y increasing down. Set the uint16 scale for your sensor. A zero,
+nonfinite or nonpositive sample is invalid, and unsigned value 65535 is the
+OpenCV invalid sentinel. The block gathers only the requested positions and
+emits a sparse cloud. Tagged floating-point images retain their declared depth
+units on input. Choose meters or millimeters for the cloud.
+[Depth-step example](<../examples/opencv tools/sparse_depth_backprojection/README.md>)
+
+**Decode and scale metric depth** converts uint16 measurements or existing
+floating-point depth to meters or millimeters, with Float32 and Float64 output
+and a separate validity mask. Untagged uint16 inputs use the configured scale
+in meters per code and invalid code. Code zero is always invalid. Tagged
+uint16 values carry the scale and invalid code from the encoder.
+
+**Quantize metric depth to uint16** rounds positive metric values to the
+nearest code, with exact ties going to the even code. Reserve 0 or 65535.
+Choose whether ranges below or above the positive code interval should
+clamp or become invalid. The out-of-range mask identifies both cases. The
+report gives separate maximum absolute and RMS errors for in-range rounding
+and all retained samples, including any clamped values. Decode the codes
+before passing them to geometry blocks. The encoding metadata travels with
+graph connections. Record it separately when exporting codes to a PNG.
+[Metric depth round-trip example](<../examples/opencv tools/metric_depth_encoding/README.md>)
+
 **Fill small depth holes** copies nearby valid samples into small invalid
 regions and emits a mask identifying the estimates. Its default settings
 preserve border-connected gaps. [Depth hole filling example](<../examples/custom tools/depth_hole_filling/README.md>)
@@ -317,6 +347,19 @@ region limits writes, and trusted samples outside it can still support the
 filter. The depth keeps its type, units, ticket and grid. The validity and
 confidence-rejection masks use the same grid.
 [Depth smoothing example](<../examples/opencv tools/depth_smoothing/README.md>)
+
+**Clean time-of-flight depth** uses sensor confidence and a neighborhood on the
+source depth grid to reject suspect samples. A depth within the agreement
+distance of a trusted neighbor is protected from geometry rejection. Farther
+and nearer neighbors can identify a mixed edge sample, and a coherent,
+well-supported surface can identify a one-sided isolated outlier. Both
+distances are in meters. A mask or region limits which samples can be rejected.
+The cleaned depth invalidates rejected samples and keeps all other values,
+their units and their spatial and capture metadata. Raw depth and the reason
+codes remain available for review. Per-frame geometry is a heuristic for
+artifacts such as multipath. Its thresholds require qualification on the
+actual sensor and scene.
+[Time-of-flight depth cleanup example](<../examples/custom tools/tof_depth_cleanup/README.md>)
 
 **Fuse registered depth views** combines two to four positive axial-Z
 rasters on one target camera grid. Register the views first. The default

@@ -682,6 +682,7 @@ def builtin_registry():
     from .coordination import CoordinateInputs, CounterInput
     from .depth import RGBD, DepthFile, DepthSample, FillDepthHoles
     from .depth_components import MeasureDepthComponents
+    from .depth_encoding import NormalizeMetricDepth, QuantizeMetricDepth
     from .depth_evaluation import EvaluateDepth
     from .depth_fusion import FuseRegisteredDepth
     from .depth_plane import SeparateDepthPlane
@@ -942,6 +943,7 @@ def builtin_registry():
     from .slanted_edge import MeasureSlantedEdge
     from .soft_nms import SuppressDetections
     from .spanning_tree import MinimumSpanningTree
+    from .sparse_depth import BackprojectDepthPixels
     from .sparse_multiview import MakeLandmarkView, ReconstructSparseViews
     from .spectral import SPECTRAL_BLOCKS
     from .stabilization import StabilizeCameraMotion
@@ -971,6 +973,7 @@ def builtin_registry():
     from .tiff_page_access import TiffPageAccess
     from .tiled_mosaic import RegisterScanLayout, RenderMosaicTile
     from .tilted_statistics import TiltedWindowStatistics
+    from .tof_depth_cleanup import CleanToFDepth
     from .tracking_appearance import DescribeBoxAppearance
     from .translation_registration import EstimateTranslation
     from .triangulation import DelaunayTriangulation
@@ -1078,6 +1081,9 @@ def builtin_registry():
         DepthSample,
         FillDepthHoles,
         SmoothDepth,
+        NormalizeMetricDepth,
+        QuantizeMetricDepth,
+        CleanToFDepth,
         EvaluateDepth,
         FuseRegisteredDepth,
         ReprojectDepthRegion,
@@ -1371,6 +1377,7 @@ def builtin_registry():
         CalibrateMulticameraRig,
         ValidateMulticameraRig,
         *STEREO3D_BLOCKS,
+        BackprojectDepthPixels,
         MatchStereoColor,
         StereoRectifiedCamera,
         RecordedRGBD,
