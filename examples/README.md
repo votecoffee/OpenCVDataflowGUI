@@ -271,6 +271,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [ChArUco board](<opencv tools/charuco_board/README.md>) | Identify corners on a cropped target and recover the board pose. |
 | [ChArUco calibration validation](<opencv tools/validate_charuco_calibration/README.md>) | Check the fitted profile on a separate cropped board and identify the worst corner. |
 | [Omnidirectional stereo reconstruction](<opencv tools/omnidir_stereo_reconstruction/README.md>) | Compare perspective and angular metric clouds for two colored planes with known depth and a masked right patch. |
+| [Wide-angle object pose](<opencv tools/wide_angle_pose/README.md>) | Fit fisheye and omnidirectional poses and verify held-out source-pixel reprojections. |
 | [Wide-angle stereo](<opencv tools/wide_angle_stereo/README.md>) | Fit fisheye and omnidirectional rigs, rectify a held-out view pair and recover metric depth. |
 | [Depth-backed region reprojection](<opencv tools/depth_region_projection/README.md>) | Transfer a synthetic physical patch from fisheye to omnidirectional pixels and measure its target coverage. |
 | [Confidence-weighted depth smoothing](<opencv tools/depth_smoothing/README.md>) | Reduce noise on two depth planes separated by a sharp step and project retained samples into a point cloud. |

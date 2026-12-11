@@ -109,6 +109,9 @@ clutter and compares the robust result with a least-squares negative control.
 [Omnidirectional stereo reconstruction](omnidir_stereo_reconstruction/README.md)
 compares perspective and angular metric reconstruction of the same scene.
 
+[Wide-angle object pose](wide_angle_pose/README.md) fits fisheye and Mei
+object poses and checks withheld reprojections in the original distorted views.
+
 [Wide-angle stereo](wide_angle_stereo/README.md) uses both lens families
 with held-out perspective rectification and metric reconstruction.
 
