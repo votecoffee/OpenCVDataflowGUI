@@ -8,7 +8,10 @@ magenta measured collisions and amber unverified queries respectively.
 The two real T-LESS cases reject the supplied pose and show its candidate
 marker. Use **Cloud / graphics** to rotate the original plan in Flyaround.
 To see a specific rejected or unknown alternative, open **Review completed
-bin-picking evidence…**, select it, then click **Camera overlay…**.
+bin-picking evidence…**, select it, then click **Camera overlay…**. In the
+[unknown clearance control](jaw_unknown.json), open **Clearance witnesses…**
+and choose **Unknown sweep queries** to see the projected depth footprint
+and reason for each retained query.
 
 | Project | Entry point |
 | --- | --- |

@@ -22,6 +22,11 @@ The screw result is a contact proposal from one view. The three holds mean
 the evaluated candidates did not pass the screen. The publisher supplies
 no grasp labels or robot outcomes.
 
+In the [10 mm screw project](screws_standard.json), select candidate 28 in
+**Review completed bin-picking evidence…**. Under **Clearance witnesses…**,
+all 51 retained unknown queries have incomplete depth. The 6 mm recipe on
+the same capture supplies one eligible contact for comparison.
+
 The builder projects the measured XYZ samples into a virtual pinhole grid.
 Each occupied pixel keeps the nearest measured return and its associated RGB.
 The method leaves unobserved pixels at zero. A bin reference comes from six

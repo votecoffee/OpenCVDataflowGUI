@@ -14,7 +14,9 @@ Jaw projects also show a depth-grid **Result / overlay**. Start with the
 To inspect one recorded alternative, open **Review completed bin-picking
 evidence…**, select its row, and click **Camera overlay…**. The view follows
 your selection. **Export candidate…** saves the image and checksum with
-the recorded decision.
+the recorded decision. In **Clearance witnesses…**, choose **Unknown sweep
+queries** to see which retained queries have incomplete depth, a nearer
+return, an ambiguous depth margin, or inadequate camera coverage.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
