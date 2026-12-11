@@ -31,6 +31,7 @@ BIN_PICKING_TYPES = ("3d.simple_bin_picking",)
 # Application-selected providers, including the recorded sources used by examples.
 SIMPLE_EXTRA_PROVIDERS = {
     "3d.simple_bin_picking_jaw": ("opencv_simple_bin_picking", "jaw_dataflow", "Bin picking"),
+    "3d.simple_jaw_sweep_review": ("opencv_simple_bin_picking", "sweep_dataflow", "Bin picking"),
     "3d.simple_part_instances": ("opencv_simple_bin_picking", "pose_dataflow", "Bin picking"),
     **dict.fromkeys(
         ("input.sim_bin_grid", "3d.sim_bin_pick_one", "3d.sim_bin_grid_summary",

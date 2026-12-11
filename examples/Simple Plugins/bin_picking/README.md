@@ -26,6 +26,10 @@ depth images, along with the current capture's measured collision markers.
 For saved multi-view sweep replays, the SimpleBinPicking CLI's
 `plot-sweep` command charts how many previously unresolved queries each
 capture verifies and lists the measured collisions per view.
+In a graph, add **SimpleBinPicking · Saved jaw sweep review** from
+**Bin picking**. Give it a sealed jaw recipe with its SHA-256 and the
+project-relative sweep request. It recomputes the report, coverage chart
+and Flyaround cloud from the registered depth captures.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable

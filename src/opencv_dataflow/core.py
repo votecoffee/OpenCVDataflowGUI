@@ -62,6 +62,7 @@ _PLUGIN_DISPLAY_TITLES = {
     "3d.simple_circle_spacing": "Simple3DMeasure · Circle Spacing",
     "3d.simple_bin_picking": "SimpleBinPicking",
     "3d.simple_bin_picking_jaw": "SimpleBinPicking · Jaw clearance",
+    "3d.simple_jaw_sweep_review": "SimpleBinPicking · Saved jaw sweep review",
     "3d.simple_part_instances": "SimpleBinPicking · Part instances",
     "input.sim_bin_grid": "Simulation grid tasks",
     "3d.sim_bin_pick_one": "Simulation pick one",
