@@ -248,8 +248,9 @@ class ReconstructLaplacianPyramid(Block):
     category, block_type, subtype = "Image processing", "Image processing", "Pyramids"
     inputs = (Port("images", "pyramid"),)
     outputs = (Port("image"), Port("info", "data"))
-    defaults = {"output_depth": "source", "detail_gains": []}
+    defaults = {"output_depth": "source", "detail_gains": [], "coarse_gain": 1.0}
     parameter_choices = {"output_depth": ("source", "float32", "float64")}
+    parameter_ranges = {"coarse_gain": NumericRange(-16, 16)}
     parameter_help = {
         "output_depth": (
             "Source restores the original dtype without intensity rescaling; integers "
@@ -259,6 +260,10 @@ class ReconstructLaplacianPyramid(Block):
             "Floating backend only: optional largest-first list, one finite gain in "
             "[-16,16] per detail level. Empty means all ones; zero removes that band. "
             "Native detail requires unit gains."
+        ),
+        "coarse_gain": (
+            "Multiply the final coarse base before expansion. Zero removes the base. "
+            "Native detail requires a gain of one."
         ),
     }
     input_help = {
@@ -287,7 +292,14 @@ class ReconstructLaplacianPyramid(Block):
         ):
             raise ValidationError("Detail gains must be finite numbers in [-16,16]", "detail_gains")
         gains = values or [1.0] * (len(images.levels) - 1)
+        coarse_gain = float(p["coarse_gain"])
         if header["backend"] == "native_detail":
+            if coarse_gain != 1:
+                raise ValidationError(
+                    "Native detail reconstruction requires unit gains; "
+                    "build a floating pyramid to edit the coarse base",
+                    "coarse_gain",
+                )
             if any(gain != 1 for gain in gains):
                 raise ValidationError(
                     "Native detail reconstruction requires unit gains; "
@@ -300,7 +312,7 @@ class ReconstructLaplacianPyramid(Block):
             copies = [cv2.UMat(np.asarray(level).copy()) for level in images.levels]
             restored = cv2.detail.restoreImageFromLaplacePyr(copies)[0].get().astype(np.float64)
         else:
-            restored = np.asarray(images.levels[-1], np.float64).copy()
+            restored = np.asarray(images.levels[-1], np.float64) * coarse_gain
             for index in range(len(images.levels) - 2, -1, -1):
                 level = images.levels[index]
                 restored = cv2.pyrUp(restored, dstsize=(level.shape[1], level.shape[0]))
@@ -327,6 +339,7 @@ class ReconstructLaplacianPyramid(Block):
             "level_count": len(images.levels),
             "output_depth": depth,
             "detail_gains": list(gains),
+            "coarse_gain": coarse_gain,
             "clipped_samples": clipped,
         }
         payload["laplacian_reconstruction"] = copy.deepcopy(info)

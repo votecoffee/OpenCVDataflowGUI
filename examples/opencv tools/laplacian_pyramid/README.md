@@ -31,7 +31,9 @@ output depth restores the original dtype without scaling intensities. Integer
 outputs round and saturate, with a clipped-sample count in the report. Floating
 outputs retain raw units: a 16-bit image reconstructed as float64 remains on
 its 0–65535 scale. Optional detail gains are largest first; zero removes a band.
-Default gains are all one. The coarse base is retained.
+Default gains are all one. **Coarse gain** scales the final base separately.
+See the [video filtering sample](<../../OpenCV Python Samples/laplacian_video_filtering/README.md>)
+for a frame-by-frame comparison of detail and coarse gain settings.
 
 The optional **native_detail** backend wraps OpenCV's `createLaplacePyr` and
 `restoreImageFromLaplacePyr`. It requires uint8 three-channel input, uses signed

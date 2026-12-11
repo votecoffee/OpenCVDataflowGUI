@@ -4602,6 +4602,7 @@ Input `images` — Complete compatible Laplacian set. The last level is the coar
 | --- | --- | --- |
 | `output_depth` | `"source"` | `source`, `float32`, `float64` Source restores the original dtype without intensity rescaling; integers round and saturate. Floating output retains raw sample units. |
 | `detail_gains` | `[]` | Floating backend only: optional largest-first list, one finite gain in [-16,16] per detail level. Empty means all ones; zero removes that band. Native detail requires unit gains. |
+| `coarse_gain` | `1.0` | Value must be a finite number between -16 and 16. Multiply the final coarse base before expansion. Zero removes the base. Native detail requires a gain of one. |
 
 ## Rectify quadrilateral (`cv.rectify_quadrilateral`)
 

@@ -1,0 +1,435 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV Laplacian pyramid video sample",
+      "description": "Adapted from OpenCV lappyr.py (Apache-2.0). The original textured-target clip from the optical flow examples is MIT licensed. Run all, then select a filmstrip frame to compare four gain settings.",
+      "position": [
+        0,
+        -270
+      ],
+      "parameters": {},
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.video_file",
+      "name": "Read the moving textured target",
+      "description": "",
+      "position": [
+        0,
+        30
+      ],
+      "parameters": {
+        "path": "../optical_flow_tutorials/assets/optical_flow_translation.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "build",
+      "type": "cv.laplacian_pyramid",
+      "name": "Build five detail bands and a coarse base",
+      "description": "",
+      "position": [
+        335,
+        30
+      ],
+      "parameters": {
+        "levels": 6,
+        "backend": "floating",
+        "working_depth": "float64",
+        "border": "reflect_101"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "images",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "detail",
+      "type": "cv.pyramid_level",
+      "name": "Inspect the signed finest detail",
+      "description": "",
+      "position": [
+        335,
+        375
+      ],
+      "parameters": {
+        "level": "0"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "images"
+      ],
+      "exposed_outputs": [
+        "image",
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": "Laplacian band preview"
+    },
+    {
+      "id": "restore",
+      "type": "cv.reconstruct_laplacian_pyramid",
+      "name": "Restore the original with unit gains",
+      "description": "",
+      "position": [
+        675,
+        -75
+      ],
+      "parameters": {
+        "output_depth": "source",
+        "detail_gains": [],
+        "coarse_gain": 1.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "images"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "soft",
+      "type": "cv.reconstruct_laplacian_pyramid",
+      "name": "Remove the two finest bands",
+      "description": "",
+      "position": [
+        675,
+        192
+      ],
+      "parameters": {
+        "output_depth": "source",
+        "detail_gains": [
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "coarse_gain": 1.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "images"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "boost",
+      "type": "cv.reconstruct_laplacian_pyramid",
+      "name": "Boost the two finest bands",
+      "description": "",
+      "position": [
+        675,
+        459
+      ],
+      "parameters": {
+        "output_depth": "source",
+        "detail_gains": [
+          1.7,
+          1.25,
+          1,
+          1,
+          1
+        ],
+        "coarse_gain": 1.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "images"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "coarse",
+      "type": "cv.reconstruct_laplacian_pyramid",
+      "name": "Reduce the coarse base to 55%",
+      "description": "",
+      "position": [
+        675,
+        726
+      ],
+      "parameters": {
+        "output_depth": "source",
+        "detail_gains": [],
+        "coarse_gain": 0.55
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "images"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "verify",
+      "type": "inspect.image_quality",
+      "name": "Verify the exact round trip",
+      "description": "",
+      "position": [
+        1015,
+        -215
+      ],
+      "parameters": {
+        "metric": "max_absolute_error",
+        "mask_alignment": "same_frame",
+        "check_threshold": true,
+        "threshold": 0.0,
+        "peak_value": 255.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "top",
+      "type": "cv.join_images",
+      "name": "Compose the top comparison row",
+      "description": "",
+      "position": [
+        1015,
+        95
+      ],
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 8,
+        "fill_value": 18.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "bottom",
+      "type": "cv.join_images",
+      "name": "Compose the bottom comparison row",
+      "description": "",
+      "position": [
+        1015,
+        648
+      ],
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 8,
+        "fill_value": 18.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "panels",
+      "type": "cv.join_images",
+      "name": "Show the four gain settings together",
+      "description": "",
+      "position": [
+        1355,
+        310
+      ],
+      "parameters": {
+        "direction": "vertical",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 8,
+        "fill_value": 18.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "film",
+      "type": "output.filmstrip_image",
+      "name": "Use the comparison in the filmstrip",
+      "description": "",
+      "position": [
+        1700,
+        310
+      ],
+      "parameters": {
+        "priority": 0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "build",
+      "input": "image"
+    },
+    {
+      "source": "build",
+      "output": "images",
+      "target": "detail",
+      "input": "images"
+    },
+    {
+      "source": "build",
+      "output": "images",
+      "target": "restore",
+      "input": "images"
+    },
+    {
+      "source": "build",
+      "output": "images",
+      "target": "soft",
+      "input": "images"
+    },
+    {
+      "source": "build",
+      "output": "images",
+      "target": "boost",
+      "input": "images"
+    },
+    {
+      "source": "build",
+      "output": "images",
+      "target": "coarse",
+      "input": "images"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "verify",
+      "input": "image_a"
+    },
+    {
+      "source": "restore",
+      "output": "image",
+      "target": "verify",
+      "input": "image_b"
+    },
+    {
+      "source": "restore",
+      "output": "image",
+      "target": "top",
+      "input": "image_a"
+    },
+    {
+      "source": "soft",
+      "output": "image",
+      "target": "top",
+      "input": "image_b"
+    },
+    {
+      "source": "boost",
+      "output": "image",
+      "target": "bottom",
+      "input": "image_a"
+    },
+    {
+      "source": "coarse",
+      "output": "image",
+      "target": "bottom",
+      "input": "image_b"
+    },
+    {
+      "source": "top",
+      "output": "image",
+      "target": "panels",
+      "input": "image_a"
+    },
+    {
+      "source": "bottom",
+      "output": "image",
+      "target": "panels",
+      "input": "image_b"
+    },
+    {
+      "source": "panels",
+      "output": "image",
+      "target": "film",
+      "input": "image"
+    }
+  ]
+}

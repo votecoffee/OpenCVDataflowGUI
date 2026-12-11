@@ -23,7 +23,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [essential_mat_reconstr.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/essential_mat_reconstr.py) | [Relative pose and sparse reconstruction](essential_matrix_reconstruction/README.md) |
 | [floodfill.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/floodfill.py) | [Fixed and floating flood fill](flood_fill_ranges/README.md) |
 | [grabcut.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/grabcut.py) | [GrabCut with rectangles and labeled seeds](grabcut_initialization/README.md) |
-| [lappyr.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/lappyr.py) | Pending |
+| [lappyr.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/lappyr.py) | [Laplacian pyramid video filtering](laplacian_video_filtering/README.md) |
 | [macbeth_chart_detection.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/macbeth_chart_detection.py) | [Color chart and correction](color_chart_samples/README.md) |
 | [morphology.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/morphology.py) | Pending |
 | [mouse_and_match.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/mouse_and_match.py) | [Correlate a selected image patch](patch_correlation_map/README.md) |

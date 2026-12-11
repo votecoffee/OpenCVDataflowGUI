@@ -163,6 +163,29 @@ def test_detail_gains_remove_bands_and_report_saturation():
     assert amplified.outputs["image"].min() == 0 and amplified.outputs["image"].max() == 255
 
 
+def test_coarse_gain_is_independent_of_detail_gains_and_preserves_the_bundle():
+    source = np.random.default_rng(83).integers(0, 256, (35, 47, 3), dtype=np.uint8)
+    images = build(source)
+    base = np.asarray(images.levels[-1]).copy()
+    coarse = base.copy()
+    for band in reversed(images.levels[:-1]):
+        coarse = cv2.pyrUp(coarse, dstsize=band.shape[1::-1])
+    _, detail = execute(
+        "cv.reconstruct_laplacian_pyramid",
+        {"images": images},
+        coarse_gain=0,
+        output_depth="float64",
+    )
+    np.testing.assert_allclose(detail.outputs["image"], source - coarse, atol=1e-9)
+    np.testing.assert_array_equal(images.levels[-1], base)
+    assert detail.outputs["info"]["coarse_gain"] == 0.0
+    restore = builtin_registry().create("cv.reconstruct_laplacian_pyramid")
+    for invalid in (17, float("nan")):
+        restore.parameters["coarse_gain"] = invalid
+        assert restore.execute({"images": images}) is None
+        assert "Coarse gain" in restore.error
+
+
 def test_invalid_or_incompatible_sets_and_parameters_fail_safely():
     source = np.arange(35 * 47, dtype=np.uint16).reshape(35, 47)
     images = build(source)
@@ -203,6 +226,9 @@ def test_native_detail_requires_fixed_border_and_unit_gains():
     )
     assert restore.execute({"images": images}) is None
     assert "requires unit gains" in restore.error
+    restore.parameters.update(detail_gains=[], coarse_gain=0.5)
+    assert restore.execute({"images": images}) is None
+    assert "requires unit gains" in restore.error and "coarse base" in restore.error
 
 
 def test_public_example_roundtrip_and_detail_edit():
