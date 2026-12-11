@@ -161,6 +161,7 @@ BLOCK_MODULES = {
         "3d.validate_stereo_calibration 3d.calibrate_multicamera 3d.validate_multicamera "
         "3d.stereo_rectify 3d.stereo_rectified_camera 3d.rectify_camera "
         "3d.check_epipolar 3d.refine_epipolar 3d.independent_relative_pose "
+        "3d.calibration_pose_scene "
         "3d.rectify_uncalibrated_stereo 3d.fisheye_calibrate "
         "3d.omnidir_calibrate 3d.wide_stereo_calibrate"
     ),

@@ -15,7 +15,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [audio_spectrogram.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/audio_spectrogram.py) | Pending |
 | [background_subtractor_mask.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/background_subtractor_mask.py) | [Known-foreground background subtraction](known_foreground_background_subtraction/README.md) |
 | [calibrate.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/calibrate.py) | [Checkerboard and ChArUco camera calibration](pinhole_camera_calibration/README.md) |
-| [camera_calibration_show_extrinsics.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/camera_calibration_show_extrinsics.py) | Pending |
+| [camera_calibration_show_extrinsics.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/camera_calibration_show_extrinsics.py) | [Camera and board pose visualization](camera_calibration_extrinsics/README.md) |
 | [color_correction_model.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/color_correction_model.py) | [Color chart and correction](color_chart_samples/README.md) |
 | [common.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/common.py) | Shared UI, drawing and utility helpers used by samples including morphology and watershed |
 | [demo.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/demo.py) | Pending |

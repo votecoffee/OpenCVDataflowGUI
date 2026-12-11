@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV camera extrinsics sample",
+      "position": [
+        0,
+        -230
+      ],
+      "description": "Adapted from OpenCV camera_calibration_show_extrinsics.py (Apache-2.0). The original synthetic checkerboard images (MIT) are reused from the camera calibration sample. The same fit drives both orientations.",
+      "parameters": {},
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fit",
+      "type": "calibration.lens",
+      "name": "Fit camera intrinsics and distortion",
+      "description": "",
+      "parameters": {
+        "detector": "sb",
+        "normalize": true,
+        "exhaustive": true,
+        "accuracy": false,
+        "adaptive_threshold": true,
+        "fast_check": false,
+        "subpixel_window": 11,
+        "subpixel_iterations": 30,
+        "subpixel_epsilon": 0.001,
+        "circle_polarity": "dark",
+        "circle_clustering": false,
+        "circle_max_rectified_distance": 0.5,
+        "circle_min_area": 25.0,
+        "circle_max_area": 5000.0,
+        "circle_min_distance": 10.0,
+        "circle_min_threshold": 50.0,
+        "circle_max_threshold": 220.0,
+        "circle_threshold_step": 10.0,
+        "circle_min_repeatability": 2,
+        "circle_min_circularity": 0.0,
+        "circle_min_convexity": 0.95,
+        "circle_min_inertia_ratio": 0.1,
+        "use_intrinsic_guess": false,
+        "fix_principal_point": false,
+        "fix_aspect_ratio": false,
+        "zero_tangent": false,
+        "rational_model": false,
+        "thin_prism_model": false,
+        "tilted_model": false,
+        "fix_k1": false,
+        "fix_k2": false,
+        "fix_k3": true,
+        "fix_k4": false,
+        "fix_k5": false,
+        "fix_k6": false,
+        "solver": "svd",
+        "initial_camera_matrix": [],
+        "initial_distortion": [],
+        "max_iterations": 30,
+        "epsilon": 2.220446049250313e-16,
+        "image_paths": [
+          "../pinhole_camera_calibration/assets/view-01.png",
+          "../pinhole_camera_calibration/assets/view-02.png",
+          "../pinhole_camera_calibration/assets/view-03.png",
+          "../pinhole_camera_calibration/assets/view-04.png",
+          "../pinhole_camera_calibration/assets/view-05.png",
+          "../pinhole_camera_calibration/assets/view-06.png",
+          "../pinhole_camera_calibration/assets/view-07.png",
+          "../pinhole_camera_calibration/assets/view-08.png",
+          "../pinhole_camera_calibration/assets/view-09.png",
+          "../pinhole_camera_calibration/assets/view-10.png"
+        ],
+        "path_base": "project",
+        "columns": 9,
+        "rows": 6,
+        "spacing": 25.0,
+        "units": "mm",
+        "max_rms_pixels": 0.25,
+        "max_view_rms_pixels": 0.35
+      },
+      "position": [
+        0,
+        40
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "calibration",
+        "fit_report",
+        "rms"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "board",
+      "type": "3d.calibration_pose_scene",
+      "name": "Fixed board, moving camera frusta",
+      "position": [
+        335,
+        40
+      ],
+      "description": "",
+      "parameters": {
+        "reference": "board",
+        "board_width": 200.0,
+        "board_height": 125.0,
+        "frustum_depth": 82.0,
+        "view_number": 0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "calibration",
+        "fit_report"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    },
+    {
+      "id": "board_render",
+      "type": "3d.cloud_render",
+      "name": "Preview with the board fixed",
+      "position": [
+        670,
+        40
+      ],
+      "description": "",
+      "parameters": {
+        "width": 640,
+        "height": 480,
+        "yaw_degrees": 58.0,
+        "pitch_degrees": -26.0,
+        "max_drawn_points": 20000,
+        "point_size": 2
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "camera",
+      "type": "3d.calibration_pose_scene",
+      "name": "Fixed camera, moving board outlines",
+      "position": [
+        335,
+        355
+      ],
+      "description": "",
+      "parameters": {
+        "reference": "camera",
+        "board_width": 200.0,
+        "board_height": 125.0,
+        "frustum_depth": 82.0,
+        "view_number": 0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "calibration",
+        "fit_report"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    },
+    {
+      "id": "camera_render",
+      "type": "3d.cloud_render",
+      "name": "Preview with the camera fixed",
+      "position": [
+        670,
+        355
+      ],
+      "description": "",
+      "parameters": {
+        "width": 640,
+        "height": 480,
+        "yaw_degrees": 45.0,
+        "pitch_degrees": -26.0,
+        "max_drawn_points": 20000,
+        "point_size": 2
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "fit",
+      "output": "calibration",
+      "target": "board",
+      "input": "calibration"
+    },
+    {
+      "source": "fit",
+      "output": "fit_report",
+      "target": "board",
+      "input": "fit_report"
+    },
+    {
+      "source": "board",
+      "output": "cloud",
+      "target": "board_render",
+      "input": "cloud"
+    },
+    {
+      "source": "fit",
+      "output": "calibration",
+      "target": "camera",
+      "input": "calibration"
+    },
+    {
+      "source": "fit",
+      "output": "fit_report",
+      "target": "camera",
+      "input": "fit_report"
+    },
+    {
+      "source": "camera",
+      "output": "cloud",
+      "target": "camera_render",
+      "input": "cloud"
+    }
+  ]
+}

@@ -731,6 +731,7 @@ def builtin_registry():
     from .frame_interpolation import InterpolateFrames
     from .frequency_response import MeasureFrequencyResponse
     from .generalized_hough import FindGuilTemplate, FindHoughTemplate
+    from .calibration_pose_scene import CalibrationPoseScene
     from .geometry3d import GEOMETRY3D_BLOCKS
     from .relative_pose import IndependentRelativePose
     from .rotation_homography import RotationHomography
@@ -1338,6 +1339,7 @@ def builtin_registry():
         *DISK_BLOCKS,
         *ALIKED_BLOCKS,
         *GEOMETRY3D_BLOCKS,
+        CalibrationPoseScene,
         IndependentRelativePose,
         RotationHomography,
         PlanarPoseHypotheses,

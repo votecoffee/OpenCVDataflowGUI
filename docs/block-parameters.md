@@ -90,6 +90,24 @@ Input `camera_models` — Ordered existing camera records for Fixed intrinsics m
 | `max_rms_px` | `1.0` | Value must be a finite number at least 0. Maximum fitted overall reprojection RMS. Zero disables the limit. |
 | `max_view_rms_px` | `2.0` | Value must be a finite number at least 0. Maximum fitted camera/capture RMS. Zero disables the limit. |
 
+## View fitted camera and board poses (`3d.calibration_pose_scene`)
+
+3D vision / Calibration
+
+Inputs: `calibration` (data), `fit_report` (data).
+
+Input `calibration` — Pinhole Calibration output from Calibrate lens.
+
+Input `fit_report` — Fit report from the same Calibrate lens block.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `reference` | `"board"` | `board`, `camera` Fix the board and place cameras, or fix the camera and place boards. |
+| `board_width` | `200.0` | Value must be a finite number between 1e-06 and 1e+06. Displayed board extent along positive X, in the calibration's units. |
+| `board_height` | `125.0` | Value must be a finite number between 1e-06 and 1e+06. Displayed board extent along positive Y, in the calibration's units. |
+| `frustum_depth` | `65.0` | Value must be a finite number between 1e-06 and 1e+06. Display distance from camera center to the ideal image plane. |
+| `view_number` | `0` | Value must be a whole number between 0 and 64. One-based fitted view. Zero displays all views. |
+
 ## Camera intrinsic model (`3d.camera`)
 
 3D vision / Camera models

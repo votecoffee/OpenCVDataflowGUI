@@ -124,6 +124,7 @@ BINDINGS = {
     "3d.filter_disparity_speckles": "filterSpeckles",
     "3d.evaluate_disparity": "applyColorMap",
     "3d.stereo_color_match": "applyColorMap",
+    "3d.calibration_pose_scene": "Rodrigues",
     "3d.essential_pose": "findEssentialMat recoverPose",
     "3d.independent_relative_pose": (
         "undistortPoints fisheye.undistortPoints omnidir.undistortPoints findEssentialMat "

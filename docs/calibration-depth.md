@@ -127,6 +127,25 @@ for a portable saved graph. Saving requires a new file name.
 
 Fisheye fitting and calibration dataset management remain open.
 
+## View fitted camera and board poses
+
+Wire **Calibration** and **Fit report** from the same **Calibrate lens**
+block into **View fitted camera and board poses**. The **Reference**
+dropdown selects the fixed geometry. **Board** keeps the board fixed
+and draws the camera frusta using the inverse board-to-camera poses.
+**Camera** keeps the camera fixed and draws the fitted board outlines.
+
+The board outline starts at the fitted board origin and extends along
+positive X and Y by the configured dimensions. For an ordinary
+checkerboard, use the inner-corner spans. Set the frustum display depth
+in the same units as the calibration. The outline follows ideal pinhole
+rays and encodes the fitted orientation and position. Choose a one-based
+view number or use zero for all views. Open the output cloud in Flyaround.
+**Report** lists the view colors, source image names, RMS errors, and
+each transform into the selected frame.
+
+[Camera extrinsics example](<../examples/OpenCV Python Samples/camera_calibration_extrinsics/README.md>)
+
 ## Correct measured points onto the remapped grid
 
 **Undistort points onto lens map** accepts the original pinhole calibration,

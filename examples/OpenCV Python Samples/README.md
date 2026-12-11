@@ -78,5 +78,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Recover pose and sparse structure from two views](essential_matrix_reconstruction/README.md) | Match SIFT features, recover relative camera pose, and inspect a sparse cloud at unknown or known scale. |
 | [Match an oblique PCB with affine-sampled SIFT](affine_invariant_matching/README.md) | Compare single-view and affine-sampled matches against a known warp and inspect RANSAC inliers. |
 | [Fit and verify a pinhole camera calibration](pinhole_camera_calibration/README.md) | Fit checkerboard or ChArUco views, measure held-out errors, and undistort the holdout. |
+| [View fitted camera and board poses](camera_calibration_extrinsics/README.md) | Orbit a calibration scene in board or camera coordinates and identify each view. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.
