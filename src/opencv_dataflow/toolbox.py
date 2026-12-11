@@ -157,7 +157,8 @@ BLOCK_MODULES = {
     ),
     "imgcodecs": "input.file input.depth_file input.raw_yuv input.raw_sensor output.image",
     "calib": (
-        "3d.camera 3d.project 3d.undistort_points 3d.stereo_rig 3d.stereo_calibrate "
+        "3d.camera 3d.project 3d.inspect_projection_matrix 3d.undistort_points "
+        "3d.stereo_rig 3d.stereo_calibrate "
         "3d.validate_stereo_calibration 3d.calibrate_multicamera 3d.validate_multicamera "
         "3d.stereo_rectify 3d.stereo_rectified_camera 3d.rectify_camera "
         "3d.check_epipolar 3d.refine_epipolar 3d.independent_relative_pose "
@@ -191,7 +192,7 @@ BLOCK_MODULES = {
     "rgbd": "3d.register_depth",
     "structured_light": (
         "3d.graycode 3d.graycode_decode 3d.phase_shift_patterns 3d.phase_shift_decode "
-        "3d.camera_projector_calibrate 3d.camera_projector_reconstruct"
+        "3d.camera_projector_calibrate 3d.camera_projector_reconstruct 3d.projector_inverse_rectify"
     ),
     "phase_unwrapping": "3d.unwrap_phase",
     "rapid": "3d.track_silhouette",

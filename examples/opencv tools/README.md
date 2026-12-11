@@ -38,6 +38,9 @@ matched board coordinates from overlapping views and diagnoses a missing marker.
 [Multi-camera rig calibration](multicamera_rig/README.md) fits a three-view
 chain and validates it on disjoint captures.
 
+[Inspect a camera projection matrix](projection_matrix/README.md) recovers a
+known camera model and checks its reprojection in the example image.
+
 [Three-camera collinear rectification](collinear_stereo/README.md) aligns three
 pinhole views and compares two baselines against a known plane.
 
@@ -147,6 +150,9 @@ metric translation on an aligned depth grid.
 
 [Phase-shift fringe replay](phase_shift/README.md) recovers absolute subpixel
 projector coordinates and marks low-signal and inconsistent captures.
+
+[Projector pattern prewarp](projector_inverse_rectification/README.md) prepares a
+calibrated raster and checks its forward/inverse mapping on a synthetic target.
 
 [Camera/projector reconstruction](camera_projector/README.md) fits separate
 pixel grids and verifies metric depth on a held-out stepped scene.

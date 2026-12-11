@@ -217,6 +217,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Uncalibrated stereo rectification](<opencv tools/uncalibrated_stereo/README.md>) | Estimate rectification from matches, compare held-out vertical alignment and inspect shared support. |
 | [Stereo calibration quality](<opencv tools/stereo_calibration_quality/README.md>) | Compare per-camera fit residuals and independently rendered holdouts. |
 | [Multi-camera rig calibration](<opencv tools/multicamera_rig/README.md>) | Fit a three-camera visibility chain and measure cross-camera reprojection on disjoint captures. |
+| [Inspect a camera projection matrix](<opencv tools/projection_matrix/README.md>) | Recover known intrinsics and poses and reproject synthetic check points. |
 | [Three-camera collinear rectification](<opencv tools/collinear_stereo/README.md>) | Align three images and compare two baselines with independent metric depth. |
 | [Register cameras with disjoint views](<opencv tools/nonoverlap_camera_registration/README.md>) | Fit fixed pinhole and fisheye pairs from separate target panels and verify held-out reprojection. |
 | [Custom coded rig calibration](<opencv tools/coded_multicamera_rig/README.md>) | Decode synchronized captures of an irregular ArUco target and check a rig fitted with partial views. |
@@ -468,6 +469,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Metric silhouette pose tracking](<opencv tools/silhouette_tracking/README.md>) | Track a known part in video with edge overlays and verify its pose against ground truth. |
 | [RGB-D template pose](<opencv tools/linemod_pose/README.md>) | Train two calibrated views and estimate a part pose in a different RGB-D capture. |
 | [Camera/projector calibration and reconstruction](<opencv tools/camera_projector/README.md>) | Fit a two-device rig and reconstruct a separate depth step from projector correspondences. |
+| [Prewarp a projector pattern](<opencv tools/projector_inverse_rectification/README.md>) | Map calibrated projector pixels into an ideal pattern and check recovery of six fiducials. |
 | [Subpixel patch extraction](<opencv tools/subpixel_crop/README.md>) | Crop around a refined template center and map patch coordinates back to the scene. |
 | [Subpixel template locations](<opencv tools/subpixel_template/README.md>) | Compare integer and refined template matches against two known fractional placements. |
 | [Temporal non-local means](<opencv tools/temporal_nlm/README.md>) | Denoise the middle frame of a short sequence and preserve its ticket. |

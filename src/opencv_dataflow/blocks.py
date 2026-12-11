@@ -900,6 +900,8 @@ def builtin_registry():
     )
     from .point_set_lines import HoughPointSetLines
     from .polar_image import PolarImageWarp
+    from .projection_matrix import InspectProjectionMatrix
+    from .projector_rectification import InverseRectifyProjectorPattern
     from .polynomial_roots import SolvePolynomialRoots
     from .pose_crop import CropPose
     from .poses import POSE_BLOCKS
@@ -1096,6 +1098,7 @@ def builtin_registry():
         HandEyeCalibration,
         RobotWorldHandEye,
         BuildLensMaps,
+        InverseRectifyProjectorPattern,
         LensMapDisplacement,
         UndistortLensPoints,
         LoadLensMaps,
@@ -1392,6 +1395,7 @@ def builtin_registry():
         *DISK_BLOCKS,
         *ALIKED_BLOCKS,
         *GEOMETRY3D_BLOCKS,
+        InspectProjectionMatrix,
         CalibrationPoseScene,
         IndependentRelativePose,
         RotationHomography,
