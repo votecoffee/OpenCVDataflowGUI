@@ -9,7 +9,9 @@ import numpy as np
 
 from .core import Block, Port, Result
 from .parameter_validation import NumericRange, ValidationError
+from .simpleitk_affine import medical_affine, medical_affine_transform
 from .simpleitk_demons import ApplyMedicalDisplacement, MedicalDemonsRegistration
+from .simpleitk_displacement import displacement_transform
 from .simpleitk_fast_marching import MedicalEdgeSpeed, MedicalFastMarching
 from .simpleitk_fiducials import MeasureMedicalSphere, MedicalCanny
 from .simpleitk_geodesic import MedicalGeodesicContour
@@ -32,9 +34,17 @@ from .simpleitk_image import (
 )
 from .simpleitk_label_boundaries import MedicalLabelBoundaries
 from .simpleitk_label_voting import MedicalLabelVote
+from .simpleitk_landmarks import MedicalLandmarkRegistration
 from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_n4 import MedicalN4BiasCorrection
 from .simpleitk_staple import MedicalStaple
+from .simpleitk_transforms import (
+    ComposeMedicalTransforms,
+    LoadMedicalTransform,
+    SaveMedicalTransform,
+    read_transform_record,
+    transform_for_images,
+)
 from .simpleitk_watershed import MedicalWatershed, MedicalWatershedMarkers
 
 
@@ -456,6 +466,156 @@ class MedicalOtsu(MedicalTool):
         return result
 
 
+_RESAMPLE_INTERPOLATION = {
+    "nearest": "sitkNearestNeighbor",
+    "linear": "sitkLinear",
+    "bspline": "sitkBSpline",
+}
+
+
+class MedicalResample(MedicalTool):
+    type_id, title = "sitk.resample", "Resample medical image to reference"
+    subtype = "Geometry"
+    description = "Sample a moving medical image on a reference image's physical grid."
+    inputs = (
+        Port("image", "sitk"),
+        Port("reference", "sitk"),
+        Port("transform", "data", required=False, required_when_connected=True),
+        Port("displacement", "sitk", required=False, required_when_connected=True),
+    )
+    input_help = {
+        "image": "Moving image to sample.",
+        "reference": "Defines output size, spacing, origin and direction.",
+        "transform": "Output-to-input matrix or verified affine, B-spline or chain record.",
+        "displacement": "Physical fixed-to-moving vectors on the exact reference grid.",
+    }
+    defaults = {
+        "interpolation": "linear",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block",
+    }
+    parameter_choices = {
+        "interpolation": tuple(_RESAMPLE_INTERPOLATION),
+        "output_type": ("source", "float32", "float64"),
+        "outside": ("constant", "nearest_edge"),
+        "resampling_settings": ("block", "record"),
+    }
+    parameter_ranges = {"outside_value": NumericRange()}
+    parameter_help = {
+        "interpolation": "Use nearest for discrete labels. Linear and cubic B-spline mix values.",
+        "output_type": "Keep the moving image's sample type or use floats for fractional values.",
+        "outside": "Fill outside the moving image with a constant or nearest edge samples.",
+        "outside_value": "Constant background in output sample units.",
+        "output_to_input": "Homogeneous affine matrix from reference physical coordinates to "
+        "moving image physical coordinates, or a transform record. Empty uses identity.",
+        "resampling_settings": "Use these parameters or replay the intensity settings in a record.",
+    }
+    process_inputs_readonly = True
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        if isinstance(p["output_to_input"], dict):
+            read_transform_record(p["output_to_input"])
+        else:
+            medical_affine(p["output_to_input"], "output_to_input")
+
+    def process(self, inputs):
+        sitk = sitk_module()
+        moving = require_medical(inputs["image"])
+        reference = require_medical(inputs["reference"])
+        dimension = moving.GetDimension()
+        if dimension != reference.GetDimension():
+            raise ValidationError("Moving and reference images must have the same dimension")
+
+        p = self.parameters
+        matrix_field = "transform" if "transform" in inputs else "output_to_input"
+        supplied = inputs.get("transform", p["output_to_input"])
+        record = matrix = None
+        field = require_medical(inputs["displacement"]) if "displacement" in inputs else None
+        if field is not None:
+            if "transform" in inputs or p["resampling_settings"] == "record":
+                raise ValidationError(
+                    "Use either a displacement field or a transform record/matrix"
+                )
+            transform = displacement_transform(
+                sitk,
+                field,
+                reference,
+                moving,
+                self.input_payloads["displacement"].get("medical_displacement"),
+            )
+        else:
+            record = supplied if isinstance(supplied, dict) else None
+            if record is None:
+                matrix = medical_affine(supplied, matrix_field)
+                transform = medical_affine_transform(sitk, matrix, dimension, matrix_field)
+            else:
+                transform, matrix = transform_for_images(sitk, record, reference, moving)
+            if p["resampling_settings"] == "record":
+                if record is None or record["resampling"] is None:
+                    raise ValidationError(
+                        "Intensity replay needs a record with resampling settings"
+                    )
+                p = {**p, **record["resampling"]}
+
+        pixel_id = moving.GetPixelID()
+        components = moving.GetNumberOfComponentsPerPixel()
+        if p["output_type"] != "source":
+            vector = moving.GetPixelIDTypeAsString().startswith("vector")
+            prefix = "sitkVector" if vector else "sitk"
+            pixel_id = getattr(sitk, prefix + p["output_type"].capitalize())
+        dtype = pixel_types()[pixel_id]
+        check_allocation(reference.GetSize(), components, dtype.itemsize)
+        # ITK samples through a double accumulator, even in nearest-neighbor mode.
+        if dtype.kind in "iu" and dtype.itemsize == 8:
+            values = sitk.GetArrayViewFromImage(moving)
+            if int(values.min()) < -(2**53) or int(values.max()) > 2**53:
+                raise ValidationError("Use integer samples within ±2^53 for exact resampling")
+
+        raw_fill = p["outside_value"]
+        fill = float(raw_fill)
+        if p["outside"] == "constant":
+            if dtype.kind in "iu":
+                limits = np.iinfo(dtype)
+                integer = raw_fill if type(raw_fill) is int else int(fill)
+                valid = fill.is_integer() and limits.min <= integer <= limits.max
+                if dtype.itemsize == 8:
+                    valid = valid and abs(integer) <= 2**53
+            else:
+                valid = abs(fill) <= np.finfo(dtype).max
+            if not valid:
+                raise ValidationError(
+                    "Outside value cannot be represented by the output type", "outside_value"
+                )
+
+        operator = sitk.ResampleImageFilter()
+        operator.SetReferenceImage(reference)
+        operator.SetTransform(transform)
+        operator.SetInterpolator(getattr(sitk, _RESAMPLE_INTERPOLATION[p["interpolation"]]))
+        operator.SetOutputPixelType(pixel_id)
+        operator.SetDefaultPixelValue(fill)
+        operator.SetUseNearestNeighborExtrapolator(p["outside"] == "nearest_edge")
+        payload = copy.deepcopy(self.input_payloads["image"])
+        for key in ("spatial", "pyramid", "simpleitk"):
+            payload.pop(key, None)
+        output = MedicalImage(operator.Execute(moving), payload)
+        info = output.describe()
+        if field is not None:
+            info.update(transform_model="displacement", transform_direction="fixed_to_moving")
+        elif record is not None and matrix is None:
+            info.update(transform_model=record["model"], transform_direction=record["direction"])
+        else:
+            info["output_to_input"] = (np.eye(dimension + 1) if matrix is None else matrix).tolist()
+        info["interpolation"] = p["interpolation"]
+        if record is not None:
+            info["transform_revision"] = record["revision"]
+        return Result({"image": output, "info": info}, payloads={"image": payload, "info": {}})
+
+
 class MedicalLabelOverlap(MedicalTool):
     type_id, title, subtype = "sitk.label_overlap", "Medical label overlap / Dice", "Measurements"
     inputs = (Port("image", "sitk"), Port("reference", "sitk"))
@@ -575,4 +735,9 @@ SIMPLEITK_BLOCKS = (
     ApplyMedicalDisplacement,
     MedicalLabelOverlap,
     MedicalLabelBoundaries,
+    MedicalResample,
+    MedicalLandmarkRegistration,
+    ComposeMedicalTransforms,
+    LoadMedicalTransform,
+    SaveMedicalTransform,
 )

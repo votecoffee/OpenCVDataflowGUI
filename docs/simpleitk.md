@@ -137,6 +137,38 @@ Integral-valued floating label files are accepted only after checking every voxe
 for finite whole numbers. Turn off **Allow integral float** to require native
 integer label types. Fractional probability maps are rejected.
 
+## Resample an image onto a reference grid
+
+Wire the moving image to **Image** and the output grid to **Reference**.
+On **Resample medical image to reference**, an identity transform samples
+the moving image at the reference grid's physical points. A wired matrix
+or verified record maps each reference point back into the moving image.
+Use **Nearest** for label maps and **Linear** or **Bspline** for scalar
+intensities. Choose a constant background or nearest-edge extrapolation.
+
+**Transform** accepts a fixed-to-moving matrix, a verified record, or an
+ordered composition. A verified record binds both physical grids. Use
+**Block** settings to replay the same transform on labels with nearest
+interpolation. Use **Record** settings when the transform record contains
+the original intensity resampling settings. The optional **Displacement**
+input accepts physical fixed-to-moving vectors on the exact reference grid.
+
+## Initialize registration from paired landmarks
+
+**Initialize medical registration from landmarks** fits a translation,
+rigid, similarity or affine matrix from ordered physical landmark pairs.
+Use XY or XYZ rows in each image's physical frame. Wire a coordinate
+document to a point port or enter the rows in the block. Pair weights
+are relative and zero excludes a pair from the fit. **Residuals** reports
+the error of every pair, including excluded pairs.
+
+Wire the output record to **Resample medical image to reference** to
+check both grids. **Save medical transform record** writes a new JSON
+file. **Load medical transform record** checks its revision digest and
+an optional exact SHA-256. **Compose medical transforms** chains records
+whose intermediate grids match, so the final resampling needs one pass.
+[Saved MRI landmark example](<../examples/SimpleITK Tools/landmark_notebook/README.md>).
+
 ## Compare medical label boundaries
 
 **Compare medical label boundaries** evaluates registered scalar label

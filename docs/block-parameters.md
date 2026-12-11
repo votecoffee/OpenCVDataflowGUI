@@ -14219,6 +14219,18 @@ Input `fourth` — Optional fourth scalar channel, already registered to the fir
 | --- | --- | --- |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Always require the exact physical grid. Same ticket also compares known tickets. |
 
+## Compose medical transforms (`sitk.compose_transforms`)
+
+Image processing / Geometry
+
+Inputs: `first` (data), `second` (data).
+
+Input `first` — Transform applied first to points on the final reference grid.
+
+Input `second` — Transform from the first stage's moving grid toward the source image.
+
+No configurable algorithm parameters.
+
 ## Label medical connected components (`sitk.connected_components`)
 
 Image processing / Segmentation
@@ -14386,6 +14398,15 @@ Input `labels_e` — Aligned scalar integer labels with the same ID meanings.
 | `undecided_label` | `0` | Label to write where the configured rule has no winner. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
 
+## Load medical transform record (`sitk.load_transform`)
+
+Input / Geometry
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Transform JSON file. Save As copies a project-contained relative record. |
+| `expected_sha256` | `""` | Optional exact lowercase SHA-256 of the JSON file. |
+
 ## Measure a medical sphere (`sitk.measure_sphere`)
 
 Image processing / Measurements
@@ -14526,6 +14547,65 @@ Input `initial_displacement` — Optional fixed-grid physical vectors into the m
 | `first_order_exponential` | `false` | Use first-order exponentiation with diffeomorphic Demons. |
 | `classic_moving_gradient` | `false` | Use the moving gradient with the classic Demons method. |
 | `review_slice` | `-1` | Value must be a whole number between -1 and 65535. Fixed Z slice for magenta/green alignment review. -1 selects middle. |
+
+## Initialize medical registration from landmarks (`sitk.register_landmarks`)
+
+Image processing / Geometry
+
+Inputs: `fixed` (sitk), `moving` (sitk), `fixed_points` (data, optional), `moving_points` (data, optional).
+
+Input `fixed` — Reference image and physical frame of the fixed landmarks.
+
+Input `moving` — Moving image and physical frame of the moving landmarks.
+
+Input `fixed_points` — Physical rows or a SimpleITK physical-coordinate document.
+
+Input `moving_points` — Corresponding physical rows or a SimpleITK physical-coordinate document.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `model` | `"rigid"` | `translation`, `rigid`, `similarity`, `affine` Use translation, rigid, similarity or affine fitting in the image dimension. |
+| `fixed_points_xyz` | `[]` | Ordered fixed-image physical XY or XYZ rows when the port is unwired. |
+| `moving_points_xyz` | `[]` | Ordered moving-image physical XY or XYZ rows when the port is unwired. |
+| `fixed_frame_id` | `""` | Frame name for fixed coordinate documents. Blank uses the fixed image. |
+| `moving_frame_id` | `""` | Frame name for moving coordinate documents. Blank uses the moving image. |
+| `weights` | `[]` | One weight per pair. Zero excludes a pair. Empty uses equal weights. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Same ticket compares each point list to its corresponding image. |
+
+## Resample medical image to reference (`sitk.resample`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk), `reference` (sitk), `transform` (data, optional), `displacement` (sitk, optional).
+
+Input `image` — Moving image to sample.
+
+Input `reference` — Defines output size, spacing, origin and direction.
+
+Input `transform` — Output-to-input matrix or verified affine, B-spline or chain record.
+
+Input `displacement` — Physical fixed-to-moving vectors on the exact reference grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `interpolation` | `"linear"` | `nearest`, `linear`, `bspline` Use nearest for discrete labels. Linear and cubic B-spline mix values. |
+| `output_type` | `"source"` | `source`, `float32`, `float64` Keep the moving image's sample type or use floats for fractional values. |
+| `outside` | `"constant"` | `constant`, `nearest_edge` Fill outside the moving image with a constant or nearest edge samples. |
+| `outside_value` | `0.0` | Value must be a finite number. Constant background in output sample units. |
+| `output_to_input` | `[]` | Homogeneous affine matrix from reference physical coordinates to moving image physical coordinates, or a transform record. Empty uses identity. |
+| `resampling_settings` | `"block"` | `block`, `record` Use these parameters or replay the intensity settings in a record. |
+
+## Save medical transform record (`sitk.save_transform`)
+
+Output / Geometry
+
+Inputs: `record` (data).
+
+Input `record` — Transform record from a medical registration or composition block.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `"medical.transform.json"` | New transform JSON file. Relative paths use the project folder. |
 
 ## Estimate medical label consensus (STAPLE) (`sitk.staple`)
 

@@ -20,7 +20,8 @@ fit a saved graph.
 | Region growing, notebook 30 | [Scalar MRI growth](region_growing_notebook/README.md) compares three methods. [Vector MRI growth](vector_region_growing_notebook/README.md) uses the notebook's paired T1/T2 data and seed, with an atlas overlap check. |
 | Region-growing cleanup, notebook 30 | [MRI closing and component review](morphology_notebook/README.md) follows the notebook's scalar confidence grow and 3D binary closing with atlas overlap and component measurements. |
 | Thresholding and edge detection, notebook 33 | [CBCT fiducial measurement](fiducial_notebook/README.md) compares the radius from Otsu foreground volume and from a 3D Canny sphere fit. |
-| Landmarks, intensity registration and B-splines | See the [registration milestone](../../docs/simpleitk-roadmap.md#m4--registration-and-reusable-medical-applications) for transforms, validation datasets and replay. |
+| Landmark Registration and Notebook 21 resampling | [Known rigid MRI motion](landmark_notebook/README.md) fits paired physical landmarks and replays the fit on MRI and integer labels. |
+| Intensity registration and B-splines | See the [registration milestone](../../docs/simpleitk-roadmap.md#m4--registration-and-reusable-medical-applications) for transforms, validation datasets and replay. |
 | Demons registration, notebook 66 and official Examples 1/2 | [Known MRI deformation](demons_notebook/README.md) compares label overlap and physical landmark error, with a coarse-to-fine fit and reusable displacement field. |
 
 Follow the [SimpleITK Tools gallery](README.md) for the projects available in

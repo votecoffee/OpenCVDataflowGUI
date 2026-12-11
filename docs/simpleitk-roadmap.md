@@ -55,8 +55,8 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
 - [x] Morphological watershed and sparse labeled markers in 2D/3D, with physical
   grid checks, typed labels and review images. [Notebook 32 projects](<../examples/SimpleITK Tools/watershed_notebook/README.md>).
 
-- [ ] SI-19: Reference-grid resampling with explicit transform direction,
-  interpolation, default/background value and nearest-neighbor label handling.
+- [x] SI-19: [Reference-grid resampling](simpleitk.md#resample-an-image-onto-a-reference-grid)
+  with explicit transform direction, border behavior and nearest-neighbor label replay.
 - [x] SI-20: [Native N4 bias correction](<../examples/SimpleITK Tools/n4_known_gain/README.md>)
   with masks, shrink factors, convergence controls and full-resolution correction.
   The known-gain MRI replay compares two automatic mask strategies.
@@ -96,7 +96,9 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
   fits a known MRI deformation across scales, reviews intensity alignment, transfers
   the moving labels and measures physical landmark error.
 
-- [ ] SI-27: Translation/rigid/similarity/affine registration, landmark initialization,
+- [x] [Landmark initialization](<../examples/SimpleITK Tools/landmark_notebook/README.md>)
+  fits a physical transform and replays the grid-bound record on MRI and labels.
+- [ ] SI-27: Translation/rigid/similarity/affine intensity registration,
   reference/moving image direction, metrics, sampling and optimizer controls.
 - [ ] SI-28: Multiresolution registration schedules and bounded training workers,
   progress/cancellation reporting and reproducible persisted transforms.
