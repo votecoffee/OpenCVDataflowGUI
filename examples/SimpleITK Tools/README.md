@@ -19,6 +19,10 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Reassemble cryo-EM density](cryo_em_tiles/README.md) | Compare two encodings of the same real density crop tile for tile. |
 | [Replay paired MRI cases](volume_replay/README.md) | Use Run All with paired images and labels, filename tickets and per-case overlap. |
 | [Verified metadata sidecars](metadata_sidecar/README.md) | Restore exact geometry and tags from a hash-bound file pair, then export a new verified pair. |
+| [Mask MRI intensities](<apply_mask/README.md>) | Compare the MRI inside and outside an expert label. |
+| [Compose medical labels](<label_composition/README.md>) | Reconstruct the expert map and inspect shifted-mask conflicts. |
+| [Select medical labels](<label_selection/README.md>) | Keep one exact ID and exclude it to create a complementary mask. |
+| [Compare Multi-Otsu fits](<multi_otsu/README.md>) | Inspect whole-volume and masked fits with a common label palette. |
 | [Compare diffusion and Gaussian smoothing](anisotropic_diffusion/README.md) | Review both diffusion methods and Gaussian smoothing on the same MRI plane. |
 | [Compare bilateral and median smoothing](bilateral_median/README.md) | Review two physical neighborhood filters at a shared display window. |
 | [Review medical derivative maps](image_derivatives/README.md) | Compare gradient magnitude, direct Laplacian and Laplacian of Gaussian. |

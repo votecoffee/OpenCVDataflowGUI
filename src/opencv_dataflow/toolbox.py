@@ -218,6 +218,10 @@ _NATIVE_NAMES = {
     "sitk.median": ("medical median filter", "physical radius"),
     "sitk.gradient": ("medical derivative", "gradient vector", "gradient magnitude"),
     "sitk.laplacian": ("medical second derivative", "LoG", "Laplacian of Gaussian"),
+    "sitk.multi_otsu": ("OtsuMultipleThresholdsImageFilter", "intensity classes", "Multi Otsu"),
+    "sitk.label_select": ("label IDs", "include exclude labels", "binary mask"),
+    "sitk.apply_mask": ("medical mask", "mask intensity", "outside fill"),
+    "sitk.label_compose": ("merge label maps", "combine masks", "conflict policy"),
     "input.simpleitk_cases": ("medical volume set", "MRI cases", "paired labels", "replay"),
     "input.simpleitk_frames": ("4D volume", "fMRI", "BOLD", "time frames", "NIfTI replay"),
     "input.simpleitk_tiles": (

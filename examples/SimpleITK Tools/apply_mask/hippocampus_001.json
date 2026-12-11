@@ -1,0 +1,288 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Read expert labels for comparison",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        300
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon · Task04 Hippocampus",
+      "description": "Task04 Hippocampus MRI and expert labels from Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). Apply the expert label map to the ORIGINAL MRI intensities. Both outputs use the same grid and zero fill. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "inside",
+      "type": "sitk.apply_mask",
+      "name": "Keep MRI intensities inside expert label 1",
+      "description": "Keep selected samples and fill the rest on the original medical grid.",
+      "parameters": {
+        "mask_rule": "equals",
+        "mask_value": 1,
+        "outside_values": [
+          0
+        ],
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        350,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "outside",
+      "type": "sitk.apply_mask",
+      "name": "Zero the expert label 1 region",
+      "description": "Keep selected samples and fill the rest on the original medical grid.",
+      "parameters": {
+        "mask_rule": "not_equals",
+        "mask_value": 1,
+        "outside_values": [
+          0
+        ],
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        350,
+        310
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "show_inside",
+      "type": "sitk.to_opencv",
+      "name": "View inside intensities at Z = 14",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 14,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        720,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "show_outside",
+      "type": "sitk.to_opencv",
+      "name": "View outside intensities at Z = 14",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 14,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        720,
+        310
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "metadata",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare the two MRI results",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 4,
+        "fill_value": 0.0
+      },
+      "position": [
+        1060,
+        95
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show comparison by ticket",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1390,
+        95
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "inside",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "inside",
+      "input": "mask"
+    },
+    {
+      "source": "inside",
+      "output": "image",
+      "target": "show_inside",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "outside",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "outside",
+      "input": "mask"
+    },
+    {
+      "source": "outside",
+      "output": "image",
+      "target": "show_outside",
+      "input": "image"
+    },
+    {
+      "source": "show_inside",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "show_outside",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

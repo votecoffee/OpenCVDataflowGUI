@@ -1,0 +1,505 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Read expert labels for comparison",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        300
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon · Task04 Hippocampus",
+      "description": "Task04 Hippocampus MRI and expert annotation from Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). Reconstruct the expert labels from two binary masks. Shift the posterior mask deliberately to visualize overlaps and conflicting IDs. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "anterior",
+      "type": "sitk.label_select",
+      "name": "Extract anterior label 1 as a mask",
+      "description": "Keep or exclude integer labels and create a binary mask on the same grid.",
+      "parameters": {
+        "label_ids": [
+          1
+        ],
+        "background_label": 0,
+        "mode": "include",
+        "require_all_labels": false,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        315,
+        0
+      ],
+      "exposed_inputs": [
+        "labels",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "posterior",
+      "type": "sitk.label_select",
+      "name": "Extract posterior label 2 as a mask",
+      "description": "Keep or exclude integer labels and create a binary mask on the same grid.",
+      "parameters": {
+        "label_ids": [
+          2
+        ],
+        "background_label": 0,
+        "mode": "include",
+        "require_all_labels": false,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        315,
+        315
+      ],
+      "exposed_inputs": [
+        "labels",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "clean",
+      "type": "sitk.label_compose",
+      "name": "Rebuild the expert label map",
+      "description": "Merge foreground labels across aligned maps and mark conflicting IDs.",
+      "parameters": {
+        "background_label": 0,
+        "foreground_labels": {
+          "labels": 1,
+          "labels_b": 2
+        },
+        "conflict_policy": "fail",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        675,
+        0
+      ],
+      "exposed_inputs": [
+        "labels",
+        "labels_b",
+        "labels_c",
+        "labels_d",
+        "labels_e"
+      ],
+      "exposed_outputs": [
+        "image",
+        "overlap",
+        "conflict",
+        "conflict_count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shift",
+      "type": "sitk.resample",
+      "name": "Shift the posterior mask toward the anterior region",
+      "description": "Sample a moving medical image on a reference image's physical grid.",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            6.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            2.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "position": [
+        675,
+        315
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "prioritize",
+      "type": "sitk.label_compose",
+      "name": "Resolve shifted-mask conflicts in favor of label 1",
+      "description": "Merge foreground labels across aligned maps and mark conflicting IDs.",
+      "parameters": {
+        "background_label": 0,
+        "foreground_labels": {
+          "labels": 1,
+          "labels_b": 2
+        },
+        "conflict_policy": "first_input",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        1005,
+        315
+      ],
+      "exposed_inputs": [
+        "labels",
+        "labels_b",
+        "labels_c",
+        "labels_d",
+        "labels_e"
+      ],
+      "exposed_outputs": [
+        "image",
+        "overlap",
+        "conflict",
+        "conflict_count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review_posterior",
+      "type": "sitk.review_plane",
+      "name": "Overlay rebuilt posterior label 2",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 2,
+        "label_opacity": 0.45
+      },
+      "position": [
+        1005,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review_conflict",
+      "type": "sitk.review_plane",
+      "name": "Overlay conflicting assignments",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        1345,
+        315
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare the two MRI results",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 4,
+        "fill_value": 0.0
+      },
+      "position": [
+        1685,
+        95
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show comparison by ticket",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2015,
+        95
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "anterior",
+      "input": "labels"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "posterior",
+      "input": "labels"
+    },
+    {
+      "source": "anterior",
+      "output": "mask",
+      "target": "clean",
+      "input": "labels"
+    },
+    {
+      "source": "posterior",
+      "output": "mask",
+      "target": "clean",
+      "input": "labels_b"
+    },
+    {
+      "source": "posterior",
+      "output": "mask",
+      "target": "shift",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "shift",
+      "input": "reference"
+    },
+    {
+      "source": "anterior",
+      "output": "mask",
+      "target": "prioritize",
+      "input": "labels"
+    },
+    {
+      "source": "shift",
+      "output": "image",
+      "target": "prioritize",
+      "input": "labels_b"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "review_posterior",
+      "input": "image"
+    },
+    {
+      "source": "clean",
+      "output": "image",
+      "target": "review_posterior",
+      "input": "labels"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "review_conflict",
+      "input": "image"
+    },
+    {
+      "source": "prioritize",
+      "output": "conflict",
+      "target": "review_conflict",
+      "input": "labels"
+    },
+    {
+      "source": "review_posterior",
+      "output": "preview",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "review_conflict",
+      "output": "preview",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

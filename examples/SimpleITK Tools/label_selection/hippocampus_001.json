@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read MRI intensities",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Read expert labels for comparison",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        300
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon · Task04 Hippocampus",
+      "description": "Task04 Hippocampus MRI and expert labels from Vanderbilt University Medical Center and MSD contributors (CC BY-SA 4.0). Label 1 is anterior and label 2 is posterior. Both previews use MRI slice Z = 14. registry.opendata.aws/msd/",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "anterior",
+      "type": "sitk.label_select",
+      "name": "Keep label 1 with its original ID",
+      "description": "Keep or exclude integer labels and create a binary mask on the same grid.",
+      "parameters": {
+        "label_ids": [
+          1
+        ],
+        "background_label": 0,
+        "mode": "include",
+        "require_all_labels": true,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        335,
+        220
+      ],
+      "exposed_inputs": [
+        "labels",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "posterior",
+      "type": "sitk.label_select",
+      "name": "Exclude label 1 and make a binary mask",
+      "description": "Keep or exclude integer labels and create a binary mask on the same grid.",
+      "parameters": {
+        "label_ids": [
+          1
+        ],
+        "background_label": 0,
+        "mode": "exclude",
+        "require_all_labels": true,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        335,
+        515
+      ],
+      "exposed_inputs": [
+        "labels",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "count",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "show_anterior",
+      "type": "sitk.review_plane",
+      "name": "Review anterior hippocampus labels",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        695,
+        155
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "show_posterior",
+      "type": "sitk.review_plane",
+      "name": "Review posterior hippocampus mask",
+      "description": "Sample a 3D medical volume on a physical plane and display optional label overlays.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10,
+        "window_upper": 110,
+        "label": 1,
+        "label_opacity": 0.45
+      },
+      "position": [
+        695,
+        475
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare the two MRI results",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 4,
+        "fill_value": 0.0
+      },
+      "position": [
+        1035,
+        95
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show comparison by ticket",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1365,
+        95
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "anterior",
+      "input": "labels"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "posterior",
+      "input": "labels"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "show_anterior",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "show_posterior",
+      "input": "image"
+    },
+    {
+      "source": "anterior",
+      "output": "image",
+      "target": "show_anterior",
+      "input": "labels"
+    },
+    {
+      "source": "posterior",
+      "output": "mask",
+      "target": "show_posterior",
+      "input": "labels"
+    },
+    {
+      "source": "show_anterior",
+      "output": "preview",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "show_posterior",
+      "output": "preview",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

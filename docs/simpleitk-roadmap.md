@@ -91,7 +91,11 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   builds edge-dependent speeds and verifies reached voxels and physical arrival times.
 - [x] [Geodesic active contours](<../examples/SimpleITK Tools/geodesic_fast_marching/README.md>)
   evolve a starting mask or signed field and measure overlap against expert labels.
-- [ ] SI-24: Multi-Otsu, label selection, masking and label-safe composition.
+- [x] SI-24: [Native Multi-Otsu](simpleitk.md#split-a-medical-image-into-intensity-classes),
+  [exact label selection](simpleitk.md#select-labels-and-create-a-mask),
+  [typed masking](simpleitk.md#apply-a-mask-to-medical-image-samples) and
+  [label composition](simpleitk.md#compose-medical-label-maps-and-masks).
+  MRI examples compare masked fits, complementary masks and explicit conflict policies.
 - [x] [Notebook 34 consensus](<../examples/SimpleITK Tools/segmentation_consensus_notebook/README.md>):
   compare majority voting and STAPLE probabilities against independent expert labels.
 - [ ] SI-25: Physical label-shape/intensity statistics, surfaces, centroids, bounding boxes,

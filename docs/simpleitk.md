@@ -37,6 +37,9 @@ which extra to install.
 | `sitk.n4_bias_correction` | [Fit a smooth multiplicative bias field](<../examples/SimpleITK Tools/n4_known_gain/README.md#use-the-tool-in-another-project>) and correct the original physical grid |
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
+| `sitk.multi_otsu` | Fit multiple thresholds and report class counts |
+| `sitk.label_select`, `sitk.apply_mask` | Select exact labels and apply integer masks |
+| `sitk.label_compose` | Merge labels with explicit conflict policies |
 | `sitk.watershed_markers` | Place UInt32 seeds at voxel or physical coordinates on a reference grid |
 | `sitk.watershed` | Flood an intensity or gradient surface into labels, with optional markers and a slice review |
 | `sitk.edge_speed` | [Build a gradient-based speed map](<../examples/SimpleITK Tools/fast_marching_edge_speed/README.md#use-the-tools-in-another-graph>) with sigmoid or reciprocal mapping |
@@ -593,6 +596,69 @@ larger directed percentile or voxel Hausdorff. **Length unit** labels
 the spacing already present in the input.
 [Saved MRI and annulus comparisons](<../examples/SimpleITK Tools/boundary_evaluation_notebook/README.md>).
 
+## Split a medical image into intensity classes
+
+**Medical Multi-Otsu threshold** (`sitk.multi_otsu`) fits multiple cuts to a
+scalar 2D or 3D image. Two thresholds yield three classes. The output is
+a UInt8 label image on the input grid. Labels increase from **Label offset**
+as intensity rises. A sample exactly at a cut belongs to the lower class.
+
+Connect a same-grid integer **Mask** to fit the thresholds on its nonzero
+samples. With **Mask output** enabled, excluded samples are assigned label
+zero and class IDs start at one or higher. Turn it off to apply the fitted
+thresholds across the whole image. **Same ticket** compares known tickets
+on both inputs. Use **Physical grid** for a fixed mask reused across tickets.
+
+Set **Bins** for histogram resolution and **Threshold count** for the number
+of cuts. **Return bin midpoint** changes both the reported cut and the
+label assignment to use bin centers. **Valley emphasis** favors cuts through
+lower-frequency histogram bins. The block rejects combinations with more than
+20 million candidate partitions. **Thresholds** reports the cuts in source
+units. **Info** gives fitted and classified sample counts and a count for
+each class, including empty classes.
+[SimpleITK Multi-Otsu](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1OtsuMultipleThresholdsImageFilter.html)
+· [MRI intensity classes example](<../examples/SimpleITK Tools/multi_otsu/README.md>).
+
+## Select labels and create a mask
+
+Connect a scalar integer 2D or 3D segmentation to **Labels** on **Select
+medical labels** (`sitk.label_select`). Enter the IDs to keep in
+**Label IDs**, or choose **Exclude** to keep the other foreground IDs.
+An empty list keeps all foreground. **Background label** must fit the
+input pixel type and is always omitted from the selection.
+
+The **Image** output preserves the input pixel type and retained IDs.
+Removed samples take the configured background value. The UInt8 **Mask**
+output uses one for each retained sample and zero elsewhere. Both keep the
+label image's grid, tags, and ticket. To restrict the selection, wire a
+same-grid integer **Mask** with nonzero values in the eligible region.
+**Same ticket** also checks known tickets. **Physical grid** allows a fixed
+mask to be reused across tickets.
+
+**Count** reports the retained sample count. **Info** lists the number of
+eligible samples for each requested ID and identifies absent IDs. Enable
+**Require all labels** to mark a result failed when a requested ID is absent.
+The tool still produces the partial selection and mask for review.
+[MRI label selection example](<../examples/SimpleITK Tools/label_selection/README.md>).
+
+## Apply a mask to medical image samples
+
+Connect scalar or vector 2D or 3D medical data to **Image** and a same-grid
+scalar integer segmentation to **Mask** on **Apply medical mask**
+(`sitk.apply_mask`). **Mask rule** keeps samples at nonzero mask voxels by
+default. Choose **Zero** to invert that selection, or **Equals** or
+**Not equals** to use an exact **Mask value**. Both inputs must share the
+physical voxel grid. **Same ticket** also checks known tickets. **Physical
+grid** allows a fixed mask to be reused across tickets.
+
+The **Image** output keeps the source pixel type, components, spatial grid,
+tags and ticket. Retained values pass through unchanged. Use **Outside values**
+to fill the rest with one value for every component or a value for each
+component. For integer images, fill values must be whole and fit the pixel
+type. **Mask** returns the actual selection as a 0/1 UInt8 image. **Count**
+and **Info** report how many samples were retained and replaced.
+[MRI masking example](<../examples/SimpleITK Tools/apply_mask/README.md>).
+
 ## Vote on aligned label maps
 
 **Vote on medical labels** combines two to five registered integer maps.
@@ -600,6 +666,30 @@ The first map supplies the grid, output pixel type and ticket. **Majority**
 requires more than half the votes, and **Plurality** takes the leading label.
 Set an **Undecided label** or use connector order to resolve plurality ties.
 The agreement and disagreement outputs identify where the source masks differ.
+
+## Compose medical label maps and masks
+
+Connect two to five scalar integer maps to **Compose medical labels**
+(`sitk.label_compose`). They must share the exact physical grid and
+**Background label**. Background contributes no label. The first map
+defines the output pixel type and ticket. **Same ticket** also compares
+known tickets. **Physical grid** allows separately ticketed inputs on the
+same grid.
+
+The default preserves foreground IDs. When combining masks, use
+**Foreground labels** to assign an ID to every foreground voxel on a
+specific port. For example, `{"labels": 1, "labels_b": 2}` turns two binary
+masks into distinct regions. Assigned IDs and retained IDs must fit
+the first map's pixel type.
+
+**Overlap** marks voxels where at least two inputs contribute foreground.
+**Conflict** marks the subset where the contributed IDs differ. **Fail**
+clears contested voxels to background and marks the result failed. The
+partial image and conflict map remain available for review. **Background**
+clears contested voxels and reports success. **First input** and **Last
+input** resolve conflicts by connector order. **Conflict count** and
+**Info** report the conflicts even when the policy chooses a label.
+[MRI label composition example](<../examples/SimpleITK Tools/label_composition/README.md>).
 
 ## Estimate label consensus with STAPLE
 

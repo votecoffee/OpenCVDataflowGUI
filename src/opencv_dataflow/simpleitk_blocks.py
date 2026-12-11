@@ -49,9 +49,13 @@ from .simpleitk_image import (
 from .simpleitk_inverse import InvertMedicalDisplacement
 from .simpleitk_jacobian import MedicalDisplacementQuality
 from .simpleitk_label_boundaries import MedicalLabelBoundaries
+from .simpleitk_label_composition import MedicalLabelCompose
+from .simpleitk_label_selection import MedicalLabelSelect
 from .simpleitk_label_voting import MedicalLabelVote
 from .simpleitk_landmarks import MedicalLandmarkRegistration
+from .simpleitk_masking import MedicalApplyMask
 from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
+from .simpleitk_multi_otsu import MedicalMultiOtsu
 from .simpleitk_n4 import MedicalN4BiasCorrection
 from .simpleitk_neighborhood import MedicalBilateral, MedicalMedian
 from .simpleitk_planes import (
@@ -1085,6 +1089,10 @@ SIMPLEITK_BLOCKS = (
     MedicalN4BiasCorrection,
     MedicalThreshold,
     MedicalOtsu,
+    MedicalMultiOtsu,
+    MedicalLabelSelect,
+    MedicalApplyMask,
+    MedicalLabelCompose,
     MedicalWatershedMarkers,
     MedicalWatershed,
     MedicalFastMarching,

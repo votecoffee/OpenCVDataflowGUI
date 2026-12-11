@@ -5,6 +5,10 @@ graph inspects, measures or demonstrates and what result to review.
 
 | Project | Inspects or measures | Purpose and expected result |
 | --- | --- | --- |
+| [apply_mask/hippocampus_001.json](<apply_mask/hippocampus_001.json>) | Mask MRI intensities on the public hippocampus MRI | Compare the MRI inside and outside an expert label. |
+| [label_composition/hippocampus_001.json](<label_composition/hippocampus_001.json>) | Compose medical labels on the public hippocampus MRI | Reconstruct the expert map and inspect shifted-mask conflicts. |
+| [label_selection/hippocampus_001.json](<label_selection/hippocampus_001.json>) | Select medical labels on the public hippocampus MRI | Keep one exact ID and exclude it to create a complementary mask. |
+| [multi_otsu/hippocampus_001.json](<multi_otsu/hippocampus_001.json>) | Compare Multi-Otsu fits on the public hippocampus MRI | Inspect whole-volume and masked fits with a common label palette. |
 | [anisotropic_diffusion/hippocampus_001.json](<anisotropic_diffusion/hippocampus_001.json>) | Original MRI and three smoothed volumes | Compare Gaussian, gradient diffusion, and curvature diffusion under the same display window. |
 | [bilateral_median/hippocampus_001.json](<bilateral_median/hippocampus_001.json>) | Original MRI and two calibrated neighborhood filters | Compare the filmstrip panels and inspect the two effective radii. |
 | [boundary_evaluation_notebook/annulus_hausdorff.json](<boundary_evaluation_notebook/annulus_hausdorff.json>) | A filled disk and a reference ring on anisotropic pixels | The foreground Hausdorff distance is 3.000 mm and the surface distance is 5.590 mm. |

@@ -14705,6 +14705,84 @@ Input `mask` — Optional scalar integer mask on the image's physical grid.
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
 | `work_units` | `0` | Value must be a whole number between 0 and 8. Native work units for the fitting filter. Zero uses the runtime default. |
 
+## Medical Multi-Otsu threshold (`sitk.multi_otsu`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D image.
+
+Input `mask` — Optional same-grid integer mask. Nonzero samples fit the histogram.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `threshold_count` | `2` | Value must be a whole number between 1 and 255. Number of cuts. The output has one more class than cuts. |
+| `bins` | `128` | Value must be a whole number between 2 and 4096. Histogram resolution. Large combinations of cuts and bins exceed the work limit. |
+| `label_offset` | `1` | Value must be a whole number between 0 and 254. Label of the lowest intensity class. Use 1 or above for clipped output. |
+| `return_bin_midpoint` | `false` | Emit and apply bin midpoints instead of upper bin edges. |
+| `valley_emphasis` | `false` | Favor cuts through lower-frequency histogram bins. |
+| `mask_output` | `true` | With a wired mask, set unselected samples to background label zero. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
+
+## Select medical labels (`sitk.label_select`)
+
+Image processing / Segmentation
+
+Inputs: `labels` (sitk), `mask` (sitk, optional).
+
+Input `labels` — Scalar integer labels on a 2D or 3D medical grid.
+
+Input `mask` — Optional same-grid integer mask. Nonzero samples are eligible for selection.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `label_ids` | `[]` | Up to 512 IDs to include or exclude. Empty keeps all foreground. |
+| `background_label` | `0` | Background ID in the label image. Removed samples take this value. |
+| `mode` | `"include"` | `include`, `exclude` Include keeps the listed IDs. Exclude keeps the other foreground IDs. |
+| `require_all_labels` | `false` | Fail the result if a listed ID is absent in the selection domain. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
+## Apply medical mask (`sitk.apply_mask`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `mask` (sitk).
+
+Input `image` — Scalar or vector 2D or 3D medical image.
+
+Input `mask` — Scalar integer mask or label map on the same physical grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `mask_rule` | `"nonzero"` | `nonzero`, `zero`, `equals`, `not_equals` Keep samples where the mask satisfies the selected rule. |
+| `mask_value` | `0` | Exact integer ID used by Equals and Not equals. |
+| `outside_values` | `[0]` | Fill outside the mask with one value or one per image component. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
+
+## Compose medical labels (`sitk.label_compose`)
+
+Image processing / Segmentation
+
+Inputs: `labels` (sitk), `labels_b` (sitk), `labels_c` (sitk, optional), `labels_d` (sitk, optional), `labels_e` (sitk, optional).
+
+Input `labels` — First integer label map. Defines the output pixel type, grid and ticket.
+
+Input `labels_b` — Aligned integer label map or mask.
+
+Input `labels_c` — Aligned integer label map or mask.
+
+Input `labels_d` — Aligned integer label map or mask.
+
+Input `labels_e` — Aligned integer label map or mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `background_label` | `0` | Shared empty ID. Background samples never overwrite a foreground ID. |
+| `foreground_labels` | `{}` | Optional object mapping input port names to assigned foreground IDs. |
+| `conflict_policy` | `"fail"` | `fail`, `background`, `first_input`, `last_input` Fail or clear conflicting voxels, or choose the first or last input. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
 ## Medical Otsu threshold (`sitk.otsu`)
 
 Image processing / Segmentation
