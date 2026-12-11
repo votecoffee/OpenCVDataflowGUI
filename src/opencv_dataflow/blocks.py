@@ -660,6 +660,7 @@ def builtin_registry():
     from .cloud_datum import MeasureCloudDatum
     from .cloud_extents import MeasureOrientedCloud
     from .cloud_features import RegisterCloudFeatures
+    from .cloud_fixture import PerturbCloudFixture
     from .cloud_io import CLOUD_IO_BLOCKS
     from .cloud_merge import MergeCloudScans
     from .cloud_model_fitting import FitCloudModel
@@ -803,6 +804,7 @@ def builtin_registry():
     from .lens_map_files import LoadLensMaps, SaveLensMaps
     from .lightglue_blocks import LIGHTGLUE_BLOCKS
     from .line_pair import MeasureLinePair
+    from .marked_checkerboard import DetectMarkedCheckerboard
     from .linear_program import SolveLinearProgram
     from .linear_system import SolveLinearSystem
     from .linemod_pose import MatchLINEMODPose, TrainLINEMODPose
@@ -1079,6 +1081,7 @@ def builtin_registry():
         CalibrationGrid,
         DetectArucoMarkers,
         DetectCharucoBoard,
+        DetectMarkedCheckerboard,
         GenerateFiducialTarget,
         LensCalibration,
         LoadTargetCalibrationObservations,
@@ -1417,6 +1420,7 @@ def builtin_registry():
         CalibrateWideStereo,
         *CLOUD_BLOCKS,
         SampleCloud,
+        PerturbCloudFixture,
         RegisterCloudFeatures,
         *CLOUD_IO_BLOCKS,
         RecordedCloud,

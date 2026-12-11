@@ -235,6 +235,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Time-of-flight depth cleanup](<custom tools/tof_depth_cleanup/README.md>) | Replay a moving depth step, flag suspect samples and reconstruct the retained depths. |
 | [Point-cloud octree queries](<custom tools/cloud_octree_query/README.md>) | Checks nearest and inclusive-radius neighbors on a colored PLY. Inspect duplicate source rows, distances and the capped results. |
 | [Point-cloud sampling](<custom tools/cloud_sampling/README.md>) | Compares 20 seeded random and farthest samples. Farthest sampling covers the input within 160 mm on this fixture. |
+| [Perturbed point-cloud fixture](<custom tools/perturbed_cloud_fixture/README.md>) | Generate a known scan pose and noise, trace sampled rows and test registration and tolerances. |
 | [Representative voxel sampling](<custom tools/voxel_representatives/README.md>) | Retains six original rows on a 10 × 20 × 30 mm voxel grid. Compare measured attributes with centroid averages. |
 | [Separate independent parts in a point cloud](<custom tools/cloud_clustering/README.md>) | Finds three nine-point parts in an interleaved tray scan. The count and extent limits reject ten other rows. |
 | [Point-cloud outlier rejection](<custom tools/cloud_outlier_rejection/README.md>) | Both radius and statistical filters remove six labeled outliers and preserve the panel's 198 surface and edge points. |
@@ -275,6 +276,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Omnidirectional camera calibration](<opencv tools/omnidir_calibration/README.md>) | Fit a Mei-model camera, validate a held-out target near the sensor edge and rectify to a perspective grid. |
 | [ChArUco lens calibration](<opencv tools/charuco_lens_calibration/README.md>) | Batch eight target views and fit a lens profile from their visible corners. |
 | [Refine calibration target geometry](<opencv tools/refine_calibration_target/README.md>) | Compare a released warped target with a fixed nominal target on independent views and points. |
+| [Marked and oversized checkerboards](<opencv tools/marked_checkerboard/README.md>) | Recover the marked origin and match physical corners across full and partially visible boards. |
 | [Check image samples](<opencv tools/image_validity/README.md>) | Detect a missing depth patch and use the valid-pixel mask to measure the corresponding intensity pixels. |
 | [Check stabilization on a second plane](<opencv tools/stabilization_validation/README.md>) | Detect accumulated drift in a separate inspection region while the background fit still passes. |
 | [Check stabilization on recorded depth variation](<opencv tools/recorded_stabilization_validation/README.md>) | Verify drift rejection and recovery using depth-separated patches in a recorded camera sequence. |

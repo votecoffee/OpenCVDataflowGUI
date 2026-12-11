@@ -119,6 +119,17 @@ subset, then scores the remaining points. The fixed-target mode provides
 a nominal-geometry control with the same input and reporting.
 [Warped target and nominal control](<../examples/opencv tools/refine_calibration_target/README.md>)
 
+**Detect marked checkerboard** uses OpenCV's sector-based detector and
+three-dot metadata to identify visible corners of an oversized target.
+It reports the native cell grid and emits corresponding subpixel XY and
+planar XYZ for each signed board ID. The origin is the corner of the
+black-dot cell in the canonical target frame. Cropping or rotating a
+front-face view preserves the IDs of shared corners. A view with missing
+or unresolved markers emits its detection report without physical IDs.
+Set the measured spacing and match the camera pixel grid when using the
+points to solve pose.
+[Full target, rotated crop and lost marker](<../examples/opencv tools/marked_checkerboard/README.md>)
+
 ## Review sparse stereo correspondences
 
 **Check epipolar correspondences** accepts ordered left and right point
@@ -563,6 +574,16 @@ available in Debug and Balanced.
   indices match the cloud's sampling order and keep source colors, normals
   and pixels.
   [Cloud sampling example](<../examples/custom tools/cloud_sampling/README.md>)
+- **Perturb point-cloud fixture** transforms up to 4,096 source rows into a
+  named frame and returns a clean and a noisy cloud, the exact pose and the
+  original-to-output row pairs. Fixed poses use an axis-angle vector in
+  degrees and rotate about the source frame's origin. Seeded poses use a
+  bounded angle and translation. Noise is per-axis Gaussian or uniform in
+  the target frame. Independent random streams keep each surviving row's
+  noise stable when the dropout fraction changes. Retained pixels describe
+  original capture provenance. The report measures the realized noise
+  in the emitted float32 point coordinates.
+  [Seeded pose, sampling and tolerance example](<../examples/custom tools/perturbed_cloud_fixture/README.md>)
 - **Query point-cloud octree** finds exact nearest neighbors or the nearest
   hits inside an inclusive radius. Choose a fit or explicit cube in meters,
   then set its depth or maximum cell side. Cloud XYZ and query XYZ can be

@@ -207,6 +207,7 @@ BINDINGS = {
     "calibration.charuco": "aruco.CharucoDetector.detectBoard",
     "calibration.chessboard_quality": "findChessboardCornersSB estimateChessboardSharpness",
     "calibration.grid": "findChessboardCorners findChessboardCornersSB findHomography",
+    "calibration.marked_checkerboard": "findChessboardCornersSBWithMeta",
     "calibration.lens": "calibrateCameraExtended",
     "calibration.refine_target": "calibrateCameraROExtended projectPoints solvePnP",
     "calibration.validate_lens": (

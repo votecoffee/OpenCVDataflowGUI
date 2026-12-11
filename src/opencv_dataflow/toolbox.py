@@ -163,7 +163,8 @@ BLOCK_MODULES = {
         "3d.check_epipolar 3d.refine_epipolar 3d.independent_relative_pose "
         "3d.calibration_pose_scene input.opencv_calibration "
         "3d.rectify_uncalibrated_stereo 3d.fisheye_calibrate "
-        "3d.omnidir_calibrate 3d.wide_stereo_calibrate calibration.refine_target"
+        "3d.omnidir_calibrate 3d.wide_stereo_calibrate calibration.refine_target "
+        "calibration.marked_checkerboard"
     ),
     "geometry": (
         "inspect.affine inspect.homography collection.clip_lines inspect.find_rectangles "
@@ -266,6 +267,7 @@ _NATIVE_NAMES = {
     "3d.cloud_surface_quality": ("estimate normals", "curvature", "local PCA"),
     "3d.cloud_outlier": ("point density", "remove noise", "statistical outlier removal"),
     "3d.cloud_sample": ("randomSampling", "farthestPointSampling", "downsample", "FPS"),
+    "3d.cloud_perturb": ("addNoisePC", "getRandomPose", "synthetic point cloud", "seeded noise"),
     "3d.cloud_voxel": ("voxelGridSampling", "nearest centroid", "representative point"),
     "3d.normalize_depth": ("rescaleDepth", "depth units", "decode depth"),
     "3d.warp_rgbd_pose": ("warpFrame", "RGB-D pose", "camera viewpoint"),
@@ -336,6 +338,9 @@ _NATIVE_NAMES = {
     "sequence.lk_grid_flow": ("calcOpticalFlowPyrLK",),
     "sequence.track_points": ("calcOpticalFlowPyrLK",),
     "calibration.lens": ("calibrateCamera", "calib3d"),
+    "calibration.marked_checkerboard": (
+        "findChessboardCornersSBWithMeta", "oversized checkerboard", "marker origin"
+    ),
     "calibration.refine_target": ("calibrateCameraRO", "calibrateCameraROExtended", "release object"),
     "inspect.homography": ("findHomography", "calib3d"),
     "3d.pnp": ("solvePnP", "calib3d"),
