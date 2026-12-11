@@ -46,6 +46,9 @@ follows the selected row.
 The **Sweep regions** column lists every modeled region that contains the
 point. Flyaround highlights those regions, including overlaps between
 approach, closure, retraction, and palm clearance.
+Use **All sweep regions** above the candidates to narrow the list and
+the witness views to one region. Counts reflect candidates with retained
+witnesses, and a candidate may appear under several regions.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
