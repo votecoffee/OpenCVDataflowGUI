@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Read real MRI grid",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "points",
+      "type": "sitk.index_to_physical",
+      "name": "Convert MRI voxels to physical coordinates",
+      "parameters": {
+        "rows": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            17,
+            25,
+            17
+          ],
+          [
+            17.5,
+            25.25,
+            17
+          ],
+          [
+            35,
+            25,
+            17
+          ]
+        ],
+        "frame_id": "",
+        "fail_if_outside": false
+      },
+      "position": [
+        330,
+        105
+      ],
+      "exposed_inputs": [
+        "image",
+        "coordinates"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside",
+        "inside_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "continuous",
+      "type": "sitk.physical_to_index",
+      "name": "Recover subvoxel locations",
+      "parameters": {
+        "rows": [],
+        "frame_id": "",
+        "fail_if_outside": false,
+        "index_mode": "continuous"
+      },
+      "position": [
+        670,
+        -150
+      ],
+      "exposed_inputs": [
+        "image",
+        "coordinates"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside",
+        "inside_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "nearest",
+      "type": "sitk.physical_to_index",
+      "name": "Find nearest voxel centers",
+      "parameters": {
+        "rows": [],
+        "frame_id": "",
+        "fail_if_outside": false,
+        "index_mode": "nearest"
+      },
+      "position": [
+        670,
+        65
+      ],
+      "exposed_inputs": [
+        "image",
+        "coordinates"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside",
+        "inside_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Medical Segmentation Decathlon — CC BY-SA 4.0",
+      "description": "Task04 Hippocampus MRI from Vanderbilt University Medical Center and MSD contributors. The example probes fixed voxel coordinates, including one point outside the grid. Dataset: registry.opendata.aws/msd/. The axial review plots the two landmarks on slice Z = 17.",
+      "parameters": {},
+      "position": [
+        0,
+        -190
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "plane",
+      "type": "sitk.review_plane",
+      "name": "Project points onto axial MRI",
+      "description": "Sample a 3D medical volume and review labels and physical landmarks on the plane.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          18
+        ],
+        "frame_id": "",
+        "width": 350,
+        "height": 510,
+        "pixel_spacing": 0.1,
+        "interpolation": "linear",
+        "window": "auto",
+        "window_lower": 0.0,
+        "window_upper": 255.0,
+        "label": 1,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.05
+      },
+      "position": [
+        670,
+        280
+      ],
+      "exposed_inputs": [
+        "image",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "plane",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "graphics_mode": "on"
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Draw the two in-plane landmarks",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1010,
+        280
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review MRI landmarks by ticket",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1340,
+        280
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "points",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "continuous",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "nearest",
+      "input": "image"
+    },
+    {
+      "source": "points",
+      "output": "coordinates",
+      "target": "continuous",
+      "input": "coordinates"
+    },
+    {
+      "source": "points",
+      "output": "coordinates",
+      "target": "nearest",
+      "input": "coordinates"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "plane",
+      "input": "image"
+    },
+    {
+      "source": "points",
+      "output": "coordinates",
+      "target": "plane",
+      "input": "points"
+    },
+    {
+      "source": "plane",
+      "output": "preview",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "plane",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "overlay",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

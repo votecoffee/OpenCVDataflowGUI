@@ -365,15 +365,39 @@ for integer labels.
 
 [MRI inverse round trip](<../examples/SimpleITK Tools/inverse_displacement_notebook/README.md>).
 
-## Map physical landmarks through a saved transform
+## Convert between voxel indices and physical points
 
-**Voxel index to physical point** converts XY or XYZ voxel indices
-using the supplied image's origin, spacing and direction. **Physical
-point to voxel index** returns continuous indices or nearest voxel
-indices. For nearest conversion, exact half steps round toward the
-higher index. Coordinates outside the image remain available alongside
-the inside flags.
-[SimpleITK image-coordinate API](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Image.html).
+Connect a native medical image as **Image** to **Voxel index to physical
+point** (`sitk.index_to_physical`) or **Physical point to voxel index**
+(`sitk.physical_to_index`). Set **Rows** to a list of `[x, y]` or
+`[x, y, z]` rows matching the image dimension. A wired **Coordinates** input
+overrides **Rows** and can carry the same array or a coordinate document from
+the other block. Raw rows use the reference image's frame. Each conversion
+uses the image's origin, spacing and direction. Integer indices identify
+voxel centers. Outputs carry the reference image's ticket.
+
+For physical-to-index conversion, choose **continuous** for subvoxel results
+or **nearest** for integer indices. Halfway ties round toward the larger
+index. **Inside** and **Inside count** describe the continuous image
+footprint, from `-0.5` inclusive to `size - 0.5` exclusive along each axis.
+Outside coordinates remain available for review and keep their actual
+values. Enable **Fail if outside** to flag any outside point as an inspection
+failure. A batch accepts up to 4,096 points.
+
+**Coordinates** returns a JSON document with model
+`simpleitk_coordinates_v1`, `space` (`index` or `physical`), `frame_id`
+and `points_xyz`. Index documents also carry the native `grid` and
+`index_mode`. The receiving block checks the coordinate space and frame.
+Index documents also require an exact grid match. Leave **Frame ID** blank
+when both blocks read the same image instance. To transfer physical points
+between different grids, give both blocks the same explicit frame name after
+confirming that the grids share physical axes, origin convention and units.
+The name is a frame assertion. Alignment between different physical frames
+requires a separate transform.
+[SimpleITK coordinate methods](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Image.html)
+· [Runnable MRI coordinate example](<../examples/SimpleITK Tools/physical_coordinates/README.md>).
+
+## Map physical landmarks through a saved transform
 
 Connect matching **Fixed** and **Moving** images and an affine, B-spline
 or composite **Record** to **Map medical physical points**. Supply

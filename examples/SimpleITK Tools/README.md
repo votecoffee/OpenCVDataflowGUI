@@ -16,6 +16,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Paired DICOM series](dicom_series/README.md) | Select two series by UID, verify physical slice order and review each volume under its own ticket. |
 | [Replay paired MRI cases](volume_replay/README.md) | Use Run All with paired images and labels, filename tickets and per-case overlap. |
 | [Verified metadata sidecars](metadata_sidecar/README.md) | Restore exact geometry and tags from a hash-bound file pair, then export a new verified pair. |
+| [Locate landmarks on an MRI](physical_coordinates/README.md) | Round-trip voxel indices and physical points, flag outside points and review the axial landmarks. |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |
 | [Watershed notebook](watershed_notebook/README.md) | Compare basin suppression and labeled marker flooding on real MRI, with label overlap and a review image. |

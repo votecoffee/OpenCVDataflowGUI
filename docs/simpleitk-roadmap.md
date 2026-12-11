@@ -44,7 +44,10 @@ No broad regression suite was repeated for this increment.
 - [x] SI-15: [Finite medical case replay](simpleitk.md#replay-paired-medical-volumes)
   keeps primary and reference images paired with their labels on one filename ticket.
   The paired MRI example shows both overlays and reports label overlap for each case.
-- [ ] SI-16: Physical index/point conversion blocks and typed physical coordinate frames.
+- [x] SI-16: [Physical index/point conversion](simpleitk.md#convert-between-voxel-indices-and-physical-points)
+  uses frame-checked coordinate documents, continuous or nearest indices and per-point bounds.
+  The [MRI replay](<../examples/SimpleITK Tools/physical_coordinates/README.md>) verifies subvoxel
+  round trips and shows the visible points on a physical review plane.
 - [ ] SI-17: Orthogonal/oblique multiplanar review with spacing-aware aspect ratios,
   slice navigation, window/level controls and label overlays.
 - [ ] SI-18: Streaming/tiled volumes, work/memory budgets and explicit 4D/time/channel support.

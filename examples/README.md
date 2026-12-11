@@ -485,6 +485,7 @@ Install the optional `simpleitk` extra in the app environment.
 | Example | Demonstrates |
 | --- | --- |
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
+| [Locate landmarks on an MRI](<SimpleITK Tools/physical_coordinates/README.md>) | Convert voxel indices and physical coordinates in both directions and review the landmarks in the filmstrip. |
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |
 | [Paired DICOM MRI series](<SimpleITK Tools/dicom_series/README.md>) | Select series by UID and reconstruct a volume from physically ordered slices. |
