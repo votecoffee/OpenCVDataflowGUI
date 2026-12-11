@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "scan",
+      "type": "3d.simple_laser_motion_scan",
+      "name": "Review missing captures and poses",
+      "parameters": {
+        "recipe_path": "assets/taught.slp",
+        "sha256": "f07dadbd05ce1b3445c37de33d6779d94a7383fa11293b0f34953595705abc46",
+        "scan_manifest": "assets/partial.json",
+        "workers": 2,
+        "render_graphics": true
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "cloud",
+        "count",
+        "samples",
+        "report",
+        "overview"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud",
+      "node_size": "large"
+    }
+  ],
+  "connections": []
+}

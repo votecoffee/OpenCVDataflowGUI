@@ -297,6 +297,13 @@
     ],
     "laser_profile": [
       {
+        "folder": "parallel_replay",
+        "projects": [
+          "complete.json",
+          "partial.json"
+        ]
+      },
+      {
         "folder": "guided_curve",
         "projects": [
           "full_curve.json",

@@ -16,7 +16,7 @@ are distributed separately. SimpleClassify is integrated directly in the host.
 | [opencv_simple_foundation_pose-0.1.0.dev6-py3-none-any.whl](opencv_simple_foundation_pose-0.1.0.dev6-py3-none-any.whl) | `54725ea34b5e6323c6a45903f844604bcfd57bafa8a6039e16c20f5365c2c133` |
 | [opencv_simple_fringe_scan-0.1.0.dev24-py3-none-any.whl](opencv_simple_fringe_scan-0.1.0.dev24-py3-none-any.whl) | `0655e548d7c595aa269262e23037c7f5836983379acba45f15450d6c33f48e2e` |
 | [opencv_simple_gdrnpp-0.1.0.dev6-py3-none-any.whl](opencv_simple_gdrnpp-0.1.0.dev6-py3-none-any.whl) | `be3ba4682da011c2e8d7dc66d0d23526ae503450a6cc9c7a3dbeeee6b3009a1a` |
-| [opencv_simple_laser_profile-0.1.0.dev28-py3-none-any.whl](opencv_simple_laser_profile-0.1.0.dev28-py3-none-any.whl) | `8702ef0b70165f2b9d5a96af6025b2d59827f9f3a8923b4da22cbe64d8a2d005` |
+| [opencv_simple_laser_profile-0.1.0.dev29-py3-none-any.whl](opencv_simple_laser_profile-0.1.0.dev29-py3-none-any.whl) | `c304c8d90466416f6e50765558571efdf5e53e49bfba9c27fe8fb7a2c080c7b4` |
 | [opencv_simple_paint-0.1.0.dev5-py3-none-any.whl](opencv_simple_paint-0.1.0.dev5-py3-none-any.whl) | `163eb881bb7d50163d603692e4746a8dd418896fae80d699b80562f07111009a` |
 | [opencv_simple_palletizer-0.1.0.dev7-py3-none-any.whl](opencv_simple_palletizer-0.1.0.dev7-py3-none-any.whl) | `eb989e4d4792864d04af728f99d0e1cc38acafd66867e60ed7e471a3e6c701a3` |
 | [opencv_simple_path_width-0.1.0.dev28-py3-none-any.whl](opencv_simple_path_width-0.1.0.dev28-py3-none-any.whl) | `abee3ef26993d00ff5b6b822f16bff105f57c91faa0659332fa7299043eae373` |

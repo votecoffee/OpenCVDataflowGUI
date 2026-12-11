@@ -49,8 +49,8 @@ BUNDLES = {
         "be3ba4682da011c2e8d7dc66d0d23526ae503450a6cc9c7a3dbeeee6b3009a1a",
     ),
     "opencv_simple_laser_profile": (
-        "opencv_simple_laser_profile-0.1.0.dev28-py3-none-any.whl",
-        "8702ef0b70165f2b9d5a96af6025b2d59827f9f3a8923b4da22cbe64d8a2d005",
+        "opencv_simple_laser_profile-0.1.0.dev29-py3-none-any.whl",
+        "c304c8d90466416f6e50765558571efdf5e53e49bfba9c27fe8fb7a2c080c7b4",
     ),
     "opencv_simple_paint": (
         "opencv_simple_paint-0.1.0.dev5-py3-none-any.whl",

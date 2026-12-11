@@ -7,6 +7,7 @@ project JSON files directly; testing and development material is in `dev`.
 | Example folder | Start here |
 | --- | --- |
 | [guided_curve](<guided_curve/README.md>) | [full_curve.json](<guided_curve/full_curve.json>) |
+| [parallel_replay](<parallel_replay/README.md>) | [complete.json](<parallel_replay/complete.json>) · [partial.json](<parallel_replay/partial.json>) |
 | [inspection](<inspection/README.md>) | [calibrated_step.json](<inspection/calibrated_step.json>) |
 | [training](<training/README.md>) | [calibrated_step_trained.json](<training/calibrated_step_trained.json>), [calibrated_unavailable_trained.json](<training/calibrated_unavailable_trained.json>) |
 
