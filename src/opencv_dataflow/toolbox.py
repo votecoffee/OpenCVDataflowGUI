@@ -165,7 +165,10 @@ BLOCK_MODULES = {
         "3d.rectify_uncalibrated_stereo 3d.fisheye_calibrate "
         "3d.omnidir_calibrate 3d.wide_stereo_calibrate"
     ),
-    "geometry": "inspect.affine inspect.homography collection.clip_lines inspect.find_rectangles",
+    "geometry": (
+        "inspect.affine inspect.homography collection.clip_lines inspect.find_rectangles "
+        "3d.estimate_matched_transform"
+    ),
     "features": (
         "inspect.affine_features inspect.evaluate_features "
         "inspect.fast inspect.orb inspect.sift inspect.akaze inspect.kaze inspect.brisk "
@@ -181,7 +184,7 @@ BLOCK_MODULES = {
         "3d.depth_cloud 3d.backproject_depth_pixels 3d.separate_depth_plane "
         "3d.cloud_project 3d.mesh_project 3d.evaluate_depth "
         "3d.reproject_depth_region 3d.fuse_registered_depth 3d.normalize_depth "
-        "3d.warp_rgbd_pose 3d.organized_mesh "
+        "3d.warp_rgbd_pose 3d.organized_mesh 3d.organized_planes "
         "3d.depth_components 3d.depth_silhouette 3d.track_depth_fusion"
     ),
     "rgbd": "3d.register_depth",
@@ -236,8 +239,12 @@ _NATIVE_NAMES = {
     "input.simpleitk_dicom_series": ("DICOM", "GDCM", "medical series", "DICOM slices"),
     "3d.tsdf_mesh": ("TSDF", "marching cubes", "surface reconstruction"),
     "3d.organized_mesh": ("depth grid", "triangulation", "discontinuity", "organized cloud"),
+    "3d.organized_planes": ("findPlanes", "plane coefficients", "depth labels", "foreground"),
     "3d.cloud_compare": ("dimensional comparison", "cloud deviation", "point to plane", "overlap"),
     "3d.cloud_oriented_extents": ("oriented bounding box", "PCA", "dimensions", "pose"),
+    "3d.estimate_matched_transform": (
+        "estimateAffine3D", "estimateTranslation3D", "3D landmarks",
+    ),
     "3d.cloud_merge": ("scan merge", "registered views", "duplicate suppression", "provenance"),
     "3d.cloud_project": ("projectPoints", "z-buffer", "occlusion"),
     "3d.scan_mesh_compare": ("scan to mesh", "closest triangle", "surface deviation"),

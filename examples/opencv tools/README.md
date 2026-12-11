@@ -100,6 +100,9 @@ parts at different depths and filters the reconstructed mask by metric width.
 [Support plane and foreground separation](depth_plane/README.md) extracts
 raised parts above a tilted surface into a foreground-only point cloud.
 
+[Organized multi-plane detection](organized_plane_detection/README.md)
+labels two distinct planes, unmatched foreground, and invalid depth.
+
 [Calibrated mesh projection](mesh_projection/README.md) rasterizes overlapping
 triangles with a metric depth buffer and winding culling.
 
@@ -141,6 +144,9 @@ ChArUco views into a sparse cloud and compares fixed and refined camera poses.
 
 [Metric scene-scale recovery](scene_scale/README.md) aligns a unitless cloud
 and camera poses to a metric survey frame and checks eight holdout points.
+
+[Metric matched 3D transforms](matched_3d_transforms/README.md) compares
+translation, rigid, similarity and affine fits from metric landmarks with outliers.
 
 [All examples](../README.md)
 

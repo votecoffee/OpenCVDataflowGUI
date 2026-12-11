@@ -258,6 +258,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Registered depth fusion](<opencv tools/registered_depth_fusion/README.md>) | Blend common surfaces by confidence, recover complementary depth and retain a two-pixel-wide foreground feature. |
 | [Multi-baseline stereo depth](<opencv tools/multi_baseline_depth/README.md>) | Register three stereo baselines and compare consensus, occlusion and outliers against held-out depth. |
 | [Support plane and foreground separation](<opencv tools/depth_plane/README.md>) | Recover a tilted work surface, measure signed distances, and backproject only the raised foreground. |
+| [Organized multi-plane detection](<opencv tools/organized_plane_detection/README.md>) | Label a frontal plane, a tilted plane, unmatched foreground and missing depth on one calibrated grid. |
 | [Depth component measurement](<opencv tools/depth_components/README.md>) | Separate touching foreground parts by depth, compare physical widths and rebuild an exact source mask. |
 | [Calibrated depth silhouette](<opencv tools/depth_silhouette/README.md>) | Measure two raised parts against a tilted datum and flag every deliberately missing edge sample. |
 | [Calibrated cloud visibility](<opencv tools/cloud_visibility/README.md>) | Render a color cloud in the camera grid and compare visible and occluded samples to reference depth. |
@@ -320,6 +321,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Robot-world and hand–eye](<opencv tools/robot_world/README.md>) | Jointly recover the mount and station poses for fixed and robot-mounted cameras, then verify on held-out target images. |
 | [Sparse multi-view reconstruction](<opencv tools/sparse_multiview/README.md>) | Rebuild 35 partially observed ChArUco landmarks and refine two poses with a fixed metric baseline. |
 | [Metric scene-scale recovery](<opencv tools/scene_scale/README.md>) | Scale a unitless four-view reconstruction with surveyed landmarks and verify eight held-out targets. |
+| [Metric matched 3D transforms](<opencv tools/matched_3d_transforms/README.md>) | Fit four source-to-target models with mixed units and five mismatched landmarks in each branch. |
 | [Hann window](<opencv tools/hann_window/README.md>) | Compare Fourier leakage before and after tapering an off-bin sinusoid. |
 | [High-bit-depth codecs](<opencv tools/high_bit_depth_codecs/README.md>) | Verify exact 16-bit PNG and JPEG 2000 color/alpha or grayscale round trips, with explicit codec controls. |
 | [Histogram thresholds](<opencv tools/histogram_thresholds/README.md>) | Visualize percentiles, mean, and median, and wire measured cutoffs into three threshold masks. |

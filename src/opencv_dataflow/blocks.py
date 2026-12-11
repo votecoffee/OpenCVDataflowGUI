@@ -812,6 +812,7 @@ def builtin_registry():
     from .mask_clearance import MaskClearance
     from .mask_resampling import ResampleMask
     from .match_review import PairOrderedPoints, ReviewFeatureMatches
+    from .matched_transform import EstimateMatchedTransform
     from .matrix_eigen import MatrixEigen
     from .matrix_inverse import InvertMatrix
     from .matrix_multiply import MultiplyMatrices
@@ -853,6 +854,7 @@ def builtin_registry():
     from .omnidir_calibration import OmnidirectionalCalibration
     from .one_class_svm import ONE_CLASS_SVM_BLOCKS
     from .organized_mesh import MeshOrganizedDepth
+    from .organized_planes import FindOrganizedPlanes
     from .oriented_edges import FindOrientedEdges
     from .overlay_graphics import OverlayResultGraphics, SetFilmstripImage
     from .paced_video import PacedVideoFile
@@ -1379,6 +1381,7 @@ def builtin_registry():
         MakeLandmarkView,
         ReconstructSparseViews,
         RecoverSceneScale,
+        EstimateMatchedTransform,
         DeclareCalibrationCapture,
         FisheyeCalibration,
         OmnidirectionalCalibration,
@@ -1433,6 +1436,7 @@ def builtin_registry():
         CompareScanToMesh,
         ProjectMesh,
         MeshOrganizedDepth,
+        FindOrganizedPlanes,
         StereoDemo,
     ):
         registry.register(block)
