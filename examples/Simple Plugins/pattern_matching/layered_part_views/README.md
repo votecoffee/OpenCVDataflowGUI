@@ -120,16 +120,19 @@ whether a mode reached its learned limit.
 Open a fresh copy of [parallax_project.json](parallax_project.json) and use
 **One parallax edge model**. On **Inspect**, open the
 [+21° teaching view](assets/capture-yaw-21deg.png), set **Seed** to
-`53 55 0 1 1`, and select **Add parallax sample**. Its joint gap is about
-0.15 training pixels RMS. Remove that draft capture and repeat with the
-[+30° teaching view](assets/capture-yaw-30deg.png). Its joint gap is about
-1.98 pixels RMS, with 0.48 pixels RMS of unexplained edge-normal motion.
+`53 55 0 1 1`, and select **Preview parallax capture…**. The **Add to draft**
+row shows a candidate gap of about 0.15 training pixels RMS. Cancel and
+preview the [+30° teaching view](assets/capture-yaw-30deg.png) at the same seed.
+Its candidate gap is about 1.98 pixels RMS, with 0.48 pixels RMS of
+unexplained edge-normal motion.
 
-Keep the +30° capture, clear **Seed**, and select **Learn parallax**. Open
-**Compare on separate images…** and load the
-[+34° validation set](assets/capture-contribution-validation.json). On this
-separate generated view, the datum error falls from 3.55 to 0.45 source pixels
-and the fit score rises from 0.605 to 0.829.
+Leave **Add to draft** selected and open **Trial on separate images…**.
+Open the [+34° validation set](assets/capture-contribution-validation.json)
+and select **Run comparison**. On this separate generated view, the
+datum error falls from 3.55 to 0.45 source pixels and the fit score rises
+from 0.605 to 0.829. Close the trial to return to the same preview. To keep
+this result, choose **Add capture**, clear **Seed**, and select
+**Learn parallax**.
 
 ### Check for overlapping draft captures
 
