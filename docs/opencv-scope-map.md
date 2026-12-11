@@ -560,7 +560,7 @@ binding presence. For example, the wheel exposes DynaFu but rejects construction
 | `cv2.optflow.GPCDetails`, `cv2.optflow.GPCPatchDescriptor`, `cv2.optflow.GPCPatchSample`, `cv2.optflow.GPCTrainingSamples`, `cv2.optflow.GPCTree`, `cv::read`, `cv::write` | Defer GPC training and persistence helpers until a usable end-to-end matcher and pinned fixture are available. | — |
 | `cv2.xphoto.bm3dDenoising`, `cv2.xphoto.dctDenoising`, `cv2.xphoto.inpaint` | Separate restoration methods with damage, noise and mask fixtures. | S4-16–S4-17, S4-62 |
 | `cv2.xphoto.oilPainting`, `cv2.xphoto.TonemapDurand`, `cv2.xphoto.createTonemapDurand`, `cv2.xphoto.GrayworldWB`, `cv2.xphoto.LearningBasedWB`, `cv2.xphoto.SimpleWB`, `cv2.xphoto.WhiteBalancer`, `cv2.xphoto.applyChannelGains`, `cv2.xphoto.createGrayworldWB`, `cv2.xphoto.createLearningBasedWB`, `cv2.xphoto.createSimpleWB` | Group classes, factories and channel gains with the relevant photo workflow. | S4-12, S4-63–S4-66 |
-| `cv2.quality.QualityBase`, `cv2.quality.QualityMSE`, `cv2.quality.QualityPSNR`, `cv2.quality.QualitySSIM`, `cv2.quality.QualityGMSD`, `cv2.quality.QualityBRISQUE` | Share a quality contract with declared support, maps where available, and model assets for no-reference scoring. | S1-55, S4-07–S4-08, S4-32 |
+| `cv2.quality.QualityBase`, `cv2.quality.QualityMSE`, `cv2.quality.QualityPSNR`, `cv2.quality.QualitySSIM`, `cv2.quality.QualityGMSD`, `cv2.quality.QualityBRISQUE` | Compare reference images with SSIM/MSE/PSNR or per-channel GMSD and retain native maps where available. BRISQUE uses model assets for no-reference scoring. | S1-55, S4-07–S4-08, S4-32 |
 
 #### Contrib depth and surface reconstruction
 
@@ -652,7 +652,7 @@ a working backend and reproducible graph result.
 | `cv2.ChiHistogramCostExtractor`, `cv2.EMDHistogramCostExtractor`, `cv2.EMDL1HistogramCostExtractor`, `cv2.HistogramCostExtractor`, `cv2.NormHistogramCostExtractor`, `cv2.createChiHistogramCostExtractor`, `cv2.createEMDHistogramCostExtractor`, `cv2.createEMDL1HistogramCostExtractor`, `cv2.createNormHistogramCostExtractor`, `cv::EMDL1` | Use histogram costs inside shape scoring and distribution comparison rather than exposing matrix utilities. | S1-120, S4-50 |
 | `cv2.AffineTransformer`, `cv2.ShapeTransformer`, `cv2.ThinPlateSplineShapeTransformer`, `cv2.createAffineTransformer`, `cv2.createThinPlateSplineShapeTransformer` | Affine choices belong to reference alignment and shape scoring. Thin-plate spline warping owns the nonrigid fixture. | S1-48, S4-50, S4-52, S4-95 |
 | `cv2.img_hash.ImgHashBase`, `cv2.img_hash.AverageHash`, `cv2.img_hash.averageHash`, `cv2.img_hash.BlockMeanHash`, `cv2.img_hash.blockMeanHash`, `cv2.img_hash.MarrHildrethHash`, `cv2.img_hash.marrHildrethHash`, `cv2.img_hash.PHash`, `cv2.img_hash.pHash` | Pairwise binary hash comparison is shipped. Catalog persistence and ranked retrieval need their own checks. | S4-09, S4-96 |
-| `cv2.img_hash.ColorMomentHash`, `cv2.img_hash.colorMomentHash`, `cv2.img_hash.RadialVarianceHash`, `cv2.img_hash.radialVarianceHash` | Preserve the native descriptor encoding and comparison semantics through catalog storage and retrieval. | S4-10, S4-96 |
+| `cv2.img_hash.ColorMomentHash`, `cv2.img_hash.colorMomentHash`, `cv2.img_hash.RadialVarianceHash`, `cv2.img_hash.radialVarianceHash` | S4-10 preserves native descriptor encoding and comparison semantics on graph ports. S4-96 tracks persisted catalog search. | S4-10, S4-96 |
 
 #### Foreground and saliency
 

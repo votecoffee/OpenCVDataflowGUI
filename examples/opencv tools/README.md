@@ -14,6 +14,12 @@ For a first introduction to running and editing graphs, use the
 [Demos guided tour](../demos/README.md). [Custom tools](<../custom tools/README.md>)
 contains project-defined inspection algorithms and other-library integrations.
 
+[Gradient-based image quality](gradient_quality/README.md) compares aligned
+clean, blurred, and noisy images using gradient similarity maps.
+
+[Color and radial perceptual hashes](perceptual_descriptors/README.md) compare
+a reference part with rotated, resized, and changed samples.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 

@@ -209,6 +209,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Blend with weight maps](<opencv tools/blend_weight_maps/README.md>) | Feather a boundary between a sharp image and its blurred copy. |
 | [Brick edges](<opencv tools/brick_edges/README.md>) | Reduce surface texture with Gaussian blur and find mortar edges with Canny. |
 | [BRISK registration](<opencv tools/brisk_registration/README.md>) | Detect and match BRISK keypoints before estimating a known image shift. |
+| [Gradient-based image quality](<opencv tools/gradient_quality/README.md>) | Compare clean, blurred and noisy copies of a synthetic chart using GMSD scores and local similarity maps. |
+| [Color and radial perceptual hashes](<opencv tools/perceptual_descriptors/README.md>) | Compare an original part to rotated, resampled and changed samples using native color distance and radial similarity. |
 | [Camera motion stabilization](<opencv tools/camera_stabilization/README.md>) | Replay known camera jitter and compare raw and corrected error against an anchor frame. |
 | [Channels and image pyramids](<opencv tools/channels_pyramids/README.md>) | Split and reassemble BGR channels, then carry payloads and coordinate transforms through a four-level image pyramid. |
 | [Partial ArUco board recovery](<opencv tools/aruco_board_recovery/README.md>) | Recover an initially rejected board marker, exclude a foreign ID and compare the measured pose with known geometry. |

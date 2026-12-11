@@ -324,9 +324,14 @@ BINDINGS = {
     "cv.image_hash": (
         "img_hash.AverageHash_create img_hash.PHash_create "
         "img_hash.BlockMeanHash_create img_hash.MarrHildrethHash_create "
+        "img_hash.ColorMomentHash_create img_hash.RadialVarianceHash_create "
         "img_hash.ImgHashBase.compute"
     ),
     "inspect.compare_image_hashes": "norm",
+    "inspect.compare_perceptual_descriptors": (
+        "img_hash.ColorMomentHash_create img_hash.RadialVarianceHash_create "
+        "img_hash.ImgHashBase.compare"
+    ),
     "inspect.focus": "Laplacian Sobel meanStdDev mean",
     "cv.image_arithmetic": "add subtract multiply divide min max absdiff",
     "cv.image_pyramid": "pyrDown",
@@ -404,6 +409,7 @@ BINDINGS = {
     "inspect.approximate_convex_contour": "approxPolyN",
     "inspect.aruco_markers": "aruco.ArucoDetector.detectMarkers",
     "calibration.create_aruco_dictionary": "aruco.extendDictionary aruco.Dictionary.getMarkerBits",
+    "inspect.gmsd_quality": "quality.QualityGMSD_compute",
     "inspect.brisque_quality": "quality.QualityBRISQUE_create quality.QualityBRISQUE.compute",
     "inspect.blobs": "connectedComponentsWithStatsWithAlgorithm",
     "inspect.bounding_convex_polygon": "convexHull",

@@ -5077,10 +5077,12 @@ Input `image` — 8-bit grayscale or color. Crop upstream to hash a selected win
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `method` | `"perceptual"` | `average`, `perceptual`, `block_mean`, `marr_hildreth` OpenCV binary hash. Compare only hashes made with the same method and settings. |
+| `method` | `"perceptual"` | `average`, `perceptual`, `block_mean`, `marr_hildreth`, `color_moment`, `radial_variance` For Color Moment and Radial Variance use Compare perceptual descriptors. |
 | `block_mode` | `"0"` | `0`, `1` 0 uses disjoint blocks. 1 uses overlapping blocks. |
 | `marr_alpha` | `2.0` | Value must be a finite number between 0.5 and 4. Marr–Hildreth wavelet scale factor. |
 | `marr_scale` | `1.0` | Value must be a finite number between 0 and 2. Marr–Hildreth wavelet scale level. |
+| `radial_sigma` | `1.0` | Value must be a finite number between 1 and 32. Gaussian blur standard deviation in pixels for Radial Variance. |
+| `radial_angle_lines` | `180` | Value must be a whole number between 40 and 1440. Number of projection angles for Radial Variance. |
 
 ## Create image metadata (`cv.image_metadata`)
 
@@ -9022,6 +9024,18 @@ Inputs: `sample` (data), `reference` (data, optional).
 | `chroma_weight` | `1.0` | CIEDE2000 kC divisor. |
 | `hue_weight` | `1.0` | CIEDE2000 kH divisor. |
 
+## Compare perceptual descriptors (`inspect.compare_perceptual_descriptors`)
+
+Inspection / Image hashes
+
+Inputs: `sample` (data), `reference` (data).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `check_threshold` | `false` |  |
+| `maximum_color_distance` | `1.0` | Value must be a finite number at least 0. Pass at or below this native Color Moment distance. |
+| `minimum_radial_similarity` | `0.8` | Value must be a finite number between 0 and 1. Pass at or above this Radial Variance correlation. |
+
 ## Connected components (`inspect.components`)
 
 Inspection / Shapes
@@ -9587,6 +9601,28 @@ Input `reference_region` — Optional reference-space region; both selections mu
 | `check_phase` | `false` | Require phase and limit its maximum absolute wrapped value from zero. |
 | `maximum_phase_degrees` | `180.0` | Value must be a finite number between 0 and 180. Inclusive phase limit when enabled; shifts affect phase. |
 | `maximum_workspace_mib` | `256` | Value must be a whole number between 1 and 256. Work-buffer estimate; snapshots/previews use additional memory. |
+
+## Compare gradient quality (GMSD) (`inspect.gmsd_quality`)
+
+Inspection / Measurements
+
+Inputs: `reference` (image), `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `reference` — Aligned 8-bit reference image.
+
+Input `image` — Aligned 8-bit inspection image. Its grid and ticket own the outputs.
+
+Input `mask` — Measurement cells require all four pixels of their source tile to be selected.
+
+Input `region` — Rectangle, circle or polygon on the inspection image grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `channel_mode` | `"grayscale"` | `grayscale`, `per_channel` Compare luma or compare each OpenCV color channel, including alpha. |
+| `channel_reduction` | `"maximum"` | `maximum`, `mean` Use the highest deviation or the mean of the channel deviations. |
+| `image_alignment` | `"pixel_grid"` | `pixel_grid`, `same_frame` Match pixel indices or require agreement between known spatial frames. |
+| `check_threshold` | `false` |  |
+| `maximum_deviation` | `0.1` | Value must be a finite number between 0 and 0.5. Pass at or below this GMSD value when threshold checking is enabled. |
 
 ## GrabCut foreground (`inspect.grabcut`)
 
