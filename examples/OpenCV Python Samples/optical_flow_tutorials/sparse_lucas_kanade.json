@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample and fixture credits",
+      "description": "Adapted from OpenCV's optical_flow.py (Apache-2.0). The bundled synthetic motion clip is MIT-licensed. At frame 7 the target reverses horizontal direction.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "video",
+      "type": "input.video_file",
+      "name": "Replay the moving texture",
+      "parameters": {
+        "path": "assets/optical_flow_translation.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "position": [
+        0,
+        60
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "lk",
+      "type": "sequence.track_points",
+      "name": "Track Shi\u2013Tomasi corners",
+      "description": "Green circles mark accepted landmarks. Tracks includes IDs, previous and current points, displacements, ages and forward/backward errors.",
+      "parameters": {
+        "warmup": 2,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0,
+        "max_points": 100,
+        "quality": 0.3,
+        "min_distance": 7.0,
+        "block_size": 7,
+        "gradient_size": "3",
+        "harris": false,
+        "harris_k": 0.04,
+        "window": 15,
+        "max_level": 2,
+        "iterations": 10,
+        "epsilon": 0.03,
+        "min_eigenvalue": 0.0001,
+        "error_metric": "patch",
+        "max_error": 30.0,
+        "fb_tolerance": 1.0,
+        "reseed_below": 0,
+        "min_tracks": 3,
+        "min_track_age": 2
+      },
+      "position": [
+        355,
+        60
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "tracks",
+        "overlay",
+        "status"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    }
+  ],
+  "connections": [
+    {
+      "source": "video",
+      "output": "image",
+      "target": "lk",
+      "input": "image"
+    }
+  ]
+}

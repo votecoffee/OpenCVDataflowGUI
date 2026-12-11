@@ -67,5 +67,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Background subtraction replay](background_subtraction_replay/README.md) | Compare MOG2 and KNN on a ticketed video as a part arrives, stops and leaves. |
 | [Known-foreground background subtraction](known_foreground_background_subtraction/README.md) | Compare four independent MOG2 and KNN branches with and without a known-foreground mask. |
 | [MeanShift and CamShift color tracking](mean_shift_and_cam_shift/README.md) | Follow a rotating target with two trackers and edit the CamShift teaching region. |
+| [Optical-flow tutorials](optical_flow_tutorials/README.md) | Compare sparse tracks, dense motion fields, and coverage when warping a moving target. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

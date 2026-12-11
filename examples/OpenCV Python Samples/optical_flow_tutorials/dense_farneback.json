@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample and fixture credits",
+      "description": "Adapted from OpenCV's optical_flow_dense.py (Apache-2.0). The bundled synthetic motion clip is MIT-licensed. At frame 7 the target reverses horizontal direction.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "video",
+      "type": "input.video_file",
+      "name": "Replay the moving texture",
+      "parameters": {
+        "path": "assets/optical_flow_translation.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "position": [
+        0,
+        277
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "farneback",
+      "type": "sequence.farneback",
+      "name": "Farneback dense field",
+      "description": "Hue encodes direction; brightness uses a fixed motion scale.",
+      "parameters": {
+        "warmup": 2,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0,
+        "visual_max_motion": 6.0,
+        "consistency_tolerance": 0.75,
+        "pyramid_scale": 0.5,
+        "levels": 3,
+        "window": 15,
+        "iterations": 3,
+        "poly_n": "5",
+        "poly_sigma": 1.2,
+        "gaussian_window": false,
+        "initial_flow": "none"
+      },
+      "position": [
+        342,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "flow",
+        "visualization",
+        "magnitude",
+        "consistency_mask"
+      ],
+      "thumbnail": true,
+      "preview_output": "visualization"
+    },
+    {
+      "id": "dis",
+      "type": "sequence.dis",
+      "name": "DIS dense field",
+      "description": "Compare a second dense solver on the same ticketed image pair.",
+      "parameters": {
+        "warmup": 2,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0,
+        "visual_max_motion": 6.0,
+        "consistency_tolerance": 0.0,
+        "preset": "medium",
+        "initial_flow": "none",
+        "finest_scale": -1,
+        "coarsest_scale": -1,
+        "patch_size": 0,
+        "patch_stride": 0,
+        "gradient_iterations": 0,
+        "mean_normalization": true,
+        "spatial_propagation": true,
+        "refinement_iterations": -1,
+        "refinement_alpha": 20.0,
+        "refinement_delta": 5.0,
+        "refinement_gamma": 10.0,
+        "refinement_epsilon": 0.01
+      },
+      "position": [
+        342,
+        490
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "flow",
+        "visualization"
+      ],
+      "thumbnail": true,
+      "preview_output": "visualization"
+    },
+    {
+      "id": "aligned",
+      "type": "cv.warp_flow",
+      "name": "Pull current pixels onto the previous grid",
+      "description": "Use previous-to-current vectors to sample the current frame. Coverage excludes invalid donors and failed forward/backward checks.",
+      "parameters": {
+        "direction": "target_to_source",
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0,
+        "invalid_fill": "constant",
+        "consistency": "if_connected",
+        "consistency_tolerance": 1.0,
+        "maximum_motion": 4096.0,
+        "inverse_iterations": 12,
+        "inverse_tolerance": 0.1,
+        "maximum_work": 64000000,
+        "minimum_coverage": 0.0
+      },
+      "position": [
+        700,
+        270
+      ],
+      "exposed_inputs": [
+        "image",
+        "flow",
+        "flow_support"
+      ],
+      "exposed_outputs": [
+        "image",
+        "coverage",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "video",
+      "output": "image",
+      "target": "farneback",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "dis",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "aligned",
+      "input": "image"
+    },
+    {
+      "source": "farneback",
+      "output": "flow",
+      "target": "aligned",
+      "input": "flow"
+    },
+    {
+      "source": "farneback",
+      "output": "consistency_mask",
+      "target": "aligned",
+      "input": "flow_support"
+    }
+  ]
+}
