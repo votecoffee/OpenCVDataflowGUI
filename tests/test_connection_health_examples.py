@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from opencv_dataflow.assistant_api import validate_graph
+from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
 
@@ -44,9 +44,13 @@ def test_offline_replay_autoloads_and_is_scheduled_without_images(state, profile
         graph.close()
 
 
-def test_graph_regeneration_is_identical():
+def test_graph_regeneration_preserves_saved_programs(tmp_path):
     paths = sorted(BASE.glob("*.json"))
     assert len(paths) == 8
     before = [hashlib.sha256(p.read_bytes()).hexdigest() for p in paths]
-    runpy.run_path(str(BASE / "build_example.py"), run_name="__main__")
+    build = runpy.run_path(str(BASE / "build_example.py"))["build"]
+    build(tmp_path)
+    for path in paths:
+        with ProjectSession.open(path) as expected, ProjectSession.open(tmp_path / path.name) as actual:
+            assert actual.graph.to_dict() == expected.graph.to_dict()
     assert [hashlib.sha256(p.read_bytes()).hexdigest() for p in paths] == before

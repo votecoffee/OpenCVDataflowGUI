@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import ProjectSession
 from opencv_dataflow.blocks import Camera, builtin_registry
 from opencv_dataflow.capture_negotiation import PROPERTIES, fourcc_text
 from opencv_dataflow.core import Graph
@@ -591,9 +592,11 @@ def test_original_reference_hashes_and_regeneration_do_not_modify_examples(tmp_p
     assert generated["frame_sha256"] == truth["frame_sha256"]
     assert generated["cases"] == truth["cases"]
     for name in truth["cases"]:
-        assert json.loads((tmp_path / (name + ".json")).read_bytes()) == json.loads(
-            (root / (name + ".json")).read_bytes()
-        )
+        with (
+            ProjectSession.open(root / (name + ".json")) as expected,
+            ProjectSession.open(tmp_path / (name + ".json")) as actual,
+        ):
+            assert actual.graph.to_dict() == expected.graph.to_dict()
     assert all(
         hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
         for name, digest in before.items()

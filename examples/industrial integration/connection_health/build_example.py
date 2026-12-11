@@ -8,7 +8,7 @@ from opencv_dataflow.core import Graph
 HERE = Path(__file__).resolve().parent
 
 
-def build():
+def build(folder=HERE):
     registry = builtin_registry()
     cases = {
         "ros2_disabled": (
@@ -81,7 +81,7 @@ def build():
                 "No outputs, parameters or motion are written."
             )
         )
-        graph.save(HERE / f"{name}.json")
+        graph.save(folder / f"{name}.json")
         graph.close()
 
 
