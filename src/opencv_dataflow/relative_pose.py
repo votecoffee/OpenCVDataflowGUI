@@ -366,6 +366,7 @@ class IndependentRelativePose(Tool3D):
             "inlier_indices": [],
             "cloud": NO_VALUE,
             "report": report,
+            "fit": NO_VALUE,
             "left_image": left.image if left.image is not None else NO_VALUE,
             "right_image": right.image if right.image is not None else NO_VALUE,
         }

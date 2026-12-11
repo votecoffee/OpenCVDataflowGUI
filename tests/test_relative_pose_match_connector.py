@@ -57,6 +57,9 @@ def test_match_record_and_point_ports_agree(observations):
         }
     )
     np.testing.assert_allclose(from_matches.outputs["cloud"].points, xyz, atol=3e-5)
+    relative.exposed_outputs.remove("fit")
+    hidden_fit = relative.execute({**cameras, "matches": pair})
+    assert hidden_fit.passed and hidden_fit.outputs["fit"] is NO_VALUE
     np.testing.assert_array_equal(
         from_matches.outputs["cloud"].attributes["source_index"], np.arange(len(xyz))
     )
