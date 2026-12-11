@@ -1,10 +1,11 @@
 # Animated image codecs
 
-Four blocks share an ordered, bounded animation contract:
+Animation blocks share an ordered, bounded frame contract:
 
 | Block | Native operation | Use |
 | --- | --- | --- |
 | Load animation frames (`input.animation_file`) | `imreadanimation` | Load APNG, GIF or WebP into an ordered frame group. Relative input paths follow Save As. |
+| Paced animation file (`input.paced_animation_file`) | `imdecodeanimation` | Replay one ticketed frame at a time using native frame durations. |
 | Decode animation from memory (`cv.decode_animation`) | `imdecodeanimation` | Decode an `EncodedAnimation`, raw bytes, or a uint8 vector. |
 | Encode animation in memory (`cv.encode_animation`) | `imencodeanimation` | Encode an ordered image group and verify native readback before emitting its buffer. |
 | Write animation file (`output.animation_file`) | `imwriteanimation` | Verify a staged native file before exclusive publication to the selected destination. |
@@ -25,7 +26,7 @@ is a drawable frame-index/duration label; raw pixels remain unannotated.
 
 Use **Select group entry** to choose an image or **Unbatch serial entries** to
 send every image through ordinary processing blocks. The blocks decode a group
-in one activation. They do not sleep for frame durations or add timed GUI playback.
+in one activation. For paced replay, use **Paced animation file**.
 
 A file acquisition supplies one filename ticket for the group. Each member also
 has `animation_frame` metadata: its native frame index, duration, loop count,
@@ -44,6 +45,22 @@ BGR/RGB and BGRA/RGBA images; gray is expanded to BGR for GIF/WebP. uint16/float
 frames are rejected rather than implicitly reduced. File formats do not store
 arbitrary per-frame application payloads; that preservation belongs to the
 in-memory packet. Runtime buffers and images are omitted from saved projects.
+
+## Paced file replay
+
+**Run All** replays the selected frames once. **Continuous** loops them with
+the last frame's stored duration between cycles. The source copies only
+cursor/clock state and rereads the bounded animation when a new execution
+graph resumes. Its content fingerprint guards against continuing mid-file
+after a replacement. **Stop** cancels a pending clock wait before issuing
+that frame's ticket. The next activation can resume at the same frame.
+The clock can rebase after a late release or catch up without dropping frames.
+
+Each frame emits an image, timing **Info**, and **Cycle start**. Source
+tickets identify the filename and original frame index. The emitted image
+carries the same timing metadata as `animation_frame`. The reported file
+loop count is available for review. Use the app replay mode to control
+each run. See [the WebP tutorial project](<../examples/OpenCV Python Samples/animated_webp/README.md>).
 
 ## Timing, controls and verification
 

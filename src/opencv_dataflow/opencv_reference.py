@@ -85,6 +85,7 @@ BINDINGS = {
     "cv.resample_mask": "integral",
     "cv.stack_blur": "stackBlur",
     "input.animation_file": "Animation imreadanimation",
+    "input.paced_animation_file": "Animation imdecodeanimation",
     "cv.decode_animation": "Animation imdecodeanimation",
     "cv.encode_animation": "Animation imencodeanimation imdecodeanimation",
     "cv.encode_pages": "imencodemulti imdecodemulti",

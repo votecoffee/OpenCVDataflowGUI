@@ -94,7 +94,8 @@ IMPLEMENTATION_MODULES = {
         "principal_components spectral"
     ),
     "imgcodecs": (
-        "animation_blocks codec_probe image_codecs metadata_blocks multipage_blocks tiff_files "
+        "animation_blocks animation_replay codec_probe image_codecs metadata_blocks "
+        "multipage_blocks tiff_files "
         "tiff_page_access"
     ),
     "calib": (

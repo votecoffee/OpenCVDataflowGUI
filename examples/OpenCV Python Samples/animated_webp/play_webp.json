@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample and fixture credits",
+      "description": "Adapted from OpenCV's animations.py (Apache-2.0). Ten original counter frames (MIT), each with a 200 ms duration.",
+      "parameters": {},
+      "position": [
+        0,
+        -246
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "replay",
+      "type": "input.paced_animation_file",
+      "name": "Play the WebP at stored frame durations",
+      "parameters": {
+        "start_frame": 0,
+        "frame_count": 0,
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "maximum_pixels": 16777216,
+        "speed": 1.0,
+        "late_policy": "rebase",
+        "maximum_lateness_ms": 250.0,
+        "maximum_gap_ms": 10000.0,
+        "path": "assets/frame_counter.webp",
+        "path_base": "project",
+        "repeat": "stop"
+      },
+      "position": [
+        0,
+        30
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "cycle_start"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review individual playback frames",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        375,
+        30
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "replay",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

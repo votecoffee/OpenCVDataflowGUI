@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV sample and fixture credits",
+      "description": "Adapted from OpenCV's animations.py (Apache-2.0). Ten original counter frames (MIT), each with a 200 ms duration.",
+      "parameters": {},
+      "position": [
+        0,
+        -246
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "files",
+      "type": "input.file",
+      "name": "Replay ten counter frames in order",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/frame-00.png",
+          "assets/frame-01.png",
+          "assets/frame-02.png",
+          "assets/frame-03.png",
+          "assets/frame-04.png",
+          "assets/frame-05.png",
+          "assets/frame-06.png",
+          "assets/frame-07.png",
+          "assets/frame-08.png",
+          "assets/frame-09.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgra",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        30
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "batch",
+      "type": "flow.batch",
+      "name": "Collect ten frames",
+      "parameters": {
+        "size": 10,
+        "distinct_sources": false,
+        "max_pending": 64,
+        "max_bytes_mb": 128.0
+      },
+      "position": [
+        289,
+        30
+      ],
+      "exposed_inputs": [
+        "item_1"
+      ],
+      "exposed_outputs": [
+        "group",
+        "queued"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "encode",
+      "type": "cv.encode_animation",
+      "name": "Build the lossless WebP",
+      "parameters": {
+        "codec": "webp",
+        "duration_mode": "uniform",
+        "default_duration_ms": 200,
+        "durations_ms": [],
+        "loop_mode": "payload_or_default",
+        "loop_count": 0,
+        "background_mode": "payload_or_default",
+        "background_bgra": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "maximum_pixels": 16777216,
+        "gif_timing": "exact",
+        "gif_quality": "palette_256",
+        "gif_dither": "none",
+        "gif_color_table": "global",
+        "gif_transparency_threshold": 1,
+        "webp_mode": "lossless",
+        "webp_quality": 90,
+        "png_compression": -1,
+        "png_strategy": "native"
+      },
+      "position": [
+        587,
+        30
+      ],
+      "exposed_inputs": [
+        "frames"
+      ],
+      "exposed_outputs": [
+        "encoded",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "decode",
+      "type": "cv.decode_animation",
+      "name": "Decode and inspect the animation",
+      "parameters": {
+        "start_frame": 0,
+        "frame_count": 0,
+        "preview_frame": 5,
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "maximum_pixels": 16777216
+      },
+      "position": [
+        886,
+        30
+      ],
+      "exposed_inputs": [
+        "encoded"
+      ],
+      "exposed_outputs": [
+        "image",
+        "frames",
+        "durations",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "files",
+      "output": "image",
+      "target": "batch",
+      "input": "item_1"
+    },
+    {
+      "source": "batch",
+      "output": "group",
+      "target": "encode",
+      "input": "frames"
+    },
+    {
+      "source": "encode",
+      "output": "encoded",
+      "target": "decode",
+      "input": "encoded"
+    }
+  ]
+}
