@@ -166,9 +166,20 @@ def verify_case(root, name, registry, app):
             np.testing.assert_array_equal(
                 getattr(dialog.model, field), getattr(original_model, field)
             )
-        for field in ("sample_count", "samples", "warnings", "mean_standard_deviation"):
-            assert dialog.model.health[field] == original_model.health[field]
-        record["trained_arrays_and_original_health_exact"] = True
+        record["trained_arrays_exact"] = True
+        actual_health, expected_health = dialog.model.health, original_model.health
+        for field in ("sample_count", "warnings", "mean_standard_deviation"):
+            assert actual_health[field] == expected_health[field], field
+        pairs = zip(actual_health["samples"], expected_health["samples"], strict=True)
+        for index, (actual, expected) in enumerate(pairs, start=1):
+            assert actual.keys() == expected.keys() == {"correlation", "gain", "offset"}
+            # Exposure-fit reductions can round differently across BLAS runtimes.
+            for field in expected:
+                np.testing.assert_allclose(
+                    actual[field], expected[field], rtol=0, atol=1e-12,
+                    equal_nan=False, err_msg=f"Training sample {index} {field}",
+                )
+        record["original_health_matches"] = True
         record["setup_guidance"] = dialog.setup_label.text()
         record["health"] = dialog.health_label.text()
         # Independent held-out input remains outside the good-image filmstrip.

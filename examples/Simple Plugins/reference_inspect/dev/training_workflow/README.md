@@ -9,12 +9,14 @@ ReferenceInspect dev5 wheels run without installing packages into the host.
 | Generated material-change control | [Open](generated/project.json) | [Open](generated/staged_project.json) |
 | Real VisA PCB hard case | [Open](visa_posed/project.json) | [Open](visa_posed/staged_project.json) |
 
-The workflow models use the same eight good samples, masks and detector settings
-as the originals. All trained arrays and original health values match exactly;
-only the new source-description metadata is added. An authored shifted-image
-import control is removed before fitting. No held-out image or defect annotation
-is added to training. The real PCB's existing false alarms and incomplete defect
-coverage remain errors, not qualified inspection results.
+The workflow models use the original eight good samples, masks and detector
+settings and add source descriptions. Retraining checks every trained array
+exactly. The training health check compares the gain, offset and correlation for
+each sample within an absolute tolerance of 1e-12 to allow for floating-point
+rounding. It checks sample counts, warnings and mean standard deviation exactly.
+The workflow removes the shifted-image control before training and reserves
+held-out images and defect annotations for evaluation. The real PCB case still
+shows false alarms and incomplete defect coverage.
 
 ## Train a new reference set
 

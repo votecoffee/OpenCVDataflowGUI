@@ -38,7 +38,8 @@ app=QApplication.instance() or QApplication([])
 registry=make_registry(plugins=[str(root/'pattern_plugin.py'),str(root/'plugin.py')])
 record=ns['verify_case'](out,name,registry,app)
 assert record['cancelled_training_not_staged'] and record['exact_recipe_save_as']
-assert record['trained_arrays_and_original_health_exact'] and record['original_assets_preserved']
+assert record['trained_arrays_exact'] and record['original_health_matches']
+assert record['original_assets_preserved']
 """
     result = subprocess.run(
         [sys.executable, "-c", program, str(ROOT), str(tmp_path), case],
