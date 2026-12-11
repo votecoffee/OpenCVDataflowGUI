@@ -229,6 +229,9 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Metric depth encoding](<opencv tools/metric_depth_encoding/README.md>) | Encode a metric image to uint16 and decode it with preserved scale, invalid codes and error statistics. |
 | [Sparse depth backprojection](<opencv tools/sparse_depth_backprojection/README.md>) | Lift selected depth pixels into metric camera XYZ with per-request diagnostics. |
 | [Time-of-flight depth cleanup](<custom tools/tof_depth_cleanup/README.md>) | Replay a moving depth step, flag suspect samples and reconstruct the retained depths. |
+| [Point-cloud octree queries](<custom tools/cloud_octree_query/README.md>) | Checks nearest and inclusive-radius neighbors on a colored PLY. Inspect duplicate source rows, distances and the capped results. |
+| [Point-cloud sampling](<custom tools/cloud_sampling/README.md>) | Compares 20 seeded random and farthest samples. Farthest sampling covers the input within 160 mm on this fixture. |
+| [Representative voxel sampling](<custom tools/voxel_representatives/README.md>) | Retains six original rows on a 10 × 20 × 30 mm voxel grid. Compare measured attributes with centroid averages. |
 | [ChArUco board](<opencv tools/charuco_board/README.md>) | Identify corners on a cropped target and recover the board pose. |
 | [ChArUco calibration validation](<opencv tools/validate_charuco_calibration/README.md>) | Check the fitted profile on a separate cropped board and identify the worst corner. |
 | [Wide-angle stereo](<opencv tools/wide_angle_stereo/README.md>) | Fit fisheye and omnidirectional rigs, rectify a held-out view pair and recover metric depth. |

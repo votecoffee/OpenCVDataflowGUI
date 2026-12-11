@@ -512,8 +512,36 @@ available in Debug and Balanced.
 
 - **Filter point cloud** selects XYZ bounds and can also use an image mask or
   region when pixel correspondence remains available. Regions retain source
-  image frame checks. **Voxel-sample** can retain the first point per voxel or
-  compute centroids. Centroids drop measured pixel indices and normals.
+  image frame checks.
+- **Voxel-sample point cloud** uses a zero-anchored grid with uniform or per-axis
+  spacing in the cloud's units. Each occupied voxel can retain its first
+  source row, compute a centroid, or retain the measured row nearest its
+  centroid. Equal distances select the earliest input row. Measured modes can
+  expose original row indices and preserve the corresponding colors, normals
+  and pixels. Centroid mode averages positions, colors and known scalar
+  measurements. Individual scan and point IDs are omitted. [Voxel sampling
+  example](<../examples/custom tools/voxel_representatives/README.md>)
+- **Sample point cloud** chooses original rows by seeded random sampling
+  without replacement or greedy farthest-point sampling. Set a maximum count
+  or a capped fraction in the inspector. Farthest mode can stop when the next
+  candidate's separation drops below a threshold in the cloud's units. It
+  reports minimum retained spacing and covering radius. A work limit bounds
+  the distance evaluations and produces a failed result with the partial
+  sample if the requested stopping condition cannot be reached. The output
+  indices match the cloud's sampling order and keep source colors, normals
+  and pixels.
+  [Cloud sampling example](<../examples/custom tools/cloud_sampling/README.md>)
+- **Query point-cloud octree** finds exact nearest neighbors or the nearest
+  hits inside an inclusive radius. Choose a fit or explicit cube in meters,
+  then set its depth or maximum cell side. Cloud XYZ and query XYZ can be
+  supplied in meters or millimeters. Per-query results are sorted by
+  Euclidean distance and then original cloud row index. Radius results
+  indicate when more hits exist than the result limit. The output cloud
+  combines the selected rows in source order, preserving their colors,
+  normals and source pixels. The index stores 36 bytes per retained point
+  in its arrays. Build and search also use temporary memory. Query and point
+  budgets bound their inputs, and the index is rebuilt on each invocation.
+  [Octree query example](<../examples/custom tools/cloud_octree_query/README.md>)
 - **Measure point cloud** reports bounds, extent, centroid and PCA axes.
 - **Register clouds by local features** estimates the source-to-target pose
   for partly overlapping metric clouds. It compares neighbor distances and

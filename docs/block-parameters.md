@@ -296,6 +296,31 @@ Inputs: `cloud` (cloud).
 | `flip_viewpoint` | `true` |  |
 | `viewpoint` | `[0.0, 0.0, 0.0]` |  |
 
+## Query point-cloud octree (`3d.cloud_octree_query`)
+
+3D vision / Point clouds
+
+Inputs: `cloud` (cloud), `queries` (data, optional).
+
+Input `cloud` — Metric cloud. Neighbors keep their original row indices, including duplicates.
+
+Input `queries` — List of XYZ rows in the cloud frame, or record with points, frame and units.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `query_points` | `[[0, 0, 0]]` | XYZ requests in the cloud coordinate frame when queries is unwired. |
+| `query_units` | `"cloud"` | `cloud`, `m`, `mm` Use the cloud units or explicitly interpret XYZ in meters or millimeters. |
+| `search` | `"knn"` | `knn`, `radius` KNN or nearest matches inside an inclusive physical radius. |
+| `max_neighbors` | `8` | Value must be a whole number between 1 and 256. Maximum per query. Radius results indicate truncation. |
+| `radius_m` | `0.1` | Value must be a finite number between 1e-09 and 1e+12. Inclusive Euclidean distance in meters for radius queries. |
+| `bounds` | `"fit"` | `fit`, `explicit` Fit to the cloud or index only points inside the explicit cube, faces included. |
+| `minimum_corner_m` | `[0, 0, 0]` | Minimum XYZ corner of the explicit cube in meters. |
+| `cube_side_m` | `1.0` | Value must be a finite number between 1e-09 and 2e+12. Length of each side of the explicit metric cube. |
+| `subdivision` | `"depth"` | `depth`, `resolution` Stop subdivision at a configured depth or physical cell size. |
+| `max_depth` | `10` | Value must be a whole number between 1 and 20. Deepest cell level in depth mode. The root cube is level zero. |
+| `resolution_m` | `0.01` | Value must be a finite number between 1e-09 and 2e+12. Maximum cell side at deepest level in resolution mode. |
+| `max_input_points` | `250000` | Value must be a whole number between 1 and 1e+06. Reject larger input clouds before building temporary index arrays. |
+
 ## Project cloud and check visibility (`3d.cloud_project`)
 
 3D vision / Point clouds
@@ -336,6 +361,24 @@ Inputs: `cloud` (cloud).
 | `max_drawn_points` | `20000` |  |
 | `point_size` | `2` |  |
 
+## Sample point cloud (`3d.cloud_sample`)
+
+3D vision / Point clouds
+
+Inputs: `cloud` (cloud).
+
+Input `cloud` — Original XYZ rows, optionally with measured colors, normals and source pixels.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"random"` | `random`, `farthest` Random draws distinct rows. Farthest selects the most distant remaining row. |
+| `budget` | `"count"` | `count`, `fraction` Retain up to Max points, or use a capped fraction of the input. |
+| `max_points` | `1000` | Value must be a whole number between 1 and 100000. Hard limit on output rows in either budget mode. |
+| `sample_fraction` | `0.1` | Value must be a finite number between 1e-06 and 1. Target fraction rounded up to a whole point, capped by Max points. |
+| `seed` | `0` | Value must be a whole number between 0 and 4.29497e+09. Independent random seed for sampling or for the first farthest point. |
+| `minimum_spacing` | `0.0` | Value must be a finite number between 0 and 1e+39. Farthest mode stops below this distance in the cloud's units. |
+| `max_distance_evaluations` | `50000000` | Value must be a whole number between 1 and 2.5e+08. Farthest mode reports failure if it hits this work limit. |
+
 ## Transform point cloud (`3d.cloud_transform`)
 
 3D vision / Point clouds
@@ -352,8 +395,12 @@ Inputs: `cloud` (cloud).
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `voxel_size` | `0.01` |  |
-| `mode` | `"first"` | `first`, `centroid` |
+| `voxel_size` | `0.01` | Value must be a finite number at least 1e-12. Size on all axes for Uniform spacing, in the cloud's units. |
+| `mode` | `"first"` | `first`, `centroid`, `representative` Keep the first row, compute a centroid, or keep the nearest row to the centroid. |
+| `spacing` | `"uniform"` | `uniform`, `per_axis` Use the same voxel size on every axis or separate X, Y and Z sizes. |
+| `voxel_size_x` | `0.01` | Value must be a finite number at least 1e-12. Size along X for Per axis spacing, in the cloud's units. |
+| `voxel_size_y` | `0.01` | Value must be a finite number at least 1e-12. Size along Y for Per axis spacing, in the cloud's units. |
+| `voxel_size_z` | `0.01` | Value must be a finite number at least 1e-12. Size along Z for Per axis spacing, in the cloud's units. |
 
 ## Compose / invert 3D poses (`3d.compose`)
 
