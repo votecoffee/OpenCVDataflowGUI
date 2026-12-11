@@ -1,0 +1,555 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Compare smoothing before Laplacian",
+      "position": [
+        0,
+        -240
+      ],
+      "description": "Adapted from OpenCV laplace.py (Apache-2.0). The lossless clip is synthetic (MIT). Run all and compare the unsmoothed, median, Gaussian and box branches on the same frames.",
+      "parameters": {},
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "video",
+      "type": "input.video_file",
+      "name": "Replay a moving plate",
+      "position": [
+        0,
+        330
+      ],
+      "description": "",
+      "parameters": {
+        "path": "assets/moving_plate.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "gray",
+        "pixel_depth": "uint8"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "laplace_raw",
+      "type": "cv.gradient",
+      "name": "Unsmoothed \u2192 signed Laplacian",
+      "position": [
+        650,
+        0
+      ],
+      "description": "",
+      "parameters": {
+        "operator": "laplacian",
+        "dx": 1,
+        "dy": 0,
+        "kernel": 5,
+        "scale": 1.0,
+        "delta": 0.0,
+        "output_depth": "int16",
+        "border": "reflect"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "gradient"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "abs_raw",
+      "type": "cv.scale_absolute",
+      "name": "Unsmoothed \u2192 absolute response",
+      "position": [
+        965,
+        0
+      ],
+      "description": "",
+      "parameters": {
+        "scale": 1.0,
+        "offset": 0.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "smooth_median",
+      "type": "cv.median_blur",
+      "name": "Median smoothing (15 \u00d7 15)",
+      "position": [
+        330,
+        245
+      ],
+      "description": "",
+      "parameters": {
+        "kernel": 15
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "laplace_median",
+      "type": "cv.gradient",
+      "name": "Median \u2192 signed Laplacian",
+      "position": [
+        650,
+        245
+      ],
+      "description": "",
+      "parameters": {
+        "operator": "laplacian",
+        "dx": 1,
+        "dy": 0,
+        "kernel": 5,
+        "scale": 1.0,
+        "delta": 0.0,
+        "output_depth": "int16",
+        "border": "reflect"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "gradient"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "abs_median",
+      "type": "cv.scale_absolute",
+      "name": "Median \u2192 absolute response",
+      "position": [
+        965,
+        245
+      ],
+      "description": "",
+      "parameters": {
+        "scale": 1.0,
+        "offset": 0.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "smooth_gaussian",
+      "type": "cv.gaussian_blur",
+      "name": "Gaussian smoothing (15 \u00d7 15)",
+      "position": [
+        330,
+        490
+      ],
+      "description": "",
+      "parameters": {
+        "kernel": 15,
+        "sigma": 3.0,
+        "kernel_y": 0,
+        "sigma_y": 0.0,
+        "border": "reflect",
+        "border_value": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "algorithm_hint": "default"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "laplace_gaussian",
+      "type": "cv.gradient",
+      "name": "Gaussian \u2192 signed Laplacian",
+      "position": [
+        650,
+        490
+      ],
+      "description": "",
+      "parameters": {
+        "operator": "laplacian",
+        "dx": 1,
+        "dy": 0,
+        "kernel": 5,
+        "scale": 1.0,
+        "delta": 0.0,
+        "output_depth": "int16",
+        "border": "reflect"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "gradient"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "abs_gaussian",
+      "type": "cv.scale_absolute",
+      "name": "Gaussian \u2192 absolute response",
+      "position": [
+        965,
+        490
+      ],
+      "description": "",
+      "parameters": {
+        "scale": 1.0,
+        "offset": 0.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "smooth_box",
+      "type": "cv.box_filter",
+      "name": "Box smoothing (15 \u00d7 15)",
+      "position": [
+        330,
+        735
+      ],
+      "description": "",
+      "parameters": {
+        "width": 15,
+        "height": 15,
+        "normalize": true,
+        "anchor": [
+          -1,
+          -1
+        ],
+        "output_depth": "same",
+        "border": "reflect"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "laplace_box",
+      "type": "cv.gradient",
+      "name": "Box \u2192 signed Laplacian",
+      "position": [
+        650,
+        735
+      ],
+      "description": "",
+      "parameters": {
+        "operator": "laplacian",
+        "dx": 1,
+        "dy": 0,
+        "kernel": 5,
+        "scale": 1.0,
+        "delta": 0.0,
+        "output_depth": "int16",
+        "border": "reflect"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "gradient"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "abs_box",
+      "type": "cv.scale_absolute",
+      "name": "Box \u2192 absolute response",
+      "position": [
+        965,
+        735
+      ],
+      "description": "",
+      "parameters": {
+        "scale": 1.0,
+        "offset": 0.0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "top",
+      "type": "cv.join_images",
+      "name": "Unsmoothed and median",
+      "position": [
+        1290,
+        130
+      ],
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 30
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "bottom",
+      "type": "cv.join_images",
+      "name": "Gaussian and box",
+      "position": [
+        1290,
+        630
+      ],
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 30
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Four responses at the same scale",
+      "position": [
+        1610,
+        380
+      ],
+      "description": "",
+      "parameters": {
+        "direction": "vertical",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 30
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show comparison in filmstrip",
+      "position": [
+        1940,
+        380
+      ],
+      "description": "",
+      "parameters": {
+        "priority": 0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "video",
+      "output": "image",
+      "target": "laplace_raw",
+      "input": "image"
+    },
+    {
+      "source": "laplace_raw",
+      "output": "gradient",
+      "target": "abs_raw",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "smooth_median",
+      "input": "image"
+    },
+    {
+      "source": "smooth_median",
+      "output": "image",
+      "target": "laplace_median",
+      "input": "image"
+    },
+    {
+      "source": "laplace_median",
+      "output": "gradient",
+      "target": "abs_median",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "smooth_gaussian",
+      "input": "image"
+    },
+    {
+      "source": "smooth_gaussian",
+      "output": "image",
+      "target": "laplace_gaussian",
+      "input": "image"
+    },
+    {
+      "source": "laplace_gaussian",
+      "output": "gradient",
+      "target": "abs_gaussian",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "smooth_box",
+      "input": "image"
+    },
+    {
+      "source": "smooth_box",
+      "output": "image",
+      "target": "laplace_box",
+      "input": "image"
+    },
+    {
+      "source": "laplace_box",
+      "output": "gradient",
+      "target": "abs_box",
+      "input": "image"
+    },
+    {
+      "source": "abs_raw",
+      "output": "image",
+      "target": "top",
+      "input": "image_a"
+    },
+    {
+      "source": "abs_median",
+      "output": "image",
+      "target": "top",
+      "input": "image_b"
+    },
+    {
+      "source": "abs_gaussian",
+      "output": "image",
+      "target": "bottom",
+      "input": "image_a"
+    },
+    {
+      "source": "abs_box",
+      "output": "image",
+      "target": "bottom",
+      "input": "image_b"
+    },
+    {
+      "source": "top",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "bottom",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}
