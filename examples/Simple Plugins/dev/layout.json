@@ -35,6 +35,13 @@
     ],
     "3d_measure": [
       {
+        "folder": "height_map_volume",
+        "projects": [
+          "complete.json",
+          "missing.json"
+        ]
+      },
+      {
         "folder": "generated_good",
         "projects": [
           "project.json"

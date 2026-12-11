@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "scene",
+      "type": "input.file",
+      "name": "Current height map",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "path": "assets/scene.png",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "reference",
+      "type": "input.file",
+      "name": "Saved reference height map",
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {
+        "path": "assets/reference.png",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "footprint",
+      "type": "input.file",
+      "name": "Measurement footprint",
+      "position": [
+        0,
+        320
+      ],
+      "parameters": {
+        "path": "assets/footprint.png",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "volume",
+      "type": "3d.simple_height_volume",
+      "name": "Height change volume",
+      "parameters": {
+        "pitch_x": 0.5,
+        "pitch_y": 0.25,
+        "origin_x": -24.0,
+        "origin_y": -8.0,
+        "height_scale": 0.01,
+        "units": "mm",
+        "frame": "gauge"
+      },
+      "position": [
+        360,
+        120
+      ],
+      "exposed_inputs": [
+        "scene",
+        "reference",
+        "footprint"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface",
+      "exposed_outputs": [
+        "added",
+        "removed",
+        "net",
+        "report",
+        "difference",
+        "valid",
+        "overlay",
+        "surface"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "source": "scene",
+      "output": "image",
+      "target": "volume",
+      "input": "scene"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "volume",
+      "input": "reference"
+    },
+    {
+      "source": "footprint",
+      "output": "image",
+      "target": "volume",
+      "input": "footprint"
+    }
+  ]
+}
