@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "files",
+      "type": "input.file",
+      "name": "Replay three camera views",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "../../opencv tools/rotating_panorama/assets/left.png",
+          "../../opencv tools/rotating_panorama/assets/right.png",
+          "../../opencv tools/rotating_panorama/assets/center.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        20
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "batch",
+      "type": "flow.batch",
+      "name": "Collect three inputs",
+      "parameters": {
+        "size": 3,
+        "distinct_sources": false,
+        "max_pending": 64,
+        "max_bytes_mb": 128.0
+      },
+      "position": [
+        335,
+        20
+      ],
+      "exposed_inputs": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "exposed_outputs": [
+        "group",
+        "queued"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "stitch",
+      "type": "cv.stitch_rotating_panorama",
+      "name": "Estimate and stitch a spherical panorama",
+      "description": "Register unordered views from a rotating camera.",
+      "documentation": "<p>Native panorama camera estimation plus independent overlap/rotation-model checks. Masks restrict registration and supported rendering. Source depth is retained; panorama coordinates are a new nonlinear grid. See docs/rotating-panorama.md. Rotation/static-scene assumptions require camera qualification.</p>",
+      "parameters": {
+        "camera_solver": "automatic",
+        "bundle_adjustment": "reprojection",
+        "initial_intrinsics": [],
+        "refine_focal": true,
+        "refine_aspect": false,
+        "refine_principal_point": false,
+        "camera_features": 1500,
+        "native_match_confidence": 0.65,
+        "adjustment_iterations": 100,
+        "adjustment_epsilon": 1e-06,
+        "holdout_fraction": 0.35,
+        "holdout_seed": 104,
+        "reference_index": 0,
+        "anchor_label": "center",
+        "source_labels": [
+          "left",
+          "right",
+          "center"
+        ],
+        "component_policy": "reject",
+        "projection": "spherical",
+        "projection_scale": 280.0,
+        "wave_correction": "none",
+        "registration_megapixels": 0.2,
+        "native_confidence": 0.5,
+        "verification_features": 1000,
+        "maximum_verification_pairs": 32000000,
+        "match_ratio": 0.75,
+        "maximum_descriptor_distance": 400.0,
+        "minimum_inliers": 12,
+        "minimum_inlier_ratio": 0.3,
+        "inlier_pixels": 3.0,
+        "maximum_camera_error": 3.0,
+        "ransac_iterations": 2000,
+        "ransac_confidence": 0.995,
+        "minimum_focal_ratio": 0.2,
+        "maximum_focal_ratio": 5.0,
+        "interpolation": "linear",
+        "blend": "average",
+        "minimum_covered_fraction": 0.0,
+        "maximum_input_pixels": 16777216,
+        "maximum_output_pixels": 8388608,
+        "maximum_working_bytes": 536870912
+      },
+      "position": [
+        670,
+        20
+      ],
+      "exposed_inputs": [
+        "views",
+        "masks",
+        "regions"
+      ],
+      "exposed_outputs": [
+        "image",
+        "coverage",
+        "layout",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV tutorial and fixture credits",
+      "description": "Adapted from OpenCV's stitching.py (Apache-2.0). The original synthetic panorama views share one optical center.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "files",
+      "output": "image",
+      "target": "batch",
+      "input": "item_1"
+    },
+    {
+      "source": "batch",
+      "output": "group",
+      "target": "stitch",
+      "input": "views"
+    }
+  ]
+}
