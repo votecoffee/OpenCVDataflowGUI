@@ -1,0 +1,60 @@
+{
+  "schema": "opencv.bin_picking.pregrasp_acceptance/v1",
+  "worker_version": "0.1.1",
+  "worker_source_commit": "9023f366c8c99ff6dcefc7d1347f6f29c244a543",
+  "qualification": "native_simulator_planning_only",
+  "fixture": {
+    "scene_sha256": "4d2b71c9409c994ef294d433dfc9eb6e53977fe166366b6a057638e65621cd5a",
+    "session_id": "337ed9d1-86bc-4eef-a238-cae04616f623",
+    "ros_domain_id": 130,
+    "gazebo_partition": "opencv_bin_pick_native_rank_20261211_6ed7a9"
+  },
+  "source": {
+    "capture_id": "c629c5f2-2cdc-423a-8f08-511cb8cb3b60",
+    "frame": "opencv_fixture_camera_optical_frame",
+    "width_height": [
+      960,
+      720
+    ],
+    "depth_and_color_npz_sha256": "2fc74a09d310a605b91500b3b86be31078392d81b0cf5524c47b59aebf41450c",
+    "observed_candidates": 3
+  },
+  "robot_model_sha256": "dd3244c9bde1876358eeec033733bfa54bef6dca12856d3e0f8b9cefc4b70284",
+  "first_probe": {
+    "control": "Observed candidate with deliberately unreachable pregrasp X",
+    "pregrasp_x_m": 3.0,
+    "object_id": "part_04",
+    "reply_code": "pregrasp_no_ik",
+    "worker_held": false
+  },
+  "selected_probe": {
+    "rank": 2,
+    "object_id": "part_02",
+    "route": "global_rrt",
+    "retiming_validity": {
+      "states": 501,
+      "maximum_joint_step": 0.01,
+      "interpolation": "linear in joint space",
+      "valid": true,
+      "continuous_collision_certificate": false
+    }
+  },
+  "maximum_observed_joint_delta": 2.7105054312137405e-22,
+  "operations": [
+    "hello",
+    "configure_planner",
+    "sync_scene",
+    "inspect_scene",
+    "capture",
+    "evaluation",
+    "plan_pose",
+    "plan_pose",
+    "inspect_scene"
+  ],
+  "execution_goals_sent": 0,
+  "native_codes_verified": [
+    "pregrasp_no_ik"
+  ],
+  "owned_processes_remaining": 0,
+  "localhost_domain_vacant_afterward": true
+}

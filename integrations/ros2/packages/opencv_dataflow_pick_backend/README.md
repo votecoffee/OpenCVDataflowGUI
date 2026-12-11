@@ -39,6 +39,15 @@ before the execution reply, so the app holds before a subsequent
 grasp or attachment operation.
 [MoveIt error codes](https://github.com/moveit/moveit_msgs/blob/ros2/msg/MoveItErrorCodes.msg).
 
+[Native ranked pregrasp acceptance](pregrasp_acceptance.json) records a
+planning-only run of backend 0.1.1 in the headless box-stack fixture.
+The deliberately unreachable first probe returned `pregrasp_no_ik`
+with `held=false`. The app selected the second camera-derived candidate
+after a complete global plan and 501 sampled post-retiming checks.
+Stationary joint feedback and the empty attachment list were verified
+after both probes. Native acceptance covers the no-IK reply; the other
+two rejection codes and rewind hold have offline dispatch coverage.
+
 Only the allocated domain 130, unique `opencv_bin_pick_` Gazebo partition and
 advancing `opencv_bin_picking_fixture` environment are accepted. Fresh camera,
 robot and TF readiness is required before every primitive. Fixture session,
