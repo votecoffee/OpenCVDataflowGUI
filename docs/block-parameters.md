@@ -7070,6 +7070,21 @@ Ticket mode and fixed value are common inspector controls.
 | `path_base` | `"project"` | `project`, `working_directory` |
 | `metadata_sidecar` | `"ignore"` | `ignore`, `require` Require a matching .sitk.json file and restore its exact metadata. |
 
+## Replay medical cases (`input.simpleitk_cases`)
+
+Input / I/O
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Version 1 JSON case manifest. Relative member paths resolve next to the manifest. |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `repeat` | `"stop"` | `stop`, `loop` Stop at the last case or loop. Reset flow state to reload the manifest. |
+| `filename_ticket` | `true` | Use the manifest ticket or image filename in automatic number mode. |
+| `metadata_sidecar` | `"ignore"` | `ignore`, `require` Require a matching .sitk.json for each supplied image or label. |
+
 ## Read DICOM series (`input.simpleitk_dicom_series`)
 
 Input / I/O

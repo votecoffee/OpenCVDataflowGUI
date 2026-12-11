@@ -936,7 +936,7 @@ class Inspector(QWidget):
             self.fields["path_base"].setCurrentText("working_directory")
 
     def browse_path(self, field):
-        if self.block.category in ("Input", "ML"):
+        if self.block.block_type == "Input" or self.block.category in ("Input", "ML"):
             title = (
                 "Select model or index file"
                 if self.block.category == "ML"

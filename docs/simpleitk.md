@@ -18,6 +18,7 @@ which extra to install.
 | Block ID | Purpose |
 | --- | --- |
 | `input.simpleitk` | Read a 2D image or 3D volume with an optional required metadata sidecar |
+| `input.simpleitk_cases` | [Replay an ordered medical case set](#replay-paired-medical-volumes) on one ticket per row |
 | `input.simpleitk_dicom_series` | Discover series UIDs and reconstruct one physically checked classic DICOM stack |
 | `output.simpleitk` | Create a new single-file NIfTI, MetaImage or NRRD image with optional verified metadata |
 | `sitk.to_opencv` | Extract a 2D scalar/color image or a selected physical volume slice; expose bridge metadata |
@@ -138,6 +139,48 @@ volume order. Add public lowercase `group|element` keys through
 **Extra tags**. **Image** carries the checked series identity and source
 ticket through the graph.
 [Paired PROTEAS DICOM example](<../examples/SimpleITK Tools/dicom_series/README.md>).
+
+## Replay paired medical volumes
+
+Add **SimpleITK → I/O → Replay medical cases** and choose a JSON manifest.
+Each row needs `image` and can include `labels`, `reference` and
+`reference_labels`. Use `.nii`, `.nii.gz`, `.mha` or `.nrrd` files.
+
+```json
+{
+  "version": 1,
+  "cases": [
+    {"image": "data/scan_01.nii.gz", "labels": "data/labels_01.nii.gz"},
+    {"image": "data/scan_02.nii.gz", "reference": "data/baseline.nii.gz", "ticket": "visit-02"}
+  ]
+}
+```
+
+The manifest path is project-relative by default, and relative image paths
+are resolved from the manifest folder. **Save As** preserves the manifest
+reference. The source checks that each label image contains scalar integers
+on its paired image's physical grid. The reference image can have its own
+grid. Use **Metadata sidecar → Require** to verify and restore bound metadata
+on every supplied file.
+
+**Run Once** advances one row, **Run All** replays the set from the beginning,
+and **Continuous** loops in the desktop. **Reset Flow State** reloads changes to the manifest.
+By default, the image filename, including its extension, is the ticket.
+An optional `ticket` in a row overrides that filename. The common timestamp,
+fixed and external ticket modes remain available. The manifest can hold up to
+4,096 rows and occupy up to 1 MiB.
+
+All images in a row share one ticket. The **Info** output records the case
+number, files and loaded image metadata. A missing or invalid member records a
+failed case and its reason on **Info** and **Ticket** and withholds all medical
+images for that row. Later rows can still run. A malformed manifest stops
+acquisition before any row runs.
+
+The [paired PROTEAS MRI example](<../examples/SimpleITK Tools/volume_replay/README.md>)
+shows the case and reference overlays side by side and reports overlap for each ticket.
+Use `opencv-dataflow-api run <project> --all-images --report <new-file.json>`
+to capture per-case results. For sets over 1,000 rows, set `--max-runs` at
+least as high as the number of rows.
 
 ## Save and restore bound medical metadata
 

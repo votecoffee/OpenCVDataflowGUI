@@ -18,6 +18,7 @@ from .graphics_layers import (
     layer_transform,
 )
 from .images import preview_rgb
+from .simpleitk_image import MedicalImage, medical_preview
 from .tickets import ticket_key
 
 
@@ -35,6 +36,8 @@ def _resize_preview(pixels, max_width, max_height):
 
 
 def encode_thumbnail(image):
+    if isinstance(image, MedicalImage):
+        image = medical_preview(image)
     rgb = _resize_preview(preview_rgb(image), 160, 100)
     return _encode_png(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
 
@@ -313,7 +316,7 @@ class Filmstrip:
                         ticket, path, packet.value, image_file=image_file,
                         frame=packet.payload.get("spatial"),
                     )
-                if block.state == "error" and block._source_ticket:
+                if block.state in ("fail", "error") and block._source_ticket and not packets:
                     self.add(block._source_ticket, selected or "Unreadable image")
             if hasattr(block, "graph"):
                 self._capture_sources(block.graph)

@@ -227,6 +227,20 @@ def require_medical(value):
     return value.image
 
 
+def medical_preview(value: MedicalImage) -> np.ndarray:
+    """Render a bounded display plane without changing the native image or its metadata."""
+    native = value.image
+    dimension = native.GetDimension()
+    plane = sitk_module().GetArrayViewFromImage(native)
+    if plane.ndim > dimension:
+        plane = plane[..., 0]
+    if dimension == 3:
+        plane = plane[plane.shape[0] // 2]
+
+    stride = max(1, math.ceil(max(plane.shape) / 768))
+    return medical_display(plane[::stride, ::stride])
+
+
 def medical_display(samples, window=None):
     """Scale finite intensities for review, with an optional explicit raw-value window."""
     samples = np.asarray(samples, np.float64)

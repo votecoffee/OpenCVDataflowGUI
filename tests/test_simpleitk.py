@@ -324,6 +324,7 @@ assert block_entry(r.types['inspect.simple_classify_image']).path[0] == 'Simple 
 for kind, limits in (
     ('input.simpleitk', {'path': 'missing.nii.gz'}),
     ('input.simpleitk_dicom_series', {'directory': 'missing'}),
+    ('input.simpleitk_cases', {'path': 'missing.json', 'path_base': 'working_directory'}),
 ):
     b = r.create(kind, parameters=limits)
     b.execute({})

@@ -14,6 +14,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | --- | --- |
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [Paired DICOM series](dicom_series/README.md) | Select two series by UID, verify physical slice order and review each volume under its own ticket. |
+| [Replay paired MRI cases](volume_replay/README.md) | Use Run All with paired images and labels, filename tickets and per-case overlap. |
 | [Verified metadata sidecars](metadata_sidecar/README.md) | Restore exact geometry and tags from a hash-bound file pair, then export a new verified pair. |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |

@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "PROTEAS MRI cases",
+      "description": "Two crops from PROTEAS P40, by Flouri and contributors, CC BY 4.0 (doi:10.5281/zenodo.23171182). Run All reviews baseline FLAIR and follow-up T1 with their own masks against the baseline T1 and its mask.",
+      "parameters": {},
+      "position": [
+        0,
+        -245
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cases",
+      "type": "input.simpleitk_cases",
+      "name": "Replay MRI and labels",
+      "description": "Replay ordered medical volumes with their own labels and reference on one ticket.",
+      "parameters": {
+        "path": "cases.json",
+        "path_base": "project",
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_sidecar": "ignore"
+      },
+      "position": [
+        0,
+        55
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "labels",
+        "reference",
+        "reference_labels",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "primary_view",
+      "type": "sitk.review_plane",
+      "name": "Case MRI with expert label",
+      "description": "Sample a 3D medical volume and review labels and physical landmarks on the plane.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 96,
+        "height": 84,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "auto",
+        "window_lower": 0.0,
+        "window_upper": 255.0,
+        "label": 2,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        300,
+        -145
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "reference_view",
+      "type": "sitk.review_plane",
+      "name": "Reference MRI with expert label",
+      "description": "Sample a 3D medical volume and review labels and physical landmarks on the plane.",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [],
+        "frame_id": "",
+        "width": 96,
+        "height": 84,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "auto",
+        "window_lower": 0.0,
+        "window_upper": 255.0,
+        "label": 2,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        300,
+        45
+      ],
+      "exposed_inputs": [
+        "image",
+        "center",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "image",
+        "mask",
+        "plane"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "overlap",
+      "type": "sitk.label_overlap",
+      "name": "Measure label 2 overlap",
+      "parameters": {
+        "label": 2,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        300,
+        235
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "metrics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compare",
+      "type": "cv.join_images",
+      "name": "Case left · reference right",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 0.0
+      },
+      "position": [
+        600,
+        -50
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show both images for this case",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        900,
+        -50
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "cases",
+      "output": "image",
+      "target": "primary_view",
+      "input": "image"
+    },
+    {
+      "source": "cases",
+      "output": "labels",
+      "target": "primary_view",
+      "input": "labels"
+    },
+    {
+      "source": "cases",
+      "output": "reference",
+      "target": "reference_view",
+      "input": "image"
+    },
+    {
+      "source": "cases",
+      "output": "reference_labels",
+      "target": "reference_view",
+      "input": "labels"
+    },
+    {
+      "source": "cases",
+      "output": "labels",
+      "target": "overlap",
+      "input": "image"
+    },
+    {
+      "source": "cases",
+      "output": "reference_labels",
+      "target": "overlap",
+      "input": "reference"
+    },
+    {
+      "source": "primary_view",
+      "output": "preview",
+      "target": "compare",
+      "input": "image_a"
+    },
+    {
+      "source": "reference_view",
+      "output": "preview",
+      "target": "compare",
+      "input": "image_b"
+    },
+    {
+      "source": "compare",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

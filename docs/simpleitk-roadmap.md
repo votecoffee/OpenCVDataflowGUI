@@ -41,8 +41,9 @@ No broad regression suite was repeated for this increment.
 - [x] SI-14: [Verified medical metadata sidecars](simpleitk.md#save-and-restore-bound-medical-metadata)
   bind exact geometry and string tags to encoded image bytes and support
   exclusive paired publication and verified recovery.
-- [ ] SI-15: Finite volume/image sets, filename tickets, paired label/reference inputs
-  and deterministic replay with per-case reports.
+- [x] SI-15: [Finite medical case replay](simpleitk.md#replay-paired-medical-volumes)
+  keeps primary and reference images paired with their labels on one filename ticket.
+  The paired MRI example shows both overlays and reports label overlap for each case.
 - [ ] SI-16: Physical index/point conversion blocks and typed physical coordinate frames.
 - [ ] SI-17: Orthogonal/oblique multiplanar review with spacing-aware aspect ratios,
   slice navigation, window/level controls and label overlays.
