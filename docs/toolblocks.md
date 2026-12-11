@@ -43,6 +43,10 @@ usual precedence. To rename a promoted setting, keep its target binding.
 Remove a promotion before deleting its child or changing that child to an
 incompatible configuration.
 
+The [medical registration example](<../examples/SimpleITK Tools/registration_toolblock/README.md>)
+uses native medical image connectors and promoted fit and Dice settings.
+It includes an importable definition and a headless case runner.
+
 ## Class structure
 
 ```text

@@ -488,6 +488,7 @@ Install the optional `simpleitk` extra in the app environment.
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |
 | [Label roundtrip and overlap](<SimpleITK Tools/label_roundtrip/README.md>) | Reinsertion of a processed expert-label slice and independently checked Dice/Jaccard. |
 | [PROTEAS registration benchmarks](<SimpleITK Tools/proteas_benchmark/README.md>) | Recover known shifts across MRI contrasts or visits and score the held-out labels. |
+| [Register and score medical labels](<SimpleITK Tools/registration_toolblock/README.md>) | Import a native registration and Dice ToolBlock or run paired MRI cases with a JSON report. |
 
 ## Custom tools
 

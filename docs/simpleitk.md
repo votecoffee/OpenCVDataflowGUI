@@ -399,6 +399,20 @@ unshifted moving labels. The original baseline-to-follow-up label
 overlap is a separate measurement because the study annotations can
 differ between visits.
 
+## Inspect medical registration in batches
+
+Import [Register and score medical labels](<../examples/SimpleITK Tools/registration_toolblock/register_and_score.toolblock.json>)
+to fit translation on intensities and replay it on integer labels.
+The ToolBlock accepts fixed/moving native images, their optional metric
+masks and discrete moving/reference labels. Promote or configure its
+public metric, fitting limits, label and minimum Dice in the parent
+project.
+
+The [paired-case example](<../examples/SimpleITK Tools/registration_toolblock/README.md#run-paired-cases-headlessly>)
+runs each case with its own ticket and parameter overrides. Its JSON
+report preserves the fitted offsets, transform revisions, measurements
+and failure reasons.
+
 ## Grow medical regions from seed points
 
 Connect a scalar 2D or 3D medical image to **Grow medical regions from

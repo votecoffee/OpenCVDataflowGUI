@@ -121,8 +121,9 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
   The controlled shifts supply a known physical reference. Each graph fits
   intensities and evaluates the result on held-out reference labels. The
   longitudinal graph reports original cross-visit label overlap separately.
-- [ ] SI-32: Reusable ToolBlocks for medical batch processing and inspection;
-  consider volumetric ML/DNN adapters only when a concrete workflow requires them.
+- [x] SI-32: The [medical registration ToolBlock](<../examples/SimpleITK Tools/registration_toolblock/README.md>)
+  fits paired native images, replays on integer labels and grades label overlap.
+  Batch runs keep per-case settings, results, tickets and failures.
 
 Exit: reusable applications preserve spatial/ticket/model provenance through
 save/reopen and replay, with measured quality and performance on the named datasets.
