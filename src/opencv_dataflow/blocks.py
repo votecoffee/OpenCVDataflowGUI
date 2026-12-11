@@ -657,6 +657,7 @@ def builtin_registry():
     from .classification_evaluation import CLASSIFICATION_EVALUATION_BLOCKS
     from .cloud_clustering import ClusterPointCloud
     from .cloud_comparison import CompareCloudDimensions
+    from .cloud_extents import MeasureOrientedCloud
     from .cloud_features import RegisterCloudFeatures
     from .cloud_io import CLOUD_IO_BLOCKS
     from .cloud_merge import MergeCloudScans
@@ -1405,6 +1406,7 @@ def builtin_registry():
         SampleCloud,
         RegisterCloudFeatures,
         *CLOUD_IO_BLOCKS,
+        MeasureOrientedCloud,
         MergeCloudScans,
         QueryCloudOctree,
         RejectCloudOutliers,

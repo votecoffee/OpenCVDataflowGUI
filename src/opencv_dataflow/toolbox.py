@@ -237,6 +237,7 @@ _NATIVE_NAMES = {
     "3d.tsdf_mesh": ("TSDF", "marching cubes", "surface reconstruction"),
     "3d.organized_mesh": ("depth grid", "triangulation", "discontinuity", "organized cloud"),
     "3d.cloud_compare": ("dimensional comparison", "cloud deviation", "point to plane", "overlap"),
+    "3d.cloud_oriented_extents": ("oriented bounding box", "PCA", "dimensions", "pose"),
     "3d.cloud_merge": ("scan merge", "registered views", "duplicate suppression", "provenance"),
     "3d.cloud_project": ("projectPoints", "z-buffer", "occlusion"),
     "3d.scan_mesh_compare": ("scan to mesh", "closest triangle", "surface deviation"),

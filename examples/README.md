@@ -247,6 +247,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Merge registered scans](<custom tools/cloud_scan_merge/README.md>) | Combine three views in one metric frame and inspect eight retained points and their scan provenance. |
 | [Compare organized PCD encodings](<custom tools/organized_pcd/README.md>) | Load the same 64 × 44 scan in ASCII and binary and inspect the preserved grid and missing pixels. |
 | [Keep gaps in an organized depth mesh](<custom tools/organized_depth_mesh/README.md>) | Mesh a stepped depth scan twice and see how a depth-jump limit controls bridging. |
+| [Measure a rotated point-cloud cuboid](<custom tools/oriented_cloud_extents/README.md>) | Compare PCA axes and a fixture reference for an 82 × 34 × 13 mm cuboid. The cube control shows when the PCA pose is withheld. |
+| [Trace point-cloud inspection attributes](<custom tools/cloud_inspection_attributes/README.md>) | Follow intensity, confidence and original source IDs through registered merge, filtering and voxel sampling. |
 | [ChArUco board](<opencv tools/charuco_board/README.md>) | Identify corners on a cropped target and recover the board pose. |
 | [ChArUco calibration validation](<opencv tools/validate_charuco_calibration/README.md>) | Check the fitted profile on a separate cropped board and identify the worst corner. |
 | [Wide-angle stereo](<opencv tools/wide_angle_stereo/README.md>) | Fit fisheye and omnidirectional rigs, rectify a held-out view pair and recover metric depth. |

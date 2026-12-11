@@ -639,6 +639,19 @@ without Dataflow comments. Save to a new path.
 [OBJ/PLY point-cloud example](<../examples/custom tools/cloud_obj_interchange/README.md>),
 [Organized PCD example](<../examples/custom tools/organized_pcd/README.md>)
 
+PLY and PCD also carry scalar **intensity**, **confidence**,
+**source_index**, and **source_scan** columns. The app stores measurements
+as float64 in the supplied sensor scale and IDs as int32. NaN and −1
+mark missing measurement and ID values respectively. **Track source
+rows** supplies original file indices when `source_index` is absent.
+Selection, measured-row sampling, and transforms carry the same columns.
+Voxel centroids average known measurements and clear IDs. Scan merge
+keeps available columns, preserves original source indices, and assigns
+fresh scan namespaces. `source_scan_range` in the merge report identifies
+each contributing input's half-open range of namespaces. For geometry-only
+OBJ export, turn off **Write inspection attributes**.
+[Inspection attributes example](<../examples/custom tools/cloud_inspection_attributes/README.md>)
+
 **Mesh an organized depth grid** accepts rectified depth with matching pinhole
 intrinsics or an organized point cloud with unique source pixels. Supply an
 optional mask or region to exclude samples. Use the axial depth-jump limit and
@@ -654,6 +667,16 @@ share a frame or be connected by a metric transform. Select combined, color-only
 or depth-only output. Depth is optical-axis Z in meters with NaN for uncovered
 pixels. The coverage mask is available in every mode.
 [Calibrated mesh projection example](<../examples/opencv tools/mesh_projection/README.md>)
+
+**Measure oriented point-cloud extents** returns explicit XYZ dimensions
+and a rigid pose from the fitted box frame into the cloud frame. Choose
+OpenCV PCA for measured axes or supply a reference rotation for known
+fixture axes. In PCA mode an optional reference only chooses axis signs.
+The fit qualifies adjacent variance gaps and spatial rank before emitting
+the pose. A symmetric or nearly symmetric fit returns a diagnostic report
+and may still be measured with a known reference rotation. Extents
+enclose the observed points along the chosen axes.
+[Oriented cloud example](<../examples/custom tools/oriented_cloud_extents/README.md>)
 
 ## Motion, fusion and structured light
 

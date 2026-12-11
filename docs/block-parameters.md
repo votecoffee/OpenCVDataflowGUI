@@ -319,6 +319,10 @@ Inputs: `cloud` (cloud), `mask` (image, optional), `region` (data, optional).
 | `invert` | `false` |  |
 | `sample_step` | `1` |  |
 | `minimum_points` | `1` |  |
+| `attribute` | `"none"` | `none`, `intensity`, `confidence`, `source_index`, `source_scan` Intersect the spatial selection with an optional scalar attribute range. |
+| `attribute_minimum` | `-1.7976931348623157e+308` | Value must be a finite number. Inclusive lower bound in the stored attribute's units. |
+| `attribute_maximum` | `1.7976931348623157e+308` | Value must be a finite number. Inclusive upper bound in the stored attribute's units. |
+| `missing_attribute` | `"exclude"` | `exclude`, `keep` Keep or exclude rows without the selected scalar before inversion. |
 
 ## Measure point cloud (`3d.cloud_measure`)
 
@@ -418,6 +422,22 @@ Input `queries` — List of XYZ rows in the cloud frame, or record with points, 
 | `max_depth` | `10` | Value must be a whole number between 1 and 20. Deepest cell level in depth mode. The root cube is level zero. |
 | `resolution_m` | `0.01` | Value must be a finite number between 1e-09 and 2e+12. Maximum cell side at deepest level in resolution mode. |
 | `max_input_points` | `250000` | Value must be a whole number between 1 and 1e+06. Reject larger input clouds before building temporary index arrays. |
+
+## Measure oriented point-cloud extents (`3d.cloud_oriented_extents`)
+
+3D vision / Point clouds
+
+Inputs: `cloud` (cloud), `reference_pose` (data, optional).
+
+Input `cloud` — Observed XYZ in meters or millimeters, in a named frame.
+
+Input `reference_pose` — Axes in the cloud frame. In PCA mode this resolves axis signs only.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `orientation` | `"pca"` | `pca`, `reference` Fit PCA axes or measure along the connected reference pose's rotation. |
+| `minimum_eigen_gap_ratio` | `0.05` | Value must be a finite number between 1e-06 and 1. Minimum relative gap between adjacent PCA variances. |
+| `box_frame` | `"oriented_box"` | Name of the fitted box frame, distinct from the point-cloud frame. |
 
 ## Reject point-cloud outliers (`3d.cloud_outlier`)
 
@@ -7121,6 +7141,7 @@ Ticket mode and fixed value are common inspector controls.
 | `units` | `"m"` | `m`, `mm`, `unitless` |
 | `frame` | `"file"` |  |
 | `max_points` | `1000000` | Value must be a whole number between 1 and 2e+06. Limit on declared point rows, including empty pixels in an organized PCD. |
+| `track_source_rows` | `false` | Record original zero-based file rows if source_index is absent. |
 
 ## Load coded rig captures (`input.coded_rig_observations`)
 
@@ -13158,6 +13179,7 @@ Inputs: `cloud` (cloud).
 | `binary_ply` | `true` | Use binary vertices for .ply files. |
 | `pcd_encoding` | `"ascii"` | `ascii`, `binary` Use ASCII rows or uncompressed little-endian binary records for .pcd. |
 | `pcd_organization` | `"unorganized"` | `unorganized`, `source_pixels` Use a flat list or restore the source pixel grid with NaN at missing pixels. |
+| `write_inspection_attributes` | `true` | Write scalar inspection columns with PLY or PCD. |
 
 ## Set filmstrip image (`output.filmstrip_image`)
 
