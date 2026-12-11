@@ -658,6 +658,7 @@ def builtin_registry():
     from .classification_evaluation import CLASSIFICATION_EVALUATION_BLOCKS
     from .cloud_clustering import ClusterPointCloud
     from .cloud_comparison import CompareCloudDimensions
+    from .cloud_cylinder import MeasureCloudCylinder
     from .cloud_datum import MeasureCloudDatum
     from .cloud_extents import MeasureOrientedCloud
     from .cloud_features import RegisterCloudFeatures
@@ -681,6 +682,7 @@ def builtin_registry():
     from .codec_probe import ProbeImageFile
     from .coded_rig_observations import LoadCodedRigObservations
     from .collection_tools import COLLECTION_BLOCKS
+    from .collinear_rectification import RectifyCollinearCameras
     from .color_calibration import COLOR_CALIBRATION_BLOCKS
     from .color_profile_files import LoadColorCorrection, SaveColorCorrection
     from .color_measurement import COLOR_MEASUREMENT_BLOCKS
@@ -1413,6 +1415,7 @@ def builtin_registry():
         BackprojectDepthPixels,
         MatchStereoColor,
         StereoRectifiedCamera,
+        RectifyCollinearCameras,
         RecordedRGBD,
         RegisterRGBD,
         WarpRGBDByPose,
@@ -1439,6 +1442,7 @@ def builtin_registry():
         ClusterPointCloud,
         GrowCloudRegions,
         FitCloudModel,
+        MeasureCloudCylinder,
         MeasureCloudSurfaceQuality,
         ProjectCloudVisibility,
         *VISION3D_MODULE_BLOCKS,

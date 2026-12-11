@@ -211,6 +211,17 @@ reports duplicate and missing views, and preserves missing point slots. The
 partial-view fit and held-out checks use each camera's observed corners.
 [Custom coded target example](<../examples/opencv tools/coded_multicamera_rig/README.md>)
 
+**Rectify three collinear cameras** takes three same-size pinhole
+images and either a three-camera rig or three camera models with two
+reference-to-camera poses. It uses a common pinhole grid for both
+baselines, including cameras originally arranged vertically. Each
+baseline has its own signed Q and paired reference image port.
+Wire the validity masks to the disparity matcher. Alpha controls the
+crop of the reference/second pair. The block rejects excess third-center
+offset and can check matched target rows from independent captures. The
+geometry projects accepted small center offsets onto the baseline.
+[Three-camera depth example](<../examples/opencv tools/collinear_stereo/README.md>)
+
 **Stereo BM / SGBM disparity** can derive a signed pixel search from near
 and far depth limits using the calibrated rectification Q. The native
 search count rounds up to a multiple of 16. Connecting rectification or
@@ -633,6 +644,15 @@ available in Debug and Balanced.
   rejected rows. Both cloud outputs preserve scan order and point attributes.
   Point, neighbor-pair and accepted-cluster limits bound the work and results.
   [Tray clustering example](<../examples/custom tools/cloud_clustering/README.md>)
+- **Measure point-cloud cylinder or bore** fits a single cylindrical
+  wall using bounded sample consensus and robust radial refinement.
+  Input normals or an optional metric fixture pose can seed the fit.
+  The block measures diameter and a pose along the supported axis,
+  reports angular and axial coverage, and preserves original scan rows
+  in its split clouds. Positive residuals mean added material on either
+  an outer wall or a bore. Diameter limits can fail a valid measurement.
+  Insufficient coverage or ill-conditioned geometry withholds the fit.
+  [Shaft and bore example](<../examples/custom tools/cloud_cylinder/README.md>)
 - **Grow point-cloud surface regions** links metric XYZ neighbors that meet
   the unsigned normal-angle limit. It uses normals stored in the cloud, or
   estimates normals in bounded local PCA fits. Curvature can come from the
