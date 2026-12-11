@@ -226,6 +226,14 @@
     ],
     "fringe_scan": [
       {
+        "folder": "projector_response",
+        "projects": [
+          "clipped_ramp.json",
+          "mixed_response.json",
+          "uniform.json"
+        ]
+      },
+      {
         "folder": "inspection",
         "projects": [
           "analytic_clean.json",

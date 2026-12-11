@@ -41,8 +41,8 @@ BUNDLES = {
         "54725ea34b5e6323c6a45903f844604bcfd57bafa8a6039e16c20f5365c2c133",
     ),
     "opencv_simple_fringe_scan": (
-        "opencv_simple_fringe_scan-0.1.0.dev23-py3-none-any.whl",
-        "1bd4dca5c43de8ccff4fc4cca49a23211e62a025684c4f692d787b64c9f855a2",
+        "opencv_simple_fringe_scan-0.1.0.dev24-py3-none-any.whl",
+        "0655e548d7c595aa269262e23037c7f5836983379acba45f15450d6c33f48e2e",
     ),
     "opencv_simple_gdrnpp": (
         "opencv_simple_gdrnpp-0.1.0.dev6-py3-none-any.whl",

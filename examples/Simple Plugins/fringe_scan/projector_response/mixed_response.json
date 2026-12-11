@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "fit",
+      "type": "3d.simple_fringe_projector_response",
+      "name": "Fit recorded gray ramp",
+      "parameters": {
+        "ramp_manifest": "assets/mixed_response/ramp.json"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "response",
+        "report",
+        "valid",
+        "curve",
+        "coverage"
+      ],
+      "thumbnail": true,
+      "preview_output": "curve"
+    },
+    {
+      "id": "plain",
+      "type": "3d.simple_fringe_projector_patterns",
+      "name": "Uncorrected patterns",
+      "parameters": {
+        "width": 120,
+        "height": 84,
+        "period_x": 17.5,
+        "period_y": 15.5,
+        "phase_steps": 3,
+        "projector_id": "simulated-projector",
+        "preview_id": "phase:x:0"
+      },
+      "position": [
+        360,
+        220
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "patterns",
+        "image",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "corrected",
+      "type": "3d.simple_fringe_projector_patterns",
+      "name": "Response-compensated patterns",
+      "parameters": {
+        "width": 120,
+        "height": 84,
+        "period_x": 17.5,
+        "period_y": 15.5,
+        "phase_steps": 3,
+        "projector_id": "simulated-projector",
+        "preview_id": "phase:x:0"
+      },
+      "position": [
+        360,
+        0
+      ],
+      "exposed_inputs": [
+        "response"
+      ],
+      "exposed_outputs": [
+        "patterns",
+        "image",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "fit",
+      "output": "response",
+      "target": "corrected",
+      "input": "response"
+    }
+  ]
+}

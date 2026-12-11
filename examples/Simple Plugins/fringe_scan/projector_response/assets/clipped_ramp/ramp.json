@@ -1,0 +1,121 @@
+{
+  "schema": "simple_fringe_projector_ramp/v1",
+  "source_encoding": "linear",
+  "input_scale": 65535,
+  "capture_id": "clipped_ramp",
+  "projector_id": "simulated-projector",
+  "pixel_grid": "simulated-ramp-camera",
+  "exposure_s": 0.02,
+  "frames": [
+    {
+      "command": 0,
+      "role": "fit",
+      "image": "level_000.png"
+    },
+    {
+      "command": 13,
+      "role": "verify",
+      "image": "level_013.png"
+    },
+    {
+      "command": 16,
+      "role": "fit",
+      "image": "level_016.png"
+    },
+    {
+      "command": 32,
+      "role": "fit",
+      "image": "level_032.png"
+    },
+    {
+      "command": 48,
+      "role": "fit",
+      "image": "level_048.png"
+    },
+    {
+      "command": 57,
+      "role": "verify",
+      "image": "level_057.png"
+    },
+    {
+      "command": 64,
+      "role": "fit",
+      "image": "level_064.png"
+    },
+    {
+      "command": 80,
+      "role": "fit",
+      "image": "level_080.png"
+    },
+    {
+      "command": 96,
+      "role": "fit",
+      "image": "level_096.png"
+    },
+    {
+      "command": 112,
+      "role": "fit",
+      "image": "level_112.png"
+    },
+    {
+      "command": 119,
+      "role": "verify",
+      "image": "level_119.png"
+    },
+    {
+      "command": 128,
+      "role": "fit",
+      "image": "level_128.png"
+    },
+    {
+      "command": 144,
+      "role": "fit",
+      "image": "level_144.png"
+    },
+    {
+      "command": 160,
+      "role": "fit",
+      "image": "level_160.png"
+    },
+    {
+      "command": 176,
+      "role": "fit",
+      "image": "level_176.png"
+    },
+    {
+      "command": 183,
+      "role": "verify",
+      "image": "level_183.png"
+    },
+    {
+      "command": 192,
+      "role": "fit",
+      "image": "level_192.png"
+    },
+    {
+      "command": 208,
+      "role": "fit",
+      "image": "level_208.png"
+    },
+    {
+      "command": 224,
+      "role": "fit",
+      "image": "level_224.png"
+    },
+    {
+      "command": 239,
+      "role": "verify",
+      "image": "level_239.png"
+    },
+    {
+      "command": 240,
+      "role": "fit",
+      "image": "level_240.png"
+    },
+    {
+      "command": 255,
+      "role": "fit",
+      "image": "level_255.png"
+    }
+  ]
+}

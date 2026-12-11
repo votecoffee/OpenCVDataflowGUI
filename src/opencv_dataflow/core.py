@@ -69,6 +69,8 @@ _PLUGIN_DISPLAY_TITLES = {
     "image.simple_surface_enhance": "SimpleSurfaceEnhance",
     "3d.simple_surface_relief": "SimpleSurfaceEnhance · Anchored Relief",
     "3d.simple_fringe_scan": "SimpleFringeScan",
+    "3d.simple_fringe_projector_response": "SimpleFringeScan · Projector Response",
+    "3d.simple_fringe_projector_patterns": "SimpleFringeScan · Projector Patterns",
     "image.simple_deflectometry": "SimpleDeflectometry",
     "3d.simple_foundation_pose": "SimpleFoundationPose",
     "3d.simple_gdrnpp": "SimpleGDRNPP",
