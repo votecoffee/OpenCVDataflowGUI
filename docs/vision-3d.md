@@ -629,14 +629,23 @@ available in Debug and Balanced.
   Downsample dense models before training.
   [Cluttered partial-surface example](<../examples/opencv tools/ppf_surface_ranking/README.md>)
 
-PLY supports ASCII and binary little-endian point data. ASCII PCD supports
-XYZ, optional normals and packed RGB. ASCII OBJ preserves vertex order with
-optional normalized RGB and one aligned normal per row. Use the triangle-mesh
-loader for OBJ faces and per-corner attributes. The three point formats carry
-frame and units in Dataflow comments. For external files without these comments,
-set the units and frame in the inspector. Save to a new path. Pixel mappings
-and arbitrary payload metadata remain in the in-memory cloud.
-[OBJ/PLY point-cloud example](<../examples/custom tools/cloud_obj_interchange/README.md>)
+PLY supports ASCII and binary little-endian point data. ASCII and uncompressed
+binary PCD preserve XYZ, optional normals and RGB, and acquisition viewpoint.
+Choose **source_pixels** when exporting PCD to reconstruct the grid and mark
+missing pixels with NaN. ASCII OBJ preserves vertex order with optional RGB and
+one aligned normal per row. Use the triangle-mesh loader for OBJ faces and
+per-corner attributes. Set the units and frame in the inspector for files
+without Dataflow comments. Save to a new path.
+[OBJ/PLY point-cloud example](<../examples/custom tools/cloud_obj_interchange/README.md>),
+[Organized PCD example](<../examples/custom tools/organized_pcd/README.md>)
+
+**Mesh an organized depth grid** accepts rectified depth with matching pinhole
+intrinsics or an organized point cloud with unique source pixels. Supply an
+optional mask or region to exclude samples. Use the axial depth-jump limit and
+optional maximum 3D edge length to keep separate surfaces apart. The mesh carries
+camera-facing normals and source-grid UVs. Organized PCD can supply an
+acquisition viewpoint for depth and normal orientation.
+[Organized depth mesh example](<../examples/custom tools/organized_depth_mesh/README.md>)
 
 **Project mesh to color and depth** renders triangles on a rectified pinhole
 camera grid. It clips near and far surfaces, supports winding-based culling,

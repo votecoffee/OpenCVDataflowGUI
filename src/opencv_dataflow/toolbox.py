@@ -181,7 +181,7 @@ BLOCK_MODULES = {
         "3d.depth_cloud 3d.backproject_depth_pixels 3d.separate_depth_plane "
         "3d.cloud_project 3d.mesh_project 3d.evaluate_depth "
         "3d.reproject_depth_region 3d.fuse_registered_depth 3d.normalize_depth "
-        "3d.warp_rgbd_pose "
+        "3d.warp_rgbd_pose 3d.organized_mesh "
         "3d.depth_components 3d.depth_silhouette 3d.track_depth_fusion"
     ),
     "rgbd": "3d.register_depth",
@@ -235,6 +235,7 @@ _NATIVE_NAMES = {
     ),
     "input.simpleitk_dicom_series": ("DICOM", "GDCM", "medical series", "DICOM slices"),
     "3d.tsdf_mesh": ("TSDF", "marching cubes", "surface reconstruction"),
+    "3d.organized_mesh": ("depth grid", "triangulation", "discontinuity", "organized cloud"),
     "3d.cloud_compare": ("dimensional comparison", "cloud deviation", "point to plane", "overlap"),
     "3d.cloud_merge": ("scan merge", "registered views", "duplicate suppression", "provenance"),
     "3d.cloud_project": ("projectPoints", "z-buffer", "occlusion"),
