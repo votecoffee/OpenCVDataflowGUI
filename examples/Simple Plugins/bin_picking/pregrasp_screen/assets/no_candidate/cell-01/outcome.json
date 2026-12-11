@@ -1,0 +1,542 @@
+{
+  "schema": "bin_grid_pick_v1",
+  "run_id": "screen-control",
+  "cell": 1,
+  "grid_xyz_m": [
+    0.55,
+    0.36,
+    0.22
+  ],
+  "status": "held",
+  "simulation_only": true,
+  "assistance": "pose_gated_fixed_joint",
+  "friction_grasp_validated": false,
+  "perception": "first_return_depth",
+  "collision_geometry": "privileged_simulator",
+  "receipts": [
+    {
+      "operation": "fixture_status",
+      "parameters": {},
+      "result": {
+        "ready": true,
+        "attachments": {
+          "part_01": "detached"
+        },
+        "pending": null
+      },
+      "correlation": {}
+    },
+    {
+      "operation": "inspect_scene",
+      "parameters": {},
+      "result": {
+        "attached_ids": [],
+        "world_from_tcp": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "arm_stationary": true
+      },
+      "correlation": {}
+    },
+    {
+      "operation": "configure_planner",
+      "parameters": {},
+      "result": {
+        "observed": true
+      },
+      "correlation": {}
+    },
+    {
+      "operation": "gripper",
+      "parameters": {
+        "opening_m": 0.056
+      },
+      "result": {
+        "observed": true
+      },
+      "correlation": {}
+    },
+    {
+      "operation": "capture",
+      "parameters": {},
+      "result": {
+        "camera_k": [
+          600.0,
+          0.0,
+          320.0,
+          0.0,
+          600.0,
+          240.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "frame": "camera",
+        "capture_id": "frame",
+        "stamp_ns": 5,
+        "world_from_camera": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.45
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.2
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "correlation": {}
+    },
+    {
+      "operation": "sync_scene",
+      "parameters": {},
+      "result": {
+        "observed": true
+      },
+      "correlation": {}
+    },
+    {
+      "operation": "evaluation",
+      "parameters": {},
+      "result": {
+        "objects": [
+          {
+            "object_id": "part_01",
+            "world_pose": {
+              "position_m": [
+                0.38,
+                0.2,
+                0.22
+              ],
+              "quaternion_xyzw": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "receive_age_s": 0.01,
+            "size_m": [
+              0.04,
+              0.04,
+              0.04
+            ],
+            "attachment": "attached"
+          },
+          {
+            "object_id": "part_02",
+            "world_pose": {
+              "position_m": [
+                0.52,
+                0.2,
+                0.22
+              ],
+              "quaternion_xyzw": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "receive_age_s": 0.01,
+            "size_m": [
+              0.04,
+              0.04,
+              0.04
+            ],
+            "attachment": "attached"
+          }
+        ]
+      },
+      "correlation": {}
+    },
+    {
+      "operation": "inspect_scene",
+      "parameters": {},
+      "result": {
+        "attached_ids": [],
+        "world_from_tcp": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "arm_stationary": true
+      },
+      "correlation": {}
+    },
+    {
+      "operation": "plan_pose",
+      "parameters": {
+        "world_from_tcp": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.3797000008821487
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.2
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.3750000095367432
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "pregrasp_screen": true,
+        "planning_time_s": 10.0,
+        "velocity_scale": 0.3,
+        "acceleration_scale": 0.3
+      },
+      "motion_stage": "pregrasp",
+      "candidate_rank": 1,
+      "reason": "Retimed path intersects fixture",
+      "request_id": null,
+      "reply_status": "error",
+      "worker_held": false,
+      "error_code": "pregrasp_sample_collision",
+      "correlation": {}
+    },
+    {
+      "operation": "plan_pose",
+      "parameters": {
+        "world_from_tcp": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.5202999991178513
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.2
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.3750000095367432
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "pregrasp_screen": true,
+        "planning_time_s": 10.0,
+        "velocity_scale": 0.3,
+        "acceleration_scale": 0.3
+      },
+      "motion_stage": "pregrasp",
+      "candidate_rank": 2,
+      "reason": "Collision-aware IK found no solution",
+      "request_id": null,
+      "reply_status": "error",
+      "worker_held": false,
+      "error_code": "pregrasp_no_ik",
+      "correlation": {}
+    }
+  ],
+  "kinematic_model": null,
+  "detections": {
+    "model": "observed_box_top_candidates_v1",
+    "units": "m",
+    "frame": "world",
+    "camera_frame": "camera",
+    "candidates": [
+      {
+        "component": 1,
+        "kind": "observed_box_top",
+        "world_from_tcp": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.3797000008821487
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.2
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.23500000953674316
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "world_from_pregrasp": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.3797000008821487
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.2
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.3750000095367432
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "estimated_center_m": [
+          0.3797000008821487,
+          0.2,
+          0.22000000953674317
+        ],
+        "top_z_m": 0.24000000953674316,
+        "dimensions_m": [
+          0.03926666617393498,
+          0.03799999952316285,
+          0.04
+        ],
+        "yaw_rad": 0.0,
+        "jaw_opening_m": 0.05326666617393498,
+        "jaw_grasp_m": 0.03926666617393498,
+        "support": 1.0,
+        "flatness_std_m": 0.0,
+        "observed_points": 992,
+        "corners_xy_m": [
+          [
+            0.36006666779518126,
+            0.18100000023841858
+          ],
+          [
+            0.39933333396911624,
+            0.18100000023841858
+          ],
+          [
+            0.39933333396911624,
+            0.21899999976158144
+          ],
+          [
+            0.36006666779518126,
+            0.21899999976158144
+          ]
+        ],
+        "score": 1.0,
+        "score_semantics": "geometric_support_not_grasp_probability"
+      },
+      {
+        "component": 2,
+        "kind": "observed_box_top",
+        "world_from_tcp": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.5202999991178513
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.2
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.23500000953674316
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "world_from_pregrasp": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.5202999991178513
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.2
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.3750000095367432
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "estimated_center_m": [
+          0.5202999991178513,
+          0.2,
+          0.22000000953674317
+        ],
+        "top_z_m": 0.24000000953674316,
+        "dimensions_m": [
+          0.03926666617393493,
+          0.03799999952316285,
+          0.04
+        ],
+        "yaw_rad": 0.0,
+        "jaw_opening_m": 0.053266666173934926,
+        "jaw_grasp_m": 0.03926666617393493,
+        "support": 1.0,
+        "flatness_std_m": 0.0,
+        "observed_points": 992,
+        "corners_xy_m": [
+          [
+            0.5006666660308838,
+            0.18100000023841858
+          ],
+          [
+            0.5399333322048188,
+            0.18100000023841858
+          ],
+          [
+            0.5399333322048188,
+            0.21899999976158144
+          ],
+          [
+            0.5006666660308838,
+            0.21899999976158144
+          ]
+        ],
+        "score": 1.0,
+        "score_semantics": "geometric_support_not_grasp_probability"
+      }
+    ],
+    "rejected": [],
+    "observed_roi_points": 1984,
+    "components": 2,
+    "privileged_pose_input": false,
+    "robot_feasibility": "not_assessed"
+  },
+  "pregrasp_screen": {
+    "capture_id": "frame",
+    "limit": 2,
+    "candidate_count": 2,
+    "scope": "pregrasp in the current collision scene",
+    "trials": [
+      {
+        "rank": 1,
+        "component": 1,
+        "status": "rejected",
+        "object_id": "part_01",
+        "code": "pregrasp_sample_collision",
+        "reason": "Retimed path intersects fixture"
+      },
+      {
+        "rank": 2,
+        "component": 2,
+        "status": "rejected",
+        "object_id": "part_02",
+        "code": "pregrasp_no_ik",
+        "reason": "Collision-aware IK found no solution"
+      }
+    ]
+  },
+  "phase": "plan_pose",
+  "reason": "No candidate passed the bounded pregrasp screen",
+  "automatic_retry": false,
+  "recording_kind": "scripted_control"
+}

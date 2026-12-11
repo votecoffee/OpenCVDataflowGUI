@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "review",
+      "type": "input.sim_pick_review",
+      "name": "Recorded pregrasp control",
+      "parameters": {
+        "archive_directory": "assets/no_candidate",
+        "cell": 1
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "outcome",
+        "before",
+        "after",
+        "graphics",
+        "motion",
+        "motion_summary",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "motion"
+    }
+  ],
+  "connections": []
+}

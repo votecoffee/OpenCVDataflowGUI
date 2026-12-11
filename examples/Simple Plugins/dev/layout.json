@@ -167,6 +167,14 @@
         ]
       },
       {
+        "folder": "pregrasp_screen",
+        "projects": [
+          "alternate_selected.json",
+          "no_candidate.json",
+          "unconfirmed.json"
+        ]
+      },
+      {
         "folder": "suction_generated",
         "projects": [
           "project.json"
