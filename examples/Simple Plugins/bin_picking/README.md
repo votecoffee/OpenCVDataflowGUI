@@ -49,6 +49,10 @@ approach, closure, retraction, and palm clearance.
 Use **All sweep regions** above the candidates to narrow the list and
 the witness views to one region. Counts reflect candidates with retained
 witnesses, and a candidate may appear under several regions.
+**Capture sets** compares outcomes and verified sweep queries for every
+recorded camera combination on the same fully reviewed candidates. Each
+combination includes the primary view. The **capture_comparison** image
+output shows the same chart for saved results.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
