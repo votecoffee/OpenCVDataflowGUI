@@ -32,5 +32,6 @@ python "examples/Simple Plugins/pixel_segmentation/armbench_tote/build_example.p
 ```
 
 The `result_views/` PNGs are derived from the same loaded/empty validation
-photos after the saved blue-dominance transform. Added colors display the
-unchanged foreground mask, inspected region and fixed-scale forest votes.
+photos after the saved blue-dominance transform. The three-case comparison
+reuses the loaded photo for the validity control. Added colors display the
+predicted foreground, inspected pixels and fixed-scale forest votes.

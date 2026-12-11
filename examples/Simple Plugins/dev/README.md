@@ -19,3 +19,16 @@ python "examples/Simple Plugins/dev/render_practical_results.py" ".local/practic
 The renderer replays the saved projects and checks the expected PCB decisions
 and published steel test predictions. It writes three guide illustrations and
 an execution receipt to the output folder.
+
+## Rebuild the spatial result previews
+
+Use the app's Python environment to replay the ARMBench tote segmentation and
+VisA PCB reference inspection projects and regenerate the guide figures.
+
+```powershell
+python "examples/Simple Plugins/dev/render_spatial_results.py" ".local/spatial-previews"
+```
+
+The renderer checks observed and unavailable tote pixels and reproduces the
+saved VisA overlap counts before writing two figures and an execution receipt
+to the new folder.
