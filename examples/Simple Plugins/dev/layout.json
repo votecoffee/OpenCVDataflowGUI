@@ -472,6 +472,15 @@
     ],
     "surface_enhance": [
       {
+        "folder": "light_sensitivity",
+        "projects": [
+          "balanced.json",
+          "local_bias.json",
+          "martine.json",
+          "missing_light_support.json"
+        ]
+      },
+      {
         "folder": "anchored_relief",
         "projects": [
           "complete.json",

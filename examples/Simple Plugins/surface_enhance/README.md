@@ -7,6 +7,7 @@ project JSON files directly; testing and development material is in `dev`.
 | Example folder | Start here |
 | --- | --- |
 | [anchored_relief](<anchored_relief/README.md>) | [complete.json](<anchored_relief/complete.json>) · [Martine sphere](<anchored_relief/martine.json>) |
+| [light_sensitivity](<light_sensitivity/README.md>) | [local_bias.json](<light_sensitivity/local_bias.json>) · [Martine sphere](<light_sensitivity/martine.json>) |
 | [inspection](<inspection/README.md>) | [analytic_clean.json](<inspection/analytic_clean.json>) |
 | [training](<training/README.md>) | [analytic_clean_trained.json](<training/analytic_clean_trained.json>), [connected_material_trained.json](<training/connected_material_trained.json>) |
 

@@ -1,0 +1,145 @@
+{
+  "schema": "simple_surface_capture/v1",
+  "input_scale": 1,
+  "response": "linear",
+  "capture_id": "martine_orthographic",
+  "pixel_grid": "martine_view00_metric_cap",
+  "frame": "camera",
+  "input_ceiling": 1,
+  "black_level": 0,
+  "mask": "martine_orthographic_mask.npy",
+  "lights": [
+    {
+      "image": "martine_orthographic_light_00.npy",
+      "id": "led_00",
+      "direction": [
+        0.07535668812361791,
+        0.021952050274898653,
+        -0.9969149798472124
+      ],
+      "relative_intensity": 0.04319355857568443,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "martine_orthographic_light_01.npy",
+      "id": "led_02",
+      "direction": [
+        0.24595209332473122,
+        0.25520738628224265,
+        -0.9350811503694044
+      ],
+      "relative_intensity": 0.04043294069187284,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "martine_orthographic_light_02.npy",
+      "id": "led_05",
+      "direction": [
+        -0.07590923181014005,
+        0.4649715026619883,
+        -0.8820653548565701
+      ],
+      "relative_intensity": 0.0376503026932184,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "martine_orthographic_light_03.npy",
+      "id": "led_07",
+      "direction": [
+        -0.2534671118768811,
+        0.2548844188457541,
+        -0.9331604129121931
+      ],
+      "relative_intensity": 0.041194234490973515,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "martine_orthographic_light_04.npy",
+      "id": "led_10",
+      "direction": [
+        -0.0086954793835153,
+        -0.178107673619217,
+        -0.9839725835795636
+      ],
+      "relative_intensity": 0.05328308913938843,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "martine_orthographic_light_05.npy",
+      "id": "led_12",
+      "direction": [
+        0.4168982467083859,
+        0.13803341259414748,
+        -0.898411169175388
+      ],
+      "relative_intensity": 0.047702414607965996,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "martine_orthographic_light_06.npy",
+      "id": "led_15",
+      "direction": [
+        -0.0056852126592435576,
+        0.6279441709614435,
+        -0.7782376221389997
+      ],
+      "relative_intensity": 0.038548290282584934,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "martine_orthographic_light_07.npy",
+      "id": "led_17",
+      "direction": [
+        -0.39680274395332255,
+        0.38492396003461654,
+        -0.8332953422301019
+      ],
+      "relative_intensity": 0.04153239253853578,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "martine_orthographic_light_08.npy",
+      "id": "led_20",
+      "direction": [
+        0.19964623083119515,
+        -0.3070873253277509,
+        -0.9305045712611761
+      ],
+      "relative_intensity": 0.06513317940699064,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "martine_orthographic_light_09.npy",
+      "id": "led_22",
+      "direction": [
+        0.5659823741419334,
+        0.27967177664898074,
+        -0.7755305600082198
+      ],
+      "relative_intensity": 0.05055015443329164,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "martine_orthographic_light_10.npy",
+      "id": "led_26",
+      "direction": [
+        -0.4280646729832124,
+        0.5620010816257514,
+        -0.7077537848681991
+      ],
+      "relative_intensity": 0.045504539879579455,
+      "exposure_s": 1.0
+    },
+    {
+      "image": "martine_orthographic_light_11.npy",
+      "id": "led_28",
+      "direction": [
+        -0.5132873110687087,
+        -0.05121022419911476,
+        -0.8566876030580406
+      ],
+      "relative_intensity": 0.05773002570112059,
+      "exposure_s": 1.0
+    }
+  ]
+}

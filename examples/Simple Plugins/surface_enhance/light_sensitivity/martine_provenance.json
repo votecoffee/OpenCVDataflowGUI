@@ -1,0 +1,30 @@
+{
+  "source": "https://doi.org/10.7910/DVN/2BEPEH",
+  "license": "CC-BY-4.0",
+  "view": "Lambertian calibration sphere, 00",
+  "fitted_center_mm": [
+    1.6765239256913933,
+    -204.81062659540234,
+    846.8938223799897
+  ],
+  "fitted_radius_mm": 30.250000275051203,
+  "resampled_cells": 3249,
+  "grid_cells": 3249,
+  "sources_sha256": {
+    "capture.json": "35a344751561e8815f8b13fab9c64a3800e057600ad1db8d39555ff4a3c3d253",
+    "xyz_m.npy": "774ab6c58647bcc148eac8dcb55c50378c521820efb2eb19b5b7eb5290edaf54",
+    "mask.npy": "56655fd47d4375ece156dbfea88bb802919ef10093f313cf9a5fcb19df905f15",
+    "lighting_00.npy": "ee4a5ecb11512bfe366eee22020e3b96fa95491ae00d2d7730516ed6710aead7",
+    "lighting_02.npy": "09853c11fdabae2339103d696ed58a3f801742b8ad8cae194237ae34b14e3971",
+    "lighting_05.npy": "24af0182b607f5d49594852fc4758a0553292e071bf3d1638bdcb9374b2d7fa9",
+    "lighting_07.npy": "92ce4f565ab133aae23fee927978ebeb7085f7d6af0443a773dd4cd83eafae73",
+    "lighting_10.npy": "b9bd550c5f3cc071b31a0fff7ce0a4bea0ccdac9456c027ce062b21a1bb7ea82",
+    "lighting_12.npy": "a421c95bca7aeb93a770da49efed07c2d01077658e62ae4e2606eb975df179c9",
+    "lighting_15.npy": "567e62acafcf99aa0fadb96ef41dbbe8c867f1eac8ea3492b404a5396f305c23",
+    "lighting_17.npy": "92de7f2c6492e57756fb32f50558916af132420206cc9ef92f73cceab89b9269",
+    "lighting_20.npy": "23cc8ac2d14fd75f5b2f55de9425e20612c5a933802a39f48eb5c0f7760e1582",
+    "lighting_22.npy": "40c97feec7431c2d8b42e7a0757f7b1a4e64172ab045e7dc3b73b9d087a205ae",
+    "lighting_26.npy": "20b132c6a5779d6e6be1893b7505931b132ff2b2c3d1830fbe92c94f23e7f6d7",
+    "lighting_28.npy": "7c03281afb02529c4935aa53b87cdab9eb1861420702623baef8d8b41271b17c"
+  }
+}
