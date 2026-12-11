@@ -37,6 +37,10 @@ partial follow-up, **Still unknown** and the individual reasons help you
 find the remaining gaps. Measured collision marks stay visible, and the
 export includes the full comparison.
 
+When a follow-up capture records collisions, choose **Measured collisions**
+or double-click a magenta mark to see the original depth pixel and bin
+coordinates of that point. **Zoom to collision** centers the current camera.
+
 | Project | Entry point |
 | --- | --- |
 | jaw clear | [jaw_clear.json](jaw_clear.json) |
