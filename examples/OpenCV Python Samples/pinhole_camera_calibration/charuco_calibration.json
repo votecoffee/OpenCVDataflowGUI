@@ -1,0 +1,452 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV ChArUco lens calibration",
+      "description": "Adapted from OpenCV calibrate.py (Apache-2.0). Original synthetic ChArUco views from the ChArUco lens calibration example (MIT). Run all to fit, then review the separate held-out view.",
+      "parameters": {},
+      "position": [
+        0,
+        -255
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "train",
+      "type": "input.file",
+      "name": "Read views 01 to 07",
+      "description": "",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "../../opencv tools/charuco_lens_calibration/assets/view-01.png",
+          "../../opencv tools/charuco_lens_calibration/assets/view-02.png",
+          "../../opencv tools/charuco_lens_calibration/assets/view-03.png",
+          "../../opencv tools/charuco_lens_calibration/assets/view-04.png",
+          "../../opencv tools/charuco_lens_calibration/assets/view-05.png",
+          "../../opencv tools/charuco_lens_calibration/assets/view-06.png",
+          "../../opencv tools/charuco_lens_calibration/assets/view-07.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "observe",
+      "type": "calibration.charuco",
+      "name": "Find training corners by ChArUco ID",
+      "description": "",
+      "parameters": {
+        "columns": 7,
+        "rows": 5,
+        "square_length": 0.03,
+        "marker_length": 0.022,
+        "units": "m",
+        "dictionary": "4x4_50",
+        "marker_ids": [],
+        "legacy_pattern": false,
+        "minimum_corners": 6,
+        "min_adjacent_markers": 2,
+        "check_markers": true,
+        "try_refine_markers": false,
+        "refine_max_distance": 10.0,
+        "refine_error_correction": 3.0,
+        "refine_check_all_orders": true,
+        "corner_refinement": "none",
+        "adaptive_min": 3,
+        "adaptive_max": 23,
+        "adaptive_step": 10,
+        "adaptive_constant": 7.0,
+        "min_perimeter_rate": 0.03,
+        "max_perimeter_rate": 4.0,
+        "min_border_distance": 3,
+        "border_bits": 1,
+        "error_correction_rate": 0.6
+      },
+      "position": [
+        327,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "observation",
+        "corner_count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "batch",
+      "type": "flow.batch",
+      "name": "Collect seven board observations",
+      "description": "",
+      "parameters": {
+        "size": 7,
+        "distinct_sources": false,
+        "max_pending": 64,
+        "max_bytes_mb": 128.0
+      },
+      "position": [
+        653,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "item_1"
+      ],
+      "exposed_outputs": [
+        "group",
+        "queued"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "observe_held",
+      "type": "calibration.charuco",
+      "name": "Find held-out corners by ChArUco ID",
+      "description": "",
+      "parameters": {
+        "columns": 7,
+        "rows": 5,
+        "square_length": 0.03,
+        "marker_length": 0.022,
+        "units": "m",
+        "dictionary": "4x4_50",
+        "marker_ids": [],
+        "legacy_pattern": false,
+        "minimum_corners": 6,
+        "min_adjacent_markers": 2,
+        "check_markers": true,
+        "try_refine_markers": false,
+        "refine_max_distance": 10.0,
+        "refine_error_correction": 3.0,
+        "refine_check_all_orders": true,
+        "corner_refinement": "none",
+        "adaptive_min": 3,
+        "adaptive_max": 23,
+        "adaptive_step": 10,
+        "adaptive_constant": 7.0,
+        "min_perimeter_rate": 0.03,
+        "max_perimeter_rate": 4.0,
+        "min_border_distance": 3,
+        "border_bits": 1,
+        "error_correction_rate": 0.6
+      },
+      "position": [
+        327,
+        335
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "observation",
+        "corner_count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fit",
+      "type": "calibration.lens",
+      "name": "Fit camera intrinsics and distortion",
+      "description": "",
+      "parameters": {
+        "detector": "sb",
+        "normalize": true,
+        "exhaustive": true,
+        "accuracy": false,
+        "adaptive_threshold": true,
+        "fast_check": false,
+        "subpixel_window": 11,
+        "subpixel_iterations": 30,
+        "subpixel_epsilon": 0.001,
+        "circle_polarity": "dark",
+        "circle_clustering": false,
+        "circle_max_rectified_distance": 0.5,
+        "circle_min_area": 25.0,
+        "circle_max_area": 5000.0,
+        "circle_min_distance": 10.0,
+        "circle_min_threshold": 50.0,
+        "circle_max_threshold": 220.0,
+        "circle_threshold_step": 10.0,
+        "circle_min_repeatability": 2,
+        "circle_min_circularity": 0.0,
+        "circle_min_convexity": 0.95,
+        "circle_min_inertia_ratio": 0.1,
+        "use_intrinsic_guess": false,
+        "fix_principal_point": false,
+        "fix_aspect_ratio": false,
+        "zero_tangent": false,
+        "rational_model": false,
+        "thin_prism_model": false,
+        "tilted_model": false,
+        "fix_k1": false,
+        "fix_k2": false,
+        "fix_k3": true,
+        "fix_k4": false,
+        "fix_k5": false,
+        "fix_k6": false,
+        "solver": "svd",
+        "initial_camera_matrix": [],
+        "initial_distortion": [],
+        "max_iterations": 30,
+        "epsilon": 2.220446049250313e-16,
+        "image_paths": [],
+        "path_base": "working_directory",
+        "columns": 9,
+        "rows": 6,
+        "spacing": 10.0,
+        "units": "mm",
+        "max_rms_pixels": 0.4,
+        "max_view_rms_pixels": 0.6
+      },
+      "position": [
+        981,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "observations"
+      ],
+      "exposed_outputs": [
+        "calibration",
+        "fit_report",
+        "rms",
+        "worst_view_rms"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "held",
+      "type": "input.file",
+      "name": "Open the held-out board image",
+      "description": "",
+      "parameters": {
+        "path": "../../opencv tools/charuco_lens_calibration/assets/view-08.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        335
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "check",
+      "type": "calibration.validate_lens",
+      "name": "Measure held-out reprojection error",
+      "description": "",
+      "parameters": {
+        "detector": "sb",
+        "normalize": true,
+        "exhaustive": true,
+        "accuracy": false,
+        "adaptive_threshold": true,
+        "fast_check": false,
+        "subpixel_window": 11,
+        "subpixel_iterations": 30,
+        "subpixel_epsilon": 0.001,
+        "circle_polarity": "dark",
+        "circle_clustering": false,
+        "circle_max_rectified_distance": 0.5,
+        "circle_min_area": 25.0,
+        "circle_max_area": 5000.0,
+        "circle_min_distance": 10.0,
+        "circle_min_threshold": 50.0,
+        "circle_max_threshold": 220.0,
+        "circle_threshold_step": 10.0,
+        "circle_min_repeatability": 2,
+        "circle_min_circularity": 0.0,
+        "circle_min_convexity": 0.95,
+        "circle_min_inertia_ratio": 0.1,
+        "columns": 9,
+        "rows": 6,
+        "spacing": 10.0,
+        "units": "mm",
+        "pose_method": "iterative",
+        "max_rms_pixels": 0.5,
+        "max_point_error_pixels": 1.3,
+        "residual_scale": 12.0
+      },
+      "position": [
+        1308,
+        315
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "calibration",
+        "observation"
+      ],
+      "exposed_outputs": [
+        "report",
+        "rms",
+        "max_error",
+        "result_graphics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "correct",
+      "type": "calibration.undistort",
+      "name": "Undistort the held-out image",
+      "description": "",
+      "parameters": {
+        "max_rms_pixels": 1.0,
+        "new_camera_matrix": []
+      },
+      "position": [
+        1308,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "undistorted"
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Show held-out corners and residuals",
+      "description": "",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1643,
+        315
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "train",
+      "output": "image",
+      "target": "observe",
+      "input": "image"
+    },
+    {
+      "source": "observe",
+      "output": "observation",
+      "target": "batch",
+      "input": "item_1"
+    },
+    {
+      "source": "batch",
+      "output": "group",
+      "target": "fit",
+      "input": "observations"
+    },
+    {
+      "source": "held",
+      "output": "image",
+      "target": "observe_held",
+      "input": "image"
+    },
+    {
+      "source": "observe_held",
+      "output": "observation",
+      "target": "check",
+      "input": "observation"
+    },
+    {
+      "source": "held",
+      "output": "image",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "check",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "fit",
+      "output": "calibration",
+      "target": "check",
+      "input": "calibration"
+    },
+    {
+      "source": "held",
+      "output": "image",
+      "target": "check",
+      "input": "image"
+    },
+    {
+      "source": "fit",
+      "output": "calibration",
+      "target": "correct",
+      "input": "calibration"
+    },
+    {
+      "source": "held",
+      "output": "image",
+      "target": "correct",
+      "input": "image"
+    }
+  ]
+}
