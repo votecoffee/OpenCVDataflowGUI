@@ -24,9 +24,24 @@ from opencv_dataflow.examples3d import (
 from opencv_dataflow.geometry3d_common import camera_record, pose_matrix, pose_record, rigid
 from opencv_dataflow.images import DepthArray, ImageArray, image_format
 from opencv_dataflow.payloads import NO_VALUE, FlowGroup, ValuePacket, frame
-from opencv_dataflow.pointclouds import PointCloud
+from opencv_dataflow.pointclouds import PointCloud, render_cloud
 from opencv_dataflow.runner import main as run_headless
 from opencv_dataflow.toolblocks import encapsulate
+
+
+@pytest.mark.parametrize("limit", [2, 3])
+def test_cloud_highlight_marks_an_occluded_or_decimated_source_row(limit):
+    cloud = PointCloud(
+        np.array([[0, 0, -1], [0, 0, 1], [0, 0, 2]]),
+        colors=np.repeat([[120, 130, 140]], 3, axis=0),
+    )
+    settings = dict(width=120, height=120, yaw=0, pitch=0, limit=limit, stable_scale=True)
+    plain = render_cloud(cloud, **settings)
+    marked = render_cloud(cloud, **settings, highlight_row=1)
+    gold = np.array([50, 230, 255])
+    assert not np.any(np.all(plain == gold, axis=2))
+    assert np.count_nonzero(np.all(marked == gold, axis=2)) > 30
+    np.testing.assert_array_equal(marked[60, 60], plain[60, 60])
 
 
 def execute(kind, inputs=None, parameters=None, state="pass"):

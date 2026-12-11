@@ -148,6 +148,7 @@ class CloudViewer(QDialog):
             cloud, 720, 540, self.yaw.value(), self.pitch.value(),
             limit=6000 if self.flyaround.isChecked() else 20000,
             point_size=self.size.value(), stable_scale=True,
+            highlight_row=cloud.metadata.get("selected_row"),
         )
         self._rendered = pixmap(image)
         self.fit_image()

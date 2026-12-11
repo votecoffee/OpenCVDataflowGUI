@@ -195,6 +195,10 @@ execution count or publication revision alone is not a unique invocation identit
 Plugins own their immutable completed-model/fit caches and their correlation tokens;
 the context does not reload a recipe, retrain, search, execute, or mutate drafts.
 
+Flyaround draws a foreground ring when point-cloud metadata contains
+`selected_row` with a valid zero-based point index. The ring follows the
+original row through orbiting and display decimation.
+
 Both subsets default to all available declared ports. Pass `[]` to avoid copying
 an unneeded side, and request only needed outputs to avoid duplicating overlay
 images. `NO_VALUE` outputs and absent optional inputs are omitted by default;

@@ -128,9 +128,9 @@ def cloud_outputs(block):
 
 def render_cloud(
     cloud, width=640, height=480, yaw=25.0, pitch=-20.0, limit=20000, point_size=2,
-    *, stable_scale=False, segments=None, segment_color=(65, 198, 245),
+    *, stable_scale=False, segments=None, segment_color=(65, 198, 245), highlight_row=None,
 ):
-    """Orthographic preview with far-to-near drawing; no GPU/native viz dependency."""
+    """Render depth-sorted points and an optional foreground ring at an original row."""
     image = np.full((height, width, 3), (32, 25, 18), np.uint8)
     if not len(cloud.points):
         return image
@@ -146,6 +146,7 @@ def render_cloud(
     )
     points = points @ rotation.T
     lines = None
+    center = np.zeros(2)
     if segments is not None:
         lines = ((segments - origin) @ rotation.T)[..., :2]
         combined = np.concatenate((points[:, :2], lines.reshape(-1, 2)))
@@ -168,4 +169,13 @@ def render_cloud(
         lines = np.rint(lines * [scale, -scale] + [width / 2, height / 2]).astype(np.int32)
         for start, end in lines:
             cv2.line(image, tuple(start), tuple(end), segment_color, 2, cv2.LINE_AA)
+    if type(highlight_row) is int and 0 <= highlight_row < len(cloud.points):
+        point = (cloud.points[highlight_row].astype(float) - origin) @ rotation.T
+        pixel = np.rint((point[:2] - center) * [scale, -scale] + [width / 2, height / 2])
+        x, y = pixel
+        radius = point_size + 5
+        if -radius <= x < width + radius and -radius <= y < height + radius:
+            xy = (int(x), int(y))
+            cv2.circle(image, xy, radius, (20, 20, 25), 4, cv2.LINE_AA)
+            cv2.circle(image, xy, radius, (50, 230, 255), 2, cv2.LINE_AA)
     return image
