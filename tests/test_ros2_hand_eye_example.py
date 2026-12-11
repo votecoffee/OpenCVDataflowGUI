@@ -9,22 +9,19 @@ from pathlib import Path
 import numpy as np
 
 from opencv_dataflow.assistant_api import ProjectSession, make_registry, validate_graph
+from opencv_dataflow.example_plugins import hand_eye_review as module
 from opencv_dataflow.payloads import NO_VALUE
 from opencv_dataflow.pointclouds import PointCloud
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "examples/industrial integration/ros2_hand_eye_calibration"
-PLUGIN = EXAMPLE / "hand_eye_review.py"
-spec = importlib.util.spec_from_file_location("hand_eye_review_test", PLUGIN)
-module = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(module)
 
 
 @unittest.skipUnless(importlib.util.find_spec("scipy"), "Optional SciPy refinement dependency")
 class HandEyeExampleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.registry = make_registry([PLUGIN])
+        cls.registry = make_registry()
         cls.session = ProjectSession.open(EXAMPLE / "ros2_hand_eye_refined.json", cls.registry)
         cls.receipt = cls.session.run()
         cls.fit = cls.session.graph.blocks["refine"].last_result.outputs

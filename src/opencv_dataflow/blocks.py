@@ -704,6 +704,7 @@ def builtin_registry():
     from .edge_agreement import CompareEdgeMaps
     from .epipolar import CheckEpipolarCorrespondences
     from .epipolar_refinement import RefineEpipolarCorrespondences
+    from .example_plugins import hand_eye_review, recorded_connection_health
     from .example_plugins import invert as invert_example
     from .example_plugins import mean_inspection as mean_example
     from .examples3d import StereoDemo
@@ -1410,6 +1411,10 @@ def builtin_registry():
     register_simple_providers(registry)
     registry.add_provider((invert_example.Invert.type_id,), invert_example.register)
     registry.add_provider((mean_example.MeanInspection.type_id,), mean_example.register)
+    registry.add_provider(
+        (recorded_connection_health.RecordedHealth.type_id,), recorded_connection_health.register
+    )
+    registry.add_provider(tuple(cls.type_id for cls in hand_eye_review.BLOCKS), hand_eye_review.register)
     return registry
 
 

@@ -1,6 +1,7 @@
 # Model contracts and execution receipts
 
-Open a project and run once. No downloads, optional packages or plugins are needed.
+Open a project and run once. The two open-time rejection controls are marked
+below. No downloads, optional packages or plugins are needed.
 Original MIT images/arithmetic models from our batch and multi-input controls are
 copied here so the bundles are self-contained.
 
@@ -12,8 +13,8 @@ copied here so the bundles are self-contained.
 | [pinned_multi.json](pinned_multi.json) | RGB/grayscale inputs with both upstream preparation descriptors pinned. |
 | [pinned_batch.json](pinned_batch.json) | Three source-owned rows, two native calls and per-image receipt references; inspect green row 1. |
 | [cpu_fallback.json](cpu_fallback.json) | Requests CUDA; the CPU build explicitly selects CPU and records/logs fallback. |
-| [settings_mismatch.json](settings_mismatch.json) | Intentional error: changed scale differs from pinned settings. |
-| [checksum_mismatch.json](checksum_mismatch.json) | Intentional error: model bytes reject before native import. |
+| [settings_mismatch.json](settings_mismatch.json) | Opening the graph is deliberately rejected because the scale differs from the pinned settings. |
+| [checksum_mismatch.json](checksum_mismatch.json) | Opening the graph is deliberately rejected because the model checksum differs. |
 | [wrong_preprocessing.json](wrong_preprocessing.json) | Intentional error: upstream mean differs from its pinned descriptor. |
 | [strict_target.json](strict_target.json) | Intentional error on the CPU build: CUDA unavailable, fallback disabled. |
 

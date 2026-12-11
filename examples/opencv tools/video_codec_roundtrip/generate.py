@@ -7,13 +7,17 @@ import cv2
 
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
-from opencv_dataflow.video_qualification import fixture_frames
+from opencv_dataflow.video_qualification import fixture_frames, qualify_video_codec
 
 
 def main():
     folder = Path(__file__).resolve().parent
     assets = folder / "assets"
     assets.mkdir(exist_ok=True)
+    if not (assets / "ffv1_bgr.avi").exists():
+        report = qualify_video_codec(assets, "ffv1_bgr")
+        if report["status"] != "passed":
+            raise RuntimeError(f"Could not produce the bundled replay clip: {report}")
     paths = []
     for index, image in enumerate(fixture_frames()):
         path = assets / f"frame-{index:02d}.png"
@@ -46,7 +50,7 @@ def main():
                         **(
                             {"source_mode": "files", "paths": paths, "color_format": "rgb"}
                             if record
-                            else {"path": "recorded.avi", "backend": "ffmpeg"}
+                            else {"path": "assets/ffv1_bgr.avi", "backend": "ffmpeg"}
                         ),
                     },
                 )
@@ -84,8 +88,8 @@ def main():
                 "MIT license. "
                 "Run all in project.json to record eight RGB-tagged images as lossless BGR FFV1 "
                 "at 12.5 FPS. Closing execution finalizes recorded.avi. "
-                "Open replay.json and Run all "
-                "to decode the eight frames at media times 0,80,...,560 ms. The part center moves "
+                "Open replay.json and Run all to decode the bundled eight-frame recording "
+                "at media times 0,80,...,560 ms. The part center moves "
                 "from (16,60) to (79,60) in steps of 9 pixels. Existing recordings are preserved; "
                 "choose a new destination to record again. The block info acknowledges frame "
                 "submission; the headless qualification command verifies finalized streams. "

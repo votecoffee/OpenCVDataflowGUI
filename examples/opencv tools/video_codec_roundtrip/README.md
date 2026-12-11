@@ -1,16 +1,17 @@
 # Video codec round trip
 
-Open `project.json` and **Run all** to record eight original RGB-tagged PNGs
-as BGR FFV1 AVI at **12.5 FPS**. Execution closes the recorder and finalizes
-`recorded.avi`. Open `replay.json` and **Run all** to review the decoded frames.
-The blue, green and red bars must retain their colors. The white part moves
-nine pixels per frame. Frame tickets identify `recorded.avi#000000` through
-`#000007`; nominal media times are 0, 80, ... 560 ms. FFV1 decoding must match
-the PNG pixels exactly.
+Open [replay.json](replay.json) and **Run all** to decode the bundled
+`assets/ffv1_bgr.avi`. The blue, green and red bars retain their colors,
+and the white part moves nine pixels per frame. The eight frame tickets run
+from `ffv1_bgr.avi#000000` through `#000007`. Nominal media times are
+0, 80, ... 560 ms. The decoded frames match the PNG pixels exactly.
 
-Existing recordings are preserved. Move your previous recording or choose a
-new destination before recording again, and update the replay path if needed.
-The generated AVI and local qualification directory are ignored by Git.
+Open [project.json](project.json) and **Run all** to record the original
+eight RGB-tagged PNGs as BGR FFV1 AVI at **12.5 FPS**. Execution closes the
+recorder and finalizes a separate `recorded.avi`. To inspect that new file,
+select it in the replay project's Video File block. Existing recordings are
+preserved, so choose a new destination before recording again. The writable
+recording and local qualification directory are ignored by Git.
 
 From the repository root, run the six-case native qualification matrix with:
 

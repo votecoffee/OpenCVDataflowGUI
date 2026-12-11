@@ -18,8 +18,7 @@ values or robot motions are changed. ROS response checking is limited to an
 explicit read-only GetParameters call with empty names. Other service types use
 discovery only. See [monitoring contracts](../../../docs/connection-health.md).
 
-To see all three colors without connecting to equipment, first use **Load Python
-plugin** to explicitly load this folder's [plugin.py](plugin.py), then open
+To see all three colors without connecting to equipment, open
 [offline_ok.json](offline_ok.json), [offline_warning.json](offline_warning.json)
 or [offline_alarm.json](offline_alarm.json). These authored fixtures are labeled
 **Replay connection health (offline)** and cannot make network requests. They
@@ -36,7 +35,7 @@ From the repository root:
 
 ```powershell
 python -m opencv_dataflow.runner "examples/industrial integration/connection_health/mqtt_disabled.json"
-python -m opencv_dataflow.runner "examples/industrial integration/connection_health/offline_warning.json" --plugin "examples/industrial integration/connection_health/plugin.py"
+python -m opencv_dataflow.runner "examples/industrial integration/connection_health/offline_warning.json"
 python "examples/industrial integration/connection_health/build_example.py"
 ```
 

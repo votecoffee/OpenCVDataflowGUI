@@ -7,28 +7,24 @@ an isolated robot workcell.
 
 ## Open and run
 
-Install the example's optional numerical dependency in the application
-environment: `python -m pip install "scipy>=1.15,<2"`. Matplotlib is needed only
-for the additional exported figure: `python -m pip install "matplotlib>=3.8,<4"`.
-Use the app interpreter for these commands and preserve its existing OpenCV.
+The current app includes the file-only replay blocks and SciPy. Matplotlib is
+only used when regenerating the additional figures.
 
-1. In OpenCVDataflowGUI, choose **File → Load Python plugin** and select
-   [hand_eye_review.py](hand_eye_review.py).
-2. Open [ros2_hand_eye_refined.json](ros2_hand_eye_refined.json) and **Run once**.
-3. Double-click **Captured robot views** to inspect the 20 training and 5
+1. Open [ros2_hand_eye_refined.json](ros2_hand_eye_refined.json) and **Run once**.
+2. Double-click **Captured robot views** to inspect the 20 training and 5
    **HELD OUT** thumbnails. Each view contains the original image, matching
    CameraInfo/robot pose, built-in ChArUco detection and built-in PnP.
-4. Review the initial **Fit camera mount**, the optional **Refine using training
+3. Review the initial **Fit camera mount**, the optional **Refine using training
    pixels only**, and the final **Check 5 unused views**.
-5. The final block's **Cloud** output uses the native flyaround thumbnail/viewer.
+4. The final block's **Cloud** output uses the native flyaround thumbnail/viewer.
    Its **Overlay** output shows observed/predicted corners, pose axes and
    magnified residual vectors; **Report** gives numerical results per view.
 
 From the repository root, the equivalent offline check is:
 
 ```powershell
-python -m opencv_dataflow.assistant_cli --plugin "examples/industrial integration/ros2_hand_eye_calibration/hand_eye_review.py" validate "examples/industrial integration/ros2_hand_eye_calibration/ros2_hand_eye_refined.json"
-python -m opencv_dataflow.assistant_cli --plugin "examples/industrial integration/ros2_hand_eye_calibration/hand_eye_review.py" run "examples/industrial integration/ros2_hand_eye_calibration/ros2_hand_eye_refined.json" --summary
+python -m opencv_dataflow.assistant_cli validate "examples/industrial integration/ros2_hand_eye_calibration/ros2_hand_eye_refined.json"
+python -m opencv_dataflow.assistant_cli run "examples/industrial integration/ros2_hand_eye_calibration/ros2_hand_eye_refined.json" --summary
 ```
 
 Run with the application's interpreter. This replay opens no ROS connections

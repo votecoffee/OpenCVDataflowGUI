@@ -4,14 +4,12 @@ from pathlib import Path
 
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
-from opencv_dataflow.plugins import load_plugin
 
 HERE = Path(__file__).resolve().parent
 
 
 def build():
     registry = builtin_registry()
-    load_plugin(HERE / "plugin.py", registry)
     cases = {
         "ros2_disabled": (
             "industrial.ros2_health",
@@ -71,7 +69,7 @@ def build():
             "Original data-only example by OpenCVDataflowGUI contributors (MIT). "
             "No customer data or images. Status is not a physical acceptance result. "
             + (
-                "OFFLINE REPLAY: explicitly load this folder's trusted plugin.py first. "
+                "OFFLINE REPLAY: the app loads its bundled replay block when opening the project. "
                 "It returns authored observations and performs no network I/O. "
                 "Green=OK, yellow=resource warning with endpoint responsive, red=protocol alarm. "
                 "This disconnected block runs without image inputs."

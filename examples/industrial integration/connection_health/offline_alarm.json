@@ -33,7 +33,7 @@
       "id": "scope",
       "type": "layout.comment",
       "name": "Source and monitoring scope",
-      "description": "Original data-only example by OpenCVDataflowGUI contributors (MIT). No customer data or images. Status is not a physical acceptance result. OFFLINE REPLAY: explicitly load this folder's trusted plugin.py first. It returns authored observations and performs no network I/O. Green=OK, yellow=resource warning with endpoint responsive, red=protocol alarm. This disconnected block runs without image inputs.",
+      "description": "Original data-only example by OpenCVDataflowGUI contributors (MIT). No customer data or images. Status is not a physical acceptance result. OFFLINE REPLAY: the app loads its bundled replay block when opening the project. It returns authored observations and performs no network I/O. Green=OK, yellow=resource warning with endpoint responsive, red=protocol alarm. This disconnected block runs without image inputs.",
       "parameters": {},
       "position": [
         0,

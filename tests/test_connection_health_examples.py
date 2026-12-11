@@ -1,4 +1,4 @@
-"""Public templates never connect implicitly; replay fixtures are explicitly trusted."""
+"""Public templates never connect implicitly and bundled fixtures replay offline."""
 
 import hashlib
 import runpy
@@ -9,7 +9,6 @@ import pytest
 from opencv_dataflow.assistant_api import validate_graph
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
-from opencv_dataflow.plugins import load_plugin
 
 BASE = Path(__file__).resolve().parents[1] / "examples/industrial integration/connection_health"
 
@@ -30,9 +29,8 @@ def test_disabled_template_uses_builtins_and_never_probes(name, monkeypatch):
 
 @pytest.mark.parametrize("state", ["ok", "warning", "alarm"])
 @pytest.mark.parametrize("profile", ["debug", "lean"])
-def test_offline_replay_is_explicitly_loaded_and_scheduled_without_images(state, profile):
+def test_offline_replay_autoloads_and_is_scheduled_without_images(state, profile):
     registry = builtin_registry()
-    load_plugin(BASE / "plugin.py", registry)
     graph = Graph.load(BASE / f"offline_{state}.json", registry)
     try:
         assert validate_graph(graph)["valid"]

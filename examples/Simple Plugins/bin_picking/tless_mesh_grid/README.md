@@ -4,17 +4,9 @@ A complete six-pick example using **T-LESS part 13 CAD geometry**, original
 dataset pose/camera/visibility labels, and a new authored Gazebo bin arrangement.
 The parts are full meshes with annular tops, rather than box visuals.
 
-## Install
-
-Install the included **opencv-simple-bin-picking 0.1.0.dev3** from the app root:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation .\integrations\simple_plugins\bin_picking
-```
-
-Restart the app and explicitly load this folder's `plugin.py`. Use the matched
-ROS environment for live simulation; do not install ROS binaries into the GUI
-environment. No ROS installation is needed for recorded review.
+The current app loads its bundled SimpleBinPicking directly. The recorded
+review runs from files. Use the separate matched ROS environment for live
+simulation.
 
 ## Usage
 

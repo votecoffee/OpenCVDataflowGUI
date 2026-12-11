@@ -50,6 +50,7 @@
       "exposed_outputs": [
         "image",
         "info",
+        "frame_index",
         "ticket",
         "diagnostic"
       ],

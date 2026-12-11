@@ -6,18 +6,11 @@ CameraInfo and a known fixed optical transform. It detects visible box tops,
 uses MoveIt for approach/lift/transfer/place trajectories, opens/closes the jaws,
 waits for observed assisted attachment/release and checks settled grid placement.
 
-## Install
+## Runtime
 
-Install the included `opencv-simple-bin-picking` source **0.1.0.dev2** from the
-app repository root:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation .\integrations\simple_plugins\bin_picking
-```
-
-It uses the app's existing NumPy/SciPy/OpenCV; do not
-install ROS binary extensions into that environment. Load this folder's
-`plugin.py` explicitly using **Load Python plugin**, or CLI `--plugin`.
+The current app loads its bundled SimpleBinPicking when opening a project.
+Open [review.json](review.json) for file-only replay. Live simulation uses a
+separate ROS environment.
 
 The separately built ROS packages are included in
 [`integrations/ros2/packages`](../../../../integrations/ros2/README.md):

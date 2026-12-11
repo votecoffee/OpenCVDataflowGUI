@@ -558,6 +558,7 @@ def test_saved_examples_have_expected_native_outcomes(profile):
             assert source.last_result is not None, source.error
             expected = "reject" not in path.stem
             assert source.last_result.passed is expected
+            assert source.last_result.outputs["frame_index"] == 0
         finally:
             graph.close()
 

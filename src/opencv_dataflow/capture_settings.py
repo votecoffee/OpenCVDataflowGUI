@@ -178,10 +178,11 @@ class RecordedCapture(VideoFile):
 
     type_id, title = "input.capture_file", "Recorded capture with settings"
     preview_safe = parallel_safe = False
-    outputs = OUTPUTS
+    outputs = (*VideoFile.outputs, Port("diagnostic", required=False))
     defaults = {**VideoFile.defaults, **DEFAULTS}
     parameter_choices = {**VideoFile.parameter_choices, **CHOICES}
     parameter_ranges = {**VideoFile.parameter_ranges, **RANGES}
+    output_help = VideoFile.output_help
     parameter_help = {
         **VideoFile.parameter_help,
         **HELP,

@@ -14,7 +14,7 @@ from opencv_dataflow.payloads import ValuePacket, frame
 from opencv_dataflow.runner import main as run_project
 from opencv_dataflow.tickets import TicketClock
 from opencv_dataflow.video_files import VideoFile, WriteVideo
-from opencv_dataflow.video_qualification import CASES, main, qualify_video_codec
+from opencv_dataflow.video_qualification import CASES, fixture_frames, main, qualify_video_codec
 
 
 @pytest.mark.parametrize("case", CASES)
@@ -31,6 +31,22 @@ def test_native_codec_count_rate_color_and_moving_part_order(tmp_path, case):
     )
     assert all(f["timestamp_source"] == "decoder" for f in report["frames"])
     json.dumps(report, allow_nan=False)
+
+
+def test_bundled_replay_matches_all_eight_fixture_frames():
+    root = Path(__file__).resolve().parents[1] / "examples/opencv tools/video_codec_roundtrip"
+    with_video = Graph.load(root / "replay.json", builtin_registry())
+    try:
+        source = with_video.blocks["source"]
+        for index, expected in enumerate(fixture_frames()):
+            with_video.run()
+            result = source.last_result
+            assert result is not None, source.error
+            assert result.outputs["frame_index"] == index
+            np.testing.assert_array_equal(result.outputs["image"], expected)
+        assert source.exhausted
+    finally:
+        with_video.close()
 
 
 @pytest.mark.parametrize("encoding", ["rgb", "rgba", "bgra", "hsv", "lab", "gray"])

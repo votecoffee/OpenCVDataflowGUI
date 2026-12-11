@@ -36,15 +36,15 @@ rerunning inference. Its cloud viewer carries that selected proposal's identity.
 Changing the live inspector parameter and executing the graph is a normal new
 inspection; it is distinct from switching the popup's cached view.
 
-Update both the separate worker package and the host adapter, then reset/restart
-an already loaded worker and reopen the app/plugin. The adapter detects graphics
+Use a worker version compatible with the app's bundled adapter. Restart an
+already loaded worker after updating it. The adapter detects graphics
 returned for another proposal and reports the required worker update. Opening a
 project still does not load weights or run inference. Existing recipes need no
 retraining or acceptance-parameter changes.
 
 ## Real example: the best result is second
 
-Load the parent folder's `plugin.py` explicitly before opening `run_project.json`. It uses a new retained-reference review asset
+Open [run_project.json](run_project.json) directly in the current app. It uses a retained-reference review asset
 of the same real T-LESS RGB-D scene and five supplied boxes. Only their order is
 changed: the first proposal is a rejected other-object proposal; the second is
 the depth-accepted object-6 target. The original assets remain intact. This does

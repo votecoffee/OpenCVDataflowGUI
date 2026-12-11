@@ -18,7 +18,7 @@ confidence scores. Source images are unchanged, with result text drawn separatel
 | `low_contrast.json` | Dimmed bead underestimates width and fails the residual limit. |
 | `range_fail.json` | Valid prediction fails a configured measurement range. |
 | `wrong_layout.json` | Spatial-looking head rejected unless its NCHW scalar layout is declared. |
-| `bad_model.json` | Altered model bytes rejected by the bundle checksum before inference. |
+| `bad_model.json` | Opening the graph is deliberately rejected because the model checksum differs. |
 | `evaluation.json` | Three separate held-out images, referenced records and MAE/RMSE/bias/R² report. |
 | `evaluation_lighting.json` | One dim image makes the aggregate MAE limit fail. |
 | `evaluation_mixed.json` | Different model revisions rejected rather than pooled into one report. |
