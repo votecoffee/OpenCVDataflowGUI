@@ -1,0 +1,403 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV stereo sample and rig",
+      "description": "Adapted from OpenCV stereo_match.py (Apache-2.0). Original synthetic stereo pair and known metric rig (MIT). Expected foreground 1.5 m, background 3.0 m.",
+      "parameters": {},
+      "position": [
+        0,
+        -313
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "left",
+      "type": "input.file",
+      "name": "Load left color frame",
+      "parameters": {
+        "path": "assets/two_planes_left.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        -68
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "right",
+      "type": "input.file",
+      "name": "Load right color frame",
+      "parameters": {
+        "path": "assets/two_planes_right.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        206
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "intrinsics_l",
+      "type": "3d.camera",
+      "name": "Left camera intrinsics",
+      "parameters": {
+        "fx": 240.0,
+        "fy": 240.0,
+        "cx": 160.0,
+        "cy": 108.0,
+        "width": 320,
+        "height": 216,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "left"
+      },
+      "position": [
+        0,
+        510
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "intrinsics_r",
+      "type": "3d.camera",
+      "name": "Right camera intrinsics",
+      "parameters": {
+        "fx": 240.0,
+        "fy": 240.0,
+        "cx": 160.0,
+        "cy": 108.0,
+        "width": 320,
+        "height": 216,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "right"
+      },
+      "position": [
+        0,
+        674
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "baseline",
+      "type": "3d.pose",
+      "name": "Left to right \u00b7 0.10 m baseline",
+      "parameters": {
+        "rvec": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "translation": [
+          -0.1,
+          0,
+          0
+        ],
+        "source_frame": "left",
+        "target_frame": "right",
+        "units": "m"
+      },
+      "position": [
+        0,
+        838
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "rig",
+      "type": "3d.stereo_rig",
+      "name": "Define the calibrated rig",
+      "parameters": {},
+      "position": [
+        340,
+        685
+      ],
+      "exposed_inputs": [
+        "left_camera",
+        "right_camera",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "rig"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "rectify",
+      "type": "3d.stereo_rectify",
+      "name": "Rectify and compute Q",
+      "parameters": {
+        "alpha": 0.0,
+        "zero_disparity": true,
+        "fisheye_balance": 0.0,
+        "fisheye_fov_scale": 1.0,
+        "omnidir_focal_length": 0.0,
+        "width": 0,
+        "height": 0,
+        "interpolation": "linear",
+        "border_value": 0.0
+      },
+      "position": [
+        340,
+        71
+      ],
+      "exposed_inputs": [
+        "left",
+        "right",
+        "rig"
+      ],
+      "exposed_outputs": [
+        "left",
+        "right",
+        "rectification"
+      ],
+      "thumbnail": true,
+      "preview_output": "left"
+    },
+    {
+      "id": "disparity",
+      "type": "3d.disparity",
+      "name": "Estimate SGBM disparity",
+      "parameters": {
+        "algorithm": "sgbm",
+        "search_mode": "depth",
+        "minimum_depth": 1.2,
+        "maximum_depth": 3.6,
+        "min_disparity": 0,
+        "num_disparities": 64,
+        "block_size": 5,
+        "p1": 0,
+        "p2": 0,
+        "mode": "sgbm",
+        "uniqueness_ratio": 10,
+        "speckle_window": 0,
+        "speckle_range": 2,
+        "disp12_max_diff": 1,
+        "prefilter_cap": 31,
+        "prefilter_size": 9,
+        "prefilter_type": "xsobel",
+        "texture_threshold": 10,
+        "wls": false,
+        "wls_lambda": 8000.0,
+        "wls_sigma": 1.5,
+        "wls_lr_threshold": 24,
+        "wls_depth_radius": -1,
+        "minimum_wls_confidence": 0.0
+      },
+      "position": [
+        692,
+        -70
+      ],
+      "exposed_inputs": [
+        "left",
+        "right",
+        "rectification"
+      ],
+      "exposed_outputs": [
+        "disparity",
+        "valid_mask",
+        "preview",
+        "search_report"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "cloud",
+      "type": "3d.reproject",
+      "name": "Reproject onto the metric camera grid",
+      "parameters": {
+        "input_scale": 1.0,
+        "sample_step": 2,
+        "max_points": 200000,
+        "min_depth": 1.2,
+        "max_depth": 3.6
+      },
+      "position": [
+        1038,
+        256
+      ],
+      "exposed_inputs": [
+        "disparity",
+        "rectification",
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "depth",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": "depth"
+    },
+    {
+      "id": "render",
+      "type": "3d.cloud_render",
+      "name": "Oblique view of both surfaces",
+      "parameters": {
+        "width": 640,
+        "height": 480,
+        "yaw_degrees": 29.0,
+        "pitch_degrees": -15.0,
+        "max_drawn_points": 20000,
+        "point_size": 2
+      },
+      "position": [
+        1386,
+        256
+      ],
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "intrinsics_l",
+      "output": "camera",
+      "target": "rig",
+      "input": "left_camera"
+    },
+    {
+      "source": "intrinsics_r",
+      "output": "camera",
+      "target": "rig",
+      "input": "right_camera"
+    },
+    {
+      "source": "baseline",
+      "output": "transform",
+      "target": "rig",
+      "input": "transform"
+    },
+    {
+      "source": "rig",
+      "output": "rig",
+      "target": "rectify",
+      "input": "rig"
+    },
+    {
+      "source": "left",
+      "output": "image",
+      "target": "rectify",
+      "input": "left"
+    },
+    {
+      "source": "right",
+      "output": "image",
+      "target": "rectify",
+      "input": "right"
+    },
+    {
+      "source": "rectify",
+      "output": "left",
+      "target": "disparity",
+      "input": "left"
+    },
+    {
+      "source": "rectify",
+      "output": "right",
+      "target": "disparity",
+      "input": "right"
+    },
+    {
+      "source": "rectify",
+      "output": "rectification",
+      "target": "disparity",
+      "input": "rectification"
+    },
+    {
+      "source": "rectify",
+      "output": "rectification",
+      "target": "cloud",
+      "input": "rectification"
+    },
+    {
+      "source": "rectify",
+      "output": "left",
+      "target": "cloud",
+      "input": "image"
+    },
+    {
+      "source": "disparity",
+      "output": "disparity",
+      "target": "cloud",
+      "input": "disparity"
+    },
+    {
+      "source": "disparity",
+      "output": "valid_mask",
+      "target": "cloud",
+      "input": "mask"
+    },
+    {
+      "source": "cloud",
+      "output": "cloud",
+      "target": "render",
+      "input": "cloud"
+    }
+  ]
+}

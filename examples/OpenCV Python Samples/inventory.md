@@ -51,7 +51,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [snippets/stitching.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/stitching.py) | [Automatic panorama and scan stitching](automatic_panorama_and_scan/README.md) |
 | [snippets/texture_flow.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/texture_flow.py) | Pending |
 | [snippets/watershed.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/watershed.py) | [Watershed with editable seeds](watershed_with_point_seeds/README.md) |
-| [stereo_match.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/stereo_match.py) | Pending |
+| [stereo_match.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/stereo_match.py) | [Stereo matching and point cloud](stereo_matching_point_cloud/README.md) |
 | [stitching_detailed.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/stitching_detailed.py) | Pending |
 | [tst_scene_render.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tst_scene_render.py) | Pending scene-rendering demo and synthetic capture helper for video.py |
 | [tutorial_code/Histograms_Matching/back_projection/calcBackProject_Demo1.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/Histograms_Matching/back_projection/calcBackProject_Demo1.py) | [Hue histogram backprojection](hue_histogram_backprojection/README.md) |

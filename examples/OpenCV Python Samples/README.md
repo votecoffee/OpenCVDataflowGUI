@@ -73,5 +73,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Locate and read QR codes](qr_code_detection/README.md) | Compare both OpenCV backends and see why a detected QR symbol may be unreadable. |
 | [Assemble and play animated WebP](animated_webp/README.md) | Encode ten numbered frames and replay WebP using its stored durations. |
 | [Color chart and correction](color_chart_samples/README.md) | Detect a Macbeth chart, fit a correction, and reuse it on an independent image. |
+| [Stereo matching and point cloud](stereo_matching_point_cloud/README.md) | Estimate disparity and recover the known depths of two textured surfaces. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.
