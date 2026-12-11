@@ -16,6 +16,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |
 | [Watershed notebook](watershed_notebook/README.md) | Compare basin suppression and labeled marker flooding on real MRI, with label overlap and a review image. |
+| [Demons registration notebook](demons_notebook/README.md) | Recover a known smooth MRI deformation, transfer labels and check physical landmark error. |
 
 Each folder has projects for cases **001**, **003** and **004**, plus independent
 expected measurements. Start with `hippocampus_001.json`. The slice index was chosen

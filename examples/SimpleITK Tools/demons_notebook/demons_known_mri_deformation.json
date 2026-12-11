@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Demons registration \u00b7 known MRI deformation",
+      "description": "Adapted from SimpleITK Notebook 66, Demons Registration (Apache-2.0). Real fixed MRI and expert labels are from MSD Task04 Hippocampus (CC BY-SA 4.0). The moving images derive from those assets using a known physical deformation.",
+      "parameters": {},
+      "position": [
+        0,
+        -220
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed",
+      "type": "input.simpleitk",
+      "name": "Original fixed MRI",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "msd-hippocampus-001"
+      }
+    },
+    {
+      "id": "moving",
+      "type": "input.simpleitk",
+      "name": "MRI with known local warp",
+      "parameters": {
+        "path": "assets/moving_mri.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        218
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "msd-hippocampus-001"
+      }
+    },
+    {
+      "id": "moving_labels",
+      "type": "input.simpleitk",
+      "name": "Expert labels, warped",
+      "parameters": {
+        "path": "assets/moving_labels.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        425
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "msd-hippocampus-001"
+      }
+    },
+    {
+      "id": "fixed_labels",
+      "type": "input.simpleitk",
+      "name": "Original expert labels",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        642
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "msd-hippocampus-001"
+      }
+    },
+    {
+      "id": "fit",
+      "type": "sitk.register_demons",
+      "name": "Fast symmetric Demons \u00b7 2\u00d7 then full scale",
+      "parameters": {
+        "method": "fast_symmetric",
+        "iterations": 35,
+        "work_units": 3,
+        "shrink_factors": [
+          2,
+          1
+        ],
+        "smoothing_sigmas": [
+          1.0,
+          0.0
+        ],
+        "smooth_displacement": true,
+        "displacement_sigma": 1.0,
+        "smooth_update": false,
+        "update_sigma": 1.0,
+        "maximum_rms_error": 0.02,
+        "intensity_difference_threshold": 0.001,
+        "maximum_step": 0.5,
+        "gradient": "symmetric",
+        "use_image_spacing": true,
+        "first_order_exponential": false,
+        "classic_moving_gradient": false,
+        "review_slice": 13
+      },
+      "position": [
+        348,
+        75
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "fixed",
+        "moving"
+      ],
+      "exposed_outputs": [
+        "image",
+        "displacement",
+        "review",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "review"
+    },
+    {
+      "id": "review",
+      "type": "output.filmstrip_image",
+      "name": "Review the aligned MRI",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        706,
+        12
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "transfer",
+      "type": "sitk.apply_displacement",
+      "name": "Warp labels with nearest neighbor",
+      "parameters": {
+        "interpolation": "nearest",
+        "outside_value": 0.0,
+        "output_depth": "source"
+      },
+      "position": [
+        700,
+        345
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "before1",
+      "type": "sitk.label_overlap",
+      "name": "Dice before \u00b7 anterior",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1045,
+        255
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "after1",
+      "type": "sitk.label_overlap",
+      "name": "Dice after \u00b7 anterior",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.96,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1385,
+        255
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "before2",
+      "type": "sitk.label_overlap",
+      "name": "Dice before \u00b7 posterior",
+      "parameters": {
+        "label": 2,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1045,
+        595
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "after2",
+      "type": "sitk.label_overlap",
+      "name": "Dice after \u00b7 posterior",
+      "parameters": {
+        "label": 2,
+        "minimum_dice": 0.96,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1385,
+        595
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "fit",
+      "input": "fixed"
+    },
+    {
+      "source": "moving",
+      "output": "image",
+      "target": "fit",
+      "input": "moving"
+    },
+    {
+      "source": "fit",
+      "output": "review",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "fit",
+      "output": "displacement",
+      "target": "transfer",
+      "input": "displacement"
+    },
+    {
+      "source": "moving_labels",
+      "output": "image",
+      "target": "transfer",
+      "input": "image"
+    },
+    {
+      "source": "moving_labels",
+      "output": "image",
+      "target": "before1",
+      "input": "image"
+    },
+    {
+      "source": "fixed_labels",
+      "output": "image",
+      "target": "before1",
+      "input": "reference"
+    },
+    {
+      "source": "transfer",
+      "output": "image",
+      "target": "after1",
+      "input": "image"
+    },
+    {
+      "source": "fixed_labels",
+      "output": "image",
+      "target": "after1",
+      "input": "reference"
+    },
+    {
+      "source": "moving_labels",
+      "output": "image",
+      "target": "before2",
+      "input": "image"
+    },
+    {
+      "source": "fixed_labels",
+      "output": "image",
+      "target": "before2",
+      "input": "reference"
+    },
+    {
+      "source": "transfer",
+      "output": "image",
+      "target": "after2",
+      "input": "image"
+    },
+    {
+      "source": "fixed_labels",
+      "output": "image",
+      "target": "after2",
+      "input": "reference"
+    }
+  ]
+}

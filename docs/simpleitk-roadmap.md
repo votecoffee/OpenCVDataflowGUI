@@ -76,8 +76,9 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
 
 ## M4 — Registration and reusable medical applications
 
-- [ ] Add a Demons registration notebook adaptation with a known deformation,
-  recovered displacement, a label overlay and quantitative replay.
+- [x] [Demons registration notebook](<../examples/SimpleITK Tools/demons_notebook/README.md>)
+  fits a known MRI deformation across scales, reviews intensity alignment, transfers
+  the moving labels and measures physical landmark error.
 
 - [ ] SI-27: Translation/rigid/similarity/affine registration, landmark initialization,
   reference/moving image direction, metrics, sampling and optimizer controls.

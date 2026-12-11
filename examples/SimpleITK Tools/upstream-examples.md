@@ -15,7 +15,7 @@ fit a saved graph.
 | DICOM metadata and series reader | The [acquisition milestone](../../docs/simpleitk-roadmap.md#m2--acquisition-metadata-persistence-and-volume-review) tracks the dedicated series reader and metadata workflows. Series export is a separate acceptance item. |
 | Fast marching, region growing, level sets, and N4 bias correction | The [volumetric processing milestone](../../docs/simpleitk-roadmap.md#m3--volumetric-processing-segmentation-and-measurements) maps these to tool coverage and examples as they are published. |
 | Landmarks, intensity registration and B-splines | See the [registration milestone](../../docs/simpleitk-roadmap.md#m4--registration-and-reusable-medical-applications) for transforms, validation datasets and replay. |
-| Demons registration, notebook 66 | Next candidate. Fit a displacement field on a known-deformation pair and verify label overlap and the mapped landmarks. |
+| Demons registration, notebook 66 and official Examples 1/2 | [Known MRI deformation](demons_notebook/README.md) compares label overlap and physical landmark error, with a coarse-to-fine fit and reusable displacement field. |
 
 Follow the [SimpleITK Tools gallery](README.md) for the projects available in
 your checkout. Name the upstream lesson and revision in each adaptation. Keep

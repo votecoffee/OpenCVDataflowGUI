@@ -14156,6 +14156,22 @@ Input `reset` — Wire paced Cycle start here to keep loop boundaries out of the
 | `reference_timestamps_ms` | `[]` | Independent full-clip times indexed by source frame index. |
 | `reference_tolerance_ms` | `1.0` | Value must be a finite number between 0 and 1e+12. Maximum absolute difference from the time reference. |
 
+## Resample with a medical displacement field (`sitk.apply_displacement`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk), `displacement` (sitk).
+
+Input `image` — Moving scalar image or label map on the declared moving grid.
+
+Input `displacement` — Physical fixed-to-moving vectors sampled on the desired output grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `interpolation` | `"nearest"` | `nearest`, `linear` Nearest neighbor preserves label IDs; linear suits scalar intensities. |
+| `outside_value` | `0.0` | Value must be a finite number. Value where a mapped point falls outside the moving image. |
+| `output_depth` | `"source"` | `source`, `float32` Use source pixel depth or Float32 for interpolated intensities. |
+
 ## Apply medical metadata (`sitk.apply_metadata`)
 
 Image processing / Metadata
@@ -14232,6 +14248,38 @@ Image processing / Metadata
 Inputs: `image` (sitk).
 
 No configurable algorithm parameters.
+
+## Register medical images with Demons (`sitk.register_demons`)
+
+Image processing / Registration
+
+Inputs: `fixed` (sitk), `moving` (sitk), `initial_displacement` (sitk, optional).
+
+Input `fixed` — Scalar fixed image. Owns the output grid and ticket.
+
+Input `moving` — Same-grid scalar moving image with corresponding intensity values.
+
+Input `initial_displacement` — Optional fixed-grid physical vectors into the moving image.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"fast_symmetric"` | `classic`, `fast_symmetric`, `symmetric`, `diffeomorphic` Select a native SimpleITK Demons filter. |
+| `iterations` | `40` | Value must be a whole number between 1 and 500. Maximum iterations per pyramid level. |
+| `work_units` | `4` | Value must be a whole number between 1 and 8. Native work units per executed filter. |
+| `shrink_factors` | `[2, 1]` | Decreasing whole-image scale factors. End at 1 for the full grid. |
+| `smoothing_sigmas` | `[1.0, 0.0]` | Gaussian sigma per scale in physical units. Zero skips smoothing. |
+| `smooth_displacement` | `true` | Apply Gaussian regularization to the accumulated field. |
+| `displacement_sigma` | `1.0` | Value must be a finite number between 0 and 20. Accumulated field smoothing sigma in voxels at the current level. |
+| `smooth_update` | `false` | Apply Gaussian regularization to each incremental update. |
+| `update_sigma` | `1.0` | Value must be a finite number between 0 and 20. Update field smoothing sigma in voxels at the current level. |
+| `maximum_rms_error` | `0.02` | Value must be a finite number at least 0. Stop a level when the native RMS change reaches this limit. |
+| `intensity_difference_threshold` | `0.001` | Value must be a finite number at least 0. Ignore smaller absolute intensity differences. |
+| `maximum_step` | `0.5` | Value must be a finite number between 0 and 20. Update step limit for fast symmetric and diffeomorphic methods. |
+| `gradient` | `"symmetric"` | `symmetric`, `fixed`, `warped_moving`, `mapped_moving` Gradient source used by the fast symmetric and diffeomorphic methods. |
+| `use_image_spacing` | `true` | Use native physical spacing in gradient and update calculations. |
+| `first_order_exponential` | `false` | Use first-order exponentiation with diffeomorphic Demons. |
+| `classic_moving_gradient` | `false` | Use the moving gradient with the classic Demons method. |
+| `review_slice` | `-1` | Value must be a whole number between -1 and 65535. Fixed Z slice for magenta/green alignment review. -1 selects middle. |
 
 ## Medical binary threshold (`sitk.threshold`)
 
