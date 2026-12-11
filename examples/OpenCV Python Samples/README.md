@@ -17,6 +17,7 @@ the upstream source and explains its substitute inputs and controls.
 | [Grayscale histogram equalization](histogram_equalization/README.md) | Compare grayscale input and equalized output. |
 | [HSV range thresholding](hsv_in_range/README.md) | Replay two photographs and threshold blue pixels in HSV. |
 | [Weighted blend](weighted_blend/README.md) | Combine two images with a shared ticket and editable weights. |
+| [Open, preview, save and crossfade a PCB photo](image_preview_and_crossfade/README.md) | Try a first image project, then use live Alpha changes to review a controlled registration shift. |
 | [Erosion and dilation](erosion_and_dilation/README.md) | Compare parallel morphology branches with independent kernels. |
 | [Compare four smoothing filters](smoothing/README.md) | Box, Gaussian, median and bilateral filtering on the same color image. |
 | [Normalized mean kernels with Filter2D](filter2d_mean/README.md) | Compare all five of the tutorial's normalized kernels, from 3 × 3 to 11 × 11. |

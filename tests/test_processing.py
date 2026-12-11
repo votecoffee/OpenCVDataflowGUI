@@ -217,6 +217,48 @@ def test_image_math_masks_blend_and_missing_inputs(registry):
     assert "requires image_b" in missing.error
 
 
+def test_crossfade_uses_complementary_weights_and_keeps_pixels_outside_selection(registry):
+    a = np.full((6, 8), 1000, np.uint16)
+    b = np.full_like(a, 1200)
+    mask = np.zeros_like(a, dtype=np.uint8)
+    mask[:, 4:] = 255
+    block = registry.create("cv.blend", parameters={
+        "weight_mode": "crossfade", "alpha": 0.75, "beta": 2.0, "gamma": 10.0,
+        "output_depth": "float32",
+    })
+    result = block.execute({"image_a": a, "image_b": b, "mask": mask})
+    assert result is not None, block.error
+    output = result.outputs["image"]
+    assert output.dtype == np.float32
+    np.testing.assert_array_equal(output[:, :4], a[:, :4])
+    np.testing.assert_array_equal(output[:, 4:], 1060)
+
+    block.parameters["gamma"] = 0.0
+    for alpha, expected in ((0.0, b), (1.0, a)):
+        result = block.execute({"image_a": a, "image_b": b, "alpha": alpha})
+        assert result is not None, block.error
+        np.testing.assert_array_equal(result.outputs["image"], expected)
+
+
+def test_crossfade_rejects_alpha_outside_fraction_while_independent_allows_it(registry):
+    a = np.full((6, 8), 100, np.uint8)
+    b = np.full_like(a, 90)
+    inputs = {"image_a": a, "image_b": b}
+    block = registry.create(
+        "cv.blend", parameters={"weight_mode": "crossfade", "alpha": -0.1}
+    )
+    assert block.execute(inputs) is None
+    assert block.error_kind == "invalid" and "between 0 and 1" in block.error
+    block.parameters.update(alpha=0.5)
+    assert block.execute({**inputs, "alpha": 1.1}) is None
+    assert block.error_kind == "invalid" and "between 0 and 1" in block.error
+
+    legacy = registry.create("cv.blend", parameters={"alpha": -1.0, "beta": 2.0, "gamma": "5"})
+    result = legacy.execute(inputs)
+    assert result is not None, legacy.error
+    np.testing.assert_array_equal(result.outputs["image"], 85)
+
+
 @pytest.mark.parametrize("operator", ["sobel", "scharr", "laplacian"])
 def test_gradient_retains_signed_float_and_separate_preview(registry, operator):
     image = np.zeros((16, 24), np.uint16)

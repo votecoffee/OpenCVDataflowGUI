@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Open PCB photo",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        70
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "shifted",
+      "type": "cv.warp_affine",
+      "name": "Shift 14 px right and 8 px down",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            14.0
+          ],
+          [
+            0.0,
+            1.0,
+            8.0
+          ]
+        ],
+        "width": 0,
+        "height": 0,
+        "interpolation": "nearest",
+        "border": "constant",
+        "border_value": 0.0,
+        "inverse_map": false
+      },
+      "position": [
+        335,
+        238
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "crossfade",
+      "type": "cv.blend",
+      "name": "Crossfade reference and shifted PCB",
+      "parameters": {
+        "weight_mode": "crossfade",
+        "alpha": 0.5,
+        "beta": 0.5,
+        "gamma": 0.0,
+        "output_depth": "same"
+      },
+      "position": [
+        680,
+        90
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review latest blend",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1035,
+        90
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV trackbar sample",
+      "description": "Adapted from OpenCV AddingImagesTrackbar.py (Apache-2.0). Run once. Select Crossfade, enable Live results, and change Alpha to fade between the reference and its shifted copy. VisA PCB2 normal 0000, by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer. CC BY 4.0. Image resized and letterboxed. registry.opendata.aws/visa/",
+      "parameters": {},
+      "position": [
+        0,
+        -210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "shifted",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "crossfade",
+      "input": "image_a"
+    },
+    {
+      "source": "shifted",
+      "output": "image",
+      "target": "crossfade",
+      "input": "image_b"
+    },
+    {
+      "source": "crossfade",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

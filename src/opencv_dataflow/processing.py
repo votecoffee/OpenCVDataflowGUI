@@ -628,21 +628,61 @@ class Blend(RegionalOperation, Block):
     region_source = "image_a"
     type_id, title, category = "cv.blend", "Weighted blend", "Image processing"
     block_type, subtype = "Image processing", "Image math"
+    crossfade_alpha_range = NumericRange(0, 1)
     inputs = (
         Port("image_a"),
         Port("image_b"),
         Port("mask", required=False),
         Port("region", "data", required=False),
+        Port("alpha", "number", required=False, required_when_connected=True),
     )
     outputs = (Port("image"),)
-    defaults = {"alpha": 0.5, "beta": 0.5, "gamma": 0.0, "output_depth": "same"}
-    parameter_choices = {"output_depth": tuple(OUTPUT_DEPTHS)}
+    defaults = {
+        "weight_mode": "independent", "alpha": 0.5, "beta": 0.5,
+        "gamma": 0.0, "output_depth": "same",
+    }
+    parameter_choices = {
+        "weight_mode": ("independent", "crossfade"),
+        "output_depth": tuple(OUTPUT_DEPTHS),
+    }
+    parameter_ranges = {field: NumericRange() for field in ("alpha", "beta", "gamma")}
+    parameter_help = {
+        "weight_mode": (
+            "Independent weights use Alpha and Beta. Crossfade derives Beta as 1 − Alpha."
+        ),
+        "alpha": "Image A weight. Crossfade requires 0 to 1. A wired Alpha takes precedence.",
+        "beta": "Image B weight in Independent mode.",
+        "gamma": "Constant sample offset added to the weighted sum.",
+        "output_depth": "Result depth. Same retains the common input depth.",
+    }
+    input_help = {
+        "image_a": "First image and output grid. Also supplies pixels outside any selection.",
+        "image_b": "Second image, paired by pixel index. Match size, channels and sample depth.",
+        "alpha": "Optional weight for Image A. Crossfade requires 0 to 1.",
+    }
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.exposed_inputs.remove("alpha")
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        if p["weight_mode"] == "crossfade":
+            self.crossfade_alpha_range.check(p["alpha"], "Crossfade alpha", "alpha")
 
     def process(self, inputs):
         a, b = matching_images(inputs)
-        alpha, beta, gamma = (finite(self.parameters[k], k) for k in ("alpha", "beta", "gamma"))
+        p = self.parameters
+        alpha = inputs.get("alpha", p["alpha"])
+        if p["weight_mode"] == "crossfade":
+            alpha = self.crossfade_alpha_range.check(alpha, "Crossfade alpha", "alpha")
+            beta = 1.0 - alpha
+        else:
+            alpha, beta = finite(alpha, "Alpha"), finite(p["beta"], "Beta")
+        gamma = finite(p["gamma"], "Gamma")
         output = cv2.addWeighted(
-            a, alpha, b, beta, gamma, dtype=OUTPUT_DEPTHS[self.parameters["output_depth"]]
+            a, alpha, b, beta, gamma, dtype=OUTPUT_DEPTHS[p["output_depth"]]
         )
         if not np.isfinite(output).all():
             raise ValueError("Blend coefficients overflowed the output image depth")

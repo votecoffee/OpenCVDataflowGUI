@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Open PCB photo",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        70
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "preview"
+      }
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Preview PCB photo",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        340,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "gate",
+      "type": "flow.case",
+      "name": "Export on an explicit ticket",
+      "parameters": {
+        "path": "ticket.value",
+        "cases": [
+          "export"
+        ],
+        "comparison": "equals",
+        "modulo": 0
+      },
+      "position": [
+        340,
+        250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "case_1"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "png",
+      "type": "output.image",
+      "name": "Save a new PNG copy",
+      "parameters": {
+        "path": "pcb-copy.png",
+        "jpeg_quality": -1,
+        "jpeg_progressive": false,
+        "jpeg_optimize": false,
+        "jpeg_restart_interval": 0,
+        "jpeg_luma_quality": -1,
+        "jpeg_chroma_quality": -1,
+        "png_compression": -1,
+        "png_strategy": "native",
+        "png_bilevel": false,
+        "png_filter": "native",
+        "png_zlib_buffer_size": 0,
+        "jpeg2000_mode": "lossless",
+        "jpeg2000_rate_x1000": 250,
+        "webp_quality": -1,
+        "tiff_compression": "none",
+        "tiff_predictor": "native",
+        "tiff_rows_per_strip": 0,
+        "hdr_compression": "rle",
+        "exr_storage": "float32",
+        "exr_compression": "zip",
+        "exr_dwa_level": 45
+      },
+      "position": [
+        675,
+        250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "OpenCV image display sample",
+      "description": "Adapted from OpenCV display_image.py (Apache-2.0). Run to preview. To save a PNG, choose a new output path and set the source's fixed ticket to the JSON string 'export'. VisA PCB2 normal 0000, by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer. CC BY 4.0. Image resized and letterboxed. registry.opendata.aws/visa/",
+      "parameters": {},
+      "position": [
+        0,
+        -210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "gate",
+      "input": "value"
+    },
+    {
+      "source": "gate",
+      "output": "case_1",
+      "target": "png",
+      "input": "image"
+    }
+  ]
+}

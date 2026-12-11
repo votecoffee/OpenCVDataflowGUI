@@ -2521,17 +2521,24 @@ Inputs: `image_a` (image), `image_b` (image, optional), `mask` (image, optional)
 
 Image processing / Image math
 
-Inputs: `image_a` (image), `image_b` (image), `mask` (image, optional), `region` (data, optional).
+Inputs: `image_a` (image), `image_b` (image), `mask` (image, optional), `region` (data, optional), `alpha` (number, optional).
+
+Input `image_a` — First image and output grid. Also supplies pixels outside any selection.
+
+Input `image_b` — Second image, paired by pixel index. Match size, channels and sample depth.
+
+Input `alpha` — Optional weight for Image A. Crossfade requires 0 to 1.
 
 Selection writes: `image`; outside policy: `preserve` (preserve requires matching channels).
 Neighborhood operations retain full-image context. See [regions](regions.md).
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `alpha` | `0.5` |  |
-| `beta` | `0.5` |  |
-| `gamma` | `0.0` |  |
-| `output_depth` | `"same"` | `same`, `uint8`, `uint16`, `int16`, `float32`, `float64` |
+| `weight_mode` | `"independent"` | `independent`, `crossfade` Independent weights use Alpha and Beta. Crossfade derives Beta as 1 − Alpha. |
+| `alpha` | `0.5` | Value must be a finite number. Image A weight. Crossfade requires 0 to 1. A wired Alpha takes precedence. |
+| `beta` | `0.5` | Value must be a finite number. Image B weight in Independent mode. |
+| `gamma` | `0.0` | Value must be a finite number. Constant sample offset added to the weighted sum. |
+| `output_depth` | `"same"` | `same`, `uint8`, `uint16`, `int16`, `float32`, `float64` Result depth. Same retains the common input depth. |
 
 ## Blend with weight maps (`cv.blend_weight_maps`)
 
