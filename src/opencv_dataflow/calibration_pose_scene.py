@@ -21,13 +21,13 @@ _MAX_VIEWS = 64
 
 def _fit_views(profile, report):
     if not isinstance(profile, dict) or profile.get("model") != "opencv_pinhole_v1":
-        raise ValidationError("Connect the pinhole profile from Calibrate lens")
+        raise ValidationError("Connect a fitted or imported pinhole profile")
     if (
         not isinstance(report, dict)
         or report.get("model") != "pinhole_fit_report_v1"
         or report.get("pose_direction") != "board_to_camera"
     ):
-        raise ValidationError("Connect the board-to-camera Fit report from Calibrate lens")
+        raise ValidationError("Connect the board-to-camera Fit report from the same calibration")
     views = report.get("views")
     if (
         not isinstance(views, list)
@@ -37,6 +37,8 @@ def _fit_views(profile, report):
         raise ValidationError(f"Fit report and profile must describe the same 1–{_MAX_VIEWS} views")
     if profile.get("units") not in ("m", "mm", "unitless"):
         raise ValidationError("Use a calibration in mm, m, or unitless board coordinates")
+    if profile.get("source_file_sha256") != report.get("source_file_sha256"):
+        raise ValidationError("Fit report and profile must come from the same calibration file")
     if profile["units"] != report.get("translation_units") or not math.isclose(
         finite(profile.get("rms_pixels"), "Profile RMS", 0),
         finite(report.get("rms_pixels"), "Fit report RMS", 0),
@@ -90,8 +92,8 @@ class CalibrationPoseScene(Tool3D):
         "view_number": "One-based fitted view. Zero displays all views.",
     }
     input_help = {
-        "calibration": "Pinhole Calibration output from Calibrate lens.",
-        "fit_report": "Fit report from the same Calibrate lens block.",
+        "calibration": "Pinhole Calibration output from Calibrate lens or Load OpenCV pinhole calibration.",
+        "fit_report": "Board-to-camera Fit report from the same calibration source.",
     }
     output_help = {
         "cloud": "Colored outlines sampled as points, in the selected reference frame.",

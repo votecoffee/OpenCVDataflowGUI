@@ -97,5 +97,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Visualize the direction of circular grooves](texture_flow_grooves/README.md) | Compare local tangents and normals around a grooved surface. |
 | [Compare DIS spatial and temporal propagation](dis_propagation/README.md) | Review two moving lanes as one reverses, with both propagation modes and an unseeded baseline. |
 | [Trace Lucas–Kanade points through an occlusion](lk_track_trails/README.md) | Compare fixed-interval and count-based corner replenishment, with short point trails. |
+| [Review a saved OpenCV pinhole calibration](mono_calibration_file/README.md) | Load native calibration data and check three fitted poses in board and camera coordinates. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

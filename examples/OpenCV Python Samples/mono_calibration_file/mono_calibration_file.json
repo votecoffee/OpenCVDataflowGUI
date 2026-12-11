@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Review a saved OpenCV pinhole calibration",
+      "position": [
+        0,
+        -285
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV visualize_mono_calibration.py (Apache-2.0). The YAML and known poses are synthetic (MIT). Both branches display the exact same fitted poses.",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "load",
+      "type": "input.opencv_calibration",
+      "name": "Read the native calibration file",
+      "position": [
+        0,
+        130
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/checkerboard.yml",
+        "path_base": "project",
+        "units": "mm"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "calibration",
+        "fit_report",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "board",
+      "type": "3d.calibration_pose_scene",
+      "name": "Board fixed",
+      "position": [
+        340,
+        0
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "reference": "board",
+        "board_width": 150,
+        "board_height": 100,
+        "frustum_depth": 75.0,
+        "view_number": 0
+      },
+      "exposed_inputs": [
+        "calibration",
+        "fit_report"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    },
+    {
+      "id": "board_preview",
+      "type": "3d.cloud_render",
+      "name": "Board fixed preview",
+      "position": [
+        695,
+        0
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "width": 640,
+        "height": 480,
+        "yaw_degrees": 25.0,
+        "pitch_degrees": -75.0,
+        "max_drawn_points": 20000,
+        "point_size": 2
+      },
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "camera",
+      "type": "3d.calibration_pose_scene",
+      "name": "Camera fixed",
+      "position": [
+        340,
+        305
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "reference": "camera",
+        "board_width": 150,
+        "board_height": 100,
+        "frustum_depth": 75.0,
+        "view_number": 0
+      },
+      "exposed_inputs": [
+        "calibration",
+        "fit_report"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    },
+    {
+      "id": "camera_preview",
+      "type": "3d.cloud_render",
+      "name": "Camera fixed preview",
+      "position": [
+        695,
+        305
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "width": 640,
+        "height": 480,
+        "yaw_degrees": 25.0,
+        "pitch_degrees": -30.0,
+        "max_drawn_points": 20000,
+        "point_size": 2
+      },
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "load",
+      "output": "calibration",
+      "target": "board",
+      "input": "calibration"
+    },
+    {
+      "source": "load",
+      "output": "fit_report",
+      "target": "board",
+      "input": "fit_report"
+    },
+    {
+      "source": "board",
+      "output": "cloud",
+      "target": "board_preview",
+      "input": "cloud"
+    },
+    {
+      "source": "load",
+      "output": "calibration",
+      "target": "camera",
+      "input": "calibration"
+    },
+    {
+      "source": "load",
+      "output": "fit_report",
+      "target": "camera",
+      "input": "fit_report"
+    },
+    {
+      "source": "camera",
+      "output": "cloud",
+      "target": "camera_preview",
+      "input": "cloud"
+    }
+  ]
+}

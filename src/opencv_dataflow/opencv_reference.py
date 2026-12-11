@@ -125,6 +125,7 @@ BINDINGS = {
     "3d.evaluate_disparity": "applyColorMap",
     "3d.stereo_color_match": "applyColorMap",
     "3d.calibration_pose_scene": "Rodrigues",
+    "input.opencv_calibration": "FileStorage FileNode",
     "3d.essential_pose": "findEssentialMat recoverPose",
     "3d.independent_relative_pose": (
         "undistortPoints fisheye.undistortPoints omnidir.undistortPoints findEssentialMat "
