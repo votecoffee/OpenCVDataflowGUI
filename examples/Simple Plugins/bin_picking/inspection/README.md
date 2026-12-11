@@ -13,6 +13,15 @@ bin-picking evidence…**, select it, then click **Camera overlay…**. In the
 and choose **Unknown sweep queries** to see the projected depth footprint
 and reason for each retained query.
 
+To try a follow-up capture, open [jaw_unknown.json](jaw_unknown.json) in
+Debug, run once and pin the completed result. Keep this graph open and
+copy the capture block's `depth_path` and `records_path` from
+[jaw_clear.json](jaw_clear.json). Run once again and click
+**Capture latest completed run**. In **Compare captures…**, select
+reference candidate 0 and enable **Compare unknown rays from the same
+stationary scene**. The control recovers all 33 retained queries and
+reports zero measured collisions in the current capture.
+
 | Project | Entry point |
 | --- | --- |
 | jaw clear | [jaw_clear.json](jaw_clear.json) |

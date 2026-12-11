@@ -16,7 +16,11 @@ evidence…**, select its row, and click **Camera overlay…**. The view follows
 your selection. **Export candidate…** saves the image and checksum with
 the recorded decision. In **Clearance witnesses…**, choose **Unknown sweep
 queries** to see which retained queries have incomplete depth, a nearer
-return, an ambiguous depth margin, or inadequate camera coverage.
+return, an ambiguous depth margin, or inadequate camera coverage. To
+compare a second calibrated view of a stationary bin, pin the first jaw
+completion, capture the second, and enable **Compare unknown rays from
+the same stationary scene**. The comparison follows the selected
+reference candidate to the matching instance and taught grasp.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
