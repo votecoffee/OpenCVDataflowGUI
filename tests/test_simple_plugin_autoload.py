@@ -138,6 +138,7 @@ assert not any(name in sys.modules for name in ('torch','onnxruntime','timm'))
         "fringe_scan/inspection/connected_missing.json",
         "deflectometry/inspection/connected_change.json",
         "laser_profile/inspection/calibrated_step.json",
+        "laser_profile/inspection/calibrated_multiline.json",
         "laser_profile/inspection/real_wli1.json",
         "pattern_matching/visa_pcb2/project.json",
         "pixel_segmentation/pcb_laminate/project.json",

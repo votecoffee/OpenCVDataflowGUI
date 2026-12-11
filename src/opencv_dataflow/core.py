@@ -68,6 +68,7 @@ _PLUGIN_DISPLAY_TITLES = {
     "input.sim_pick_review": "Recorded simulation pick review",
     "3d.simple_laser_profile": "SimpleLaserProfile",
     "3d.simple_guided_laser_profile": "SimpleLaserProfile · Guided Stripe",
+    "3d.simple_multi_stripe_laser_profile": "SimpleLaserProfile · Multiple Stripes",
     "3d.simple_laser_depth_sensitivity": "SimpleLaserProfile · Depth Sensitivity",
     "image.simple_surface_enhance": "SimpleSurfaceEnhance",
     "image.simple_surface_light_sensitivity": "SimpleSurfaceEnhance · Light Sensitivity",

@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Original laser image",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "path": "assets/calibrated_multiline.png",
+        "path_base": "project",
+        "color_format": "gray",
+        "pixel_depth": "unchanged",
+        "filename_ticket": false
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "preview_output": "image",
+      "thumbnail": true
+    },
+    {
+      "id": "stripes",
+      "type": "3d.simple_multi_stripe_laser_profile",
+      "name": "Fit laser stripes",
+      "position": [
+        325,
+        0
+      ],
+      "parameters": {
+        "guides": [
+          {
+            "id": "laser plane 1",
+            "vertices": [
+              [
+                42,
+                123.5
+              ],
+              [
+                184,
+                123.5
+              ],
+              [
+                233,
+                116.0
+              ],
+              [
+                378,
+                116.0
+              ]
+            ],
+            "recipe_path": "assets/multiline_plane_1.slp",
+            "sha256": "5fd7f414acce772d7f10e913bca9f98c4ede2dc7fc969bef73c7e2ad01966278"
+          },
+          {
+            "id": "laser plane 2",
+            "vertices": [
+              [
+                42,
+                207.5
+              ],
+              [
+                184,
+                207.5
+              ],
+              [
+                233,
+                200.0
+              ],
+              [
+                378,
+                200.0
+              ]
+            ],
+            "recipe_path": "assets/multiline_plane_2.slp",
+            "sha256": "c84a88a9293d3c21485422aa966c903f6451460a93252b3a11c8fe746b1f2955"
+          },
+          {
+            "id": "laser plane 3",
+            "vertices": [
+              [
+                42,
+                291.5
+              ],
+              [
+                184,
+                291.5
+              ],
+              [
+                233,
+                284.0
+              ],
+              [
+                378,
+                284.0
+              ]
+            ],
+            "recipe_path": "assets/multiline_plane_3.slp",
+            "sha256": "fe3a6109bf70466151fd62c71759a39a164b0f06bd8ef0f237064d178f30eaba"
+          }
+        ],
+        "half_width": 10
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "lines_2d",
+        "report",
+        "cloud",
+        "depth",
+        "lines_3d"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "stripes",
+      "input": "image"
+    }
+  ]
+}

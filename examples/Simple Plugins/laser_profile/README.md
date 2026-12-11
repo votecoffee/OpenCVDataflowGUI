@@ -9,11 +9,12 @@ project JSON files directly; testing and development material is in `dev`.
 | [guided_curve](<guided_curve/README.md>) | [full_curve.json](<guided_curve/full_curve.json>) |
 | [depth_sensitivity](<depth_sensitivity/README.md>) | [shallow.json](<depth_sensitivity/shallow.json>) · [depth_boundary.json](<depth_sensitivity/depth_boundary.json>) |
 | [parallel_replay](<parallel_replay/README.md>) | [complete.json](<parallel_replay/complete.json>) · [partial.json](<parallel_replay/partial.json>) |
-| [inspection](<inspection/README.md>) | [calibrated_step.json](<inspection/calibrated_step.json>) |
+| [inspection](<inspection/README.md>) | [Real WLI fitted stripes](<inspection/real_wli1.json>) · [Calibrated multiple lines](<inspection/calibrated_multiline.json>) |
 | [training](<training/README.md>) | [calibrated_step_trained.json](<training/calibrated_step_trained.json>), [calibrated_unavailable_trained.json](<training/calibrated_unavailable_trained.json>) |
 
-Calibrated step cases are generated metric controls. Real WLI images remain
-pixel-only; missing observations and availability failures are retained.
+The real WLI projects fit multiple visible stripes across each image in pixel
+coordinates. The generated calibrated cases also produce metric geometry and
+preserve missing observations.
 
 Use the block's Configuration popup to inspect or edit retained training. In
 `training`, prefer a `*_trained.json` project when you want the finished staged setup.

@@ -19,10 +19,10 @@ missing and rejected bins cannot acquire metric points through review.
 | [Entirely missing](../../inspection/calibrated_missing.json) | All-zero input control: 0/480 and no stale cloud. Original good calibration retained. |
 | [Geometry rejected](../../inspection/geometry_rejected.json) | Deliberately incorrect plane puts intersections behind the camera: accepted pixel peaks, no accepted metric samples/cloud. This is a labeled negative calibration control, not a new calibration estimate. |
 | [Graphics off](../../inspection/graphics_off.json) | Same numeric points/report; emitted overlay/chart absent and cloud colors omitted. Review-only images use frozen decisions. |
-| [Real WLI 1](../../inspection/real_wli1.json) | Fail: 72/120; pixel-only, input-ceiling rejection retained. |
-| [Real WLI 2](../../inspection/real_wli2.json) | Fail: 42/120; missing/ambiguous data retained. |
-| [Real WLI 3](../../inspection/real_wli3.json) | Fail: 2/120; clipping and poor reference agreement retained. |
-| [Real WLI 4](../../inspection/real_wli4.json) | Fail: 7/120; clipping and poor reference agreement retained. |
+| [Real WLI 1, original ROI](../execution/wli_1/project.json) | Fail: 72/120; pixel-only, input-ceiling rejection retained. |
+| [Real WLI 2, original ROI](../execution/wli_2/project.json) | Fail: 42/120; missing/ambiguous data retained. |
+| [Real WLI 3, original ROI](../execution/wli_3/project.json) | Fail: 2/120; clipping and poor reference agreement retained. |
+| [Real WLI 4, original ROI](../execution/wli_4/project.json) | Fail: 7/120; clipping and poor reference agreement retained. |
 
 All nine use the same **90% availability** gate. The existing models, learned stripe
 settings and ROI remain unchanged except the explicitly bad-plane control; graphics-off

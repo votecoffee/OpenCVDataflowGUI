@@ -389,6 +389,7 @@
         "folder": "inspection",
         "projects": [
           "calibrated_missing.json",
+          "calibrated_multiline.json",
           "calibrated_step.json",
           "calibrated_unavailable.json",
           "geometry_rejected.json",
