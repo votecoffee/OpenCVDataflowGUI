@@ -19,7 +19,7 @@ PIXEL_SEGMENTATION_TYPES = (
     "inspection.ocv_segment_image",
     "inspection.ocv_segment_parts",
 )
-PATH_WIDTH_TYPES = ("inspect.simple_path_width",)
+PATH_WIDTH_TYPES = ("inspect.simple_path_width", "inspect.simple_path_width_sections")
 REFERENCE_INSPECT_TYPES = ("inspect.simple_reference",)
 LOCATE_3D_TYPES = ("3d.simple_locate",)
 MEASURE_3D_TYPES = (

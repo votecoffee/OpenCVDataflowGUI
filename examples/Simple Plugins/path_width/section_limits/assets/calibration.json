@@ -1,0 +1,31 @@
+{
+  "model": "planar_homography_v1",
+  "pixel_to_physical": [
+    [
+      0.2,
+      0,
+      0
+    ],
+    [
+      0,
+      0.2,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "units": "mm",
+  "rms_error": 0.0,
+  "image_size": [
+    300,
+    104
+  ],
+  "origin_pixel": [
+    0.0,
+    0.0
+  ],
+  "plane_only": true
+}

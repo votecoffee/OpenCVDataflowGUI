@@ -398,6 +398,16 @@
     ],
     "path_width": [
       {
+        "folder": "section_limits",
+        "projects": [
+          "missing.json",
+          "narrow.json",
+          "nominal.json",
+          "physical.json",
+          "weld.json"
+        ]
+      },
+      {
         "folder": "waypoint_trace",
         "projects": [
           "loop_routes.json",

@@ -61,8 +61,8 @@ BUNDLES = {
         "eb989e4d4792864d04af728f99d0e1cc38acafd66867e60ed7e471a3e6c701a3",
     ),
     "opencv_simple_path_width": (
-        "opencv_simple_path_width-0.1.0.dev29-py3-none-any.whl",
-        "d2cb05c5c82f535f35072e8838b68f5d47355e7364e85b0e0cf2f99dc038e7d0",
+        "opencv_simple_path_width-0.1.0.dev30-py3-none-any.whl",
+        "a30205a5ac46e741d9e820bca93b9deb0d35a57bd649827a1ea45c3d3eb28834",
     ),
     "opencv_simple_reference_inspect": (
         "opencv_simple_reference_inspect-0.1.0.dev24-py3-none-any.whl",

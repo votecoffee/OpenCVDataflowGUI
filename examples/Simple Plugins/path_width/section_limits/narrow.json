@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load bead image",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "path": "assets/narrow.png",
+        "path_base": "project",
+        "color_format": "gray"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ]
+    },
+    {
+      "id": "width",
+      "type": "inspect.simple_path_width",
+      "name": "Measure bead",
+      "position": [
+        360,
+        0
+      ],
+      "parameters": {
+        "recipe_path": "assets/reference.spw",
+        "manifest_sha256": "875cbbc7184aff94ab99e655555a387ce63b1803bf4ce8abe702a9f94698c889"
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "measurements",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "sections",
+      "type": "inspect.simple_path_width_sections",
+      "name": "Review section widths",
+      "parameters": {
+        "sections": [
+          {
+            "name": "Entry bead",
+            "start": 0,
+            "end": 0.5,
+            "minimum": 9.0,
+            "maximum": 11.0
+          },
+          {
+            "name": "Main bead",
+            "start": 0.5,
+            "end": 1,
+            "minimum": 17.0,
+            "maximum": 19.0
+          }
+        ],
+        "units": "px",
+        "minimum_coverage": 0.95
+      },
+      "position": [
+        730,
+        0
+      ],
+      "exposed_inputs": [
+        "profile"
+      ],
+      "exposed_outputs": [
+        "report",
+        "failed_sections",
+        "chart"
+      ],
+      "thumbnail": true,
+      "preview_output": "chart"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "width",
+      "input": "image"
+    },
+    {
+      "source": "width",
+      "output": "measurements",
+      "target": "sections",
+      "input": "profile"
+    }
+  ]
+}
