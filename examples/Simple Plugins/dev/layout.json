@@ -194,6 +194,14 @@
     ],
     "deflectometry": [
       {
+        "folder": "repeatability",
+        "projects": [
+          "heldout_good.json",
+          "local_change.json",
+          "missing_coverage.json"
+        ]
+      },
+      {
         "folder": "inspection",
         "projects": [
           "analytic_change.json",

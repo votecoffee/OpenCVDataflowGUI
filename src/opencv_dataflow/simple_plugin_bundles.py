@@ -33,8 +33,8 @@ BUNDLES = {
         "b1825551022369562c8ee049a2ed1e6a77a061bd6484739c4bcb99320f70ff68",
     ),
     "opencv_simple_deflectometry": (
-        "opencv_simple_deflectometry-0.1.0.dev21-py3-none-any.whl",
-        "ae59476470c10cf0778918f1d5332316b7475fa2e0ef49bc7c6ed57719f0193c",
+        "opencv_simple_deflectometry-0.1.0.dev22-py3-none-any.whl",
+        "be02e7ebdc88c958b362a7985a39c4e145ade1596d7a875a47cbb6f35088a50e",
     ),
     "opencv_simple_foundation_pose": (
         "opencv_simple_foundation_pose-0.1.0.dev6-py3-none-any.whl",

@@ -1,0 +1,25 @@
+{
+  "schema": "simple_deflectometry_repeatability_study/v1",
+  "references": [
+    {
+      "recipe": "assets/good-1.sdef",
+      "sha256": "ad7a73de183452aebd4a7df7cdf5346a5eeb4f904421222e43986e617cdb905b"
+    },
+    {
+      "recipe": "assets/good-2.sdef",
+      "sha256": "741f7a544d30309306102983921ee7ecbf668427d13a352df43b21423525dbe6"
+    },
+    {
+      "recipe": "assets/good-3.sdef",
+      "sha256": "ef87624b304b9f65e70fd1178fa0788b95a01c0290dd9c9d66657c06c417f81f"
+    },
+    {
+      "recipe": "assets/good-4.sdef",
+      "sha256": "dc6c77fb54ee5c24dec76a989f75201356acea4ffba4cc43844cf824bdadb621"
+    },
+    {
+      "recipe": "assets/good-5.sdef",
+      "sha256": "a1ee6241c6574dae5bc99a71e23ac783079c94894f917b8ab13729c8fd841130"
+    }
+  ]
+}

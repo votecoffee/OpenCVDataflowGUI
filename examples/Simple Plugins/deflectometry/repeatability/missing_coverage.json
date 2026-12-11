@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "study",
+      "type": "image.simple_deflectometry_repeatability",
+      "name": "Learn Repeatability",
+      "parameters": {
+        "study_manifest": "study.json"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "model",
+        "support",
+        "spread",
+        "coverage",
+        "spread_view",
+        "report"
+      ],
+      "preview_output": "spread_view",
+      "thumbnail": true,
+      "node_size": "large"
+    },
+    {
+      "id": "capture",
+      "type": "input.simple_deflect_capture",
+      "name": "Held-out reflected capture",
+      "parameters": {
+        "capture_path": "assets/missing_coverage.sdef",
+        "sha256": "e93b6369e2f0785b9729a8fbe726683eff5c289c613c91b8c802a25a0a0496bb"
+      },
+      "position": [
+        0,
+        360
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "capture"
+      ],
+      "preview_output": "",
+      "thumbnail": false,
+      "node_size": "large"
+    },
+    {
+      "id": "inspect",
+      "type": "image.simple_deflectometry_repeatability_compare",
+      "name": "Check insufficient coverage",
+      "parameters": {},
+      "position": [
+        490,
+        0
+      ],
+      "exposed_outputs": [
+        "image",
+        "limit",
+        "changed_mask",
+        "coverage",
+        "status",
+        "changed_pixels",
+        "report",
+        "overlay",
+        "relative_view"
+      ],
+      "preview_output": "overlay",
+      "thumbnail": true,
+      "node_size": "large",
+      "exposed_inputs": [
+        "model",
+        "capture"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "source": "study",
+      "output": "model",
+      "target": "inspect",
+      "input": "model"
+    },
+    {
+      "source": "capture",
+      "output": "capture",
+      "target": "inspect",
+      "input": "capture"
+    }
+  ]
+}

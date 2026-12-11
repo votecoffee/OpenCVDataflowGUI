@@ -72,6 +72,8 @@ _PLUGIN_DISPLAY_TITLES = {
     "3d.simple_fringe_projector_response": "SimpleFringeScan · Projector Response",
     "3d.simple_fringe_projector_patterns": "SimpleFringeScan · Projector Patterns",
     "image.simple_deflectometry": "SimpleDeflectometry",
+    "image.simple_deflectometry_repeatability": "SimpleDeflectometry · Learn Repeatability",
+    "image.simple_deflectometry_repeatability_compare": "SimpleDeflectometry · Inspect Repeatability",
     "3d.simple_foundation_pose": "SimpleFoundationPose",
     "3d.simple_gdrnpp": "SimpleGDRNPP",
     "input.simple_jaw_example": "Recorded depth + supplied part poses",

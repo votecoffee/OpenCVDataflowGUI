@@ -50,6 +50,12 @@ SIMPLE_EXTRA_PROVIDERS = {
     "image.simple_deflectometry": ("opencv_simple_deflectometry", "dataflow", "Deflectometry"),
     "3d.simple_deflectometry_reflection": ("opencv_simple_deflectometry", "dataflow", "Deflectometry"),
     "image.simple_deflectometry_screen": ("opencv_simple_deflectometry", "dataflow", "Deflectometry"),
+    "image.simple_deflectometry_repeatability": (
+        "opencv_simple_deflectometry", "dataflow", "Deflectometry",
+    ),
+    "image.simple_deflectometry_repeatability_compare": (
+        "opencv_simple_deflectometry", "dataflow", "Deflectometry",
+    ),
     "3d.simple_foundation_pose": ("opencv_simple_foundation_pose", "dataflow", "Learned 3D pose"),
     "3d.simple_gdrnpp": ("opencv_simple_gdrnpp", "dataflow", "Learned 3D pose"),
     **dict.fromkeys(
