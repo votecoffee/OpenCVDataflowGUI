@@ -235,6 +235,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Separate independent parts in a point cloud](<custom tools/cloud_clustering/README.md>) | Finds three nine-point parts in an interleaved tray scan. The count and extent limits reject ten other rows. |
 | [Point-cloud outlier rejection](<custom tools/cloud_outlier_rejection/README.md>) | Both radius and statistical filters remove six labeled outliers and preserve the panel's 198 surface and edge points. |
 | [Separate touching point-cloud surfaces](<custom tools/cloud_region_growing/README.md>) | Compare one merged region with two distinct faces. The tighter curvature limit leaves ten seam samples unassigned. |
+| [Fit a plane and sphere through point-cloud clutter](<custom tools/cloud_model_fitting/README.md>) | Recovers 63 plane and 72 sphere inliers. Review metric coefficients, signed residuals and outlier rows. |
+| [Measure local point-cloud normals and curvature](<custom tools/cloud_surface_quality/README.md>) | Keeps 313 plane and sphere points, rejects eight unusable neighborhoods, and feeds aligned curvature into region growing. |
 | [ChArUco board](<opencv tools/charuco_board/README.md>) | Identify corners on a cropped target and recover the board pose. |
 | [ChArUco calibration validation](<opencv tools/validate_charuco_calibration/README.md>) | Check the fitted profile on a separate cropped board and identify the worst corner. |
 | [Wide-angle stereo](<opencv tools/wide_angle_stereo/README.md>) | Fit fisheye and omnidirectional rigs, rectify a held-out view pair and recover metric depth. |

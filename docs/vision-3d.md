@@ -566,6 +566,20 @@ available in Debug and Balanced.
   unassigned and cannot bridge regions. Labels, source row IDs, and both
   cloud subsets preserve source provenance. The pinned OpenCV 5 Python wheel
   uses the SciPy and NumPy fallback. [Touching-faces example](<../examples/custom tools/cloud_region_growing/README.md>)
+- **Fit point-cloud plane or sphere** uses seeded sample consensus and
+  refines the best model using its support. The block classifies the entire
+  scan at the selected metric tolerance and returns coefficients, signed
+  residuals, and source-row IDs for inliers and outliers. Cloud outputs
+  preserve source attributes and order. Sphere radius limits can constrain
+  the search. Degenerate or insufficiently supported fits report a failure
+  without emitting a model. [Plane and sphere example](<../examples/custom tools/cloud_model_fitting/README.md>)
+- **Measure point-cloud normals and curvature** uses bounded metric
+  neighborhoods and local covariance eigenvectors. It orients valid normals
+  toward or away from a viewpoint or uses a deterministic axis sign. It
+  reports sparse and ambiguous neighborhoods, supports an eigenvalue-gap
+  quality threshold, and passes curvature in the same row order as the
+  accepted cloud. Source diagnostics retain all row positions.
+  [Surface quality example](<../examples/custom tools/cloud_surface_quality/README.md>)
 - **Measure point cloud** reports bounds, extent, centroid and PCA axes.
 - **Register clouds by local features** estimates the source-to-target pose
   for partly overlapping metric clouds. It compares neighbor distances and

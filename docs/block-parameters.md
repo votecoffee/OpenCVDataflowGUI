@@ -303,6 +303,27 @@ Inputs: `cloud` (cloud).
 
 No configurable algorithm parameters.
 
+## Fit point-cloud plane or sphere (`3d.cloud_model_fit`)
+
+3D vision / Point clouds
+
+Inputs: `cloud` (cloud).
+
+Input `cloud` — Unorganized XYZ in meters or millimeters in a single named frame.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `model` | `"plane"` | `plane`, `sphere` Choose a plane or a sphere model. |
+| `inlier_tolerance_m` | `0.003` | Value must be a finite number between 1e-09 and 1e+12. Inclusive perpendicular or radial distance to the surface. |
+| `minimum_inliers` | `20` | Value must be a whole number between 3 and 1e+06. Smallest accepted support count across all input rows. |
+| `minimum_inlier_fraction` | `0.55` | Value must be a finite number between 0 and 1. Smallest accepted support fraction across all input rows. |
+| `minimum_sphere_radius_m` | `0.0` | Value must be a finite number between 0 and 1e+12. Smallest allowed sphere radius in meters. |
+| `maximum_sphere_radius_m` | `0.0` | Value must be a finite number between 0 and 1e+12. Largest allowed sphere radius in meters. Zero disables it. |
+| `maximum_fit_samples` | `4096` | Value must be a whole number between 3 and 16384. Limit rows used for sample consensus and refitting. |
+| `maximum_trials` | `192` | Value must be a whole number between 1 and 1024. Maximum random model hypotheses to try. |
+| `random_seed` | `0` | Value must be a whole number between 0 and 4.29497e+09. Seed for reproducible sample selection and hypothesis order. |
+| `max_input_points` | `250000` | Value must be a whole number between 3 and 1e+06. Maximum rows admitted for full-cloud classification. |
+
 ## Estimate point-cloud normals (`3d.cloud_normals`)
 
 3D vision / Surface matching
@@ -435,6 +456,24 @@ Input `cloud` — Original XYZ rows, optionally with measured colors, normals an
 | `seed` | `0` | Value must be a whole number between 0 and 4.29497e+09. Independent random seed for sampling or for the first farthest point. |
 | `minimum_spacing` | `0.0` | Value must be a finite number between 0 and 1e+39. Farthest mode stops below this distance in the cloud's units. |
 | `max_distance_evaluations` | `50000000` | Value must be a whole number between 1 and 2.5e+08. Farthest mode reports failure if it hits this work limit. |
+
+## Measure point-cloud normals and curvature (`3d.cloud_surface_quality`)
+
+3D vision / Point clouds
+
+Inputs: `cloud` (cloud).
+
+Input `cloud` — Unorganized XYZ in meters or millimeters with a named coordinate frame.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `radius_m` | `0.015` | Value must be a finite number between 1e-09 and 1e+12. Inclusive distance in meters for neighboring scan rows. |
+| `fit_neighbors` | `24` | Value must be a whole number between 3 and 128. Maximum nearest rows used for each local fit, including the center. |
+| `minimum_neighbors` | `3` | Value must be a whole number between 3 and 128. Minimum rows needed to attempt a local fit, including the center. |
+| `minimum_normal_quality` | `0.0` | Value must be a finite number between 0 and 1. Minimum normalized eigenvalue gap of an accepted normal. |
+| `orientation` | `"toward_viewpoint"` | `toward_viewpoint`, `away_from_viewpoint`, `canonical` Choose viewpoint-facing, viewpoint-away or canonical normal signs. |
+| `viewpoint_m` | `[0.0, 0.0, 0.0]` | XYZ viewpoint in meters in the input cloud's frame. |
+| `max_input_points` | `250000` | Value must be a whole number between 1 and 1e+06. Maximum number of rows admitted to the spatial index. |
 
 ## Transform point cloud (`3d.cloud_transform`)
 

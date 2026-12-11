@@ -658,11 +658,13 @@ def builtin_registry():
     from .cloud_clustering import ClusterPointCloud
     from .cloud_features import RegisterCloudFeatures
     from .cloud_io import CLOUD_IO_BLOCKS
+    from .cloud_model_fitting import FitCloudModel
     from .cloud_octree import QueryCloudOctree
     from .cloud_outliers import RejectCloudOutliers
     from .cloud_projection import ProjectCloudVisibility
     from .cloud_region_growing import GrowCloudRegions
     from .cloud_sampling import SampleCloud
+    from .cloud_surface_quality import MeasureCloudSurfaceQuality
     from .cloud_tools import CLOUD_BLOCKS
     from .cluster_models import CLUSTER_MODEL_BLOCKS
     from .clustering import KMeansImage, KMeansSamples
@@ -1402,6 +1404,8 @@ def builtin_registry():
         RejectCloudOutliers,
         ClusterPointCloud,
         GrowCloudRegions,
+        FitCloudModel,
+        MeasureCloudSurfaceQuality,
         ProjectCloudVisibility,
         *VISION3D_MODULE_BLOCKS,
         *PTCLOUD3D_BLOCKS,

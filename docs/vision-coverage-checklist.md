@@ -16,9 +16,9 @@ native calls or graph blocks implement it.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
-| 3. 3D imagery and point clouds | 84 | 13 | 34 | 131 | 64.1% |
+| 3. 3D imagery and point clouds | 86 | 12 | 33 | 131 | 65.6% |
 | 4. Selected contrib | 20 | 3 | 79 | 102 | 19.6% |
-| **Overall** | 341 | 16 | 113 | 470 | 72.6% |
+| **Overall** | 343 | 15 | 112 | 470 | 73.0% |
 
 <!-- coverage-summary:end -->
 
@@ -511,8 +511,8 @@ fixture or result needed to close the item.
 | S3-80 | Radius and statistical cloud outlier rejection | Bounded cKDTree queries and local neighbor statistics | Complete | `3d.cloud_outlier` reports density settings, original kept and removed row IDs, and metric thresholds. The [folded-panel example](<../examples/custom tools/cloud_outlier_rejection/README.md>) removes six labeled outliers and retains all 198 surface and edge points using both methods. |
 | S3-81 | Euclidean cloud clustering | Radius-neighbor connected components in XYZ | Complete | `3d.cloud_cluster` separates three known parts in the [tray PLY](<../examples/custom tools/cloud_clustering/README.md>), rejects one group by point count and one by extent, and preserves scan row IDs and point attributes. Work budgets are checked before publishing labels. |
 | S3-82 | Normal-based cloud region growing | Radius adjacency, unsigned normals and local PCA curvature | Complete | `3d.cloud_region_grow` uses a bounded fallback in the pinned wheel. The [touching-faces example](<../examples/custom tools/cloud_region_growing/README.md>) separates two touching faces by normal angle and leaves ten seam rows unassigned when curvature is limited. Stable labels and result regions retain source IDs. |
-| S3-83 | Robust plane and sphere fitting on unorganized clouds | SACSegmentation RANSAC models or equivalent fitting | Planned | Fit known metric planes and spheres amid outliers and report coefficients, inliers, residuals, and failed degeneracy. The pinned wheel lacks the native class. |
-| S3-84 | Local cloud curvature and normal quality | normalEstimate or equivalent neighbor PCA | Partial | 3d.cloud_normals estimates normals. Verify curvature, invalid neighborhoods and normal orientation on planes and spheres. Use a validated fallback on the pinned wheel. |
+| S3-83 | Robust plane and sphere fitting on unorganized clouds | Bounded RANSAC with metric residuals and refinement | Complete | `3d.cloud_model_fit` recovers known coefficients and every labeled inlier from the [plane and sphere scans](<../examples/custom tools/cloud_model_fitting/README.md>). Degenerate samples and insufficient support withhold model outputs. The pinned wheel uses a NumPy and SciPy fallback. |
+| S3-84 | Local cloud curvature and normal quality | Bounded neighborhood PCA, orientation and quality diagnostics | Complete | `3d.cloud_surface_quality` measures plane and sphere curvature, validates normal orientation, and rejects sparse or ambiguous neighborhoods. The [surface-scan example](<../examples/custom tools/cloud_surface_quality/README.md>) feeds the accepted cloud and aligned curvature into region growing. |
 | S3-85 | Native OBJ point-cloud interchange | loadPointCloud and savePointCloud | Partial | input.cloud and output.cloud support PLY and PCD. Qualify the native OBJ path with aligned XYZ, normal and color fields and compare PLY behavior with the current path. |
 | S3-86 | Triangle mesh interchange | loadMesh and saveMesh | Complete | input.mesh and output.mesh_ply round-trip bounded triangulated OBJ/PLY, optional vertex attributes, units and frame. Verify native interoperability, index bounds and supported layouts. 3d.mesh_vertices exposes the same XYZ rows as a typed cloud. |
 | S3-87 | Project a mesh to color and depth images | triangleRasterize, triangleRasterizeColor, triangleRasterizeDepth | Planned | Rasterize known overlapping triangles with near/far clipping and culling. Verify camera convention, metric depth, colors and masks. |
