@@ -95,5 +95,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Measure a broken grid with Hough lines](hough_broken_grid/README.md) | Compare polar peaks with finite segments across short and long gaps. |
 | [Resolve closely spaced circle centers](hough_circle_spacing/README.md) | Compare 10- and 30-pixel spacing limits on the same circle pair. |
 | [Visualize the direction of circular grooves](texture_flow_grooves/README.md) | Compare local tangents and normals around a grooved surface. |
+| [Compare DIS spatial and temporal propagation](dis_propagation/README.md) | Review two moving lanes as one reverses, with both propagation modes and an unseeded baseline. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

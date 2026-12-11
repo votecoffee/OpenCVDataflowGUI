@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "DIS propagation on two moving lanes",
+      "position": [
+        0,
+        -360
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV dis_opt_flow.py (Apache-2.0). The clip is synthetic (MIT). Run All and compare frames 4 and 5. The upper lane reverses at frame 5.",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "video",
+      "type": "input.video_file",
+      "name": "Replay two independently moving lanes",
+      "position": [
+        0,
+        210
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/two_lanes.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "baseline",
+      "type": "sequence.dis",
+      "name": "DIS without propagation",
+      "position": [
+        340,
+        0
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "warmup": 2,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0,
+        "visual_max_motion": 4.0,
+        "consistency_tolerance": 0.0,
+        "preset": "medium",
+        "initial_flow": "none",
+        "finest_scale": -1,
+        "coarsest_scale": -1,
+        "patch_size": 0,
+        "patch_stride": 0,
+        "gradient_iterations": 0,
+        "mean_normalization": true,
+        "spatial_propagation": false,
+        "refinement_iterations": -1,
+        "refinement_alpha": 20.0,
+        "refinement_delta": 5.0,
+        "refinement_gamma": 10.0,
+        "refinement_epsilon": 0.01
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "flow",
+        "visualization"
+      ],
+      "thumbnail": true,
+      "preview_output": "visualization"
+    },
+    {
+      "id": "spatial",
+      "type": "sequence.dis",
+      "name": "DIS with spatial propagation",
+      "position": [
+        340,
+        265
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "warmup": 2,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0,
+        "visual_max_motion": 4.0,
+        "consistency_tolerance": 0.0,
+        "preset": "medium",
+        "initial_flow": "none",
+        "finest_scale": -1,
+        "coarsest_scale": -1,
+        "patch_size": 0,
+        "patch_stride": 0,
+        "gradient_iterations": 0,
+        "mean_normalization": true,
+        "spatial_propagation": true,
+        "refinement_iterations": -1,
+        "refinement_alpha": 20.0,
+        "refinement_delta": 5.0,
+        "refinement_gamma": 10.0,
+        "refinement_epsilon": 0.01
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "flow",
+        "visualization"
+      ],
+      "thumbnail": true,
+      "preview_output": "visualization"
+    },
+    {
+      "id": "temporal",
+      "type": "sequence.dis",
+      "name": "DIS with advected previous flow",
+      "position": [
+        340,
+        530
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "warmup": 2,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0,
+        "visual_max_motion": 4.0,
+        "consistency_tolerance": 0.0,
+        "preset": "medium",
+        "initial_flow": "advected_previous",
+        "finest_scale": -1,
+        "coarsest_scale": -1,
+        "patch_size": 0,
+        "patch_stride": 0,
+        "gradient_iterations": 0,
+        "mean_normalization": true,
+        "spatial_propagation": false,
+        "refinement_iterations": -1,
+        "refinement_alpha": 20.0,
+        "refinement_delta": 5.0,
+        "refinement_gamma": 10.0,
+        "refinement_epsilon": 0.01
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "flow",
+        "visualization"
+      ],
+      "thumbnail": true,
+      "preview_output": "visualization"
+    },
+    {
+      "id": "top",
+      "type": "cv.join_images",
+      "name": "Input and unseeded DIS",
+      "position": [
+        690,
+        75
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 40
+      },
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "bottom",
+      "type": "cv.join_images",
+      "name": "Spatial and temporal propagation",
+      "position": [
+        690,
+        440
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 40
+      },
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare all four panels",
+      "position": [
+        1040,
+        250
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "direction": "vertical",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 40
+      },
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the comparison for each frame",
+      "position": [
+        1400,
+        250
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "priority": 10
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "video",
+      "output": "image",
+      "target": "baseline",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "spatial",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "temporal",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "top",
+      "input": "image_a"
+    },
+    {
+      "source": "baseline",
+      "output": "visualization",
+      "target": "top",
+      "input": "image_b"
+    },
+    {
+      "source": "spatial",
+      "output": "visualization",
+      "target": "bottom",
+      "input": "image_a"
+    },
+    {
+      "source": "temporal",
+      "output": "visualization",
+      "target": "bottom",
+      "input": "image_b"
+    },
+    {
+      "source": "top",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "bottom",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

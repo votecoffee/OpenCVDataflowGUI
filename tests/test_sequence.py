@@ -188,13 +188,14 @@ def test_dense_flow_direction_metadata_and_selection(initial, gaussian):
     assert not np.any(out["flow"].vectors[mask == 0])
 
 
-def test_dis_uses_native_settings_and_unmasked_warm_start():
+@pytest.mark.parametrize("initial_flow", ["previous", "advected_previous"])
+def test_dis_uses_native_settings_and_unmasked_warm_start(initial_flow):
     block = make(
         "dis", preset="medium", finest_scale=0, coarsest_scale=1,
         patch_size=12, patch_stride=5, gradient_iterations=18,
         mean_normalization=False, spatial_propagation=False,
         refinement_iterations=2, refinement_alpha=15.0, refinement_delta=3.0,
-        refinement_gamma=8.0, refinement_epsilon=0.02, initial_flow="previous", max_gap_ms=0,
+        refinement_gamma=8.0, refinement_epsilon=0.02, initial_flow=initial_flow, max_gap_ms=0,
     )
     native = cv2.DISOpticalFlow.create(cv2.DISOpticalFlow_PRESET_MEDIUM)
     native.setFinestScale(0)
@@ -226,8 +227,15 @@ def test_dis_uses_native_settings_and_unmasked_warm_start():
     assert out["visualization"].shape == (*image.shape, 3)
 
     third = frame(block, again)["flow"].vectors
-    np.testing.assert_allclose(third, native.calc(moved, again, expected), atol=1e-5)
+    seed = expected.copy()
+    if initial_flow == "advected_previous":
+        y, x = np.indices(image.shape, dtype=np.float32)
+        seed = cv2.remap(expected, x - expected[..., 0], y - expected[..., 1], cv2.INTER_LINEAR)
+        assert not np.array_equal(seed, expected)
+    np.testing.assert_allclose(third, native.calc(moved, again, seed), atol=1e-5)
     assert frame(block, image, reset=True)["flow"] is NO_VALUE
+    unseeded = frame(block, moved)["flow"].vectors
+    np.testing.assert_allclose(unseeded, expected, atol=1e-5)
 
 
 @pytest.mark.parametrize(

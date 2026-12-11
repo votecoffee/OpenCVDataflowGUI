@@ -243,9 +243,19 @@ class _DenseFlowSequence(SequenceBlock, ABC):
                 "Flow consistency is limited to 16,777,216 pixels and 32,766 per axis",
                 "consistency_tolerance",
             )
-        warm_start = p.get("initial_flow") == "previous"
+        initial_mode = p.get("initial_flow")
+        warm_start = initial_mode in ("previous", "advected_previous")
         initial = state.get("flow") if warm_start else None
-        flow, support = calculate(previous, gray, None if initial is None else initial.copy())
+        if initial is not None:
+            if initial_mode == "advected_previous":
+                # Approximate the prior field on this pair's reference grid with a backward sample.
+                map_xy = -initial
+                map_xy[..., 0] += np.arange(gray.shape[1], dtype=np.float32)
+                map_xy[..., 1] += np.arange(gray.shape[0], dtype=np.float32)[:, None]
+                initial = cv2.remap(initial, map_xy, None, cv2.INTER_LINEAR)
+            else:
+                initial = initial.copy()
+        flow, support = calculate(previous, gray, initial)
         if not np.isfinite(flow).all():
             raise ValueError("Optical flow produced nonfinite vectors")
         state["flow"] = flow.copy() if warm_start else None
@@ -371,7 +381,7 @@ class DISSequence(_DenseFlowSequence):
     parameter_choices = {
         **SEQUENCE_CHOICES,
         "preset": tuple(presets),
-        "initial_flow": ("none", "previous"),
+        "initial_flow": ("none", "previous", "advected_previous"),
     }
     parameter_ranges = {
         **_DenseFlowSequence.parameter_ranges,
@@ -390,7 +400,10 @@ class DISSequence(_DenseFlowSequence):
     parameter_help = {
         **_DenseFlowSequence.parameter_help,
         "preset": "OpenCV preset for the search and refinement defaults.",
-        "initial_flow": "Previous reuses the preceding unmasked vectors as the initial estimate.",
+        "initial_flow": (
+            "Previous reuses the preceding unmasked vectors at the same pixel coordinates. "
+            "Advected previous carries them into the next pair's reference grid first."
+        ),
         "visual_max_motion": "Pixels mapped to full brightness. Vectors retain pixel units.",
         "finest_scale": "-1 uses the preset, reduced for small images. Zero uses full resolution.",
         "coarsest_scale": "-1 selects the coarsest level that fits the input and OpenCV limits.",
@@ -422,6 +435,11 @@ class DISSequence(_DenseFlowSequence):
 
     def flow_calculator(self, shape):
         p = self.parameters
+        if p["initial_flow"] == "advected_previous" and max(shape) >= 32767:
+            raise ValidationError(
+                "Advected previous flow requires at most 32,766 pixels per axis",
+                "initial_flow",
+            )
         solver = cv2.DISOpticalFlow.create(self.presets[p["preset"]])
         patch = int(p["patch_size"]) or solver.getPatchSize()
         if min(shape) < patch or max(shape) < 2 * patch:

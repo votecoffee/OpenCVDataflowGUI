@@ -1,0 +1,49 @@
+{
+  "size": [
+    192,
+    144
+  ],
+  "convention": "Frame indices are zero based. Positive dx points right.",
+  "lanes": [
+    {
+      "name": "upper",
+      "core_xywh": [
+        32,
+        14,
+        128,
+        44
+      ],
+      "absolute_dx": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        9,
+        6,
+        3,
+        0
+      ]
+    },
+    {
+      "name": "lower",
+      "core_xywh": [
+        32,
+        86,
+        128,
+        44
+      ],
+      "absolute_dx": [
+        0,
+        -2,
+        -4,
+        -6,
+        -8,
+        -10,
+        -12,
+        -14,
+        -16
+      ]
+    }
+  ]
+}
