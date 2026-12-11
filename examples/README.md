@@ -348,6 +348,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Fast line detection](<opencv tools/fast_line_detection/README.md>) | Measure straight edges from intensity or a Canny map and sort the line collection by length. |
 | [Compact binary descriptors](<opencv tools/compact_binary_descriptors/README.md>) | Compute BRIEF and FREAK on shared keypoints and check Hamming matches against a known translation. |
 | [DAISY descriptors](<opencv tools/daisy_descriptors/README.md>) | Sample a gradient descriptor grid and check all L2 matches against a known image shift. |
+| [Dual TV-L1 optical flow](<opencv tools/dual_tvl1_flow/README.md>) | Replay a moving patch and compare displacement and consistency with Farneback. |
+| [DeepFlow optical flow](<opencv tools/deepflow/README.md>) | Replay a moving patch and compare the agreement mask with a rendered occlusion. |
 | [Extended inpainting](<opencv tools/extended_inpainting/README.md>) | Compare frequency and patch repairs of a marked defect on a known periodic surface. |
 | [DCT denoising](<opencv tools/dct_denoising/README.md>) | Compare whole-frame and region-limited noise reduction against a clean target. |
 | [Guided edge-preserving filter](<opencv tools/guided_filter/README.md>) | Smooth a noisy image while preserving its main intensity edge. |

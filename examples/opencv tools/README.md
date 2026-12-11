@@ -42,6 +42,10 @@ and four passes on a textured plate with a cutout.
 
 [DAISY descriptors](daisy_descriptors/README.md) match two regular grids against a known translation and verify every pair.
 
+[Dual TV-L1 flow](dual_tvl1_flow/README.md) compares consecutive-frame displacement and round-trip consistency against Farneback.
+
+[DeepFlow](deepflow/README.md) measures a moving textured patch and compares visible and hidden points against independent occlusion labels.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 

@@ -1010,7 +1010,7 @@ P2	method	cv2.optflow.DualTVL1OpticalFlow.setScalesNumber	no static reference	-
 P2	method	cv2.optflow.DualTVL1OpticalFlow.setScaleStep	method name only	-
 P2	method	cv2.optflow.DualTVL1OpticalFlow.setTau	no static reference	-
 P2	method	cv2.optflow.DualTVL1OpticalFlow.setTheta	no static reference	-
-P2	method	cv2.optflow.DualTVL1OpticalFlow.setUseInitialFlow	no static reference	-
+P2	method	cv2.optflow.DualTVL1OpticalFlow.setUseInitialFlow	method name only	-
 P2	method	cv2.optflow.DualTVL1OpticalFlow.setWarpingsNumber	no static reference	-
 P2	function	cv2.optflow.DualTVL1OpticalFlow_create	no static reference	-
 P2	class	cv2.optflow.GPCDetails	no static reference	-
