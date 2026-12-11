@@ -251,6 +251,7 @@ BINDINGS = {
     "cv.decode_image": "imdecode imdecodeWithMetadata",
     "cv.decolor": "decolor",
     "cv.warp_flow": "remap",
+    "cv.draw_flow": "arrowedLine polylines cvtColor",
     "input.flow_file": "readOpticalFlow",
     "output.flow_file": "writeOpticalFlow",
     "cv.demosaic_bayer": "demosaicing",

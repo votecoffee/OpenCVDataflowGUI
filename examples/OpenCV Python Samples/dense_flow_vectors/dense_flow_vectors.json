@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "See dense flow across a shearing target",
+      "position": [
+        0,
+        -285
+      ],
+      "node_size": "large",
+      "description": "Adapted from OpenCV opt_flow.py (Apache-2.0). The video is synthetic (MIT). Motion pauses on frame 4 and reverses on frame 5. The bottom moves faster than the top.",
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "video",
+      "type": "input.video_file",
+      "name": "Replay the shearing target",
+      "position": [
+        0,
+        180
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "path": "assets/shearing_target.avi",
+        "path_base": "project",
+        "backend": "auto",
+        "start_frame": 0,
+        "end_frame": -1,
+        "stride": 1,
+        "repeat": "stop",
+        "frame_ticket": true,
+        "color_format": "bgr",
+        "pixel_depth": "uint8"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "flow",
+      "type": "sequence.farneback",
+      "name": "Estimate dense Farneback motion",
+      "position": [
+        325,
+        170
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "warmup": 2,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0,
+        "visual_max_motion": 4.5,
+        "consistency_tolerance": 0.8,
+        "pyramid_scale": 0.5,
+        "levels": 3,
+        "window": 15,
+        "iterations": 3,
+        "poly_n": "5",
+        "poly_sigma": 1.2,
+        "gaussian_window": false,
+        "initial_flow": "none"
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "flow",
+        "visualization",
+        "consistency_mask"
+      ],
+      "thumbnail": true,
+      "preview_output": "visualization"
+    },
+    {
+      "id": "glyphs",
+      "type": "cv.draw_flow",
+      "name": "Show supported motion arrows",
+      "position": [
+        665,
+        0
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "step": 16,
+        "scale": 4.0,
+        "minimum_motion": 0.25,
+        "maximum_motion": 4096.0,
+        "max_vectors": 2048,
+        "style": "arrow",
+        "color_mode": "yellow",
+        "thickness": 1
+      },
+      "exposed_inputs": [
+        "image",
+        "flow",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "overlay",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "aligned",
+      "type": "cv.warp_flow",
+      "name": "Align the current frame to the previous grid",
+      "position": [
+        665,
+        340
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "direction": "target_to_source",
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0,
+        "invalid_fill": "constant",
+        "consistency": "if_connected",
+        "consistency_tolerance": 1.0,
+        "maximum_motion": 4096.0,
+        "inverse_iterations": 12,
+        "inverse_tolerance": 0.1,
+        "maximum_work": 64000000,
+        "minimum_coverage": 0.0
+      },
+      "exposed_inputs": [
+        "image",
+        "flow",
+        "flow_support"
+      ],
+      "exposed_outputs": [
+        "image",
+        "coverage",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "top",
+      "type": "cv.join_images",
+      "name": "Source and motion arrows",
+      "position": [
+        1010,
+        0
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 38
+      },
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "bottom",
+      "type": "cv.join_images",
+      "name": "HSV and aligned frame",
+      "position": [
+        1010,
+        340
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 38
+      },
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "compare",
+      "type": "cv.join_images",
+      "name": "Four views of the same ticket",
+      "position": [
+        1360,
+        170
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "direction": "vertical",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 6,
+        "fill_value": 38
+      },
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show motion comparison in the filmstrip",
+      "position": [
+        1730,
+        170
+      ],
+      "node_size": "large",
+      "description": "",
+      "parameters": {
+        "priority": 0
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "video",
+      "output": "image",
+      "target": "flow",
+      "input": "image"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "glyphs",
+      "input": "image"
+    },
+    {
+      "source": "flow",
+      "output": "flow",
+      "target": "glyphs",
+      "input": "flow"
+    },
+    {
+      "source": "flow",
+      "output": "consistency_mask",
+      "target": "glyphs",
+      "input": "mask"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "aligned",
+      "input": "image"
+    },
+    {
+      "source": "flow",
+      "output": "flow",
+      "target": "aligned",
+      "input": "flow"
+    },
+    {
+      "source": "flow",
+      "output": "consistency_mask",
+      "target": "aligned",
+      "input": "flow_support"
+    },
+    {
+      "source": "video",
+      "output": "image",
+      "target": "top",
+      "input": "image_a"
+    },
+    {
+      "source": "glyphs",
+      "output": "overlay",
+      "target": "top",
+      "input": "image_b"
+    },
+    {
+      "source": "flow",
+      "output": "visualization",
+      "target": "bottom",
+      "input": "image_a"
+    },
+    {
+      "source": "aligned",
+      "output": "image",
+      "target": "bottom",
+      "input": "image_b"
+    },
+    {
+      "source": "top",
+      "output": "image",
+      "target": "compare",
+      "input": "image_a"
+    },
+    {
+      "source": "bottom",
+      "output": "image",
+      "target": "compare",
+      "input": "image_b"
+    },
+    {
+      "source": "compare",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

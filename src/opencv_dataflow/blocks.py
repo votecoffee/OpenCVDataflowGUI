@@ -723,6 +723,7 @@ def builtin_registry():
     from .flow_files import SaveFlowFile
     from .flow_refinement import RefineDenseFlow
     from .flow_warp import LoadFlowFile, WarpDenseFlow
+    from .flow_glyphs import DrawDenseFlow
     from .focus import MeasureFocus
     from .focus_stacking import FocusStack
     from .foreground_debounce import ForegroundDebounce
@@ -1143,6 +1144,7 @@ def builtin_registry():
         LoadFlowFile,
         SaveFlowFile,
         WarpDenseFlow,
+        DrawDenseFlow,
         AddImageNoise,
         DistortImageFixture,
         ColorizeScalar,

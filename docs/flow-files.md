@@ -77,6 +77,15 @@ connected and reports which images were checked. Bare fields retain their existi
 explicit-direction/size-only behavior. The caller must still select the intended
 pair and direction for unassociated files.
 
+**Draw dense flow vectors** (`cv.draw_flow`) draws signed arrows or lines on
+the field's index image. For an associated flow file, use Source for a
+source-to-target field and Target for a target-to-source field. The block
+checks the selected endpoint against the manifest. For a live sequence,
+provide the corresponding full raster or crop. A support mask or region
+filters the arrow origins. The overlay is a color preview, and the optional
+**Result graphics** connector exposes the reusable geometry. See the
+[shearing-target comparison](<../examples/OpenCV Python Samples/dense_flow_vectors/README.md>).
+
 Fingerprints establish byte-level image/grid identity. They do not prove camera
 identity, unique acquisition time, physical calibration, visibility or estimated
 motion accuracy; identical captures can share a fingerprint. Metadata is strict

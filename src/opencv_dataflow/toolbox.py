@@ -107,7 +107,7 @@ IMPLEMENTATION_MODULES = {
     "planar_pose scene_scale sparse_multiview translation_registration triangulation voronoi",
     "video": (
         "background_reference color_tracking ecc_registration flow_files flow_refinement "
-        "flow_warp frame_interpolation "
+        "flow_warp flow_glyphs frame_interpolation "
         "mil_tracking motion_trajectory motion_trajectory_io neighbor_restoration scanline_motion "
         "stabilization_fill "
         "image_correlation image_tracking tracking_appearance refresh_tracking "

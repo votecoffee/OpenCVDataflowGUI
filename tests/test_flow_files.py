@@ -13,6 +13,7 @@ from opencv_dataflow.block_xml import save_block_xml
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
 from opencv_dataflow.flow_files import MAX_PIXELS, LoadFlowFile, SaveFlowFile, publication
+from opencv_dataflow.flow_glyphs import DrawDenseFlow
 from opencv_dataflow.images import ImageArray
 from opencv_dataflow.payloads import NO_VALUE, ValuePacket, frame
 from opencv_dataflow.project_xml import read_block_xml
@@ -106,6 +107,19 @@ def test_reload_rebinds_new_roots_but_never_restores_old_tickets(tmp_path, sampl
     loaded = execute(reader, {"source": source, "target": target})
     assert loaded.payloads["flow"]["spatial"]["root_id"] == "reopened-source"
     assert ticket_key(loaded.payloads["flow"]["ticket"]) != ticket_key(ticket)
+
+
+@pytest.mark.parametrize("direction", ["source_to_target", "target_to_source"])
+def test_flow_drawing_requires_the_manifest_index_image(tmp_path, samples, direction):
+    source, target, vectors = samples
+    _, saved = save(tmp_path, vectors, source, target, direction=direction)
+    loaded = execute(LoadFlowFile(parameters={"path": saved.outputs["path"]}), {})
+    visualizer = DrawDenseFlow(parameters={"step": 4})
+    preferred, other = (source, target) if direction == "source_to_target" else (target, source)
+    result = execute(visualizer, {"image": preferred, "flow": loaded.outputs["flow"]})
+    assert result.outputs["report"]["drawn_vectors"] > 0
+    assert visualizer.execute({"image": other, "flow": loaded.outputs["flow"]}) is None
+    assert "image content/type/encoding does not match its manifest" in visualizer.error
 
 
 @pytest.mark.parametrize(

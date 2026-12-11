@@ -1,0 +1,18 @@
+{
+  "size": [
+    208,
+    144
+  ],
+  "shift_multipliers": [
+    0,
+    1,
+    2,
+    3,
+    3,
+    2,
+    1
+  ],
+  "dx_per_step_top_px": 0.7,
+  "dx_per_step_bottom_px": 4.1,
+  "motion_model": "Horizontal shift varies linearly with row. Vertical shift is zero."
+}
