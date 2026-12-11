@@ -350,6 +350,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [DAISY descriptors](<opencv tools/daisy_descriptors/README.md>) | Sample a gradient descriptor grid and check all L2 matches against a known image shift. |
 | [Dual TV-L1 optical flow](<opencv tools/dual_tvl1_flow/README.md>) | Replay a moving patch and compare displacement and consistency with Farneback. |
 | [DeepFlow optical flow](<opencv tools/deepflow/README.md>) | Replay a moving patch and compare the agreement mask with a rendered occlusion. |
+| [Dense RLOF optical flow](<opencv tools/dense_rlof/README.md>) | Compare fixed and cross support on a translated color texture with round-trip diagnostics. |
+| [WeChat QR comparison](<opencv tools/wechat_qr/README.md>) | Compare tiny and low-contrast labels with standard QR, WeChat QR and optional pinned ONNX models. |
 | [Extended inpainting](<opencv tools/extended_inpainting/README.md>) | Compare frequency and patch repairs of a marked defect on a known periodic surface. |
 | [DCT denoising](<opencv tools/dct_denoising/README.md>) | Compare whole-frame and region-limited noise reduction against a clean target. |
 | [Guided edge-preserving filter](<opencv tools/guided_filter/README.md>) | Smooth a noisy image while preserving its main intensity edge. |

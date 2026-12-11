@@ -475,6 +475,10 @@ BINDINGS = {
         "QRCodeDetector QRCodeDetectorAruco GraphicalCodeDetector.detectAndDecode "
         "GraphicalCodeDetector.detectAndDecodeMulti QRCodeDetector.detectAndDecodeCurved"
     ),
+    "inspect.read_wechat_qr": (
+        "wechat_qrcode.WeChatQRCode wechat_qrcode.WeChatQRCode.detectAndDecode "
+        "wechat_qrcode.WeChatQRCode.setScaleFactor"
+    ),
     "inspect.refine_corners": "cornerSubPix",
     "inspect.sift": "SIFT_create Feature2D.detectAndCompute",
     "inspect.selective_search": "ximgproc.segmentation.createSelectiveSearchSegmentation",
@@ -514,6 +518,7 @@ BINDINGS = {
     "output.tiff_file": "imencodemulti",
     "output.video": "VideoWriter.open VideoWriter.write",
     "sequence.deepflow": "optflow.createOptFlow_DeepFlow DenseOpticalFlow.calc",
+    "sequence.dense_rlof": "optflow.calcOpticalFlowDenseRLOF optflow.RLOFOpticalFlowParameter",
     "sequence.dis": "DISOpticalFlow.create DenseOpticalFlow.calc",
     "sequence.dual_tvl1": "optflow.createOptFlow_DualTVL1 optflow.DualTVL1OpticalFlow_create DenseOpticalFlow.calc",
     "sequence.foreground_debounce": "connectedComponentsWithStats findContours moments",

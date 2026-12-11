@@ -969,6 +969,7 @@ def builtin_registry():
     from .selection_remap import RemapSelection, RemapSelectionPacked
     from .semantic_segmentation import DecodeSegmentation
     from .deepflow import DeepFlowSequence
+    from .dense_rlof import DenseRLOFSequence
     from .dual_tvl1_flow import DualTVL1Sequence
     from .sequence_tools import SEQUENCE_BLOCKS
     from .shadow_compensation import CompensateReferenceShadows
@@ -1041,6 +1042,7 @@ def builtin_registry():
     from .wide_pose import SolveWideAnglePose
     from .wide_stereo import CalibrateWideStereo
     from .white_balance import GrayWorldWhiteBalance
+    from .wechat_qr import ReadWeChatQR
     from .workplane import RectifyWorkplane
     from .xphoto_denoising import DctDenoise
     from .xphoto_inpainting import ExtendedInpaint
@@ -1262,6 +1264,7 @@ def builtin_registry():
         FitCircleArc,
         CompareEdgeMaps,
         *CODE_READER_BLOCKS,
+        ReadWeChatQR,
         EncodeQRCode,
         ReadQRAppend,
         ReadZXingBarcode,
@@ -1347,6 +1350,7 @@ def builtin_registry():
         *SEQUENCE_BLOCKS,
         DualTVL1Sequence,
         DeepFlowSequence,
+        DenseRLOFSequence,
         *SIMPLEITK_BLOCKS,
         ForegroundDebounce,
         StabilizeCameraMotion,

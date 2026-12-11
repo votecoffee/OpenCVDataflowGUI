@@ -47,6 +47,7 @@ OPENCV_MODULES = {
     "bgsegm": "Background and Foreground Segmentation",
     "videoio": "Video I/O",
     "objdetect": "Object Detection",
+    "wechat_qrcode": "WeChat QR Code Detection",
     "dnn": "Deep Neural Networks",
     "flann": "Clustering and Search",
     "photo": "Computational Photography",
@@ -121,6 +122,7 @@ IMPLEMENTATION_MODULES = {
         "video_time video_timing"
     ),
     "objdetect": "aruco_board_recovery aruco_dictionary aruco_markers charuco code_readers fiducial_targets qr_encoding qr_append",
+    "wechat_qrcode": "wechat_qr",
     "xobjdetect": "hog hog_detection cascade_detection",
     "dnn": "batch_inference detection_decode detection_fusion dnn_blocks dnn_profiling soft_nms "
     "tensor_comparison multiscale_super_resolution "
@@ -145,7 +147,7 @@ IMPLEMENTATION_MODULES = {
     "features": "native_lightglue native_index",
     "ximgproc": "fast_lines local_threshold region_proposals ridge_response superpixels",
     "xfeatures2d": "compact_descriptors daisy_descriptor",
-    "optflow": "deepflow dual_tvl1_flow",
+    "optflow": "deepflow dense_rlof dual_tvl1_flow",
 }
 BLOCK_MODULES = {
     "core": (

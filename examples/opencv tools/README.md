@@ -46,6 +46,10 @@ and four passes on a textured plate with a cutout.
 
 [DeepFlow](deepflow/README.md) measures a moving textured patch and compares visible and hidden points against independent occlusion labels.
 
+[Dense RLOF](dense_rlof/README.md) compares fixed and cross support on a known color-image translation.
+
+[WeChat QR](wechat_qr/README.md) compares standard QR, model-free WeChat and an optional pinned-model project on tiny and low-contrast labels.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 
