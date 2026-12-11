@@ -83,5 +83,6 @@ the upstream source and explains its substitute inputs and controls.
 | [Filter video with a Laplacian pyramid](laplacian_video_filtering/README.md) | Compare four detail and coarse gain settings on the same ticketed video frame. |
 | [Track two planar targets in a video](planar_target_tracking/README.md) | Track two taught outlines through perspective change, occlusion, loss, and reacquisition. |
 | [Compare two videos with PSNR and SSIM](paired_video_quality/README.md) | Pair recordings by frame index and measure SSIM by channel below 30 dB. |
+| [Select texture by grain direction](directional_texture/README.md) | Segment one grain orientation and reject crosshatching and flat patches. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.

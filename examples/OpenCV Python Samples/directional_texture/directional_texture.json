@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Select texture by grain direction",
+      "position": [
+        0,
+        -250
+      ],
+      "description": "Adapted from OpenCV's Anisotropic Image Segmentation tutorial (Apache-2.0). Image and probe truth are synthetic (MIT). Read the input by quadrants: target grain, opposite grain, crosshatch, flat.",
+      "parameters": {},
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Four texture probes",
+      "position": [
+        0,
+        80
+      ],
+      "description": "",
+      "parameters": {
+        "path": "assets/four_textures.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "tensor",
+      "type": "inspect.structure_tensor",
+      "name": "Find coherent grain direction",
+      "position": [
+        340,
+        80
+      ],
+      "description": "Average gradient energy over 52 \u00d7 52 pixels. The valid mask excludes weak or incoherent directions.",
+      "parameters": {
+        "block_size": 52,
+        "gradient_size": "3",
+        "border": "reflect_101",
+        "orientation_basis": "tangent",
+        "min_energy": 1e-06,
+        "min_coherence": 0.43,
+        "glyph_step": 16,
+        "glyph_length": 12.0,
+        "max_glyphs": 1000
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "orientation",
+        "valid",
+        "coherence",
+        "orientation_preview",
+        "measurements"
+      ],
+      "thumbnail": true,
+      "preview_output": "orientation_preview"
+    },
+    {
+      "id": "angle_band",
+      "type": "cv.in_range",
+      "name": "Keep tangent angles 123\u2013145\u00b0",
+      "position": [
+        680,
+        0
+      ],
+      "description": "The platform measures clockwise on the image grid. This is the tutorial's 35\u201357\u00b0 band in that convention.",
+      "parameters": {
+        "lower": [
+          123
+        ],
+        "upper": [
+          145
+        ]
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "selection",
+      "type": "cv.bitwise",
+      "name": "Keep only reliable directions",
+      "position": [
+        1030,
+        90
+      ],
+      "description": "Intersect the angular band with the tensor validity mask. A flat pixel has no direction even when the angle band includes zero.",
+      "parameters": {
+        "operation": "and"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "masked_pixels",
+      "type": "cv.apply_mask",
+      "name": "Retain selected source pixels",
+      "position": [
+        1360,
+        165
+      ],
+      "description": "",
+      "parameters": {},
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Original left, selected texture right",
+      "position": [
+        1680,
+        190
+      ],
+      "description": "",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 8,
+        "fill_value": 48
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review the selected patch",
+      "position": [
+        2000,
+        190
+      ],
+      "description": "",
+      "parameters": {
+        "priority": 0
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "tensor",
+      "input": "image"
+    },
+    {
+      "source": "tensor",
+      "output": "orientation",
+      "target": "angle_band",
+      "input": "image"
+    },
+    {
+      "source": "angle_band",
+      "output": "image",
+      "target": "selection",
+      "input": "image_a"
+    },
+    {
+      "source": "tensor",
+      "output": "valid",
+      "target": "selection",
+      "input": "image_b"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "masked_pixels",
+      "input": "image"
+    },
+    {
+      "source": "selection",
+      "output": "image",
+      "target": "masked_pixels",
+      "input": "mask"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "masked_pixels",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

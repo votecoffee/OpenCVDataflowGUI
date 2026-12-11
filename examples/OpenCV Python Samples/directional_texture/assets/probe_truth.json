@@ -1,0 +1,42 @@
+{
+  "selected grain": {
+    "rect_xywh": [
+      72,
+      72,
+      112,
+      112
+    ],
+    "tangent_clockwise_degrees": 134,
+    "expected_selected": true
+  },
+  "opposite grain": {
+    "rect_xywh": [
+      306,
+      72,
+      112,
+      112
+    ],
+    "tangent_clockwise_degrees": 44,
+    "expected_selected": false
+  },
+  "crosshatched": {
+    "rect_xywh": [
+      72,
+      306,
+      112,
+      112
+    ],
+    "tangent_clockwise_degrees": null,
+    "expected_selected": false
+  },
+  "flat": {
+    "rect_xywh": [
+      306,
+      306,
+      112,
+      112
+    ],
+    "tangent_clockwise_degrees": null,
+    "expected_selected": false
+  }
+}
