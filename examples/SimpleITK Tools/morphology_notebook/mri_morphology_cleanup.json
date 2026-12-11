@@ -1,0 +1,628 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Fill small gaps after seeded MRI growth",
+      "description": "Follows the cleanup section of SimpleITK Notebooks 30 (Apache-2.0). Uses modified SPL-PNL Brain Atlas crops from Brigham and Women's Hospital and the atlas contributors. The dataset license and hashes accompany the crops. Left filmstrip panel: before closing. Right: after closing.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "T1 MRI crop",
+      "parameters": {
+        "path": "../vector_region_growing_notebook/data/atlas_t1_crop.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        60
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Atlas labels",
+      "parameters": {
+        "path": "../vector_region_growing_notebook/data/atlas_labels_crop.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        525
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "grow",
+      "type": "sitk.region_grow",
+      "name": "Grow from the notebook seed",
+      "parameters": {
+        "method": "confidence_connected",
+        "seeds_xyz": [
+          [
+            24,
+            26,
+            20
+          ]
+        ],
+        "seed_space": "index",
+        "frame_id": "",
+        "lower": 0.0,
+        "upper": 255.0,
+        "connectivity": "face",
+        "radius_xyz": [
+          1
+        ],
+        "initial_radius": 1,
+        "iterations": 0,
+        "multiplier": 2.0,
+        "replace_value": 43,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        335,
+        190
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "count",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "close",
+      "type": "sitk.morphology",
+      "name": "Close gaps with a 3D ball",
+      "parameters": {
+        "foreground": "value",
+        "foreground_value": 43,
+        "mode": "binary",
+        "operation": "close",
+        "kernel_shape": "ball",
+        "radius_xyz": [
+          1,
+          1,
+          1
+        ],
+        "radius_units": "voxel",
+        "input_alignment": "same_ticket",
+        "binary_output_value": 43
+      },
+      "position": [
+        670,
+        415
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "components",
+      "type": "sitk.connected_components",
+      "name": "Count connected regions after closing",
+      "parameters": {
+        "foreground": "nonzero",
+        "foreground_value": 1,
+        "connectivity": "face",
+        "ordering": "size",
+        "minimum_samples": 1,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        1005,
+        785
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "count",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "window",
+      "type": "sitk.window",
+      "name": "Window T1 for review",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 800.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        335,
+        -155
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "mri_view",
+      "type": "sitk.to_opencv",
+      "name": "T1 slice through the seed",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 20,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        670,
+        -155
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "before_dice",
+      "type": "sitk.label_overlap",
+      "name": "Before closing vs atlas label 43",
+      "parameters": {
+        "label": 43,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1340,
+        1120
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "before_slice",
+      "type": "sitk.to_opencv",
+      "name": "Before closing on seed slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 20,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1005,
+        80
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "before_alpha",
+      "type": "cv.intensity_lut",
+      "name": "Stretch binary label for review",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.16862745098039217,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1340,
+        80
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "before_overlay",
+      "type": "cv.alpha_over",
+      "name": "Before closing on T1",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.54,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1675,
+        80
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "after_dice",
+      "type": "sitk.label_overlap",
+      "name": "After closing vs atlas label 43",
+      "parameters": {
+        "label": 43,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1340,
+        1435
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "after_slice",
+      "type": "sitk.to_opencv",
+      "name": "After closing on seed slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 20,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1005,
+        395
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "after_alpha",
+      "type": "cv.intensity_lut",
+      "name": "Stretch binary label for review",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.16862745098039217,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1340,
+        395
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "after_overlay",
+      "type": "cv.alpha_over",
+      "name": "After closing on T1",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.54,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1675,
+        395
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare before and after closing",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        2010,
+        235
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the comparison in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2345,
+        235
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "grow",
+      "input": "image"
+    },
+    {
+      "source": "grow",
+      "output": "image",
+      "target": "close",
+      "input": "image"
+    },
+    {
+      "source": "close",
+      "output": "image",
+      "target": "components",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "window",
+      "input": "image"
+    },
+    {
+      "source": "window",
+      "output": "image",
+      "target": "mri_view",
+      "input": "image"
+    },
+    {
+      "source": "grow",
+      "output": "image",
+      "target": "before_dice",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "before_dice",
+      "input": "reference"
+    },
+    {
+      "source": "grow",
+      "output": "image",
+      "target": "before_slice",
+      "input": "image"
+    },
+    {
+      "source": "before_slice",
+      "output": "image",
+      "target": "before_alpha",
+      "input": "image"
+    },
+    {
+      "source": "mri_view",
+      "output": "image",
+      "target": "before_overlay",
+      "input": "background"
+    },
+    {
+      "source": "before_alpha",
+      "output": "image",
+      "target": "before_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "before_alpha",
+      "output": "image",
+      "target": "before_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "close",
+      "output": "image",
+      "target": "after_dice",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "after_dice",
+      "input": "reference"
+    },
+    {
+      "source": "close",
+      "output": "image",
+      "target": "after_slice",
+      "input": "image"
+    },
+    {
+      "source": "after_slice",
+      "output": "image",
+      "target": "after_alpha",
+      "input": "image"
+    },
+    {
+      "source": "mri_view",
+      "output": "image",
+      "target": "after_overlay",
+      "input": "background"
+    },
+    {
+      "source": "after_alpha",
+      "output": "image",
+      "target": "after_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "after_alpha",
+      "output": "image",
+      "target": "after_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "before_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "after_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

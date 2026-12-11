@@ -137,6 +137,27 @@ Integral-valued floating label files are accepted only after checking every voxe
 for finite whole numbers. Turn off **Allow integral float** to require native
 integer label types. Fractional probability maps are rejected.
 
+## Morphology and connected components
+
+**Medical image morphology** operates on scalar 2D or 3D images. Choose
+**Erode**, **Dilate**, **Open** or **Close**, and a ball, box or cross.
+Set whole voxel radii for the native SimpleITK kernel. Choose **Physical**
+to sample a footprint using the measured spacing. Enter one radius for all
+axes or an XY/XYZ list in native order.
+
+**Binary** mode accepts any nonzero foreground or one selected value.
+**Binary output value** sets the foreground label in the UInt8 result.
+**Grayscale** mode keeps the source pixel type. At image borders the binary
+filter uses background and the grayscale filter extends edge values.
+A same-grid integer **Mask** limits where results are written after filtering.
+
+**Label medical connected components** uses face or full connectivity.
+Choose **Size** to place larger components first or **Scan** to keep their
+native order. **Minimum samples** drops smaller components. Its optional
+mask excludes zero samples before labeling. Check `count` for retained
+objects and `info` for count details and size per label.
+[Notebook 30 MRI cleanup](<../examples/SimpleITK Tools/morphology_notebook/README.md>).
+
 ## Grow medical regions from seed points
 
 Connect a scalar 2D or 3D medical image to **Grow medical regions from

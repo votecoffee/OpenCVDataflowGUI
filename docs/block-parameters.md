@@ -14202,6 +14202,23 @@ Input `fourth` — Optional fourth scalar channel, already registered to the fir
 | --- | --- | --- |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Always require the exact physical grid. Same ticket also compares known tickets. |
 
+## Label medical connected components (`sitk.connected_components`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `mask` (sitk, optional).
+
+Input `mask` — Optional integer mask. Zero-mask samples become background.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `foreground` | `"nonzero"` | `nonzero`, `value` Treat every nonzero sample or only the selected value as foreground. |
+| `foreground_value` | `1` | Value must be a finite number. Source sample value for single-value foreground selection. |
+| `connectivity` | `"face"` | `face`, `full` Face uses 4 or 6 neighbors. Full uses 8 or 26 neighbors. |
+| `ordering` | `"size"` | `size`, `scan` Relabel by descending component size or keep native scan order. |
+| `minimum_samples` | `1` | Value must be a whole number between 1 and 3.2e+07. Discard components with fewer pixels or voxels. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
+
 ## Build a medical edge speed image (`sitk.edge_speed`)
 
 Image processing / Segmentation
@@ -14302,6 +14319,26 @@ Inputs: `image` (sitk), `reference` (sitk).
 | `minimum_dice` | `0.0` | Value must be a finite number between 0 and 1. |
 | `geometry_tolerance` | `1e-06` | Value must be a finite number between 0 and 0.001. Absolute tolerance for spacing/origin/direction. No implicit registration or resampling is performed. |
 | `allow_integral_float` | `true` | Accept floating label files only when every voxel is finite and exactly a whole number. Probability maps are rejected. |
+
+## Medical image morphology (`sitk.morphology`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `mask` (sitk, optional).
+
+Input `mask` — Optional integer mask. Nonzero samples select where to write results.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `foreground` | `"nonzero"` | `nonzero`, `value` Treat every nonzero sample or only the selected value as foreground. |
+| `foreground_value` | `1` | Value must be a finite number. Source sample value for single-value foreground selection. |
+| `mode` | `"binary"` | `binary`, `grayscale` |
+| `operation` | `"open"` | `erode`, `dilate`, `open`, `close` |
+| `kernel_shape` | `"ball"` | `ball`, `box`, `cross` Ball, box or axis cross. |
+| `radius_xyz` | `[1]` | Radius along each native axis, or one radius for all axes. |
+| `radius_units` | `"voxel"` | `voxel`, `physical` Use whole voxel radii or sample a footprint in the source physical units. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
+| `binary_output_value` | `1` | Value must be a whole number between 1 and 255. UInt8 foreground value in the binary result. Background stays zero. |
 
 ## Medical N4 bias correction (`sitk.n4_bias_correction`)
 

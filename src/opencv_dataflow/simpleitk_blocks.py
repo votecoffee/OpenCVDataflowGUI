@@ -29,6 +29,7 @@ from .simpleitk_image import (
     to_opencv,
     validate_metadata,
 )
+from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_n4 import MedicalN4BiasCorrection
 from .simpleitk_watershed import MedicalWatershed, MedicalWatershedMarkers
 
@@ -557,6 +558,8 @@ SIMPLEITK_BLOCKS = (
     MedicalFastMarching,
     MedicalGeodesicContour,
     MedicalRegionGrow,
+    MedicalMorphology,
+    MedicalConnectedComponents,
     ComposeMedicalChannels,
     MedicalVectorConfidenceGrow,
     MedicalEdgeSpeed,

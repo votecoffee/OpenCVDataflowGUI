@@ -62,8 +62,9 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   The known-gain MRI replay compares two automatic mask strategies.
 - [ ] SI-21: Physical anisotropic/curvature diffusion, bilateral/median filtering
   and LoG/gradient/Laplacian tools with explicit spacing behavior.
-- [ ] SI-22: 3D binary/grayscale morphology and connected-component/relabel workflows,
-  including voxel radius vs physical radius and connectivity.
+- [x] SI-22: 2D/3D binary and grayscale morphology with voxel or physical radii,
+  plus connected-component labeling, size filtering and relabeling.
+  [Notebook 30 closing and component review](<../examples/SimpleITK Tools/morphology_notebook/README.md>).
 - [x] SI-23: [Seeded scalar region growing](<../examples/SimpleITK Tools/region_growing_notebook/README.md>)
   with connected threshold, neighborhood connected and confidence connected,
   voxel or physical seeds and expert-label overlap review.
