@@ -239,6 +239,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Separate independent parts in a point cloud](<custom tools/cloud_clustering/README.md>) | Finds three nine-point parts in an interleaved tray scan. The count and extent limits reject ten other rows. |
 | [Point-cloud outlier rejection](<custom tools/cloud_outlier_rejection/README.md>) | Both radius and statistical filters remove six labeled outliers and preserve the panel's 198 surface and edge points. |
 | [Tiled radius filtering](<custom tools/tiled_cloud_radius/README.md>) | Check cross-tile neighborhoods and export dense rows from a large binary PLY scan. |
+| [Recorded point-cloud sequence](<custom tools/recorded_cloud_sequence/README.md>) | Replay PLY, PCD and OBJ scans and verify timestamp provenance through batching and unbatching. |
 | [Separate touching point-cloud surfaces](<custom tools/cloud_region_growing/README.md>) | Compare one merged region with two distinct faces. The tighter curvature limit leaves ten seam samples unassigned. |
 | [Fit a plane and sphere through point-cloud clutter](<custom tools/cloud_model_fitting/README.md>) | Recovers 63 plane and 72 sphere inliers. Review metric coefficients, signed residuals and outlier rows. |
 | [Measure local point-cloud normals and curvature](<custom tools/cloud_surface_quality/README.md>) | Keeps 313 plane and sphere points, rejects eight unusable neighborhoods, and feeds aligned curvature into region growing. |
@@ -250,6 +251,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Compare organized PCD encodings](<custom tools/organized_pcd/README.md>) | Load the same 64 × 44 scan in ASCII and binary and inspect the preserved grid and missing pixels. |
 | [Keep gaps in an organized depth mesh](<custom tools/organized_depth_mesh/README.md>) | Mesh a stepped depth scan twice and see how a depth-jump limit controls bridging. |
 | [Measure a rotated point-cloud cuboid](<custom tools/oriented_cloud_extents/README.md>) | Compare PCA axes and a fixture reference for an 82 × 34 × 13 mm cuboid. The cube control shows when the PCA pose is withheld. |
+| [Virtual point-cloud sections](<custom tools/cloud_sections/README.md>) | Measure widths at two fixture-relative heights and verify a missing profile bin. |
 | [Trace point-cloud inspection attributes](<custom tools/cloud_inspection_attributes/README.md>) | Follow intensity, confidence and original source IDs through registered merge, filtering and voxel sampling. |
 | [ChArUco board](<opencv tools/charuco_board/README.md>) | Identify corners on a cropped target and recover the board pose. |
 | [ChArUco calibration validation](<opencv tools/validate_charuco_calibration/README.md>) | Check the fitted profile on a separate cropped board and identify the worst corner. |

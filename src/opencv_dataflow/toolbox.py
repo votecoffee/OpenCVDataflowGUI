@@ -242,6 +242,7 @@ _NATIVE_NAMES = {
     "3d.organized_planes": ("findPlanes", "plane coefficients", "depth labels", "foreground"),
     "3d.cloud_compare": ("dimensional comparison", "cloud deviation", "point to plane", "overlap"),
     "3d.cloud_oriented_extents": ("oriented bounding box", "PCA", "dimensions", "pose"),
+    "3d.cloud_section": ("cross section", "metric slab", "width profile"),
     "3d.estimate_matched_transform": (
         "estimateAffine3D", "estimateTranslation3D", "3D landmarks",
     ),
@@ -252,6 +253,7 @@ _NATIVE_NAMES = {
     "3d.mesh_texture": ("triangleRasterizeDepth", "UV", "texture atlas"),
     "input.cloud": ("obj", "ply", "pcd", "loadPointCloud"),
     "output.cloud": ("obj", "ply", "pcd", "savePointCloud"),
+    "input.cloud_recording": ("scan replay", "recording", "PLY", "PCD", "OBJ"),
     "input.cloud_tiled_radius": ("large scan", "tiled PLY", "radius neighbors"),
     "3d.backproject_depth_pixels": ("depthTo3dSparse", "sparse depth", "metric XYZ"),
     "3d.cloud_octree_query": ("octree", "nearest neighbors", "radius search"),

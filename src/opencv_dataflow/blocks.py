@@ -665,8 +665,10 @@ def builtin_registry():
     from .cloud_octree import QueryCloudOctree
     from .cloud_outliers import RejectCloudOutliers
     from .cloud_projection import ProjectCloudVisibility
+    from .cloud_recording import RecordedCloud
     from .cloud_region_growing import GrowCloudRegions
     from .cloud_sampling import SampleCloud
+    from .cloud_section import MeasureCloudSection
     from .cloud_surface_quality import MeasureCloudSurfaceQuality
     from .cloud_tiles import TiledCloudRadius
     from .cloud_tools import CLOUD_BLOCKS
@@ -1411,7 +1413,9 @@ def builtin_registry():
         SampleCloud,
         RegisterCloudFeatures,
         *CLOUD_IO_BLOCKS,
+        RecordedCloud,
         MeasureOrientedCloud,
+        MeasureCloudSection,
         MergeCloudScans,
         QueryCloudOctree,
         RejectCloudOutliers,

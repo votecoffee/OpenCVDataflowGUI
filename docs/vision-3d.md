@@ -518,6 +518,12 @@ Enable **Flyaround** to rotate continuously, and use **Yaw**, **Pitch**, and
 **Results → 3D point-cloud viewer…**. The previews use sampled points and are
 available in Debug and Balanced.
 
+- **Recorded point-cloud sequence** replays PLY, PCD or OBJ scans from a
+  manifest, one file per graph cycle. Each scan retains its original frame
+  and units, and its `recorded_cloud` payload contains the recorded clock,
+  integer nanosecond timestamp and file path. Batch serial entries collects
+  per-scan ticketed packets for grouped processing. Run All stops at EOF.
+  [Mixed-format replay example](<../examples/custom tools/recorded_cloud_sequence/README.md>)
 - **Filter point cloud** selects XYZ bounds and can also use an image mask or
   region when pixel correspondence remains available. Regions retain source
   image frame checks.
@@ -692,6 +698,20 @@ the pose. A symmetric or nearly symmetric fit returns a diagnostic report
 and may still be measured with a known reference rotation. Extents
 enclose the observed points along the chosen axes.
 [Oriented cloud example](<../examples/custom tools/oriented_cloud_extents/README.md>)
+
+**Measure point-cloud section** selects a slab parallel to XY, XZ, or YZ in
+the cloud frame or a connected fixture pose. Set the signed offset along
+the unused positive axis and the full thickness, both in meters. The first
+and second axes of the plane define U and V. Set the U interval and number
+of bins, with optional V limits.
+
+Each supported bin reports its observed V envelope, width, and the source
+points that set the extrema. Empty or undersampled bins remain gaps.
+**Minimum coverage** checks the fraction of the configured U interval with
+supported bins. The selected cloud retains original XYZ, frame, units and
+point attributes. The report gives signed distances to the section plane
+and the overall observed extents in meters.
+[Stepped channel example](<../examples/custom tools/cloud_sections/README.md>)
 
 ## Motion, fusion and structured light
 

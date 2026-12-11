@@ -41,6 +41,9 @@ depth-jump limit changes which neighboring pixels are joined into triangles.
 [Oriented cloud extents](oriented_cloud_extents/README.md) measures a
 rotated cuboid and compares PCA with known fixture axes.
 
+[Virtual point-cloud sections](cloud_sections/README.md) measures two
+fixture-relative profiles on a stepped channel and verifies a gap.
+
 [Cloud inspection attributes](cloud_inspection_attributes/README.md)
 traces intensity, confidence and source indices through measured-row operations.
 
@@ -61,6 +64,9 @@ rules and verifies retained corners and flange points on a colored PLY.
 
 [Tiled radius filtering](tiled_cloud_radius/README.md) checks exact radius counts
 across tile boundaries and preserves file order during export.
+
+[Recorded point-cloud sequence](recorded_cloud_sequence/README.md) replays a
+mixed-format recording and keeps each scan’s timestamp through batching.
 
 [Voxel representatives](voxel_representatives/README.md) compare measured rows
 and centroids in the same per-axis voxel grid.
