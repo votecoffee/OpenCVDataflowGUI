@@ -81,5 +81,6 @@ the upstream source and explains its substitute inputs and controls.
 | [View fitted camera and board poses](camera_calibration_extrinsics/README.md) | Orbit a calibration scene in board or camera coordinates and identify each view. |
 | [Replay ChArUco board detection and pose](charuco_board_pose_replay/README.md) | Inspect marker and corner IDs, pose axes, and ticket results through board loss and recovery. |
 | [Filter video with a Laplacian pyramid](laplacian_video_filtering/README.md) | Compare four detail and coarse gain settings on the same ticketed video frame. |
+| [Track two planar targets in a video](planar_target_tracking/README.md) | Track two taught outlines through perspective change, occlusion, loss, and reacquisition. |
 
 The saved projects have been checked offline against direct OpenCV 5.0 operations.
