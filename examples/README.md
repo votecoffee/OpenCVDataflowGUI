@@ -6,6 +6,26 @@ Commands run from the repository root. Shared fixtures are in [assets](assets/RE
 See [image sources and licenses](assets/photograph-sources.md) for bundled photographs.
 Third-party examples retain their attribution and on-canvas comments.
 
+## What each project inspects or measures
+
+Open an example to see its inspection subject and expected result above the
+canvas. The same notes are available before you open a project.
+
+- [Applications](applications/PROJECT_NOTES.md) and [Demos](demos/PROJECT_NOTES.md)
+- [Simple Plugins](<Simple Plugins/PROJECT_NOTES.md>) and [Industrial integration](<industrial integration/PROJECT_NOTES.md>)
+- [OpenCV tools](<opencv tools/PROJECT_NOTES.md>) and [OpenCV Python samples](<OpenCV Python Samples/PROJECT_NOTES.md>)
+- [SimpleITK tools](<SimpleITK Tools/PROJECT_NOTES.md>) and [scikit-image tools](<skimage tools/PROJECT_NOTES.md>)
+- [Custom tools](<custom tools/PROJECT_NOTES.md>) and [User tools](user_tools/PROJECT_NOTES.md)
+- [Control flow tools](<control flow tools/PROJECT_NOTES.md>) and [Synthetic graph fixtures](assets/PROJECT_NOTES.md)
+
+For a new example, add a row to its category's `PROJECT_NOTES.md`. Use the
+saved JSON path relative to that file, enclosed in angle brackets. Name the
+inspection or measurement subject and state the desired result or the expected
+failure for a control case. Use a separate row for each project or saved variant.
+Private collections can keep a `PROJECT_NOTES.md` under their ignored folder.
+Unpublished projects can use the ignored `examples/PROJECT_NOTES.local.md`,
+with project paths relative to `examples/`.
+
 ## Image policy
 
 **Demos, applications and industrial integration should lead with real captures

@@ -1,0 +1,19 @@
+# applications project notes
+
+Use the project link to locate the saved graph. The note identifies what the
+graph inspects, measures or demonstrates and what result to review.
+
+| Project | Inspects or measures | Purpose and expected result |
+| --- | --- | --- |
+| [bead_calipers/bead_calipers.json](<bead_calipers/bead_calipers.json>) | Bead width calipers | Measure paired edges and bead width with a synthetic image. |
+| [contour_defects/contour_defects.json](<contour_defects/contour_defects.json>) | Replay two notched parts · Contour defect inspection | The command reports one pass and one failure and returns exit code 1. |
+| [contour_profile/contour_profile.json](<contour_profile/contour_profile.json>) | Nominal part silhouette and Sample part silhouette · Contour profile tolerance | The project compares a nominal outline with a sample that has a 6-pixel notch and a 9-pixel protrusion. |
+| [conveyor_pick/conveyor_pick.json](<conveyor_pick/conveyor_pick.json>) | 25 synthetic parts · Conveyor pick selection | The simulated obstacle mask demonstrates a clearance constraint. |
+| [conveyor_tracking/conveyor_tracking.json](<conveyor_tracking/conveyor_tracking.json>) | Conveyor demo frames · Conveyor tracking | Inspect the tracks and projected positions after several frames. |
+| [datamatrix_reading/datamatrix_reading.json](<datamatrix_reading/datamatrix_reading.json>) | Data Matrix reading | Read the bundled synthetic Data Matrix and verify the decoded text. |
+| [lab_color_classification/lab_color_classification.json](<lab_color_classification/lab_color_classification.json>) | Real blue PCB substrate · Lab color classification on a real PCB photograph | The measured CIEDE2000 difference is approximately 5.353, below the illustrative maximum of 15. |
+| [lab_color_match/lab_color_match.json](<lab_color_match/lab_color_match.json>) | Real blue PCB substrate · Lab color matching on a real PCB photograph | The measured CIEDE2000 difference is approximately 5.353, below the illustrative maximum of 15. |
+| [pcb_outline/pcb_outline.json](<pcb_outline/pcb_outline.json>) | Blue PCB outlines in two real VisA photographs | Verify board presence by finding one external contour above the minimum area. Review the outline on each photograph and the area in pixels. |
+| [pose_inspection/pose_inspection.json](<pose_inspection/pose_inspection.json>) | References and scene · Pose-relative inspection | Train a geometric pattern and use its detected pose to position a circular inspection region. |
+| [shipping_label_barcodes/maxicode_crop.json](<shipping_label_barcodes/maxicode_crop.json>) | The MaxiCode section of a photographed shipping label | Crop the target symbol and verify its decoded content in the barcode result. |
+| [shipping_label_barcodes/shipping_label_barcodes.json](<shipping_label_barcodes/shipping_label_barcodes.json>) | Carrier labels containing Code 128 symbols | Decode both symbols and review their text and positions on the label. |

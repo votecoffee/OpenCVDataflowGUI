@@ -22,6 +22,7 @@ from .assistant_api import (
     validate_graph,
 )
 from .diagnostics import exception_message
+from .example_notes import example_note
 from .port_types import connection_mode
 
 
@@ -70,6 +71,7 @@ def example_index(root, query=""):
     )
     terms = query.casefold().split()
     records = []
+    note_cache = {}
     visible = None
     if (root / ".git").exists():
         result = subprocess.run(
@@ -114,12 +116,14 @@ def example_index(root, query=""):
             if not isinstance(data.get("blocks"), list) or "connections" not in data:
                 continue
             readme = path.parent / "README.md"
+            note = example_note(path, note_cache)
             records.append(
                 {
                     "project": str(path),
                     "category": category,
                     "readme": str(readme) if readme.is_file() else None,
                     "block_types": sorted({b["type"] for b in data["blocks"]}),
+                    **({"note": note._asdict()} if note else {}),
                 }
             )
     return records

@@ -64,6 +64,7 @@ from .core import DISPLAY_RESULT_FIELDS, Graph, block_display_title
 from .diagnostic_viewer import DiagnosticViewer
 from .diagnostics import exception_message
 from .documentation_editor import DocumentationEditor
+from .example_notes import example_note
 from .examples import starter_graph
 from .filmstrip_viewer import FilmstripViewer
 from .graphics_layers import RESULT_GRAPHICS, GraphicsBundle
@@ -1936,7 +1937,20 @@ class MainWindow(QMainWindow):
         split.addWidget(self.view)
         split.setSizes([255, 895])
         split.setStretchFactor(1, 1)
-        self.setCentralWidget(split)
+        central = QWidget()
+        central_layout = QVBoxLayout(central)
+        central_layout.setContentsMargins(0, 0, 0, 0)
+        central_layout.setSpacing(0)
+        self.example_note = QLabel()
+        self.example_note.setObjectName("exampleProjectNote")
+        self.example_note.setTextFormat(Qt.TextFormat.PlainText)
+        self.example_note.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.example_note.setWordWrap(True)
+        self.example_note.setMargin(8)
+        self.example_note.hide()
+        central_layout.addWidget(self.example_note)
+        central_layout.addWidget(split, stretch=1)
+        self.setCentralWidget(central)
         self.diagnostics_dock = QDockWidget("Block diagnostics", self)
         self.diagnostics_dock.setObjectName("blockDiagnosticsDock")
         self.diagnostics_view = DiagnosticViewer(lambda: self.root_graph.activity, self)
@@ -2437,6 +2451,12 @@ class MainWindow(QMainWindow):
         self.show_graph(graph)
         self.populate_library()
         self.path, self.dirty = path, False
+        note = example_note(path) if path is not None else None
+        self.example_note.setText(
+            f"Inspection subject — {note.subject}\nPurpose and expected result — {note.purpose}"
+            if note else ""
+        )
+        self.example_note.setVisible(note is not None)
         self.profile_choice.blockSignals(True)
         self.profile_choice.setCurrentText(graph.run_profile.name)
         self.profile_choice.blockSignals(False)
