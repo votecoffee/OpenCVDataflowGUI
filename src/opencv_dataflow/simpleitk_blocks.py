@@ -22,7 +22,9 @@ from .simpleitk_coordinates import (
 )
 from .simpleitk_deformable import MedicalBSplineRegistration
 from .simpleitk_demons import ApplyMedicalDisplacement, MedicalDemonsRegistration
+from .simpleitk_derivatives import MedicalGradient, MedicalLaplacian
 from .simpleitk_dicom import ReadDicomSeries
+from .simpleitk_diffusion import MedicalAnisotropicDiffusion
 from .simpleitk_displacement import displacement_transform
 from .simpleitk_fast_marching import MedicalEdgeSpeed, MedicalFastMarching
 from .simpleitk_fiducials import MeasureMedicalSphere, MedicalCanny
@@ -51,6 +53,7 @@ from .simpleitk_label_voting import MedicalLabelVote
 from .simpleitk_landmarks import MedicalLandmarkRegistration
 from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_n4 import MedicalN4BiasCorrection
+from .simpleitk_neighborhood import MedicalBilateral, MedicalMedian
 from .simpleitk_planes import (
     ORTHOGONAL_AXES,
     draw_review_landmarks,
@@ -1074,6 +1077,11 @@ SIMPLEITK_BLOCKS = (
     InsertMedicalSlice,
     MedicalWindow,
     MedicalGaussian,
+    MedicalAnisotropicDiffusion,
+    MedicalBilateral,
+    MedicalMedian,
+    MedicalGradient,
+    MedicalLaplacian,
     MedicalN4BiasCorrection,
     MedicalThreshold,
     MedicalOtsu,

@@ -485,6 +485,9 @@ Install the optional `simpleitk` extra in the app environment.
 | Example | Demonstrates |
 | --- | --- |
 | [Metadata roundtrip](<SimpleITK Tools/metadata_roundtrip/README.md>) | Physical slice extraction, OpenCV processing, exposed/remerged tags and metadata review. |
+| [Compare diffusion and Gaussian smoothing](<SimpleITK Tools/anisotropic_diffusion/README.md>) | Review gradient and curvature diffusion beside the original MRI and Gaussian smoothing. |
+| [Compare bilateral and median smoothing](<SimpleITK Tools/bilateral_median/README.md>) | Compare calibrated neighborhood filters on the same slice. |
+| [Review medical derivative maps](<SimpleITK Tools/image_derivatives/README.md>) | Inspect gradient magnitude, signed Laplacian and LoG on one physical plane. |
 | [Review four MRI planes](<SimpleITK Tools/plane_review/README.md>) | Compare linked orthogonal and oblique slices with an expert-label overlay. |
 | [Locate landmarks on an MRI](<SimpleITK Tools/physical_coordinates/README.md>) | Convert voxel indices and physical coordinates in both directions and review the landmarks in the filmstrip. |
 | [Physical crop/resize](<SimpleITK Tools/geometry_roundtrip/README.md>) | Correct origin, spacing and direction after OpenCV pixel-center transforms. |

@@ -5,6 +5,8 @@ graph inspects, measures or demonstrates and what result to review.
 
 | Project | Inspects or measures | Purpose and expected result |
 | --- | --- | --- |
+| [anisotropic_diffusion/hippocampus_001.json](<anisotropic_diffusion/hippocampus_001.json>) | Original MRI and three smoothed volumes | Compare Gaussian, gradient diffusion, and curvature diffusion under the same display window. |
+| [bilateral_median/hippocampus_001.json](<bilateral_median/hippocampus_001.json>) | Original MRI and two calibrated neighborhood filters | Compare the filmstrip panels and inspect the two effective radii. |
 | [boundary_evaluation_notebook/annulus_hausdorff.json](<boundary_evaluation_notebook/annulus_hausdorff.json>) | A filled disk and a reference ring on anisotropic pixels | The foreground Hausdorff distance is 3.000 mm and the surface distance is 5.590 mm. |
 | [boundary_evaluation_notebook/mri_boundary_evaluation.json](<boundary_evaluation_notebook/mri_boundary_evaluation.json>) | A seeded MRI contour before and after evolution | Compare expert-label overlap and surface errors. HD95 falls from 5.745 to 3.492 mm. |
 | [bspline_notebook/mri_bspline_quality.json](<bspline_notebook/mri_bspline_quality.json>) | B-spline recovery of a known local MRI warp | Compare label 1 Dice of 0.760 before and 0.950 after the fit. Review the determinant slice and the zero-fold count. |
@@ -19,6 +21,7 @@ graph inspects, measures or demonstrates and what result to review.
 | [fiducial_notebook/cbct_spherical_fiducial.json](<fiducial_notebook/cbct_spherical_fiducial.json>) | An isolated spherical fiducial in a calibrated cone-beam CT crop | Compare equivalent-volume Otsu radius (2.459 mm) with Canny surface-fit radius (1.990 mm, 0.140 mm RMS). Review both center-slice overlays. |
 | [fmri_time_frames/bold_time_replay.json](<fmri_time_frames/bold_time_replay.json>) | Four original OpenNeuro BOLD frames with a stride of two | Run All and view the two independently ticketed center slices at 24 s and 28 s. |
 | [geodesic_fast_marching/mri_geodesic_contour.json](<geodesic_fast_marching/mri_geodesic_contour.json>) | Original MRI and Expert hippocampus labels · Refine a seeded contour on MRI | Try adjusting Propagation, Curvature, or Max iterations, then compare both Dice and the overlay. |
+| [image_derivatives/hippocampus_001.json](<image_derivatives/hippocampus_001.json>) | Three derivative responses from one MRI | Check the signed responses, spacing modes, and gradient vector. |
 | [intensity_registration_notebook/mri_intensity_refinement.json](<intensity_registration_notebook/mri_intensity_refinement.json>) | Known affine distortion of MRI and expert labels | Landmark seed Dice 0.921 improves to 0.969 after three-level affine refinement. Review the per-level diagnostics. |
 | [inverse_displacement_notebook/mri_inverse_roundtrip.json](<inverse_displacement_notebook/mri_inverse_roundtrip.json>) | A known MRI warp and its estimated inverse | All 62,475 voxels meet the 0.005 mm residual limit. Expert-label Dice rises from 0.760 to 0.989. |
 | [geometry_roundtrip/hippocampus_001.json](<geometry_roundtrip/hippocampus_001.json>) | Crop/resize with physical coordinates · hippocampus 001 | Inspect Read medical metadata and compare with expected.json. |

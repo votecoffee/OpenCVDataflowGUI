@@ -14384,6 +14384,98 @@ Inputs: `image` (image), `metadata` (data, optional).
 | --- | --- | --- |
 | `assume_same_grid` | `false` | Explicitly reattach metadata when spatial provenance is absent and dimensions are unchanged. Leave off when crop/resize/warp provenance is available. |
 
+## Medical anisotropic diffusion (`sitk.anisotropic_diffusion`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical image on its calibrated grid.
+
+Input `output_mask` — Apply filtered values at nonzero voxels after full-image diffusion.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"gradient"` | `gradient`, `curvature` Choose gradient-magnitude or curvature-driven anisotropic diffusion. |
+| `iterations` | `5` | Value must be a whole number between 1 and 200. Number of diffusion updates. |
+| `conductance` | `3.0` | Value must be a finite number at least 4.94066e-324. Native sensitivity to intensity gradients. Larger values diffuse more. |
+| `conductance_update_interval` | `1` | Value must be a whole number between 1 and 200. Number of iterations between conductance scale updates. |
+| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing, or treat all axes as unit voxels during filtering. |
+| `time_step_mode` | `"automatic"` | `automatic`, `explicit` Automatically use the ITK time-step bound or enter a smaller step. |
+| `time_step` | `0.05` | Value must be a finite number at least 4.94066e-324. Explicit positive step, at or below the limit for this grid and method. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+
+## Medical bilateral smoothing (`sitk.bilateral`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical image on its native grid.
+
+Input `output_mask` — Write filtered values at nonzero voxels after filtering the whole image.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `domain_sigma` | `1.0` | Value must be a finite number between 1e-100 and 1e+100. Gaussian spatial deviation in the grid's physical units. |
+| `range_sigma` | `12.0` | Value must be a finite number between 1e-100 and 1e+100. Gaussian deviation for intensity differences in source intensity units. |
+| `range_gaussian_samples` | `100` | Value must be a whole number between 2 and 4096. Number of samples in the native range-weight lookup table. |
+| `output_type` | `"source"` | `source`, `float32`, `float64` Keep the source type, or use Float32 or Float64 for fractional results. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+
+## Medical median smoothing (`sitk.median`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical image on its native grid.
+
+Input `output_mask` — Write filtered values at nonzero voxels after filtering the whole image.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `radius_xyz` | `[1]` | Enter one radius or one per image axis. Zero leaves that axis unfiltered. |
+| `radius_units` | `"voxel"` | `voxel`, `physical` Physical radii round down to whole voxels along each axis. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+
+## Medical gradient (`sitk.gradient`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical intensities.
+
+Input `output_mask` — Zero derivative outputs at zero mask voxels after full-image filtering.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"finite_difference"` | `finite_difference`, `gaussian` Use a direct finite difference or a recursive derivative of a Gaussian. |
+| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing or treat the image axes as unit voxels. |
+| `sigma` | `1.0` | Value must be a finite number between 1e-06 and 10000. Gaussian standard deviation in the selected spacing units. |
+| `normalize_across_scale` | `false` | Scale-normalize the native Gaussian derivative. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+| `component_frame` | `"physical"` | `physical`, `image_axes` Rotate vector components by image direction or keep native image axes. |
+
+## Medical Laplacian (`sitk.laplacian`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical intensities.
+
+Input `output_mask` — Zero derivative outputs at zero mask voxels after full-image filtering.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"finite_difference"` | `finite_difference`, `gaussian` Use a direct finite difference or a recursive derivative of a Gaussian. |
+| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing or treat the image axes as unit voxels. |
+| `sigma` | `1.0` | Value must be a finite number between 1e-06 and 10000. Gaussian standard deviation in the selected spacing units. |
+| `normalize_across_scale` | `false` | Scale-normalize the native Gaussian derivative. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+
 ## Physical Gaussian smoothing (`sitk.gaussian`)
 
 Image processing / Processing

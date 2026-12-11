@@ -74,8 +74,10 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
 - [x] SI-20: [Native N4 bias correction](<../examples/SimpleITK Tools/n4_known_gain/README.md>)
   with masks, shrink factors, convergence controls and full-resolution correction.
   The known-gain MRI replay compares two automatic mask strategies.
-- [ ] SI-21: Physical anisotropic/curvature diffusion, bilateral/median filtering
-  and LoG/gradient/Laplacian tools with explicit spacing behavior.
+- [x] SI-21: [Anisotropic diffusion](simpleitk.md#smooth-medical-images-with-anisotropic-diffusion),
+  [bilateral and median](simpleitk.md#apply-bilateral-or-median-smoothing), and
+  [gradient, Laplacian and LoG](simpleitk.md#measure-medical-image-derivatives)
+  support calibrated grids and output masks. Saved MRI projects compare the methods with ticketed previews.
 - [x] SI-22: 2D/3D binary and grayscale morphology with voxel or physical radii,
   plus connected-component labeling, size filtering and relabeling.
   [Notebook 30 closing and component review](<../examples/SimpleITK Tools/morphology_notebook/README.md>).

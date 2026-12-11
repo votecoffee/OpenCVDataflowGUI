@@ -213,6 +213,11 @@ _MODULE_BY_BLOCK = {
     type_id: module for module, types in BLOCK_MODULES.items() for type_id in types.split()
 }
 _NATIVE_NAMES = {
+    "sitk.anisotropic_diffusion": ("gradient diffusion", "curvature diffusion", "medical denoise"),
+    "sitk.bilateral": ("medical bilateral filter", "physical smoothing"),
+    "sitk.median": ("medical median filter", "physical radius"),
+    "sitk.gradient": ("medical derivative", "gradient vector", "gradient magnitude"),
+    "sitk.laplacian": ("medical second derivative", "LoG", "Laplacian of Gaussian"),
     "input.simpleitk_cases": ("medical volume set", "MRI cases", "paired labels", "replay"),
     "input.simpleitk_frames": ("4D volume", "fMRI", "BOLD", "time frames", "NIfTI replay"),
     "input.simpleitk_tiles": (

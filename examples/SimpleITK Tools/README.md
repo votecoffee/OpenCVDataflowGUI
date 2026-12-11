@@ -19,6 +19,9 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Reassemble cryo-EM density](cryo_em_tiles/README.md) | Compare two encodings of the same real density crop tile for tile. |
 | [Replay paired MRI cases](volume_replay/README.md) | Use Run All with paired images and labels, filename tickets and per-case overlap. |
 | [Verified metadata sidecars](metadata_sidecar/README.md) | Restore exact geometry and tags from a hash-bound file pair, then export a new verified pair. |
+| [Compare diffusion and Gaussian smoothing](anisotropic_diffusion/README.md) | Review both diffusion methods and Gaussian smoothing on the same MRI plane. |
+| [Compare bilateral and median smoothing](bilateral_median/README.md) | Review two physical neighborhood filters at a shared display window. |
+| [Review medical derivative maps](image_derivatives/README.md) | Compare gradient magnitude, direct Laplacian and Laplacian of Gaussian. |
 | [Review four MRI planes](plane_review/README.md) | Compare XY, XZ, YZ and oblique slices with an expert-label overlay and synchronized navigation. |
 | [Locate landmarks on an MRI](physical_coordinates/README.md) | Round-trip voxel indices and physical points, flag outside points and review the axial landmarks. |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |

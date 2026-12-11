@@ -31,6 +31,9 @@ which extra to install.
 | `sitk.insert_slice` | Reinsert a processed full slice into its original 3D reference volume |
 | `sitk.window` | Explicit raw-intensity window and chosen output sample type |
 | `sitk.gaussian` | Recursive Gaussian smoothing with sigma in physical units |
+| `sitk.anisotropic_diffusion` | Gradient and curvature diffusion with bounded steps |
+| `sitk.bilateral`, `sitk.median` | Calibrated neighborhood smoothing |
+| `sitk.gradient`, `sitk.laplacian` | Physical or voxel derivatives, including recursive Gaussian variants |
 | `sitk.n4_bias_correction` | [Fit a smooth multiplicative bias field](<../examples/SimpleITK Tools/n4_known_gain/README.md#use-the-tool-in-another-project>) and correct the original physical grid |
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
@@ -616,6 +619,78 @@ whether the iteration cap was reached. These are estimates from the
 input masks. Use a separate reference to measure overlap.
 
 [Saved majority-vote and STAPLE comparison](<../examples/SimpleITK Tools/segmentation_consensus_notebook/README.md>).
+
+## Smooth medical images with anisotropic diffusion
+
+**Medical anisotropic diffusion** (`sitk.anisotropic_diffusion`) smooths
+a scalar 2D image or 3D volume. **Gradient** uses gradient-dependent
+diffusion and **Curvature** uses curvature-driven diffusion. Set the number
+of **Iterations**, the **Conductance**, and the interval between conductance
+scale updates.
+
+**Physical** spacing uses the native grid for filtering. **Voxel** spacing
+uses unit spacing during filtering. Both modes return to the source geometry.
+The automatic time step uses the smallest working spacing divided by
+`2^(dimension + 1)`. For curvature, the unit-grid limit also applies.
+The explicit step must be positive and at most the resulting limit.
+**Info** gives the working spacing, step and limit for each result.
+
+The output uses Float32 for small integer and Float32 inputs, and Float64
+for Float64 and integer inputs of at least 32 bits. A wired same-grid
+**Output mask** copies filtered values only to its nonzero voxels. The
+filter still uses the whole image, so neighbors outside the mask can
+influence values inside it.
+[Gradient diffusion](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1GradientAnisotropicDiffusionImageFilter.html)
+· [Curvature diffusion](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1CurvatureAnisotropicDiffusionImageFilter.html)
+· [MRI smoothing example](<../examples/SimpleITK Tools/anisotropic_diffusion/README.md>).
+
+## Apply bilateral or median smoothing
+
+**Medical bilateral smoothing** (`sitk.bilateral`) weights each neighbor
+by physical distance and by intensity difference. **Domain sigma** uses
+the image spacing units. **Range sigma** uses the source intensity units.
+**Range Gaussian samples** controls resolution of the native lookup table.
+Use the source pixel type to keep the native output type, or choose Float32
+or Float64 to keep fractional results.
+
+**Medical median smoothing** (`sitk.median`) uses a rectangular
+neighborhood and preserves the source pixel type, including exact integer
+samples. Set one radius or one per native axis. In **Physical** mode,
+each radius is divided by the corresponding spacing and rounded down.
+In **Voxel** mode, specify whole radii. A zero radius uses just the
+center coordinate along that axis.
+
+Both tools operate on scalar 2D or 3D data and preserve the input grid.
+**Info** gives the effective voxel radius on each axis. A same-grid
+integer **Output mask** limits where filtered values are written.
+Neighbors outside the mask still contribute to the filter result.
+[SimpleITK bilateral](https://simpleitk.org/doxygen/v2_5/html/classitk_1_1simple_1_1BilateralImageFilter.html)
+· [SimpleITK median](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1MedianImageFilter.html)
+· [MRI comparison](<../examples/SimpleITK Tools/bilateral_median/README.md>).
+
+## Measure medical image derivatives
+
+**Medical gradient** (`sitk.gradient`) returns the Float32 gradient
+magnitude on **Image** and signed XYZ components on **Gradient**. In 2D
+the vector has two components. Choose **Physical** for the component frame
+to rotate components by the image direction, or **Image axes** to keep
+the components along each image axis.
+
+**Medical Laplacian** (`sitk.laplacian`) returns a signed response. Use
+**Finite difference** for direct derivatives or **Gaussian** for native
+recursive Gaussian derivatives. Gaussian mode on the Laplacian block is
+Laplacian of Gaussian (LoG). **Sigma** uses the selected spacing units and
+**Normalize across scale** enables native scale normalization. Gaussian
+derivatives need at least four samples along each axis.
+
+In both blocks, **Physical** spacing scales derivatives by the image
+spacing. **Voxel** treats every axis as unit spacing. Outputs preserve the
+source grid in either mode. A same-grid integer **Output mask** zeros
+the responses outside its nonzero region after the full image is filtered.
+[SimpleITK gradient](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1GradientImageFilter.html)
+· [SimpleITK Gaussian gradient](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1GradientRecursiveGaussianImageFilter.html)
+· [SimpleITK LoG](https://simpleitk.org/doxygen/v2_5/html/classitk_1_1simple_1_1LaplacianRecursiveGaussianImageFilter.html)
+· [MRI derivative example](<../examples/SimpleITK Tools/image_derivatives/README.md>).
 
 ## Morphology and connected components
 
