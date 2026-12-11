@@ -82,8 +82,9 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   principal axes and per-label result collections.
 - [x] [Notebook 33 spherical fiducial](<../examples/SimpleITK Tools/fiducial_notebook/README.md>):
   compare Otsu volume and a 3D Canny edge fit on a public calibrated CBCT crop.
-- [ ] SI-26: Surface-distance/Hausdorff and boundary metrics, physical-volume errors,
-  multi-label reports and explicit absent-label policies.
+- [x] SI-26: [Segmentation boundary evaluation](<../examples/SimpleITK Tools/boundary_evaluation_notebook/README.md>)
+  reports directed surface distances, HD95, foreground Hausdorff, overlap and physical-size
+  errors by label. Missing labels have an explicit policy.
 
 Exit: compare native calls and independent truth on labeled public cases; record
 algorithm quality separately from interoperability and software correctness.

@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Why surface and foreground distances can differ",
+      "description": "Analytic disk and ring with a shared outer radius, following SimpleITK Notebook 34 (Apache-2.0). The left panel has the reference hole. The right panel fills it.",
+      "parameters": {},
+      "position": [
+        0,
+        -265
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "model",
+      "type": "input.simpleitk",
+      "name": "Analytic labels \u00b7 outside, ring and hole",
+      "parameters": {
+        "path": "analytic_annulus.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        165
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "sitk.threshold",
+      "name": "Reference annulus",
+      "parameters": {
+        "lower": 1.0,
+        "upper": 1.0,
+        "inside": 1,
+        "outside": 0
+      },
+      "position": [
+        330,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "reference_window",
+      "type": "sitk.window",
+      "name": "Scale the binary image",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 1.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        660,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "reference_view",
+      "type": "sitk.to_opencv",
+      "name": "Reference annulus",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 0,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        990,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "candidate",
+      "type": "sitk.threshold",
+      "name": "Filled disk",
+      "parameters": {
+        "lower": 1.0,
+        "upper": 2.0,
+        "inside": 1,
+        "outside": 0
+      },
+      "position": [
+        330,
+        310
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "candidate_window",
+      "type": "sitk.window",
+      "name": "Scale the binary image",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 1.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        660,
+        310
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "candidate_view",
+      "type": "sitk.to_opencv",
+      "name": "Filled disk",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 0,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        990,
+        310
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "distance",
+      "type": "sitk.label_boundaries",
+      "name": "Measure both Hausdorff definitions",
+      "parameters": {
+        "label_ids": [
+          1
+        ],
+        "background_label": 0,
+        "input_alignment": "same_ticket",
+        "connectivity": "face",
+        "percentile": 95.0,
+        "boundary_tolerance": 1.0,
+        "include_voxel_hausdorff": true,
+        "missing_policy": "fail",
+        "judge_distance": "report",
+        "maximum_distance": 0.0,
+        "length_unit": "mm"
+      },
+      "position": [
+        660,
+        635
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "measurements"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Review the ring and disk",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        1320,
+        140
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the comparison in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1650,
+        140
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "model",
+      "output": "image",
+      "target": "reference",
+      "input": "image"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "reference_window",
+      "input": "image"
+    },
+    {
+      "source": "reference_window",
+      "output": "image",
+      "target": "reference_view",
+      "input": "image"
+    },
+    {
+      "source": "model",
+      "output": "image",
+      "target": "candidate",
+      "input": "image"
+    },
+    {
+      "source": "candidate",
+      "output": "image",
+      "target": "candidate_window",
+      "input": "image"
+    },
+    {
+      "source": "candidate_window",
+      "output": "image",
+      "target": "candidate_view",
+      "input": "image"
+    },
+    {
+      "source": "candidate",
+      "output": "image",
+      "target": "distance",
+      "input": "image"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "distance",
+      "input": "reference"
+    },
+    {
+      "source": "reference_view",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "candidate_view",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

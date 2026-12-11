@@ -137,6 +137,28 @@ Integral-valued floating label files are accepted only after checking every voxe
 for finite whole numbers. Turn off **Allow integral float** to require native
 integer label types. Fractional probability maps are rejected.
 
+## Compare medical label boundaries
+
+**Compare medical label boundaries** evaluates registered scalar label
+maps on the same exact physical grid. Select one or more **Label IDs**,
+or leave the list empty to discover nonbackground labels. An optional
+integer **Mask** restricts both maps. Choose **Physical grid** for
+registered inputs from different tickets.
+
+The report contains Dice and Jaccard, physical area or volume error,
+and distances between voxel-center boundary samples. **Connectivity**
+sets the boundary neighborhood. The report gives the maximum, a selected
+percentile for each direction, pooled mean, median and standard
+deviation, and the fraction of boundary samples within **Boundary tolerance**.
+For HD95 the tool reports the larger directed 95th percentile.
+Missing labels have undefined distances and can be reported or failed.
+
+Enable **Include voxel hausdorff** to also compare all foreground samples.
+The **Judge distance** setting can gate on the surface maximum, the
+larger directed percentile or voxel Hausdorff. **Length unit** labels
+the spacing already present in the input.
+[Saved MRI and annulus comparisons](<../examples/SimpleITK Tools/boundary_evaluation_notebook/README.md>).
+
 ## Vote on aligned label maps
 
 **Vote on medical labels** combines two to five registered integer maps.

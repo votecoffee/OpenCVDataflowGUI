@@ -14324,6 +14324,32 @@ Inputs: `image` (sitk), `slice` (sitk).
 
 No configurable algorithm parameters.
 
+## Compare medical label boundaries (`sitk.label_boundaries`)
+
+Image processing / Measurements
+
+Inputs: `image` (sitk), `reference` (sitk), `mask` (sitk, optional).
+
+Input `image` — Predicted or candidate scalar integer medical labels.
+
+Input `reference` — Reference labels on the same physical grid.
+
+Input `mask` — Optional same-grid integer mask. Its nonzero samples apply to both inputs.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `label_ids` | `[]` | Compare these IDs. Empty discovers up to 512 nonbackground IDs. |
+| `background_label` | `0` | ID excluded from both inputs. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+| `connectivity` | `"face"` | `face`, `full` Face neighbors or all surrounding neighbors define a boundary sample. |
+| `percentile` | `95.0` | Value must be a finite number between 0 and 100. Percentile of nearest distances, calculated separately in each direction. |
+| `boundary_tolerance` | `1.0` | Value must be a finite number at least 0. Physical distance used for the boundary Dice estimate. |
+| `include_voxel_hausdorff` | `false` | Also measure Hausdorff distance over all foreground voxels. |
+| `missing_policy` | `"fail"` | `fail`, `report` Fail on any absent label or report it with undefined distances. |
+| `judge_distance` | `"report"` | `report`, `hausdorff`, `percentile`, `voxel_hausdorff` Gate on surface Hausdorff, its percentile, or voxel Hausdorff. |
+| `maximum_distance` | `0.0` | Value must be a finite number at least 0. Maximum accepted physical distance when distance judgment is enabled. |
+| `length_unit` | `"source units"` | Name of the grid's existing length unit. This setting does not rescale. |
+
 ## Medical label overlap / Dice (`sitk.label_overlap`)
 
 Image processing / Measurements

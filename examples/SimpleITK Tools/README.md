@@ -25,6 +25,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Morphology cleanup](morphology_notebook/README.md) | Close gaps in a grown T1 region, count components and compare before/after atlas overlap. |
 | [CBCT spherical fiducial](fiducial_notebook/README.md) | Compare the equivalent radius from an Otsu mask with a sphere fit to 3D Canny edges. |
 | [Segmentation consensus](segmentation_consensus_notebook/README.md) | Compare majority voting and STAPLE on three MRI estimates, with independent expert-label scoring. |
+| [Segmentation boundary evaluation](boundary_evaluation_notebook/README.md) | Measure contour accuracy in mm on MRI and compare two Hausdorff definitions on an annulus. |
 
 The metadata, geometry and label roundtrips have projects for cases **001**,
 **003** and **004**. Start with `hippocampus_001.json` in any of those folders.

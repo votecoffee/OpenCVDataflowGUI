@@ -5,6 +5,8 @@ graph inspects, measures or demonstrates and what result to review.
 
 | Project | Inspects or measures | Purpose and expected result |
 | --- | --- | --- |
+| [boundary_evaluation_notebook/annulus_hausdorff.json](<boundary_evaluation_notebook/annulus_hausdorff.json>) | A filled disk and a reference ring on anisotropic pixels | The foreground Hausdorff distance is 3.000 mm and the surface distance is 5.590 mm. |
+| [boundary_evaluation_notebook/mri_boundary_evaluation.json](<boundary_evaluation_notebook/mri_boundary_evaluation.json>) | A seeded MRI contour before and after evolution | Compare expert-label overlap and surface errors. HD95 falls from 5.745 to 3.492 mm. |
 | [demons_notebook/demons_known_mri_deformation.json](<demons_notebook/demons_known_mri_deformation.json>) | Original fixed MRI and MRI with known local warp · Register a known MRI deformation with Demons | The after branches expect Dice of at least 0.96 for this controlled replay. |
 | [fast_marching_edge_speed/mri_edge_speed_fronts.json](<fast_marching_edge_speed/mri_edge_speed_fronts.json>) | Original MRI · case 001 · Compare edge-guided Fast Marching fronts on MRI | Double-click the filmstrip to compare the fronts on the MRI slice through the seed. |
 | [fiducial_notebook/cbct_spherical_fiducial.json](<fiducial_notebook/cbct_spherical_fiducial.json>) | An isolated spherical fiducial in a calibrated cone-beam CT crop | Compare equivalent-volume Otsu radius (2.459 mm) with Canny surface-fit radius (1.990 mm, 0.140 mm RMS). Review both center-slice overlays. |

@@ -30,6 +30,7 @@ from .simpleitk_image import (
     to_opencv,
     validate_metadata,
 )
+from .simpleitk_label_boundaries import MedicalLabelBoundaries
 from .simpleitk_label_voting import MedicalLabelVote
 from .simpleitk_morphology import MedicalConnectedComponents, MedicalMorphology
 from .simpleitk_n4 import MedicalN4BiasCorrection
@@ -573,4 +574,5 @@ SIMPLEITK_BLOCKS = (
     MedicalDemonsRegistration,
     ApplyMedicalDisplacement,
     MedicalLabelOverlap,
+    MedicalLabelBoundaries,
 )
