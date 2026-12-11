@@ -183,9 +183,20 @@ capture on **Train** and choose **Realign selected capture…**. Use the same
 two base corners shown above on the reference and saved crop. Open the
 side-by-side preview with **Use landmark datum** and check the datum and
 tracked edges. Darkened border pixels fall outside the saved crop after
-alignment. Choose **Replace capture**, **Learn parallax**, and **Stage
-recipe**, then **Apply configuration**. Reopen the project to review the
-adjusted crop again.
+alignment.
+
+For the trial, set **Maximum results** to 8 on **Inspect** before opening
+the realignment preview. This lets the trial check a count of 6 without
+reaching the search cap. Before replacing the capture, use **Trial on
+separate images…**. Add
+[`interpolation-tray.png`](assets/interpolation-tray.png) with an expected count of
+6 and [`blank.png`](assets/blank.png) with a count of 0. Run the comparison
+to see the fit and count for both alignments. Close the comparison to see
+the pass counts on the capture preview and decide whether to replace it.
+
+To keep the realignment, choose **Replace capture**, **Learn parallax**,
+and **Stage recipe**, then **Apply configuration**. Reopen the project to
+review the adjusted crop again.
 
 ## Replay the captured-view comparison
 
