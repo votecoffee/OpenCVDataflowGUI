@@ -1,0 +1,528 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Compare three RGB-D odometry modes",
+      "position": [
+        0,
+        -260
+      ],
+      "description": "Adapted from OpenCV odometry.py (Apache-2.0). The registered images and known camera motion are original synthetic fixtures (MIT). Run once, then compare the three pose outputs and the reprojected depth.",
+      "parameters": {},
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source_color",
+      "type": "input.file",
+      "name": "Reference color",
+      "position": [
+        0,
+        0
+      ],
+      "description": "",
+      "parameters": {
+        "path": "assets/source_color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "source_depth",
+      "type": "input.depth_file",
+      "name": "Reference depth",
+      "position": [
+        320,
+        0
+      ],
+      "description": "The PNG stores millimetres. The block converts them to metres for the solver.",
+      "parameters": {
+        "path": "assets/source_depth.png",
+        "path_base": "project",
+        "units_per_sample": 0.001,
+        "units": "m",
+        "display_min": 1.12,
+        "display_max": 1.46
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "depth",
+        "preview"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "source_camera",
+      "type": "3d.camera",
+      "name": "Reference intrinsics",
+      "position": [
+        0,
+        620
+      ],
+      "description": "",
+      "parameters": {
+        "fx": 205.0,
+        "fy": 205.0,
+        "cx": 119.5,
+        "cy": 89.5,
+        "width": 240,
+        "height": 180,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "reference_camera"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "target_color",
+      "type": "input.file",
+      "name": "Moved camera color",
+      "position": [
+        0,
+        275
+      ],
+      "description": "",
+      "parameters": {
+        "path": "assets/target_color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "target_depth",
+      "type": "input.depth_file",
+      "name": "Moved camera depth",
+      "position": [
+        320,
+        275
+      ],
+      "description": "The PNG stores millimetres. The block converts them to metres for the solver.",
+      "parameters": {
+        "path": "assets/target_depth.png",
+        "path_base": "project",
+        "units_per_sample": 0.001,
+        "units": "m",
+        "display_min": 1.12,
+        "display_max": 1.46
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "depth",
+        "preview"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "target_camera",
+      "type": "3d.camera",
+      "name": "Moved camera intrinsics",
+      "position": [
+        0,
+        895
+      ],
+      "description": "",
+      "parameters": {
+        "fx": 205.0,
+        "fy": 205.0,
+        "cx": 119.5,
+        "cy": 89.5,
+        "width": 240,
+        "height": 180,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "moved_camera"
+      },
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "depth",
+      "type": "3d.odometry",
+      "name": "Depth-only odometry",
+      "position": [
+        710,
+        0
+      ],
+      "description": "The pose maps reference-camera XYZ into moved-camera XYZ.",
+      "parameters": {
+        "mode": "depth",
+        "algorithm": "common",
+        "source_frame": "reference_camera",
+        "target_frame": "moved_camera",
+        "input_units": "m",
+        "units_per_sample": 0.001,
+        "iteration_counts": [
+          8,
+          8,
+          10,
+          12
+        ],
+        "min_gradient_magnitudes": [
+          4.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        "min_depth": 0.1,
+        "max_depth": 4.0,
+        "max_depth_difference": 0.07,
+        "max_points_fraction": 0.6,
+        "max_translation_m": 0.15,
+        "max_rotation_degrees": 15.0,
+        "normal_window": "5"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "source_depth",
+        "target_depth",
+        "camera"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "translation_m",
+        "rotation_degrees"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "rgb",
+      "type": "3d.odometry",
+      "name": "Color-assisted odometry",
+      "position": [
+        710,
+        285
+      ],
+      "description": "The pose maps reference-camera XYZ into moved-camera XYZ.",
+      "parameters": {
+        "mode": "rgb",
+        "algorithm": "common",
+        "source_frame": "reference_camera",
+        "target_frame": "moved_camera",
+        "input_units": "m",
+        "units_per_sample": 0.001,
+        "iteration_counts": [
+          8,
+          8,
+          10,
+          12
+        ],
+        "min_gradient_magnitudes": [
+          4.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        "min_depth": 0.1,
+        "max_depth": 4.0,
+        "max_depth_difference": 0.07,
+        "max_points_fraction": 0.6,
+        "max_translation_m": 0.15,
+        "max_rotation_degrees": 15.0,
+        "normal_window": "5"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "source_depth",
+        "target_depth",
+        "camera",
+        "source_image",
+        "target_image"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "translation_m",
+        "rotation_degrees"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "rgbd",
+      "type": "3d.odometry",
+      "name": "Combined RGB-D odometry",
+      "position": [
+        710,
+        560
+      ],
+      "description": "The pose maps reference-camera XYZ into moved-camera XYZ.",
+      "parameters": {
+        "mode": "rgbd",
+        "algorithm": "common",
+        "source_frame": "reference_camera",
+        "target_frame": "moved_camera",
+        "input_units": "m",
+        "units_per_sample": 0.001,
+        "iteration_counts": [
+          8,
+          8,
+          10,
+          12
+        ],
+        "min_gradient_magnitudes": [
+          4.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        "min_depth": 0.1,
+        "max_depth": 4.0,
+        "max_depth_difference": 0.07,
+        "max_points_fraction": 0.6,
+        "max_translation_m": 0.15,
+        "max_rotation_degrees": 15.0,
+        "normal_window": "5"
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "source_depth",
+        "target_depth",
+        "camera",
+        "source_image",
+        "target_image"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "translation_m",
+        "rotation_degrees"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "registered",
+      "type": "3d.register_depth",
+      "name": "Reproject reference onto moved grid",
+      "position": [
+        1060,
+        540
+      ],
+      "description": "Apply the combined-mode pose. Holes show where the reference has no projected samples on the moved grid.",
+      "parameters": {
+        "input_units": "m",
+        "units_per_sample": 0.001,
+        "dilate": false,
+        "display_min": 1.12,
+        "display_max": 1.46
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "depth",
+        "depth_camera",
+        "target_camera",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "depth",
+        "preview"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview"
+    },
+    {
+      "id": "cloud",
+      "type": "3d.depth_cloud",
+      "name": "View registered surface in 3D",
+      "position": [
+        1410,
+        540
+      ],
+      "description": "The point positions come from reprojected reference depth. The moved camera image supplies the colors.",
+      "parameters": {
+        "input_units": "m",
+        "units_per_sample": 0.001,
+        "output_units": "m",
+        "sample_step": 2,
+        "max_points": 200000
+      },
+      "node_size": "large",
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "image"
+      ],
+      "exposed_outputs": [
+        "cloud",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source_camera",
+      "output": "camera",
+      "target": "depth",
+      "input": "camera"
+    },
+    {
+      "source": "source_depth",
+      "output": "depth",
+      "target": "depth",
+      "input": "source_depth"
+    },
+    {
+      "source": "target_depth",
+      "output": "depth",
+      "target": "depth",
+      "input": "target_depth"
+    },
+    {
+      "source": "source_camera",
+      "output": "camera",
+      "target": "rgb",
+      "input": "camera"
+    },
+    {
+      "source": "source_depth",
+      "output": "depth",
+      "target": "rgb",
+      "input": "source_depth"
+    },
+    {
+      "source": "source_color",
+      "output": "image",
+      "target": "rgb",
+      "input": "source_image"
+    },
+    {
+      "source": "target_depth",
+      "output": "depth",
+      "target": "rgb",
+      "input": "target_depth"
+    },
+    {
+      "source": "target_color",
+      "output": "image",
+      "target": "rgb",
+      "input": "target_image"
+    },
+    {
+      "source": "source_camera",
+      "output": "camera",
+      "target": "rgbd",
+      "input": "camera"
+    },
+    {
+      "source": "source_depth",
+      "output": "depth",
+      "target": "rgbd",
+      "input": "source_depth"
+    },
+    {
+      "source": "source_color",
+      "output": "image",
+      "target": "rgbd",
+      "input": "source_image"
+    },
+    {
+      "source": "target_depth",
+      "output": "depth",
+      "target": "rgbd",
+      "input": "target_depth"
+    },
+    {
+      "source": "target_color",
+      "output": "image",
+      "target": "rgbd",
+      "input": "target_image"
+    },
+    {
+      "source": "source_depth",
+      "output": "depth",
+      "target": "registered",
+      "input": "depth"
+    },
+    {
+      "source": "source_camera",
+      "output": "camera",
+      "target": "registered",
+      "input": "depth_camera"
+    },
+    {
+      "source": "target_camera",
+      "output": "camera",
+      "target": "registered",
+      "input": "target_camera"
+    },
+    {
+      "source": "rgbd",
+      "output": "pose",
+      "target": "registered",
+      "input": "transform"
+    },
+    {
+      "source": "registered",
+      "output": "depth",
+      "target": "cloud",
+      "input": "depth"
+    },
+    {
+      "source": "target_camera",
+      "output": "camera",
+      "target": "cloud",
+      "input": "camera"
+    },
+    {
+      "source": "target_color",
+      "output": "image",
+      "target": "cloud",
+      "input": "image"
+    }
+  ]
+}

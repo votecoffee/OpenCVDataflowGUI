@@ -27,7 +27,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [macbeth_chart_detection.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/macbeth_chart_detection.py) | [Color chart and correction](color_chart_samples/README.md) |
 | [morphology.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/morphology.py) | Pending |
 | [mouse_and_match.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/mouse_and_match.py) | [Correlate a selected image patch](patch_correlation_map/README.md) |
-| [odometry.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/odometry.py) | Pending |
+| [odometry.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/odometry.py) | [Compare three RGB-D odometry modes](rgbd_odometry/README.md) |
 | [opencv_version.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/opencv_version.py) | Pending |
 | [plane_tracker.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/plane_tracker.py) | [Track two planar targets in a video](planar_target_tracking/README.md) |
 | [point_cloud.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/point_cloud.py) | [View an OBJ as points and triangles](point_cloud_and_mesh/README.md) |
