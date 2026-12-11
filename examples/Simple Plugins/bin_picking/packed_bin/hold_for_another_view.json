@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "First-return depth from the bin",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/incomplete_depth.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "picker",
+      "type": "3d.simple_bin_picking",
+      "name": "Propose highest supported suction contact",
+      "parameters": {
+        "recipe_path": "assets/packed_bin.sbp",
+        "sha256": "6a0d5bd41238c9f5b76abb4dead98d51a862bb1060a59d48b1702f2ebab5554a",
+        "render_graphics": true,
+        "ranking": "height"
+      },
+      "position": [
+        390,
+        0
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "picker",
+      "input": "depth"
+    }
+  ]
+}

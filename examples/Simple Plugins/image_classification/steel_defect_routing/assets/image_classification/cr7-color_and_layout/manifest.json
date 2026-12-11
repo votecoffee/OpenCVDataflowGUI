@@ -1,0 +1,1095 @@
+{
+  "schema": 1,
+  "profile": "appearance",
+  "classes": [
+    {
+      "label": "Inclusion",
+      "images": [
+        {
+          "path": "images/train/inclusion/01.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/02.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/03.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/04.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/05.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/06.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/07.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/08.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/09.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/10.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/11.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/12.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/13.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/14.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/15.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/16.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/17.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/inclusion/18.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/validation/inclusion/01.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/inclusion/02.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/inclusion/03.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/inclusion/04.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/inclusion/05.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/inclusion/06.jpg",
+          "validation": true
+        }
+      ]
+    },
+    {
+      "label": "Dent",
+      "images": [
+        {
+          "path": "images/train/dent/01.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/02.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/03.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/04.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/05.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/06.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/07.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/08.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/09.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/10.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/11.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/12.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/13.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/14.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/15.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/16.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/17.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/dent/18.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/validation/dent/01.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/dent/02.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/dent/03.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/dent/04.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/dent/05.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/dent/06.jpg",
+          "validation": true
+        }
+      ]
+    },
+    {
+      "label": "Oil spot",
+      "images": [
+        {
+          "path": "images/train/oil_spot/01.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/02.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/03.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/04.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/05.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/06.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/07.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/08.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/09.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/10.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/11.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/12.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/13.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/14.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/15.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/16.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/17.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/oil_spot/18.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/validation/oil_spot/01.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/oil_spot/02.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/oil_spot/03.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/oil_spot/04.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/oil_spot/05.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/oil_spot/06.jpg",
+          "validation": true
+        }
+      ]
+    },
+    {
+      "label": "Pit",
+      "images": [
+        {
+          "path": "images/train/pit/01.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/02.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/03.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/04.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/05.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/06.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/07.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/08.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/09.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/10.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/11.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/12.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/13.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/14.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/15.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/16.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/17.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/pit/18.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/validation/pit/01.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/pit/02.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/pit/03.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/pit/04.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/pit/05.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/pit/06.jpg",
+          "validation": true
+        }
+      ]
+    },
+    {
+      "label": "Punching",
+      "images": [
+        {
+          "path": "images/train/punching/01.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/02.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/03.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/04.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/05.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/06.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/07.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/08.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/09.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/10.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/11.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/12.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/13.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/14.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/15.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/16.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/17.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/punching/18.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/validation/punching/01.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/punching/02.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/punching/03.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/punching/04.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/punching/05.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/punching/06.jpg",
+          "validation": true
+        }
+      ]
+    },
+    {
+      "label": "Linear scratch",
+      "images": [
+        {
+          "path": "images/train/linear_scratch/01.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/02.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/03.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/04.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/05.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/06.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/07.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/08.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/09.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/10.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/11.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/12.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/13.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/14.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/15.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/16.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/17.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/linear_scratch/18.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/validation/linear_scratch/01.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/linear_scratch/02.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/linear_scratch/03.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/linear_scratch/04.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/linear_scratch/05.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/linear_scratch/06.jpg",
+          "validation": true
+        }
+      ]
+    },
+    {
+      "label": "Macular discoloration",
+      "images": [
+        {
+          "path": "images/train/macular_discoloration/01.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/02.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/03.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/04.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/05.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/06.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/07.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/08.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/09.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/10.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/11.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/12.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/13.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/14.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/15.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/16.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/17.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/train/macular_discoloration/18.jpg",
+          "validation": false
+        },
+        {
+          "path": "images/validation/macular_discoloration/01.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/macular_discoloration/02.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/macular_discoloration/03.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/macular_discoloration/04.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/macular_discoloration/05.jpg",
+          "validation": true
+        },
+        {
+          "path": "images/validation/macular_discoloration/06.jpg",
+          "validation": true
+        }
+      ]
+    }
+  ],
+  "health": {
+    "train_counts": [
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18
+    ],
+    "validation_counts": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ],
+    "matrix": [
+      [
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        0,
+        0,
+        1,
+        2
+      ],
+      [
+        1,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        3
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6
+      ]
+    ],
+    "split": "explicit",
+    "predictions": [
+      {
+        "class_index": 0,
+        "image_index": 18,
+        "predicted_index": 0,
+        "score": 48.0,
+        "confusion": 39.583333333333336
+      },
+      {
+        "class_index": 0,
+        "image_index": 19,
+        "predicted_index": 0,
+        "score": 37.0,
+        "confusion": 75.67567567567568
+      },
+      {
+        "class_index": 0,
+        "image_index": 20,
+        "predicted_index": 0,
+        "score": 40.0,
+        "confusion": 32.5
+      },
+      {
+        "class_index": 0,
+        "image_index": 21,
+        "predicted_index": 0,
+        "score": 32.0,
+        "confusion": 96.875
+      },
+      {
+        "class_index": 0,
+        "image_index": 22,
+        "predicted_index": 0,
+        "score": 45.0,
+        "confusion": 57.77777777777778
+      },
+      {
+        "class_index": 0,
+        "image_index": 23,
+        "predicted_index": 0,
+        "score": 34.0,
+        "confusion": 52.94117647058823
+      },
+      {
+        "class_index": 1,
+        "image_index": 18,
+        "predicted_index": 5,
+        "score": 48.0,
+        "confusion": 66.66666666666667
+      },
+      {
+        "class_index": 1,
+        "image_index": 19,
+        "predicted_index": 6,
+        "score": 44.0,
+        "confusion": 65.9090909090909
+      },
+      {
+        "class_index": 1,
+        "image_index": 20,
+        "predicted_index": 6,
+        "score": 34.0,
+        "confusion": 58.8235294117647
+      },
+      {
+        "class_index": 1,
+        "image_index": 21,
+        "predicted_index": 1,
+        "score": 44.0,
+        "confusion": 45.45454545454545
+      },
+      {
+        "class_index": 1,
+        "image_index": 22,
+        "predicted_index": 1,
+        "score": 55.0,
+        "confusion": 41.81818181818182
+      },
+      {
+        "class_index": 1,
+        "image_index": 23,
+        "predicted_index": 1,
+        "score": 49.0,
+        "confusion": 55.10204081632653
+      },
+      {
+        "class_index": 2,
+        "image_index": 18,
+        "predicted_index": 2,
+        "score": 36.0,
+        "confusion": 75.0
+      },
+      {
+        "class_index": 2,
+        "image_index": 19,
+        "predicted_index": 2,
+        "score": 86.0,
+        "confusion": 6.976744186046512
+      },
+      {
+        "class_index": 2,
+        "image_index": 20,
+        "predicted_index": 2,
+        "score": 43.0,
+        "confusion": 51.16279069767442
+      },
+      {
+        "class_index": 2,
+        "image_index": 21,
+        "predicted_index": 2,
+        "score": 29.0,
+        "confusion": 86.20689655172414
+      },
+      {
+        "class_index": 2,
+        "image_index": 22,
+        "predicted_index": 0,
+        "score": 33.0,
+        "confusion": 54.54545454545455
+      },
+      {
+        "class_index": 2,
+        "image_index": 23,
+        "predicted_index": 2,
+        "score": 81.0,
+        "confusion": 13.580246913580247
+      },
+      {
+        "class_index": 3,
+        "image_index": 18,
+        "predicted_index": 4,
+        "score": 53.0,
+        "confusion": 45.283018867924525
+      },
+      {
+        "class_index": 3,
+        "image_index": 19,
+        "predicted_index": 3,
+        "score": 31.0,
+        "confusion": 100.0
+      },
+      {
+        "class_index": 3,
+        "image_index": 20,
+        "predicted_index": 6,
+        "score": 50.0,
+        "confusion": 38.0
+      },
+      {
+        "class_index": 3,
+        "image_index": 21,
+        "predicted_index": 6,
+        "score": 40.0,
+        "confusion": 77.5
+      },
+      {
+        "class_index": 3,
+        "image_index": 22,
+        "predicted_index": 3,
+        "score": 37.0,
+        "confusion": 75.67567567567568
+      },
+      {
+        "class_index": 3,
+        "image_index": 23,
+        "predicted_index": 6,
+        "score": 39.0,
+        "confusion": 61.53846153846154
+      },
+      {
+        "class_index": 4,
+        "image_index": 18,
+        "predicted_index": 4,
+        "score": 90.0,
+        "confusion": 5.555555555555555
+      },
+      {
+        "class_index": 4,
+        "image_index": 19,
+        "predicted_index": 0,
+        "score": 51.0,
+        "confusion": 64.70588235294117
+      },
+      {
+        "class_index": 4,
+        "image_index": 20,
+        "predicted_index": 4,
+        "score": 70.0,
+        "confusion": 17.142857142857142
+      },
+      {
+        "class_index": 4,
+        "image_index": 21,
+        "predicted_index": 4,
+        "score": 75.0,
+        "confusion": 17.333333333333332
+      },
+      {
+        "class_index": 4,
+        "image_index": 22,
+        "predicted_index": 4,
+        "score": 77.0,
+        "confusion": 10.38961038961039
+      },
+      {
+        "class_index": 4,
+        "image_index": 23,
+        "predicted_index": 4,
+        "score": 65.0,
+        "confusion": 29.23076923076923
+      },
+      {
+        "class_index": 5,
+        "image_index": 18,
+        "predicted_index": 5,
+        "score": 42.0,
+        "confusion": 54.76190476190476
+      },
+      {
+        "class_index": 5,
+        "image_index": 19,
+        "predicted_index": 5,
+        "score": 44.0,
+        "confusion": 47.72727272727273
+      },
+      {
+        "class_index": 5,
+        "image_index": 20,
+        "predicted_index": 1,
+        "score": 29.0,
+        "confusion": 100.0
+      },
+      {
+        "class_index": 5,
+        "image_index": 21,
+        "predicted_index": 3,
+        "score": 31.0,
+        "confusion": 83.87096774193549
+      },
+      {
+        "class_index": 5,
+        "image_index": 22,
+        "predicted_index": 5,
+        "score": 41.0,
+        "confusion": 65.85365853658537
+      },
+      {
+        "class_index": 5,
+        "image_index": 23,
+        "predicted_index": 5,
+        "score": 50.0,
+        "confusion": 48.0
+      },
+      {
+        "class_index": 6,
+        "image_index": 18,
+        "predicted_index": 6,
+        "score": 38.0,
+        "confusion": 78.94736842105263
+      },
+      {
+        "class_index": 6,
+        "image_index": 19,
+        "predicted_index": 6,
+        "score": 68.0,
+        "confusion": 14.705882352941176
+      },
+      {
+        "class_index": 6,
+        "image_index": 20,
+        "predicted_index": 6,
+        "score": 41.0,
+        "confusion": 63.41463414634146
+      },
+      {
+        "class_index": 6,
+        "image_index": 21,
+        "predicted_index": 6,
+        "score": 85.0,
+        "confusion": 7.0588235294117645
+      },
+      {
+        "class_index": 6,
+        "image_index": 22,
+        "predicted_index": 6,
+        "score": 33.0,
+        "confusion": 75.75757575757575
+      },
+      {
+        "class_index": 6,
+        "image_index": 23,
+        "predicted_index": 6,
+        "score": 68.0,
+        "confusion": 17.647058823529413
+      }
+    ]
+  }
+}

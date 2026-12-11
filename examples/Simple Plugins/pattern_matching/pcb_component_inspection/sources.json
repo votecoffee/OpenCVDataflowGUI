@@ -1,0 +1,11 @@
+{
+  "resized_photo_sha256": {
+    "pcb2-0000.jpg": "9cad63a1fbf0890e28773ab847a2f32f360bc819eff3432bdba8309fa2a600a4",
+    "pcb2-0621.jpg": "b9bf6245b8408151d2053a6cb4d51e788eefd0ee9e0f52265e2fbb91196b2067"
+  },
+  "control_shift_y_px": 18,
+  "u2_nominal_point_in_crop": [
+    71.5,
+    61.5
+  ]
+}

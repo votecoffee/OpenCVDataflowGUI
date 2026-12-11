@@ -1,5 +1,9 @@
 # Locate a real VisA PCB with SimplePatternMatch
 
+This project registers the board to its mounting-hole datum. For an assembly
+check that uses the board pose to inspect one component, open
+[Inspect PCB component U2](../pcb_component_inspection/README.md).
+
 Open [the saved project](project.json) after installing the
 [matcher integration](../../README.md#set-up-simplepatternmatch). Click
 **Run once** twice. The first run checks the reference photograph. The

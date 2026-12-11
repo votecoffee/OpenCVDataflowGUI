@@ -1,0 +1,582 @@
+{
+  "parts": {
+    "1": [
+      -66,
+      -46,
+      0
+    ],
+    "2": [
+      -22,
+      -46,
+      0
+    ],
+    "3": [
+      22,
+      -46,
+      0
+    ],
+    "4": [
+      66,
+      -46,
+      0
+    ],
+    "5": [
+      -66,
+      0,
+      0
+    ],
+    "6": [
+      -22,
+      0,
+      0
+    ],
+    "7": [
+      22,
+      0,
+      0
+    ],
+    "8": [
+      66,
+      0,
+      0
+    ],
+    "9": [
+      -66,
+      46,
+      0
+    ],
+    "10": [
+      -22,
+      46,
+      0
+    ],
+    "11": [
+      22,
+      46,
+      0
+    ],
+    "12": [
+      66,
+      46,
+      0
+    ],
+    "13": [
+      -63,
+      -43,
+      26
+    ],
+    "14": [
+      19,
+      -49,
+      26
+    ],
+    "15": [
+      66,
+      4,
+      26
+    ],
+    "16": [
+      -27,
+      45,
+      26
+    ],
+    "17": [
+      26,
+      44,
+      26
+    ],
+    "18": [
+      24,
+      -46,
+      52
+    ]
+  },
+  "frames": [
+    {
+      "path": "assets/pick_00.png",
+      "parts_remaining": 18,
+      "visible_pixels": {
+        "2": 1639,
+        "3": 83,
+        "4": 1606,
+        "5": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 279,
+        "9": 1600,
+        "10": 285,
+        "11": 168,
+        "12": 1677,
+        "13": 1930,
+        "14": 221,
+        "15": 1931,
+        "16": 1931,
+        "17": 1930,
+        "18": 2158
+      },
+      "selected": {
+        "part": 18,
+        "height_mm": 78.0,
+        "seed_xy": [
+          162,
+          155
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 768
+    },
+    {
+      "path": "assets/pick_01.png",
+      "parts_remaining": 17,
+      "visible_pixels": {
+        "2": 1639,
+        "3": 197,
+        "4": 1757,
+        "5": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 279,
+        "9": 1600,
+        "10": 285,
+        "11": 168,
+        "12": 1677,
+        "13": 1930,
+        "14": 1847,
+        "15": 1931,
+        "16": 1931,
+        "17": 1930
+      },
+      "selected": {
+        "part": 16,
+        "height_mm": 52.0,
+        "seed_xy": [
+          105,
+          52
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 768
+    },
+    {
+      "path": "assets/pick_02.png",
+      "parts_remaining": 16,
+      "visible_pixels": {
+        "2": 1639,
+        "3": 197,
+        "4": 1757,
+        "5": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 279,
+        "9": 1796,
+        "10": 1679,
+        "11": 168,
+        "12": 1677,
+        "13": 1930,
+        "14": 1847,
+        "15": 1931,
+        "17": 1930
+      },
+      "selected": {
+        "part": 17,
+        "height_mm": 52.0,
+        "seed_xy": [
+          167,
+          52
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 768
+    },
+    {
+      "path": "assets/pick_03.png",
+      "parts_remaining": 15,
+      "visible_pixels": {
+        "2": 1639,
+        "3": 197,
+        "4": 1757,
+        "5": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 279,
+        "9": 1796,
+        "10": 1679,
+        "11": 1679,
+        "12": 1795,
+        "13": 1930,
+        "14": 1847,
+        "15": 1931
+      },
+      "selected": {
+        "part": 15,
+        "height_mm": 52.0,
+        "seed_xy": [
+          211,
+          97
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 768
+    },
+    {
+      "path": "assets/pick_04.png",
+      "parts_remaining": 14,
+      "visible_pixels": {
+        "2": 1639,
+        "3": 197,
+        "4": 1757,
+        "5": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 1758,
+        "9": 1796,
+        "10": 1679,
+        "11": 1679,
+        "12": 1795,
+        "13": 1930,
+        "14": 1847
+      },
+      "selected": {
+        "part": 13,
+        "height_mm": 52.0,
+        "seed_xy": [
+          66,
+          148
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 768
+    },
+    {
+      "path": "assets/pick_05.png",
+      "parts_remaining": 13,
+      "visible_pixels": {
+        "1": 1757,
+        "2": 1639,
+        "3": 197,
+        "4": 1757,
+        "5": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 1758,
+        "9": 1796,
+        "10": 1679,
+        "11": 1679,
+        "12": 1795,
+        "14": 1847
+      },
+      "selected": {
+        "part": 14,
+        "height_mm": 52.0,
+        "seed_xy": [
+          161,
+          159
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 768
+    },
+    {
+      "path": "assets/pick_06.png",
+      "parts_remaining": 12,
+      "visible_pixels": {
+        "1": 1757,
+        "2": 1639,
+        "3": 1639,
+        "4": 1757,
+        "5": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 1758,
+        "9": 1796,
+        "10": 1679,
+        "11": 1679,
+        "12": 1795
+      },
+      "selected": {
+        "part": 9,
+        "height_mm": 26.0,
+        "seed_xy": [
+          71,
+          56
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 768
+    },
+    {
+      "path": "assets/pick_07.png",
+      "parts_remaining": 11,
+      "visible_pixels": {
+        "1": 1757,
+        "2": 1639,
+        "3": 1639,
+        "4": 1757,
+        "5": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 1758,
+        "10": 1679,
+        "11": 1679,
+        "12": 1795
+      },
+      "selected": {
+        "part": 10,
+        "height_mm": 26.0,
+        "seed_xy": [
+          113,
+          56
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 768
+    },
+    {
+      "path": "assets/pick_08.png",
+      "parts_remaining": 10,
+      "visible_pixels": {
+        "1": 1757,
+        "2": 1639,
+        "3": 1639,
+        "4": 1757,
+        "5": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 1758,
+        "11": 1679,
+        "12": 1795
+      },
+      "selected": {
+        "part": 11,
+        "height_mm": 26.0,
+        "seed_xy": [
+          160,
+          56
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 768
+    },
+    {
+      "path": "assets/pick_09.png",
+      "parts_remaining": 9,
+      "visible_pixels": {
+        "1": 1757,
+        "2": 1639,
+        "3": 1639,
+        "4": 1757,
+        "5": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 1758,
+        "12": 1795
+      },
+      "selected": {
+        "part": 12,
+        "height_mm": 26.0,
+        "seed_xy": [
+          208,
+          56
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 748
+    },
+    {
+      "path": "assets/pick_10.png",
+      "parts_remaining": 8,
+      "visible_pixels": {
+        "1": 1757,
+        "2": 1639,
+        "3": 1639,
+        "4": 1757,
+        "5": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 1758
+      },
+      "selected": {
+        "part": 5,
+        "height_mm": 26.0,
+        "seed_xy": [
+          71,
+          104
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 684
+    },
+    {
+      "path": "assets/pick_11.png",
+      "parts_remaining": 7,
+      "visible_pixels": {
+        "1": 1757,
+        "2": 1639,
+        "3": 1639,
+        "4": 1757,
+        "6": 1640,
+        "7": 1640,
+        "8": 1758
+      },
+      "selected": {
+        "part": 6,
+        "height_mm": 26.0,
+        "seed_xy": [
+          113,
+          104
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 620
+    },
+    {
+      "path": "assets/pick_12.png",
+      "parts_remaining": 6,
+      "visible_pixels": {
+        "1": 1757,
+        "2": 1639,
+        "3": 1639,
+        "4": 1757,
+        "7": 1640,
+        "8": 1758
+      },
+      "selected": {
+        "part": 7,
+        "height_mm": 26.0,
+        "seed_xy": [
+          160,
+          104
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 548
+    },
+    {
+      "path": "assets/pick_13.png",
+      "parts_remaining": 5,
+      "visible_pixels": {
+        "1": 1757,
+        "2": 1639,
+        "3": 1639,
+        "4": 1757,
+        "8": 1758
+      },
+      "selected": {
+        "part": 8,
+        "height_mm": 26.0,
+        "seed_xy": [
+          208,
+          104
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 476
+    },
+    {
+      "path": "assets/pick_14.png",
+      "parts_remaining": 4,
+      "visible_pixels": {
+        "1": 1757,
+        "2": 1639,
+        "3": 1639,
+        "4": 1757
+      },
+      "selected": {
+        "part": 1,
+        "height_mm": 26.0,
+        "seed_xy": [
+          71,
+          151
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 412
+    },
+    {
+      "path": "assets/pick_15.png",
+      "parts_remaining": 3,
+      "visible_pixels": {
+        "2": 1639,
+        "3": 1639,
+        "4": 1757
+      },
+      "selected": {
+        "part": 2,
+        "height_mm": 26.0,
+        "seed_xy": [
+          113,
+          151
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 348
+    },
+    {
+      "path": "assets/pick_16.png",
+      "parts_remaining": 2,
+      "visible_pixels": {
+        "3": 1639,
+        "4": 1757
+      },
+      "selected": {
+        "part": 3,
+        "height_mm": 26.0,
+        "seed_xy": [
+          160,
+          151
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 276
+    },
+    {
+      "path": "assets/pick_17.png",
+      "parts_remaining": 1,
+      "visible_pixels": {
+        "4": 1757
+      },
+      "selected": {
+        "part": 4,
+        "height_mm": 26.0,
+        "seed_xy": [
+          208,
+          151
+        ],
+        "eligible_count": 12
+      },
+      "evaluated": 204
+    },
+    {
+      "path": "assets/pick_18.png",
+      "parts_remaining": 0,
+      "visible_pixels": {},
+      "selected": {},
+      "evaluated": 140
+    }
+  ],
+  "incomplete_depth": {
+    "path": "assets/incomplete_depth.png",
+    "missing_part_returns": 9747,
+    "selected": {},
+    "evaluated": 768
+  },
+  "mixed_tote": {
+    "depth": "assets/mixed_tote.png",
+    "labels": "assets/housing_instance_labels.png",
+    "target_ids": [
+      1,
+      4,
+      6
+    ],
+    "distractor_height_mm": 49,
+    "selected": {
+      "part": 6,
+      "height_mm": 28.0,
+      "seed_xy": [
+        192,
+        61
+      ],
+      "eligible_count": 12
+    }
+  }
+}

@@ -9,17 +9,17 @@ is needed in the current app.
 | [Simple3DLocate](3d_locate/README.md) | `cad_surface`, `generated_surface`, `tless_depth_verified`, `tless_match`, `tless_no_match` |
 | [Simple3DMeasure](3d_measure/README.md) | `generated_good`, `inspection`, `missing_line_target`, `tless_flatness`, `tless_line`, `tless_plane`, `training` |
 | [SimpleBeadDispense](bead_dispense/README.md) | `level_dogleg`, `inclined_perimeter` |
-| [SimpleBinPicking](bin_picking/README.md) | `bin_to_grid`, `inspection`, `jaw_clear`, `jaw_obstacle`, `pregrasp_screen`, `suction_generated`, `suction_tless`, `tless_mesh_grid`, `training` |
+| [SimpleBinPicking](bin_picking/README.md) | `bin_to_grid`, `inspection`, `jaw_clear`, `jaw_obstacle`, `packed_bin`, `pregrasp_screen`, `suction_generated`, `suction_tless`, `tless_mesh_grid`, `training` |
 | [SimpleDeflectometry](deflectometry/README.md) | `inspection` |
 | [SimpleFoundationPose](foundation_pose/README.md) | `held_out_frame13`, `wrong_object` |
 | [SimpleFringeScan](fringe_scan/README.md) | `inspection` |
 | [SimpleGDRNPP](gdrnpp/README.md) | `accepted_parts`, `live_review`, `rejected_part`, `setup` |
-| [SimpleClassify](image_classification/README.md) | `vegqual` |
+| [SimpleClassify](image_classification/README.md) | `steel_defect_routing`, `vegqual` |
 | [SimpleLaserProfile](laser_profile/README.md) | `inspection`, `training` |
 | [SimplePaint](paint/README.md) | `flat_raster`, `inclined_crosshatch` |
 | [SimplePalletizer](palletizer/README.md) | `alternating`, `removal` |
 | [SimplePathWidth](path_width/README.md) | `calibrated_bead`, `calibrated_curve`, `fixture_capture`, `generated_bead`, `weld_bead` |
-| [SimplePatternMatch](pattern_matching/README.md) | `asymmetric_brackets`, `layered_part_views`, `visa_pcb2` |
+| [SimplePatternMatch](pattern_matching/README.md) | `asymmetric_brackets`, `layered_part_views`, `pcb_component_inspection`, `visa_pcb2` |
 | [SimpleSegmentation](pixel_segmentation/README.md) | `armbench_tote`, `brick_mortar`, `cup_rim`, `pcb_laminate` |
 | [SimpleReferenceInspect](reference_inspect/README.md) | `armbench_tote`, `fixture_capture`, `generated_inspection`, `visa_pcb2` |
 | [SimpleSurfaceEnhance](surface_enhance/README.md) | `inspection`, `training` |

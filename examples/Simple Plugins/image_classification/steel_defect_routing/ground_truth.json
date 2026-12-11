@@ -1,0 +1,6211 @@
+[
+  {
+    "path": "images/train/inclusion/01.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions531.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions531.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.8865,
+        0.312188,
+        0.227,
+        0.624375
+      ],
+      [
+        0,
+        0.889412,
+        0.809788,
+        0.221175,
+        0.373725
+      ]
+    ],
+    "sha256": "56747d4ea26869a90d6777dff021586a5c9a08c85c2ad6d031ea1ec3c5f5d7bf",
+    "source_number_group": 53
+  },
+  {
+    "path": "images/train/inclusion/02.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions541.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions541.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.5912,
+        0.840662,
+        0.0656,
+        0.031675
+      ],
+      [
+        0,
+        0.590025,
+        0.203762,
+        0.0511,
+        0.035275
+      ],
+      [
+        0,
+        0.59185,
+        0.4781,
+        0.06205,
+        0.03165
+      ]
+    ],
+    "sha256": "b62c44440533dfa9f0adc6af2ef9dd09b1944d51daa2e0ed812add4d5ae5902e",
+    "source_number_group": 54
+  },
+  {
+    "path": "images/train/inclusion/03.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions281.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions281.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.51155,
+        0.717325,
+        0.04745,
+        0.02765
+      ],
+      [
+        0,
+        0.50915,
+        0.601538,
+        0.0352,
+        0.021075
+      ],
+      [
+        0,
+        0.51155,
+        0.078462,
+        0.0377,
+        0.015825
+      ]
+    ],
+    "sha256": "282ed33c07d6fa8cca53ce453671dfc1e44acbc0ca80e8ade0f622e17dcbb27e",
+    "source_number_group": 28
+  },
+  {
+    "path": "images/train/inclusion/04.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions341.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions341.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.027375,
+        0.495725,
+        0.05475,
+        0.04255
+      ],
+      [
+        0,
+        0.02555,
+        0.824813,
+        0.0511,
+        0.048675
+      ],
+      [
+        0,
+        0.021288,
+        0.18735,
+        0.042575,
+        0.0584
+      ]
+    ],
+    "sha256": "65adef53097b5c7f1a723b2f8ba7b6ae1f298de29c671d25ebca2c84ddd9e6a8",
+    "source_number_group": 34
+  },
+  {
+    "path": "images/train/inclusion/05.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions471.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions471.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.50305,
+        0.888688,
+        0.04015,
+        0.023125
+      ],
+      [
+        0,
+        0.501825,
+        0.429437,
+        0.0353,
+        0.024325
+      ],
+      [
+        0,
+        0.501825,
+        0.248787,
+        0.0353,
+        0.020675
+      ]
+    ],
+    "sha256": "837c3793cce67c9ed017e61987e15a48428028892383d12d79247151624b586c",
+    "source_number_group": 47
+  },
+  {
+    "path": "images/train/inclusion/06.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions581.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions581.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.868038,
+        0.832662,
+        0.263925,
+        0.334675
+      ],
+      [
+        0,
+        0.864888,
+        0.340875,
+        0.270225,
+        0.62365
+      ]
+    ],
+    "sha256": "247c5230ed71c8add6be713493cdd6649db4ed78f5c550f51cebcbad61b182ce",
+    "source_number_group": 58
+  },
+  {
+    "path": "images/train/inclusion/07.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions491.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions491.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.863,
+        0.390075,
+        0.0545,
+        0.04465
+      ],
+      [
+        0,
+        0.8596,
+        0.284113,
+        0.05045,
+        0.046925
+      ],
+      [
+        0,
+        0.8616,
+        0.926713,
+        0.0521,
+        0.040125
+      ]
+    ],
+    "sha256": "4e9e049a1686f69dfb8cf345d0afaa09ec0858a04dffc3187223d73da59d312f",
+    "source_number_group": 49
+  },
+  {
+    "path": "images/train/inclusion/08.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions191.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions191.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.058762,
+        0.697587,
+        0.117525,
+        0.034175
+      ],
+      [
+        0,
+        0.061825,
+        0.05725,
+        0.0915,
+        0.0345
+      ],
+      [
+        0,
+        0.052925,
+        0.625912,
+        0.10585,
+        0.030425
+      ]
+    ],
+    "sha256": "570997eec286605464cb250b9f263bcc371907873df1acee82f927fd57c9483c",
+    "source_number_group": 19
+  },
+  {
+    "path": "images/train/inclusion/09.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions421.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions421.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.77555,
+        0.454387,
+        0.03285,
+        0.020675
+      ]
+    ],
+    "sha256": "55772fcbfe7cc71f36a2ca52ee7c8c9e4af6beecf2bc6f32326c98b17749718c",
+    "source_number_group": 42
+  },
+  {
+    "path": "images/train/inclusion/10.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions521.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions521.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.942825,
+        0.490263,
+        0.11435,
+        0.026775
+      ],
+      [
+        0,
+        0.942825,
+        0.8309,
+        0.11435,
+        0.0292
+      ],
+      [
+        0,
+        0.943425,
+        0.187963,
+        0.11315,
+        0.035275
+      ]
+    ],
+    "sha256": "44822d238b49ad8c90edb87a2af50710683b4316c2bbd91423092397dfb71ab7",
+    "source_number_group": 52
+  },
+  {
+    "path": "images/train/inclusion/11.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions81.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions81.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.503037,
+        0.38715,
+        0.127425,
+        0.0901
+      ]
+    ],
+    "sha256": "161fd5a993a81a9044712d231939585473a948d118742ccbe4af59bf99575e38",
+    "source_number_group": 8
+  },
+  {
+    "path": "images/train/inclusion/12.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions481.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions481.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.85625,
+        0.8731,
+        0.0751,
+        0.09915
+      ]
+    ],
+    "sha256": "a124d107241027c23f0b645e89f42c3783e68515f2710bdc9b8d5f2f6adf8042",
+    "source_number_group": 48
+  },
+  {
+    "path": "images/train/inclusion/13.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions31.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions31.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.14075,
+        0.876637,
+        0.1691,
+        0.246725
+      ],
+      [
+        0,
+        0.655775,
+        0.815612,
+        0.01915,
+        0.037075
+      ]
+    ],
+    "sha256": "6907fc5baa5fb4ac551ab9ca019aadf93392ac0cbd9da0fbf2cfc5c2d127681d",
+    "source_number_group": 3
+  },
+  {
+    "path": "images/train/inclusion/14.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions371.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions371.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.763025,
+        0.901088,
+        0.0373,
+        0.023925
+      ],
+      [
+        0,
+        0.076037,
+        0.465925,
+        0.071775,
+        0.0365
+      ],
+      [
+        0,
+        0.070512,
+        0.855837,
+        0.070475,
+        0.032825
+      ],
+      [
+        0,
+        0.757337,
+        0.2556,
+        0.026175,
+        0.0211
+      ],
+      [
+        0,
+        0.074225,
+        0.216,
+        0.07305,
+        0.0425
+      ],
+      [
+        0,
+        0.75565,
+        0.422875,
+        0.0211,
+        0.0228
+      ]
+    ],
+    "sha256": "686138ffb1964baee9fd1c66d9cb29e44b40fa0b0b304b8a1898e615f6a26494",
+    "source_number_group": 37
+  },
+  {
+    "path": "images/train/inclusion/15.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions231.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions231.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.09245,
+        0.425187,
+        0.0584,
+        0.064475
+      ],
+      [
+        0,
+        0.0988,
+        0.759788,
+        0.0245,
+        0.042225
+      ]
+    ],
+    "sha256": "9a6e7022949978cbfbc0a77bd06c64dffdde8b2742b7745cb66d901ab93f700d",
+    "source_number_group": 23
+  },
+  {
+    "path": "images/train/inclusion/16.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions571.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions571.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.988487,
+        0.8861,
+        0.023025,
+        0.0338
+      ],
+      [
+        0,
+        0.2399,
+        0.043913,
+        0.08515,
+        0.087825
+      ],
+      [
+        0,
+        0.982363,
+        0.238437,
+        0.035275,
+        0.031625
+      ],
+      [
+        0,
+        0.245737,
+        0.655712,
+        0.104625,
+        0.141125
+      ],
+      [
+        0,
+        0.989112,
+        0.435638,
+        0.021775,
+        0.026775
+      ]
+    ],
+    "sha256": "b409d751a7a90facb07fe3f2ea9774f9d5cc0eace162c75575e783def63bff5a",
+    "source_number_group": 57
+  },
+  {
+    "path": "images/train/inclusion/17.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions381.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions381.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.010137,
+        0.15615,
+        0.020275,
+        0.02955
+      ],
+      [
+        0,
+        0.013662,
+        0.7942,
+        0.027325,
+        0.02395
+      ],
+      [
+        0,
+        0.0126,
+        0.524913,
+        0.0252,
+        0.027475
+      ]
+    ],
+    "sha256": "59ff57b4b662b97642c5b8124f895848423407102517641b0af1524b9c97a9ee",
+    "source_number_group": 38
+  },
+  {
+    "path": "images/train/inclusion/18.jpg",
+    "split": "train",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions331.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions331.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.870725,
+        0.98225,
+        0.04055,
+        0.02535
+      ]
+    ],
+    "sha256": "0283a13d402c2f129465ed12f2251b8a2c573fa11e69843cfdadd94c51a00c53",
+    "source_number_group": 33
+  },
+  {
+    "path": "images/validation/inclusion/01.jpg",
+    "split": "validation",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions161.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions161.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.50365,
+        0.92275,
+        0.073,
+        0.02555
+      ],
+      [
+        0,
+        0.506088,
+        0.287713,
+        0.075425,
+        0.020675
+      ],
+      [
+        0,
+        0.501213,
+        0.394788,
+        0.082725,
+        0.023075
+      ]
+    ],
+    "sha256": "d91e77fa3908e558c327f67cd08bde67f22ec0d44ec5b860be5232d2423cbf17",
+    "source_number_group": 16
+  },
+  {
+    "path": "images/validation/inclusion/02.jpg",
+    "split": "validation",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions261.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions261.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.296887,
+        0.783975,
+        0.031925,
+        0.01595
+      ],
+      [
+        0,
+        0.295487,
+        0.536062,
+        0.032575,
+        0.017925
+      ],
+      [
+        0,
+        0.294712,
+        0.144625,
+        0.029325,
+        0.01465
+      ]
+    ],
+    "sha256": "59ba0de0f32b91c4dc2598c3aa9acf93a33e1b036c8f7b1c5b8431d6b6f1bfa9",
+    "source_number_group": 26
+  },
+  {
+    "path": "images/validation/inclusion/03.jpg",
+    "split": "validation",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions311.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions311.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.038925,
+        0.340637,
+        0.07785,
+        0.111925
+      ],
+      [
+        0,
+        0.039537,
+        0.962287,
+        0.079075,
+        0.075425
+      ]
+    ],
+    "sha256": "2935b8741591bf07643d1e89a061ffa0af1e1f6f462bf6ca36c6e2bff1834ee0",
+    "source_number_group": 31
+  },
+  {
+    "path": "images/validation/inclusion/04.jpg",
+    "split": "validation",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions361.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions361.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.5062,
+        0.17835,
+        0.0438,
+        0.02555
+      ],
+      [
+        0,
+        0.504862,
+        0.814475,
+        0.038925,
+        0.0207
+      ],
+      [
+        0,
+        0.504862,
+        0.504263,
+        0.046225,
+        0.023125
+      ]
+    ],
+    "sha256": "739b24607dbcce97e54cf81de7830991c357d162c1c64764b1462cbbd5c8c63f",
+    "source_number_group": 36
+  },
+  {
+    "path": "images/validation/inclusion/05.jpg",
+    "split": "validation",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions411.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions411.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.015662,
+        0.52125,
+        0.031325,
+        0.02745
+      ],
+      [
+        0,
+        0.014925,
+        0.799063,
+        0.02985,
+        0.030275
+      ],
+      [
+        0,
+        0.0152,
+        0.157537,
+        0.0304,
+        0.030425
+      ]
+    ],
+    "sha256": "7592250257b3a9d283cd87dd8dcd2590d616d10cc133b8beccb21f04e4467a95",
+    "source_number_group": 41
+  },
+  {
+    "path": "images/validation/inclusion/06.jpg",
+    "split": "validation",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions461.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions461.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.605237,
+        0.284663,
+        0.093675,
+        0.038925
+      ],
+      [
+        0,
+        0.600362,
+        0.928225,
+        0.069325,
+        0.04135
+      ],
+      [
+        0,
+        0.600975,
+        0.39355,
+        0.0876,
+        0.0426
+      ]
+    ],
+    "sha256": "871e431b1446c8224df2928383e9de0664c56d5f3f19619ec1456d36b91575e8",
+    "source_number_group": 46
+  },
+  {
+    "path": "images/test/inclusion/01.jpg",
+    "split": "test",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions101.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions101.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.155713,
+        0.960462,
+        0.311425,
+        0.079075
+      ],
+      [
+        0,
+        0.16545,
+        0.343675,
+        0.3309,
+        0.13015
+      ]
+    ],
+    "sha256": "1158c00a1d849fcfae1a9436cddc0d57652f5495d9b468557cc6a98efaa5297c",
+    "source_number_group": 10
+  },
+  {
+    "path": "images/test/inclusion/02.jpg",
+    "split": "test",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions401.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions401.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.572388,
+        0.617387,
+        0.439175,
+        0.215325
+      ]
+    ],
+    "sha256": "32e8418c1771b797506d0dfc059a51fd33d165d616852d94162a25184efee0dd",
+    "source_number_group": 40
+  },
+  {
+    "path": "images/test/inclusion/03.jpg",
+    "split": "test",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions551.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions551.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.2281,
+        0.837587,
+        0.1326,
+        0.096125
+      ],
+      [
+        0,
+        0.2275,
+        0.227488,
+        0.09975,
+        0.335775
+      ]
+    ],
+    "sha256": "a7672605ae400826053303a8ad542acb62c60910b8b35adaaac8ca93e75a92c4",
+    "source_number_group": 55
+  },
+  {
+    "path": "images/test/inclusion/04.jpg",
+    "split": "test",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions151.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions151.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.0287,
+        0.765725,
+        0.0184,
+        0.01215
+      ]
+    ],
+    "sha256": "03d1377bb0eaa5267642ea65e3e430c666bcf19d7a48fe89c734ac213b8c07bb",
+    "source_number_group": 15
+  },
+  {
+    "path": "images/test/inclusion/05.jpg",
+    "split": "test",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions501.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions501.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.505,
+        0.339913,
+        0.0542,
+        0.060525
+      ],
+      [
+        0,
+        0.50405,
+        0.974712,
+        0.05865,
+        0.050575
+      ]
+    ],
+    "sha256": "47d980bd6021cfc446130931f7d2e35f2a516cad07275684430ac53832ea8cce",
+    "source_number_group": 50
+  },
+  {
+    "path": "images/test/inclusion/06.jpg",
+    "split": "test",
+    "label": "Inclusion",
+    "publisher_class_id": 0,
+    "source_member": "CR7-DET/CR7-DET/image/inclusions201.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/inclusions201.txt",
+    "yolo_annotations": [
+      [
+        0,
+        0.556,
+        0.902875,
+        0.73995,
+        0.19425
+      ],
+      [
+        0,
+        0.558288,
+        0.339463,
+        0.739575,
+        0.357375
+      ]
+    ],
+    "sha256": "285802f58308163274161f667a9ff72f872730f081f91fceb10c0107c5a6c55a",
+    "source_number_group": 20
+  },
+  {
+    "path": "images/train/dent/01.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents541.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents541.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.7697,
+        0.10475,
+        0.4489,
+        0.2095
+      ],
+      [
+        1,
+        0.765813,
+        0.6618,
+        0.444025,
+        0.3601
+      ]
+    ],
+    "sha256": "569f364a08dc300a7e71ae635c3acda23f8fefd25b1585553e6982da32d8b917",
+    "source_number_group": 54
+  },
+  {
+    "path": "images/train/dent/02.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents531.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents531.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.845588,
+        0.082587,
+        0.264525,
+        0.165175
+      ],
+      [
+        1,
+        0.843825,
+        0.662687,
+        0.27155,
+        0.280275
+      ]
+    ],
+    "sha256": "6d97ef79715def19b9b9094929caa57f61942013097b45c625a921f751cc82e0",
+    "source_number_group": 53
+  },
+  {
+    "path": "images/train/dent/03.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents191.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents191.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.11175,
+        0.339625,
+        0.2235,
+        0.44975
+      ],
+      [
+        1,
+        0.114875,
+        0.876912,
+        0.22975,
+        0.246175
+      ]
+    ],
+    "sha256": "15460736f74788a8a1dbc30fc22a12e21e09737ce8243ca5903fe182f8cafa25",
+    "source_number_group": 19
+  },
+  {
+    "path": "images/train/dent/04.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents321.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents321.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.106125,
+        0.200725,
+        0.14715,
+        0.23965
+      ],
+      [
+        1,
+        0.090988,
+        0.492087,
+        0.121925,
+        0.224925
+      ],
+      [
+        1,
+        0.09835,
+        0.83055,
+        0.12825,
+        0.23335
+      ]
+    ],
+    "sha256": "a3bd799c6ecc67236a6d6be3787362dd2707bc7de910e592d14fbe8e3ed1ad43",
+    "source_number_group": 32
+  },
+  {
+    "path": "images/train/dent/05.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents491.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents491.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.908225,
+        0.343425,
+        0.18355,
+        0.35535
+      ],
+      [
+        1,
+        0.909275,
+        0.9014,
+        0.18145,
+        0.1972
+      ]
+    ],
+    "sha256": "a85f7ef8c549b78edef895df106dbdd28c6bd065ce15c3786de77c32a609a587",
+    "source_number_group": 49
+  },
+  {
+    "path": "images/train/dent/06.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents341.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents341.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.0973,
+        0.074188,
+        0.15135,
+        0.148375
+      ],
+      [
+        1,
+        0.09415,
+        0.662375,
+        0.14505,
+        0.288
+      ]
+    ],
+    "sha256": "02b8930b792fc5ca6ceab1db77f99fd7b2e8b00353d58849f637307eb8a9891e",
+    "source_number_group": 34
+  },
+  {
+    "path": "images/train/dent/07.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents241.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents241.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.120125,
+        0.341788,
+        0.24025,
+        0.151375
+      ],
+      [
+        1,
+        0.125375,
+        0.948388,
+        0.25075,
+        0.103225
+      ]
+    ],
+    "sha256": "0c2d1ffd71fc4842a56553747a2fd03755802ca50f40ca2b93b55f693cc67dbc",
+    "source_number_group": 24
+  },
+  {
+    "path": "images/train/dent/08.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents81.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents81.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.5026,
+        0.66195,
+        0.2733,
+        0.22075
+      ],
+      [
+        1,
+        0.504088,
+        0.0627,
+        0.278825,
+        0.1254
+      ]
+    ],
+    "sha256": "b78c6e648016a01815bfcba0f527f753289fb124000c49aa10deb53b2c1d3f19",
+    "source_number_group": 8
+  },
+  {
+    "path": "images/train/dent/09.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents71.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents71.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.92025,
+        0.336925,
+        0.1105,
+        0.07805
+      ],
+      [
+        1,
+        0.917212,
+        0.970825,
+        0.112525,
+        0.05835
+      ]
+    ],
+    "sha256": "3c8519bc7d1a279dae1c43fd503cd960ea1abb1fc020307bce2b1e8676ecb0cb",
+    "source_number_group": 7
+  },
+  {
+    "path": "images/train/dent/10.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents521.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents521.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.835375,
+        0.3382,
+        0.3027,
+        0.0967
+      ],
+      [
+        1,
+        0.830125,
+        0.970775,
+        0.288,
+        0.05845
+      ]
+    ],
+    "sha256": "8b4bf60871a5f43b7059a0eee28028a6361c11c8a12245beba4575b46a9fe60e",
+    "source_number_group": 52
+  },
+  {
+    "path": "images/train/dent/11.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents441.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents441.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.087913,
+        0.160963,
+        0.131375,
+        0.245275
+      ],
+      [
+        1,
+        0.089487,
+        0.802488,
+        0.131375,
+        0.261025
+      ],
+      [
+        1,
+        0.078275,
+        0.518337,
+        0.12965,
+        0.227725
+      ]
+    ],
+    "sha256": "f9019b2e71bda7289591107d6152bb4ed607049bcd7f0ce20b3b4a6376f0b08b",
+    "source_number_group": 44
+  },
+  {
+    "path": "images/train/dent/12.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents391.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents391.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.094288,
+        0.659975,
+        0.164225,
+        0.3613
+      ],
+      [
+        1,
+        0.096113,
+        0.100363,
+        0.153275,
+        0.190975
+      ]
+    ],
+    "sha256": "cc056082fc5883cb3cf894b45f9b8b38ada8c1340c7a5d5b16e6debfc8517ff7",
+    "source_number_group": 39
+  },
+  {
+    "path": "images/train/dent/13.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents581.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents581.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.932825,
+        0.054875,
+        0.10335,
+        0.10975
+      ],
+      [
+        1,
+        0.929313,
+        0.658825,
+        0.106875,
+        0.19095
+      ]
+    ],
+    "sha256": "633895d67323560203d51dd3644113b5911128cb3c9cea71de3aa1975780dd86",
+    "source_number_group": 58
+  },
+  {
+    "path": "images/train/dent/14.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents31.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents31.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.087,
+        0.341788,
+        0.16605,
+        0.252275
+      ],
+      [
+        1,
+        0.083112,
+        0.927512,
+        0.166225,
+        0.144975
+      ]
+    ],
+    "sha256": "7848e011ddb334b904d7601f090ff53e6796cbc83dad94099c0a792deb6e58c9",
+    "source_number_group": 3
+  },
+  {
+    "path": "images/train/dent/15.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents121.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents121.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.501513,
+        0.87785,
+        0.444975,
+        0.2443
+      ],
+      [
+        1,
+        0.498887,
+        0.33965,
+        0.464225,
+        0.4502
+      ]
+    ],
+    "sha256": "8007503d5c0706db70cfa4165e74edb1bb0494d3c996ae399f6a3038e6f600d8",
+    "source_number_group": 12
+  },
+  {
+    "path": "images/train/dent/16.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents591.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents591.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.908288,
+        0.339125,
+        0.162925,
+        0.25925
+      ],
+      [
+        1,
+        0.909162,
+        0.925325,
+        0.168175,
+        0.14935
+      ]
+    ],
+    "sha256": "a922fd479620a3eb53706730618ae971a28451c091a230eca4a7b1de6a35651a",
+    "source_number_group": 59
+  },
+  {
+    "path": "images/train/dent/17.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents291.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents291.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.513525,
+        0.891625,
+        0.2817,
+        0.21675
+      ],
+      [
+        1,
+        0.505125,
+        0.338625,
+        0.2985,
+        0.3931
+      ]
+    ],
+    "sha256": "a57d295ba579ca5fa22c9adf60816d6055f89612e4261d6b2ad7ad98ef1ee779",
+    "source_number_group": 29
+  },
+  {
+    "path": "images/train/dent/18.jpg",
+    "split": "train",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents471.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents471.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.09895,
+        0.660238,
+        0.14715,
+        0.457225
+      ],
+      [
+        1,
+        0.09545,
+        0.127337,
+        0.14365,
+        0.254675
+      ]
+    ],
+    "sha256": "f6893052255dd13cc81ff12d4f34b4cda3b796957740bcbd0910ea35a2e1d396",
+    "source_number_group": 47
+  },
+  {
+    "path": "images/validation/dent/01.jpg",
+    "split": "validation",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents261.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents261.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.496088,
+        0.145013,
+        0.271175,
+        0.220725
+      ],
+      [
+        1,
+        0.504075,
+        0.658162,
+        0.3048,
+        0.498225
+      ]
+    ],
+    "sha256": "2a9ae67100c505149eeacc2f4c0e1721a6a68b7056f93e927f88460f206658b9",
+    "source_number_group": 26
+  },
+  {
+    "path": "images/validation/dent/02.jpg",
+    "split": "validation",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents111.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents111.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.496962,
+        0.659188,
+        0.280275,
+        0.395925
+      ],
+      [
+        1,
+        0.50135,
+        0.110612,
+        0.29255,
+        0.221225
+      ]
+    ],
+    "sha256": "b225b1521b33a50c67069ad410b95bb4d2868c2d7eb8fadadf015e5d7e5d73bb",
+    "source_number_group": 11
+  },
+  {
+    "path": "images/validation/dent/03.jpg",
+    "split": "validation",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents461.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents461.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.331025,
+        0.93825,
+        0.26795,
+        0.1235
+      ],
+      [
+        1,
+        0.326425,
+        0.337662,
+        0.2759,
+        0.201475
+      ]
+    ],
+    "sha256": "d75e8dcbf74450c91662f099e8d5277a36c937b2d9bd48a19fc3dcf4e6722ee6",
+    "source_number_group": 46
+  },
+  {
+    "path": "images/validation/dent/04.jpg",
+    "split": "validation",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents561.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents561.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.762887,
+        0.184088,
+        0.313575,
+        0.232975
+      ],
+      [
+        1,
+        0.756713,
+        0.498538,
+        0.322425,
+        0.238225
+      ],
+      [
+        1,
+        0.769025,
+        0.836637,
+        0.33985,
+        0.252275
+      ]
+    ],
+    "sha256": "7d1d68c3ce54ae9f687f54ce4bcc3ef6398754170fbec8543fd40c1732644ebc",
+    "source_number_group": 56
+  },
+  {
+    "path": "images/validation/dent/05.jpg",
+    "split": "validation",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents411.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents411.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.109613,
+        0.923475,
+        0.219225,
+        0.15305
+      ],
+      [
+        1,
+        0.106463,
+        0.344512,
+        0.212925,
+        0.264875
+      ]
+    ],
+    "sha256": "d30fe999200d03e661d5cfb4329fefedbc313d5816f6607b2ce1b602a010836b",
+    "source_number_group": 41
+  },
+  {
+    "path": "images/validation/dent/06.jpg",
+    "split": "validation",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents361.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents361.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.115925,
+        0.663425,
+        0.23185,
+        0.54235
+      ],
+      [
+        1,
+        0.124537,
+        0.162887,
+        0.249075,
+        0.252275
+      ]
+    ],
+    "sha256": "5e20b1901e54ddf72b7e343bcbb4cd355a53368ec92895863e82502f6a7dbf81",
+    "source_number_group": 36
+  },
+  {
+    "path": "images/test/dent/01.jpg",
+    "split": "test",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents301.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents301.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.753187,
+        0.339687,
+        0.344775,
+        0.269075
+      ],
+      [
+        1,
+        0.746875,
+        0.930513,
+        0.34055,
+        0.138975
+      ]
+    ],
+    "sha256": "3b81a9165d26988343d5b1db9ed0da5c1cfdf4ea0367115155a3ca9066aaecaa",
+    "source_number_group": 30
+  },
+  {
+    "path": "images/test/dent/02.jpg",
+    "split": "test",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents501.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents501.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.743937,
+        0.339262,
+        0.317425,
+        0.258575
+      ],
+      [
+        1,
+        0.7555,
+        0.930825,
+        0.2817,
+        0.13835
+      ]
+    ],
+    "sha256": "a54103bdeb98bf9a54b7054de39991710a424a146251538f22fd0146ea6dc1b4",
+    "source_number_group": 50
+  },
+  {
+    "path": "images/test/dent/03.jpg",
+    "split": "test",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents101.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents101.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.747475,
+        0.884775,
+        0.3013,
+        0.23045
+      ],
+      [
+        1,
+        0.761488,
+        0.341238,
+        0.304825,
+        0.408175
+      ]
+    ],
+    "sha256": "d41b16556abc58d46acf5169eb4945cc28d25a4e66f92c02b51c73c2dae73877",
+    "source_number_group": 10
+  },
+  {
+    "path": "images/test/dent/04.jpg",
+    "split": "test",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents201.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents201.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.757387,
+        0.951538,
+        0.445675,
+        0.096925
+      ],
+      [
+        1,
+        0.7616,
+        0.340738,
+        0.4709,
+        0.157675
+      ]
+    ],
+    "sha256": "c785c45f05a064ec1516726c4086c41b560bac98b58159c3d43c78170c80ef85",
+    "source_number_group": 20
+  },
+  {
+    "path": "images/test/dent/05.jpg",
+    "split": "test",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents51.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents51.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.094838,
+        0.339463,
+        0.122675,
+        0.126725
+      ],
+      [
+        1,
+        0.094825,
+        0.959413,
+        0.13485,
+        0.081175
+      ]
+    ],
+    "sha256": "132c67602c912fe45922334394ad868a4f727903646643b37779f8868863c5f1",
+    "source_number_group": 5
+  },
+  {
+    "path": "images/test/dent/06.jpg",
+    "split": "test",
+    "label": "Dent",
+    "publisher_class_id": 1,
+    "source_member": "CR7-DET/CR7-DET/image/dents151.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/dents151.txt",
+    "yolo_annotations": [
+      [
+        1,
+        0.499875,
+        0.660275,
+        0.3721,
+        0.33425
+      ],
+      [
+        1,
+        0.510375,
+        0.091012,
+        0.3721,
+        0.182025
+      ]
+    ],
+    "sha256": "8b2865562c00e2aa78379faf4270fd1fcc61c9e056e18cffa2d449b733b9571b",
+    "source_number_group": 15
+  },
+  {
+    "path": "images/train/oil_spot/01.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots381.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots381.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.853638,
+        0.5,
+        0.082325,
+        1.0
+      ],
+      [
+        2,
+        0.633788,
+        0.5,
+        0.171675,
+        1.0
+      ]
+    ],
+    "sha256": "bc0d56a5e6b88fc994249dc350dcae442ee5d8bc73a98b9070928acbaf6f633f",
+    "source_number_group": 38
+  },
+  {
+    "path": "images/train/oil_spot/02.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots291.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots291.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.0559,
+        0.865238,
+        0.1118,
+        0.269525
+      ],
+      [
+        2,
+        0.060825,
+        0.34245,
+        0.12165,
+        0.5
+      ],
+      [
+        2,
+        0.24865,
+        0.224937,
+        0.0264,
+        0.049375
+      ],
+      [
+        2,
+        0.35005,
+        0.654025,
+        0.02195,
+        0.2036
+      ],
+      [
+        2,
+        0.246562,
+        0.454638,
+        0.022825,
+        0.044775
+      ],
+      [
+        2,
+        0.3506,
+        0.059175,
+        0.03245,
+        0.11835
+      ],
+      [
+        2,
+        0.245713,
+        0.863113,
+        0.022825,
+        0.057425
+      ]
+    ],
+    "sha256": "7bac6066764a1a0e09fcbf0ea19c43f88acbc7cc79ddbd04417957cac00339e0",
+    "source_number_group": 29
+  },
+  {
+    "path": "images/train/oil_spot/03.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots281.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots281.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.0247,
+        0.639425,
+        0.0494,
+        0.5438
+      ],
+      [
+        2,
+        0.025063,
+        0.1601,
+        0.050125,
+        0.3202
+      ]
+    ],
+    "sha256": "8e5ba2de78764d748c4e29f5d8f0837f651895089e1f96fcfa5243ff158ba28b",
+    "source_number_group": 28
+  },
+  {
+    "path": "images/train/oil_spot/04.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots81.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots81.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.730537,
+        0.843663,
+        0.079075,
+        0.093675
+      ],
+      [
+        2,
+        0.729325,
+        0.200125,
+        0.0815,
+        0.09855
+      ],
+      [
+        2,
+        0.731138,
+        0.48175,
+        0.075425,
+        0.09245
+      ]
+    ],
+    "sha256": "895506807f3b71a0bffe6b94d55c863b15f0fbf596e98715ffd4a652524fb7b4",
+    "source_number_group": 8
+  },
+  {
+    "path": "images/train/oil_spot/05.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots171.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots171.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.662375,
+        0.660775,
+        0.04815,
+        0.09125
+      ],
+      [
+        2,
+        0.703075,
+        0.335613,
+        0.16935,
+        0.389775
+      ],
+      [
+        2,
+        0.657087,
+        0.0346,
+        0.054025,
+        0.0692
+      ],
+      [
+        2,
+        0.699562,
+        0.896713,
+        0.142775,
+        0.206575
+      ]
+    ],
+    "sha256": "bc9a2e48bc85c8fecf712e344a698f3fd1467884265e330a06bac2f9a925ddab",
+    "source_number_group": 17
+  },
+  {
+    "path": "images/train/oil_spot/06.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots431.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots431.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.9618,
+        0.080412,
+        0.0764,
+        0.160825
+      ],
+      [
+        2,
+        0.95925,
+        0.656937,
+        0.0815,
+        0.270075
+      ]
+    ],
+    "sha256": "00cfc5a6fe0d8447396f82ac65049dc1aa5cf71f320af2a5715046ba5a01cccf",
+    "source_number_group": 43
+  },
+  {
+    "path": "images/train/oil_spot/07.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots441.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots441.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.93005,
+        0.1326,
+        0.06205,
+        0.05595
+      ],
+      [
+        2,
+        0.950125,
+        0.658763,
+        0.09975,
+        0.271275
+      ]
+    ],
+    "sha256": "d5a05e2fa74ae6eefc5b10e46b50c32238c2527f5c4520f019f98b9aa93f2166",
+    "source_number_group": 44
+  },
+  {
+    "path": "images/train/oil_spot/08.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots481.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots481.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.564963,
+        0.338688,
+        0.312425,
+        0.256925
+      ],
+      [
+        2,
+        0.691137,
+        0.0636,
+        0.066925,
+        0.0517
+      ],
+      [
+        2,
+        0.691137,
+        0.660213,
+        0.062875,
+        0.133825
+      ],
+      [
+        2,
+        0.564225,
+        0.918975,
+        0.31095,
+        0.16205
+      ],
+      [
+        2,
+        0.8051,
+        0.5,
+        0.1562,
+        1.0
+      ]
+    ],
+    "sha256": "fad977a8c62137a4318db47c9f6e18484bf207d9133ce683fdb2a98406a1979b",
+    "source_number_group": 48
+  },
+  {
+    "path": "images/train/oil_spot/09.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots231.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots231.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.171088,
+        0.5,
+        0.044125,
+        1.0
+      ],
+      [
+        2,
+        0.215037,
+        0.5,
+        0.043775,
+        1.0
+      ]
+    ],
+    "sha256": "db3c765facb9e0860abf016056658728a670578a287ff867f70f633424d8ca2e",
+    "source_number_group": 23
+  },
+  {
+    "path": "images/train/oil_spot/10.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots41.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots41.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.660738,
+        0.697375,
+        0.152525,
+        0.60525
+      ],
+      [
+        2,
+        0.657987,
+        0.195125,
+        0.153525,
+        0.39025
+      ]
+    ],
+    "sha256": "5d2fd253a754ee2049571f998b2bbd7ffa1c75252758a373aaf9bdd0d9bbf710",
+    "source_number_group": 4
+  },
+  {
+    "path": "images/train/oil_spot/11.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots181.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots181.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.442825,
+        0.336975,
+        0.0584,
+        0.38685
+      ],
+      [
+        2,
+        0.01825,
+        0.075425,
+        0.0365,
+        0.15085
+      ],
+      [
+        2,
+        0.323437,
+        0.91955,
+        0.029575,
+        0.1149
+      ],
+      [
+        2,
+        0.3309,
+        0.992562,
+        0.01875,
+        0.014875
+      ],
+      [
+        2,
+        0.019575,
+        0.656388,
+        0.03915,
+        0.250925
+      ],
+      [
+        2,
+        0.450588,
+        0.899787,
+        0.060825,
+        0.200425
+      ],
+      [
+        2,
+        0.329075,
+        0.333937,
+        0.028,
+        0.242075
+      ]
+    ],
+    "sha256": "8a91d64db87a0dc9f5ecb5f413d7d40b53407b8a37ae2529998cc64ad7189659",
+    "source_number_group": 18
+  },
+  {
+    "path": "images/train/oil_spot/12.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots141.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots141.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.713512,
+        0.659613,
+        0.071775,
+        0.302925
+      ],
+      [
+        2,
+        0.733575,
+        0.909188,
+        0.0949,
+        0.181625
+      ],
+      [
+        2,
+        0.734788,
+        0.338438,
+        0.090025,
+        0.329675
+      ],
+      [
+        2,
+        0.714837,
+        0.088887,
+        0.085775,
+        0.177775
+      ]
+    ],
+    "sha256": "0bd9de58e3d5f7e8c58a2aeeeec7f5d20b53c31360389bcec8117fa09dd267e6",
+    "source_number_group": 14
+  },
+  {
+    "path": "images/train/oil_spot/13.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots521.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots521.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.980513,
+        0.337225,
+        0.038975,
+        0.2073
+      ],
+      [
+        2,
+        0.18875,
+        0.660488,
+        0.13665,
+        0.361575
+      ],
+      [
+        2,
+        0.969562,
+        0.564963,
+        0.060875,
+        0.189775
+      ],
+      [
+        2,
+        0.972237,
+        0.11485,
+        0.055525,
+        0.17005
+      ],
+      [
+        2,
+        0.192325,
+        0.096163,
+        0.15135,
+        0.192325
+      ],
+      [
+        2,
+        0.984062,
+        0.934063,
+        0.031875,
+        0.116775
+      ],
+      [
+        2,
+        0.969562,
+        0.7562,
+        0.060875,
+        0.16935
+      ]
+    ],
+    "sha256": "de247fdc48c73a11ffc2263f436a44a725d5baf81ac64f011adeb7c90f8b8f40",
+    "source_number_group": 52
+  },
+  {
+    "path": "images/train/oil_spot/14.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots221.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots221.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.017525,
+        0.425237,
+        0.03295,
+        0.101375
+      ],
+      [
+        2,
+        0.014438,
+        0.254675,
+        0.028875,
+        0.0946
+      ],
+      [
+        2,
+        0.014887,
+        0.895813,
+        0.029775,
+        0.092925
+      ]
+    ],
+    "sha256": "31fec279ffb6592e1af5597e347caf3d3089c4ebd1e2d7197313272e0dbfc6ed",
+    "source_number_group": 22
+  },
+  {
+    "path": "images/train/oil_spot/15.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots591.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots591.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.452987,
+        0.501387,
+        0.364375,
+        0.997225
+      ]
+    ],
+    "sha256": "152aeb8a47fbbf73be39d480b100b6f0028cf026b045f45d0759ac96b72fdf47",
+    "source_number_group": 59
+  },
+  {
+    "path": "images/train/oil_spot/16.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots271.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots271.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.0105,
+        0.033725,
+        0.021,
+        0.06745
+      ],
+      [
+        2,
+        0.010375,
+        0.66095,
+        0.02075,
+        0.10475
+      ]
+    ],
+    "sha256": "a4a11951a59f66a18d1dd690504fe378d5998cce365cc71115a1cf898fd0e0e7",
+    "source_number_group": 27
+  },
+  {
+    "path": "images/train/oil_spot/17.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots71.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots71.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.6273,
+        0.1981,
+        0.09285,
+        0.1419
+      ],
+      [
+        2,
+        0.762513,
+        0.412863,
+        0.023325,
+        0.079075
+      ],
+      [
+        2,
+        0.628175,
+        0.8377,
+        0.09635,
+        0.13665
+      ],
+      [
+        2,
+        0.6238,
+        0.48645,
+        0.0911,
+        0.1384
+      ],
+      [
+        2,
+        0.762513,
+        0.263325,
+        0.023325,
+        0.074
+      ],
+      [
+        2,
+        0.763525,
+        0.899475,
+        0.01925,
+        0.0649
+      ]
+    ],
+    "sha256": "058acea8436d93c59936295c4320f249cfeedbd6282911fb64d2d6424bafe93a",
+    "source_number_group": 7
+  },
+  {
+    "path": "images/train/oil_spot/18.jpg",
+    "split": "train",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots321.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots321.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.722337,
+        0.892725,
+        0.014175,
+        0.0127
+      ],
+      [
+        2,
+        0.72115,
+        0.428275,
+        0.0176,
+        0.0176
+      ],
+      [
+        2,
+        0.72255,
+        0.251213,
+        0.019,
+        0.011275
+      ],
+      [
+        2,
+        0.953938,
+        0.5,
+        0.065175,
+        1.0
+      ]
+    ],
+    "sha256": "418ecc01f49208a0f74246e8a47330f39babd953908f6b6ae86a077fb4b67090",
+    "source_number_group": 32
+  },
+  {
+    "path": "images/validation/oil_spot/01.jpg",
+    "split": "validation",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots61.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots61.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.382563,
+        0.5,
+        0.077775,
+        1.0
+      ],
+      [
+        2,
+        0.048513,
+        0.5,
+        0.097025,
+        1.0
+      ]
+    ],
+    "sha256": "19bb78b90a0d5a965b4c70cb567d0ef90cc6fbbc105b523f9cc5facbee581bc9",
+    "source_number_group": 6
+  },
+  {
+    "path": "images/validation/oil_spot/02.jpg",
+    "split": "validation",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots161.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots161.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.714138,
+        0.893625,
+        0.172225,
+        0.21275
+      ],
+      [
+        2,
+        0.619475,
+        0.657113,
+        0.04055,
+        0.097725
+      ],
+      [
+        2,
+        0.713625,
+        0.339288,
+        0.16665,
+        0.373475
+      ],
+      [
+        2,
+        0.619463,
+        0.0354,
+        0.036475,
+        0.0708
+      ]
+    ],
+    "sha256": "9336a8271f8adab3f06306232c6eb90c7506e852a67f09a3240654d0ab5bb909",
+    "source_number_group": 16
+  },
+  {
+    "path": "images/validation/oil_spot/03.jpg",
+    "split": "validation",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots561.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots561.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.212713,
+        0.5,
+        0.063075,
+        1.0
+      ],
+      [
+        2,
+        0.991237,
+        0.339663,
+        0.017525,
+        0.300475
+      ]
+    ],
+    "sha256": "7c57db8b2001eff9f9c8d56cafd29663e27f2828e1ba4bf7f3cbc09f9ad844ef",
+    "source_number_group": 56
+  },
+  {
+    "path": "images/validation/oil_spot/04.jpg",
+    "split": "validation",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots261.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots261.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.019025,
+        0.867788,
+        0.02605,
+        0.126725
+      ],
+      [
+        2,
+        0.015137,
+        0.229663,
+        0.030275,
+        0.133475
+      ],
+      [
+        2,
+        0.0166,
+        0.45295,
+        0.03295,
+        0.12755
+      ]
+    ],
+    "sha256": "aeafb7c29aa1d555c82156aafd3c943651778ebb19fc6f4df327c9bfa173cfb2",
+    "source_number_group": 26
+  },
+  {
+    "path": "images/validation/oil_spot/05.jpg",
+    "split": "validation",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots211.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots211.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.494363,
+        0.334937,
+        0.050475,
+        0.380925
+      ],
+      [
+        2,
+        0.7832,
+        0.5,
+        0.2548,
+        1.0
+      ],
+      [
+        2,
+        0.488325,
+        0.891463,
+        0.0438,
+        0.217075
+      ]
+    ],
+    "sha256": "35b3cf5054c44dded8c95f80c751a35779f2a211dbfdddda0a93b44d6c8bb238",
+    "source_number_group": 21
+  },
+  {
+    "path": "images/validation/oil_spot/06.jpg",
+    "split": "validation",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots461.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots461.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.718975,
+        0.087538,
+        0.10705,
+        0.109575
+      ],
+      [
+        2,
+        0.718975,
+        0.654487,
+        0.1119,
+        0.255475
+      ]
+    ],
+    "sha256": "d1077e36e17d2ed4bbd75d321c4f08bc4e7af5bb4c79eb0800684a04103e461b",
+    "source_number_group": 46
+  },
+  {
+    "path": "images/test/oil_spot/01.jpg",
+    "split": "test",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots401.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots401.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.705838,
+        0.078587,
+        0.133825,
+        0.157175
+      ],
+      [
+        2,
+        0.712887,
+        0.660587,
+        0.133825,
+        0.274925
+      ]
+    ],
+    "sha256": "e4c8d692ba18d071c1dbd67a7fe68754a44e716051d02bf3ce01dc9782f35cda",
+    "source_number_group": 40
+  },
+  {
+    "path": "images/test/oil_spot/02.jpg",
+    "split": "test",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots551.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots551.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.861912,
+        0.770062,
+        0.064475,
+        0.119225
+      ],
+      [
+        2,
+        0.859488,
+        0.128963,
+        0.059625,
+        0.111925
+      ],
+      [
+        2,
+        0.858875,
+        0.552925,
+        0.0657,
+        0.11315
+      ]
+    ],
+    "sha256": "41c540a135705929cb73cab2977f75e128da5bf001fc46eb2ff17833fbdec4c5",
+    "source_number_group": 55
+  },
+  {
+    "path": "images/test/oil_spot/03.jpg",
+    "split": "test",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots301.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots301.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.5275,
+        0.5,
+        0.0685,
+        1.0
+      ]
+    ],
+    "sha256": "37f3d7d58188bcfdd426830e5a0d11b030924b50b6d1e34a2a2ee96a4d1feb1f",
+    "source_number_group": 30
+  },
+  {
+    "path": "images/test/oil_spot/04.jpg",
+    "split": "test",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots351.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots351.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.873512,
+        0.887287,
+        0.093775,
+        0.225425
+      ],
+      [
+        2,
+        0.871662,
+        0.339413,
+        0.093675,
+        0.408775
+      ],
+      [
+        2,
+        0.986613,
+        0.486613,
+        0.026775,
+        0.124075
+      ],
+      [
+        2,
+        0.986613,
+        0.189175,
+        0.026775,
+        0.118
+      ],
+      [
+        2,
+        0.987225,
+        0.833713,
+        0.02555,
+        0.113225
+      ]
+    ],
+    "sha256": "868a0ed78f795ded30e1e32987ceb7059ad08819453d9a8a0c2afda2e0c0ea96",
+    "source_number_group": 35
+  },
+  {
+    "path": "images/test/oil_spot/05.jpg",
+    "split": "test",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots201.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots201.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.53245,
+        0.5,
+        0.13035,
+        1.0
+      ]
+    ],
+    "sha256": "3a6d5ec444672aa721bd8d5185a4de43e9e089d6e8d9acc4228d9e9c8ae706d5",
+    "source_number_group": 20
+  },
+  {
+    "path": "images/test/oil_spot/06.jpg",
+    "split": "test",
+    "label": "Oil spot",
+    "publisher_class_id": 2,
+    "source_member": "CR7-DET/CR7-DET/image/oil spots1.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/oil spots1.txt",
+    "yolo_annotations": [
+      [
+        2,
+        0.864938,
+        0.274325,
+        0.133875,
+        0.0596
+      ]
+    ],
+    "sha256": "a9983ca87a49aff118ee4371c8c9b411e69e817cbac7c8c11f2b4dd7f27f6657",
+    "source_number_group": 0
+  },
+  {
+    "path": "images/train/pit/01.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits391.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits391.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.9854,
+        0.760337,
+        0.0292,
+        0.043775
+      ],
+      [
+        3,
+        0.986012,
+        0.5736,
+        0.027975,
+        0.0645
+      ],
+      [
+        3,
+        0.9854,
+        0.118612,
+        0.0292,
+        0.037725
+      ]
+    ],
+    "sha256": "ad34e7dce3fcf68ac692ed8247e978aec3e3d6e37fae638eba0fa3ddf95c1c60",
+    "source_number_group": 39
+  },
+  {
+    "path": "images/train/pit/02.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits331.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits331.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.023112,
+        0.39665,
+        0.046225,
+        0.0218
+      ],
+      [
+        3,
+        0.017638,
+        0.282238,
+        0.035275,
+        0.019475
+      ],
+      [
+        3,
+        0.02025,
+        0.923525,
+        0.0405,
+        0.0245
+      ]
+    ],
+    "sha256": "b124db6bbc8b47d42092679717855f0a400ff0abe62916552d4d9cd418201970",
+    "source_number_group": 33
+  },
+  {
+    "path": "images/train/pit/03.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits131.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits131.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.564712,
+        0.83195,
+        0.013175,
+        0.02535
+      ],
+      [
+        3,
+        0.475662,
+        0.565075,
+        0.053525,
+        0.04745
+      ],
+      [
+        3,
+        0.469425,
+        0.123212,
+        0.0304,
+        0.041575
+      ],
+      [
+        3,
+        0.5635,
+        0.192712,
+        0.0182,
+        0.029925
+      ],
+      [
+        3,
+        0.563713,
+        0.487275,
+        0.017225,
+        0.02535
+      ],
+      [
+        3,
+        0.468913,
+        0.753738,
+        0.024325,
+        0.047975
+      ]
+    ],
+    "sha256": "13702e404368a533fcd6b298a277d4f0118c14bcbe3bfd8ed3bcbcf5a17d363f",
+    "source_number_group": 13
+  },
+  {
+    "path": "images/train/pit/04.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits181.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits181.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.888975,
+        0.873212,
+        0.02465,
+        0.040825
+      ],
+      [
+        3,
+        0.888512,
+        0.229925,
+        0.021025,
+        0.04135
+      ],
+      [
+        3,
+        0.88855,
+        0.447962,
+        0.0169,
+        0.042225
+      ]
+    ],
+    "sha256": "7015ff9b5f526d11c060198719a68d60bffbb2c8087f5bcb8c351017e7534394",
+    "source_number_group": 18
+  },
+  {
+    "path": "images/train/pit/05.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits321.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits321.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.016375,
+        0.948537,
+        0.03275,
+        0.038025
+      ],
+      [
+        3,
+        0.014212,
+        0.306913,
+        0.028425,
+        0.027375
+      ],
+      [
+        3,
+        0.017638,
+        0.3709,
+        0.035275,
+        0.0368
+      ]
+    ],
+    "sha256": "6263e582973811db42dbf7c129a43fa0cbdff4deef7a7521a6ddfaa1642d437c",
+    "source_number_group": 32
+  },
+  {
+    "path": "images/train/pit/06.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits21.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits21.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.492038,
+        0.29525,
+        0.112525,
+        0.04865
+      ],
+      [
+        3,
+        0.485975,
+        0.383125,
+        0.11305,
+        0.04875
+      ],
+      [
+        3,
+        0.48175,
+        0.936125,
+        0.0973,
+        0.03285
+      ]
+    ],
+    "sha256": "ba4dd16c54c005a48712927add56761de1d09abd54061e9d1ea403192d18a371",
+    "source_number_group": 2
+  },
+  {
+    "path": "images/train/pit/07.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits381.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits381.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.9264,
+        0.26885,
+        0.0815,
+        0.4623
+      ],
+      [
+        3,
+        0.918487,
+        0.7579,
+        0.082725,
+        0.4039
+      ]
+    ],
+    "sha256": "68a22b20cf16290884f51b8f4f86d07377cd065f5c9cf6ffb38055c1ba53a45d",
+    "source_number_group": 38
+  },
+  {
+    "path": "images/train/pit/08.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits281.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits281.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.555963,
+        0.863138,
+        0.038925,
+        0.025525
+      ],
+      [
+        3,
+        0.556562,
+        0.222025,
+        0.030425,
+        0.02555
+      ],
+      [
+        3,
+        0.559,
+        0.456813,
+        0.028,
+        0.020675
+      ]
+    ],
+    "sha256": "441999113317c9f3e0c3266fe31bb55068d716047901a5b6545368adc66b3ecd",
+    "source_number_group": 28
+  },
+  {
+    "path": "images/train/pit/09.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits100.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits100.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.488438,
+        0.22445,
+        0.030425,
+        0.05475
+      ],
+      [
+        3,
+        0.488438,
+        0.4562,
+        0.023125,
+        0.0657
+      ],
+      [
+        3,
+        0.489663,
+        0.866725,
+        0.023125,
+        0.0573
+      ]
+    ],
+    "sha256": "accbfd6f3ed13bd213505007d35cd2c37eab5f3d89b596c192ba5dab2ef003b6",
+    "source_number_group": 9
+  },
+  {
+    "path": "images/train/pit/10.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits271.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits271.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.97595,
+        0.791312,
+        0.0481,
+        0.069275
+      ],
+      [
+        3,
+        0.975112,
+        0.529412,
+        0.049775,
+        0.050675
+      ],
+      [
+        3,
+        0.978487,
+        0.150075,
+        0.043025,
+        0.0659
+      ]
+    ],
+    "sha256": "5622d9b8dd20f0954671c0cf014f7a0faa54a66243c253e850954d98ed42e9ec",
+    "source_number_group": 27
+  },
+  {
+    "path": "images/train/pit/11.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits491.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits491.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.848487,
+        0.077275,
+        0.059525,
+        0.04255
+      ],
+      [
+        3,
+        0.853413,
+        0.703875,
+        0.057175,
+        0.04725
+      ],
+      [
+        3,
+        0.84625,
+        0.6061,
+        0.06055,
+        0.04645
+      ]
+    ],
+    "sha256": "410390943ae29e68f75afed26ded1d5d439a0458f2ed8f7da54d6d3b0382b8cd",
+    "source_number_group": 49
+  },
+  {
+    "path": "images/train/pit/12.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits341.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits341.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.040738,
+        0.072862,
+        0.081475,
+        0.047325
+      ],
+      [
+        3,
+        0.044375,
+        0.610088,
+        0.08875,
+        0.048175
+      ],
+      [
+        3,
+        0.0517,
+        0.7107,
+        0.1034,
+        0.0579
+      ]
+    ],
+    "sha256": "807d65de6074e5ab185967ce4e3e53616372a35b8f21b4c62f2aba9f048765bb",
+    "source_number_group": 34
+  },
+  {
+    "path": "images/train/pit/13.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits171.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits171.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.0073,
+        0.91335,
+        0.0146,
+        0.01565
+      ],
+      [
+        3,
+        0.011388,
+        0.27005,
+        0.022775,
+        0.0154
+      ],
+      [
+        3,
+        0.009012,
+        0.408075,
+        0.018025,
+        0.0215
+      ]
+    ],
+    "sha256": "2e6645b557c6538f316869ae464d78cacdee172d73aff61c85daa6f35710ed65",
+    "source_number_group": 17
+  },
+  {
+    "path": "images/train/pit/14.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits471.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits471.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.064412,
+        0.9084,
+        0.083625,
+        0.11405
+      ],
+      [
+        3,
+        0.063863,
+        0.339412,
+        0.086375,
+        0.257925
+      ]
+    ],
+    "sha256": "f932bd11f37f5eaad0fffd8d652b3770c26ef213685723f62f1d8ff4c9503886",
+    "source_number_group": 47
+  },
+  {
+    "path": "images/train/pit/15.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits31.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits31.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.544412,
+        0.476863,
+        0.215325,
+        0.029225
+      ],
+      [
+        3,
+        0.541975,
+        0.845488,
+        0.21775,
+        0.038925
+      ],
+      [
+        3,
+        0.548075,
+        0.203638,
+        0.2205,
+        0.051525
+      ]
+    ],
+    "sha256": "c92bae9a6fc4d029f83a8e1268c370e6a796f798cb4aa72e65a4e3547a4ad354",
+    "source_number_group": 3
+  },
+  {
+    "path": "images/train/pit/16.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits481.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits481.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.498175,
+        0.90815,
+        0.0426,
+        0.02555
+      ],
+      [
+        3,
+        0.50365,
+        0.4047,
+        0.0511,
+        0.0349
+      ],
+      [
+        3,
+        0.49925,
+        0.276462,
+        0.04225,
+        0.029575
+      ]
+    ],
+    "sha256": "dc04993a4e607f313ac68500b9fc0097eeca4b9e92f10df120c45b90a3fcb45e",
+    "source_number_group": 48
+  },
+  {
+    "path": "images/train/pit/17.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits141.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits141.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.521288,
+        0.734187,
+        0.027975,
+        0.035275
+      ],
+      [
+        3,
+        0.524325,
+        0.590625,
+        0.03405,
+        0.0523
+      ],
+      [
+        3,
+        0.515813,
+        0.092463,
+        0.029175,
+        0.034075
+      ]
+    ],
+    "sha256": "bfbddad815be5abd9a5498d382b6b87705a04e2f74fb96f3406d63762a4a8ae5",
+    "source_number_group": 14
+  },
+  {
+    "path": "images/train/pit/18.jpg",
+    "split": "train",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits221.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits221.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.940387,
+        0.233575,
+        0.036475,
+        0.0292
+      ],
+      [
+        3,
+        0.98475,
+        0.198925,
+        0.0305,
+        0.02315
+      ],
+      [
+        3,
+        0.981138,
+        0.493925,
+        0.037725,
+        0.0438
+      ],
+      [
+        3,
+        0.946462,
+        0.447075,
+        0.046225,
+        0.04015
+      ],
+      [
+        3,
+        0.943625,
+        0.87985,
+        0.03885,
+        0.02535
+      ],
+      [
+        3,
+        0.980125,
+        0.832738,
+        0.03975,
+        0.028025
+      ]
+    ],
+    "sha256": "571f90800a76dc1ba2d2c8bc073b1300d174ae962b8be85610560123150a0944",
+    "source_number_group": 22
+  },
+  {
+    "path": "images/validation/pit/01.jpg",
+    "split": "validation",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits111.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits111.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.264637,
+        0.148563,
+        0.026375,
+        0.061825
+      ],
+      [
+        3,
+        0.266163,
+        0.789313,
+        0.037525,
+        0.056875
+      ],
+      [
+        3,
+        0.26615,
+        0.536438,
+        0.02535,
+        0.055775
+      ]
+    ],
+    "sha256": "3a5d296beda6ac1946f763e5e0b2d083988b11427c4842a24ef8b7f6126dc2fe",
+    "source_number_group": 11
+  },
+  {
+    "path": "images/validation/pit/02.jpg",
+    "split": "validation",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits461.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits461.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.796838,
+        0.853413,
+        0.072975,
+        0.049875
+      ],
+      [
+        3,
+        0.79075,
+        0.46655,
+        0.04865,
+        0.05475
+      ],
+      [
+        3,
+        0.796225,
+        0.211675,
+        0.045,
+        0.04865
+      ]
+    ],
+    "sha256": "f5ffbf0810259f1741f90b4ab67a714aaf5c0894a43f23676601ec789c6ecb57",
+    "source_number_group": 46
+  },
+  {
+    "path": "images/validation/pit/03.jpg",
+    "split": "validation",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits212.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits212.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.102188,
+        0.899638,
+        0.048675,
+        0.020675
+      ],
+      [
+        3,
+        0.107012,
+        0.419,
+        0.042575,
+        0.036
+      ],
+      [
+        3,
+        0.105963,
+        0.258175,
+        0.054925,
+        0.02325
+      ]
+    ],
+    "sha256": "17fff6c58d6e91551b5855f798d197a02cec1a38de57d28eda518c0da606dfbf",
+    "source_number_group": 21
+  },
+  {
+    "path": "images/validation/pit/04.jpg",
+    "split": "validation",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits61.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits61.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.870475,
+        0.11765,
+        0.0284,
+        0.0588
+      ],
+      [
+        3,
+        0.50365,
+        0.2354,
+        0.0292,
+        0.045
+      ],
+      [
+        3,
+        0.870975,
+        0.751838,
+        0.0294,
+        0.061675
+      ],
+      [
+        3,
+        0.872225,
+        0.564425,
+        0.04505,
+        0.06055
+      ],
+      [
+        3,
+        0.501825,
+        0.8719,
+        0.0231,
+        0.0382
+      ],
+      [
+        3,
+        0.502425,
+        0.447687,
+        0.0292,
+        0.031625
+      ]
+    ],
+    "sha256": "708d79f75e02e659dc494a8597b3f9706f507d2e033d7b1ebea2bc81df612a2e",
+    "source_number_group": 6
+  },
+  {
+    "path": "images/validation/pit/05.jpg",
+    "split": "validation",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits361.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits361.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.96585,
+        0.30195,
+        0.0683,
+        0.0375
+      ],
+      [
+        3,
+        0.962413,
+        0.381762,
+        0.075175,
+        0.035025
+      ],
+      [
+        3,
+        0.967275,
+        0.941238,
+        0.06545,
+        0.037725
+      ]
+    ],
+    "sha256": "8b2476c993c4b19cfc231e28e37e9afb9e92133c601228854485ee2f25a30415",
+    "source_number_group": 36
+  },
+  {
+    "path": "images/validation/pit/06.jpg",
+    "split": "validation",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits311.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits311.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.990875,
+        0.538925,
+        0.01825,
+        0.0219
+      ],
+      [
+        3,
+        0.991488,
+        0.785275,
+        0.017025,
+        0.0304
+      ],
+      [
+        3,
+        0.990825,
+        0.141762,
+        0.01835,
+        0.026275
+      ]
+    ],
+    "sha256": "f24dd17230b0c980aa1a676770c13eeba5f59880010e56b9aad0952eb5b512ef",
+    "source_number_group": 31
+  },
+  {
+    "path": "images/test/pit/01.jpg",
+    "split": "test",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits251.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits251.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.9635,
+        0.090638,
+        0.073,
+        0.042575
+      ],
+      [
+        3,
+        0.961075,
+        0.7257,
+        0.07785,
+        0.0474
+      ],
+      [
+        3,
+        0.964725,
+        0.591237,
+        0.07055,
+        0.031625
+      ]
+    ],
+    "sha256": "82377f956c65c8e5d9ff2c56419fd7df0dca1a8026a605f23b58fc603be2cd2b",
+    "source_number_group": 25
+  },
+  {
+    "path": "images/test/pit/02.jpg",
+    "split": "test",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits101.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits101.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.507938,
+        0.3361,
+        0.024325,
+        0.16525
+      ],
+      [
+        3,
+        0.510213,
+        0.917212,
+        0.021125,
+        0.042225
+      ]
+    ],
+    "sha256": "d49235f5a2aa3c4a590c6da998450f2ce04af6cbed2cab50f9ffc31b4b0fa00b",
+    "source_number_group": 10
+  },
+  {
+    "path": "images/test/pit/03.jpg",
+    "split": "test",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits451.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits451.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.017025,
+        0.423737,
+        0.03405,
+        0.045475
+      ],
+      [
+        3,
+        0.021625,
+        0.2667,
+        0.04325,
+        0.02535
+      ],
+      [
+        3,
+        0.018575,
+        0.908675,
+        0.03715,
+        0.03465
+      ]
+    ],
+    "sha256": "1c428f709b2f6c8796a739885105bd48b60e17a98b0674179cdad7c68d274b06",
+    "source_number_group": 45
+  },
+  {
+    "path": "images/test/pit/04.jpg",
+    "split": "test",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits351.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits351.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.016838,
+        0.505,
+        0.033675,
+        0.0176
+      ],
+      [
+        3,
+        0.018525,
+        0.817338,
+        0.03705,
+        0.018575
+      ],
+      [
+        3,
+        0.012775,
+        0.177013,
+        0.02555,
+        0.013375
+      ]
+    ],
+    "sha256": "7c7bbc14eb50bb7eac9261244148fcfe0c037b8b56f79e2a34d1d14f84e59b3b",
+    "source_number_group": 35
+  },
+  {
+    "path": "images/test/pit/05.jpg",
+    "split": "test",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits151.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits151.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.067275,
+        0.5733,
+        0.01525,
+        0.0311
+      ],
+      [
+        3,
+        0.0667,
+        0.746662,
+        0.0223,
+        0.024625
+      ],
+      [
+        3,
+        0.066925,
+        0.105538,
+        0.01935,
+        0.018775
+      ]
+    ],
+    "sha256": "7f23f66017c26a5ae7fdc553ddd4c9fdb19c206fe42e745ebd40b772604f49d7",
+    "source_number_group": 15
+  },
+  {
+    "path": "images/test/pit/06.jpg",
+    "split": "test",
+    "label": "Pit",
+    "publisher_class_id": 3,
+    "source_member": "CR7-DET/CR7-DET/image/pits1.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/pits1.txt",
+    "yolo_annotations": [
+      [
+        3,
+        0.663025,
+        0.6618,
+        0.0438,
+        0.24575
+      ],
+      [
+        3,
+        0.6612,
+        0.122862,
+        0.04745,
+        0.038925
+      ]
+    ],
+    "sha256": "3d10f7f317ad22d8a5f8bd58d997cdb20f5837c0cf06c17e1e3784b28f7d13d5",
+    "source_number_group": 0
+  },
+  {
+    "path": "images/train/punching/01.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching171.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching171.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.509737,
+        0.032238,
+        0.171525,
+        0.064475
+      ],
+      [
+        4,
+        0.505513,
+        0.659388,
+        0.167975,
+        0.085225
+      ]
+    ],
+    "sha256": "fa24f58166480f2340ccb2ee5f23e65c1aeded4750aefafea2733b1b4e60c917",
+    "source_number_group": 17
+  },
+  {
+    "path": "images/train/punching/02.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching221.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching221.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.51095,
+        0.65815,
+        0.17275,
+        0.1314
+      ],
+      [
+        4,
+        0.51095,
+        0.045012,
+        0.16545,
+        0.090025
+      ]
+    ],
+    "sha256": "f20d2dc070aca8578fbaa68bc92b0b02c9b970938697abd0b08bf9ad74f194a2",
+    "source_number_group": 22
+  },
+  {
+    "path": "images/train/punching/03.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching441.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching441.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.611912,
+        0.5961,
+        0.214075,
+        0.09
+      ]
+    ],
+    "sha256": "624587462ab6e3941bcfa46c5e6b64bfd904faecb417b897242e2f8c2d9ba92c",
+    "source_number_group": 44
+  },
+  {
+    "path": "images/train/punching/04.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching100.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching100.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.508513,
+        0.660025,
+        0.171525,
+        0.1619
+      ],
+      [
+        4,
+        0.5073,
+        0.0505,
+        0.17155,
+        0.101
+      ]
+    ],
+    "sha256": "bbf738020dd71c2ef62b7ef7007b72f42a3ac8615a31df7a4109742b005092e6",
+    "source_number_group": 9
+  },
+  {
+    "path": "images/train/punching/05.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching331.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching331.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.958937,
+        0.435525,
+        0.082125,
+        0.09245
+      ]
+    ],
+    "sha256": "0d2269b34a6d5e6653875cbbb9d3ab4c387505ec9974241560d97a945ddf7b85",
+    "source_number_group": 33
+  },
+  {
+    "path": "images/train/punching/06.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching271.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching271.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.958937,
+        0.6034,
+        0.082125,
+        0.09245
+      ],
+      [
+        4,
+        0.95955,
+        0.718975,
+        0.0809,
+        0.09245
+      ],
+      [
+        4,
+        0.95955,
+        0.077863,
+        0.0809,
+        0.092475
+      ]
+    ],
+    "sha256": "e564273e5e7368707a583f5701f2c8d6d4af45297c978a669fbf7a43bb494fcc",
+    "source_number_group": 27
+  },
+  {
+    "path": "images/train/punching/07.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching491.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching491.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.656937,
+        0.879563,
+        0.214075,
+        0.090025
+      ]
+    ],
+    "sha256": "c20d9b3ce84669d9c8349285c20bbd290f6417472f693556a111ce947d57e7e9",
+    "source_number_group": 49
+  },
+  {
+    "path": "images/train/punching/08.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching281.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching281.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.042275,
+        0.2202,
+        0.08455,
+        0.09245
+      ],
+      [
+        4,
+        0.042275,
+        0.864963,
+        0.08455,
+        0.092475
+      ],
+      [
+        4,
+        0.043487,
+        0.4562,
+        0.086975,
+        0.09245
+      ]
+    ],
+    "sha256": "d424ec725f5e89f9a3da17bb84f8753c6ccfcb37763c67e9e95fb2f3fca42320",
+    "source_number_group": 28
+  },
+  {
+    "path": "images/train/punching/09.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching41.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching41.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.5146,
+        0.961675,
+        0.1752,
+        0.07665
+      ],
+      [
+        4,
+        0.514575,
+        0.3425,
+        0.16785,
+        0.1205
+      ]
+    ],
+    "sha256": "91442d88fbf4f43fb7259b7eada2631cebf85eff6965ae343cc4103dd5284ce6",
+    "source_number_group": 4
+  },
+  {
+    "path": "images/train/punching/10.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching591.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching591.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.65515,
+        0.852725,
+        0.17235,
+        0.10645
+      ],
+      [
+        4,
+        0.652675,
+        0.207412,
+        0.17155,
+        0.093675
+      ],
+      [
+        4,
+        0.657175,
+        0.470438,
+        0.1679,
+        0.098525
+      ]
+    ],
+    "sha256": "f5c26e485bc9b1fb6ed37eeadcf7540c0684eb436df2c19f896b3509f25d120c",
+    "source_number_group": 59
+  },
+  {
+    "path": "images/train/punching/11.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching81.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching81.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.960163,
+        0.822387,
+        0.079675,
+        0.092475
+      ],
+      [
+        4,
+        0.960163,
+        0.498787,
+        0.079675,
+        0.092475
+      ],
+      [
+        4,
+        0.958937,
+        0.1837,
+        0.082125,
+        0.09245
+      ]
+    ],
+    "sha256": "b8a62ea237f828a0b35234a9800d2ea9d73423dea605b69ce8fcc719fef2aea9",
+    "source_number_group": 8
+  },
+  {
+    "path": "images/train/punching/12.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching141.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching141.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.51825,
+        0.661137,
+        0.17155,
+        0.142225
+      ],
+      [
+        4,
+        0.51825,
+        0.042575,
+        0.17155,
+        0.08515
+      ]
+    ],
+    "sha256": "e2c33c30ea71f49fc8f41ae7b1738f5096e5573d931036bc46c6906e22d11fe4",
+    "source_number_group": 14
+  },
+  {
+    "path": "images/train/punching/13.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching191.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching191.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.504862,
+        0.83455,
+        0.171525,
+        0.09245
+      ],
+      [
+        4,
+        0.501213,
+        0.48905,
+        0.171525,
+        0.09245
+      ],
+      [
+        4,
+        0.502437,
+        0.188562,
+        0.171525,
+        0.092475
+      ]
+    ],
+    "sha256": "27c190bb7c4143cab0e1c750e722b405818bb29befc94a5aaefefd30b335d64c",
+    "source_number_group": 19
+  },
+  {
+    "path": "images/train/punching/14.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching341.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching341.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.372262,
+        0.6034,
+        0.209375,
+        0.09245
+      ]
+    ],
+    "sha256": "d132d14e85c83ee9fd25bf54af300f447e0e3da88c61c09b835d616c9e6135bb",
+    "source_number_group": 34
+  },
+  {
+    "path": "images/train/punching/15.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching291.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching291.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.042575,
+        0.045012,
+        0.08515,
+        0.090025
+      ],
+      [
+        4,
+        0.041975,
+        0.65815,
+        0.08395,
+        0.14355
+      ]
+    ],
+    "sha256": "f1ce1e9400dba2e718a9109e6953a4a8782ab1f91556f814a92bb607d472f0d5",
+    "source_number_group": 29
+  },
+  {
+    "path": "images/train/punching/16.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching321.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching321.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.96335,
+        0.046775,
+        0.0733,
+        0.09355
+      ],
+      [
+        4,
+        0.967,
+        0.659362,
+        0.066,
+        0.162775
+      ]
+    ],
+    "sha256": "80d92367ba7840839cbabe97f3b278eabef4bd3c2d3ea4e0d55aba8095ad110e",
+    "source_number_group": 32
+  },
+  {
+    "path": "images/train/punching/17.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching131.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching131.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.961375,
+        0.255475,
+        0.07725,
+        0.09245
+      ],
+      [
+        4,
+        0.964413,
+        0.895375,
+        0.071175,
+        0.09245
+      ],
+      [
+        4,
+        0.963812,
+        0.4258,
+        0.072375,
+        0.09245
+      ]
+    ],
+    "sha256": "63e67725e483dfb83bc18f4023b5230b5f70a8358d40f5156622d91e80c01a34",
+    "source_number_group": 13
+  },
+  {
+    "path": "images/train/punching/18.jpg",
+    "split": "train",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching581.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching581.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.506075,
+        0.538925,
+        0.17275,
+        0.09245
+      ],
+      [
+        4,
+        0.5079,
+        0.784062,
+        0.1691,
+        0.105825
+      ],
+      [
+        4,
+        0.512775,
+        0.144775,
+        0.17885,
+        0.0949
+      ]
+    ],
+    "sha256": "b57b2e6ff8fecc4776d704095ab9a3865737a8a895595bf2d44e8d342a284add",
+    "source_number_group": 58
+  },
+  {
+    "path": "images/validation/punching/01.jpg",
+    "split": "validation",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching11.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching11.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.512163,
+        0.784663,
+        0.175175,
+        0.090025
+      ],
+      [
+        4,
+        0.517038,
+        0.145988,
+        0.175175,
+        0.090025
+      ],
+      [
+        4,
+        0.517038,
+        0.532837,
+        0.175175,
+        0.090025
+      ]
+    ],
+    "sha256": "32c0d478020c48429f9920444dc9539fde6b31969f280efd9dec28120fd62092",
+    "source_number_group": 1
+  },
+  {
+    "path": "images/validation/punching/02.jpg",
+    "split": "validation",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching461.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching461.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.592463,
+        0.11435,
+        0.214075,
+        0.09
+      ]
+    ],
+    "sha256": "6aa18ef65d6c0f6c735c30ab5f7c915df19c050528d8092159d2ae28659cc606",
+    "source_number_group": 46
+  },
+  {
+    "path": "images/validation/punching/03.jpg",
+    "split": "validation",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching161.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching161.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.0441,
+        0.439175,
+        0.0882,
+        0.09245
+      ],
+      [
+        4,
+        0.044713,
+        0.237225,
+        0.089425,
+        0.09245
+      ],
+      [
+        4,
+        0.045925,
+        0.87835,
+        0.09185,
+        0.09245
+      ]
+    ],
+    "sha256": "9ff086214e2eadd711428f4338640bb4228d0978981e7b42cd2d6231a244f269",
+    "source_number_group": 16
+  },
+  {
+    "path": "images/validation/punching/04.jpg",
+    "split": "validation",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching211.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching211.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.504862,
+        0.06935,
+        0.171525,
+        0.09245
+      ],
+      [
+        4,
+        0.502437,
+        0.609488,
+        0.171525,
+        0.092475
+      ],
+      [
+        4,
+        0.50365,
+        0.711675,
+        0.17155,
+        0.09245
+      ]
+    ],
+    "sha256": "f26f116678fa273902b44f440402363ba0fc17b7debfa2467eab7ebd08ae7d2c",
+    "source_number_group": 21
+  },
+  {
+    "path": "images/validation/punching/05.jpg",
+    "split": "validation",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching111.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching111.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.961375,
+        0.4124,
+        0.07725,
+        0.09245
+      ],
+      [
+        4,
+        0.965638,
+        0.2652,
+        0.068725,
+        0.09245
+      ],
+      [
+        4,
+        0.963812,
+        0.909975,
+        0.072375,
+        0.09245
+      ]
+    ],
+    "sha256": "e41893b63f957de7a49909d2a8f555290ab4daaba0c515ec096908a3f77fa810",
+    "source_number_group": 11
+  },
+  {
+    "path": "images/validation/punching/06.jpg",
+    "split": "validation",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching361.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching361.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.27615,
+        0.0657,
+        0.22755,
+        0.09245
+      ]
+    ],
+    "sha256": "aeef0c35a4c114a640d489bc2f0a0e87df122beffb2b70c86ecca6d17d0eec23",
+    "source_number_group": 36
+  },
+  {
+    "path": "images/test/punching/01.jpg",
+    "split": "test",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching401.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching401.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.046825,
+        0.656937,
+        0.09365,
+        0.090025
+      ],
+      [
+        4,
+        0.049262,
+        0.032238,
+        0.098525,
+        0.064475
+      ]
+    ],
+    "sha256": "4ec4b78d08daff1200ec6eaab51a0070b38dc4025a05cfd4d07137d8c9f6b7cf",
+    "source_number_group": 40
+  },
+  {
+    "path": "images/test/punching/02.jpg",
+    "split": "test",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching1.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching1.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.043187,
+        0.888088,
+        0.086375,
+        0.090025
+      ],
+      [
+        4,
+        0.048662,
+        0.246963,
+        0.097325,
+        0.090025
+      ],
+      [
+        4,
+        0.045625,
+        0.431863,
+        0.09125,
+        0.090025
+      ]
+    ],
+    "sha256": "6085d83ab28371886404be72ebce35a5bf8155cd5102606bd6b65f7cb0aa7f03",
+    "source_number_group": 0
+  },
+  {
+    "path": "images/test/punching/03.jpg",
+    "split": "test",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching351.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching351.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.38565,
+        0.1837,
+        0.20935,
+        0.09245
+      ]
+    ],
+    "sha256": "6a60967e74f520ab2bdb28a59a35b994fdffea54d0c47d253e5c0a9ebe0fab55",
+    "source_number_group": 35
+  },
+  {
+    "path": "images/test/punching/04.jpg",
+    "split": "test",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching51.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching51.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.958638,
+        0.038925,
+        0.082725,
+        0.07785
+      ],
+      [
+        4,
+        0.956813,
+        0.659362,
+        0.086375,
+        0.090025
+      ]
+    ],
+    "sha256": "e9ae3bd18943f8e64a05973d5ab10b97d7444d303f1bc7899932b2ab8d9b8df2",
+    "source_number_group": 5
+  },
+  {
+    "path": "images/test/punching/05.jpg",
+    "split": "test",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching201.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching201.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.960163,
+        0.408762,
+        0.079675,
+        0.092475
+      ],
+      [
+        4,
+        0.958937,
+        0.9112,
+        0.082125,
+        0.09245
+      ],
+      [
+        4,
+        0.962587,
+        0.26885,
+        0.074825,
+        0.09245
+      ]
+    ],
+    "sha256": "42f09ebec8e3c73686711c9a669640d70c07e973a044f2ff33811423d6939039",
+    "source_number_group": 20
+  },
+  {
+    "path": "images/test/punching/06.jpg",
+    "split": "test",
+    "label": "Punching",
+    "publisher_class_id": 4,
+    "source_member": "CR7-DET/CR7-DET/image/punching252.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/punching252.txt",
+    "yolo_annotations": [
+      [
+        4,
+        0.958937,
+        0.108275,
+        0.082125,
+        0.09245
+      ],
+      [
+        4,
+        0.962587,
+        0.760337,
+        0.074825,
+        0.092475
+      ],
+      [
+        4,
+        0.963812,
+        0.568125,
+        0.072375,
+        0.09245
+      ]
+    ],
+    "sha256": "9848ff1007722a1aac28e955e69f7491f859df5053ad355a495cda8f383b1949",
+    "source_number_group": 25
+  },
+  {
+    "path": "images/train/linear_scratch/01.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear231.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear231.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.505475,
+        0.8893,
+        0.0304,
+        0.2214
+      ],
+      [
+        5,
+        0.500613,
+        0.335763,
+        0.027975,
+        0.379575
+      ]
+    ],
+    "sha256": "daaea7f7f886cd2160fcffb0816ddee6b6ffb5509956a14b5892941a15bcaedb",
+    "source_number_group": 23
+  },
+  {
+    "path": "images/train/linear_scratch/02.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear391.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear391.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.2722,
+        0.852412,
+        0.03995,
+        0.208125
+      ],
+      [
+        5,
+        0.877638,
+        0.140812,
+        0.031525,
+        0.184975
+      ],
+      [
+        5,
+        0.894463,
+        0.66215,
+        0.023125,
+        0.43305
+      ],
+      [
+        5,
+        0.26275,
+        0.332112,
+        0.04205,
+        0.403625
+      ]
+    ],
+    "sha256": "8261c4395cd6a49e348d7f44a3876887fc19ff7cb3dcef9f9968d90af503c639",
+    "source_number_group": 39
+  },
+  {
+    "path": "images/train/linear_scratch/03.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear381.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear381.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.54865,
+        0.5,
+        0.05255,
+        1.0
+      ],
+      [
+        5,
+        0.096675,
+        0.5,
+        0.04415,
+        1.0
+      ]
+    ],
+    "sha256": "cd26c06f259f93c902a5972dfbaa9d6b44ed654210952ae8402d34a9d7167dfb",
+    "source_number_group": 38
+  },
+  {
+    "path": "images/train/linear_scratch/04.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear341.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear341.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.087462,
+        0.5,
+        0.060525,
+        1.0
+      ],
+      [
+        5,
+        0.174888,
+        0.859638,
+        0.040875,
+        0.280725
+      ],
+      [
+        5,
+        0.172988,
+        0.340875,
+        0.040875,
+        0.5314
+      ],
+      [
+        5,
+        0.590475,
+        0.5,
+        0.03785,
+        1.0
+      ]
+    ],
+    "sha256": "3d19d3b6a42c095c10df7c7d18ab587ff316688f8b97bbdae0419bdee49ac2fa",
+    "source_number_group": 34
+  },
+  {
+    "path": "images/train/linear_scratch/05.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear491.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear491.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.19215,
+        0.5,
+        0.05045,
+        1.0
+      ]
+    ],
+    "sha256": "244c7e956f567e803747796cacb8a727287a5639b10a8b611b75611d3d899a12",
+    "source_number_group": 49
+  },
+  {
+    "path": "images/train/linear_scratch/06.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear71.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear71.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.505537,
+        0.662575,
+        0.021025,
+        0.32165
+      ],
+      [
+        5,
+        0.50975,
+        0.132825,
+        0.0168,
+        0.103
+      ],
+      [
+        5,
+        0.893225,
+        0.877988,
+        0.02275,
+        0.122625
+      ],
+      [
+        5,
+        0.892338,
+        0.336737,
+        0.021025,
+        0.346875
+      ]
+    ],
+    "sha256": "33e8dfc6a9586f71223b61dcabe6091d3f0c542de6d1f82c037062d565add5c6",
+    "source_number_group": 7
+  },
+  {
+    "path": "images/train/linear_scratch/07.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear242.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear242.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.836375,
+        0.652075,
+        0.0207,
+        0.20925
+      ],
+      [
+        5,
+        0.836012,
+        0.062775,
+        0.019475,
+        0.12555
+      ]
+    ],
+    "sha256": "25ef58bda783d549a8193d36be38d2562a44f3514dcdd63e1d021857b707262f",
+    "source_number_group": 24
+  },
+  {
+    "path": "images/train/linear_scratch/08.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear191.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear191.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.28345,
+        0.899025,
+        0.03405,
+        0.20195
+      ],
+      [
+        5,
+        0.765813,
+        0.872875,
+        0.030425,
+        0.1983
+      ],
+      [
+        5,
+        0.76885,
+        0.340625,
+        0.02675,
+        0.40875
+      ],
+      [
+        5,
+        0.2792,
+        0.344888,
+        0.03285,
+        0.346725
+      ]
+    ],
+    "sha256": "29b819eeca2e74eb5d728c505c13247a815ada810aae377f9318f1d8dfdb6dd8",
+    "source_number_group": 19
+  },
+  {
+    "path": "images/train/linear_scratch/09.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear281.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear281.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.605187,
+        0.5,
+        0.035725,
+        1.0
+      ]
+    ],
+    "sha256": "40fe62f15f93d007ef882858049c192daf011e221967f77bcd331f5dc4ada8d4",
+    "source_number_group": 28
+  },
+  {
+    "path": "images/train/linear_scratch/10.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear521.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear521.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.6019,
+        0.649375,
+        0.0368,
+        0.2873
+      ],
+      [
+        5,
+        0.6054,
+        0.077675,
+        0.0333,
+        0.15535
+      ]
+    ],
+    "sha256": "a846a98ed9b3e9e7666ea11c25e810b9ca0cc2b3020f702e1c0c7f7b8d5237be",
+    "source_number_group": 52
+  },
+  {
+    "path": "images/train/linear_scratch/11.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear141.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear141.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.5,
+        0.163013,
+        0.02435,
+        0.104625
+      ],
+      [
+        5,
+        0.5,
+        0.798663,
+        0.02675,
+        0.105825
+      ],
+      [
+        5,
+        0.5,
+        0.506688,
+        0.02435,
+        0.103425
+      ]
+    ],
+    "sha256": "e7ba14ec00bcd5a23f9afa0e98e08e6d05cfd578abc8655bf92a08c019e00a9e",
+    "source_number_group": 14
+  },
+  {
+    "path": "images/train/linear_scratch/12.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear21.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear21.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.8603,
+        0.475763,
+        0.0438,
+        0.889925
+      ],
+      [
+        5,
+        0.03185,
+        0.484888,
+        0.03155,
+        0.969775
+      ]
+    ],
+    "sha256": "d2251ae856f039db83a6b76ee49a18a513d00fa71f7b90b6ef379af397d89ebd",
+    "source_number_group": 2
+  },
+  {
+    "path": "images/train/linear_scratch/13.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear591.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear591.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.38625,
+        0.487588,
+        0.0231,
+        0.126525
+      ],
+      [
+        5,
+        0.38625,
+        0.202912,
+        0.0231,
+        0.126525
+      ],
+      [
+        5,
+        0.707887,
+        0.5,
+        0.026275,
+        1.0
+      ],
+      [
+        5,
+        0.388075,
+        0.833087,
+        0.01945,
+        0.141125
+      ]
+    ],
+    "sha256": "08dc470e95e813ba1aaf870ec1c82b2f489d17647de4d152a18ff8f12bfe5001",
+    "source_number_group": 59
+  },
+  {
+    "path": "images/train/linear_scratch/14.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear441.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear441.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.038925,
+        0.658637,
+        0.01705,
+        0.160575
+      ],
+      [
+        5,
+        0.0331,
+        0.05,
+        0.0219,
+        0.1
+      ]
+    ],
+    "sha256": "0fa07f1e5a75585a73cdb97b2853487e9890f032045dbc5c992fe499dbd533c0",
+    "source_number_group": 44
+  },
+  {
+    "path": "images/train/linear_scratch/15.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear100.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear100.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.231637,
+        0.943225,
+        0.031525,
+        0.11355
+      ],
+      [
+        5,
+        0.2214,
+        0.3303,
+        0.0365,
+        0.1691
+      ]
+    ],
+    "sha256": "0dd8fa50650a149e019e04388a744680a7431672bea9ec12b55d22bc40338a81",
+    "source_number_group": 9
+  },
+  {
+    "path": "images/train/linear_scratch/16.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear221.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear221.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.034675,
+        0.475663,
+        0.03285,
+        0.824825
+      ]
+    ],
+    "sha256": "c265a509eca67d744563be0004e3a81a021229a9766863d0258e95bc134c57dc",
+    "source_number_group": 22
+  },
+  {
+    "path": "images/train/linear_scratch/17.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear531.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear531.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.033813,
+        0.1671,
+        0.035725,
+        0.2859
+      ],
+      [
+        5,
+        0.0328,
+        0.671612,
+        0.0379,
+        0.588625
+      ]
+    ],
+    "sha256": "167bb5035659e68fbe8a90fecb896cafd0da70642a43b3a70843971e226be383",
+    "source_number_group": 53
+  },
+  {
+    "path": "images/train/linear_scratch/18.jpg",
+    "split": "train",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear41.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear41.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.7567,
+        0.046225,
+        0.0146,
+        0.09245
+      ],
+      [
+        5,
+        0.7579,
+        0.659362,
+        0.0219,
+        0.141125
+      ]
+    ],
+    "sha256": "6a64f57c7c0c626d95f0586c1c357ba8fd9dd7dcca088fcac2c93cf5dd9ff320",
+    "source_number_group": 4
+  },
+  {
+    "path": "images/validation/linear_scratch/01.jpg",
+    "split": "validation",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear261.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear261.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.227425,
+        0.5,
+        0.04415,
+        1.0
+      ],
+      [
+        5,
+        0.678975,
+        0.5,
+        0.05255,
+        1.0
+      ]
+    ],
+    "sha256": "5f38505f8c8ec2d5a4b6bf1b1bf8c453b7a2fbaabd82259c3ea6b4873058c193",
+    "source_number_group": 26
+  },
+  {
+    "path": "images/validation/linear_scratch/02.jpg",
+    "split": "validation",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear511.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear511.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.165838,
+        0.5,
+        0.030675,
+        1.0
+      ],
+      [
+        5,
+        0.030775,
+        0.5,
+        0.03795,
+        1.0
+      ],
+      [
+        5,
+        0.614025,
+        0.5,
+        0.04835,
+        1.0
+      ]
+    ],
+    "sha256": "eaa574a3cb3c2c492058e5ec2712b4eacebbcb1e95347a6f2e42b1466c6e84d6",
+    "source_number_group": 51
+  },
+  {
+    "path": "images/validation/linear_scratch/03.jpg",
+    "split": "validation",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear561.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear561.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.744137,
+        0.5,
+        0.031525,
+        1.0
+      ]
+    ],
+    "sha256": "681636b2db0a32f3857abbadbdef8a012699b0b9e65ab19f5f201aba298aefbe",
+    "source_number_group": 56
+  },
+  {
+    "path": "images/validation/linear_scratch/04.jpg",
+    "split": "validation",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear411.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear411.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.510588,
+        0.467025,
+        0.012175,
+        0.07785
+      ],
+      [
+        5,
+        0.50815,
+        0.8399,
+        0.0219,
+        0.06935
+      ],
+      [
+        5,
+        0.509638,
+        0.199263,
+        0.023375,
+        0.100725
+      ]
+    ],
+    "sha256": "03da4d1762571433b1e9feba8d012fd3295649813f5d9c833564a3aa5ceed622",
+    "source_number_group": 41
+  },
+  {
+    "path": "images/validation/linear_scratch/05.jpg",
+    "split": "validation",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear211.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear211.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.515,
+        0.5,
+        0.03995,
+        1.0
+      ],
+      [
+        5,
+        0.8675,
+        0.5,
+        0.035,
+        1.0
+      ]
+    ],
+    "sha256": "3148b061a464f8d197a2ee35c6dec24d0ee30d5132b30d4566161cb0b6267da9",
+    "source_number_group": 21
+  },
+  {
+    "path": "images/validation/linear_scratch/06.jpg",
+    "split": "validation",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear161.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear161.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.693338,
+        0.116988,
+        0.029775,
+        0.124375
+      ],
+      [
+        5,
+        0.690712,
+        0.655675,
+        0.028025,
+        0.33985
+      ]
+    ],
+    "sha256": "8d7994e80b71f62435babd86b6af36609f927b01f643a2242e9795865176fee9",
+    "source_number_group": 16
+  },
+  {
+    "path": "images/test/linear_scratch/01.jpg",
+    "split": "test",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear301.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear301.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.706137,
+        0.163938,
+        0.022775,
+        0.255775
+      ],
+      [
+        5,
+        0.713137,
+        0.649012,
+        0.047275,
+        0.558825
+      ]
+    ],
+    "sha256": "9c3acdceb4a1dc5cf7ac0bc7766da47ec03f321fdea989963e3696e4d29daa5d",
+    "source_number_group": 30
+  },
+  {
+    "path": "images/test/linear_scratch/02.jpg",
+    "split": "test",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear251.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear251.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.428613,
+        0.402338,
+        0.029425,
+        0.804675
+      ],
+      [
+        5,
+        0.042837,
+        0.880275,
+        0.044175,
+        0.23945
+      ],
+      [
+        5,
+        0.042013,
+        0.335275,
+        0.035725,
+        0.42465
+      ],
+      [
+        5,
+        0.687175,
+        0.659638,
+        0.04625,
+        0.248075
+      ],
+      [
+        5,
+        0.686125,
+        0.089113,
+        0.05255,
+        0.178225
+      ]
+    ],
+    "sha256": "c984ffbb15ccd1bda31c080fec508b0cdb95c57e6d619c408364c6aedcf37fff",
+    "source_number_group": 25
+  },
+  {
+    "path": "images/test/linear_scratch/03.jpg",
+    "split": "test",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear51.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear51.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.033438,
+        0.092475,
+        0.028025,
+        0.18495
+      ],
+      [
+        5,
+        0.029925,
+        0.660575,
+        0.03505,
+        0.3381
+      ]
+    ],
+    "sha256": "3a44bc11707ed0ffdb44bb63c4bdc6b70f8c5469ebcf1c9ba3109027edd738ad",
+    "source_number_group": 5
+  },
+  {
+    "path": "images/test/linear_scratch/04.jpg",
+    "split": "test",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear151.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear151.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.726925,
+        0.338312,
+        0.02535,
+        0.159675
+      ],
+      [
+        5,
+        0.727775,
+        0.951412,
+        0.0169,
+        0.097175
+      ]
+    ],
+    "sha256": "e95fcba3aaa0659c594ab3d2842a00bc873390c33f2f1d5900a2358d5663f73f",
+    "source_number_group": 15
+  },
+  {
+    "path": "images/test/linear_scratch/05.jpg",
+    "split": "test",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear451.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear451.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.010337,
+        0.342462,
+        0.020675,
+        0.193425
+      ],
+      [
+        5,
+        0.009125,
+        0.94465,
+        0.0158,
+        0.1107
+      ]
+    ],
+    "sha256": "4bdbf61429b48a7f2fbc9109d644a4510b6cba508e1df8a5dfafdb6b956a9e3c",
+    "source_number_group": 45
+  },
+  {
+    "path": "images/test/linear_scratch/06.jpg",
+    "split": "test",
+    "label": "Linear scratch",
+    "publisher_class_id": 5,
+    "source_member": "CR7-DET/CR7-DET/image/linear101.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/linear101.txt",
+    "yolo_annotations": [
+      [
+        5,
+        0.52425,
+        0.536563,
+        0.05255,
+        0.910075
+      ]
+    ],
+    "sha256": "26e66a9786b879006fb004aaf013d9c15e6235f5f0c6365c3023ccfdc743fda7",
+    "source_number_group": 10
+  },
+  {
+    "path": "images/train/macular_discoloration/01.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular171.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular171.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.137925,
+        0.139088,
+        0.1564,
+        0.278175
+      ],
+      [
+        6,
+        0.137912,
+        0.686837,
+        0.141275,
+        0.514625
+      ]
+    ],
+    "sha256": "30fd0e68bbb3bd75bfe3e8dc2b7fb2774b06ccabc6c6c6342172aecd19c94d12",
+    "source_number_group": 17
+  },
+  {
+    "path": "images/train/macular_discoloration/02.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular221.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular221.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.962987,
+        0.896775,
+        0.074025,
+        0.20645
+      ],
+      [
+        6,
+        0.958788,
+        0.328963,
+        0.082425,
+        0.407825
+      ]
+    ],
+    "sha256": "f451732b235e071ec5fbfd5e3ebf767a64de49bbb5249332d9bc078e045c0f86",
+    "source_number_group": 22
+  },
+  {
+    "path": "images/train/macular_discoloration/03.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular371.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular371.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.494163,
+        0.119788,
+        0.134875,
+        0.169925
+      ],
+      [
+        6,
+        0.515175,
+        0.5919,
+        0.1349,
+        0.14365
+      ],
+      [
+        6,
+        0.522188,
+        0.756575,
+        0.159425,
+        0.14715
+      ]
+    ],
+    "sha256": "159712bbd0f465556c85fac78a8ce5a0b6d3f0cdb8f5b18b981151049175af86",
+    "source_number_group": 37
+  },
+  {
+    "path": "images/train/macular_discoloration/04.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular381.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular381.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.895088,
+        0.32055,
+        0.115625,
+        0.51925
+      ],
+      [
+        6,
+        0.39475,
+        0.974025,
+        0.0946,
+        0.05195
+      ],
+      [
+        6,
+        0.902438,
+        0.878375,
+        0.121925,
+        0.24325
+      ],
+      [
+        6,
+        0.393713,
+        0.344725,
+        0.113525,
+        0.14715
+      ]
+    ],
+    "sha256": "0365c30925bff795d3af8358a429c841c5f832daad527ceadfef1c9d52cffc86",
+    "source_number_group": 38
+  },
+  {
+    "path": "images/train/macular_discoloration/05.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular571.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular571.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.041975,
+        0.650237,
+        0.08395,
+        0.388075
+      ],
+      [
+        6,
+        0.045738,
+        0.109,
+        0.091475,
+        0.218
+      ]
+    ],
+    "sha256": "df659ff990476c12f0945873bd9c228e44da552d7579ea20d62b1526bf5d2b0d",
+    "source_number_group": 57
+  },
+  {
+    "path": "images/train/macular_discoloration/06.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular291.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular291.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.149762,
+        0.833187,
+        0.299525,
+        0.333625
+      ],
+      [
+        6,
+        0.149413,
+        0.353137,
+        0.298825,
+        0.564075
+      ],
+      [
+        6,
+        0.699825,
+        0.333525,
+        0.36965,
+        0.473
+      ],
+      [
+        6,
+        0.681437,
+        0.8726,
+        0.367875,
+        0.2548
+      ]
+    ],
+    "sha256": "4b8041639612c9c039a791d51f23953aec154392fca11b2b7816a2917c2f8714",
+    "source_number_group": 29
+  },
+  {
+    "path": "images/train/macular_discoloration/07.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular421.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular421.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.479475,
+        0.888825,
+        0.22705,
+        0.22235
+      ],
+      [
+        6,
+        0.49335,
+        0.338713,
+        0.24975,
+        0.403625
+      ]
+    ],
+    "sha256": "4db4388074ef632826033f148874cb5728c7336bb954edba1365aa66672319cf",
+    "source_number_group": 42
+  },
+  {
+    "path": "images/train/macular_discoloration/08.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular181.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular181.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.150275,
+        0.340987,
+        0.2785,
+        0.248225
+      ],
+      [
+        6,
+        0.149575,
+        0.931287,
+        0.2873,
+        0.137425
+      ],
+      [
+        6,
+        0.922813,
+        0.5,
+        0.154375,
+        1.0
+      ]
+    ],
+    "sha256": "d78818de528f23ff6c507e341bb16b853805779e4203691b31000e9933fafd54",
+    "source_number_group": 18
+  },
+  {
+    "path": "images/train/macular_discoloration/09.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular191.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular191.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.310713,
+        0.849975,
+        0.121075,
+        0.30005
+      ],
+      [
+        6,
+        0.299113,
+        0.34325,
+        0.171525,
+        0.66345
+      ]
+    ],
+    "sha256": "5713e66697937a38d1ba1ef3c9ce0fe84af3a0fcfd23ead77478981454461018",
+    "source_number_group": 19
+  },
+  {
+    "path": "images/train/macular_discoloration/10.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular281.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular281.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.9714,
+        0.904437,
+        0.0572,
+        0.187425
+      ],
+      [
+        6,
+        0.97,
+        0.3146,
+        0.06,
+        0.2803
+      ]
+    ],
+    "sha256": "4a7559d799c8fcf14f376d9c5600fda971b7fb119d40398c9be10cc9a2a8ad0a",
+    "source_number_group": 28
+  },
+  {
+    "path": "images/train/macular_discoloration/11.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular141.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular141.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.914538,
+        0.844537,
+        0.170925,
+        0.310925
+      ],
+      [
+        6,
+        0.917687,
+        0.350612,
+        0.164625,
+        0.580225
+      ]
+    ],
+    "sha256": "98573c2ffcdcf58112ba39d50e263d4a8c2e2b6bc63fe774e1d7d95d1fd31d47",
+    "source_number_group": 14
+  },
+  {
+    "path": "images/train/macular_discoloration/12.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular231.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular231.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.772738,
+        0.657325,
+        0.321625,
+        0.34055
+      ],
+      [
+        6,
+        0.804025,
+        0.102462,
+        0.37005,
+        0.204925
+      ]
+    ],
+    "sha256": "0190cb1e22dcb663f8d067fc378d09ebe51e2845ebd40f59a47c8695ae378ade",
+    "source_number_group": 23
+  },
+  {
+    "path": "images/train/macular_discoloration/13.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular541.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular541.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.168775,
+        0.497463,
+        0.22285,
+        0.994925
+      ],
+      [
+        6,
+        0.633787,
+        0.334213,
+        0.168175,
+        0.565475
+      ],
+      [
+        6,
+        0.644925,
+        0.850313,
+        0.1787,
+        0.299375
+      ]
+    ],
+    "sha256": "58be0274aeb09978d91bc86cb02b819dfad3dcad64784014b95adc7b39c2d481",
+    "source_number_group": 54
+  },
+  {
+    "path": "images/train/macular_discoloration/14.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular321.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular321.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.026275,
+        0.934938,
+        0.05255,
+        0.130125
+      ],
+      [
+        6,
+        0.027975,
+        0.339412,
+        0.05595,
+        0.197075
+      ]
+    ],
+    "sha256": "6783f1c40e26c5b3b4cfb1f5e277597712223aa80c57dd55aa4f00f7446fe1c2",
+    "source_number_group": 32
+  },
+  {
+    "path": "images/train/macular_discoloration/15.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular521.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular521.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.145988,
+        0.342463,
+        0.291975,
+        0.215325
+      ],
+      [
+        6,
+        0.142337,
+        0.943425,
+        0.282225,
+        0.11315
+      ]
+    ],
+    "sha256": "bb24d62b076008aff24894ec0c2cd94e66dafbd7878fc514484cc65ead79acd2",
+    "source_number_group": 52
+  },
+  {
+    "path": "images/train/macular_discoloration/16.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular71.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular71.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.951538,
+        0.5,
+        0.096925,
+        1.0
+      ]
+    ],
+    "sha256": "c1b0493e274cf3684900432ab0cb6e45e56c203026afe9798fd23f1c9c5aab4c",
+    "source_number_group": 7
+  },
+  {
+    "path": "images/train/macular_discoloration/17.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular271.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular271.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.780587,
+        0.653575,
+        0.124075,
+        0.36935
+      ],
+      [
+        6,
+        0.792987,
+        0.097225,
+        0.093425,
+        0.19445
+      ]
+    ],
+    "sha256": "899c158f58d4d1d8f6b1ec8a9746e0020a7382ff0d9109557928b3f0bbb054a1",
+    "source_number_group": 27
+  },
+  {
+    "path": "images/train/macular_discoloration/18.jpg",
+    "split": "train",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular481.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular481.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.4483,
+        0.046225,
+        0.1107,
+        0.09245
+      ],
+      [
+        6,
+        0.436738,
+        0.663625,
+        0.099775,
+        0.1472
+      ],
+      [
+        6,
+        0.490875,
+        0.354012,
+        0.14235,
+        0.306575
+      ],
+      [
+        6,
+        0.5006,
+        0.916063,
+        0.0888,
+        0.167875
+      ]
+    ],
+    "sha256": "23b09ab10643fa6676861899adaee82f5e7d0e3f4f23c924a461b1ae122680ce",
+    "source_number_group": 48
+  },
+  {
+    "path": "images/validation/macular_discoloration/01.jpg",
+    "split": "validation",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular111.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular111.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.93325,
+        0.477713,
+        0.1335,
+        0.955425
+      ]
+    ],
+    "sha256": "3fb772193f91e02d7df4fc959cd775a0577d6a8ff8836b3c22c670a1b46f67eb",
+    "source_number_group": 11
+  },
+  {
+    "path": "images/validation/macular_discoloration/02.jpg",
+    "split": "validation",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular361.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular361.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.461688,
+        0.649638,
+        0.266425,
+        0.277375
+      ],
+      [
+        6,
+        0.510337,
+        0.0882,
+        0.332125,
+        0.1764
+      ]
+    ],
+    "sha256": "04418c04a07b8845ee4a758aceb755a85a237318e3ac740e066d16f552b352b2",
+    "source_number_group": 36
+  },
+  {
+    "path": "images/validation/macular_discoloration/03.jpg",
+    "split": "validation",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular311.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular311.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.508513,
+        0.674575,
+        0.141125,
+        0.191
+      ],
+      [
+        6,
+        0.513375,
+        0.050487,
+        0.1241,
+        0.100975
+      ]
+    ],
+    "sha256": "b2033e342ba114952108fa21b5937b297edc9d1e93a4ad5f1e6b8bed9d822c32",
+    "source_number_group": 31
+  },
+  {
+    "path": "images/validation/macular_discoloration/04.jpg",
+    "split": "validation",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular161.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular161.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.3031,
+        0.508188,
+        0.24595,
+        0.983625
+      ]
+    ],
+    "sha256": "81a6cb578767b2d6c860525c75715b0bd654e94b4be1a8a3935729291e7733ae",
+    "source_number_group": 16
+  },
+  {
+    "path": "images/validation/macular_discoloration/05.jpg",
+    "split": "validation",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular11.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular11.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.0429,
+        0.655325,
+        0.0858,
+        0.39415
+      ],
+      [
+        6,
+        0.062175,
+        0.124012,
+        0.12435,
+        0.248025
+      ]
+    ],
+    "sha256": "1dd0a02a004ac793d7a1297b1dfffd6d956d91b533e648931cdddf5549497d01",
+    "source_number_group": 1
+  },
+  {
+    "path": "images/validation/macular_discoloration/06.jpg",
+    "split": "validation",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular461.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular461.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.5124,
+        0.867738,
+        0.2073,
+        0.264525
+      ],
+      [
+        6,
+        0.51825,
+        0.351538,
+        0.20145,
+        0.505125
+      ]
+    ],
+    "sha256": "41090589e7fcff457ea04bc104ae5a1c87b25bd5860e6e8b30d3c1881a79c749",
+    "source_number_group": 46
+  },
+  {
+    "path": "images/test/macular_discoloration/01.jpg",
+    "split": "test",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular401.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular401.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.856612,
+        0.5,
+        0.249725,
+        1.0
+      ]
+    ],
+    "sha256": "7bb4aad64e8b3c54b33d15b6edf6d75ab02254f16d36928a7982e13c00b56c73",
+    "source_number_group": 40
+  },
+  {
+    "path": "images/test/macular_discoloration/02.jpg",
+    "split": "test",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular201.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular201.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.3237,
+        0.66005,
+        0.2039,
+        0.33845
+      ],
+      [
+        6,
+        0.736787,
+        0.5,
+        0.256475,
+        1.0
+      ],
+      [
+        6,
+        0.341575,
+        0.111925,
+        0.1724,
+        0.22385
+      ]
+    ],
+    "sha256": "7ef4f209a0bcf69f2c1f20aea85ee6016cb725a25bc64000a5e3db8b997b5f12",
+    "source_number_group": 20
+  },
+  {
+    "path": "images/test/macular_discoloration/03.jpg",
+    "split": "test",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular451.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular451.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.51155,
+        0.659975,
+        0.1545,
+        0.45375
+      ],
+      [
+        6,
+        0.5073,
+        0.131988,
+        0.1557,
+        0.259125
+      ]
+    ],
+    "sha256": "3861012d8c984432869effb8533c9069132f22ab5ebac61c9a0d8dfb798c15c3",
+    "source_number_group": 45
+  },
+  {
+    "path": "images/test/macular_discoloration/04.jpg",
+    "split": "test",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular351.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular351.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.497137,
+        0.5,
+        0.209375,
+        1.0
+      ]
+    ],
+    "sha256": "371b4c85a030d221ba8d4066b6be052b911d282a0ae663c0f972fc379d323ad3",
+    "source_number_group": 35
+  },
+  {
+    "path": "images/test/macular_discoloration/05.jpg",
+    "split": "test",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular51.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular51.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.045075,
+        0.5,
+        0.09015,
+        1.0
+      ]
+    ],
+    "sha256": "f6a810c2c4e6348e0c6b4c6508f2fd52bbeb3b72e4392e98245916ae5883fa38",
+    "source_number_group": 5
+  },
+  {
+    "path": "images/test/macular_discoloration/06.jpg",
+    "split": "test",
+    "label": "Macular discoloration",
+    "publisher_class_id": 6,
+    "source_member": "CR7-DET/CR7-DET/image/macular101.jpg",
+    "label_member": "CR7-DET/CR7-DET/label/macular101.txt",
+    "yolo_annotations": [
+      [
+        6,
+        0.8361,
+        0.5,
+        0.3278,
+        1.0
+      ]
+    ],
+    "sha256": "2759f00b3471a19011ef601488cfab50834811d689a22225f9acbddcdf08e78a",
+    "source_number_group": 10
+  }
+]

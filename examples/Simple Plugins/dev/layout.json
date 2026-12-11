@@ -167,6 +167,14 @@
         ]
       },
       {
+        "folder": "packed_bin",
+        "projects": [
+          "clear_packed_bin.json",
+          "hold_for_another_view.json",
+          "pick_target_housings.json"
+        ]
+      },
+      {
         "folder": "pregrasp_screen",
         "projects": [
           "alternate_selected.json",
@@ -319,6 +327,13 @@
       }
     ],
     "image_classification": [
+      {
+        "folder": "steel_defect_routing",
+        "projects": [
+          "color_and_layout.json",
+          "surface_texture.json"
+        ]
+      },
       {
         "folder": "vegqual",
         "projects": [
@@ -473,6 +488,12 @@
           "parallax_project.json",
           "capture_coverage_project.json",
           "pitch_yaw_project.json"
+        ]
+      },
+      {
+        "folder": "pcb_component_inspection",
+        "projects": [
+          "project.json"
         ]
       },
       {

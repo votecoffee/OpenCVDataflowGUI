@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "steel_crops",
+      "type": "input.file",
+      "name": "Cold-rolled steel inspection crops",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "images/test/inclusion/01.jpg",
+          "images/test/inclusion/02.jpg",
+          "images/test/inclusion/03.jpg",
+          "images/test/inclusion/04.jpg",
+          "images/test/inclusion/05.jpg",
+          "images/test/inclusion/06.jpg",
+          "images/test/dent/01.jpg",
+          "images/test/dent/02.jpg",
+          "images/test/dent/03.jpg",
+          "images/test/dent/04.jpg",
+          "images/test/dent/05.jpg",
+          "images/test/dent/06.jpg",
+          "images/test/oil_spot/01.jpg",
+          "images/test/oil_spot/02.jpg",
+          "images/test/oil_spot/03.jpg",
+          "images/test/oil_spot/04.jpg",
+          "images/test/oil_spot/05.jpg",
+          "images/test/oil_spot/06.jpg",
+          "images/test/pit/01.jpg",
+          "images/test/pit/02.jpg",
+          "images/test/pit/03.jpg",
+          "images/test/pit/04.jpg",
+          "images/test/pit/05.jpg",
+          "images/test/pit/06.jpg",
+          "images/test/punching/01.jpg",
+          "images/test/punching/02.jpg",
+          "images/test/punching/03.jpg",
+          "images/test/punching/04.jpg",
+          "images/test/punching/05.jpg",
+          "images/test/punching/06.jpg",
+          "images/test/linear_scratch/01.jpg",
+          "images/test/linear_scratch/02.jpg",
+          "images/test/linear_scratch/03.jpg",
+          "images/test/linear_scratch/04.jpg",
+          "images/test/linear_scratch/05.jpg",
+          "images/test/linear_scratch/06.jpg",
+          "images/test/macular_discoloration/01.jpg",
+          "images/test/macular_discoloration/02.jpg",
+          "images/test/macular_discoloration/03.jpg",
+          "images/test/macular_discoloration/04.jpg",
+          "images/test/macular_discoloration/05.jpg",
+          "images/test/macular_discoloration/06.jpg"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "classifier",
+      "type": "inspect.simple_classify_image",
+      "name": "Route by surface defect class",
+      "parameters": {
+        "model": "assets/image_classification/cr7-color_and_layout/manifest.json",
+        "render_overlay": true,
+        "minimum_winner_score_pct": 0.0,
+        "maximum_confusion_pct": 100.0
+      },
+      "position": [
+        350.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "label",
+        "score",
+        "confusion",
+        "probabilities",
+        "overlay",
+        "meets_score_limits"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "steel_crops",
+      "output": "image",
+      "target": "classifier",
+      "input": "image"
+    }
+  ]
+}

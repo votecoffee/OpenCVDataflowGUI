@@ -6,6 +6,7 @@ project JSON files directly; testing and development material is in `dev`.
 
 | Example folder | Start here |
 | --- | --- |
+| [Classify cold-rolled steel defects](<steel_defect_routing/README.md>) | [Color and layout](<steel_defect_routing/color_and_layout.json>) · [Surface texture](<steel_defect_routing/surface_texture.json>) |
 | [vegqual](<vegqual/README.md>) | [Surface texture](<vegqual/project.json>) or [review flags](<vegqual/surface_texture_score_limits.json>) |
 
 Use the block's Configuration popup to inspect or edit retained training. In

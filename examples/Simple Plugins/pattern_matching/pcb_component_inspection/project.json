@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "board_image",
+      "type": "input.file",
+      "name": "PCB2 boards and challenge controls",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/pcb2-0000.jpg",
+          "assets/pcb2-0621.jpg",
+          "assets/u2_shifted.png",
+          "assets/u2_missing.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        50
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "datum",
+      "type": "pattern.ogpm_recipe",
+      "name": "Register board to mounting-hole datum",
+      "parameters": {
+        "recipe_path": "assets/datum.npz",
+        "recipe_sha256": "a2e8569de27dd30f62fd27662db1c18dff9c59a1e298a60bb6bd66dc3f7902e8",
+        "review_rejections": true,
+        "render_overlay": true,
+        "match_workers": 1
+      },
+      "position": [
+        320,
+        -55
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count",
+        "score",
+        "transform",
+        "pose",
+        "points",
+        "review",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "u2_window",
+      "type": "cv.crop_pose",
+      "name": "U2 inspection window in board coordinates",
+      "parameters": {
+        "width": 144,
+        "height": 124,
+        "local_width": 144.0,
+        "local_height": 124.0,
+        "center_x": 226.0,
+        "center_y": 99.0,
+        "interpolation": "linear",
+        "bounds_policy": "strict",
+        "border": "constant",
+        "border_value": 0.0,
+        "minimum_coverage": 1.0,
+        "maximum_image_pixels": 16777216,
+        "maximum_crop_pixels": 1048576
+      },
+      "position": [
+        645,
+        40
+      ],
+      "exposed_inputs": [
+        "image",
+        "pose",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry",
+        "valid_mask",
+        "coverage"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "u2_presence",
+      "type": "pattern.ogpm_recipe",
+      "name": "Find U2 in the search window",
+      "parameters": {
+        "recipe_path": "assets/u2_locate.npz",
+        "recipe_sha256": "ed92276c35cdafc8001927fb7048da806fceff8c008ab060b8b5268c566912c6",
+        "review_rejections": true,
+        "render_overlay": true,
+        "match_workers": 1
+      },
+      "position": [
+        975,
+        -75
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count",
+        "score",
+        "transform",
+        "pose",
+        "points",
+        "review",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "u2_position",
+      "type": "pattern.ogpm_recipe",
+      "name": "Check U2 at nominal placement",
+      "parameters": {
+        "recipe_path": "assets/u2_position.npz",
+        "recipe_sha256": "85880c61048cce1d154cd84c933d15e64431652fcd458456b223ce9f4b3af102",
+        "review_rejections": true,
+        "render_overlay": true,
+        "match_workers": 1
+      },
+      "position": [
+        975,
+        220
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "matches",
+        "count",
+        "score",
+        "transform",
+        "pose",
+        "points",
+        "review",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "board_image",
+      "output": "image",
+      "target": "datum",
+      "input": "image"
+    },
+    {
+      "source": "board_image",
+      "output": "image",
+      "target": "u2_window",
+      "input": "image"
+    },
+    {
+      "source": "datum",
+      "output": "pose",
+      "target": "u2_window",
+      "input": "pose"
+    },
+    {
+      "source": "u2_window",
+      "output": "image",
+      "target": "u2_presence",
+      "input": "image"
+    },
+    {
+      "source": "u2_window",
+      "output": "image",
+      "target": "u2_position",
+      "input": "image"
+    }
+  ]
+}
