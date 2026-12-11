@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Held image for width measurement",
+      "parameters": {
+        "path": "assets/20230930_21h03m42s_B11_1.png",
+        "path_base": "project",
+        "color_format": "gray"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ]
+    },
+    {
+      "id": "weld",
+      "type": "inspect.simple_path_width",
+      "name": "Measure the selected weld section",
+      "parameters": {
+        "recipe_path": "assets/weld.spw",
+        "manifest_sha256": "b32d660e8c74d690949d85e36d4f6b6fc2ca2c15c858714f68db6f7270b2928f",
+        "reference_fixture": [],
+        "render_overlay": true,
+        "render_trend": true
+      },
+      "position": [
+        430,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "node_size": "large",
+      "preview_output": "overlay",
+      "exposed_outputs": [
+        "measurements",
+        "mean_width",
+        "coverage",
+        "longest_gap",
+        "overlay",
+        "trend"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "weld",
+      "input": "image"
+    }
+  ]
+}

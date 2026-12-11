@@ -1,0 +1,27 @@
+{
+  "dataset": "https://doi.org/10.6084/m9.figshare.25904014.v1",
+  "license": "MIT",
+  "author": "Hyun Soo Kim",
+  "selection_xy": [
+    [
+      105,
+      165
+    ],
+    [
+      215,
+      165
+    ],
+    [
+      290,
+      163
+    ],
+    [
+      360,
+      166
+    ]
+  ],
+  "sha256": {
+    "20230930_21h03m42s_B11_1.png": "a99ee393638d553ac73770c1fdf2bec55e993f48ca49e63b476845b9528ea52c",
+    "20230930_21h03m42s_B11_1_mask.png": "770ddc4101b21d97686343f5839f82c39af164cba13b5ec36f8b45b1a12e1580"
+  }
+}

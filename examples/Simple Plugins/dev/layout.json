@@ -366,6 +366,13 @@
     ],
     "path_width": [
       {
+        "folder": "waypoint_trace",
+        "projects": [
+          "loop_routes.json",
+          "weld_section.json"
+        ]
+      },
+      {
         "folder": "calibrated_bead",
         "projects": [
           "project.json",

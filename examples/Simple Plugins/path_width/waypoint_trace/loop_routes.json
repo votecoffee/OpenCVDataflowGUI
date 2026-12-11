@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Held image for width measurement",
+      "parameters": {
+        "path": "assets/loop-with-gap.png",
+        "path_base": "project",
+        "color_format": "gray"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ]
+    },
+    {
+      "id": "shortest",
+      "type": "inspect.simple_path_width",
+      "name": "Shortest route over the top",
+      "parameters": {
+        "recipe_path": "assets/shortest.spw",
+        "manifest_sha256": "128689ed7498bb5490a3c6d34e7a85708776f9888234fa439a2f61686a73931a",
+        "reference_fixture": [],
+        "render_overlay": true,
+        "render_trend": true
+      },
+      "position": [
+        430,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "node_size": "large",
+      "preview_output": "overlay",
+      "exposed_outputs": [
+        "measurements",
+        "mean_width",
+        "coverage",
+        "longest_gap",
+        "overlay",
+        "trend"
+      ]
+    },
+    {
+      "id": "waypoints",
+      "type": "inspect.simple_path_width",
+      "name": "Waypoint route across the lower seam",
+      "parameters": {
+        "recipe_path": "assets/waypoints.spw",
+        "manifest_sha256": "56079346e19c505392b22bdf46d9ed4316028f279f437fa961af1531afae4ebd",
+        "reference_fixture": [],
+        "render_overlay": true,
+        "render_trend": true
+      },
+      "position": [
+        430,
+        330
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "node_size": "large",
+      "preview_output": "overlay",
+      "exposed_outputs": [
+        "measurements",
+        "mean_width",
+        "coverage",
+        "longest_gap",
+        "overlay",
+        "trend"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "shortest",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "waypoints",
+      "input": "image"
+    }
+  ]
+}
