@@ -31,6 +31,11 @@ Choose a query from the list or double-click near its marker to compare
 its camera Z and 2 × 2 depth samples. In the reference control you'll see
 missing returns at that footprint. The current control shows the four
 measured returns that verify the ray. **Zoom to query** centers both views.
+**Current ray status** filters the query list and both views by the second
+capture's outcome. In this control all 33 queries are verified. With a
+partial follow-up, **Still unknown** and the individual reasons help you
+find the remaining gaps. Measured collision marks stay visible, and the
+export includes the full comparison.
 
 | Project | Entry point |
 | --- | --- |
