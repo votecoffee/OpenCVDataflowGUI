@@ -14,6 +14,15 @@ its flyaround view, then orbit/zoom around the source scene and TCP paths.
 Select **Cell** 1..6 to review a different pick. The result image list includes
 **motion_summary**, with phase colors, sample counts and durations, as well as
 before/after source overlays. The **motion** output is the primary cloud.
+
+Open **approach_lift** in the result images to compare the two Cartesian
+stages. The chart pairs each execution with its recorded plan ID. It shows
+planned and feedback point counts, retimed state checks, the greatest
+distance from a feedback TCP sample to the planned polyline, and the last
+sample's distance to the planned endpoint. **approach_lift_review** exposes
+the same measurements in meters. The recorded object rise is shown
+separately. These are geometric comparisons of sampled positions from
+the simulator's kinematic model.
 Open the summary on a held cell to see the recorded failing operation and
 reason. New captures also show the attempted motion stage and whether the
 worker replied with an error. For the older held-transfer example, the

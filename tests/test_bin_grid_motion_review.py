@@ -43,6 +43,18 @@ def test_recorded_motion_keeps_native_cloud_and_judgment_with_graphics_off(case,
             assert cloud.points.shape == cloud.colors.shape and np.isfinite(cloud.points).all()
             assert np.any(np.all(cloud.colors == [255, 70, 170], axis=1))
             assert outputs["motion_summary"].ndim == 3
+            audit = outputs["approach_lift_review"]
+            assert outputs["approach_lift"].ndim == 3
+            assert [stage["stage"] for stage in audit["stages"]] == ["approach", "lift"]
+            assert audit["observed_lift_m"] == report["observed_lift_m"]
+            for stage in audit["stages"]:
+                assert stage["evidence"] == "measured_joint_fk"
+                assert stage["planned_points"] > 1 and stage["feedback_points"] > 1
+                assert stage["max_path_offset_m"] >= 0
+                assert stage["final_sample_offset_m"] >= 0
+                if case != "held_transfer":
+                    assert stage["retimed_states_valid"] is True
+                    assert stage["retimed_states"] > 0
             model = report["kinematic_model"]["sha256"]
             paths = [
                 r["result"]["tcp_path"] for r in report["receipts"] if "tcp_path" in r["result"]
@@ -58,6 +70,8 @@ def test_recorded_motion_keeps_native_cloud_and_judgment_with_graphics_off(case,
             assert block.last_result.outputs["outcome"] == report
             assert block.last_result.outputs["motion"] is NO_VALUE
             assert block.last_result.outputs["motion_summary"] is NO_VALUE
+            assert block.last_result.outputs["approach_lift"] is NO_VALUE
+            assert block.last_result.outputs["approach_lift_review"] == audit
 
 
 @pytest.mark.local_examples

@@ -24,6 +24,8 @@
         "graphics",
         "motion",
         "motion_summary",
+        "approach_lift_review",
+        "approach_lift",
         "ticket"
       ],
       "thumbnail": true,

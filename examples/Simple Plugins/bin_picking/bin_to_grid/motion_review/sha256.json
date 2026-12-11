@@ -77,7 +77,7 @@
   "baseline/assets/run/cell-06/source-depths.npz": "740eeb5cd4a232a2350a88dd4fef886047d355b76551298f5bde942883ffaa61",
   "baseline/final-camera.png": "b1a6c5e85d58d8c53e5f6bad1c8ee10f7948b476741923415b36bbf8833e73ce",
   "baseline/final-evaluation.json": "a06aa593b53ae5b29ac228d9380694745d7b2b797656a6811dd8eb11fa403571",
-  "baseline/project.json": "6f1c2e7a46849b847e4ce903ebc0bc67499c9968b7150ef1ebee2e7641d6c96b",
+  "baseline/project.json": "48fc6e788a3113264a587261e5d7ea8d3765c7f8a425c40e9b737f28b991809e",
   "baseline/scene.json": "16144935ce79e8b72032b4decd25aeb84c9815aa1c709488ebea20cd0361766d",
   "baseline/summary.png": "b293af9412fecd62136bea9d87f778bd6b44d1b424962584907b79c7bdc79e77",
   "build.py": "89fe612a6e7badf9376899a282023e67bc4acc8c55f1105923baa6b3b49fe3ab",
@@ -90,8 +90,8 @@
   "held_transfer/assets/run/cell-03/outcome.json": "aa69dd83aaa7df24231758916587ae24f8c0979150d218ea060b54ecdec186b2",
   "held_transfer/assets/run/cell-03/source-depths.npz": "eec60ace6ce704f17762f3a245b41c86119abb7feb4cd8c2a5d3b116ac524a59",
   "held_transfer/planner-diagnostic.txt": "62876a557bda519c30d2435bba6b06568fc14aaa730989c803ec559e44a28437",
-  "held_transfer/project.json": "8e7382e2f5b9bca5a5624c49201757c056c93210290b9ffa932386fef3b7eba0",
-  "README.md": "60acf7b5e46e1348c06cebbc1713d4bf19cd2a49553294406153309fb4b1a1dc",
+  "held_transfer/project.json": "62877234159dededc7f4f4edf1c05668c48f0737a570b3b293573c99bd992a39",
+  "README.md": "cb4fa9d094ee614fdfbd8e089a97ebb2be022c4d23d85d4745558807863fbefc",
   "shifted_stacks/acceptance.json": "63e74ffd76da6ce6677cb02651f7b3972ef2060a22c1559180495863e2eb1519",
   "shifted_stacks/assets/run/cell-01/after-capture.json": "1642f0bbdc0322cf048bf8fdc7218a0213fd326000a4d8085eef9aeb5a969b7c",
   "shifted_stacks/assets/run/cell-01/after-cloud.npz": "7b558a1ea3c9a0b6c697d9e2724080c116e58fc0d95f60a92468c97ffe408343",
@@ -167,7 +167,7 @@
   "shifted_stacks/assets/run/cell-06/source-depths.npz": "5c8310658474bcdb32c6f3fbe8f01207f9aec2a1494b22ffeac3d35d2d21d46c",
   "shifted_stacks/final-camera.png": "7ef03f3cde97571654f2e78ec0702509de6ff20a06f0a42f4dea5b8764491e74",
   "shifted_stacks/final-evaluation.json": "50b570c799e07729e887cf11e46b8253f05766e19fa65c584488dbc36877f36c",
-  "shifted_stacks/project.json": "6f1c2e7a46849b847e4ce903ebc0bc67499c9968b7150ef1ebee2e7641d6c96b",
+  "shifted_stacks/project.json": "48fc6e788a3113264a587261e5d7ea8d3765c7f8a425c40e9b737f28b991809e",
   "shifted_stacks/scene.json": "9d7aa89ed5a0a7bdaea3fd28b0301d3c2779630f48918815fb5b51a95dd0653c",
   "shifted_stacks/summary.png": "8637b06163f47c368f7b4a949e6bd95dfd3c800fef70055f9e9fd15547b5f1c9"
 }
