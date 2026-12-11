@@ -29,6 +29,11 @@ def test_example_notes_select_the_exact_saved_variant(tmp_path):
     assert [record["note"]["purpose"] for record in index] == [
         "Verify nominal placement.", "Report the 18 px offset.",
     ]
+    assert [record["project"] for record in example_index(tmp_path, "U2 OFFSET")] == [str(rejected)]
+    assert [record["project"] for record in example_index(tmp_path, "applications nominal")] == [
+        str(accepted),
+    ]
+    assert example_index(tmp_path, "nominal offset") == []
 
 
 def test_local_catalog_fallback_and_private_exclusion(tmp_path):
@@ -40,6 +45,7 @@ def test_local_catalog_fallback_and_private_exclusion(tmp_path):
     )
     assert example_note(project) == ExampleNote("Panel | fixture", "Review coverage.")
     assert example_index(tmp_path) == []
+    assert example_index(tmp_path, "fixture coverage") == []
     ordinary = _write_project(tmp_path / "work", project.name)
     assert example_note(ordinary) is None
 

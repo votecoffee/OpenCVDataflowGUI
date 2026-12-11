@@ -40,6 +40,15 @@ def _read_notes(folder, filename=_NOTES_FILENAME):
     return notes
 
 
+def _notes_at(folder, filename, cache):
+    if cache is None:
+        return _read_notes(folder, filename)
+    catalog = folder / filename
+    if catalog not in cache:
+        cache[catalog] = _read_notes(folder, filename)
+    return cache[catalog]
+
+
 def example_note(project, cache=None):
     """Find a project-specific note without modifying or interpreting its graph."""
     project = Path(project).resolve()
@@ -50,16 +59,11 @@ def example_note(project, cache=None):
         return None
     examples = folder
     for folder in project.parents:
-        if cache is None:
-            notes = _read_notes(folder)
-        else:
-            if folder not in cache:
-                cache[folder] = _read_notes(folder)
-            notes = cache[folder]
+        notes = _notes_at(folder, _NOTES_FILENAME, cache)
         note = notes.get(project.relative_to(folder).as_posix())
         if note is not None:
             return note
         if folder == examples:
-            local_notes = _read_notes(examples, "PROJECT_NOTES.local.md")
+            local_notes = _notes_at(examples, "PROJECT_NOTES.local.md", cache)
             return local_notes.get(project.relative_to(examples).as_posix())
     return None

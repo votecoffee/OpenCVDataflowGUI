@@ -54,7 +54,7 @@ def _read(path):
 
 
 def example_index(root, query=""):
-    """Index public runnable project files without importing code or reading private data."""
+    """Search public example paths and notes without loading any project."""
     root = Path(root).resolve()
     folders = (
         "applications",
@@ -69,7 +69,7 @@ def example_index(root, query=""):
         "SimpleITK Tools",
         "user_tools",
     )
-    terms = query.casefold().split()
+    terms = query.replace("\\", "/").casefold().split()
     records = []
     note_cache = {}
     visible = None
@@ -103,9 +103,11 @@ def example_index(root, query=""):
                 continue
             if any(part.casefold() in {"private", "cognextools"} for part in relative.parts):
                 continue
-            if not all(term in str(relative).casefold() for term in terms):
-                continue
             if path.stat().st_size > 4 * 1024 * 1024:
+                continue
+            note = example_note(path, note_cache)
+            searchable = " ".join((relative.as_posix(), *(note or ()))).casefold()
+            if not all(term in searchable for term in terms):
                 continue
             try:
                 data = _read(path)
@@ -116,7 +118,6 @@ def example_index(root, query=""):
             if not isinstance(data.get("blocks"), list) or "connections" not in data:
                 continue
             readme = path.parent / "README.md"
-            note = example_note(path, note_cache)
             records.append(
                 {
                     "project": str(path),
@@ -149,7 +150,7 @@ def _parser():
     p.add_argument("target_kind")
     p = sub.add_parser("examples", help="Find public project examples in a source checkout")
     p.add_argument("--root", type=Path, required=True)
-    p.add_argument("--query", default="")
+    p.add_argument("--query", default="", help="Search the path, inspection subject and expected result")
     for name in ("inspect", "validate", "apply", "run", "run-validation", "export", "export-model"):
         p = sub.add_parser(name)
         p.add_argument("project", type=Path)

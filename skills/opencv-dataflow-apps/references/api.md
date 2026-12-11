@@ -51,6 +51,9 @@ block IDs without loading plugins or processing images. It is a content index,
 not a license audit; read source/license notes before publishing reused images.
 Projects with an example note include `note.subject` and `note.purpose`, the same
 inspection subject and expected result shown above the app canvas.
+Each word in `--query` can match the project path, inspection subject or expected
+result. For instance, `examples --root <checkout> --query "pcb nominal placement"`
+finds the registered U2 placement example by its intended measurement.
 In a Git checkout it also honors ignored local files, while including new public
 untracked examples. An archive without Git metadata uses the public categories
 and known private-directory exclusions.
