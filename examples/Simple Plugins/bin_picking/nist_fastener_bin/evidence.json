@@ -1,0 +1,194 @@
+{
+  "sources": {
+    "D_rgb.png": {
+      "sha256": "5067a6e549fabb5e8c488985eece9d980f1e151cf8b7ed119963fd9860d25d43",
+      "url": "https://data.nist.gov/od/ds/mds2-3138/D_rgb.png"
+    },
+    "D_xyz.mat": {
+      "sha256": "cdf7e5269a319d4ba2d423ccc85147682976be6c84cc606a19f60b1c3e98b51b",
+      "url": "https://data.nist.gov/od/ds/mds2-3138/D_xyz.mat"
+    },
+    "E_rgb.png": {
+      "sha256": "0deddd347e6609a905d8ccc30400e84905e08198838a5d2b95257fbcd88a807b",
+      "url": "https://data.nist.gov/od/ds/mds2-3138/E_rgb.png"
+    },
+    "E_xyz.mat": {
+      "sha256": "c1901b7bff4a6dada40f790dd68ffb56af827345f9c220be5cb4bf624e5b5a7e",
+      "url": "https://data.nist.gov/od/ds/mds2-3138/E_xyz.mat"
+    },
+    "regSubSmplPntCld.mat": {
+      "sha256": "3aac3e7cf393bc07fcd10ca3f97035567d2a058e5ae0a62beb17b5ae488fc505",
+      "url": "https://data.nist.gov/od/ds/mds2-3138/regSubSmplPntCld.mat"
+    }
+  },
+  "scans": {
+    "screws": {
+      "bin": {
+        "rim_source_pixels": [
+          [
+            530,
+            132
+          ],
+          [
+            950,
+            140
+          ],
+          [
+            283,
+            505
+          ],
+          [
+            1323,
+            600
+          ],
+          [
+            570,
+            948
+          ],
+          [
+            1000,
+            950
+          ]
+        ],
+        "fit_rms_mm": 0.408983752188197,
+        "bottom_below_rim_mm": 35.75,
+        "footprint_inset_mm": 10,
+        "bin_to_virtual_camera": [
+          [
+            0.999744331353471,
+            0.01079953437306724,
+            0.01986559800071612,
+            59.66033404627909
+          ],
+          [
+            0.011675690674151891,
+            -0.9989398038004225,
+            -0.044530288910524796,
+            -7.448767442355822
+          ],
+          [
+            0.019363630183481598,
+            0.0447508484891429,
+            -0.9988104982355858,
+            580.9083420111409
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "coverage": {
+        "original_returns": 1537655,
+        "projected_returns": 392562,
+        "virtual_pixels_unobserved": 39438
+      },
+      "cups": {
+        "standard": {
+          "outcomes": {
+            "rejected": 444,
+            "unknown": 324
+          },
+          "eligible": 0,
+          "first": null
+        },
+        "compact": {
+          "outcomes": {
+            "eligible": 1,
+            "rejected": 492,
+            "unknown": 275
+          },
+          "eligible": 1,
+          "first": [
+            199,
+            388
+          ]
+        }
+      }
+    },
+    "nuts": {
+      "bin": {
+        "rim_source_pixels": [
+          [
+            530,
+            166
+          ],
+          [
+            950,
+            177
+          ],
+          [
+            271,
+            516
+          ],
+          [
+            1312,
+            600
+          ],
+          [
+            570,
+            993
+          ],
+          [
+            1000,
+            990
+          ]
+        ],
+        "fit_rms_mm": 0.44388557903665976,
+        "bottom_below_rim_mm": 35.75,
+        "footprint_inset_mm": 10,
+        "bin_to_virtual_camera": [
+          [
+            0.9997485802844124,
+            0.009082127928938638,
+            0.020501004160388293,
+            58.81451786815251
+          ],
+          [
+            0.009992818672252303,
+            -0.9989475447448569,
+            -0.04476546015853688,
+            -1.8621182053992011
+          ],
+          [
+            0.020072862134866344,
+            0.04495906805644952,
+            -0.9987871456948223,
+            580.4134784305951
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "coverage": {
+        "original_returns": 1475452,
+        "projected_returns": 380718,
+        "virtual_pixels_unobserved": 51282
+      },
+      "cups": {
+        "standard": {
+          "outcomes": {
+            "rejected": 369,
+            "unknown": 399
+          },
+          "eligible": 0,
+          "first": null
+        },
+        "compact": {
+          "outcomes": {
+            "rejected": 407,
+            "unknown": 361
+          },
+          "eligible": 0,
+          "first": null
+        }
+      }
+    }
+  }
+}

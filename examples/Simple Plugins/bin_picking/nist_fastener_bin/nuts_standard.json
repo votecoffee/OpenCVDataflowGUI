@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Measured depth in virtual camera",
+      "parameters": {
+        "path": "assets/nuts_depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "photo",
+      "type": "input.file",
+      "name": "Registered camera image",
+      "parameters": {
+        "path": "assets/nuts_registered.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        235
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "picker",
+      "type": "3d.simple_bin_picking",
+      "name": "Highest measured eligible contact",
+      "parameters": {
+        "recipe_path": "assets/nuts_standard.sbp",
+        "sha256": "9513ea31ff2f113c747e061d509d2b880c1449046790a5ec98660b375e6817f0",
+        "render_graphics": true,
+        "ranking": "height"
+      },
+      "position": [
+        365,
+        0
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "picker",
+      "input": "depth"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "picker",
+      "input": "image"
+    }
+  ]
+}

@@ -167,6 +167,15 @@
         ]
       },
       {
+        "folder": "nist_fastener_bin",
+        "projects": [
+          "nuts_compact.json",
+          "nuts_standard.json",
+          "screws_compact.json",
+          "screws_standard.json"
+        ]
+      },
+      {
         "folder": "packed_bin",
         "projects": [
           "clear_packed_bin.json",
