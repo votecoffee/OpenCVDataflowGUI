@@ -2,8 +2,9 @@
 
 Offline review of two completed native simulation episodes and an earlier held
 transfer. No ROS installation or running simulator is required to review them.
-Install the included plugin **0.1.0.dev2** and load [../plugin.py](../plugin.py)
-using the [parent example instructions](../README.md#install).
+The current app loads its bundled SimpleBinPicking automatically. The
+[parent example instructions](../README.md#install) cover the historical
+plugin for older hosts.
 
 ## Usage
 
@@ -13,6 +14,11 @@ its flyaround view, then orbit/zoom around the source scene and TCP paths.
 Select **Cell** 1..6 to review a different pick. The result image list includes
 **motion_summary**, with phase colors, sample counts and durations, as well as
 before/after source overlays. The **motion** output is the primary cloud.
+Open the summary on a held cell to see the recorded failing operation and
+reason. New captures also show the attempted motion stage and whether the
+worker replied with an error. For the older held-transfer example, the
+summary identifies `plan_pose` and shows that the request receipt is
+unavailable. Flyaround shows only the paths and feedback present in the archive.
 
 | Graphic | Meaning |
 | --- | --- |
