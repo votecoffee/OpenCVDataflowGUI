@@ -315,7 +315,9 @@
         "folder": "vegqual",
         "projects": [
           "color_and_layout.json",
-          "project.json"
+          "color_and_layout_score_limits.json",
+          "project.json",
+          "surface_texture_score_limits.json"
         ]
       }
     ],

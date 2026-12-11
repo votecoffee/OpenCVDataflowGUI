@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .completed_review import CompletedClassificationCapture
+from .score_limits import score_limit_reasons
 
 
 @dataclass(frozen=True)
@@ -106,15 +107,11 @@ class CaptureComparison:
             prediction = report["prediction"]
             score, confusion = prediction["score"], prediction["confusion"]
             unavailable = self._comparison_guard(report, reference)
-            reasons = []
             if unavailable:
-                reasons.append(unavailable)
+                reasons = [unavailable]
                 meets = None
             else:
-                if score < minimum_score:
-                    reasons.append("Winner score below minimum")
-                if confusion > maximum_confusion:
-                    reasons.append("Confusion above maximum")
+                reasons = score_limit_reasons(score, confusion, minimum_score, maximum_confusion)
                 meets = not reasons
             rows.append({
                 "execution_binding": entry.capture.record.identifier,

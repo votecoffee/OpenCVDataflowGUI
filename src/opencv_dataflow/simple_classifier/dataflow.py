@@ -2,13 +2,14 @@
 
 from uuid import uuid4
 
-from opencv_dataflow.core import Block, Port, Result
+from opencv_dataflow.core import Block, NumericRange, Port, Result, ValidationError
 from opencv_dataflow.images import opencv_image
 from opencv_dataflow.payloads import NO_VALUE, frame
 
 from .completed_review import BINDING, CompletedClassificationRecord, capture_completed
 from .graphics import draw_assessment
 from .model import SURFACE_TEXTURE, _project_path, load_classifier, read_manifest
+from .score_limits import executed_score_limits
 
 
 class ClassifyImage(Block):
@@ -23,12 +24,26 @@ class ClassifyImage(Block):
         Port("confusion", "number"),
         Port("probabilities", "data"),
         Port("overlay", required=False),
+        Port("meets_score_limits", "boolean"),
     )
-    defaults = {"model": "", "render_overlay": True}
+    defaults = {
+        "model": "",
+        "render_overlay": True,
+        "minimum_winner_score_pct": 0.0,
+        "maximum_confusion_pct": 100.0,
+    }
+    parameter_ranges = {
+        "minimum_winner_score_pct": NumericRange(0, 100),
+        "maximum_confusion_pct": NumericRange(0, 100),
+    }
     parameter_help = {
         "model": "Project-relative manifest staged by the classifier trainer.",
         "render_overlay": "Show the input, ranked scores and confusion in a result chart. "
         "Disable to skip rendering; scores do not change.",
+        "minimum_winner_score_pct": "Smallest acceptable winning score in percent, inclusive. "
+        "Zero leaves this check inactive.",
+        "maximum_confusion_pct": "Largest acceptable runner-up-to-winner ratio in percent, "
+        "inclusive. 100 leaves this check inactive.",
     }
     plugin_dialog_label = "Train image classifier…"
     plugin_dialog_modeless = True
@@ -102,6 +117,9 @@ class ClassifyImage(Block):
         values = self.parameters if parameters is None else parameters
         if type(values["render_overlay"]) is not bool:
             raise ValueError("render_overlay must be boolean.")
+        for field in self.parameter_ranges:
+            if type(values[field]) not in (int, float):
+                raise ValidationError("Score limits must be numeric percentages.", field)
 
     def process(self, inputs):
         self._completed_review = None
@@ -119,10 +137,12 @@ class ClassifyImage(Block):
         else:
             prediction = self._model.predict(pixels)
         label, score = prediction["label"], prediction["score"]
+        limits = executed_score_limits(prediction, self.parameters)
+        reasons = limits["reasons"] if limits is not None else []
         image = NO_VALUE
         payloads = {}
         if self.parameters["render_overlay"]:
-            image = draw_assessment(pixels, prediction)
+            image = draw_assessment(pixels, prediction, limits)
             # Even if input and chart sizes happen to match, calibration and
             # source pixel coordinates do not apply to this dashboard.
             payloads["overlay"] = {
@@ -139,10 +159,15 @@ class ClassifyImage(Block):
             self._completed_review = record
             for port in ("label", "score", "confusion", "probabilities"):
                 payloads[port] = {BINDING: {"id": record.identifier}}
+        message = f"{label} ({score:.2f}%) · confusion {prediction['confusion']:.2f}%"
+        if reasons:
+            message += " · " + " / ".join(reasons)
         return Result(
-            {**prediction, "overlay": image},
+            {**prediction, "overlay": image, "meets_score_limits": not reasons},
+            passed=not reasons,
             score=score / 100,
-            message=f"{label} ({score:.2f}%) · confusion {prediction['confusion']:.2f}%",
+            message=message,
+            fail_reasons=reasons,
             payloads=payloads,
             event_data={"filmstrip_priority": -1} if self.parameters["render_overlay"] else {},
         )

@@ -12,6 +12,7 @@ import numpy as np
 
 from .graphics import draw_assessment, draw_score_evidence
 from .model import image_pixels
+from .score_limits import executed_score_limits
 
 BINDING = "classification_completed_review"
 PORTS = ("label", "score", "confusion", "probabilities")
@@ -79,6 +80,7 @@ class CompletedClassificationCapture:
 
     def report(self, candidate=None):
         prediction = self.record.prediction
+        parameters = self.record.parameters
         rows = prediction["probabilities"]
         if candidate is not None and (
             isinstance(candidate, bool)
@@ -100,7 +102,8 @@ class CompletedClassificationCapture:
             selected=None
             if candidate is None
             else dict(rank=int(candidate) + 1, **rows[candidate]),
-            executed_parameters=self.record.parameters,
+            executed_parameters=parameters,
+            score_limits=executed_score_limits(prediction, parameters),
             profile=profile,
             score_evidence=self.record.evidence,
             score_semantics=(
@@ -114,8 +117,8 @@ class CompletedClassificationCapture:
                 "100 * runner_up_score / winning_score; tie = 100%, lower = more separation"
             ),
             judgment_scope=(
-                "Classification is not a quality acceptance gate; "
-                "no unknown/reject class is inferred"
+                "Configured limits judge separation of class scores. "
+                "The winning class remains available for review."
             ),
             spatial_scope=(
                 "Whole-image scores have no pixel-level localization; "
@@ -150,7 +153,10 @@ class CompletedClassificationCapture:
         )
 
     def assessment(self):
-        return draw_assessment(self.image, self.record.prediction)
+        prediction = self.record.prediction
+        return draw_assessment(
+            self.image, prediction, executed_score_limits(prediction, self.record.parameters)
+        )
 
     def evidence_chart(self):
         evidence = self.record.evidence

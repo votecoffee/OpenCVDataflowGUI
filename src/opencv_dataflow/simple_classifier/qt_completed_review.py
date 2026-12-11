@@ -88,7 +88,8 @@ class CompletedClassificationReviewDialog(QDialog):
         layout.addWidget(self.tabs, 1)
         legend = QLabel(
             "Class scores total 100% and are uncalibrated. Confusion = 100 × runner-up / winner; "
-            "lower means more separation. Score limits are a review preview. "
+            "Lower confusion means more separation. "
+            "The Score limits tab previews proposed settings. "
             "Scores describe the whole image, not individual pixels. Scroll to zoom; drag to pan. "
             "Full candidate labels are in the table/export; "
             "the raster chart is limited to 20 candidates."
@@ -332,12 +333,21 @@ class CompletedClassificationReviewDialog(QDialog):
             f"{snapshot.source_pixels.shape[1]}×{snapshot.source_pixels.shape[0]} "
             f"{snapshot.source_format} · profile {report['profile'] or 'unavailable'}"
         )
-        self.summary.setText(
+        summary = (
             f"Winner: {prediction['label']} · {prediction['score']:.4f}% · "
             f"confusion {prediction['confusion']:.4f}% · "
             f"runner-up: {report['runner_up']['label']} · "
             f"gap {report['winning_gap_percentage_points']:.4f} pp · {comparison['status']}"
         )
+        limits = report["score_limits"]
+        if limits is not None:
+            judgment = (
+                "Met executed score limits"
+                if limits["meets_limits"]
+                else "Review: " + " / ".join(limits["reasons"])
+            )
+            summary += f" · {judgment}"
+        self.summary.setText(summary)
         changes = comparison["candidate_changes_pp"]
         evidence = report["score_evidence"]
         values = {} if evidence is None else evidence["values"]

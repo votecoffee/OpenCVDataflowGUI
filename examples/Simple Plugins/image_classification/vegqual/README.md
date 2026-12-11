@@ -34,3 +34,27 @@ opencv-dataflow-run "examples/Simple Plugins/image_classification/vegqual/color_
 ```
 
 [Dataset attribution and ground truth](SOURCES.md)
+
+## Flag ambiguous classifications
+
+Open [Surface texture with score limits](surface_texture_score_limits.json) or
+[Color and layout with score limits](color_and_layout_score_limits.json) in
+OpenCVDataflowGUI. Use **Run once** to step through the 16 test crops. Select the
+classifier to see the assessment in the result filmstrip and open **Review
+completed classification…** for the recorded scores and decision.
+
+Both limits are inclusive. The example flags a winner score below 50% or
+confusion above 75%. The boolean `meets_score_limits` is exposed alongside the
+winner and every class score. A flagged frame is a normal inspection failure
+and its score outputs remain available for review.
+
+| Profile | Meets limits | Flagged for review | Correct among results that met limits |
+| --- | ---: | ---: | ---: |
+| Surface texture | 5 of 16 | 11 of 16 | 3 of 5 |
+| Color and layout | 9 of 16 | 7 of 16 | 5 of 9 |
+
+These illustrative limits flag some correct predictions and allow some
+incorrect ones. Compare each prediction against the
+[publisher's labels](ground_truth.json) when evaluating thresholds.
+Both projects reuse the original models, frames and
+[CC BY 4.0 dataset attribution](SOURCES.md).
