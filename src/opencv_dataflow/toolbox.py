@@ -164,7 +164,7 @@ BLOCK_MODULES = {
         "3d.calibration_pose_scene input.opencv_calibration "
         "3d.rectify_uncalibrated_stereo 3d.fisheye_calibrate "
         "3d.omnidir_calibrate 3d.wide_stereo_calibrate calibration.refine_target "
-        "calibration.marked_checkerboard"
+        "calibration.marked_checkerboard 3d.register_cameras"
     ),
     "geometry": (
         "inspect.affine inspect.homography collection.clip_lines inspect.find_rectangles "
@@ -250,6 +250,7 @@ _NATIVE_NAMES = {
     ),
     "3d.cloud_merge": ("scan merge", "registered views", "duplicate suppression", "provenance"),
     "3d.cloud_project": ("projectPoints", "z-buffer", "occlusion"),
+    "3d.cloud_range_image": ("range image", "LiDAR", "spherical projection", "return intensity"),
     "3d.scan_mesh_compare": ("scan to mesh", "closest triangle", "surface deviation"),
     "3d.mesh_project": ("triangleRasterize", "triangleRasterizeColor", "triangleRasterizeDepth"),
     "3d.mesh_inspect": ("mesh validity", "boundaries", "nonmanifold", "surface area", "volume"),
@@ -338,6 +339,7 @@ _NATIVE_NAMES = {
     "sequence.lk_grid_flow": ("calcOpticalFlowPyrLK",),
     "sequence.track_points": ("calcOpticalFlowPyrLK",),
     "calibration.lens": ("calibrateCamera", "calib3d"),
+    "3d.register_cameras": ("registerCameras", "registerCamerasExtended", "non-overlapping cameras"),
     "calibration.marked_checkerboard": (
         "findChessboardCornersSBWithMeta", "oversized checkerboard", "marker origin"
     ),

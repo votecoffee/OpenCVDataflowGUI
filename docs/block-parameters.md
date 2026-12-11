@@ -529,6 +529,30 @@ Input `region` — Select target pixels, intersecting the mask when supplied.
 | `reference_units` | `"m"` | `m`, `mm` Length units for a depth reference without declared units. |
 | `reference_units_per_sample` | `0.001` | Value must be a finite number between 1e-09 and 1000. Physical units per raw uint16 reference count. |
 
+## Organize scanner point cloud (`3d.cloud_range_image`)
+
+3D vision / Point clouds
+
+Inputs: `cloud` (cloud), `transform` (data, optional).
+
+Input `cloud` — XYZ measured from the scanner origin or linked to it by a rigid pose.
+
+Input `transform` — Optional metric pose mapping the cloud frame into the named scanner frame.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `scanner_frame` | `"scanner"` | Scanner axes are X forward, Y left and Z up. |
+| `columns` | `720` | Value must be a whole number between 1 and 8192. Number of equally spaced azimuth bins. |
+| `rows` | `32` | Value must be a whole number between 1 and 1024. Number of equally spaced elevation bins when custom edges are empty. |
+| `azimuth_start_deg` | `-180.0` | Value must be a finite number between -180 and 180. Azimuth edge at column zero, measured from +X toward +Y. |
+| `azimuth_span_deg` | `360.0` | Value must be a finite number between 1e-05 and 360. Angular width of the grid. Use 360 degrees for a full revolution. |
+| `elevation_min_deg` | `-25.0` | Value must be a finite number between -90 and 90. Lower edge for the uniform elevation grid. |
+| `elevation_max_deg` | `15.0` | Value must be a finite number between -90 and 90. Upper exclusive edge for the uniform elevation grid. |
+| `elevation_edges_deg` | `[]` | Optional calibrated edges in ascending order, from low to high. |
+| `minimum_range_m` | `0.01` | Value must be a finite number between 1e-09 and 1e+06. Inclusive minimum radial distance to accept. |
+| `maximum_range_m` | `150.0` | Value must be a finite number between 1e-09 and 1e+06. Inclusive maximum radial distance to accept. |
+| `return_policy` | `"nearest"` | `nearest`, `farthest`, `strongest` Select closest, farthest, or strongest measured intensity in each bin. |
+
 ## Grow point-cloud surface regions (`3d.cloud_region_grow`)
 
 3D vision / Point clouds
@@ -1718,6 +1742,31 @@ Input `right_image` — Optional right source image for diagnostics.
 | `corrected_tolerance_px` | `0.0001` | Value must be a finite number between 1e-09 and 100. Maximum residual square-root Sampson error after correction. |
 | `minimum_inlier_ratio` | `1.0` | Value must be a finite number between 0 and 1. Fraction of all input pairs that must remain accepted to pass. |
 | `max_drawn_pairs` | `64` | Value must be a whole number between 0 and 512. Maximum input pairs per preview. Zero disables correction drawings. |
+
+## Register cameras with disjoint views (`3d.register_cameras`)
+
+3D vision / Calibration
+
+Inputs: `observations` (data), `first_camera` (data), `second_camera` (data), `initial_pose` (data, optional), `holdout` (data, optional).
+
+Input `observations` — Two-camera rig observations with at least three paired target poses.
+
+Input `first_camera` — Fixed pinhole or fisheye model for the first observation frame.
+
+Input `second_camera` — Fixed pinhole or fisheye model for the second observation frame.
+
+Input `initial_pose` — Optional initial first-to-second camera pose in meters or millimeters.
+
+Input `holdout` — Optional independent pairs with distinct IDs and matching target geometry.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `max_iterations` | `100` | Value must be a whole number between 1 and 500. Maximum OpenCV registration solver iterations. |
+| `epsilon` | `1e-06` | Value must be a finite number between 0 and 1. OpenCV solver convergence epsilon. |
+| `max_fit_rms_px` | `1.0` | Value must be a finite number at least 0. Maximum pooled native fit RMS. Zero disables the limit. |
+| `max_view_rms_px` | `2.0` | Value must be a finite number at least 0. Maximum individual camera RMS in a fit or holdout. Zero disables. |
+| `max_holdout_rms_px` | `1.0` | Value must be a finite number at least 0. Maximum pooled cross-camera holdout RMS. Zero disables. |
+| `max_anchor_rms_px` | `0.8` | Value must be a finite number at least 0. Maximum fit RMS for each holdout anchor pose. Zero disables. |
 
 ## Register clouds by local features (`3d.register_cloud_features`)
 

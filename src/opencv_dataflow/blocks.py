@@ -647,6 +647,7 @@ def builtin_registry():
     )
     from .calipers import BeadCalipers
     from .camera_health import CameraHealth
+    from .camera_pair_registration import RegisterCameraPair
     from .camera_projector import CAMERA_PROJECTOR_BLOCKS
     from .cascade_detection import DetectCascade
     from .channel_transform import ChannelTransform, RouteChannels
@@ -943,6 +944,7 @@ def builtin_registry():
     from .run_contours import RunContours
     from .scan_stitching import StitchScanSequence
     from .scanline_motion import EstimateScanlineMotion
+    from .scanner_range_image import ScannerRangeImage
     from .scene_scale import RecoverSceneScale
     from .segmentation import SEGMENTATION_BLOCKS
     from .segmentation_fusion import FuseTileSegmentation
@@ -1086,6 +1088,7 @@ def builtin_registry():
         LensCalibration,
         LoadTargetCalibrationObservations,
         RefineCalibrationTarget,
+        RegisterCameraPair,
         ValidateLensCalibration,
         CheckChessboardQuality,
         HandEyeCalibration,
@@ -1420,6 +1423,7 @@ def builtin_registry():
         CalibrateWideStereo,
         *CLOUD_BLOCKS,
         SampleCloud,
+        ScannerRangeImage,
         PerturbCloudFixture,
         RegisterCloudFeatures,
         *CLOUD_IO_BLOCKS,

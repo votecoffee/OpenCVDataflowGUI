@@ -208,6 +208,7 @@ BINDINGS = {
     "calibration.chessboard_quality": "findChessboardCornersSB estimateChessboardSharpness",
     "calibration.grid": "findChessboardCorners findChessboardCornersSB findHomography",
     "calibration.marked_checkerboard": "findChessboardCornersSBWithMeta",
+    "3d.register_cameras": "registerCamerasExtended solvePnP projectPoints",
     "calibration.lens": "calibrateCameraExtended",
     "calibration.refine_target": "calibrateCameraROExtended projectPoints solvePnP",
     "calibration.validate_lens": (

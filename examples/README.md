@@ -217,6 +217,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Uncalibrated stereo rectification](<opencv tools/uncalibrated_stereo/README.md>) | Estimate rectification from matches, compare held-out vertical alignment and inspect shared support. |
 | [Stereo calibration quality](<opencv tools/stereo_calibration_quality/README.md>) | Compare per-camera fit residuals and independently rendered holdouts. |
 | [Multi-camera rig calibration](<opencv tools/multicamera_rig/README.md>) | Fit a three-camera visibility chain and measure cross-camera reprojection on disjoint captures. |
+| [Register cameras with disjoint views](<opencv tools/nonoverlap_camera_registration/README.md>) | Fit fixed pinhole and fisheye pairs from separate target panels and verify held-out reprojection. |
 | [Custom coded rig calibration](<opencv tools/coded_multicamera_rig/README.md>) | Decode synchronized captures of an irregular ArUco target and check a rig fitted with partial views. |
 | [Stereo disparity search](<opencv tools/stereo_disparity_search/README.md>) | Compare manual and depth-based search ranges and check support around masks. |
 | [Disparity speckle removal](<opencv tools/disparity_speckles/README.md>) | Clean equivalent fixed-point and signed float maps and check the exact removed footprint. |
@@ -236,6 +237,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Point-cloud octree queries](<custom tools/cloud_octree_query/README.md>) | Checks nearest and inclusive-radius neighbors on a colored PLY. Inspect duplicate source rows, distances and the capped results. |
 | [Point-cloud sampling](<custom tools/cloud_sampling/README.md>) | Compares 20 seeded random and farthest samples. Farthest sampling covers the input within 160 mm on this fixture. |
 | [Perturbed point-cloud fixture](<custom tools/perturbed_cloud_fixture/README.md>) | Generate a known scan pose and noise, trace sampled rows and test registration and tolerances. |
+| [Scanner range image](<custom tools/scanner_range_image/README.md>) | Rasterize angular scan returns and compare nearest, farthest and strongest ownership. |
 | [Representative voxel sampling](<custom tools/voxel_representatives/README.md>) | Retains six original rows on a 10 × 20 × 30 mm voxel grid. Compare measured attributes with centroid averages. |
 | [Separate independent parts in a point cloud](<custom tools/cloud_clustering/README.md>) | Finds three nine-point parts in an interleaved tray scan. The count and extent limits reject ten other rows. |
 | [Point-cloud outlier rejection](<custom tools/cloud_outlier_rejection/README.md>) | Both radius and statistical filters remove six labeled outliers and preserve the panel's 198 surface and edge points. |
