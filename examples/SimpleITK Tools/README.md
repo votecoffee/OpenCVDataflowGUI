@@ -21,6 +21,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Edge-guided Fast Marching](fast_marching_edge_speed/README.md) | Turn MRI gradients into speeds and compare two stopped fronts on the same source slice. |
 | [Geodesic active contour](geodesic_fast_marching/README.md) | Refine a Fast Marching mask with an edge potential and compare before/after overlap with expert labels. |
 | [Seeded region growing](region_growing_notebook/README.md) | Compare three growth methods from one MRI seed with a shared slice view and expert-label Dice. |
+| [Vector region growing](vector_region_growing_notebook/README.md) | Fuse paired T1/T2 MRI channels and compare vector fits against a public atlas label. |
 
 The metadata, geometry and label roundtrips have projects for cases **001**,
 **003** and **004**. Start with `hippocampus_001.json` in any of those folders.

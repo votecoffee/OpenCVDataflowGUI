@@ -1,0 +1,704 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Grow one region from two MRI intensities",
+      "description": "Follows SimpleITK Notebooks 30, Segmentation: Region Growing (Apache-2.0). Modified crops from the SPL-PNL Brain Atlas, Brigham and Women's Hospital and atlas contributors. The 3D Slicer license and provenance are in data/. Filmstrip left: initial fit. Right: two updates.",
+      "parameters": {},
+      "position": [
+        0,
+        -300
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "t1",
+      "type": "input.simpleitk",
+      "name": "T1 MRI crop",
+      "parameters": {
+        "path": "data/atlas_t1_crop.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "t2",
+      "type": "input.simpleitk",
+      "name": "T2 MRI crop",
+      "parameters": {
+        "path": "data/atlas_t2_crop.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        325
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Atlas label crop",
+      "parameters": {
+        "path": "data/atlas_labels_crop.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        650
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "compose",
+      "type": "sitk.compose_channels",
+      "name": "Combine aligned T1 and T2",
+      "parameters": {
+        "input_alignment": "physical_grid"
+      },
+      "position": [
+        335,
+        320
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "first",
+        "second"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "t1_window",
+      "type": "sitk.window",
+      "name": "Window T1 for display",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 800.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        360,
+        -140
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "t1_view",
+      "type": "sitk.to_opencv",
+      "name": "T1 seed slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 20,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        695,
+        -140
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "t2_window",
+      "type": "sitk.window",
+      "name": "Window T2 for display",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 620.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        360,
+        -440
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "t2_view",
+      "type": "sitk.to_opencv",
+      "name": "T2 seed slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 20,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        695,
+        -440
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "initial",
+      "type": "sitk.vector_confidence",
+      "name": "Grow with the initial fit",
+      "parameters": {
+        "seeds_xyz": [
+          [
+            -5.625,
+            -8.625,
+            13.125
+          ]
+        ],
+        "seed_space": "physical",
+        "frame_id": "",
+        "initial_radius": 1,
+        "iterations": 0,
+        "multiplier": 4.0,
+        "replace_value": 43,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        675,
+        170
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "count",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "initial_overlap",
+      "type": "sitk.label_overlap",
+      "name": "Compare with atlas label 43",
+      "parameters": {
+        "label": 43,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1010,
+        950
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "initial_slice",
+      "type": "sitk.to_opencv",
+      "name": "Slice through the grown region",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 20,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1010,
+        170
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "initial_white",
+      "type": "cv.intensity_lut",
+      "name": "Stretch the label mask",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.16862745098039217,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1345,
+        170
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "initial_overlay",
+      "type": "cv.alpha_over",
+      "name": "Highlight the region on T1",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.54,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1680,
+        170
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "updated",
+      "type": "sitk.vector_confidence",
+      "name": "Grow after two re-estimations",
+      "parameters": {
+        "seeds_xyz": [
+          [
+            -5.625,
+            -8.625,
+            13.125
+          ]
+        ],
+        "seed_space": "physical",
+        "frame_id": "",
+        "initial_radius": 1,
+        "iterations": 2,
+        "multiplier": 4.0,
+        "replace_value": 43,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        675,
+        520
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "count",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "updated_overlap",
+      "type": "sitk.label_overlap",
+      "name": "Compare with atlas label 43",
+      "parameters": {
+        "label": 43,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1010,
+        1300
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "updated_slice",
+      "type": "sitk.to_opencv",
+      "name": "Slice through the grown region",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 20,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1010,
+        520
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "updated_white",
+      "type": "cv.intensity_lut",
+      "name": "Stretch the label mask",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.16862745098039217,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1345,
+        520
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "updated_overlay",
+      "type": "cv.alpha_over",
+      "name": "Highlight the region on T1",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.54,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1680,
+        520
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare the two fits",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        2015,
+        315
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the comparison in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2350,
+        315
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "t1",
+      "output": "image",
+      "target": "compose",
+      "input": "first"
+    },
+    {
+      "source": "t2",
+      "output": "image",
+      "target": "compose",
+      "input": "second"
+    },
+    {
+      "source": "t1",
+      "output": "image",
+      "target": "t1_window",
+      "input": "image"
+    },
+    {
+      "source": "t1_window",
+      "output": "image",
+      "target": "t1_view",
+      "input": "image"
+    },
+    {
+      "source": "t2",
+      "output": "image",
+      "target": "t2_window",
+      "input": "image"
+    },
+    {
+      "source": "t2_window",
+      "output": "image",
+      "target": "t2_view",
+      "input": "image"
+    },
+    {
+      "source": "compose",
+      "output": "image",
+      "target": "initial",
+      "input": "image"
+    },
+    {
+      "source": "initial",
+      "output": "image",
+      "target": "initial_overlap",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "initial_overlap",
+      "input": "reference"
+    },
+    {
+      "source": "initial",
+      "output": "image",
+      "target": "initial_slice",
+      "input": "image"
+    },
+    {
+      "source": "initial_slice",
+      "output": "image",
+      "target": "initial_white",
+      "input": "image"
+    },
+    {
+      "source": "t1_view",
+      "output": "image",
+      "target": "initial_overlay",
+      "input": "background"
+    },
+    {
+      "source": "initial_white",
+      "output": "image",
+      "target": "initial_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "initial_white",
+      "output": "image",
+      "target": "initial_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "compose",
+      "output": "image",
+      "target": "updated",
+      "input": "image"
+    },
+    {
+      "source": "updated",
+      "output": "image",
+      "target": "updated_overlap",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "updated_overlap",
+      "input": "reference"
+    },
+    {
+      "source": "updated",
+      "output": "image",
+      "target": "updated_slice",
+      "input": "image"
+    },
+    {
+      "source": "updated_slice",
+      "output": "image",
+      "target": "updated_white",
+      "input": "image"
+    },
+    {
+      "source": "t1_view",
+      "output": "image",
+      "target": "updated_overlay",
+      "input": "background"
+    },
+    {
+      "source": "updated_white",
+      "output": "image",
+      "target": "updated_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "updated_white",
+      "output": "image",
+      "target": "updated_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "initial_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "updated_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

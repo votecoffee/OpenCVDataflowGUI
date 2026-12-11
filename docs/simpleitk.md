@@ -159,6 +159,30 @@ reports the number of retained samples. **Info** reports the resolved seeds,
 settings and any fitted statistics.
 [Saved MRI comparison](<../examples/SimpleITK Tools/region_growing_notebook/README.md>).
 
+## Grow regions using multiple medical channels
+
+**Compose medical image channels** combines two to four scalar volumes
+on the exact same physical grid into a Vector Float64 image. The first
+input provides the grid, tags and ticket. **Same ticket** also checks
+known input tickets. Use **Physical grid** for separately ticketed
+acquisitions that have already been registered.
+
+Connect the vector image to **Grow medical regions from vector intensities**.
+Supply XY/XYZ seed rows in voxel indices or physical coordinates. The
+filter estimates a channel mean and covariance around the seeds and grows
+through neighboring pixels using Mahalanobis distance. **Initial radius**
+sets the neighborhood, **Multiplier** controls the distance limit, and
+**Iterations** controls how many times the fit is updated. Zero iterations
+shows the initial grow. The native filter can raise the distance limit to
+include the seed voxels.
+
+The block rejects ill-conditioned covariance, including duplicate or flat
+channels. Use a neighborhood with independent channel variation and
+intensity scales suitable for the underlying solver. **Info** contains the
+resolved seed indices, fitted means and covariance. **Count** reflects
+the optional same-grid **Output mask**, which clips the labels after growth.
+[Saved T1/T2 atlas comparison](<../examples/SimpleITK Tools/vector_region_growing_notebook/README.md>).
+
 ## Evolve a geodesic active contour
 
 Wire a scalar 2D or 3D medical image to `image` and a starting region to

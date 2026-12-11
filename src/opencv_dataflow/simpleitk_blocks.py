@@ -13,6 +13,7 @@ from .simpleitk_demons import ApplyMedicalDisplacement, MedicalDemonsRegistratio
 from .simpleitk_fast_marching import MedicalEdgeSpeed, MedicalFastMarching
 from .simpleitk_geodesic import MedicalGeodesicContour
 from .simpleitk_region_growing import MedicalRegionGrow
+from .simpleitk_vector_growing import ComposeMedicalChannels, MedicalVectorConfidenceGrow
 from .simpleitk_image import (
     MAX_BYTES,
     MedicalImage,
@@ -556,6 +557,8 @@ SIMPLEITK_BLOCKS = (
     MedicalFastMarching,
     MedicalGeodesicContour,
     MedicalRegionGrow,
+    ComposeMedicalChannels,
+    MedicalVectorConfidenceGrow,
     MedicalEdgeSpeed,
     MedicalDemonsRegistration,
     ApplyMedicalDisplacement,

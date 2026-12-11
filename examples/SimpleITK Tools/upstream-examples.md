@@ -16,7 +16,7 @@ fit a saved graph.
 | N4 Bias Field Correction | [MRI with an imposed gain](n4_known_gain/README.md) compares positive and Otsu fitting masks and reports full-resolution error against the original. |
 | Fast Marching Segmentation | [Edge-guided MRI fronts](fast_marching_edge_speed/README.md) maps gradients to speeds, compares stopping times, and verifies arrival maps. |
 | Level-set segmentation, notebook 31 | [Geodesic contour on MRI](geodesic_fast_marching/README.md) refines a seeded mask with a shared edge potential and measures before/after Dice. |
-| Region growing, notebook 30 | [Seeded MRI growth](region_growing_notebook/README.md) compares connected threshold, neighborhood connected and confidence connected from one physical point. The [volumetric processing milestone](../../docs/simpleitk-roadmap.md#m3--volumetric-processing-segmentation-and-measurements) tracks the multi-channel variant. |
+| Region growing, notebook 30 | [Scalar MRI growth](region_growing_notebook/README.md) compares three methods. [Vector MRI growth](vector_region_growing_notebook/README.md) uses the notebook's paired T1/T2 data and seed, with an atlas overlap check. |
 | Landmarks, intensity registration and B-splines | See the [registration milestone](../../docs/simpleitk-roadmap.md#m4--registration-and-reusable-medical-applications) for transforms, validation datasets and replay. |
 | Demons registration, notebook 66 and official Examples 1/2 | [Known MRI deformation](demons_notebook/README.md) compares label overlap and physical landmark error, with a coarse-to-fine fit and reusable displacement field. |
 

@@ -14184,6 +14184,24 @@ Inputs: `image` (sitk), `metadata` (data, optional).
 | `remove_tags` | `[]` | Tag keys to erase after merging metadata. |
 | `apply_geometry` | `false` | Explicitly copy geometry from metadata input; actual image dimensions must match. Does not resample pixels. |
 
+## Compose medical image channels (`sitk.compose_channels`)
+
+Image processing / Converters
+
+Inputs: `first` (sitk), `second` (sitk), `third` (sitk, optional), `fourth` (sitk, optional).
+
+Input `first` — First scalar channel. Its physical grid, tags and ticket are used for the result.
+
+Input `second` — Second scalar channel, already registered to the first.
+
+Input `third` — Optional third scalar channel, already registered to the first.
+
+Input `fourth` — Optional fourth scalar channel, already registered to the first.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Always require the exact physical grid. Same ticket also compares known tickets. |
+
 ## Build a medical edge speed image (`sitk.edge_speed`)
 
 Image processing / Segmentation
@@ -14419,6 +14437,29 @@ Inputs: `image` (sitk).
 | `slice_index` | `0` | Value must be a whole number between 0 and 65535. Zero-based source slice; 2D images require zero. |
 | `component_mode` | `"scalar_only"` | `scalar_only`, `rgb`, `rgba`, `component` Scalar samples retain depth/units. Color vectors require explicit RGB/RGBA interpretation; arbitrary vectors require component selection. |
 | `component` | `0` | Value must be a whole number between 0 and 15. |
+
+## Grow medical regions from vector intensities (`sitk.vector_confidence`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `seeds` (data, optional), `output_mask` (sitk, optional).
+
+Input `image` — Vector medical image of spatially aligned intensity channels.
+
+Input `seeds` — XY/XYZ rows or a coordinate document in the image's physical frame.
+
+Input `output_mask` — Optional matching integer mask applied after region growing.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `seeds_xyz` | `[]` | Zero-based XY/XYZ voxel indices or physical point rows. Wired seeds take priority. |
+| `seed_space` | `"index"` | `index`, `physical` Coordinate space of raw rows. A typed document declares its own space. |
+| `frame_id` | `""` | Expected physical frame of a wired coordinate document. |
+| `initial_radius` | `1` | Value must be a whole number between 1 and 8. Voxel radius used to estimate initial per-channel means and covariance. |
+| `iterations` | `2` | Value must be a whole number between 0 and 32. Number of re-estimations after the initial grow. |
+| `multiplier` | `4.0` | Value must be a finite number at least 1e-06. Mahalanobis distance limit. The native filter includes the seed samples. |
+| `replace_value` | `1` | Value must be a whole number between 1 and 255. Nonzero UInt8 label assigned to grown samples. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Check the output mask grid and, in Same ticket mode, known tickets. |
 
 ## Medical morphological watershed (`sitk.watershed`)
 
