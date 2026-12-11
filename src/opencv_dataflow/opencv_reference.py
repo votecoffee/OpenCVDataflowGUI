@@ -234,6 +234,8 @@ BINDINGS = {
     "calibration.lens": "calibrateCameraExtended Rodrigues",
     "calibration.audit_capture": "projectPoints",
     "calibration.refine_target": "calibrateCameraROExtended projectPoints solvePnP",
+    "calibration.measure_uncertainty": "undistortPoints Rodrigues projectPoints",
+    "3d.cloud_fit_line": "fitLine",
     "calibration.validate_lens": (
         "solvePnP projectPoints fisheye.solvePnP fisheye.projectPoints "
         "omnidir.undistortPoints omnidir.projectPoints"

@@ -942,6 +942,12 @@ check control publication. Accepted depth packets and poses share a new
 metric world frame for each completed segment.
 [Recorded trajectory example](<../examples/opencv tools/depth_trajectory/README.md>)
 
+**Fit 3D line to point cloud** exposes OpenCV's six robust-distance choices
+for XYZ. It measures radial support and reports the segment spanned by accepted
+points in cloud units. A reference pose can orient the direction. Accepted and
+rejected clouds preserve the original row order and source identities.
+[Native XYZ line example](<../examples/opencv tools/cloud_line_fit/README.md>)
+
 **Track deforming depth surface** holds a reference from a fixed,
 undistorted camera. In Tracked Guide mode it uses forward and backward
 Lucas–Kanade flow on the registered 8-bit guide, then samples positive

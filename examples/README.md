@@ -252,6 +252,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Recorded point-cloud sequence](<custom tools/recorded_cloud_sequence/README.md>) | Replay PLY, PCD and OBJ scans and verify timestamp provenance through batching and unbatching. |
 | [Separate touching point-cloud surfaces](<custom tools/cloud_region_growing/README.md>) | Compare one merged region with two distinct faces. The tighter curvature limit leaves ten seam samples unassigned. |
 | [Fit a plane and sphere through point-cloud clutter](<custom tools/cloud_model_fitting/README.md>) | Recovers 63 plane and 72 sphere inliers. Review metric coefficients, signed residuals and outlier rows. |
+| [Native XYZ line fitting](<opencv tools/cloud_line_fit/README.md>) | Recover a measured axis with Welsch loss and retain source row IDs through clutter. |
 | [Cylinder and bore measurement](<custom tools/cloud_cylinder/README.md>) | Measure known shaft and bore diameters from noisy partial scans with labeled clutter. |
 | [Measure local point-cloud normals and curvature](<custom tools/cloud_surface_quality/README.md>) | Keeps 313 plane and sphere points, rejects eight unusable neighborhoods, and feeds aligned curvature into region growing. |
 | [Compare OBJ and PLY point-cloud interchange](<custom tools/cloud_obj_interchange/README.md>) | Both encodings recover the same 12 ordered XYZ, normal and color rows in the folded-coupon frame. |
@@ -414,6 +415,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Lens correction maps](<opencv tools/lens_correction_maps/README.md>) | Load a lens profile, build reusable coordinate maps, and straighten a synthetic distorted grid. |
 | [Lens fit report](<opencv tools/lens_fit_report/README.md>) | Fit six circle-grid views, identify the largest reprojection error, and inspect parameter uncertainty. |
 | [Calibration capture audit](<opencv tools/calibration_capture_audit/README.md>) | Compare capture coverage, repeat-fit stability and held-out errors on a known synthetic lens. |
+| [Calibrated measurement uncertainty](<opencv tools/measurement_uncertainty/README.md>) | Measure a planar distance and propagate correlated pixel, pose and lens uncertainty. |
 | [Lens map displacement](<opencv tools/lens_map_displacement/README.md>) | Measure correction strength and source coverage, and overlay directions on a heatmap. |
 | [Linear channel transform](<opencv tools/channel_transform/README.md>) | Mix BGR channels and derive a grayscale difference image inside a region. |
 | [Local structure tensor and orientation](<opencv tools/structure_tensor/README.md>) | Measure eigenvalues, confidence and unsigned normal/tangent directions on a 16-bit fixture; verify known axes and ambiguous corner/flat/weak probes. |

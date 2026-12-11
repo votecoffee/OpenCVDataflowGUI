@@ -411,6 +411,32 @@ Inputs: `cloud` (cloud), `mask` (image, optional), `region` (data, optional).
 | `attribute_maximum` | `1.7976931348623157e+308` | Value must be a finite number. Inclusive upper bound in the stored attribute's units. |
 | `missing_attribute` | `"exclude"` | `exclude`, `keep` Keep or exclude rows without the selected scalar before inversion. |
 
+## Fit 3D line to point cloud (`3d.cloud_fit_line`)
+
+3D vision / Point clouds
+
+Inputs: `cloud` (cloud), `reference_pose` (data, optional).
+
+Input `cloud` — Measured XYZ, with its native frame, length units and optional point attributes.
+
+Input `reference_pose` — Use this pose's +Z in the cloud frame to resolve the line direction.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `distance` | `"welsch"` | `l2`, `l1`, `l12`, `fair`, `welsch`, `huber` OpenCV loss for point-to-line residuals, from least squares to robust loss. |
+| `robust_scale` | `0.0` | Value must be a finite number between 0 and 1e+12. Fair, Welsch or Huber scale in cloud units. Zero uses the native default. |
+| `radius_epsilon` | `0.0` | Value must be a finite number between 0 and 1e+12. Convergence distance in cloud units. Zero uses the native default. |
+| `angle_epsilon_rad` | `0.01` | Value must be a finite number between 0 and 1.5708. Angular convergence in radians. Zero uses the native default. |
+| `inlier_tolerance` | `0.002` | Value must be a finite number between 1e-12 and 1e+12. Inclusive radial threshold and fit scale, both in cloud units. |
+| `minimum_inliers` | `3` | Value must be a whole number between 2 and 1e+06. Minimum number of supported input rows. |
+| `minimum_inlier_fraction` | `0.5` | Value must be a finite number between 0 and 1. Minimum supported fraction of all input rows. |
+| `minimum_linearity` | `0.8` | Value must be a finite number between 1e-06 and 1. Minimum 1 − second/first principal variance of the supporting rows. |
+| `minimum_span` | `0.0` | Value must be a finite number between 0 and 1e+12. Smallest accepted support span along the line, in cloud units. |
+| `minimum_reference_alignment` | `0.05` | Value must be a finite number between 1e-06 and 1. Minimum absolute cosine with the reference pose's +Z. |
+| `maximum_fit_samples` | `4096` | Value must be a whole number between 2 and 16384. Maximum rows sent to the fitter. Classification uses every row. |
+| `max_input_points` | `250000` | Value must be a whole number between 2 and 1e+06. Maximum cloud row count to classify. |
+| `random_seed` | `0` | Value must be a whole number between 0 and 4.29497e+09. Seed for choosing fit rows when the cloud exceeds the sample budget. |
+
 ## Measure point cloud (`3d.cloud_measure`)
 
 3D vision / Point clouds
@@ -3215,6 +3241,31 @@ Inputs: `image` (image).
 | `target_id` | `"checkerboard"` | Name this physical target consistently across captures. |
 | `spacing` | `10.0` | Value must be a finite number between 1e-08 and 1e+06. Physical distance between adjacent corner intersections. |
 | `units` | `"mm"` | `mm`, `m`, `unitless` |
+
+## Measure planar distance uncertainty (`calibration.measure_uncertainty`)
+
+Calibration / Lens distortion
+
+Inputs: `camera` (data), `plane_to_camera` (data), `image_points` (data, optional), `covariance` (data, optional), `image` (image, optional).
+
+Input `camera` — Pinhole camera on the pixel grid of both points.
+
+Input `plane_to_camera` — Rigid pose from the measurement plane (local Z = 0) to the camera.
+
+Input `image_points` — Two [x,y] pixel positions in the calibrated image.
+
+Input `covariance` — Named terms and a joint matrix. Use the port or the parameter field.
+
+Input `image` — Optional calibrated image to display the measurement line.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `image_points` | `[[240.0, 240.0], [400.0, 240.0]]` | Default XY endpoints in the distorted image pixel grid. |
+| `pixel_stddev_px` | `0.0` | Value must be a finite number between 0 and 1000. Independent deviation for pixels omitted from the covariance. |
+| `input_covariance` | `{}` | Named covariance matrix in pixels, radians and camera units. |
+| `coverage_probability` | `0.95` | Value must be a finite number between 0.5 and 0.9999. Central probability for the first-order normal interval. |
+| `minimum_ray_cosine` | `0.05` | Value must be a finite number between 1e-06 and 1. Minimum absolute cosine between each view ray and the plane normal. |
+| `maximum_expanded_uncertainty` | `0.0` | Value must be a finite number at least 0. Largest interval half-width in camera units. Zero skips. |
 
 ## Pixel to physical (`calibration.pixel_to_physical`)
 

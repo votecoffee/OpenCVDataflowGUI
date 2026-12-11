@@ -100,6 +100,12 @@ labeled metric correspondences from a partly hidden printable texture.
 [Calibration capture audit](calibration_capture_audit/README.md) checks
 image coverage, pose diversity and repeat fits on an independent target view.
 
+[Calibrated measurement uncertainty](measurement_uncertainty/README.md)
+checks the interval for a planar distance with correlated camera and pixel errors.
+
+[Native XYZ line fitting](cloud_line_fit/README.md) fits a spatial axis through
+clutter and compares the robust result with a least-squares negative control.
+
 [Omnidirectional stereo reconstruction](omnidir_stereo_reconstruction/README.md)
 compares perspective and angular metric reconstruction of the same scene.
 

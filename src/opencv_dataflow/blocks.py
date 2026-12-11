@@ -669,6 +669,7 @@ def builtin_registry():
     from .cloud_features import RegisterCloudFeatures
     from .cloud_fixture import PerturbCloudFixture
     from .cloud_io import CLOUD_IO_BLOCKS
+    from .cloud_line import FitCloudLine
     from .cloud_merge import MergeCloudScans
     from .cloud_model_fitting import FitCloudModel
     from .cloud_octree import QueryCloudOctree
@@ -838,6 +839,7 @@ def builtin_registry():
         MeasureMatrixDiagonal,
     )
     from .matrix_svd import MatrixSVD
+    from .measurement_uncertainty import MeasurePlanarUncertainty
     from .mesh_comparison import CompareScanToMesh
     from .mesh_inspection import InspectTriangleMesh
     from .mesh_projection import ProjectMesh
@@ -1106,6 +1108,7 @@ def builtin_registry():
         DetectRandomPatternTarget,
         LensCalibration,
         AuditCalibrationCapture,
+        MeasurePlanarUncertainty,
         LoadTargetCalibrationObservations,
         RefineCalibrationTarget,
         RegisterCameraPair,
@@ -1469,6 +1472,7 @@ def builtin_registry():
         GrowCloudRegions,
         FitCloudModel,
         MeasureCloudCylinder,
+        FitCloudLine,
         MeasureCloudSurfaceQuality,
         ProjectCloudVisibility,
         *VISION3D_MODULE_BLOCKS,
