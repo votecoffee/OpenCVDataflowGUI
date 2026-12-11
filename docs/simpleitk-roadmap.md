@@ -64,8 +64,11 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
   and LoG/gradient/Laplacian tools with explicit spacing behavior.
 - [ ] SI-22: 3D binary/grayscale morphology and connected-component/relabel workflows,
   including voxel radius vs physical radius and connectivity.
-- [ ] SI-23: Region-growing/confidence-connected/connected-threshold
-  seeds in index or physical coordinates.
+- [x] SI-23: [Seeded scalar region growing](<../examples/SimpleITK Tools/region_growing_notebook/README.md>)
+  with connected threshold, neighborhood connected and confidence connected,
+  voxel or physical seeds and expert-label overlap review.
+- [ ] Notebook 30 follow-up: vector confidence connected on co-registered
+  multi-channel medical images, with a public example and covariance checks.
 - [x] [Fast Marching](<../examples/SimpleITK Tools/fast_marching_edge_speed/README.md>)
   builds edge-dependent speeds and verifies reached voxels and physical arrival times.
 - [x] [Geodesic active contours](<../examples/SimpleITK Tools/geodesic_fast_marching/README.md>)

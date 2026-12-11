@@ -14334,6 +14334,34 @@ Inputs: `image` (sitk).
 
 No configurable algorithm parameters.
 
+## Grow medical regions from seeds (`sitk.region_grow`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `seeds` (data, optional), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical intensity image defining the physical grid.
+
+Input `seeds` — Coordinate rows or a frame-checked physical or index coordinate document.
+
+Input `output_mask` — Optional same-grid integer mask clipped onto the result after growth.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"connected_threshold"` | `connected_threshold`, `confidence_connected`, `neighborhood_connected` |
+| `seeds_xyz` | `[]` | Zero-based XY/XYZ index or physical rows. Wired seeds override these. |
+| `seed_space` | `"index"` | `index`, `physical` Coordinate space for raw rows. A typed document declares its own space. |
+| `frame_id` | `""` | Shared physical frame name used to validate wired coordinate documents. |
+| `lower` | `0.0` | Value must be a finite number. Inclusive lower intensity for connected threshold and neighborhood connected. |
+| `upper` | `255.0` | Value must be a finite number. Inclusive upper intensity for connected threshold and neighborhood connected. |
+| `connectivity` | `"face"` | `face`, `full` Use face or full neighbors in connected threshold. |
+| `radius_xyz` | `[1]` | Neighborhood connected radii in voxels, one value or one per native axis. |
+| `initial_radius` | `1` | Value must be a whole number between 0 and 8. Confidence seed neighborhood radius in voxels. Zero needs two seeds. |
+| `iterations` | `4` | Value must be a whole number between 0 and 32. Confidence connected re-estimations after the initial interval. |
+| `multiplier` | `2.5` | Value must be a finite number at least 1e-06. Confidence interval width in standard deviations. |
+| `replace_value` | `1` | Value must be a whole number between 1 and 255. Foreground label value in the UInt8 output. Background is zero. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
+
 ## Register medical images with Demons (`sitk.register_demons`)
 
 Image processing / Registration

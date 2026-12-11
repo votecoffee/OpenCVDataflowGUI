@@ -1,0 +1,818 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Three ways to grow a region",
+      "description": "Companion to SimpleITK Notebooks 30, Segmentation: Region Growing (Apache-2.0). MSD Task04 Hippocampus MRI and expert labels (CC BY-SA 4.0), Vanderbilt University Medical Center and the MSD contributors. Filmstrip, left to right: connected threshold, neighborhood connected, confidence connected.",
+      "parameters": {},
+      "position": [
+        0,
+        -295
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Original MRI \u00b7 case 001",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        36
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Expert hippocampus labels",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        692
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "mri_view",
+      "type": "sitk.to_opencv",
+      "name": "MRI slice through the seed",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1000,
+        -225
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "threshold",
+      "type": "sitk.region_grow",
+      "name": "Connected threshold",
+      "parameters": {
+        "method": "connected_threshold",
+        "seeds_xyz": [
+          [
+            -19.0,
+            -38.0,
+            12.0
+          ]
+        ],
+        "seed_space": "physical",
+        "frame_id": "",
+        "lower": 40,
+        "upper": 44,
+        "connectivity": "face",
+        "radius_xyz": [
+          1
+        ],
+        "initial_radius": 1,
+        "iterations": 4,
+        "multiplier": 2.5,
+        "replace_value": 1,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        340,
+        36
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "count",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "threshold_dice",
+      "type": "sitk.label_overlap",
+      "name": "Connected threshold vs label 1",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        675,
+        36
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "threshold_slice",
+      "type": "sitk.to_opencv",
+      "name": "Connected threshold on seed slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1000,
+        36
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "threshold_white",
+      "type": "cv.intensity_lut",
+      "name": "Stretch binary mask",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.00392156862745098,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1335,
+        36
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "threshold_overlay",
+      "type": "cv.alpha_over",
+      "name": "Connected threshold on MRI",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.54,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1670,
+        36
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "neighborhood",
+      "type": "sitk.region_grow",
+      "name": "Neighborhood connected",
+      "parameters": {
+        "method": "neighborhood_connected",
+        "seeds_xyz": [
+          [
+            -19.0,
+            -38.0,
+            12.0
+          ]
+        ],
+        "seed_space": "physical",
+        "frame_id": "",
+        "lower": 35,
+        "upper": 52,
+        "connectivity": "face",
+        "radius_xyz": [
+          1
+        ],
+        "initial_radius": 1,
+        "iterations": 4,
+        "multiplier": 2.5,
+        "replace_value": 1,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        340,
+        350
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "count",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "neighborhood_dice",
+      "type": "sitk.label_overlap",
+      "name": "Neighborhood connected vs label 1",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        675,
+        350
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "neighborhood_slice",
+      "type": "sitk.to_opencv",
+      "name": "Neighborhood connected on seed slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1000,
+        350
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "neighborhood_white",
+      "type": "cv.intensity_lut",
+      "name": "Stretch binary mask",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.00392156862745098,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1335,
+        350
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "neighborhood_overlay",
+      "type": "cv.alpha_over",
+      "name": "Neighborhood connected on MRI",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.54,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1670,
+        350
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "confidence",
+      "type": "sitk.region_grow",
+      "name": "Confidence connected",
+      "parameters": {
+        "method": "confidence_connected",
+        "seeds_xyz": [
+          [
+            -19.0,
+            -38.0,
+            12.0
+          ]
+        ],
+        "seed_space": "physical",
+        "frame_id": "",
+        "lower": 0.0,
+        "upper": 255.0,
+        "connectivity": "face",
+        "radius_xyz": [
+          1
+        ],
+        "initial_radius": 1,
+        "iterations": 2,
+        "multiplier": 1.5,
+        "replace_value": 1,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        340,
+        665
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "count",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "confidence_dice",
+      "type": "sitk.label_overlap",
+      "name": "Confidence connected vs label 1",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        675,
+        665
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "confidence_slice",
+      "type": "sitk.to_opencv",
+      "name": "Confidence connected on seed slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1000,
+        665
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "confidence_white",
+      "type": "cv.intensity_lut",
+      "name": "Stretch binary mask",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.00392156862745098,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1335,
+        665
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "confidence_overlay",
+      "type": "cv.alpha_over",
+      "name": "Confidence connected on MRI",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.54,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1670,
+        665
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "pair",
+      "type": "cv.join_images",
+      "name": "Join methods for comparison",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        2005,
+        340
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Join methods for comparison",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        2340,
+        340
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the three methods in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2675,
+        340
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "mri_view",
+      "input": "image"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "threshold",
+      "input": "image"
+    },
+    {
+      "source": "threshold",
+      "output": "image",
+      "target": "threshold_dice",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "threshold_dice",
+      "input": "reference"
+    },
+    {
+      "source": "threshold",
+      "output": "image",
+      "target": "threshold_slice",
+      "input": "image"
+    },
+    {
+      "source": "threshold_slice",
+      "output": "image",
+      "target": "threshold_white",
+      "input": "image"
+    },
+    {
+      "source": "threshold_white",
+      "output": "image",
+      "target": "threshold_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "threshold_white",
+      "output": "image",
+      "target": "threshold_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "mri_view",
+      "output": "image",
+      "target": "threshold_overlay",
+      "input": "background"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "neighborhood",
+      "input": "image"
+    },
+    {
+      "source": "neighborhood",
+      "output": "image",
+      "target": "neighborhood_dice",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "neighborhood_dice",
+      "input": "reference"
+    },
+    {
+      "source": "neighborhood",
+      "output": "image",
+      "target": "neighborhood_slice",
+      "input": "image"
+    },
+    {
+      "source": "neighborhood_slice",
+      "output": "image",
+      "target": "neighborhood_white",
+      "input": "image"
+    },
+    {
+      "source": "neighborhood_white",
+      "output": "image",
+      "target": "neighborhood_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "neighborhood_white",
+      "output": "image",
+      "target": "neighborhood_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "mri_view",
+      "output": "image",
+      "target": "neighborhood_overlay",
+      "input": "background"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "confidence",
+      "input": "image"
+    },
+    {
+      "source": "confidence",
+      "output": "image",
+      "target": "confidence_dice",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "confidence_dice",
+      "input": "reference"
+    },
+    {
+      "source": "confidence",
+      "output": "image",
+      "target": "confidence_slice",
+      "input": "image"
+    },
+    {
+      "source": "confidence_slice",
+      "output": "image",
+      "target": "confidence_white",
+      "input": "image"
+    },
+    {
+      "source": "confidence_white",
+      "output": "image",
+      "target": "confidence_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "confidence_white",
+      "output": "image",
+      "target": "confidence_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "mri_view",
+      "output": "image",
+      "target": "confidence_overlay",
+      "input": "background"
+    },
+    {
+      "source": "threshold_overlay",
+      "output": "image",
+      "target": "pair",
+      "input": "image_a"
+    },
+    {
+      "source": "neighborhood_overlay",
+      "output": "image",
+      "target": "pair",
+      "input": "image_b"
+    },
+    {
+      "source": "pair",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "confidence_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

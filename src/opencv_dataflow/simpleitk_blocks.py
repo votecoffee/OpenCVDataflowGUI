@@ -12,6 +12,7 @@ from .parameter_validation import NumericRange, ValidationError
 from .simpleitk_demons import ApplyMedicalDisplacement, MedicalDemonsRegistration
 from .simpleitk_fast_marching import MedicalEdgeSpeed, MedicalFastMarching
 from .simpleitk_geodesic import MedicalGeodesicContour
+from .simpleitk_region_growing import MedicalRegionGrow
 from .simpleitk_image import (
     MAX_BYTES,
     MedicalImage,
@@ -554,6 +555,7 @@ SIMPLEITK_BLOCKS = (
     MedicalWatershed,
     MedicalFastMarching,
     MedicalGeodesicContour,
+    MedicalRegionGrow,
     MedicalEdgeSpeed,
     MedicalDemonsRegistration,
     ApplyMedicalDisplacement,

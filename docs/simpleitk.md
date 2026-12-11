@@ -137,6 +137,28 @@ Integral-valued floating label files are accepted only after checking every voxe
 for finite whole numbers. Turn off **Allow integral float** to require native
 integer label types. Fractional probability maps are rejected.
 
+## Grow medical regions from seed points
+
+Connect a scalar 2D or 3D medical image to **Grow medical regions from
+seeds**. Enter XY or XYZ rows in **Seeds XYZ** and choose **Seed space**.
+You can also wire raw rows or a typed coordinate document to **Seeds**.
+A document declares its own space and must match the image frame. Seed
+positions are rounded to the nearest voxel center and must land in the grid.
+
+- **Connected threshold** grows through samples inside the inclusive intensity
+  bounds. Choose face or full connectivity.
+- **Neighborhood connected** checks the intensity bounds over a neighborhood.
+  Enter one radius for all axes or one radius per axis, in voxels.
+- **Confidence connected** estimates the intensity interval using mean and
+  variance around the seeds. Tune the standard-deviation multiplier and
+  re-estimation count. A zero initial radius uses two or more distinct seed voxels.
+
+The result is a UInt8 label image. **Replace value** sets the foreground label.
+A same-grid integer **Output mask** clips the result after growth. **Count**
+reports the number of retained samples. **Info** reports the resolved seeds,
+settings and any fitted statistics.
+[Saved MRI comparison](<../examples/SimpleITK Tools/region_growing_notebook/README.md>).
+
 ## Evolve a geodesic active contour
 
 Wire a scalar 2D or 3D medical image to `image` and a starting region to

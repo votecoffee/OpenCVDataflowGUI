@@ -20,6 +20,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [N4 bias correction](n4_known_gain/README.md) | Compare positive and Otsu masks when removing a known smooth gain from real MRI. |
 | [Edge-guided Fast Marching](fast_marching_edge_speed/README.md) | Turn MRI gradients into speeds and compare two stopped fronts on the same source slice. |
 | [Geodesic active contour](geodesic_fast_marching/README.md) | Refine a Fast Marching mask with an edge potential and compare before/after overlap with expert labels. |
+| [Seeded region growing](region_growing_notebook/README.md) | Compare three growth methods from one MRI seed with a shared slice view and expert-label Dice. |
 
 The metadata, geometry and label roundtrips have projects for cases **001**,
 **003** and **004**. Start with `hippocampus_001.json` in any of those folders.
