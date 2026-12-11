@@ -137,6 +137,28 @@ Integral-valued floating label files are accepted only after checking every voxe
 for finite whole numbers. Turn off **Allow integral float** to require native
 integer label types. Fractional probability maps are rejected.
 
+## Evolve a geodesic active contour
+
+Wire a scalar 2D or 3D medical image to `image` and a starting region to
+`initial`. In **Mask** mode, the block converts nonzero integer labels
+to an inside-negative signed distance using the physical spacing.
+In **Signed level set** mode, supply a scalar field with nonpositive values
+inside. Both modes require inside and outside samples.
+
+Leave `potential` disconnected to compute `1 / (1 + gradient / edge_scale)`
+from the image. **Gradient sigma** sets smoothing in physical units. Or wire a
+scalar potential in `[0, 1]` to control where the contour slows. The initial
+region and potential must share the image's exact grid. **Same ticket**
+also checks known tickets. Use **Physical grid** for a deliberately
+reused initial region from another ticket.
+
+**Propagation** moves the contour, **Curvature** smooths it, and **Advection**
+draws it toward edges. The solver stops at **Max iterations** or
+**Max RMS error**. Inspect `info` for the stopping metrics, `image` for
+the integer mask, and `level_set` and `potential` for the native Float32 fields.
+Use **SimpleITK to OpenCV** to slice them for review.
+[Saved MRI comparison](<../examples/SimpleITK Tools/geodesic_fast_marching/README.md>).
+
 The [medical roadmap](simpleitk-roadmap.md) separates this foundation from future
 DICOM-series handling, volumetric segmentation, registration, resampling and
 volume review.

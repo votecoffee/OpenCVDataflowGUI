@@ -65,9 +65,11 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
 - [ ] SI-22: 3D binary/grayscale morphology and connected-component/relabel workflows,
   including voxel radius vs physical radius and connectivity.
 - [ ] SI-23: Region-growing/confidence-connected/connected-threshold
-  seeds in index or physical coordinates, and geodesic/level-set segmentation.
+  seeds in index or physical coordinates.
 - [x] [Fast Marching](<../examples/SimpleITK Tools/fast_marching_edge_speed/README.md>)
   builds edge-dependent speeds and verifies reached voxels and physical arrival times.
+- [x] [Geodesic active contours](<../examples/SimpleITK Tools/geodesic_fast_marching/README.md>)
+  evolve a starting mask or signed field and measure overlap against expert labels.
 - [ ] SI-24: Multi-Otsu, label selection, label voting/fusion, masking and label-safe composition.
 - [ ] SI-25: Physical label-shape/intensity statistics, surfaces, centroids, bounding boxes,
   principal axes and per-label result collections.

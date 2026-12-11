@@ -1,0 +1,596 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Refine a seeded contour on MRI",
+      "description": "Companion to SimpleITK Notebooks 31, Levelset Segmentation (Apache-2.0). MRI and labels from MSD Task04 Hippocampus case 001 (CC BY-SA 4.0), Vanderbilt University Medical Center and the MSD contributors. Starting mask on the left, evolved contour on the right. See the example README.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "mri",
+      "type": "input.simpleitk",
+      "name": "Original MRI",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        100
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Expert hippocampus labels",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        470
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "speed",
+      "type": "sitk.edge_speed",
+      "name": "Build one shared edge potential",
+      "parameters": {
+        "gradient_sigma": 0.7,
+        "mapping": "sigmoid",
+        "gradient_scale": 3.0,
+        "midpoint": 8.0
+      },
+      "position": [
+        335,
+        210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "front",
+      "type": "sitk.fast_marching",
+      "name": "Seed the starting mask",
+      "parameters": {
+        "seeds_xyz": [
+          [
+            18,
+            37,
+            11
+          ]
+        ],
+        "seed_space": "index",
+        "frame_id": "",
+        "stop_time": 6.0,
+        "normalization_factor": 1.0,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        670,
+        220
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "speed"
+      ],
+      "exposed_outputs": [
+        "image",
+        "count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "contour",
+      "type": "sitk.geodesic_contour",
+      "name": "Evolve the contour toward edges",
+      "parameters": {
+        "initial_mode": "mask",
+        "gradient_sigma": 1.0,
+        "edge_scale": 5.0,
+        "propagation": 1.2,
+        "curvature": 0.2,
+        "advection": 0.5,
+        "reverse_expansion": false,
+        "max_iterations": 40,
+        "max_rms_error": 0.01,
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        1005,
+        290
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "initial",
+        "potential"
+      ],
+      "exposed_outputs": [
+        "image",
+        "level_set",
+        "count",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "mri_view",
+      "type": "sitk.to_opencv",
+      "name": "MRI slice through the starting seed",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1005,
+        -145
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "before",
+      "type": "sitk.label_overlap",
+      "name": "Starting mask vs expert label 1",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1360,
+        680
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "before_slice",
+      "type": "sitk.to_opencv",
+      "name": "Starting mask at seed slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1360,
+        60
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "before_mask",
+      "type": "cv.intensity_lut",
+      "name": "Scale mask for review",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.00392156862745098,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1690,
+        60
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "before_overlay",
+      "type": "cv.alpha_over",
+      "name": "Starting mask on MRI",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.54,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        2018,
+        60
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "after",
+      "type": "sitk.label_overlap",
+      "name": "Evolved contour vs expert label 1",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1360,
+        960
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "after_slice",
+      "type": "sitk.to_opencv",
+      "name": "Evolved contour at seed slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1360,
+        340
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "after_mask",
+      "type": "cv.intensity_lut",
+      "name": "Scale mask for review",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.00392156862745098,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1690,
+        340
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "after_overlay",
+      "type": "cv.alpha_over",
+      "name": "Evolved contour on MRI",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.54,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        2018,
+        340
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare before and after",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        2350,
+        140
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the comparison in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2685,
+        140
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "speed",
+      "input": "image"
+    },
+    {
+      "source": "speed",
+      "output": "image",
+      "target": "front",
+      "input": "speed"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "contour",
+      "input": "image"
+    },
+    {
+      "source": "front",
+      "output": "image",
+      "target": "contour",
+      "input": "initial"
+    },
+    {
+      "source": "speed",
+      "output": "image",
+      "target": "contour",
+      "input": "potential"
+    },
+    {
+      "source": "mri",
+      "output": "image",
+      "target": "mri_view",
+      "input": "image"
+    },
+    {
+      "source": "front",
+      "output": "image",
+      "target": "before",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "before",
+      "input": "reference"
+    },
+    {
+      "source": "front",
+      "output": "image",
+      "target": "before_slice",
+      "input": "image"
+    },
+    {
+      "source": "before_slice",
+      "output": "image",
+      "target": "before_mask",
+      "input": "image"
+    },
+    {
+      "source": "before_mask",
+      "output": "image",
+      "target": "before_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "before_mask",
+      "output": "image",
+      "target": "before_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "mri_view",
+      "output": "image",
+      "target": "before_overlay",
+      "input": "background"
+    },
+    {
+      "source": "contour",
+      "output": "image",
+      "target": "after",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "after",
+      "input": "reference"
+    },
+    {
+      "source": "contour",
+      "output": "image",
+      "target": "after_slice",
+      "input": "image"
+    },
+    {
+      "source": "after_slice",
+      "output": "image",
+      "target": "after_mask",
+      "input": "image"
+    },
+    {
+      "source": "after_mask",
+      "output": "image",
+      "target": "after_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "after_mask",
+      "output": "image",
+      "target": "after_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "mri_view",
+      "output": "image",
+      "target": "after_overlay",
+      "input": "background"
+    },
+    {
+      "source": "before_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "after_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

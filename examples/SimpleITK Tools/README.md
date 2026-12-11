@@ -19,11 +19,12 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [Demons registration notebook](demons_notebook/README.md) | Recover a known smooth MRI deformation, transfer labels and check physical landmark error. |
 | [N4 bias correction](n4_known_gain/README.md) | Compare positive and Otsu masks when removing a known smooth gain from real MRI. |
 | [Edge-guided Fast Marching](fast_marching_edge_speed/README.md) | Turn MRI gradients into speeds and compare two stopped fronts on the same source slice. |
+| [Geodesic active contour](geodesic_fast_marching/README.md) | Refine a Fast Marching mask with an edge potential and compare before/after overlap with expert labels. |
 
-Each folder has projects for cases **001**, **003** and **004**, plus independent
-expected measurements. Start with `hippocampus_001.json`. The slice index was chosen
-from the supplied labels to show the largest labeled cross-section. Every project
-includes an attribution comment.
+The metadata, geometry and label roundtrips have projects for cases **001**,
+**003** and **004**. Start with `hippocampus_001.json` in any of those folders.
+The other examples link to their own projects and expected results above.
+Every project includes an attribution comment.
 
 These are software interoperability/measurement demonstrations. The label example
 uses supplied ground-truth labels as an input; it does not claim to segment a new

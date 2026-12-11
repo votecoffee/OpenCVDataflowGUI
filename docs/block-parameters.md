@@ -14239,6 +14239,31 @@ Inputs: `image` (sitk).
 | `sigma` | `1.0` | Value must be a finite number between 1e-06 and 10000. Gaussian standard deviation in the image's physical units; not pixels. SimpleITK does not infer the unit name. |
 | `normalize_across_scale` | `false` |  |
 
+## Medical geodesic active contour (`sitk.geodesic_contour`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `initial` (sitk), `potential` (sitk, optional).
+
+Input `image` — Reference intensity image and the source for the automatic edge potential.
+
+Input `initial` — Starting region or signed level set on the image's exact physical grid.
+
+Input `potential` — Optional same-grid potential in [0, 1]. Values near zero slow the front.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `initial_mode` | `"mask"` | `mask`, `signed_level_set` Integer mask with nonzero inside, or a signed field with <=0 inside. |
+| `gradient_sigma` | `1.0` | Value must be a finite number at least 0. Gaussian gradient sigma in physical units. Zero uses no smoothing. |
+| `edge_scale` | `5.0` | Value must be a finite number at least 4.94066e-324. Gradient magnitude at which computed potential drops to 0.5. |
+| `propagation` | `1.0` | Value must be a finite number. Outward speed when positive, inward when negative. |
+| `curvature` | `0.2` | Value must be a finite number. Strength of contour smoothing. |
+| `advection` | `1.0` | Value must be a finite number. Weight of attraction toward intensity edges. |
+| `reverse_expansion` | `false` | Use the native reverse expansion direction setting. |
+| `max_iterations` | `100` | Value must be a whole number between 1 and 2000. Maximum evolution iterations. |
+| `max_rms_error` | `0.01` | Value must be a finite number at least 0. Stop early when the RMS change of the evolving field is small enough. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
+
 ## Reinsert processed medical slice (`sitk.insert_slice`)
 
 Image processing / Converters
