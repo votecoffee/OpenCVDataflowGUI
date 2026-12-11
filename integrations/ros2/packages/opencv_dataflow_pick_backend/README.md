@@ -29,6 +29,16 @@ whole-robot state-validity checks with joint-linear samples at steps no larger
 than 0.01 joint units, capped at 2,048 states and a 20-second checking deadline.
 These finite samples are additional evidence, not continuous collision proof.
 
+An explicit `plan_pose` pregrasp probe can report a bounded IK
+failure, planning failure, or post-retiming collision as a candidate
+rejection. The worker rechecks fixture readiness and the planning scene
+before reporting a rejection. The app can then probe the next ranked
+candidate. A timeout, changed scene, other unexpected reply, or
+execution clock rewind stops the workflow. The rewind check runs
+before the execution reply, so the app holds before a subsequent
+grasp or attachment operation.
+[MoveIt error codes](https://github.com/moveit/moveit_msgs/blob/ros2/msg/MoveItErrorCodes.msg).
+
 Only the allocated domain 130, unique `opencv_bin_pick_` Gazebo partition and
 advancing `opencv_bin_picking_fixture` environment are accepted. Fresh camera,
 robot and TF readiness is required before every primitive. Fixture session,

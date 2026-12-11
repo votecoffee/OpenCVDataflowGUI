@@ -29,6 +29,21 @@ class CandidateCollision(RuntimeError):
     """A completed read-only path candidate failed post-retiming sampling."""
 
 
+class PregraspRejection(RuntimeError):
+    """A finished candidate probe rejected this alternate in the current scene."""
+
+    def __init__(self, code, reason):
+        super().__init__(reason)
+        self.code = code
+
+
+def operation_error(error, *, held):
+    response = dict(status="error", reason=str(error), held=held)
+    if isinstance(error, PregraspRejection) and held is False:
+        response["error_code"] = error.code
+    return response
+
+
 def encode(value):
     return json.dumps(value, allow_nan=False, separators=(",", ":"))
 
@@ -146,6 +161,7 @@ def main():
         CollisionObject,
         Constraints,
         JointConstraint,
+        MoveItErrorCodes,
         PlanningScene,
     )
     from moveit_msgs.srv import (
@@ -477,6 +493,12 @@ def main():
                 ).encode()
             ).hexdigest()
 
+        def reject_pregrasp(self, code, reason, reference_digest):
+            self.guard()
+            if self.geometry_hash(self.scene()) != reference_digest:
+                raise RuntimeError("Planning geometry changed during the pregrasp probe")
+            raise PregraspRejection(code, reason)
+
         def remember(self, solution, start, reference_digest, fraction=1.0):
             self.model()
             points = solution.joint_trajectory.points
@@ -722,6 +744,7 @@ def main():
                 self.apply(diff)
                 return {"pairs": pairs, "allowed": bool(p["allowed"])}
             if operation in {"plan_pose", "plan_cartesian", "inspect_pose"}:
+                pregrasp = operation == "plan_pose" and p.get("pregrasp_screen") is True
                 self.plans.clear()
                 scene = self.scene()
                 reference_digest = self.geometry_hash(scene)
@@ -838,6 +861,7 @@ def main():
                 )
                 current = dict(zip(start.joint_state.name, start.joint_state.position))
                 solutions = [positions] if reply.error_code.val == 1 else []
+                ik_codes = {reply.error_code.val}
                 # Explore kinematic branches with bounded single-axis seed changes.
                 # These are robot-space seeds, independent of image or part tuning.
                 for name in self.chain.required:
@@ -856,6 +880,7 @@ def main():
                         extra.ik_request.timeout.sec = 0
                         extra.ik_request.timeout.nanosec = 150000000
                         solved = self.service("ik", extra)
+                        ik_codes.add(solved.error_code.val)
                         if solved.error_code.val == 1:
                             solutions.append(
                                 dict(
@@ -866,7 +891,10 @@ def main():
                                 )
                             )
                 if not solutions:
-                    raise RuntimeError("Collision-aware IK failed for all bounded seeds")
+                    message = f"Collision-aware IK failed for all bounded seeds: {sorted(ik_codes)}"
+                    if pregrasp and ik_codes == {MoveItErrorCodes.NO_IK_SOLUTION}:
+                        self.reject_pregrasp("pregrasp_no_ik", message, reference_digest)
+                    raise RuntimeError(message)
                 candidates = []
                 seen = set()
                 families = [self.chain.joint_candidates(s, current) for s in solutions]
@@ -898,8 +926,16 @@ def main():
                 motion.goal_constraints = goals
                 reply = self.service("plan", request, budget + 10).motion_plan_response
                 if reply.error_code.val != 1:
-                    raise RuntimeError("Motion planning failed: " + str(reply.error_code.val))
-                result = self.remember(reply.trajectory, start, reference_digest)
+                    message = f"Motion planning failed: {reply.error_code.val}"
+                    if pregrasp and reply.error_code.val == MoveItErrorCodes.PLANNING_FAILED:
+                        self.reject_pregrasp("pregrasp_no_path", message, reference_digest)
+                    raise RuntimeError(message)
+                try:
+                    result = self.remember(reply.trajectory, start, reference_digest)
+                except CandidateCollision as error:
+                    if pregrasp:
+                        self.reject_pregrasp("pregrasp_sample_collision", str(error), reference_digest)
+                    raise
                 result["ik_winding_candidates"] = len(candidates)
                 result["ik_seed_queries"] = 1 + 2 * len(self.chain.required)
                 result["planner_route"] = "global_rrt"
@@ -933,6 +969,9 @@ def main():
                     result = self.action(self.execute_client, goal)
                 finally:
                     self.collect_motion = False
+                if self.motion_rewind:
+                    self.poisoned = True
+                    raise RuntimeError("Simulation time rewound during execution; reconcile effects")
                 if result.error_code.val != 1:
                     raise RuntimeError("Trajectory execution failed: " + str(result.error_code.val))
                 return {
@@ -1003,11 +1042,6 @@ def main():
                     relative = (
                         np.linalg.inv(matrix([t.x, t.y, t.z], [q.x, q.y, q.z, q.w])) @ world_obj
                     )
-                if self.motion_rewind:
-                    self.poisoned = True
-                    raise RuntimeError(
-                        "Simulation time rewound during execution; reconcile effects"
-                    )
                     attached.object = self.box(name, obj["size_m"], relative, attached.link_name)
                     # MoveIt attaches by removing the world object itself.
                     # A second explicit REMOVE makes the diff report failure
@@ -1064,7 +1098,7 @@ def main():
                 node.seen.append(item["request_id"])
                 result.update(status="ok", value=node.dispatch(item))
             except Exception as error:
-                result.update(status="error", reason=str(error), held=node.poisoned)
+                result.update(operation_error(error, held=node.poisoned))
             result["environment"] = node.environment
             print(encode(result), flush=True)
     finally:
