@@ -91,6 +91,12 @@ def test_public_assets_and_projects_regenerate_exactly_without_customer_files(tm
     module.build()
     for path in tmp_path.rglob("*"):
         if path.is_file():
-            assert path.read_bytes() == (HERE / path.relative_to(tmp_path)).read_bytes(), path.name
+            expected = HERE / path.relative_to(tmp_path)
+            if path.suffix == ".json":
+                # Git may change text line endings when checking out the fixture on Windows.
+                generated = path.read_text(encoding="utf-8")
+                assert generated == expected.read_text(encoding="utf-8"), path.name
+            else:
+                assert path.read_bytes() == expected.read_bytes(), path.name
     for name, expected in TRUTH["asset_sha256"].items():
         assert hashlib.sha256((HERE / "assets" / name).read_bytes()).hexdigest() == expected

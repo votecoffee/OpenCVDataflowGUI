@@ -211,6 +211,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [BRISK registration](<opencv tools/brisk_registration/README.md>) | Detect and match BRISK keypoints before estimating a known image shift. |
 | [Gradient-based image quality](<opencv tools/gradient_quality/README.md>) | Compare clean, blurred and noisy copies of a synthetic chart using GMSD scores and local similarity maps. |
 | [Color and radial perceptual hashes](<opencv tools/perceptual_descriptors/README.md>) | Compare an original part to rotated, resampled and changed samples using native color distance and radial similarity. |
+| [Gray-world white balance](<opencv tools/gray_world_white_balance/README.md>) | Recover neutral tones on 8-bit and 16-bit charts with a saturation cutoff or a reference region. |
 | [Camera motion stabilization](<opencv tools/camera_stabilization/README.md>) | Replay known camera jitter and compare raw and corrected error against an anchor frame. |
 | [Channels and image pyramids](<opencv tools/channels_pyramids/README.md>) | Split and reassemble BGR channels, then carry payloads and coordinate transforms through a four-level image pyramid. |
 | [Partial ArUco board recovery](<opencv tools/aruco_board_recovery/README.md>) | Recover an initially rejected board marker, exclude a foreign ID and compare the measured pose with known geometry. |
@@ -341,6 +342,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Gabor texture direction](<opencv tools/gabor_texture/README.md>) | Compare two oriented texture responses on vertical and horizontal stripes. |
 | [Generalized Hough matching](<opencv tools/generalized_hough/README.md>) | Locate two copies of a template shape, then restrict the search results to a region. |
 | [Gram matrix](<opencv tools/gram_matrix/README.md>) | Compute feature covariance and reuse the learned offset for a new batch. |
+| [Fast global smoother](<opencv tools/fast_global_smoother/README.md>) | Compare self-guided and registered-guide smoothing on a noisy edge target, including region-limited output. |
 | [Guided edge-preserving filter](<opencv tools/guided_filter/README.md>) | Smooth a noisy image while preserving its main intensity edge. |
 | [Hand–eye calibration](<opencv tools/hand_eye_calibration/README.md>) | Fit a robot-mounted camera from paired poses and compose its pose in the robot base frame. |
 | [Robot-world and hand–eye](<opencv tools/robot_world/README.md>) | Jointly recover the mount and station poses for fixed and robot-mounted cameras, then verify on held-out target images. |

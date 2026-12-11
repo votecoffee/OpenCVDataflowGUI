@@ -48,6 +48,7 @@ OPENCV_MODULES = {
     "dnn": "Deep Neural Networks",
     "flann": "Clustering and Search",
     "photo": "Computational Photography",
+    "xphoto": "Extended Computational Photography",
     "stitching": "Image Stitching",
     "stereo": "Stereo Correspondence",
     "ptcloud": "Point Cloud Processing",
@@ -125,6 +126,7 @@ IMPLEMENTATION_MODULES = {
     "semantic_segmentation prompt_segmentation prompt_mask_decode regression local_anomaly "
     "input_shifts",
     "photo": "chromatic_aberration exposure hdr hdr_motion photo_filters restoration",
+    "xphoto": "white_balance",
     "ml": "svm_blocks image_mixtures visual_words",
     "stitching": "image_stitching scan_stitching tiled_mosaic mosaic_layout_io registered_replay "
     "rotating_panorama panorama_points",
@@ -199,7 +201,10 @@ BLOCK_MODULES = {
     "rapid": "3d.track_silhouette",
     "linemod": "3d.train_linemod_pose 3d.match_linemod_pose",
     "surface_matching": "3d.icp 3d.ppf_train 3d.ppf_match 3d.register_cloud_features",
-    "ximgproc": "cv.guided_filter cv.domain_transform_filter inspect.thin_mask 3d.smooth_depth",
+    "ximgproc": (
+        "cv.guided_filter cv.domain_transform_filter cv.fast_global_smoother "
+        "inspect.thin_mask 3d.smooth_depth"
+    ),
     "mcc": "calibration.detect_color_chart",
     None: (
         "input.demo output.results input.calibration output.calibration "

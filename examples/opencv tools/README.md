@@ -20,6 +20,12 @@ clean, blurred, and noisy images using gradient similarity maps.
 [Color and radial perceptual hashes](perceptual_descriptors/README.md) compare
 a reference part with rotated, resized, and changed samples.
 
+[Gray-world white balance](gray_world_white_balance/README.md) estimates gains
+from saturation-filtered or selected neutral patches in 8-bit and 16-bit charts.
+
+[Fast global smoother](fast_global_smoother/README.md) compares self-guided
+and registered-guide filtering with a controlled noisy edge.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 
