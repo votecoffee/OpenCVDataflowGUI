@@ -40,6 +40,9 @@ collision pixels and calibrated depth values. With graphics enabled,
 **Witnesses** displays the recorded depth with the measured points marked.
 Select a row to highlight its source pixel or use **Zoom to points** to
 inspect the cluster.
+**3D sweep…** shows the same witness in Flyaround with the modeled jaw
+envelope and measured depth context from its capture. The yellow marker
+follows the selected row.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
