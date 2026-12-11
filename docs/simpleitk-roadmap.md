@@ -78,6 +78,8 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
 - [ ] SI-24: Multi-Otsu, label selection, label voting/fusion, masking and label-safe composition.
 - [ ] SI-25: Physical label-shape/intensity statistics, surfaces, centroids, bounding boxes,
   principal axes and per-label result collections.
+- [x] [Notebook 33 spherical fiducial](<../examples/SimpleITK Tools/fiducial_notebook/README.md>):
+  compare Otsu volume and a 3D Canny edge fit on a public calibrated CBCT crop.
 - [ ] SI-26: Surface-distance/Hausdorff and boundary metrics, physical-volume errors,
   multi-label reports and explicit absent-label policies.
 

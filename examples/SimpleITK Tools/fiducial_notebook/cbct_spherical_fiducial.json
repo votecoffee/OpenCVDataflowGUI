@@ -1,0 +1,543 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Measure one CBCT sphere in two ways",
+      "description": "Adapted from SimpleITK Notebook 33 (Apache-2.0). The modified CBCT crop is from Ziv Yaniv's phantom2 reconstruction on Zenodo (CC BY 4.0). Left: Otsu foreground. Right: volume Canny edge samples.",
+      "parameters": {},
+      "position": [
+        0,
+        -300
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "cbct",
+      "type": "input.simpleitk",
+      "name": "CBCT fiducial crop",
+      "parameters": {
+        "path": "phantom2_fiducial.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        130
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "window",
+      "type": "sitk.window",
+      "name": "Window the center slice for review",
+      "parameters": {
+        "lower": -1000.0,
+        "upper": 3800.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        335,
+        -155
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source_view",
+      "type": "sitk.to_opencv",
+      "name": "CBCT center slice",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        690,
+        -155
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "otsu",
+      "type": "sitk.otsu",
+      "name": "Otsu isolates the bright region",
+      "parameters": {
+        "bins": 100,
+        "inside": 0,
+        "outside": 1,
+        "return_bin_midpoint": false,
+        "mask_value": 1,
+        "mask_output": true
+      },
+      "position": [
+        335,
+        100
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "otsu_sphere",
+      "type": "sitk.measure_sphere",
+      "name": "Radius from voxel volume",
+      "parameters": {
+        "method": "volume",
+        "label": 1,
+        "frame_id": "yaniv:phantom2"
+      },
+      "position": [
+        690,
+        860
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "center",
+        "radius",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "otsu_slice",
+      "type": "sitk.to_opencv",
+      "name": "Slice the segmented volume",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        690,
+        100
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "otsu_white",
+      "type": "cv.intensity_lut",
+      "name": "Stretch the mask for review",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.00392156862745098,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1010,
+        100
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "otsu_overlay",
+      "type": "cv.alpha_over",
+      "name": "Highlight selected voxels on the CBCT slice",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.57,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1340,
+        100
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "canny",
+      "type": "sitk.canny",
+      "name": "Run 3D Canny",
+      "parameters": {
+        "lower": 50.0,
+        "upper": 200.0,
+        "variance_xyz": [
+          2.0
+        ],
+        "maximum_error_xyz": [
+          0.01
+        ],
+        "precision": "float32",
+        "input_alignment": "same_ticket"
+      },
+      "position": [
+        335,
+        420
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "canny_sphere",
+      "type": "sitk.measure_sphere",
+      "name": "Fit a sphere to edge samples",
+      "parameters": {
+        "method": "edge_fit",
+        "label": 1,
+        "frame_id": "yaniv:phantom2"
+      },
+      "position": [
+        690,
+        1180
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "center",
+        "radius",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "canny_slice",
+      "type": "sitk.to_opencv",
+      "name": "Slice the segmented volume",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 11,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        690,
+        420
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "canny_white",
+      "type": "cv.intensity_lut",
+      "name": "Stretch the mask for review",
+      "parameters": {
+        "curve": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.00392156862745098,
+            1.0
+          ]
+        ],
+        "channel_0_curve": [],
+        "channel_1_curve": [],
+        "channel_2_curve": [],
+        "channel_3_curve": [],
+        "interpolation": "linear",
+        "preserve_alpha": true
+      },
+      "position": [
+        1010,
+        420
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "canny_overlay",
+      "type": "cv.alpha_over",
+      "name": "Highlight selected voxels on the CBCT slice",
+      "documentation": "<p>Source-over composition uses Ao = Af + Ab(1-Af) and associated color Co = Cf Af + Cb Ab(1-Af). Straight output divides Co by Ao where Ao is positive. Fully transparent selected pixels have zero color.</p><p><a href=\"https://www.w3.org/TR/compositing-1/#porterduffcompositingoperators\">W3C source-over reference</a>. This CPU implementation handles alpha association, pixel depths, color order and optional linear sRGB blending explicitly.</p>",
+      "parameters": {
+        "foreground_representation": "auto",
+        "background_representation": "auto",
+        "output_representation": "straight",
+        "output_format": "background",
+        "output_depth": "background",
+        "blend_space": "stored",
+        "opacity": 0.57,
+        "alignment": "pixel_grid",
+        "ticket_policy": "same_ticket"
+      },
+      "position": [
+        1340,
+        420
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "foreground",
+        "background",
+        "alpha"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare foreground and sampled edges",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        1685,
+        275
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show both methods in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2020,
+        275
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "cbct",
+      "output": "image",
+      "target": "window",
+      "input": "image"
+    },
+    {
+      "source": "window",
+      "output": "image",
+      "target": "source_view",
+      "input": "image"
+    },
+    {
+      "source": "cbct",
+      "output": "image",
+      "target": "otsu",
+      "input": "image"
+    },
+    {
+      "source": "otsu",
+      "output": "image",
+      "target": "otsu_sphere",
+      "input": "image"
+    },
+    {
+      "source": "otsu",
+      "output": "image",
+      "target": "otsu_slice",
+      "input": "image"
+    },
+    {
+      "source": "otsu_slice",
+      "output": "image",
+      "target": "otsu_white",
+      "input": "image"
+    },
+    {
+      "source": "source_view",
+      "output": "image",
+      "target": "otsu_overlay",
+      "input": "background"
+    },
+    {
+      "source": "otsu_white",
+      "output": "image",
+      "target": "otsu_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "otsu_white",
+      "output": "image",
+      "target": "otsu_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "cbct",
+      "output": "image",
+      "target": "canny",
+      "input": "image"
+    },
+    {
+      "source": "canny",
+      "output": "image",
+      "target": "canny_sphere",
+      "input": "image"
+    },
+    {
+      "source": "canny",
+      "output": "image",
+      "target": "canny_slice",
+      "input": "image"
+    },
+    {
+      "source": "canny_slice",
+      "output": "image",
+      "target": "canny_white",
+      "input": "image"
+    },
+    {
+      "source": "source_view",
+      "output": "image",
+      "target": "canny_overlay",
+      "input": "background"
+    },
+    {
+      "source": "canny_white",
+      "output": "image",
+      "target": "canny_overlay",
+      "input": "foreground"
+    },
+    {
+      "source": "canny_white",
+      "output": "image",
+      "target": "canny_overlay",
+      "input": "alpha"
+    },
+    {
+      "source": "otsu_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "canny_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

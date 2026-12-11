@@ -11,6 +11,7 @@ from .core import Block, Port, Result
 from .parameter_validation import NumericRange, ValidationError
 from .simpleitk_demons import ApplyMedicalDisplacement, MedicalDemonsRegistration
 from .simpleitk_fast_marching import MedicalEdgeSpeed, MedicalFastMarching
+from .simpleitk_fiducials import MeasureMedicalSphere, MedicalCanny
 from .simpleitk_geodesic import MedicalGeodesicContour
 from .simpleitk_region_growing import MedicalRegionGrow
 from .simpleitk_vector_growing import ComposeMedicalChannels, MedicalVectorConfidenceGrow
@@ -563,6 +564,8 @@ SIMPLEITK_BLOCKS = (
     ComposeMedicalChannels,
     MedicalVectorConfidenceGrow,
     MedicalEdgeSpeed,
+    MedicalCanny,
+    MeasureMedicalSphere,
     MedicalDemonsRegistration,
     ApplyMedicalDisplacement,
     MedicalLabelOverlap,

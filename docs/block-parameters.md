@@ -14184,6 +14184,23 @@ Inputs: `image` (sitk), `metadata` (data, optional).
 | `remove_tags` | `[]` | Tag keys to erase after merging metadata. |
 | `apply_geometry` | `false` | Explicitly copy geometry from metadata input; actual image dimensions must match. Does not resample pixels. |
 
+## Medical Canny edges (`sitk.canny`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `mask` (sitk, optional).
+
+Input `mask` — Optional integer mask that clips edges after detection.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `lower` | `0.0` | Value must be a finite number at least 0. Lower native Canny hysteresis threshold. |
+| `upper` | `200.0` | Value must be a finite number at least 0. Upper native Canny hysteresis threshold. |
+| `variance_xyz` | `[1.0]` | Native Gaussian variance per axis, or one value for all axes. |
+| `maximum_error_xyz` | `[0.01]` | Native Gaussian approximation error by axis, in (0, 0.5]. |
+| `precision` | `"float32"` | `float32`, `float64` Floating-point precision for native edge processing. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Check the exact mask grid and optionally match known tickets. |
+
 ## Compose medical image channels (`sitk.compose_channels`)
 
 Image processing / Converters
@@ -14319,6 +14336,18 @@ Inputs: `image` (sitk), `reference` (sitk).
 | `minimum_dice` | `0.0` | Value must be a finite number between 0 and 1. |
 | `geometry_tolerance` | `1e-06` | Value must be a finite number between 0 and 0.001. Absolute tolerance for spacing/origin/direction. No implicit registration or resampling is performed. |
 | `allow_integral_float` | `true` | Accept floating label files only when every voxel is finite and exactly a whole number. Probability maps are rejected. |
+
+## Measure a medical sphere (`sitk.measure_sphere`)
+
+Image processing / Measurements
+
+Inputs: `image` (sitk).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"volume"` | `volume`, `edge_fit` Volume uses all selected label voxels. Edge fit expects a single sphere's edge. |
+| `label` | `1` | Value must be a whole number between 1 and 9.0072e+15. Nonzero integer label selecting the fiducial. |
+| `frame_id` | `""` | Optional physical frame name recorded with the measured center. |
 
 ## Medical image morphology (`sitk.morphology`)
 

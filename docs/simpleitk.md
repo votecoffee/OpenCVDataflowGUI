@@ -204,6 +204,25 @@ resolved seed indices, fitted means and covariance. **Count** reflects
 the optional same-grid **Output mask**, which clips the labels after growth.
 [Saved T1/T2 atlas comparison](<../examples/SimpleITK Tools/vector_region_growing_notebook/README.md>).
 
+## Measure spherical fiducials in 3D
+
+**Medical Canny edges** runs the native hysteresis detector on scalar
+2D or 3D medical images. Enter the lower and upper thresholds in native
+response units. Set the Gaussian variance and approximation error to
+one value for all axes or a list in native XY/XYZ order. The optional
+same-grid integer **Mask** clips the edges after detection. The UInt8
+output uses one for edge voxels.
+
+**Measure a medical sphere** selects a single integer label in a 3D
+image. **Volume** mode reports the physical centroid and the radius of
+a sphere with the selected voxel volume. **Edge fit** mode fits a sphere
+to selected edge voxel centers in physical coordinates and reports a
+radial RMS residual. It needs non-coplanar edge samples from one isolated
+object. The radius is in the source grid's units. The **Center** port
+emits a physical-coordinate document with the chosen frame name.
+
+[Saved cone-beam CT comparison](<../examples/SimpleITK Tools/fiducial_notebook/README.md>).
+
 ## Evolve a geodesic active contour
 
 Wire a scalar 2D or 3D medical image to `image` and a starting region to

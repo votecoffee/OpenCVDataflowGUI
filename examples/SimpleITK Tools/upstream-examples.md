@@ -18,6 +18,7 @@ fit a saved graph.
 | Level-set segmentation, notebook 31 | [Geodesic contour on MRI](geodesic_fast_marching/README.md) refines a seeded mask with a shared edge potential and measures before/after Dice. |
 | Region growing, notebook 30 | [Scalar MRI growth](region_growing_notebook/README.md) compares three methods. [Vector MRI growth](vector_region_growing_notebook/README.md) uses the notebook's paired T1/T2 data and seed, with an atlas overlap check. |
 | Region-growing cleanup, notebook 30 | [MRI closing and component review](morphology_notebook/README.md) follows the notebook's scalar confidence grow and 3D binary closing with atlas overlap and component measurements. |
+| Thresholding and edge detection, notebook 33 | [CBCT fiducial measurement](fiducial_notebook/README.md) compares the radius from Otsu foreground volume and from a 3D Canny sphere fit. |
 | Landmarks, intensity registration and B-splines | See the [registration milestone](../../docs/simpleitk-roadmap.md#m4--registration-and-reusable-medical-applications) for transforms, validation datasets and replay. |
 | Demons registration, notebook 66 and official Examples 1/2 | [Known MRI deformation](demons_notebook/README.md) compares label overlap and physical landmark error, with a coarse-to-fine fit and reusable displacement field. |
 
