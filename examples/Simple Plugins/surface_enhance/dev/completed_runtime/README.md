@@ -4,11 +4,10 @@
 [Anti Slip Concrete](https://polyhaven.com/a/anti_slip_concrete), licensed CC0.
 These lighting stacks are rendered diffuse controls, not acquired camera stacks.
 
-Load [plugin.py](plugin.py) explicitly, open a project below, run in **Debug**, then
-use **Review completed surface maps…** in the tool's inspector. The dev4 wheel is
-SHA-256 pinned and loaded without installing/updating the host environment. Restart
-before switching an already loaded package version. Manifest review needs a host
-supporting explicit empty paired-input selections; no wired input is fabricated.
+Open a project below in the current DataflowGUI, run in **Debug**, then use
+**Review completed surface maps…** in the tool's inspector. The
+[dev4 loader](plugin.py) is retained for reproducing the frozen exports in a
+separate session. The linked projects use the app's bundled SurfaceEnhance.
 
 | Project | Fixed-setting evidence |
 | --- | --- |

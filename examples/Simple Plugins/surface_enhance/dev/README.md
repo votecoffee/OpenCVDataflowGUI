@@ -1,22 +1,24 @@
 # SimpleSurfaceEnhance setup and execution
 
+The [current inspection and training projects](../README.md) open directly
+with DataflowGUI's bundled SurfaceEnhance. Use the exact-version loaders in
+this folder only in a separate session for historical replay.
+
 [Lighting/reference training workflows](training_workflow/README.md) add the
-explicit pinned dev5 loader, three original plus three finished staged projects,
+original and finished staged projects,
 linked source-light audits/availability flags and persistent physical/stale
 guidance. Source auditing does not fit; independent previews do not replace
 training. Stage remains separate from Apply. Reports/raw maps/default rasters
 and exact model Save As retain their prior outcomes, including missing-data
 failure. These are labeled rendered controls with the existing CC0 credit.
-No installation or SDK change is needed; load the chosen bundle's plugin first.
 
-[Completed-results reviews](completed_runtime/README.md) add the pinned dev4 plugin,
-nine projects and six frozen exports. Load that folder's `plugin.py` for independent
+[Completed-results reviews](completed_runtime/README.md) link runnable projects
+and six frozen exports, covering independent
 source/reference/light/map/pixel selection, zoom/pan, prepared observations, flags,
 fit usage and stored residuals. Review/export does not prepare, estimate, relight,
 recalibrate or reload source/model files. Manifest review requires the host's explicit
 empty paired-input support (`da6de1a4`); no wired input or training substitution is
-invented. Examples retain their rendered-control and CC0 attribution scope. No
-environment installation is needed; the older dev3 loader/projects below remain.
+invented. Examples retain their rendered-control and CC0 attribution scope.
 
 **Powered by Poly Haven.** The public material maps are **Anti Slip Concrete**
 by **Charlotte Baglioni / Poly Haven**, under **CC0**. Exact original files,
@@ -24,11 +26,10 @@ hashes and transformations are retained. See [dataset credits](DATASET_CREDITS.m
 All example light stacks are **rendered diffuse controls**, not acquired camera
 stacks or evidence of measured surface accuracy. No metric height/cloud is emitted.
 
-## Run the tool
+## Run the original execution cases
 
-In OpenCVDataflowGUI choose **Load Python plugin** and explicitly select this
-folder's `plugin.py`. It verifies/loads the bundled `0.1.0.dev3` wheel without
-installing anything into the host environment. Then open one of these projects:
+Use the bundled SurfaceEnhance to open these projects. For exact historical
+reproduction, this folder retains the checksum-pinned `0.1.0.dev3` loader.
 
 | Execution project | What to assess | Availability judgment |
 | --- | --- | --- |

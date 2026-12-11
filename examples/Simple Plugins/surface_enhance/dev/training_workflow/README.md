@@ -1,9 +1,10 @@
 # SurfaceEnhance lighting and reference training
 
-Load **plugin.py first**, then open a project below. The checksum-pinned dev5
-wheel runs without installation. Restart if another SurfaceEnhance version is
-already imported. Use a current host with independent Results and paired input
-snapshots. Normal maps are directions; these examples emit no metric XYZ/height.
+Open the linked projects directly in the current DataflowGUI. It uses the
+bundled SurfaceEnhance for configuration, independent Results, and paired
+input snapshots. The [dev5 loader](plugin.py) is for exact historical
+verification in a separate app session. These projects output normal
+directions in image coordinates.
 
 **Powered by Poly Haven.** The concrete material maps are *Anti Slip Concrete*
 by **Charlotte Baglioni**, **CC0 1.0**. All light stacks here are **rendered diffuse

@@ -254,7 +254,12 @@ with ProjectSession.open(target) as moved:
 @pytest.mark.parametrize(
     "relative",
     (
+        "paint/flat_raster/project.json",
+        "paint/inclined_crosshatch/project.json",
         "surface_enhance/inspection/connected_material.json",
+        "surface_enhance/light_sensitivity/balanced.json",
+        "surface_enhance/point_sensitivity/local_bias.json",
+        "surface_enhance/anchored_relief/complete.json",
         "bin_picking/dev/known_part_jaw/clear/project.json",
     ),
 )
@@ -279,6 +284,10 @@ try:
     assert not warnings,warnings
     for block in window.graph.blocks.values():
         assert block.state!='error',(block.id,block.error)
+    if 'paint' in window.graph.blocks:
+        paint=window.graph.blocks['paint']
+        assert paint.state=='pass' and paint.last_result.outputs['report']['covered_fraction'] > .9
+        assert len(paint.last_result.outputs['preview'].points) > 0
 finally:
     window.dirty=False
     window.close()

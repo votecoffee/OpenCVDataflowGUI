@@ -22,7 +22,7 @@ is needed in the current app.
 | [SimplePatternMatch](pattern_matching/README.md) | `asymmetric_brackets`, `layered_part_views`, `pcb_component_inspection`, `visa_pcb2` |
 | [SimpleSegmentation](pixel_segmentation/README.md) | `armbench_tote`, `brick_mortar`, `cup_rim`, `pcb_laminate` |
 | [SimpleReferenceInspect](reference_inspect/README.md) | `armbench_tote`, `fixture_capture`, `generated_inspection`, `visa_pcb2` |
-| [SimpleSurfaceEnhance](surface_enhance/README.md) | `inspection`, `training` |
+| [SimpleSurfaceEnhance](surface_enhance/README.md) | `anchored_relief`, `inspection`, `light_sensitivity`, `point_sensitivity`, `training` |
 | [SimpleWeld](weld/README.md) | `lap_seam`, `inside_fillet` |
 
 Each tool's **dev** folder contains builders, old-version plugins/releases, benchmark
@@ -33,3 +33,20 @@ projects by default, while they remain loadable through File → Open.
 Neural inference and live simulation require their configured external workers,
 weights and services. Saved file-only reviews are identified in the tool READMEs.
 Attribution, source data, recipes and qualification limits remain with their examples.
+
+## If a project reports a missing plugin or invalid ports
+
+The app must have the bundled tools from the same checkout as these examples.
+In a development checkout, an older non-editable install can keep launching an
+earlier app after Git updates the examples. Run these commands from the
+repository root to link the checkout's launcher to the current source.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --no-deps -e .
+.\.venv\Scripts\opencv-dataflow.exe
+```
+
+For a portable installation, open examples from its own release, or use a
+portable build that includes the newer tools. The development-only
+`plugin.py` files pin older versions for reproducing historical results.
+Open the current examples in a fresh app session after using those loaders.
