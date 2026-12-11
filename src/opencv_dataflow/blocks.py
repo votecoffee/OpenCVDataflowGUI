@@ -623,6 +623,7 @@ def builtin_registry():
     from .annotation import AnnotationLayer
     from .annoy_blocks import ANNOY_BLOCKS
     from .aruco_dictionary import CreateArucoDictionary, LoadArucoDictionary, SaveArucoDictionary
+    from .aruco_board_recovery import RecoverArucoBoard
     from .aruco_markers import DetectArucoMarkers
     from .background_reference import CaptureBackgroundReference, SaveBackgroundReference
     from .basic_processing import BASIC_PROCESSING_BLOCKS
@@ -717,6 +718,7 @@ def builtin_registry():
     from .disk_features import DISK_BLOCKS
     from .disparity_evaluation import EvaluateDisparity
     from .disparity_speckles import FilterDisparitySpeckles
+    from .disparity_wls import FilterExternalDisparity
     from .distortion_fixture import DistortImageFixture
     from .dnn_blocks import DNN_BLOCKS
     from .dnn_profiling import DNN_PROFILING_BLOCKS
@@ -1405,6 +1407,7 @@ def builtin_registry():
         IndependentRelativePose,
         RotationHomography,
         PlanarPoseHypotheses,
+        RecoverArucoBoard,
         RecoverPlanarCameraMotion,
         MakeLandmarkView,
         ReconstructSparseViews,
@@ -1432,6 +1435,7 @@ def builtin_registry():
         BinaryStereoDisparity,
         QuasiDenseDisparity,
         FilterDisparitySpeckles,
+        FilterExternalDisparity,
         EvaluateDisparity,
         CalibrateWideStereo,
         *CLOUD_BLOCKS,

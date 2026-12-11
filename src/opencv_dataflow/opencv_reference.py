@@ -125,6 +125,10 @@ BINDINGS = {
         "stereo.QuasiDenseStereo.getDenseMatches stereo.QuasiDenseStereo.getSparseMatches"
     ),
     "3d.filter_disparity_speckles": "filterSpeckles",
+    "3d.filter_disparity_wls": (
+        "ximgproc.createDisparityWLSFilterGeneric ximgproc.DisparityFilter.filter "
+        "ximgproc.DisparityWLSFilter.getConfidenceMap ximgproc.createFastGlobalSmootherFilter"
+    ),
     "3d.evaluate_disparity": "applyColorMap",
     "3d.stereo_color_match": "applyColorMap",
     "3d.calibration_pose_scene": "Rodrigues",
@@ -142,6 +146,9 @@ BINDINGS = {
     "3d.refine_epipolar": "sampsonDistance correctMatches",
     "3d.rectify_uncalibrated_stereo": "stereoRectifyUncalibrated warpPerspective",
     "3d.fundamental": "findFundamentalMat",
+    "3d.recover_aruco_board": (
+        "aruco.ArucoDetector.refineDetectedMarkers aruco.Board.matchImagePoints solvePnP"
+    ),
     "3d.planar_pose_hypotheses": "solvePnPGeneric projectPoints",
     "3d.planar_camera_motion": "findHomography decomposeHomographyMat filterHomographyDecompByVisibleRefpoints",
     "3d.pnp": "solvePnP solvePnPRansac solvePnPRefineLM solvePnPRefineVVS",

@@ -977,6 +977,40 @@ Input `valid_mask` — Optional nonzero valid pixels on this disparity grid.
 | `invalid_value_enabled` | `false` | Also mask out a specific source sample value. |
 | `invalid_value` | `0.0` | Value must be a finite number. Invalid code in the source's original sample units, before any scaling. |
 
+## Filter external stereo disparity (`3d.filter_disparity_wls`)
+
+3D vision / Stereo
+
+Inputs: `disparity` (image), `guide` (image), `right_disparity` (image, optional), `valid_mask` (image, optional), `right_valid_mask` (image, optional), `region` (data, optional).
+
+Input `disparity` — Rectified left-view map. Each disparity is x_left minus x_right.
+
+Input `guide` — Aligned 8-bit grayscale or color image of the left view.
+
+Input `right_disparity` — Optional rectified right-view map indexed in right coordinates.
+
+Input `valid_mask` — Optional nonzero valid samples on the left grid.
+
+Input `right_valid_mask` — Optional nonzero valid samples on the right grid.
+
+Input `region` — Optional region restricting which left samples contribute and are emitted.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `alignment` | `"pixel_grid"` | `pixel_grid`, `same_frame` Assert aligned pixel grids, or check known coordinate frames for each view. |
+| `samples_per_pixel` | `16.0` | Value must be a finite number between 1e-06 and 65536. Left integer samples per pixel. Float inputs are in pixels. |
+| `invalid_mode` | `"nonfinite_only"` | `nonfinite_only`, `also_use_code` Exclude nonfinite samples and optionally an exact finite sample code. |
+| `invalid_code` | `0.0` | Value must be a finite number. Missing left sample in original units, before conversion. |
+| `right_samples_per_pixel` | `16.0` | Value must be a finite number between 1e-06 and 65536. Right integer samples per disparity pixel. |
+| `right_invalid_mode` | `"nonfinite_only"` | `nonfinite_only`, `also_use_code` Exclude nonfinite right samples and an optional code. |
+| `right_invalid_code` | `0.0` | Value must be a finite number. Missing right sample in original units, before conversion. |
+| `right_sign` | `"right_minus_left"` | `right_minus_left`, `left_minus_right` Coordinate difference stored by the right-view matcher. |
+| `wls_lambda` | `8000.0` | Value must be a finite number between 0 and 1e+06. Larger values increase guided smoothing. |
+| `sigma_color` | `1.5` | Value must be a finite number between 0.001 and 255. Larger values allow smoothing across stronger color edges. |
+| `left_right_threshold_px` | `1.5` | Value must be a finite number between 0 and 256. Largest consistent difference between left and right matches. |
+| `depth_discontinuity_radius` | `2` | Value must be a whole number between 0 and 255. Confidence penalty radius near disparity discontinuities. |
+| `minimum_confidence` | `0.0` | Value must be a finite number between 0 and 1. Keep supported left samples meeting this normalized confidence. |
+
 ## Calibrate fisheye camera (`3d.fisheye_calibrate`)
 
 3D vision / Calibration
@@ -1765,6 +1799,41 @@ Input `views` — Three to sixteen packed landmark views as a list or flow group
 | `maximum_error_px` | `3.0` | Value must be a finite number between 0.01 and 100. Reject a landmark if any contributing view exceeds this pixel error. |
 | `robust_scale_px` | `1.0` | Value must be a finite number between 0.01 and 100. Soft-L1 scale in pixels for the optional reprojection fit. |
 | `maximum_evaluations` | `100` | Value must be a whole number between 1 and 250. Maximum least-squares evaluations for the optional refinement. |
+
+## Recover partially visible ArUco board (`3d.recover_aruco_board`)
+
+3D vision / Fiducials
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `target` (data), `camera` (data).
+
+Input `target` — Planar fiducial_target_v1 geometry and dictionary.
+
+Input `camera` — Matching calibrated pinhole image grid. Use the board's metric units.
+
+Input `mask` — Limit eligible detected and rejected quadrilaterals by their center.
+
+Input `region` — Limit eligible detected and rejected quadrilaterals by their center.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `corner_refinement` | `"subpixel"` | `none`, `subpixel`, `contour`, `apriltag` |
+| `adaptive_min` | `3` | Value must be a whole number between 3 and 255. |
+| `adaptive_max` | `23` | Value must be a whole number between 3 and 1000. |
+| `adaptive_step` | `10` | Value must be a whole number between 1 and 100. |
+| `adaptive_constant` | `7.0` | Value must be a finite number. |
+| `min_perimeter_rate` | `0.03` | Value must be a finite number at least 0.0001. |
+| `max_perimeter_rate` | `4.0` | Value must be a finite number at least 0.0001. |
+| `min_border_distance` | `3` | Value must be a whole number between 0 and 1000. |
+| `error_correction_rate` | `0.6` | Value must be a finite number between 0 and 1. |
+| `source_frame` | `"board"` | Name for the coordinate frame of the board layout. |
+| `minimum_seed_markers` | `2` | Value must be a whole number between 2 and 1024. Number of unique board IDs that must decode directly. |
+| `minimum_markers` | `2` | Value must be a whole number between 2 and 1024. Total number of matched board IDs needed to output a pose. |
+| `recover_rejected` | `true` | Use the seed pose to look for visible markers that failed decoding. |
+| `recovery_search_px` | `10.0` | Value must be a finite number between 0.01 and 1000. OpenCV search radius for associating rejected corners. |
+| `recovery_error_correction_rate` | `1.0` | Value must be a finite number between 0 and 1. Fraction of the dictionary bit correction budget. |
+| `check_all_orders` | `true` | Check all four rotations of each rejected quadrilateral. |
+| `max_recovered_corner_error_px` | `4.0` | Value must be a finite number between 0 and 1000. Max corner error against the seed pose in pixels. |
+| `max_pose_rms_px` | `2.0` | Value must be a finite number between 0 and 1000. Maximum distorted pixel RMS for the seed and final fits. |
 
 ## Recover metric scene scale (`3d.recover_scene_scale`)
 

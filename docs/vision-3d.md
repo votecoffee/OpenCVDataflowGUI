@@ -291,6 +291,22 @@ integers convert to float pixels. The output uses NaN for invalid disparity
 and exposes valid and newly removed masks on the same grid.
 [Fixed-point and signed float example](<../examples/opencv tools/disparity_speckles/README.md>)
 
+**Filter external stereo disparity** uses an aligned rectified left guide
+to smooth disparity from any matcher that can supply a matching pixel grid.
+Integer inputs have independent samples-per-pixel settings. Float inputs
+are already in pixels. The block uses OpenCV's sixteenth-pixel input
+convention and emits float disparity in pixels with NaN for invalid samples.
+Invalid codes, nonfinite pixels and samples outside the supplied mask or
+region contribute zero smoothing weight.
+
+Connect the optional right disparity to check left-right consistency.
+Choose the right sign convention and attach a right validity mask when
+available. Right Support marks left samples that project to a valid right
+sample. Confidence also accounts for disparity agreement and the configured
+depth-edge radius. With a right map, output disparity requires positive
+confidence and must meet the selected minimum confidence.
+[External disparity filtering example](<../examples/opencv tools/external_disparity_wls/README.md>)
+
 **Evaluate stereo disparity** compares an estimate and a reference on the
 same pixel grid, with optional Region and Mask selection. Float disparities
 are already in pixels. Set independent raw-samples-per-pixel scales for
@@ -991,6 +1007,24 @@ detector and connect the dictionary. The 3D marker pose block uses the
 same record. Custom target and ChArUco observation records retain the
 dictionary for downstream geometry.
 [Custom dictionary example](<../examples/opencv tools/custom_aruco_dictionary/README.md>)
+
+## Partial ArUco board recovery
+
+**Recover partially visible ArUco board** consumes the calibrated capture and
+the planar fiducial target record. The record carries the board IDs, the four
+corners per ID in the marker's canonical order, the print border width and
+the predefined or custom dictionary. Use the same metric units for the
+board and the pinhole camera. An optional mask or region selects marker
+candidates by their centers.
+
+The block fits a seed pose from unique, directly decoded board IDs. It uses
+the seed geometry and the native ArUco bit check to recover suitable rejected
+quadrilaterals. It reports matched corners in target ID order, per-corner
+reprojection errors, rejected-candidate indices and the IDs that are missing,
+foreign or duplicated. It withholds the pose if the support or fit fails the
+configured limits. Separate result graphic layers show decoded, recovered
+and foreign markers on the source image.
+[Partial board recovery example](<../examples/opencv tools/aruco_board_recovery/README.md>)
 
 ## Planar pose hypotheses
 

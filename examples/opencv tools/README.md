@@ -14,6 +14,9 @@ For a first introduction to running and editing graphs, use the
 [Demos guided tour](../demos/README.md). [Custom tools](<../custom tools/README.md>)
 contains project-defined inspection algorithms and other-library integrations.
 
+[Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
+rejected marker and compares the recovered board pose with known geometry.
+
 [Custom ArUco dictionaries](custom_aruco_dictionary/README.md) generates
 and reloads a seeded dictionary and verifies correction of a damaged marker.
 
@@ -58,6 +61,9 @@ partially visible marker IDs and checks a fitted rig on independent images.
 
 [Stereo disparity search](stereo_disparity_search/README.md) derives a
 smaller search from calibrated depth limits and verifies valid support.
+
+[External stereo disparity filtering](external_disparity_wls/README.md)
+compares masked edge-aware smoothing with a paired confidence check.
 
 [Disparity speckle removal](disparity_speckles/README.md) shows how to remove
 small islands from fixed-point and signed float disparity.
