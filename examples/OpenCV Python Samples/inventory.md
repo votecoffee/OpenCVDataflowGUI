@@ -32,7 +32,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [plane_tracker.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/plane_tracker.py) | Pending |
 | [point_cloud.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/point_cloud.py) | Pending |
 | [qrcode.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/qrcode.py) | Pending |
-| [snippets/camshift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/camshift.py) | Pending |
+| [snippets/camshift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/camshift.py) | [Teach a CamShift target](mean_shift_and_cam_shift/README.md#teach-a-camshift-target) |
 | [snippets/chromatic_aberration_correction.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/chromatic_aberration_correction.py) | Pending |
 | [snippets/contours.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/contours.py) | Pending |
 | [snippets/dft.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/snippets/dft.py) | [DFT snippet and inverse round trip](fourier_roundtrip/README.md) |
@@ -116,8 +116,8 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [tutorial_code/objectDetection/aruco_nested_detection.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/objectDetection/aruco_nested_detection.py) | Pending |
 | [tutorial_code/photo/hdr_imaging/hdr_imaging.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/photo/hdr_imaging/hdr_imaging.py) | Pending |
 | [tutorial_code/video/background_subtraction/bg_sub.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/background_subtraction/bg_sub.py) | [Background subtraction replay](background_subtraction_replay/README.md) |
-| [tutorial_code/video/meanshift/camshift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/meanshift/camshift.py) | Pending |
-| [tutorial_code/video/meanshift/meanshift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/meanshift/meanshift.py) | Pending |
+| [tutorial_code/video/meanshift/camshift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/meanshift/camshift.py) | [Compare MeanShift and CamShift](mean_shift_and_cam_shift/README.md#compare-meanshift-and-camshift) |
+| [tutorial_code/video/meanshift/meanshift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/meanshift/meanshift.py) | [Compare MeanShift and CamShift](mean_shift_and_cam_shift/README.md#compare-meanshift-and-camshift) |
 | [tutorial_code/video/optical_flow/optical_flow.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/optical_flow/optical_flow.py) | Pending |
 | [tutorial_code/video/optical_flow/optical_flow_dense.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/video/optical_flow/optical_flow_dense.py) | Pending |
 | [tutorial_code/videoio/video-input-psnr-ssim.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/tutorial_code/videoio/video-input-psnr-ssim.py) | Pending |
