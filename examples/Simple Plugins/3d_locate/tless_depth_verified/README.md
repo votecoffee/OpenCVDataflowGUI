@@ -1,6 +1,7 @@
 # Simple3DLocate · depth-verified full scene
 
-Requires **Simple3DLocate 0.1.0.dev5**. Open [project.json](project.json) and run.
+Open [project.json](project.json) in the current OpenCVDataflowGUI and run once.
+The editor loads its bundled Simple3DLocate automatically.
 The input is the real T-LESS capture 230 depth cloud in a fixed 300–1100 mm
 camera workspace. No object mask or pose seed is supplied.
 
