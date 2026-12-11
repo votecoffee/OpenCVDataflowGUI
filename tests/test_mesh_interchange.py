@@ -1,19 +1,52 @@
 """Verify triangle topology, per-vertex attributes and native interchange."""
 
+from pathlib import Path
+
 import cv2
 import numpy as np
 import pytest
 
 from opencv_dataflow.blocks import builtin_registry
+from opencv_dataflow.core import Graph
 from opencv_dataflow.mesh_io import read_mesh, write_mesh
 from opencv_dataflow.meshes import TriangleMesh
 
+EXAMPLE = (
+    Path(__file__).resolve().parents[1]
+    / "examples/custom tools/mesh_interchange/mesh_interchange.json"
+)
 PLY_HEADER = (
     b"ply\nformat ascii 1.0\nelement vertex 3\n"
     b"property float x\nproperty float y\nproperty float z\n"
     b"element face 1\nproperty list uchar int vertex_indices\nend_header\n"
 )
 OBJ_VERTICES = b"v 0 0 0\nv 2 0 0\nv 0 2 0\n"
+
+
+@pytest.mark.local_examples
+@pytest.mark.parametrize("profile", ["debug", "lean"])
+def test_saved_mesh_graph_has_identical_topology_and_attributes(profile):
+    graph = Graph.load(EXAMPLE, builtin_registry())
+    try:
+        graph.set_run_profile(profile)
+        graph.run()
+        results = {kind: graph.blocks[f"load_{kind}"].last_result for kind in ("obj", "ply")}
+        assert all(value and value.passed for value in results.values())
+        for result in results.values():
+            assert result.outputs["ticket"]
+            assert ("Mesh wireframe" in result.graphics) == (profile == "debug")
+        assert results["obj"].outputs["report"] == results["ply"].outputs["report"]
+        first, second = (results[kind].outputs["mesh"] for kind in ("obj", "ply"))
+        for name in ("vertices", "faces", "normals", "colors", "texcoords"):
+            np.testing.assert_array_equal(getattr(first, name), getattr(second, name))
+        assert first.faces.tolist() == [[0, 1, 2], [2, 1, 3], [2, 3, 4], [4, 3, 5]]
+        assert (first.units, first.frame) == ("mm", "folded_panel")
+        assert first.nbytes == sum(
+            getattr(first, name).nbytes
+            for name in ("vertices", "faces", "normals", "colors", "texcoords")
+        )
+    finally:
+        graph.close()
 
 
 @pytest.mark.parametrize("suffix", [".obj", ".ply"])

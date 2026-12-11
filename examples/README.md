@@ -226,6 +226,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Stereo exposure and color](<opencv tools/stereo_color/README.md>) | Fit correction in one region of a calibrated pair and compare StereoBM in a held-out region. |
 | [Recorded RGB-D](<opencv tools/recorded_rgbd/README.md>) | Replay staggered color and depth, align confidence with the nearest surface and build a colored point cloud. |
 | [RGB-D pose warp](<opencv tools/rgbd_pose_warp/README.md>) | Move registered color and depth into a target camera and rebuild its colored point cloud. |
+| [Rasterize a triangle mesh onto a calibrated camera](<opencv tools/mesh_projection/README.md>) | Compare 909 covered pixels with all windings to 840 after culling. Inspect optical-axis depth and the nearest visible color. |
 | [Metric depth encoding](<opencv tools/metric_depth_encoding/README.md>) | Encode a metric image to uint16 and decode it with preserved scale, invalid codes and error statistics. |
 | [Sparse depth backprojection](<opencv tools/sparse_depth_backprojection/README.md>) | Lift selected depth pixels into metric camera XYZ with per-request diagnostics. |
 | [Time-of-flight depth cleanup](<custom tools/tof_depth_cleanup/README.md>) | Replay a moving depth step, flag suspect samples and reconstruct the retained depths. |
@@ -237,6 +238,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Separate touching point-cloud surfaces](<custom tools/cloud_region_growing/README.md>) | Compare one merged region with two distinct faces. The tighter curvature limit leaves ten seam samples unassigned. |
 | [Fit a plane and sphere through point-cloud clutter](<custom tools/cloud_model_fitting/README.md>) | Recovers 63 plane and 72 sphere inliers. Review metric coefficients, signed residuals and outlier rows. |
 | [Measure local point-cloud normals and curvature](<custom tools/cloud_surface_quality/README.md>) | Keeps 313 plane and sphere points, rejects eight unusable neighborhoods, and feeds aligned curvature into region growing. |
+| [Compare OBJ and PLY point-cloud interchange](<custom tools/cloud_obj_interchange/README.md>) | Both encodings recover the same 12 ordered XYZ, normal and color rows in the folded-coupon frame. |
+| [Compare OBJ and PLY triangle meshes](<custom tools/mesh_interchange/README.md>) | Both encodings recover the same four triangles, normals, RGB and texture coordinates. |
 | [ChArUco board](<opencv tools/charuco_board/README.md>) | Identify corners on a cropped target and recover the board pose. |
 | [ChArUco calibration validation](<opencv tools/validate_charuco_calibration/README.md>) | Check the fitted profile on a separate cropped board and identify the worst corner. |
 | [Wide-angle stereo](<opencv tools/wide_angle_stereo/README.md>) | Fit fisheye and omnidirectional rigs, rectify a held-out view pair and recover metric depth. |

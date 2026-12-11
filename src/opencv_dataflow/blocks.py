@@ -818,6 +818,7 @@ def builtin_registry():
         MeasureMatrixDiagonal,
     )
     from .matrix_svd import MatrixSVD
+    from .mesh_projection import ProjectMesh
     from .metadata_blocks import CreateImageMetadata
     from .mil_tracking import MILSequence
     from .monocular_depth import MonocularDepth
@@ -1421,6 +1422,7 @@ def builtin_registry():
         MatchLINEMODPose,
         *CAMERA_PROJECTOR_BLOCKS,
         *TSDF_MESH_BLOCKS,
+        ProjectMesh,
         StereoDemo,
     ):
         registry.register(block)

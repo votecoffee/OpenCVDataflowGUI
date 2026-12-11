@@ -179,7 +179,7 @@ BLOCK_MODULES = {
     "objdetect": "3d.aruco_pose input.coded_rig_observations",
     "ptcloud": (
         "3d.depth_cloud 3d.backproject_depth_pixels 3d.separate_depth_plane "
-        "3d.cloud_project 3d.evaluate_depth "
+        "3d.cloud_project 3d.mesh_project 3d.evaluate_depth "
         "3d.reproject_depth_region 3d.fuse_registered_depth 3d.normalize_depth "
         "3d.warp_rgbd_pose "
         "3d.depth_components 3d.depth_silhouette 3d.track_depth_fusion"
@@ -236,6 +236,9 @@ _NATIVE_NAMES = {
     "input.simpleitk_dicom_series": ("DICOM", "GDCM", "medical series", "DICOM slices"),
     "3d.tsdf_mesh": ("TSDF", "marching cubes", "surface reconstruction"),
     "3d.cloud_project": ("projectPoints", "z-buffer", "occlusion"),
+    "3d.mesh_project": ("triangleRasterize", "triangleRasterizeColor", "triangleRasterizeDepth"),
+    "input.cloud": ("obj", "ply", "pcd", "loadPointCloud"),
+    "output.cloud": ("obj", "ply", "pcd", "savePointCloud"),
     "3d.backproject_depth_pixels": ("depthTo3dSparse", "sparse depth", "metric XYZ"),
     "3d.cloud_octree_query": ("octree", "nearest neighbors", "radius search"),
     "3d.cloud_cluster": ("euclidean clustering", "connected components", "part segmentation"),
@@ -329,6 +332,12 @@ class ToolEntry:
     keywords: tuple[str, ...] = ()
 
 
+_CLOUD_FILE_TITLES = {
+    "input.cloud": "Load point cloud (PLY / PCD / OBJ)",
+    "output.cloud": "Save point cloud (PLY / PCD / OBJ)",
+}
+
+
 def block_entry(block):
     kind, subtype = block.block_type or block.category, block.subtype
     package, _, file = block.__module__.rpartition(".")
@@ -364,7 +373,7 @@ def block_entry(block):
             else ("Custom", kind, subtype)
         )
     aliases = ("skimage",) if path[0] == "scikit-image" else ()
-    title = block_display_title(block)
+    title = _CLOUD_FILE_TITLES.get(type_id) or block_display_title(block)
     former_title = (block.title,) if title != block.title else ()
     return ToolEntry(
         path, title, type_id,

@@ -162,6 +162,7 @@ BINDINGS = {
         "structured_light.SinusoidalPattern.create structured_light.SinusoidalPattern.generate"
     ),
     "3d.cloud_project": "projectPoints",
+    "3d.mesh_project": "triangleRasterize triangleRasterizeColor triangleRasterizeDepth",
     "3d.backproject_depth_pixels": "depthTo3dSparse",
     "3d.normalize_depth": "rescaleDepth",
     "3d.warp_rgbd_pose": "warpFrame",

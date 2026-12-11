@@ -599,12 +599,22 @@ available in Debug and Balanced.
   and emits ranked voted poses in scene coordinates. Downsample dense models
   before training. Use ICP to refine a selected candidate as needed.
 
-PLY read/write supports ASCII and binary little endian vertex data. PCD supports
-ASCII XYZ, optional normals and packed RGB. Files round-trip units and frame
-through dataflow header comments; files without those comments use inspector
-settings. Invalid XYZ rows are dropped. Point/payload limits apply, existing
-files are preserved, and paths may be project-relative. The interchange does
-not export image pixel mappings, meshes or arbitrary payload metadata.
+PLY supports ASCII and binary little-endian point data. ASCII PCD supports
+XYZ, optional normals and packed RGB. ASCII OBJ preserves vertex order with
+optional normalized RGB and one aligned normal per row. Use the triangle-mesh
+loader for OBJ faces and per-corner attributes. The three point formats carry
+frame and units in Dataflow comments. For external files without these comments,
+set the units and frame in the inspector. Save to a new path. Pixel mappings
+and arbitrary payload metadata remain in the in-memory cloud.
+[OBJ/PLY point-cloud example](<../examples/custom tools/cloud_obj_interchange/README.md>)
+
+**Project mesh to color and depth** renders triangles on a rectified pinhole
+camera grid. It clips near and far surfaces, supports winding-based culling,
+and uses the closest surface for color and depth. The mesh and camera must
+share a frame or be connected by a metric transform. Select combined, color-only
+or depth-only output. Depth is optical-axis Z in meters with NaN for uncovered
+pixels. The coverage mask is available in every mode.
+[Calibrated mesh projection example](<../examples/opencv tools/mesh_projection/README.md>)
 
 ## Motion, fusion and structured light
 
