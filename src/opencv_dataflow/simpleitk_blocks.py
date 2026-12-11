@@ -24,6 +24,7 @@ from .simpleitk_image import (
     to_opencv,
     validate_metadata,
 )
+from .simpleitk_watershed import MedicalWatershed, MedicalWatershedMarkers
 
 
 class MedicalTool(Block):
@@ -544,5 +545,7 @@ SIMPLEITK_BLOCKS = (
     MedicalGaussian,
     MedicalThreshold,
     MedicalOtsu,
+    MedicalWatershedMarkers,
+    MedicalWatershed,
     MedicalLabelOverlap,
 )

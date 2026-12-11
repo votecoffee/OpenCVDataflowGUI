@@ -1,0 +1,23 @@
+# SimpleITK example coverage
+
+Use the [official examples](https://github.com/SimpleITK/SimpleITK/tree/359b1c5a1b703a283e589a43cfb7429486ac288c/Examples)
+at SimpleITK 2.5.7 and the [Python notebook collection](https://github.com/InsightSoftwareConsortium/SimpleITK-Notebooks/tree/c977d45817884c8f9371987d5e06a391c2443edb/Python)
+as source indexes. The [rendered notebook index](https://insightsoftwareconsortium.github.io/SimpleITK-Notebooks/#python)
+gives the lesson sequence. This is a workflow map for the imaging tasks that
+fit a saved graph.
+
+| Upstream topic | Example or next step |
+| --- | --- |
+| Image basics, metadata, viewing and reading | [MRI-to-OpenCV metadata roundtrip](metadata_roundtrip/README.md) covers image read, geometry, intensity windowing and viewing. |
+| Resampling and transformations | [Physical geometry roundtrip](geometry_roundtrip/README.md) covers crop and resize with geometry recovery. See the [medical roadmap](../../docs/simpleitk-roadmap.md#m4--registration-and-reusable-medical-applications) for native transforms. |
+| Segmentation evaluation, notebook 34 | [Label roundtrip](label_roundtrip/README.md) reports Dice and Jaccard for a known label roundtrip. The scored branch in the [marker watershed project](watershed_notebook/README.md) compares a segmentation with expert labels. |
+| Watersheds, notebook 32 | [Compare levels and markers](watershed_notebook/README.md) demonstrates automatic basin suppression, labeled seeds and overlay review. |
+| DICOM metadata and series reader | The [acquisition milestone](../../docs/simpleitk-roadmap.md#m2--acquisition-metadata-persistence-and-volume-review) tracks the dedicated series reader and metadata workflows. Series export is a separate acceptance item. |
+| Fast marching, region growing, level sets, and N4 bias correction | The [volumetric processing milestone](../../docs/simpleitk-roadmap.md#m3--volumetric-processing-segmentation-and-measurements) maps these to tool coverage and examples as they are published. |
+| Landmarks, intensity registration and B-splines | See the [registration milestone](../../docs/simpleitk-roadmap.md#m4--registration-and-reusable-medical-applications) for transforms, validation datasets and replay. |
+| Demons registration, notebook 66 | Next candidate. Fit a displacement field on a known-deformation pair and verify label overlap and the mapped landmarks. |
+
+Follow the [SimpleITK Tools gallery](README.md) for the projects available in
+your checkout. Name the upstream lesson and revision in each adaptation. Keep
+the data source and its reuse terms with the example, along with an expected
+image, geometry or quantitative result.

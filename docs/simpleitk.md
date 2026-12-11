@@ -28,6 +28,8 @@ which extra to install.
 | `sitk.gaussian` | Recursive Gaussian smoothing with sigma in physical units |
 | `sitk.threshold` | Inclusive scalar binary threshold over 2D/3D data |
 | `sitk.otsu` | Native Otsu with bins, output labels, midpoint option and optional physical mask |
+| `sitk.watershed_markers` | Place UInt32 seeds at voxel or physical coordinates on a reference grid |
+| `sitk.watershed` | Flood an intensity or gradient surface into labels, with optional markers and a slice review |
 | `sitk.label_overlap` | Selected-label Dice/Jaccard and counts on matching physical grids |
 
 See the generated [parameter reference](block-parameters.md) or

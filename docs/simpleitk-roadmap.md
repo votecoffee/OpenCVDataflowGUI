@@ -5,6 +5,7 @@ independently from OpenCV's four coverage stages and from scikit-image. The
 checklist below describes selected application workflows, not exhaustive coverage
 of the SimpleITK API. [Current contracts and setup](simpleitk.md).
 [GitHub tracking issue #19](https://github.com/votecoffee/OpenCVDataflowGUI/issues/19).
+[Official examples and notebook coverage](<../examples/SimpleITK Tools/upstream-examples.md>).
 
 ## M1 — Physical images and OpenCV interoperability
 
@@ -51,6 +52,9 @@ exact pixel files. DICOM export/de-identification needs its own explicit contrac
 
 ## M3 — Volumetric processing, segmentation and measurements
 
+- [x] Morphological watershed and sparse labeled markers in 2D/3D, with physical
+  grid checks, typed labels and review images. [Notebook 32 projects](<../examples/SimpleITK Tools/watershed_notebook/README.md>).
+
 - [ ] SI-19: Reference-grid resampling with explicit transform direction,
   interpolation, default/background value and nearest-neighbor label handling.
 - [ ] SI-20: N4 bias correction with masks, shrink factors and convergence controls.
@@ -71,6 +75,9 @@ algorithm quality separately from interoperability and software correctness.
 Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
 
 ## M4 — Registration and reusable medical applications
+
+- [ ] Add a Demons registration notebook adaptation with a known deformation,
+  recovered displacement, a label overlay and quantitative replay.
 
 - [ ] SI-27: Translation/rigid/similarity/affine registration, landmark initialization,
   reference/moving image direction, metrics, sampling and optimizer controls.

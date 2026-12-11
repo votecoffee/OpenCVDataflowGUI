@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Watershed minimum suppression",
+      "description": "Adapted from SimpleITK Notebook 32, Watersheds Segmentation (Apache-2.0). Real MRI and expert labels from MSD Task04 Hippocampus (CC BY-SA 4.0), Vanderbilt University Medical Center and the Medical Segmentation Decathlon contributors. Run once and compare the number of basins at two levels.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.simpleitk",
+      "name": "Original MRI \u00b7 case 001",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        135
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "fixed",
+        "value": "hippocampus_001"
+      }
+    },
+    {
+      "id": "fine",
+      "type": "sitk.watershed",
+      "name": "Gradient basins \u00b7 level 0",
+      "parameters": {
+        "surface": "gradient",
+        "gradient_sigma": 0.7,
+        "level": 0.0,
+        "connectivity": "face",
+        "mark_watershed_line": true,
+        "input_alignment": "same_ticket",
+        "review_slice": 13,
+        "review_background": 0,
+        "review_opacity": 0.35
+      },
+      "position": [
+        350,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "review",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "review"
+    },
+    {
+      "id": "coarse",
+      "type": "sitk.watershed",
+      "name": "Gradient basins \u00b7 level 4",
+      "parameters": {
+        "surface": "gradient",
+        "gradient_sigma": 0.7,
+        "level": 4.0,
+        "connectivity": "face",
+        "mark_watershed_line": true,
+        "input_alignment": "same_ticket",
+        "review_slice": 13,
+        "review_background": 0,
+        "review_opacity": 0.35
+      },
+      "position": [
+        350,
+        275
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "review",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "review"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show watershed review in filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        715,
+        275
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "fine",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "coarse",
+      "input": "image"
+    },
+    {
+      "source": "coarse",
+      "output": "review",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

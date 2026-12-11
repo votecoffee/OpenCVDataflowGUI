@@ -14259,6 +14259,39 @@ Inputs: `image` (sitk).
 | `component_mode` | `"scalar_only"` | `scalar_only`, `rgb`, `rgba`, `component` Scalar samples retain depth/units. Color vectors require explicit RGB/RGBA interpretation; arbitrary vectors require component selection. |
 | `component` | `0` | Value must be a whole number between 0 and 15. |
 
+## Medical morphological watershed (`sitk.watershed`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `markers` (sitk, optional).
+
+Input `image` — Finite 2D or 3D scalar source. Native output uses its physical grid.
+
+Input `markers` — Optional same-grid label map. Zero is unmarked; nonzero labels identify seeds.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `surface` | `"gradient"` | `intensity`, `gradient` Use supplied values as the flooding surface, or derive a physical gradient. |
+| `gradient_sigma` | `0.0` | Value must be a finite number at least 0. Physical Gaussian gradient sigma. Zero uses finite differences. |
+| `level` | `0.0` | Value must be a finite number at least 0. Suppress shallow minima by this height in surface units. Used without markers. |
+| `connectivity` | `"face"` | `face`, `full` Face neighbors (4/6) or full neighbors (8/26). |
+| `mark_watershed_line` | `true` | Assign label zero to watershed lines. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Require an exact matching grid. Same ticket also checks known tickets. |
+| `review_slice` | `-1` | Value must be a whole number between -1 and 65535. Z index for the review image. Use -1 for the middle, or zero for 2D. |
+| `review_background` | `0` | Value must be a whole number between 0 and 4.29497e+09. Hide this label in the review, in addition to label zero. |
+| `review_opacity` | `0.35` | Value must be a finite number between 0 and 1. Label tint strength in the review only. |
+
+## Place medical watershed markers (`sitk.watershed_markers`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `seeds_xyz` | `[]` | Rows like [label, [x, y, z]]. XY for 2D. Use positive labels up to UInt32. |
+| `coordinate_space` | `"index"` | `index`, `physical` Zero-based voxel indices or physical coordinates on the input grid. |
+
 ## Medical intensity window (`sitk.window`)
 
 Image processing / Processing

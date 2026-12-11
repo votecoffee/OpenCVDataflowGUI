@@ -3,6 +3,7 @@
 Medical-image and volume examples for the separate **SimpleITK** toolbox group.
 Install `python -m pip install -e ".[simpleitk]"` in the application's environment.
 Open any project normally; no additional Python plugin file is needed.
+The [upstream example coverage](upstream-examples.md) maps official SimpleITK examples and notebooks to saved projects.
 
 The shared assets contain **three public MRI cases and their expert segmentations**
 from Medical Segmentation Decathlon Task04 Hippocampus. Images/labels are original,
@@ -14,6 +15,7 @@ the dataset assets retain their own license. [Attribution and source hashes](ass
 | [metadata_roundtrip](metadata_roundtrip/README.md) | Window an MRI volume, process a slice in OpenCV, remerge tags and inspect recovered physical metadata |
 | [geometry_roundtrip](geometry_roundtrip/README.md) | Crop/resize an MRI slice and reconstruct the correct physical origin, spacing and direction |
 | [label_roundtrip](label_roundtrip/README.md) | Process one expert-label slice, reinsert it, then compare against the original labels using Dice/Jaccard |
+| [Watershed notebook](watershed_notebook/README.md) | Compare basin suppression and labeled marker flooding on real MRI, with label overlap and a review image. |
 
 Each folder has projects for cases **001**, **003** and **004**, plus independent
 expected measurements. Start with `hippocampus_001.json`. The slice index was chosen
