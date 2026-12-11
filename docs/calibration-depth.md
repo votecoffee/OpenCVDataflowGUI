@@ -183,6 +183,14 @@ observation. It checks capture and frame metadata when supplied and keeps
 the lens profile fixed while estimating the board pose.
 [ChArUco validation example](<../examples/opencv tools/validate_charuco_calibration/README.md>)
 
+To display the fitted board axes, set **Axis length** in board units and
+connect **Result graphics** to **Overlay result graphics** with the same
+image. Accepted fits draw X in red, Y in green and Z in blue. Zero hides
+this layer. Use the overlay selector to combine the axes with the
+marker's detected IDs or the validation residuals.
+
+[ChArUco pose replay](<../examples/OpenCV Python Samples/charuco_board_pose_replay/README.md>)
+
 ## Observe a ChArUco board
 
 **Detect ChArUco board** returns corner IDs, image coordinates, and

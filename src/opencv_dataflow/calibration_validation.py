@@ -21,6 +21,7 @@ from .charuco import observation_board, observation_points
 from .core import Block, Port, Result
 from .geometry3d import PNP
 from .geometry3d_common import camera as camera_model
+from .geometry3d_common import project_camera_pixels
 from .graphics_layers import GraphicDrawing, graphic_object
 from .outcomes import failed_input
 from .parameter_validation import NumericRange, ValidationError
@@ -75,6 +76,7 @@ class ValidateLensCalibration(GridCalibrationBlock):
         "max_rms_pixels": 1.0,
         "max_point_error_pixels": 0.0,
         "residual_scale": 12.0,
+        "axis_length": 0.0,
     }
     parameter_choices = {**GridCalibrationBlock.parameter_choices, "pose_method": tuple(PNP)}
     parameter_ranges = {
@@ -82,6 +84,7 @@ class ValidateLensCalibration(GridCalibrationBlock):
         "max_rms_pixels": NumericRange(1e-9),
         "max_point_error_pixels": NumericRange(0),
         "residual_scale": NumericRange(0, 100),
+        "axis_length": NumericRange(0, 1e6),
     }
     parameter_help = {
         **GridCalibrationBlock.parameter_help,
@@ -89,6 +92,7 @@ class ValidateLensCalibration(GridCalibrationBlock):
         "max_rms_pixels": "Maximum reprojection RMS over all detected points.",
         "max_point_error_pixels": "Maximum error of any point. Zero skips this check.",
         "residual_scale": "Display multiplier for residual vectors. Zero hides the vectors.",
+        "axis_length": "Length of each accepted pose axis in board units. Zero hides axes.",
     }
     process_inputs_readonly = True
 
@@ -210,24 +214,15 @@ class ValidateLensCalibration(GridCalibrationBlock):
                 model=report_model,
             )
         rotation, translation = rotation.reshape(3), translation.reshape(3)
-        depth = world @ cv2.Rodrigues(rotation)[0][2] + translation[2]
+        depth_direction = cv2.Rodrigues(rotation)[0][2]
+        depth = world @ depth_direction + translation[2]
         if not np.isfinite(depth).all() or np.any(depth <= 0):
             return _unmeasured(
                 "calibration_validation_pose_failed",
                 "Estimated grid lies outside positive camera depth",
                 model=report_model,
             )
-        if lens == "fisheye":
-            projected = cv2.fisheye.projectPoints(
-                world[:, None], rotation, translation, camera, distortion
-            )[0]
-        elif lens == "omnidir":
-            projected = cv2.omnidir.projectPoints(
-                world[:, None], rotation, translation, camera, xi, distortion
-            )[0]
-        else:
-            projected = cv2.projectPoints(world, rotation, translation, camera, distortion)[0]
-        projected = projected.reshape(-1, 2)
+        projected = project_camera_pixels(world, profile, camera, distortion, rotation, translation)
         residuals = projected - observed
         errors = np.linalg.norm(residuals, axis=1)
         if not np.isfinite(errors).all():
@@ -302,6 +297,24 @@ class ValidateLensCalibration(GridCalibrationBlock):
                         for start, end, color in zip(observed, endpoints, colors)
                     )
                 )
+            axis_length = float(p["axis_length"])
+            if axis_length and not reasons and translation[2] > 0:
+                basis = np.eye(3) * axis_length
+                front = np.flatnonzero(basis @ depth_direction + translation[2] > 0)
+                if len(front):
+                    axes = project_camera_pixels(
+                        np.vstack((np.zeros(3), basis[front])),
+                        profile, camera, distortion, rotation, translation,
+                    )
+                    origin = axes[0]
+                    axis_colors = ((0, 0, 255), (0, 255, 0), (255, 0, 0))  # OpenCV BGR
+                    directions = tuple(
+                        graphic_object("polyline", [origin, tip], axis_colors[index], thickness=2)
+                        for index, tip in zip(front, axes[1:], strict=True)
+                        if np.isfinite(tip).all() and np.max(np.abs(tip)) < 1e8
+                    )
+                    if directions and np.isfinite(origin).all() and np.max(np.abs(origin)) < 1e8:
+                        drawings["Pose axes"] = GraphicDrawing(directions)
         error_ratio = max(rms / rms_limit, maximum / point_limit if point_limit else 0)
         return Result(
             {"report": report, "rms": rms, "max_error": maximum},

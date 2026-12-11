@@ -2177,6 +2177,7 @@ Input `observation` — Optional identified ChArUco points from the validation i
 | `max_rms_pixels` | `1.0` | Value must be a finite number at least 1e-09. Maximum reprojection RMS over all detected points. |
 | `max_point_error_pixels` | `0.0` | Value must be a finite number at least 0. Maximum error of any point. Zero skips this check. |
 | `residual_scale` | `12.0` | Value must be a finite number between 0 and 100. Display multiplier for residual vectors. Zero hides the vectors. |
+| `axis_length` | `0.0` | Value must be a finite number between 0 and 1e+06. Length of each accepted pose axis in board units. Zero hides axes. |
 
 ## Validate planar calibration (`calibration.validate_planar`)
 

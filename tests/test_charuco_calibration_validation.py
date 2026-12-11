@@ -3,6 +3,7 @@
 import copy
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pytest
 
@@ -135,3 +136,39 @@ def test_altered_profile_reports_the_corner_id_that_fails(sample):
     assert "calibration_validation_rms_exceeds_limit" in reasons
     worst = result.outputs["report"]["worst_corner_id"]
     assert f"Corner ID {worst} error" in reasons["calibration_validation_point_exceeds_limit"]
+
+
+
+
+
+def test_pose_axes_are_projected_with_the_same_camera_and_require_an_accepted_pose(sample):
+    registry = builtin_registry()
+    default_result = registry.create("calibration.validate_lens").execute(sample)
+    assert default_result and default_result.passed
+    assert "Pose axes" not in default_result.drawings
+
+    validator = registry.create("calibration.validate_lens", parameters={"axis_length": 0.06})
+    result = validator.execute(sample)
+    assert result and result.passed, validator.error
+    report, profile = result.outputs["report"], sample["calibration"]
+    projected, _ = cv2.projectPoints(
+        np.vstack((np.zeros(3), 0.06 * np.eye(3))),
+        np.asarray(report["rotation_vector_radians"]),
+        np.asarray(report["translation_vector"]),
+        np.asarray(profile["camera_matrix"]),
+        np.asarray(profile["distortion"]),
+    )
+    expected = projected.reshape(-1, 2)
+    axes = result.drawings["Pose axes"].objects
+    assert [line.color for line in axes] == [(0, 0, 255), (0, 255, 0), (255, 0, 0)]
+    for line, tip in zip(axes, expected[1:], strict=True):
+        np.testing.assert_allclose(line.points, (expected[0], tip))
+
+    strict = registry.create(
+        "calibration.validate_lens",
+        parameters={"axis_length": 0.06, "max_rms_pixels": 0.001},
+    )
+    rejected = strict.execute(sample)
+    assert rejected and not rejected.passed
+    assert "Pose axes" not in rejected.drawings
+    assert "Observed grid" in rejected.drawings
