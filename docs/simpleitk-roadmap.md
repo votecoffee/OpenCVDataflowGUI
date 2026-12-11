@@ -107,8 +107,9 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
   - [x] [B-spline MRI example](<../examples/SimpleITK Tools/bspline_notebook/README.md>)
     demonstrates displacement-field replay, expert-label overlap and
     physical Jacobian quality checks.
-  - [ ] Inverse transforms where available and saved composite replay with a
-    deformable stage.
+  - [x] [Inverse displacement replay](<../examples/SimpleITK Tools/inverse_displacement_notebook/README.md>)
+    checks per-voxel round-trip error and coverage before reusing a reverse field.
+  - [ ] Save and replay a composite transform with a deformable stage.
 - [ ] SI-30: Apply trained transforms to images, labels, physical points and overlays
   with explicit source/reference frames and interpolation.
 - [ ] SI-31: Public multimodal and longitudinal ground-truth/landmark example sets,

@@ -234,6 +234,30 @@ full field grid. Set the allowed fractions to control the block's
 pass/fail decision. **Info** includes the counts, limits and percentiles.
 [SimpleITK Jacobian determinant filter](https://simpleitk.org/doxygen/v2_5/html/classitk_1_1simple_1_1DisplacementFieldJacobianDeterminantFilter.html).
 
+## Invert a medical displacement field
+
+Connect **Displacement** to a calibrated 2D or 3D forward vector field.
+The reverse mapping takes points on the moving grid back to the original
+fixed space. Connect the moving image to **Reference** to choose the
+inverse grid. With that connector empty, the block uses the grid bound
+to the forward field, or the field's own grid for a standalone image.
+
+The block screens the sampled forward Jacobian for folds, then estimates
+an inverse using damped updates within the measured forward field. Each
+proposed target voxel must pass the physical round trip under **Tolerance**.
+**Valid mask** marks accepted estimates. **Residual** records the last
+measured error even at voxels outside that mask.
+
+The default **Minimum valid fraction** of 1 requires full coverage before
+a reverse field is emitted. If you allow partial coverage, use the valid
+mask to exclude invalid voxels from subsequent measurements. Those voxels
+carry zero vectors as placeholders. Replay an accepted inverse through
+**Displacement** on the resampler, with the inverse grid as the output
+reference and the original forward grid as the source. Use **Nearest**
+for integer labels.
+
+[MRI inverse round trip](<../examples/SimpleITK Tools/inverse_displacement_notebook/README.md>).
+
 ## Compare medical label boundaries
 
 **Compare medical label boundaries** evaluates registered scalar label

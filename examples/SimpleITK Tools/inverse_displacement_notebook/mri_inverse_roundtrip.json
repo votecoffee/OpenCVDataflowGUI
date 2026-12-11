@@ -1,0 +1,727 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Reverse a known MRI displacement",
+      "description": "MRI and expert labels from MSD Task04 Hippocampus case 001, CC BY-SA 4.0, Vanderbilt University Medical Center and the MSD contributors. The forward displacement is a controlled synthetic field reused from the B-spline example.",
+      "parameters": {},
+      "position": [
+        0,
+        -370
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed",
+      "type": "input.simpleitk",
+      "name": "Original MRI \u00b7 case 001",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "forward",
+      "type": "input.simpleitk",
+      "name": "Known forward displacement",
+      "parameters": {
+        "path": "../bspline_notebook/known_displacement.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        310
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Original expert labels",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        660
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "inverse",
+      "type": "sitk.invert_displacement",
+      "name": "Compute and verify the reverse field",
+      "description": "Only emit a reverse field if all target voxels meet the physical round-trip tolerance.",
+      "parameters": {
+        "iterations": 32,
+        "relaxation": 0.8,
+        "tolerance": 0.005,
+        "minimum_valid_fraction": 1.0
+      },
+      "position": [
+        670,
+        310
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "displacement",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "displacement",
+        "residual",
+        "valid_mask",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "warped",
+      "type": "sitk.resample",
+      "name": "Apply the known forward field",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "float32",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        335,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "warped_labels",
+      "type": "sitk.resample",
+      "name": "Apply the known forward field",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        335,
+        660
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "restored",
+      "type": "sitk.resample",
+      "name": "Replay the verified reverse field",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "float32",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        1005,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "restored_labels",
+      "type": "sitk.resample",
+      "name": "Replay the verified reverse field",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        1005,
+        660
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "before",
+      "type": "sitk.label_overlap",
+      "name": "Warped label 1 vs expert",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        670,
+        970
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "after",
+      "type": "sitk.label_overlap",
+      "name": "Restored label 1 vs expert",
+      "parameters": {
+        "label": 1,
+        "minimum_dice": 0.0,
+        "geometry_tolerance": 1e-06,
+        "allow_integral_float": true
+      },
+      "position": [
+        1340,
+        660
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "metrics"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed_view_window",
+      "type": "sitk.window",
+      "name": "Original MRI display range",
+      "parameters": {
+        "lower": 10.0,
+        "upper": 110.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        1005,
+        -390
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed_view",
+      "type": "sitk.to_opencv",
+      "name": "Original MRI \u00b7 slice 15",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 15,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1675,
+        -390
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "warped_view_window",
+      "type": "sitk.window",
+      "name": "Warped MRI display range",
+      "parameters": {
+        "lower": 10.0,
+        "upper": 110.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        1340,
+        -390
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "warped_view",
+      "type": "sitk.to_opencv",
+      "name": "Warped MRI \u00b7 slice 15",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 15,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        2010,
+        -390
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "restored_view_window",
+      "type": "sitk.window",
+      "name": "Restored MRI display range",
+      "parameters": {
+        "lower": 10.0,
+        "upper": 110.0,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        1340,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "restored_view",
+      "type": "sitk.to_opencv",
+      "name": "Restored MRI \u00b7 slice 15",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 15,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        2010,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "residual_view_window",
+      "type": "sitk.window",
+      "name": "Round-trip residual display range",
+      "parameters": {
+        "lower": 0.0,
+        "upper": 0.005,
+        "output_min": 0.0,
+        "output_max": 255.0,
+        "output_type": "uint8"
+      },
+      "position": [
+        1005,
+        310
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "residual_view",
+      "type": "sitk.to_opencv",
+      "name": "Round-trip residual \u00b7 slice 15",
+      "parameters": {
+        "axis": "z",
+        "slice_index": 15,
+        "component_mode": "scalar_only",
+        "component": 0
+      },
+      "position": [
+        1675,
+        310
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "before_panel",
+      "type": "cv.join_images",
+      "name": "Original and warped MRI",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        2345,
+        -390
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "MRI round trip",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        2680,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the MRI round trip in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        3015,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "forward",
+      "output": "image",
+      "target": "inverse",
+      "input": "displacement"
+    },
+    {
+      "source": "warped",
+      "output": "image",
+      "target": "inverse",
+      "input": "reference"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "warped",
+      "input": "image"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "warped",
+      "input": "reference"
+    },
+    {
+      "source": "forward",
+      "output": "image",
+      "target": "warped",
+      "input": "displacement"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "warped_labels",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "warped_labels",
+      "input": "reference"
+    },
+    {
+      "source": "forward",
+      "output": "image",
+      "target": "warped_labels",
+      "input": "displacement"
+    },
+    {
+      "source": "warped",
+      "output": "image",
+      "target": "restored",
+      "input": "image"
+    },
+    {
+      "source": "warped",
+      "output": "image",
+      "target": "restored",
+      "input": "reference"
+    },
+    {
+      "source": "inverse",
+      "output": "displacement",
+      "target": "restored",
+      "input": "displacement"
+    },
+    {
+      "source": "warped_labels",
+      "output": "image",
+      "target": "restored_labels",
+      "input": "image"
+    },
+    {
+      "source": "warped_labels",
+      "output": "image",
+      "target": "restored_labels",
+      "input": "reference"
+    },
+    {
+      "source": "inverse",
+      "output": "displacement",
+      "target": "restored_labels",
+      "input": "displacement"
+    },
+    {
+      "source": "warped_labels",
+      "output": "image",
+      "target": "before",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "before",
+      "input": "reference"
+    },
+    {
+      "source": "restored_labels",
+      "output": "image",
+      "target": "after",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "after",
+      "input": "reference"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "fixed_view_window",
+      "input": "image"
+    },
+    {
+      "source": "fixed_view_window",
+      "output": "image",
+      "target": "fixed_view",
+      "input": "image"
+    },
+    {
+      "source": "warped",
+      "output": "image",
+      "target": "warped_view_window",
+      "input": "image"
+    },
+    {
+      "source": "warped_view_window",
+      "output": "image",
+      "target": "warped_view",
+      "input": "image"
+    },
+    {
+      "source": "restored",
+      "output": "image",
+      "target": "restored_view_window",
+      "input": "image"
+    },
+    {
+      "source": "restored_view_window",
+      "output": "image",
+      "target": "restored_view",
+      "input": "image"
+    },
+    {
+      "source": "inverse",
+      "output": "residual",
+      "target": "residual_view_window",
+      "input": "image"
+    },
+    {
+      "source": "residual_view_window",
+      "output": "image",
+      "target": "residual_view",
+      "input": "image"
+    },
+    {
+      "source": "fixed_view",
+      "output": "image",
+      "target": "before_panel",
+      "input": "image_a"
+    },
+    {
+      "source": "warped_view",
+      "output": "image",
+      "target": "before_panel",
+      "input": "image_b"
+    },
+    {
+      "source": "before_panel",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "restored_view",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}
