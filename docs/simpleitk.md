@@ -279,6 +279,45 @@ for integer labels.
 
 [MRI inverse round trip](<../examples/SimpleITK Tools/inverse_displacement_notebook/README.md>).
 
+## Map physical landmarks through a saved transform
+
+**Voxel index to physical point** converts XY or XYZ voxel indices
+using the supplied image's origin, spacing and direction. **Physical
+point to voxel index** returns continuous indices or nearest voxel
+indices. For nearest conversion, exact half steps round toward the
+higher index. Coordinates outside the image remain available alongside
+the inside flags.
+[SimpleITK image-coordinate API](https://simpleitk.org/doxygen/latest/html/classitk_1_1simple_1_1Image.html).
+
+Connect matching **Fixed** and **Moving** images and an affine, B-spline
+or composite **Record** to **Map medical physical points**. Supply
+physical rows or a coordinate document in the source frame. Use
+consistent frame names across blocks that intentionally share a
+physical space. A blank frame name scopes the coordinates to the
+supplied image. The mapper verifies both saved grids, checks matching
+source tickets when available, attaches the destination ticket and
+reports points outside either grid. **Moving to fixed** is available
+for invertible affine-only records.
+
+## Review a medical volume plane
+
+**Review a medical volume plane** samples XY, XZ, YZ or an oblique
+plane from a native scalar 3D image. Set the **Center**, plane
+dimensions and pixel spacing in physical units. The raw **Image**
+preserves sampled intensities. **Preview** uses the display window and
+can tint a label from a co-registered integer volume. Wired physical
+landmarks appear as cyan graphics only when they project inside the
+preview and fall within **Point tolerance** of its plane.
+
+Wire **Preview** and **Result graphics** from the same plane to
+**Overlay result graphics** to compose a downstream annotated image.
+Enable result graphics for the plane when using Balanced profile.
+Run in **Debug** before opening **Review linked volume slices** so
+the review window can use the captured image, points and label volume
+from the completed execution.
+
+[Composite MRI landmark example](<../examples/SimpleITK Tools/composite_transform_notebook/README.md#review-physical-landmarks>).
+
 ## Compare medical label boundaries
 
 **Compare medical label boundaries** evaluates registered scalar label

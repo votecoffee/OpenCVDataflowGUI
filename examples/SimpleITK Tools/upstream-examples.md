@@ -25,6 +25,7 @@ fit a saved graph.
 | ImageRegistrationMethodBSpline1 | [Known MRI deformation](bspline_notebook/README.md) fits a B-spline to MRI intensities, tests expert-label replay and maps the determinant over the fixed grid. |
 | Inverse displacement fields | [MRI round trip](inverse_displacement_notebook/README.md) verifies a reverse field voxel by voxel on an explicit target grid. See also [SimpleITK 2.5.7's native inverse filter](https://simpleitk.org/doxygen/v2_5/html/classitk_1_1simple_1_1InvertDisplacementFieldImageFilter.html). |
 | Composite transforms | [MRI fitting and replay](composite_transform_notebook/README.md) applies a saved B-spline and translation in one resampling pass per volume. |
+| Physical landmarks and transforms | [MRI landmark replay](composite_transform_notebook/README.md#review-physical-landmarks) maps fixed voxel centers into a moving volume and filters markers by distance to the review plane. |
 | Demons registration, notebook 66 and official Examples 1/2 | [Known MRI deformation](demons_notebook/README.md) compares label overlap and physical landmark error, with a coarse-to-fine fit and reusable displacement field. |
 
 Follow the [SimpleITK Tools gallery](README.md) for the projects available in

@@ -1,0 +1,743 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Map physical landmarks through a saved MRI transform",
+      "description": "MRI and expert labels from MSD Task04 Hippocampus case 001 (CC BY-SA 4.0), Vanderbilt University Medical Center and the MSD contributors. The example adds a controlled synthetic deformation and translation.",
+      "parameters": {},
+      "position": [
+        0,
+        -390
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed",
+      "type": "input.simpleitk",
+      "name": "Original MRI \u00b7 case 001",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/images/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "known",
+      "type": "input.simpleitk",
+      "name": "Known local deformation",
+      "parameters": {
+        "path": "../bspline_notebook/known_displacement.mha",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        280
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "truth",
+      "type": "input.simpleitk",
+      "name": "Original expert labels",
+      "parameters": {
+        "path": "../assets/msd_hippocampus/labels/hippocampus_001.nii.gz",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        590
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "local_image",
+      "type": "sitk.resample",
+      "name": "Apply the known local warp",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "float32",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        335,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "global_image",
+      "type": "sitk.resample",
+      "name": "Add the known global translation",
+      "parameters": {
+        "interpolation": "linear",
+        "output_type": "float32",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1,
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            1,
+            0,
+            -3
+          ],
+          [
+            0,
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "resampling_settings": "block"
+      },
+      "position": [
+        670,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "local_labels",
+      "type": "sitk.resample",
+      "name": "Apply the known local warp",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [],
+        "resampling_settings": "block"
+      },
+      "position": [
+        335,
+        590
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "displacement"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "global_labels",
+      "type": "sitk.resample",
+      "name": "Add the known global translation",
+      "parameters": {
+        "interpolation": "nearest",
+        "output_type": "source",
+        "outside": "constant",
+        "outside_value": 0.0,
+        "output_to_input": [
+          [
+            1,
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            1,
+            0,
+            -3
+          ],
+          [
+            0,
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        "resampling_settings": "block"
+      },
+      "position": [
+        670,
+        590
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "load_chain",
+      "type": "sitk.load_transform",
+      "name": "Load the verified transform",
+      "parameters": {
+        "path": "hippocampus_001.composite.transform.json",
+        "expected_sha256": "e97421a4905f02f2e6b8df7ebd6578b45b032b97e33d66049891bfdb84ccb225"
+      },
+      "position": [
+        670,
+        290
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "record",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed_points",
+      "type": "sitk.index_to_physical",
+      "name": "Convert four expert-label voxel indices",
+      "parameters": {
+        "rows": [
+          [
+            11,
+            31,
+            14
+          ],
+          [
+            19,
+            34,
+            14
+          ],
+          [
+            25,
+            40,
+            14
+          ],
+          [
+            12,
+            31,
+            11
+          ]
+        ],
+        "frame_id": "fixed-mri",
+        "fail_if_outside": true
+      },
+      "position": [
+        335,
+        -380
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside_count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "mapping",
+      "type": "sitk.map_points",
+      "name": "Map fixed landmarks to moving MRI",
+      "parameters": {
+        "direction": "fixed_to_moving",
+        "rows": [],
+        "fixed_frame_id": "fixed-mri",
+        "moving_frame_id": "moving-mri",
+        "input_alignment": "same_ticket",
+        "fail_if_outside": true
+      },
+      "position": [
+        1005,
+        290
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "fixed",
+        "moving",
+        "record",
+        "points"
+      ],
+      "exposed_outputs": [
+        "points",
+        "inside",
+        "info"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "moving_indices",
+      "type": "sitk.physical_to_index",
+      "name": "Report moving voxel positions",
+      "parameters": {
+        "rows": [],
+        "frame_id": "moving-mri",
+        "fail_if_outside": true,
+        "index_mode": "continuous"
+      },
+      "position": [
+        1340,
+        630
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "coordinates"
+      ],
+      "exposed_outputs": [
+        "coordinates",
+        "inside_count"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed_view",
+      "type": "sitk.review_plane",
+      "name": "Fixed MRI and expert label",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          15
+        ],
+        "frame_id": "fixed-mri",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10.0,
+        "window_upper": 110.0,
+        "label": 1,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        1340,
+        -390
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "plane",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview",
+      "graphics_mode": "on"
+    },
+    {
+      "id": "fixed_view_overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Draw the landmarks on the preview",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1675,
+        -390
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "moving_view",
+      "type": "sitk.review_plane",
+      "name": "Moving MRI and mapped landmarks",
+      "parameters": {
+        "orientation": "xy",
+        "oblique_axes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "center_xyz": [
+          -18,
+          -26,
+          14
+        ],
+        "frame_id": "moving-mri",
+        "width": 35,
+        "height": 51,
+        "pixel_spacing": 1.0,
+        "interpolation": "linear",
+        "window": "manual",
+        "window_lower": 10.0,
+        "window_upper": 110.0,
+        "label": 1,
+        "label_opacity": 0.45,
+        "point_tolerance": 0.5
+      },
+      "position": [
+        1340,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "labels",
+        "points"
+      ],
+      "exposed_outputs": [
+        "preview",
+        "plane",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "preview",
+      "graphics_mode": "on"
+    },
+    {
+      "id": "moving_view_overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Draw the landmarks on the preview",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1675,
+        -30
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "comparison",
+      "type": "cv.join_images",
+      "name": "Compare fixed and moving landmarks",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 3,
+        "fill_value": 0.0
+      },
+      "position": [
+        2010,
+        -210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show both landmark overlays in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2345,
+        -210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "local_image",
+      "input": "image"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "local_image",
+      "input": "reference"
+    },
+    {
+      "source": "known",
+      "output": "image",
+      "target": "local_image",
+      "input": "displacement"
+    },
+    {
+      "source": "local_image",
+      "output": "image",
+      "target": "global_image",
+      "input": "image"
+    },
+    {
+      "source": "local_image",
+      "output": "image",
+      "target": "global_image",
+      "input": "reference"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "local_labels",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "local_labels",
+      "input": "reference"
+    },
+    {
+      "source": "known",
+      "output": "image",
+      "target": "local_labels",
+      "input": "displacement"
+    },
+    {
+      "source": "local_labels",
+      "output": "image",
+      "target": "global_labels",
+      "input": "image"
+    },
+    {
+      "source": "local_labels",
+      "output": "image",
+      "target": "global_labels",
+      "input": "reference"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "fixed_points",
+      "input": "image"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "mapping",
+      "input": "fixed"
+    },
+    {
+      "source": "global_image",
+      "output": "image",
+      "target": "mapping",
+      "input": "moving"
+    },
+    {
+      "source": "load_chain",
+      "output": "record",
+      "target": "mapping",
+      "input": "record"
+    },
+    {
+      "source": "fixed_points",
+      "output": "coordinates",
+      "target": "mapping",
+      "input": "points"
+    },
+    {
+      "source": "global_image",
+      "output": "image",
+      "target": "moving_indices",
+      "input": "image"
+    },
+    {
+      "source": "mapping",
+      "output": "points",
+      "target": "moving_indices",
+      "input": "coordinates"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "fixed_view",
+      "input": "image"
+    },
+    {
+      "source": "truth",
+      "output": "image",
+      "target": "fixed_view",
+      "input": "labels"
+    },
+    {
+      "source": "fixed_points",
+      "output": "coordinates",
+      "target": "fixed_view",
+      "input": "points"
+    },
+    {
+      "source": "fixed_view",
+      "output": "preview",
+      "target": "fixed_view_overlay",
+      "input": "image"
+    },
+    {
+      "source": "fixed_view",
+      "output": "result_graphics",
+      "target": "fixed_view_overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "global_image",
+      "output": "image",
+      "target": "moving_view",
+      "input": "image"
+    },
+    {
+      "source": "global_labels",
+      "output": "image",
+      "target": "moving_view",
+      "input": "labels"
+    },
+    {
+      "source": "mapping",
+      "output": "points",
+      "target": "moving_view",
+      "input": "points"
+    },
+    {
+      "source": "moving_view",
+      "output": "preview",
+      "target": "moving_view_overlay",
+      "input": "image"
+    },
+    {
+      "source": "moving_view",
+      "output": "result_graphics",
+      "target": "moving_view_overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "fixed_view_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_a"
+    },
+    {
+      "source": "moving_view_overlay",
+      "output": "image",
+      "target": "comparison",
+      "input": "image_b"
+    },
+    {
+      "source": "comparison",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

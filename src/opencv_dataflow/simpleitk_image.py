@@ -23,6 +23,17 @@ META_MODEL = "simpleitk_metadata_v1"
 BRIDGE_MODEL = "simpleitk_bridge_v1"
 
 
+def transform_medical_rows(transform, points):
+    converted = np.array([transform(row.tolist()) for row in points]).reshape(points.shape)
+    if not np.isfinite(converted).all():
+        raise ValidationError("Coordinate transform exceeded the finite numeric range")
+    return converted
+
+
+def inside_medical_grid(indices, size):
+    return np.all((indices >= -0.5) & (indices < np.asarray(size) - 0.5), axis=1)
+
+
 def sitk_module():
     try:
         import SimpleITK
@@ -214,6 +225,29 @@ def require_medical(value):
         raise ValidationError("Use OpenCV to SimpleITK to supply a medical image")
     value.__post_init__()
     return value.image
+
+
+def medical_display(samples, window=None):
+    """Scale finite intensities for review, with an optional explicit raw-value window."""
+    samples = np.asarray(samples, np.float64)
+    finite = np.isfinite(samples)
+    preview = np.zeros(samples.shape, dtype=np.uint8)
+    if not finite.any():
+        return preview
+    valid = samples[finite]
+    low, high = window if window is not None else (float(valid.min()), float(valid.max()))
+    if low == high:
+        preview[finite] = 255 if high > 0 else 0
+    else:
+        clipped = np.clip(valid, low, high)
+        if math.isfinite(high - low):
+            display = (clipped - low) / (high - low)
+        else:
+            magnitude = max(abs(low), abs(high))
+            low, high = low / magnitude, high / magnitude
+            display = (clipped / magnitude - low) / (high - low)
+        preview[finite] = np.rint(display * 255).astype(np.uint8)
+    return preview
 
 
 def to_opencv(value, *, axis="z", index=0, component_mode="scalar_only", component=0):

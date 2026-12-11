@@ -14346,6 +14346,22 @@ Input `potential` — Optional same-grid potential in [0, 1]. Values near zero s
 | `max_rms_error` | `0.01` | Value must be a finite number at least 0. Stop early when the RMS change of the evolving field is small enough. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
 
+## Voxel index to physical point (`sitk.index_to_physical`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk), `coordinates` (data, optional).
+
+Input `image` — Native reference image supplying the physical grid.
+
+Input `coordinates` — Wired coordinate rows or a SimpleITK coordinate document. Overrides rows.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `rows` | `[]` | XY or XYZ coordinate rows to use when the Coordinates input is unwired. |
+| `frame_id` | `""` | Shared physical frame name. Blank scopes coordinates to the supplied image. |
+| `fail_if_outside` | `false` | Fail if any point is outside the image footprint. Still report it. |
+
 ## Reinsert processed medical slice (`sitk.insert_slice`)
 
 Image processing / Converters
@@ -14442,6 +14458,29 @@ Input / Geometry
 | `path` | `""` | Transform JSON file. Save As copies a project-contained relative record. |
 | `expected_sha256` | `""` | Optional exact lowercase SHA-256 of the JSON file. |
 
+## Map medical physical points (`sitk.map_points`)
+
+Image processing / Geometry
+
+Inputs: `fixed` (sitk), `moving` (sitk), `record` (data), `points` (data, optional).
+
+Input `fixed` — Image on the transform's exact saved fixed grid.
+
+Input `moving` — Image on the transform's exact saved moving grid.
+
+Input `record` — Verified affine, B-spline or composite transform record.
+
+Input `points` — Raw physical rows or a coordinate document tagged for the source image.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `direction` | `"fixed_to_moving"` | `fixed_to_moving`, `moving_to_fixed` Use the saved point mapping or invert an affine-only record. |
+| `rows` | `[]` | Physical coordinates on the source side when Points is unwired. |
+| `fixed_frame_id` | `""` | Blank scopes fixed coordinates to the supplied fixed image. |
+| `moving_frame_id` | `""` | Blank scopes moving coordinates to the supplied moving image. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Compare point and source-image tickets when both are present. |
+| `fail_if_outside` | `true` | Flag points outside either endpoint grid. Coordinates stay available. |
+
 ## Measure a medical sphere (`sitk.measure_sphere`)
 
 Image processing / Measurements
@@ -14514,6 +14553,23 @@ Inputs: `image` (sitk), `mask` (sitk, optional).
 | `return_bin_midpoint` | `true` |  |
 | `mask_value` | `1` | Value must be a whole number between 0 and 255. Only this uint8 mask label contributes to the histogram. |
 | `mask_output` | `true` | When a mask is supplied, zero output outside its selection. |
+
+## Physical point to voxel index (`sitk.physical_to_index`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk), `coordinates` (data, optional).
+
+Input `image` — Native reference image supplying the physical grid.
+
+Input `coordinates` — Wired coordinate rows or a SimpleITK coordinate document. Overrides rows.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `rows` | `[]` | XY or XYZ coordinate rows to use when the Coordinates input is unwired. |
+| `frame_id` | `""` | Shared physical frame name. Blank scopes coordinates to the supplied image. |
+| `fail_if_outside` | `false` | Fail if any point is outside the image footprint. Still report it. |
+| `index_mode` | `"continuous"` | `continuous`, `nearest` Return subvoxel indices or round to the nearest voxel with ties toward +∞. |
 
 ## Read medical metadata (`sitk.read_metadata`)
 
@@ -14852,6 +14908,35 @@ Input `displacement` — Physical fixed-to-moving vectors on the exact reference
 | `outside_value` | `0.0` | Value must be a finite number. Constant background in output sample units. |
 | `output_to_input` | `[]` | Homogeneous affine matrix from reference physical coordinates to moving image physical coordinates, or a transform record. Empty uses identity. |
 | `resampling_settings` | `"block"` | `block`, `record` Use these parameters or replay the intensity settings in a record. |
+
+## Review a medical volume plane (`sitk.review_plane`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk), `center` (data, optional), `labels` (sitk, optional), `points` (data, optional).
+
+Input `center` — One physical XYZ row or a one-point medical coordinate document.
+
+Input `labels` — Optional scalar integer labels on the same physical grid as the volume.
+
+Input `points` — Physical XYZ rows or a coordinate document in the reviewed volume's frame.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `orientation` | `"xy"` | `xy`, `xz`, `yz`, `oblique` XY, XZ or YZ follows the native voxel axes. Oblique uses physical axes. |
+| `oblique_axes` | `[[1, 0, 0], [0, 1, 0]]` | Perpendicular XYZ directions for increasing columns and rows. |
+| `center_xyz` | `[]` | Physical XYZ center. Empty uses the volume center. A wired center wins. |
+| `frame_id` | `""` | Physical frame name used to check wired coordinate documents. |
+| `width` | `256` | Value must be a whole number between 1 and 2048. |
+| `height` | `256` | Value must be a whole number between 1 and 2048. |
+| `pixel_spacing` | `1.0` | Value must be a finite number at least 1e-09. Square pixel spacing in the native physical units. |
+| `interpolation` | `"linear"` | `linear`, `nearest` |
+| `window` | `"auto"` | `auto`, `manual` Auto scales the sampled range. Manual uses the lower and upper intensities. |
+| `window_lower` | `0.0` | Value must be a finite number. |
+| `window_upper` | `255.0` | Value must be a finite number. |
+| `label` | `1` | Value must be a whole number between 1 and 65535. Integer value highlighted when a labels volume is wired. |
+| `label_opacity` | `0.45` | Value must be a finite number between 0 and 1. Strength of the amber label tint in the color preview. |
+| `point_tolerance` | `0.5` | Value must be a finite number at least 0. Maximum landmark distance from the plane in physical units. |
 
 ## Save medical transform record (`sitk.save_transform`)
 

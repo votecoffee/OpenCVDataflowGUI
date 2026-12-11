@@ -112,8 +112,11 @@ Reuse existing OpenCV/scikit-image compositions for suitable 2D tasks.
   - [x] [Composite MRI fitting and replay](<../examples/SimpleITK Tools/composite_transform_notebook/README.md>)
     saves a grid-bound B-spline and translation chain, then uses it in a
     single resampling pass per volume.
-- [ ] SI-30: Apply trained transforms to images, labels, physical points and overlays
-  with explicit source/reference frames and interpolation.
+- [x] SI-30: Replay trained transforms on images, labels and physical points.
+  [MRI landmark replay](<../examples/SimpleITK Tools/composite_transform_notebook/README.md#review-physical-landmarks>)
+  verifies fixed/moving frames, grid and ticket checks, subvoxel mapping and
+  plane-aligned overlays. The companion replay graph uses separate intensity
+  and label interpolation.
 - [ ] SI-31: Public multimodal and longitudinal ground-truth/landmark example sets,
   with registration/segmentation evaluation reports.
 - [ ] SI-32: Reusable ToolBlocks for medical batch processing and inspection;
