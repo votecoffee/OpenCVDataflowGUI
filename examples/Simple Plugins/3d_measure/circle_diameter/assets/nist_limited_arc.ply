@@ -1,0 +1,11 @@
+ply
+format binary_little_endian 1.0
+comment dataflow_metadata {"units": "mm", "frame": "rim"}
+element vertex 106
+property float x
+property float y
+property float z
+end_header
+÷DÙ§Ã}ĞçAÁïD¯¶§Ã»ÊçA‚íD–§ÃûúçA•çDšn§Ãñ×çA8âDöK§ÃYÌçAsÛDM)§Ã£©çA¯ÖDS§Ã-øçAÙĞDÉã¦Ã:ºçAÊDzÁ¦Ãò˜çA"ÄDû ¦Ã´çAT½D/}¦ÃÙTçA¸DëZ¦Ã¢WçAª¯D39¦Ã†øæAò¨Dê¦Ã;¶æA~ D'ö¥Ãg›æA«›D¹Ö¥ÃÛæA‘DÚ¯¥ÃŒùåA ‹D—‘¥ÃşåA$„Däq¥Ã{HåAW{D­R¥Ãw­äA@uD.¥ÃœsäAjDØ¥Ãƒ#äAbD-ï¤ÃjãA
+ZD…Ğ¤ÃEäâAbQD2±¤ÃŞ”âAÁHD¤ÃÒ#âA†@Dïu¤Ãö‹áA5DS¤ÃÏ÷àA^,Dş5¤ÃvàAn#D¤Ã¥¦ßAÕD=ú£Ãğ
+ßAWD3Ş£Ã wŞAFDNÁ£Ã¼İA„ıDq££ÃúİAÀğD«…£Ãè$ÜAÃæD`i£Ãç€ÛA*ÜD.P£ÃŞ¥ÚAÓD4£Ã·ÚAÈDR£Ã(!ÙAE¿D•ı¢Ã?ØAÛ²Dä¢Ãcn×Ao¨D§È¢Ã¤vÖAØœD/°¢Ã¥ÕA1‘D$”¢Ã'«ÔA•‡Dè|¢Ã`ŸÓAŞyD÷f¢ÃÌ€ÒA”pDõH¢ÃÈÍÑAøcDŸ5¢Ã»ĞA¯WD¢ÃM¡ÏA	MDí	¢Ã®ÍÎA¼@D&ñ¡Ãã“ÍAZ=DÒ´¡Ãg'ÎA0DÉ¡ÃL	ÍAÇ#DÃˆ¡ÃäËA®Dx¡ÃÃÊAD¿a¡Ã•ÉAµüDHO¡ÃPMÈAÁğDÚ7¡ÃDÇAkåD:$¡Ã+ŞÅA¨×Dß¡ÃíªÄAŸÊDíû Ã’nÃAÕ¾Daî ÃÂA±DXÛ Ãk½ÀAˆ¤DcË Ãrm¿Ay—Dwº ÃÈ¾A~ˆD#© Ã§¼Ag|D ÃŸY»A¯oDØ‹ ÃKë¹Ab`D¨~ Ãó¸AeVDğo Ãøë¶AQGDd Ã°•µA';D‚Y Ã]J´A,DËK ÃEÒ²AÔD¿9 Ã:X±A÷D3 ÃÉ¯A¿D2) Ã%i®A"ùD ÃÎ¬A„éD} ÃfZ«AóÜDy Ã‚Ğ©AoÏDf Ã-C¨A|ÁDşŸÃ¿ƒ¦AÇ´DûóŸÃÔ¥A §DìŸÃ’‹£AîšDåŸÃÂÀ¡AìŒD±ßŸÃ9V A&DÜÙŸÃÎÂA‘qDÒÔŸÃ`A;dD‘ĞŸÃ÷›AªVDÍŸÃdİ™AJD0ÉŸÃnt˜A:DÇŸÃ›–A&.D\ÇŸÃ…ö”AÉ!DÂŸÃáh“A±DÂŸÃ‘‘AED‰ÀŸÃÚAøDS¾ŸÃyFA|ìDZÄŸÃ„ªŒAaßDŸÃŸÃ¾üŠA5ÒDÏÅŸÃš‰AÍÇDÆŸÃZ¤‡A‘·D†ÍŸÃÊÉ…Aí­D"ÏŸÃÀ„AËD®ÎŸÃ’‚AŠ‘DœÖŸÃ+€As…D€ÚŸÃï~A®xDàŸÃ€«zA

@@ -35,6 +35,14 @@
     ],
     "3d_measure": [
       {
+        "folder": "circle_diameter",
+        "projects": [
+          "nist_circle.json",
+          "nist_limited_arc.json",
+          "tilted_rim.json"
+        ]
+      },
+      {
         "folder": "height_map_raster",
         "projects": [
           "ambiguous.json",

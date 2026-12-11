@@ -56,6 +56,7 @@ _PLUGIN_DISPLAY_TITLES = {
     "3d.simple_measure": "Simple3DMeasure",
     "3d.simple_height_volume": "Simple3DMeasure · Height Map Volume",
     "3d.simple_cloud_height_map": "Simple3DMeasure · Cloud to Height Map",
+    "3d.simple_circle_diameter": "Simple3DMeasure · Circle Diameter",
     "3d.simple_bin_picking": "SimpleBinPicking",
     "3d.simple_bin_picking_jaw": "SimpleBinPicking · Jaw clearance",
     "3d.simple_part_instances": "SimpleBinPicking · Part instances",

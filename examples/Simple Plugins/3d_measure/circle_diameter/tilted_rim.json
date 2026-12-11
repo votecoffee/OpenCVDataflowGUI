@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "edge",
+      "type": "input.cloud",
+      "name": "Load isolated rim points",
+      "parameters": {
+        "path": "assets/tilted_rim.ply",
+        "units": "mm",
+        "frame": "rim"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    },
+    {
+      "id": "circle",
+      "type": "3d.simple_circle_diameter",
+      "name": "Measure circle diameter",
+      "parameters": {
+        "lower_diameter": 23.95,
+        "upper_diameter": 24.05
+      },
+      "position": [
+        335,
+        0
+      ],
+      "exposed_inputs": [
+        "edge"
+      ],
+      "exposed_outputs": [
+        "diameter",
+        "report",
+        "surface",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface"
+    }
+  ],
+  "connections": [
+    {
+      "source": "edge",
+      "output": "cloud",
+      "target": "circle",
+      "input": "edge"
+    }
+  ]
+}

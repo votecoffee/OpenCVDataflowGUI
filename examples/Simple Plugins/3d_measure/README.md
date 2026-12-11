@@ -6,6 +6,7 @@ project JSON files directly; testing and development material is in `dev`.
 
 | Example folder | Start here |
 | --- | --- |
+| [circle_diameter](<circle_diameter/README.md>) | [tilted_rim.json](<circle_diameter/tilted_rim.json>) |
 | [generated_good](<generated_good/README.md>) | [project.json](<generated_good/project.json>) |
 | [height_map_raster](<height_map_raster/README.md>) | [complete.json](<height_map_raster/complete.json>) · [T-LESS capture](<height_map_raster/tless_coverage.json>) |
 | [height_map_volume](<height_map_volume/README.md>) | [complete.json](<height_map_volume/complete.json>) |

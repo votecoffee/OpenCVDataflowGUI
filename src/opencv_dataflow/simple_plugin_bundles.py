@@ -21,8 +21,8 @@ BUNDLES = {
         "cfd92a68c7e19eaf3f114e9e40d551a4c18a66fe963d9de683a43215e6d09799",
     ),
     "opencv_simple_3d_measure": (
-        "opencv_simple_3d_measure-0.1.0.dev23-py3-none-any.whl",
-        "55f3a6d9fbd2f8e7f1fda2d01153bf436aebe8412a7a4a618cb542d0d82bd7e3",
+        "opencv_simple_3d_measure-0.1.0.dev24-py3-none-any.whl",
+        "ebeee06fea3d52a714f813ad6ce768492fd5e7d04cfeb21b123344ba84c7937c",
     ),
     "opencv_simple_bead_dispense": (
         "opencv_simple_bead_dispense-0.1.0.dev6-py3-none-any.whl",
