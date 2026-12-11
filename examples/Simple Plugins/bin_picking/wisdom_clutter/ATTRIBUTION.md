@@ -1,0 +1,21 @@
+# WISDOM-Real source material
+
+Michael Danielczuk, Matthew Matl, Saurabh Gupta, Andrew Li, Andrew Lee,
+Jeffrey Mahler, and Ken Goldberg. *Segmenting Unknown 3D Objects from Real
+Depth Images Using Mask R-CNN Trained on Synthetic Data*, ICRA 2019.
+[Paper](https://goldberg.berkeley.edu/pubs/depth-segmentation-icra-2019.pdf)
+
+The Regents of the University of California, Berkeley, *Warehouse Instance
+Segmentation Dataset for Object Manipulation (WISDOM)*, 2018 real captures.
+The publisher releases the images and annotations under CC BY 4.0.
+[Dataset and license declaration](https://sites.google.com/view/wisdom-dataset/dataset_links) ·
+[CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/)
+
+The project uses selected frames from `wisdom-real-full.rar`. Color and
+visible-instance annotations come from the publisher. The raw axial depth in
+meters is converted to a 16-bit image in 0.05 mm increments. Missing returns
+remain zero. Target-only selection images retain the original target ID and
+set other labels to zero, while the depth image remains intact. The authored
+bin teaching, overlays, and geometric decisions are derived from these
+inputs. See `evidence.json` for the capture, member paths, original SHA-256
+values, and taught floor and bounds.

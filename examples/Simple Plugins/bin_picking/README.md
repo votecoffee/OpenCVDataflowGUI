@@ -17,6 +17,7 @@ project JSON files directly; testing and development material is in `dev`.
 | [suction_tless](<suction_tless/README.md>) | [project.json](<suction_tless/project.json>) |
 | [tless_mesh_grid](<tless_mesh_grid/README.md>) | [project.json](<tless_mesh_grid/project.json>) |
 | [training](<training/README.md>) | [jaw_clear_trained.json](<training/jaw_clear_trained.json>), [jaw_real13_trained.json](<training/jaw_real13_trained.json>) |
+| [Pick selectively from a crowded real tote](<wisdom_clutter/README.md>) | [Highest eligible](<wisdom_clutter/clear_packed_tote.json>) · [Request a partly covered package](<wisdom_clutter/pick_covered_package.json>) · [Hold on an obstructed target](<wisdom_clutter/hold_occluded_target.json>) |
 
 Use the block's Configuration popup to inspect or edit retained training. In
 `training`, prefer a `*_trained.json` project when you want the finished staged setup.

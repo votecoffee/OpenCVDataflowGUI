@@ -222,6 +222,15 @@
           "suction_real13.json",
           "suction_real13_trained.json"
         ]
+      },
+      {
+        "folder": "wisdom_clutter",
+        "projects": [
+          "allow_other_instances.json",
+          "clear_packed_tote.json",
+          "hold_occluded_target.json",
+          "pick_covered_package.json"
+        ]
       }
     ],
     "deflectometry": [

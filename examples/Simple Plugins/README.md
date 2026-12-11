@@ -9,7 +9,7 @@ is needed in the current app.
 | [Simple3DLocate](3d_locate/README.md) | `cad_surface`, `generated_surface`, `tless_depth_verified`, `tless_match`, `tless_no_match` |
 | [Simple3DMeasure](3d_measure/README.md) | `generated_good`, `inspection`, `missing_line_target`, `tless_flatness`, `tless_line`, `tless_plane`, `training` |
 | [SimpleBeadDispense](bead_dispense/README.md) | `level_dogleg`, `inclined_perimeter` |
-| [SimpleBinPicking](bin_picking/README.md) | `bin_to_grid`, `inspection`, `jaw_clear`, `jaw_obstacle`, `nist_fastener_bin`, `packed_bin`, `pregrasp_screen`, `suction_generated`, `suction_tless`, `tless_mesh_grid`, `training` |
+| [SimpleBinPicking](bin_picking/README.md) | `bin_to_grid`, `inspection`, `jaw_clear`, `jaw_obstacle`, `nist_fastener_bin`, `packed_bin`, `pregrasp_screen`, `suction_generated`, `suction_tless`, `tless_mesh_grid`, `training`, `wisdom_clutter` |
 | [SimpleDeflectometry](deflectometry/README.md) | `inspection` |
 | [SimpleFoundationPose](foundation_pose/README.md) | `held_out_frame13`, `wrong_object` |
 | [SimpleFringeScan](fringe_scan/README.md) | `inspection` |
