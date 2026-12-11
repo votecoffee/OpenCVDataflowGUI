@@ -133,8 +133,10 @@ datum error falls from 3.55 to 0.45 source pixels and the fit score rises
 from 0.605 to 0.829. Close the trial, select **Capture 1**, and reopen
 **Trial on separate images…** to compare a replacement. The +34° image,
 expected datum and tolerance are already loaded. Select **Run comparison**.
-Both choices give about 0.45 source pixels of datum error on this view.
-To keep the added view, close the trial, choose **Add to draft** and
+Close the trial to compare both rows in **Validation**. Each passes 1 of 1
+labeled images with about 0.45 source pixels of datum error. Hover over
+either summary to see the current model's result.
+To keep the added view, choose **Add to draft** and
 **Add capture**, clear **Seed**, then select **Learn parallax**. The final
 **Compare on separate images…** opens with the same validation inputs.
 
