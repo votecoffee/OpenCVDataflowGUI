@@ -291,6 +291,8 @@ from sparse coordinates and exposes vote counts for collection sorting.
 [Hough polar lines](<../examples/opencv tools/hough_polar_lines/README.md>) supports binary
 and intensity-weighted raster voting with masks and regions.
 [Fast line detection](<../examples/opencv tools/fast_line_detection/README.md>) emits directed segments and sortable geometry from intensity images or precomputed edge maps.
+[DAISY descriptors](<../examples/opencv tools/daisy_descriptors/README.md>) sample
+local gradient histograms on a grid or at wired keypoints for L2 matching.
 [Clip line segments](<../examples/custom tools/clip_line_segments/README.md>) trims measured
 lines to image or rectangular region bounds and measures the visible span.
 [Hough circle collections](<../examples/opencv tools/hough_circle_collections/README.md>) expose

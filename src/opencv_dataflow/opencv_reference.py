@@ -457,6 +457,7 @@ BINDINGS = {
     "inspect.hough_point_lines": "HoughLinesPointSet",
     "inspect.hough_polar_lines": "HoughLinesWithAccumulator",
     "inspect.fast_line_segments": "ximgproc.createFastLineDetector ximgproc.FastLineDetector.detect",
+    "inspect.daisy_descriptor": "xfeatures2d.DAISY_create",
     "inspect.freak_descriptor": "xfeatures2d.FREAK_create",
     "inspect.kaze": "xfeatures2d.KAZE_create",
     "inspect.kmeans_image": "kmeans",

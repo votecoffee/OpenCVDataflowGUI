@@ -40,6 +40,8 @@ and four passes on a textured plate with a cutout.
 
 [Compact binary descriptors](compact_binary_descriptors/README.md) compare BRIEF and FREAK against a known translation.
 
+[DAISY descriptors](daisy_descriptors/README.md) match two regular grids against a known translation and verify every pair.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 
