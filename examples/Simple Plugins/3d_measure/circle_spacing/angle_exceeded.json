@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "datum",
+      "type": "input.cloud",
+      "name": "Selected datum rim",
+      "parameters": {
+        "path": "assets/analytic_a.ply",
+        "units": "mm",
+        "frame": "rim_fixture"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "cloud"
+      ]
+    },
+    {
+      "id": "other",
+      "type": "input.cloud",
+      "name": "Selected other rim",
+      "parameters": {
+        "path": "assets/analytic_b.ply",
+        "units": "mm",
+        "frame": "rim_fixture"
+      },
+      "position": [
+        0,
+        250
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud",
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "cloud"
+      ]
+    },
+    {
+      "id": "measure",
+      "type": "3d.simple_circle_spacing",
+      "name": "Measure rim center spacing",
+      "parameters": {
+        "lower_spacing": 39.9,
+        "upper_spacing": 40.1,
+        "maximum_height_offset": 3.2,
+        "maximum_plane_angle": 7.0
+      },
+      "position": [
+        400,
+        0
+      ],
+      "thumbnail": true,
+      "node_size": "large",
+      "preview_output": "surface",
+      "exposed_inputs": [
+        "datum",
+        "other"
+      ],
+      "exposed_outputs": [
+        "spacing",
+        "distance",
+        "height_offset",
+        "plane_angle",
+        "report",
+        "surface",
+        "summary"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "source": "datum",
+      "output": "cloud",
+      "target": "measure",
+      "input": "datum"
+    },
+    {
+      "source": "other",
+      "output": "cloud",
+      "target": "measure",
+      "input": "other"
+    }
+  ]
+}

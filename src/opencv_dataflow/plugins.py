@@ -24,6 +24,7 @@ REFERENCE_INSPECT_TYPES = ("inspect.simple_reference",)
 LOCATE_3D_TYPES = ("3d.simple_locate",)
 MEASURE_3D_TYPES = (
     "3d.simple_measure", "3d.simple_height_volume", "3d.simple_cloud_height_map", "3d.simple_circle_diameter",
+    "3d.simple_circle_spacing",
 )
 BIN_PICKING_TYPES = ("3d.simple_bin_picking",)
 

@@ -9,7 +9,7 @@ are distributed separately. SimpleClassify is integrated directly in the host.
 | [opencv_defect_segmentation-0.1.0.dev14-py3-none-any.whl](opencv_defect_segmentation-0.1.0.dev14-py3-none-any.whl) | `c5446a1ce958619858db7d0ae5ca828f340bd647a1e70a4fae0a3f7866b0e73a` |
 | [opencv_geometric_pattern_match-0.1.0.dev48-py3-none-any.whl](opencv_geometric_pattern_match-0.1.0.dev48-py3-none-any.whl) | `1a09c03e373678f4f55a05effddd2b88a712c6452a15fe1ff1c08d5e2f69c0d8` |
 | [opencv_simple_3d_locate-0.1.0.dev35-py3-none-any.whl](opencv_simple_3d_locate-0.1.0.dev35-py3-none-any.whl) | `cfd92a68c7e19eaf3f114e9e40d551a4c18a66fe963d9de683a43215e6d09799` |
-| [opencv_simple_3d_measure-0.1.0.dev24-py3-none-any.whl](opencv_simple_3d_measure-0.1.0.dev24-py3-none-any.whl) | `ebeee06fea3d52a714f813ad6ce768492fd5e7d04cfeb21b123344ba84c7937c` |
+| [opencv_simple_3d_measure-0.1.0.dev25-py3-none-any.whl](opencv_simple_3d_measure-0.1.0.dev25-py3-none-any.whl) | `846f7c35d03f0b18d337ef5bea992ec59a6e1aaf5555570998602a9408ca1a97` |
 | [opencv_simple_bead_dispense-0.1.0.dev6-py3-none-any.whl](opencv_simple_bead_dispense-0.1.0.dev6-py3-none-any.whl) | `facca2aa6e2d4d3d175be48caae8ef4912bab15fe690d4ad3ab5a2ccacf133ee` |
 | [opencv_simple_bin_picking-0.1.0.dev27-py3-none-any.whl](opencv_simple_bin_picking-0.1.0.dev27-py3-none-any.whl) | `b1825551022369562c8ee049a2ed1e6a77a061bd6484739c4bcb99320f70ff68` |
 | [opencv_simple_deflectometry-0.1.0.dev22-py3-none-any.whl](opencv_simple_deflectometry-0.1.0.dev22-py3-none-any.whl) | `be02e7ebdc88c958b362a7985a39c4e145ade1596d7a875a47cbb6f35088a50e` |

@@ -35,6 +35,13 @@
     ],
     "3d_measure": [
       {
+        "folder": "circle_spacing",
+        "projects": [
+          "angle_exceeded.json",          "nist_pair.json",
+          "nist_short_arc.json",          "tilted_rims.json"
+        ]
+      },
+      {
         "folder": "circle_diameter",
         "projects": [
           "nist_circle.json",
