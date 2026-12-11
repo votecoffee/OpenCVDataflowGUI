@@ -35,7 +35,8 @@ sweep request and outputs a part-by-grasp matrix with candidate IDs.
 Set **detail_candidate** to an ID to publish its collision witnesses, coverage
 chart and Flyaround evidence from that batch.
 For an already completed Debug run, open **Browse completed jaw batch…**
-to filter by outcome, find a candidate and inspect its recorded coverage.
+to filter by outcome and inspect a candidate's coverage or its retained
+collision pixels and calibrated depth values.
 
 Open a project below with **File → Open**, then use **Run once**. The app loads
 the required Simple Plugin automatically. Each listed folder contains runnable
