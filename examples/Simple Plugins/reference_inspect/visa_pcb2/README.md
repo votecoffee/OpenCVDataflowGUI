@@ -39,6 +39,14 @@ Run a frame, open **Train reference inspection…**, and choose
 Review differences before changing the good training set. Keep the held-out
 images out of training; use an additional validation split for adjustments.
 
+## Check a training sample
+
+With dev24 or later, select the second retained image in the trainer and choose
+**Check selected sample…**. It passes when all eight images contribute to
+training. The same image has 7,675 flagged pixels after the intensity model is
+refitted without it. The image has a publisher normal label. This measures how
+sensitive the current reference is to its sample selection.
+
 ## Rebuild
 
 From the host repository root, download the selected pinned sources and build

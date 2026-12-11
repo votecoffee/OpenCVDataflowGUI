@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load selected training image",
+      "parameters": {
+        "path": "assets/check_bright_patch.png",
+        "path_base": "project",
+        "color_format": "gray"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ]
+    },
+    {
+      "id": "inspection",
+      "type": "inspect.simple_reference",
+      "name": "Open training and check a sample",
+      "parameters": {
+        "recipe_path": "assets/training.sri",
+        "sha256": "e92d3e5b49836c7a1cf03da9d4d427f3b834cfa0f20b32cf66fa296a4e35c713",
+        "render_overlay": true
+      },
+      "position": [
+        405,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "inspection",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "inspection",
+      "input": "image"
+    }
+  ]
+}

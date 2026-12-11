@@ -20,7 +20,7 @@ are distributed separately. SimpleClassify is integrated directly in the host.
 | [opencv_simple_paint-0.1.0.dev5-py3-none-any.whl](opencv_simple_paint-0.1.0.dev5-py3-none-any.whl) | `163eb881bb7d50163d603692e4746a8dd418896fae80d699b80562f07111009a` |
 | [opencv_simple_palletizer-0.1.0.dev7-py3-none-any.whl](opencv_simple_palletizer-0.1.0.dev7-py3-none-any.whl) | `eb989e4d4792864d04af728f99d0e1cc38acafd66867e60ed7e471a3e6c701a3` |
 | [opencv_simple_path_width-0.1.0.dev29-py3-none-any.whl](opencv_simple_path_width-0.1.0.dev29-py3-none-any.whl) | `d2cb05c5c82f535f35072e8838b68f5d47355e7364e85b0e0cf2f99dc038e7d0` |
-| [opencv_simple_reference_inspect-0.1.0.dev23-py3-none-any.whl](opencv_simple_reference_inspect-0.1.0.dev23-py3-none-any.whl) | `150b6fb76df002469608e624787abfa891476ede8c2682173acd4167951acf33` |
+| [opencv_simple_reference_inspect-0.1.0.dev24-py3-none-any.whl](opencv_simple_reference_inspect-0.1.0.dev24-py3-none-any.whl) | `cffed01d6617046bc0679b61eb3d52011997105ea6870bb8b83be3e6384920c1` |
 | [opencv_simple_surface_enhance-0.1.0.dev25-py3-none-any.whl](opencv_simple_surface_enhance-0.1.0.dev25-py3-none-any.whl) | `23932f495e3e2fa0c666177f9de4ea21ec05b0bf9765278e9e8b78c572fdc8e8` |
 | [opencv_simple_weld-0.1.0.dev6-py3-none-any.whl](opencv_simple_weld-0.1.0.dev6-py3-none-any.whl) | `b635ec519f4484a893ed8de8d8e255d5811326611a85b006836eaf6344e0698d` |
 

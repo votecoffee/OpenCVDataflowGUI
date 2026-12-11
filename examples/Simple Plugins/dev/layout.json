@@ -491,6 +491,13 @@
     ],
     "reference_inspect": [
       {
+        "folder": "training_holdout",
+        "projects": [
+          "check_bright_patch.json",
+          "check_nominal.json"
+        ]
+      },
+      {
         "folder": "robust_statistics",
         "projects": [
           "changed.json",
