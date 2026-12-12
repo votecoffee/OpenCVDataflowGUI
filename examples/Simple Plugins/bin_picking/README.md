@@ -28,6 +28,9 @@ The [bin occupancy examples](bin_occupancy/README.md) show how to
 distinguish observed empty, occupied and unknown from measured depth.
 The [bin capture comparisons](bin_capture_change/README.md) show
 lower, retained and unresolved depth on a previously observed part footprint.
+The [six-pick unloading replay](targeted_grid_replay/README.md) pairs that
+local comparison with whole-bin occupancy. Follow three two-high stacks
+through the last placement and inspect the two results side by side.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the

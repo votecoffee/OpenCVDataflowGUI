@@ -310,6 +310,13 @@
           "recorded_final_pick.json",
           "compare_control_views.json"
         ]
+      },
+      {
+        "folder": "targeted_grid_replay",
+        "projects": [
+          "unstack_top_parts.json",
+          "finish_unloading.json"
+        ]
       }
     ],
     "deflectometry": [

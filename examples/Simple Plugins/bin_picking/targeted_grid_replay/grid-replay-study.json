@@ -1,0 +1,788 @@
+{
+  "cases": [
+    {
+      "cell": 1,
+      "folder": "assets/cell-01",
+      "checksum": "15f3f3c840fb381886de6217b7bcb7208d97af1c5d736ee319b9808150b252d0",
+      "part": "part_06",
+      "outcome": "placed",
+      "detached": true,
+      "capture_ids": [
+        "58e72c36-d486-48b4-bc95-ca5bbdf3c639",
+        "7b87aa49-ff6e-44d4-8e80-b3557caeaa4e"
+      ],
+      "stamps_ns": [
+        144667000000,
+        156467000000
+      ],
+      "whole_bin_change": {
+        "state": "unknown",
+        "reason": "mixed_or_unresolved",
+        "target_pixels": 2219,
+        "lower_pixels": 680,
+        "lower_fraction": 0.3064443442992339
+      },
+      "targeted_change": {
+        "model": "simple_bin_capture_change_v1",
+        "state": "lower_surface_observed",
+        "reason": "lower_fraction_met",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "before_depth_sha256": "aa194cb24320beeca553b11568b3a4d71bd1946e6b29a58b1f238523842d0f31",
+        "after_depth_sha256": "24ea307fb791f2e6ddff42cfcc28b54ceeb292ca9c09cf0e028ecc9319541f0b",
+        "target_pixels": 201,
+        "lower_pixels": 201,
+        "retained_pixels": 0,
+        "nearer_pixels": 0,
+        "unresolved_pixels": 0,
+        "lower_fraction": 1.0,
+        "retained_fraction": 0.0,
+        "shared_floor_pixels": 47550,
+        "p95_absolute_floor_shift_mm": 0.0,
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "after_occupancy": {
+        "model": "simple_bin_occupancy_v1",
+        "state": "occupied",
+        "reason": "foreground_present",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "depth_sha256": "24ea307fb791f2e6ddff42cfcc28b54ceeb292ca9c09cf0e028ecc9319541f0b",
+        "minimum_pick_height": 0.005,
+        "floor_within_image": true,
+        "floor_edge_inset_pixels": 1,
+        "floor_pixels": 49769,
+        "verified_floor_pixels": 47702,
+        "missing_floor_pixels": 0,
+        "disagreeing_floor_pixels": 1,
+        "foreground_on_floor_pixels": 2066,
+        "foreground_pixels": 2066,
+        "floor_coverage": 0.9584681227269988,
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "lower_over_remaining_foreground_pixels": 97
+    },
+    {
+      "cell": 2,
+      "folder": "assets/cell-02",
+      "checksum": "18392065a90753775965785172407fbc29a9354eb2693cee29c8003042640caf",
+      "part": "part_04",
+      "outcome": "placed",
+      "detached": true,
+      "capture_ids": [
+        "ddb40094-bba6-439b-a336-3ff5bd63160b",
+        "1ba4fd1f-fff9-4407-afe0-979dd56b04ea"
+      ],
+      "stamps_ns": [
+        157734000000,
+        169600000000
+      ],
+      "whole_bin_change": {
+        "state": "unknown",
+        "reason": "mixed_or_unresolved",
+        "target_pixels": 2066,
+        "lower_pixels": 664,
+        "lower_fraction": 0.3213939980638916
+      },
+      "targeted_change": {
+        "model": "simple_bin_capture_change_v1",
+        "state": "lower_surface_observed",
+        "reason": "lower_fraction_met",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "before_depth_sha256": "25e4e65a8f55be62acd21f617596e1da898f2e918b740afd46679b7701549531",
+        "after_depth_sha256": "41b4ea9f145660e0c9fd87686600524d910e7adec06913941ed3023bc9bd5bf5",
+        "target_pixels": 211,
+        "lower_pixels": 211,
+        "retained_pixels": 0,
+        "nearer_pixels": 0,
+        "unresolved_pixels": 0,
+        "lower_fraction": 1.0,
+        "retained_fraction": 0.0,
+        "shared_floor_pixels": 47702,
+        "p95_absolute_floor_shift_mm": 0.0,
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "after_occupancy": {
+        "model": "simple_bin_occupancy_v1",
+        "state": "occupied",
+        "reason": "foreground_present",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "depth_sha256": "41b4ea9f145660e0c9fd87686600524d910e7adec06913941ed3023bc9bd5bf5",
+        "minimum_pick_height": 0.005,
+        "floor_within_image": true,
+        "floor_edge_inset_pixels": 1,
+        "floor_pixels": 49769,
+        "verified_floor_pixels": 47772,
+        "missing_floor_pixels": 0,
+        "disagreeing_floor_pixels": 1,
+        "foreground_on_floor_pixels": 1996,
+        "foreground_pixels": 1996,
+        "floor_coverage": 0.9598746207478551,
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "lower_over_remaining_foreground_pixels": 143
+    },
+    {
+      "cell": 3,
+      "folder": "assets/cell-03",
+      "checksum": "6cc2ebf82deb30a1da0fd8a7ae3ddb0ee7b9a543033fb8f473743d6ad55c9dfd",
+      "part": "part_02",
+      "outcome": "placed",
+      "detached": true,
+      "capture_ids": [
+        "3071fc99-edc0-4da7-91f9-ead59bfa5a43",
+        "d51f8c5b-36cb-4c1a-8734-48c3beda2f24"
+      ],
+      "stamps_ns": [
+        170800000000,
+        181800000000
+      ],
+      "whole_bin_change": {
+        "state": "unknown",
+        "reason": "mixed_or_unresolved",
+        "target_pixels": 1996,
+        "lower_pixels": 681,
+        "lower_fraction": 0.3411823647294589
+      },
+      "targeted_change": {
+        "model": "simple_bin_capture_change_v1",
+        "state": "lower_surface_observed",
+        "reason": "lower_fraction_met",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "before_depth_sha256": "b453e57954c410a0f746637e692c598c6952c86ec3e2ca548c6faeb59bb9c6a7",
+        "after_depth_sha256": "ac7008cdbc4e0be27c87458b9941288b50b65e43f04a3403d0521120012b4a7c",
+        "target_pixels": 202,
+        "lower_pixels": 202,
+        "retained_pixels": 0,
+        "nearer_pixels": 0,
+        "unresolved_pixels": 0,
+        "lower_fraction": 1.0,
+        "retained_fraction": 0.0,
+        "shared_floor_pixels": 47772,
+        "p95_absolute_floor_shift_mm": 0.0,
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "after_occupancy": {
+        "model": "simple_bin_occupancy_v1",
+        "state": "occupied",
+        "reason": "foreground_present",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "depth_sha256": "ac7008cdbc4e0be27c87458b9941288b50b65e43f04a3403d0521120012b4a7c",
+        "minimum_pick_height": 0.005,
+        "floor_within_image": true,
+        "floor_edge_inset_pixels": 1,
+        "floor_pixels": 49769,
+        "verified_floor_pixels": 47923,
+        "missing_floor_pixels": 0,
+        "disagreeing_floor_pixels": 1,
+        "foreground_on_floor_pixels": 1845,
+        "foreground_pixels": 1845,
+        "floor_coverage": 0.962908637907131,
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "lower_over_remaining_foreground_pixels": 99
+    },
+    {
+      "cell": 4,
+      "folder": "assets/cell-04",
+      "checksum": "98ead7eb05f0d44f99ec3cc34b3b2fb0e5f7278e442954836d2f96b59c06c3e5",
+      "part": "part_03",
+      "outcome": "placed",
+      "detached": true,
+      "capture_ids": [
+        "9f012397-e9f2-4997-911f-18e592255e29",
+        "96efe30e-8b2e-4e3b-b1b0-b7762280390c"
+      ],
+      "stamps_ns": [
+        182934000000,
+        194067000000
+      ],
+      "whole_bin_change": {
+        "state": "unknown",
+        "reason": "mixed_or_unresolved",
+        "target_pixels": 1845,
+        "lower_pixels": 599,
+        "lower_fraction": 0.32466124661246615
+      },
+      "targeted_change": {
+        "model": "simple_bin_capture_change_v1",
+        "state": "lower_surface_observed",
+        "reason": "lower_fraction_met",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "before_depth_sha256": "79b5819c5aed1f32ee662976e3bdfea5435d9a151691e3a64903c84f1d6aead0",
+        "after_depth_sha256": "1805b947daf1945548bdc8cabac234f277827ef0173a171952c8e4008ac7265f",
+        "target_pixels": 176,
+        "lower_pixels": 176,
+        "retained_pixels": 0,
+        "nearer_pixels": 0,
+        "unresolved_pixels": 0,
+        "lower_fraction": 1.0,
+        "retained_fraction": 0.0,
+        "shared_floor_pixels": 47923,
+        "p95_absolute_floor_shift_mm": 0.0,
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "after_occupancy": {
+        "model": "simple_bin_occupancy_v1",
+        "state": "occupied",
+        "reason": "foreground_present",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "depth_sha256": "1805b947daf1945548bdc8cabac234f277827ef0173a171952c8e4008ac7265f",
+        "minimum_pick_height": 0.005,
+        "floor_within_image": true,
+        "floor_edge_inset_pixels": 1,
+        "floor_pixels": 49769,
+        "verified_floor_pixels": 48522,
+        "missing_floor_pixels": 0,
+        "disagreeing_floor_pixels": 1,
+        "foreground_on_floor_pixels": 1246,
+        "foreground_pixels": 1246,
+        "floor_coverage": 0.9749442423998875,
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "lower_over_remaining_foreground_pixels": 0
+    },
+    {
+      "cell": 5,
+      "folder": "assets/cell-05",
+      "checksum": "49a73bf2ba8361378e137b686750a4e8c792c92675ad1263c922ed6f52f84f85",
+      "part": "part_01",
+      "outcome": "placed",
+      "detached": true,
+      "capture_ids": [
+        "130c6c8b-a893-4125-a53f-6ce3181ed47c",
+        "9f1a609e-3ca9-4443-a675-f7f539f44e07"
+      ],
+      "stamps_ns": [
+        195267000000,
+        206800000000
+      ],
+      "whole_bin_change": {
+        "state": "unknown",
+        "reason": "mixed_or_unresolved",
+        "target_pixels": 1246,
+        "lower_pixels": 624,
+        "lower_fraction": 0.5008025682182986
+      },
+      "targeted_change": {
+        "model": "simple_bin_capture_change_v1",
+        "state": "lower_surface_observed",
+        "reason": "lower_fraction_met",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "before_depth_sha256": "90e2402b16c0a3fa51691d7777ab96ff34d50cffe520be5f4e5c5286455e6a1b",
+        "after_depth_sha256": "a24573cc25e59d874181a3a275ec8ea6a30769828afd1e59cc3a0988c6522134",
+        "target_pixels": 186,
+        "lower_pixels": 186,
+        "retained_pixels": 0,
+        "nearer_pixels": 0,
+        "unresolved_pixels": 0,
+        "lower_fraction": 1.0,
+        "retained_fraction": 0.0,
+        "shared_floor_pixels": 48522,
+        "p95_absolute_floor_shift_mm": 0.0,
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "after_occupancy": {
+        "model": "simple_bin_occupancy_v1",
+        "state": "occupied",
+        "reason": "foreground_present",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "depth_sha256": "a24573cc25e59d874181a3a275ec8ea6a30769828afd1e59cc3a0988c6522134",
+        "minimum_pick_height": 0.005,
+        "floor_within_image": true,
+        "floor_edge_inset_pixels": 1,
+        "floor_pixels": 49769,
+        "verified_floor_pixels": 49146,
+        "missing_floor_pixels": 0,
+        "disagreeing_floor_pixels": 1,
+        "foreground_on_floor_pixels": 622,
+        "foreground_pixels": 622,
+        "floor_coverage": 0.9874821676143785,
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "lower_over_remaining_foreground_pixels": 0
+    },
+    {
+      "cell": 6,
+      "folder": "assets/cell-06",
+      "checksum": "e65b0b19e84e64da0012146bf6124cfc1f2c3d8657b0ce4d65db2a6c35aa936b",
+      "part": "part_05",
+      "outcome": "placed",
+      "detached": true,
+      "capture_ids": [
+        "40cdf1eb-4131-4f77-b984-2b2ef06cd61b",
+        "cbc5ee2d-5bd6-437c-a168-7ac18a4b92e2"
+      ],
+      "stamps_ns": [
+        208000000000,
+        222400000000
+      ],
+      "whole_bin_change": {
+        "state": "lower_surface_observed",
+        "reason": "lower_fraction_met",
+        "target_pixels": 622,
+        "lower_pixels": 622,
+        "lower_fraction": 1.0
+      },
+      "targeted_change": {
+        "model": "simple_bin_capture_change_v1",
+        "state": "lower_surface_observed",
+        "reason": "lower_fraction_met",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "before_depth_sha256": "ce22bb30bf1adea9b618b9fc2a35d6e09ab2ca391fd03065bc2c24d644689494",
+        "after_depth_sha256": "d6326f237805792af37dd22d67d7dfe25f940ff40b6688fa0903839b7f35320a",
+        "target_pixels": 185,
+        "lower_pixels": 185,
+        "retained_pixels": 0,
+        "nearer_pixels": 0,
+        "unresolved_pixels": 0,
+        "lower_fraction": 1.0,
+        "retained_fraction": 0.0,
+        "shared_floor_pixels": 49146,
+        "p95_absolute_floor_shift_mm": 0.0,
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "after_occupancy": {
+        "model": "simple_bin_occupancy_v1",
+        "state": "observed_empty",
+        "reason": "floor_verified",
+        "units": "m",
+        "frame": "world",
+        "camera_frame": "opencv_fixture_camera_optical_frame",
+        "bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "depth_sha256": "d6326f237805792af37dd22d67d7dfe25f940ff40b6688fa0903839b7f35320a",
+        "minimum_pick_height": 0.005,
+        "floor_within_image": true,
+        "floor_edge_inset_pixels": 1,
+        "floor_pixels": 49769,
+        "verified_floor_pixels": 49769,
+        "missing_floor_pixels": 0,
+        "disagreeing_floor_pixels": 0,
+        "foreground_on_floor_pixels": 0,
+        "foreground_pixels": 0,
+        "floor_coverage": 1.0,
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "lower_over_remaining_foreground_pixels": 0
+    }
+  ],
+  "source_sha256": {
+    "scene.json": "a3e3809132b7986d698812da011c010bf00c537aae3613ab7a073e58cc03ea76",
+    "UR_DESCRIPTION_LICENSE.txt": "143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8",
+    "assets/run/cell-01/before-capture.json": "eef28ceadba7243d7dacc7a33f6fb12e38d39b8ddd16f53e6796d82b33ca18e1",
+    "assets/run/cell-01/after-capture.json": "bcecaa45172b390b76730fb6630909ddc571eefd113e9f5d4095edce10b8f3ec",
+    "assets/run/cell-01/source-depths.npz": "178262629932327ea5db7cec60400b980c37329d417d377924fb16fd5467e5f5",
+    "assets/run/cell-01/before.png": "6010e5ccae177ceb9a1b16f6292f14207168fa79731bc44c9720a5ca104675a7",
+    "assets/run/cell-01/after.png": "f24fde5b1ad6913ab6f642c1fc783627aa8bf9e6eff9ad8ed6db6371fe6eae6a",
+    "assets/run/cell-01/outcome.json": "b49c2864281cc3ca8b9f605f8b47ae411ea94bdcfd5c086e1b1166eae157a55f",
+    "assets/run/cell-02/before-capture.json": "866de7707d69eb19cf5449041003ccd87c734bffb72da7552967b8501e1ca82f",
+    "assets/run/cell-02/after-capture.json": "7977c5738501c2c43058b6d4bcfddbc22e927c841dfdcd56873778096a3eb026",
+    "assets/run/cell-02/source-depths.npz": "a908e6de008ab1533eee0349971ee6818b289fb0ac2517be0639afce56fd3450",
+    "assets/run/cell-02/before.png": "121173fcee2881b80bcfc4fae4526596799ece31b7508fbfb6515388d7198bee",
+    "assets/run/cell-02/after.png": "cc9e218f31df1ae5702ec659573cd70d11c1f3c144347f79422bf425dea81422",
+    "assets/run/cell-02/outcome.json": "d1424c6f5ff2fd8ddd1eb52f29e22eb420a202d9a85b8ac9c705ed17e4f32ef7",
+    "assets/run/cell-03/before-capture.json": "ea0a98c7051c4bc583fdee196856421b158e8c0bd2d32aaa6062f691413c911e",
+    "assets/run/cell-03/after-capture.json": "f2541ed72a989444d13135bdbdb1501f1ec9c1dc17d7f6fdaec998b01f4246e9",
+    "assets/run/cell-03/source-depths.npz": "d937c70bf5820b3ba946c387272b7e588b3c933223aec1681a1d648c850c2569",
+    "assets/run/cell-03/before.png": "2084b811c692edadd6fb55ef1982ab5fccfc5b1cdd89adf6124ac3a7ae0c1858",
+    "assets/run/cell-03/after.png": "4906ac1a6e9debc933bdba1d2536dabc9708814c1520ff957f4f3625d2a2c602",
+    "assets/run/cell-03/outcome.json": "15ac1153621b785f326a73cfc198ab3fa3e112eeff0e2146b4e7aa9bf588ba06",
+    "assets/run/cell-04/before-capture.json": "c948990cc8a012a159474f583b5e16840266481ce1029e27ca9671476c7f1d37",
+    "assets/run/cell-04/after-capture.json": "3b6ae8e73dfade297a50c31abe61fdbb773f783bacc42f7b16f42132a8a27870",
+    "assets/run/cell-04/source-depths.npz": "2513f2a6974deb667a09ee19c18dcc3a95367629dafa384c35316961d0b379bf",
+    "assets/run/cell-04/before.png": "2cb37f3e2efc643cacb7fe1daa7dad488c70a1968e09e3e93871e41bc2f4812d",
+    "assets/run/cell-04/after.png": "77bb5a6abcd22b3ca5def81cb2780dbd25b432aca1d26e1cdbf24c0ab1993853",
+    "assets/run/cell-04/outcome.json": "b899aff0395216b30881d4e0e606e3e81cc484b0655171e28853afea3e5da96a",
+    "assets/run/cell-05/before-capture.json": "6f0d8f439b0e7de485605984f874bc23fe7afb47a4d6a5aeeed312547c11e8e0",
+    "assets/run/cell-05/after-capture.json": "f386b8795db4a82cc6145d89496678b46effc0002f6d92601a726dc8dcf2181d",
+    "assets/run/cell-05/source-depths.npz": "19c01775b6896fac7b0b87d22a104f3cc18b13a353ea5e13a3b31d6a5bea89b0",
+    "assets/run/cell-05/before.png": "fa438c7a4b97438ee29e501780a55fd4ad982f41739021336b7d9c69ceb8aa04",
+    "assets/run/cell-05/after.png": "da0ded6bfb9fbbe758f1074f4e8ea15ff17f7456fa40b4f3e961e47df914ee53",
+    "assets/run/cell-05/outcome.json": "4e30eeee5efc065b2e626411bfd572ff98da4ce05f7a08e5b649fc134a1b2640",
+    "assets/run/cell-06/before-capture.json": "b00e54123b5b4396385a811f99d7895a5b195784f00fe0827bf7e5419ae81c8a",
+    "assets/run/cell-06/after-capture.json": "a2e1991bf87172e52f4f8d461787ce77f8e45d9d7f74093e3fd3a23bc9576987",
+    "assets/run/cell-06/source-depths.npz": "cfe67376e9971eb7ae3509dab1d85d9c354246e1812b4a52d40691e096741456",
+    "assets/run/cell-06/before.png": "9a058f16fee12229532cb1e199a91ca4ea48f3068f35294bd2619c506a8ba743",
+    "assets/run/cell-06/after.png": "3eddf4f73f758ebff041173aad9caaa9095c2f8821e8f3ecc47e2a12575f7311",
+    "assets/run/cell-06/outcome.json": "d55f184ad6f167c1eedfecf095a5ab30e3fb72168183fdbf4e1dee7da4d16039"
+  }
+}

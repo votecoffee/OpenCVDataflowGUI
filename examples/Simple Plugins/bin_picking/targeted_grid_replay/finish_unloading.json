@@ -1,0 +1,717 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect selected part tops and bin occupancy on recorded RGB-D pairs from a six-pick T-LESS simulation.",
+    "purpose": "Compare local depth change with measured bin occupancy after each placement. Open the overlays and Flyaround clouds to see why a changed footprint can still leave parts in the bin."
+  },
+  "blocks": [
+    {
+      "id": "cell4_before",
+      "type": "input.file",
+      "name": "4. Before-pick depth",
+      "parameters": {
+        "path": "assets/cell-04/before-depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell4_mask",
+      "type": "input.file",
+      "name": "4. Selected top mask",
+      "parameters": {
+        "path": "assets/cell-04/target.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        150
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell4_after",
+      "type": "input.file",
+      "name": "4. After-place depth",
+      "parameters": {
+        "path": "assets/cell-04/after-depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        295,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell4_color",
+      "type": "input.file",
+      "name": "4. After-place color",
+      "parameters": {
+        "path": "assets/cell-04/after.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        295,
+        150
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell4",
+      "type": "3d.simple_bin_capture_change",
+      "name": "4. Check picked footprint",
+      "parameters": {
+        "recipe_path": "assets/cell-04/bin.sbp",
+        "sha256": "98ead7eb05f0d44f99ec3cc34b3b2fb0e5f7278e442954836d2f96b59c06c3e5",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        610,
+        0
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "cell4_occupancy",
+      "type": "3d.simple_bin_occupancy",
+      "name": "4. Check whether the bin is empty",
+      "parameters": {
+        "recipe_path": "assets/cell-04/bin.sbp",
+        "sha256": "98ead7eb05f0d44f99ec3cc34b3b2fb0e5f7278e442954836d2f96b59c06c3e5",
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "position": [
+        995,
+        145
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "empty",
+        "foreground_mask",
+        "verified_floor_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "cell5_before",
+      "type": "input.file",
+      "name": "5. Before-pick depth",
+      "parameters": {
+        "path": "assets/cell-05/before-depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        345
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell5_mask",
+      "type": "input.file",
+      "name": "5. Selected top mask",
+      "parameters": {
+        "path": "assets/cell-05/target.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        495
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell5_after",
+      "type": "input.file",
+      "name": "5. After-place depth",
+      "parameters": {
+        "path": "assets/cell-05/after-depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        295,
+        345
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell5_color",
+      "type": "input.file",
+      "name": "5. After-place color",
+      "parameters": {
+        "path": "assets/cell-05/after.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        295,
+        495
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell5",
+      "type": "3d.simple_bin_capture_change",
+      "name": "5. Check picked footprint",
+      "parameters": {
+        "recipe_path": "assets/cell-05/bin.sbp",
+        "sha256": "49a73bf2ba8361378e137b686750a4e8c792c92675ad1263c922ed6f52f84f85",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        610,
+        345
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "cell5_occupancy",
+      "type": "3d.simple_bin_occupancy",
+      "name": "5. Check whether the bin is empty",
+      "parameters": {
+        "recipe_path": "assets/cell-05/bin.sbp",
+        "sha256": "49a73bf2ba8361378e137b686750a4e8c792c92675ad1263c922ed6f52f84f85",
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "position": [
+        995,
+        490
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "empty",
+        "foreground_mask",
+        "verified_floor_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "cell6_before",
+      "type": "input.file",
+      "name": "6. Before-pick depth",
+      "parameters": {
+        "path": "assets/cell-06/before-depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        690
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell6_mask",
+      "type": "input.file",
+      "name": "6. Selected top mask",
+      "parameters": {
+        "path": "assets/cell-06/target.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        840
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell6_after",
+      "type": "input.file",
+      "name": "6. After-place depth",
+      "parameters": {
+        "path": "assets/cell-06/after-depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        295,
+        690
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell6_color",
+      "type": "input.file",
+      "name": "6. After-place color",
+      "parameters": {
+        "path": "assets/cell-06/after.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        295,
+        840
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cell6",
+      "type": "3d.simple_bin_capture_change",
+      "name": "6. Check picked footprint",
+      "parameters": {
+        "recipe_path": "assets/cell-06/bin.sbp",
+        "sha256": "e65b0b19e84e64da0012146bf6124cfc1f2c3d8657b0ce4d65db2a6c35aa936b",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        610,
+        690
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "cell6_occupancy",
+      "type": "3d.simple_bin_occupancy",
+      "name": "6. Check whether the bin is empty",
+      "parameters": {
+        "recipe_path": "assets/cell-06/bin.sbp",
+        "sha256": "e65b0b19e84e64da0012146bf6124cfc1f2c3d8657b0ce4d65db2a6c35aa936b",
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "position": [
+        995,
+        835
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "empty",
+        "foreground_mask",
+        "verified_floor_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "cell4_before",
+      "output": "image",
+      "target": "cell4",
+      "input": "before_depth"
+    },
+    {
+      "source": "cell4_after",
+      "output": "image",
+      "target": "cell4",
+      "input": "after_depth"
+    },
+    {
+      "source": "cell4_mask",
+      "output": "image",
+      "target": "cell4",
+      "input": "target_mask"
+    },
+    {
+      "source": "cell4_color",
+      "output": "image",
+      "target": "cell4",
+      "input": "after_image"
+    },
+    {
+      "source": "cell4_after",
+      "output": "image",
+      "target": "cell4_occupancy",
+      "input": "depth"
+    },
+    {
+      "source": "cell4_color",
+      "output": "image",
+      "target": "cell4_occupancy",
+      "input": "image"
+    },
+    {
+      "source": "cell5_before",
+      "output": "image",
+      "target": "cell5",
+      "input": "before_depth"
+    },
+    {
+      "source": "cell5_after",
+      "output": "image",
+      "target": "cell5",
+      "input": "after_depth"
+    },
+    {
+      "source": "cell5_mask",
+      "output": "image",
+      "target": "cell5",
+      "input": "target_mask"
+    },
+    {
+      "source": "cell5_color",
+      "output": "image",
+      "target": "cell5",
+      "input": "after_image"
+    },
+    {
+      "source": "cell5_after",
+      "output": "image",
+      "target": "cell5_occupancy",
+      "input": "depth"
+    },
+    {
+      "source": "cell5_color",
+      "output": "image",
+      "target": "cell5_occupancy",
+      "input": "image"
+    },
+    {
+      "source": "cell6_before",
+      "output": "image",
+      "target": "cell6",
+      "input": "before_depth"
+    },
+    {
+      "source": "cell6_after",
+      "output": "image",
+      "target": "cell6",
+      "input": "after_depth"
+    },
+    {
+      "source": "cell6_mask",
+      "output": "image",
+      "target": "cell6",
+      "input": "target_mask"
+    },
+    {
+      "source": "cell6_color",
+      "output": "image",
+      "target": "cell6",
+      "input": "after_image"
+    },
+    {
+      "source": "cell6_after",
+      "output": "image",
+      "target": "cell6_occupancy",
+      "input": "depth"
+    },
+    {
+      "source": "cell6_color",
+      "output": "image",
+      "target": "cell6_occupancy",
+      "input": "image"
+    }
+  ]
+}
