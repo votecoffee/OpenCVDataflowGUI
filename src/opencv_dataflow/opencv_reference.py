@@ -39,6 +39,11 @@ BINDINGS = {
     "3d.reconstruct_sparse_views": "undistortPoints projectPoints",
     "input.bundler_reconstruction": "projectPoints",
     "calibration.generate_random_pattern": "resize circle fillConvexPoly",
+    "calibration.fit_ccm": (
+        "ccm.ColorCorrectionModel ccm.ColorCorrectionModel.compute "
+        "ccm.ColorCorrectionModel.getRefLinearRGB ccm.ColorCorrectionModel.getMask"
+    ),
+    "calibration.verify_ccm": "ccm.ColorCorrectionModel.correctImage fillConvexPoly",
     "calibration.detect_random_pattern": (
         "SIFT_create Feature2D.detectAndCompute BFMatcher DescriptorMatcher.knnMatch "
         "DescriptorMatcher.match findHomography convexHull contourArea"
@@ -379,7 +384,7 @@ BINDINGS = {
     ),
     "cv.extended_inpaint": "xphoto.inpaint",
     "cv.fuzzy_filter": "ft.filter ft.createKernel ft.createKernel1",
-    "cv.fuzzy_inpaint": "ft.inpaint ft.FT02D_iteration ft.createKernel",
+    "cv.fuzzy_inpaint": "ft.FT02D_iteration ft.createKernel",
     "cv.inpaint": "inpaint",
     "cv.insert_channel": "insertChannel",
     "cv.mean_shift_filter": "pyrMeanShiftFiltering",

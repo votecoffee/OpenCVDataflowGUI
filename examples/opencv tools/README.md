@@ -128,6 +128,9 @@ and four passes on a textured plate with a cutout.
 [BING objectness proposals](<bing_objectness/README.md>) Compare the model order and raw-score order on a three-part scene with known boxes.
 [Single-frame Retina tone mapping](<retina_tonemap/README.md>) Compare a 16-bit plate against linear conversion using known marks, clipping and false-edge controls.
 [Register images from matched lines](<line_registration/README.md>) Fit a source-to-reference transform from fragmented lines and verify five held-out marks.
+[Fuzzy restoration with support masks](<fuzzy_support/README.md>) Resume a partial masked repair and verify that original measured pixels stay unchanged.
+[Fit correction from measured Lab and wide-gamut RGB](<measured_color_reference/README.md>) Fit from D50 Lab and linear Adobe RGB references and score held-out color patches.
+[Verify a saved color correction profile](<verify_color_profile/README.md>) Verify a checksum-bound profile on separate stable and drifted chart captures.
 [Tesseract OCR on printed labels](<../Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.

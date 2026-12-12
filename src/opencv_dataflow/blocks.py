@@ -691,6 +691,7 @@ def builtin_registry():
     from .collection_tools import COLLECTION_BLOCKS
     from .collinear_rectification import RectifyCollinearCameras
     from .color_calibration import COLOR_CALIBRATION_BLOCKS
+    from .color_verification import VerifyColorCorrection
     from .color_profile_files import LoadColorCorrection, SaveColorCorrection
     from .color_measurement import COLOR_MEASUREMENT_BLOCKS
     from .color_tracking import ColorDistributionTracker
@@ -1209,6 +1210,7 @@ def builtin_registry():
         PercentileWhiteBalance,
         LearnedWhiteBalance,
         *COLOR_CALIBRATION_BLOCKS,
+        VerifyColorCorrection,
         LoadColorCorrection,
         SaveColorCorrection,
         PixelToPhysical,

@@ -20,9 +20,12 @@ fuzzy-grid interval and preserves constant intensities at the edges.
 
 One-step inpainting uses the chosen radius. Multi-step raises the radius until
 all components have support. Iterative repair also reuses supported estimates
-from earlier passes. Both adaptive methods honor **Maximum radius**. An
-incomplete repair reports a validation error. All three preserve measured
-pixels outside the selection, and **Repair mask** marks synthesized pixels.
+from earlier passes. Both adaptive methods honor **Maximum radius**.
+The default **Incomplete Policy** reports a validation error for an
+incomplete repair. All three preserve measured pixels, and
+**Repair mask** marks the synthesized pixels. The
+[support-mask example](../fuzzy_support/README.md) shows how to emit
+partial results and resume the repair downstream.
 [OpenCV fuzzy image processing](https://docs.opencv.org/5.0/extra_modules/f_image.html)
 
 The PNGs are original MIT-licensed assets. Run

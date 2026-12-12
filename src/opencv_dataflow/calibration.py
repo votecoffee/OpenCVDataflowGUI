@@ -688,6 +688,11 @@ class ColorBalance(Block):
 def validate_profile(profile):
     if not isinstance(profile, dict):
         raise ValidationError("Calibration profile must be a JSON object")
+    if profile.get("model") == "color_correction_v1":
+        from .color_calibration import load_ccm
+
+        load_ccm(profile)
+        return
     if profile.get("model") == "camera_projector_rig_v1":
         from .camera_projector import reconstruct_pair
 

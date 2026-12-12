@@ -2987,12 +2987,17 @@ Calibration / Color
 
 Inputs: `patches` (data), `reference` (data, optional).
 
+Input `patches` — Detected charts, normalized RGB rows, or a color_patch_samples_v1 record.
+
+Input `reference` — Triplets in sample order or a color_reference_v1 record paired by patch ID.
+
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `chart_index` | `0` | Zero-based index of a detected chart, ordered by detection cost. |
 | `reference_chart` | `"auto"` | `auto`, `macbeth`, `digital_sg`, `vinyl`, `custom` Auto uses the detected chart type, or Macbeth for raw patches. |
-| `reference_rgb` | `[]` | Custom [R,G,B] values in [0, 1], in the same order as the samples. |
-| `reference_encoding` | `"srgb"` | `srgb`, `linear_srgb` |
+| `reference_rgb` | `[]` | Custom triplets in the selected encoding, in sample order. |
+| `reference_encoding` | `"srgb"` | `srgb`, `linear_srgb`, `lab_d50_2`, `lab_d65_2`, `adobe_rgb`, `linear_adobe_rgb`, `rec2020`, `linear_rec2020` Encoding for positional triplets. A named record declares its own. |
+| `reference_gamut_policy` | `"preserve"` | `preserve`, `reject` Preserve target values or reject retained patches outside sRGB. |
 | `matrix_type` | `"linear"` | `linear`, `affine` |
 | `distance` | `"ciede2000"` | `ciede2000`, `cie76`, `cie94_graphic_arts`, `cie94_textiles`, `cmc_1_to_1`, `cmc_2_to_1`, `rgb`, `linear_rgb` |
 | `linearization` | `"gamma"` | `identity`, `gamma`, `color_polynomial` |
@@ -3258,6 +3263,14 @@ Inputs: `calibration` (data).
 | `rotation_vector` | `[0.0, 0.0, 0.0]` | Optional rectification rotation as a Rodrigues vector in radians. |
 | `max_rms_pixels` | `1.0` | Value must be a finite number at least 1e-09. Maximum source calibration reprojection RMS in pixels. |
 
+## Load measured color reference (`calibration.load_ccm_reference`)
+
+Calibration / Color
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | JSON record with the encoding, patch IDs, and measured triplets. |
+
 ## Detect marked checkerboard (`calibration.marked_checkerboard`)
 
 Calibration / Grid and coordinates
@@ -3496,6 +3509,32 @@ Input `points` — Measured [x,y] fiducial locations in this image and in refere
 | `registration` | `"same_frame"` | `same_frame`, `fixed_grid` Fixed grid allows a saved mapping for the same camera grid. |
 | `maximum_rms` | `0.25` | Value must be a finite number at least 0. Inclusive limit for RMS physical point error. |
 | `maximum_point_error` | `0.5` | Value must be a finite number at least 0. Inclusive limit for the largest physical point error. |
+
+## Verify saved color correction (`calibration.verify_ccm`)
+
+Calibration / Color
+
+Inputs: `image` (image), `charts` (data), `profile` (data), `reference` (data).
+
+Input `image` — Original verification capture, in the same encoding used to detect the chart.
+
+Input `charts` — Detected chart polygons bound to the same source image.
+
+Input `profile` — Named, checksum-verified color profile from Load calibration profile.
+
+Input `reference` — Measured reference with exactly the chart's numbered patch IDs.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `chart_index` | `0` | Value must be a whole number between 0 and 15. |
+| `patch_fraction` | `0.6` | Value must be a finite number between 0.05 and 1. Center fraction of each detected patch's width and height. |
+| `exclude_patch_ids` | `[]` | Optional list of patch IDs skipped for known defects. |
+| `maximum_input_clip_fraction` | `0.05` | Value must be a finite number between 0 and 1. Exclude patches with too many clipped input pixels. |
+| `minimum_patch_pixels` | `16` | Value must be a whole number between 1 and 65536. Fewest source pixels that can be used for one patch. |
+| `minimum_patches` | `12` | Value must be a whole number between 1 and 140. Fewest included patches required for verification. |
+| `maximum_mean_delta_e00` | `2.0` | Value must be a finite number between 0 and 200. Inclusive limit for the mean corrected error. |
+| `maximum_patch_delta_e00` | `4.0` | Value must be a finite number between 0 and 200. Inclusive limit for every included corrected patch. |
+| `minimum_mean_improvement` | `0.0` | Value must be a finite number between -200 and 200. Inclusive minimum mean before-minus-after error. |
 
 ## Clip line segments (`collection.clip_lines`)
 
@@ -5120,13 +5159,14 @@ Input `image` — uint8, uint16 or float32 intensity or color. Straight alpha is
 
 Input `mask` — Nonzero pixels are missing. The rest are measured context.
 
-Input `region` — Select a repair area. With a mask, their intersection is repaired.
+Input `region` — Limit writes to this area. Missing samples outside it remain unsupported.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `algorithm` | `"iterative"` | `one_step`, `multi_step`, `iterative` One step uses one linear radius. Multi-step searches for full support. Iterative also reuses completed estimates. |
 | `radius` | `2` | Value must be a whole number between 1 and 64. Starting radius of the triangular membership kernel in pixels. |
 | `maximum_radius` | `16` | Value must be a whole number between 1 and 64. Inclusive upper radius for the adaptive methods. |
+| `incomplete_policy` | `"error"` | `error`, `emit_partial` Report an error, or emit supported repairs with a failed result. |
 
 ## Gabor orientation bank (`cv.gabor_bank`)
 

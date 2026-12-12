@@ -136,6 +136,16 @@ def rig_revision(rig):
     return ref
 
 
+def color_revision(profile):
+    if REVISION not in profile:
+        return None
+    ref = check_ref(profile[REVISION])
+    sealed = revision_payload(bare_profile(profile), ref["profile_id"], ref["revision"])
+    if sealed["sha256"] != ref["sha256"]:
+        raise ValidationError("Color correction profile changed after its revision was selected")
+    return ref
+
+
 def revision_payload(profile, profile_id, revision):
     data = {"model": SCHEMA, "profile_id": profile_id, "revision": revision, "profile": profile}
     return {**data, "sha256": digest(data)}
@@ -147,9 +157,12 @@ def validate_revision_profile(profile):
     if not isinstance(profile, dict) or profile.get("model") not in (
         "camera_model_v1",
         "stereo_rig_v1",
+        "color_correction_v1",
     ):
-        raise ValidationError("Versioned profiles require a camera model or stereo rig")
+        raise ValidationError("Versioned profiles require a camera model, stereo rig, or color CCM")
     validate_profile(profile)
+    if profile["model"] == "color_correction_v1":
+        return
     if profile["model"] == "stereo_rig_v1":
         rig_revision(profile)
         cameras = [profile[side] for side in ("left", "right")]
@@ -204,6 +217,8 @@ def read_revision(path, profile_id, revision):
             REVISION: {**ref, "camera_frame": value["frame"], "camera_sha256": digest(value)},
         }
 
+    if profile["model"] == "color_correction_v1":
+        return {**profile, REVISION: ref}
     if profile["model"] == "camera_model_v1":
         return bind(profile)
     return {**profile, REVISION: ref, **{side: bind(profile[side]) for side in ("left", "right")}}

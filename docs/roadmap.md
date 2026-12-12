@@ -865,6 +865,16 @@ Selected contrib reaches **99/102 (97.1%)** and overall coverage **467/470 (99.4
 [Retina tone mapping](<../examples/opencv tools/retina_tonemap/README.md>),
 [Line registration](<../examples/opencv tools/line_registration/README.md>)
 
+**Masked fuzzy restoration and color profile fitting and verification (S4-100–S4-102)**
+qualify resumable repairs with support masks, measured reference encodings,
+and independent color checks bound to a profile revision. The public checklist
+now has **102/102 selected contrib items** and **470/470 items across all four
+stages**. Follow the [documentation index](README.md) for block parameters,
+bindings and runnable examples. Stage 5 tracks application-specific ToolBlocks.
+[Fuzzy support](<../examples/opencv tools/fuzzy_support/README.md>),
+[Measured color references](<../examples/opencv tools/measured_color_reference/README.md>),
+[Verify a color profile](<../examples/opencv tools/verify_color_profile/README.md>)
+
 **Multi-output super-resolution (S2-58)** adds `ml.super_resolution_multi` using
 the unchanged pinned Apache-2 LapSRN x8 export. One Classic CPU named DNN forward
 delivers requested 2×/4×/8× heads. Ordered two/three-image groups, per-scale ports
@@ -4754,7 +4764,7 @@ testable inspection workflows.
 | 1 | [OpenCV core and baseline 2D](https://github.com/votecoffee/OpenCVDataflowGUI/issues/17) | **175/175 complete (100%)** on the public checklist. Floating-point EXR and TIFF have cross-reader qualification (S1-125). The optional [native LK bridge](optical-flow-pyramid-audit.md) qualifies reusable image and derivative pyramids (S1-155). | Common inspection workflows run headlessly with examples and validated parameter, pixel-depth, selection and coordinate contracts. Use the binding inventory to evaluate candidate APIs. |
 | 2 | [ML and DNN](https://github.com/votecoffee/OpenCVDataflowGUI/issues/15) | **62/62 complete (100%)** within the tracked checklist. The final item qualifies trained MIT SuperPoint v6 extraction and planar LightGlue matching on controlled CPU examples. | Versioned model and preprocessing fixtures reproduce CPU results. Measure accelerator support on each backend used. |
 | 3 | 3D and calibrated geometry | **131/131 complete (100%)** on the public checklist. Metric depth, RGB-D view warping, point-cloud processing, OBJ and PCD interchange, mesh projection, dimensional comparison, registration, scan merging, volumetric reconstruction, organized depth meshing, oriented cloud extents, typed inspection fields, organized plane detection, matched 3D transforms, mesh texturing, tiled scan filtering, recorded scan replay, virtual sections, datum-relative measurement, mesh validity and simplification, refined and marked calibration targets, seeded cloud fixtures, scanner range images, disjoint-view registration, three-camera rectification, cylinder fitting, projector inverse rectification, camera matrix inspection, planar camera motion, custom ArUco dictionaries, partial board recovery, external stereo disparity filtering, binary stereo cost diagnostics, fixed-view deforming-surface reconstruction, metric omnidirectional stereo, Bundler sparse import, random-pattern targets, calibration capture audits, planar measurement uncertainty, native XYZ line fitting, and wide-angle object pose (S3-73–S3-130) join the calibrated stereo, rig, pose and reconstruction workflows. Continue offline hand-eye work in [milestone 2](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/2). | Held-out targets meet declared geometric tolerances. Recorded sequences demonstrate frame, unit and memory bounds. Live robot pose exchange follows offline geometry and acquisition timestamp validation. |
-| 4 | Contrib expansion | **99/102 complete (97.1%)** on the public checklist. Select extra-module tools by workflow value, starting with segmentation, texture, restoration and specialized feature or motion methods from the [coverage backlog](opencv-coverage.md). | Each selected tool has a qualified Python path on a supported build and ships with a CPU fixture, example and documented limits. |
+| 4 | Contrib expansion | **102/102 complete (100%)** on the [selected inspection checklist](vision-coverage-checklist.md). The [binding inventory](opencv-bindings.tsv) and [scope map](opencv-scope-map.md) cover other API families and future candidates. | Each selected tool has a qualified Python path on a supported build and ships with a CPU fixture, example and documented limits. |
 | 5 | Application-specific ToolBlocks | Package reusable tray orientation, conveyor pick selection, depth-assisted bin picking, surface and bead inspection, OCR/code grading, color checks and robot-frame measurements. | Each package has documented ports and calibration assumptions, known-good and known-bad validation sets, and repeatable ticket verdicts and reasons. Hardware-dependent acceptance is tracked separately. |
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

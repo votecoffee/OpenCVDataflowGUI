@@ -161,7 +161,7 @@ IMPLEMENTATION_MODULES = {
         "stereo_color disparity_speckles disparity_wls "
         "disparity_evaluation quasi_dense_stereo collinear_rectification"
     ),
-    "ccm": "color_calibration color_profile_files",
+    "ccm": "color_calibration color_profile_files color_verification",
     "quality": "image_quality",
     "img_hash": "image_hash image_hash_catalog",
     "rgbd": "ptcloud3d rgbd_registration color_tsdf hash_tsdf",
