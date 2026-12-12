@@ -22,8 +22,16 @@ from opencv_dataflow.plugin_dialog import PluginDialogContext
 from opencv_dataflow.pointclouds import PointCloud
 
 ROOT = Path(__file__).resolve().parents[1] / "examples/Simple Plugins/bin_picking"
-CASES = ["generated/" + name for name in ("good", "empty", "missing", "holes", "narrow_bin")]
-CASES += [f"real_tless/frame{frame:06}" for frame in (3, 13, 24)]
+TLESS_CASES = {
+    3: "dev/real_tless/frame000003",
+    13: "suction_tless",
+    24: "dev/real_tless/frame000024",
+}
+CASES = [
+    "suction_generated",
+    *(f"dev/generated/{name}" for name in ("empty", "missing", "holes", "narrow_bin")),
+    *TLESS_CASES.values(),
+]
 
 
 @pytest.mark.local_examples
@@ -36,7 +44,7 @@ def test_saved_projects_replay_numeric_evidence_and_native_cloud(relative):
         session.run()
         block = session.graph.blocks["picker"]
         expected = json.loads((ROOT / relative / "expected.json").read_bytes())
-        assert block.state == ("pass" if relative == "generated/good" else "fail"), block.error
+        assert block.state == ("pass" if relative == "suction_generated" else "fail"), block.error
         result = block.last_result
         assert result.outputs["report"] == expected
         assert block.preview_output == "graphics"
@@ -60,10 +68,11 @@ def test_saved_projects_replay_numeric_evidence_and_native_cloud(relative):
 
 @pytest.mark.local_examples
 def test_example_hashes_and_raw_license_provenance():
-    manifest = json.loads((ROOT / "dev/sha256.json").read_bytes())
+    path = ROOT / "dev/sha256.json"
+    manifest = json.loads(path.read_bytes())
     assert not any("__pycache__" in p or p.endswith((".pyc", ".pyo")) for p in manifest)
     for relative, digest in manifest.items():
-        assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest, relative
+        assert hashlib.sha256((path.parent / relative).read_bytes()).hexdigest() == digest, relative
     source = ROOT / "dev/real_tless/source"
     provenance = json.loads((source / "provenance.json").read_bytes())
     assert provenance["license"] == "CC-BY-4.0"
@@ -79,8 +88,8 @@ def test_real_canonical_camera_preserves_first_returns_and_fixed_training():
     cameras = json.loads((source / "scene_camera.json").read_bytes())
     normalization = json.loads((ROOT / "dev/real_tless/normalization.json").read_bytes())
     recipes = []
-    for frame in (3, 13, 24):
-        case = ROOT / f"dev/real_tless/frame{frame:06}"
+    for frame, relative in TLESS_CASES.items():
+        case = ROOT / relative
         raw = cv2.imread(str(source / f"depth/{frame:06}.png"), cv2.IMREAD_UNCHANGED)
         normalized = np.load(case / "assets/depth.npy", allow_pickle=False)
         dx, dy = normalization["pixel_shifts_xy"][str(frame)]

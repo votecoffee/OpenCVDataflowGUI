@@ -275,6 +275,13 @@
           "split_touching_frame123.json",
           "split_touching_frame274.json"
         ]
+      },
+      {
+        "folder": "ranked_alternatives",
+        "projects": [
+          "ranked_alternatives_frame231.json",
+          "ranked_alternatives_frame274.json"
+        ]
       }
     ],
     "deflectometry": [

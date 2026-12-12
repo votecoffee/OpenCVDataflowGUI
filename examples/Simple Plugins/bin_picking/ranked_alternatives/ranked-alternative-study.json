@@ -1,0 +1,293 @@
+{
+  "recipe_sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "cohort": [
+    4,
+    41,
+    84,
+    123,
+    145,
+    166,
+    189,
+    210,
+    231,
+    253,
+    274,
+    295,
+    317,
+    338,
+    359
+  ],
+  "excluded": [
+    104,
+    140,
+    167,
+    180,
+    223,
+    252,
+    300
+  ],
+  "captures": [
+    {
+      "frame": 231,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            574,
+            298
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 78.22017954350872
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            579,
+            315
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 76.59210204186158
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            571,
+            278
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 76.24509556249642
+        },
+        {
+          "rank": 4,
+          "pixel": [
+            329,
+            496
+          ],
+          "component": 4,
+          "publisher": 1,
+          "height_mm": 35.122475911111984
+        },
+        {
+          "rank": 5,
+          "pixel": [
+            439,
+            451
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.60608581591281
+        },
+        {
+          "rank": 6,
+          "pixel": [
+            471,
+            429
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.573477696364826
+        },
+        {
+          "rank": 7,
+          "pixel": [
+            452,
+            440
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.53551611648383
+        },
+        {
+          "rank": 8,
+          "pixel": [
+            488,
+            420
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.32090729208423
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            574,
+            298
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 78.22017954350872
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            329,
+            496
+          ],
+          "component": 4,
+          "publisher": 1,
+          "height_mm": 35.122475911111984
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            439,
+            451
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.60608581591281
+        },
+        {
+          "rank": 4,
+          "pixel": [
+            579,
+            315
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 76.59210204186158
+        },
+        {
+          "rank": 5,
+          "pixel": [
+            571,
+            278
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 76.24509556249642
+        },
+        {
+          "rank": 6,
+          "pixel": [
+            471,
+            429
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.573477696364826
+        },
+        {
+          "rank": 7,
+          "pixel": [
+            452,
+            440
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.53551611648383
+        },
+        {
+          "rank": 8,
+          "pixel": [
+            488,
+            420
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.32090729208423
+        }
+      ],
+      "top_two_publisher": [
+        1,
+        2
+      ],
+      "top_three_publisher": [
+        1,
+        3
+      ],
+      "top_three_components": [
+        1,
+        3
+      ]
+    },
+    {
+      "frame": 274,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            691,
+            450
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 76.24947699586346
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            707,
+            460
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 74.79946887038292
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            681,
+            434
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 74.59356806698334
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            691,
+            450
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 76.24947699586346
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            707,
+            460
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 74.79946887038292
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            681,
+            434
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 74.59356806698334
+        }
+      ],
+      "top_two_publisher": [
+        1,
+        1
+      ],
+      "top_three_publisher": [
+        1,
+        1
+      ],
+      "top_three_components": [
+        1,
+        1
+      ]
+    }
+  ]
+}

@@ -16,6 +16,9 @@ camera overlays and Flyaround point clouds.
 The [WISDOM holdout comparisons](wisdom_holdout/README.md) replay the
 released splitter on two captures outside the development cohort and
 include the results of the full 15-capture assessment.
+The [WISDOM ranked alternatives](ranked_alternatives/README.md) show how
+**Prefer distinct instances** can offer a different part earlier from
+the same shortlist. Compare the numbered camera overlays and Flyaround.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the

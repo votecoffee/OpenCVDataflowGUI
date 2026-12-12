@@ -1,0 +1,1076 @@
+{
+  "recipe_sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "cohort": [
+    4,
+    41,
+    84,
+    123,
+    145,
+    166,
+    189,
+    210,
+    231,
+    253,
+    274,
+    295,
+    317,
+    338,
+    359
+  ],
+  "excluded": [
+    104,
+    140,
+    167,
+    180,
+    223,
+    252,
+    300
+  ],
+  "captures": [
+    {
+      "frame": 4,
+      "floor_status": "outside_tolerance",
+      "evaluated": 0,
+      "original": [],
+      "distinct": [],
+      "top_two_publisher": [
+        0,
+        0
+      ],
+      "top_three_publisher": [
+        0,
+        0
+      ],
+      "top_three_components": [
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 41,
+      "floor_status": "outside_tolerance",
+      "evaluated": 0,
+      "original": [],
+      "distinct": [],
+      "top_two_publisher": [
+        0,
+        0
+      ],
+      "top_three_publisher": [
+        0,
+        0
+      ],
+      "top_three_components": [
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 84,
+      "floor_status": "outside_tolerance",
+      "evaluated": 0,
+      "original": [],
+      "distinct": [],
+      "top_two_publisher": [
+        0,
+        0
+      ],
+      "top_three_publisher": [
+        0,
+        0
+      ],
+      "top_three_components": [
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 123,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            321,
+            456
+          ],
+          "component": 4,
+          "publisher": 3,
+          "height_mm": 77.65916636115595
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            332,
+            468
+          ],
+          "component": 4,
+          "publisher": 3,
+          "height_mm": 76.1444005225362
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            309,
+            467
+          ],
+          "component": 4,
+          "publisher": 3,
+          "height_mm": 75.39435838739456
+        },
+        {
+          "rank": 4,
+          "pixel": [
+            343,
+            456
+          ],
+          "component": 4,
+          "publisher": 3,
+          "height_mm": 75.35410993904671
+        },
+        {
+          "rank": 5,
+          "pixel": [
+            514,
+            261
+          ],
+          "component": 2,
+          "publisher": 2,
+          "height_mm": 34.417490130631016
+        },
+        {
+          "rank": 6,
+          "pixel": [
+            426,
+            417
+          ],
+          "component": 3,
+          "publisher": 1,
+          "height_mm": 30.245737245249675
+        },
+        {
+          "rank": 7,
+          "pixel": [
+            448,
+            492
+          ],
+          "component": 3,
+          "publisher": 1,
+          "height_mm": 28.484493534553824
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            321,
+            456
+          ],
+          "component": 4,
+          "publisher": 3,
+          "height_mm": 77.65916636115595
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            514,
+            261
+          ],
+          "component": 2,
+          "publisher": 2,
+          "height_mm": 34.417490130631016
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            426,
+            417
+          ],
+          "component": 3,
+          "publisher": 1,
+          "height_mm": 30.245737245249675
+        },
+        {
+          "rank": 4,
+          "pixel": [
+            332,
+            468
+          ],
+          "component": 4,
+          "publisher": 3,
+          "height_mm": 76.1444005225362
+        },
+        {
+          "rank": 5,
+          "pixel": [
+            309,
+            467
+          ],
+          "component": 4,
+          "publisher": 3,
+          "height_mm": 75.39435838739456
+        },
+        {
+          "rank": 6,
+          "pixel": [
+            343,
+            456
+          ],
+          "component": 4,
+          "publisher": 3,
+          "height_mm": 75.35410993904671
+        },
+        {
+          "rank": 7,
+          "pixel": [
+            448,
+            492
+          ],
+          "component": 3,
+          "publisher": 1,
+          "height_mm": 28.484493534553824
+        }
+      ],
+      "top_two_publisher": [
+        1,
+        2
+      ],
+      "top_three_publisher": [
+        1,
+        3
+      ],
+      "top_three_components": [
+        1,
+        3
+      ]
+    },
+    {
+      "frame": 145,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [],
+      "distinct": [],
+      "top_two_publisher": [
+        0,
+        0
+      ],
+      "top_three_publisher": [
+        0,
+        0
+      ],
+      "top_three_components": [
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 166,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            534,
+            500
+          ],
+          "component": 5,
+          "publisher": 2,
+          "height_mm": 79.50061488656554
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            429,
+            508
+          ],
+          "component": 4,
+          "publisher": 1,
+          "height_mm": 51.8950719893867
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            534,
+            500
+          ],
+          "component": 5,
+          "publisher": 2,
+          "height_mm": 79.50061488656554
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            429,
+            508
+          ],
+          "component": 4,
+          "publisher": 1,
+          "height_mm": 51.8950719893867
+        }
+      ],
+      "top_two_publisher": [
+        2,
+        2
+      ],
+      "top_three_publisher": [
+        2,
+        2
+      ],
+      "top_three_components": [
+        2,
+        2
+      ]
+    },
+    {
+      "frame": 189,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [],
+      "distinct": [],
+      "top_two_publisher": [
+        0,
+        0
+      ],
+      "top_three_publisher": [
+        0,
+        0
+      ],
+      "top_three_components": [
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 210,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            720,
+            516
+          ],
+          "component": 4,
+          "publisher": 5,
+          "height_mm": 63.01524102807944
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            720,
+            516
+          ],
+          "component": 4,
+          "publisher": 5,
+          "height_mm": 63.01524102807944
+        }
+      ],
+      "top_two_publisher": [
+        1,
+        1
+      ],
+      "top_three_publisher": [
+        1,
+        1
+      ],
+      "top_three_components": [
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 231,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            574,
+            298
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 78.22017954350872
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            579,
+            315
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 76.59210204186158
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            571,
+            278
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 76.24509556249642
+        },
+        {
+          "rank": 4,
+          "pixel": [
+            329,
+            496
+          ],
+          "component": 4,
+          "publisher": 1,
+          "height_mm": 35.122475911111984
+        },
+        {
+          "rank": 5,
+          "pixel": [
+            439,
+            451
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.60608581591281
+        },
+        {
+          "rank": 6,
+          "pixel": [
+            471,
+            429
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.573477696364826
+        },
+        {
+          "rank": 7,
+          "pixel": [
+            452,
+            440
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.53551611648383
+        },
+        {
+          "rank": 8,
+          "pixel": [
+            488,
+            420
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.32090729208423
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            574,
+            298
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 78.22017954350872
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            329,
+            496
+          ],
+          "component": 4,
+          "publisher": 1,
+          "height_mm": 35.122475911111984
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            439,
+            451
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.60608581591281
+        },
+        {
+          "rank": 4,
+          "pixel": [
+            579,
+            315
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 76.59210204186158
+        },
+        {
+          "rank": 5,
+          "pixel": [
+            571,
+            278
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 76.24509556249642
+        },
+        {
+          "rank": 6,
+          "pixel": [
+            471,
+            429
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.573477696364826
+        },
+        {
+          "rank": 7,
+          "pixel": [
+            452,
+            440
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.53551611648383
+        },
+        {
+          "rank": 8,
+          "pixel": [
+            488,
+            420
+          ],
+          "component": 3,
+          "publisher": 2,
+          "height_mm": 33.32090729208423
+        }
+      ],
+      "top_two_publisher": [
+        1,
+        2
+      ],
+      "top_three_publisher": [
+        1,
+        3
+      ],
+      "top_three_components": [
+        1,
+        3
+      ]
+    },
+    {
+      "frame": 253,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            636,
+            466
+          ],
+          "component": 4,
+          "publisher": 3,
+          "height_mm": 42.036057557421316
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            636,
+            466
+          ],
+          "component": 4,
+          "publisher": 3,
+          "height_mm": 42.036057557421316
+        }
+      ],
+      "top_two_publisher": [
+        1,
+        1
+      ],
+      "top_three_publisher": [
+        1,
+        1
+      ],
+      "top_three_components": [
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 274,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            691,
+            450
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 76.24947699586346
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            707,
+            460
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 74.79946887038292
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            681,
+            434
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 74.59356806698334
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            691,
+            450
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 76.24947699586346
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            707,
+            460
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 74.79946887038292
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            681,
+            434
+          ],
+          "component": 5,
+          "publisher": 5,
+          "height_mm": 74.59356806698334
+        }
+      ],
+      "top_two_publisher": [
+        1,
+        1
+      ],
+      "top_three_publisher": [
+        1,
+        1
+      ],
+      "top_three_components": [
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 295,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            496,
+            290
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 75.44735914037437
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            515,
+            281
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 75.22308866639797
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            538,
+            280
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 74.8286228187167
+        },
+        {
+          "rank": 4,
+          "pixel": [
+            479,
+            293
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 74.8102628499684
+        },
+        {
+          "rank": 5,
+          "pixel": [
+            552,
+            268
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 74.67924590017871
+        },
+        {
+          "rank": 6,
+          "pixel": [
+            576,
+            262
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 74.21981027964357
+        },
+        {
+          "rank": 7,
+          "pixel": [
+            402,
+            485
+          ],
+          "component": 3,
+          "publisher": 1,
+          "height_mm": 46.01004672481709
+        },
+        {
+          "rank": 8,
+          "pixel": [
+            383,
+            477
+          ],
+          "component": 3,
+          "publisher": 1,
+          "height_mm": 45.97230500929693
+        },
+        {
+          "rank": 9,
+          "pixel": [
+            421,
+            487
+          ],
+          "component": 3,
+          "publisher": 1,
+          "height_mm": 45.638988098860175
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            496,
+            290
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 75.44735914037437
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            402,
+            485
+          ],
+          "component": 3,
+          "publisher": 1,
+          "height_mm": 46.01004672481709
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            515,
+            281
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 75.22308866639797
+        },
+        {
+          "rank": 4,
+          "pixel": [
+            538,
+            280
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 74.8286228187167
+        },
+        {
+          "rank": 5,
+          "pixel": [
+            479,
+            293
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 74.8102628499684
+        },
+        {
+          "rank": 6,
+          "pixel": [
+            552,
+            268
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 74.67924590017871
+        },
+        {
+          "rank": 7,
+          "pixel": [
+            576,
+            262
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 74.21981027964357
+        },
+        {
+          "rank": 8,
+          "pixel": [
+            383,
+            477
+          ],
+          "component": 3,
+          "publisher": 1,
+          "height_mm": 45.97230500929693
+        },
+        {
+          "rank": 9,
+          "pixel": [
+            421,
+            487
+          ],
+          "component": 3,
+          "publisher": 1,
+          "height_mm": 45.638988098860175
+        }
+      ],
+      "top_two_publisher": [
+        1,
+        2
+      ],
+      "top_three_publisher": [
+        1,
+        2
+      ],
+      "top_three_components": [
+        1,
+        2
+      ]
+    },
+    {
+      "frame": 317,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            423,
+            246
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 74.56089878175501
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            423,
+            246
+          ],
+          "component": 2,
+          "publisher": 3,
+          "height_mm": 74.56089878175501
+        }
+      ],
+      "top_two_publisher": [
+        1,
+        1
+      ],
+      "top_three_publisher": [
+        1,
+        1
+      ],
+      "top_three_components": [
+        1,
+        1
+      ]
+    },
+    {
+      "frame": 338,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            633,
+            257
+          ],
+          "component": 3,
+          "publisher": 4,
+          "height_mm": 77.79527290851053
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            647,
+            241
+          ],
+          "component": 3,
+          "publisher": 4,
+          "height_mm": 75.62268226193471
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            620,
+            241
+          ],
+          "component": 3,
+          "publisher": 4,
+          "height_mm": 75.59534592895096
+        },
+        {
+          "rank": 4,
+          "pixel": [
+            405,
+            128
+          ],
+          "component": 1,
+          "publisher": 3,
+          "height_mm": 44.71189661253709
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            633,
+            257
+          ],
+          "component": 3,
+          "publisher": 4,
+          "height_mm": 77.79527290851053
+        },
+        {
+          "rank": 2,
+          "pixel": [
+            405,
+            128
+          ],
+          "component": 1,
+          "publisher": 3,
+          "height_mm": 44.71189661253709
+        },
+        {
+          "rank": 3,
+          "pixel": [
+            647,
+            241
+          ],
+          "component": 3,
+          "publisher": 4,
+          "height_mm": 75.62268226193471
+        },
+        {
+          "rank": 4,
+          "pixel": [
+            620,
+            241
+          ],
+          "component": 3,
+          "publisher": 4,
+          "height_mm": 75.59534592895096
+        }
+      ],
+      "top_two_publisher": [
+        1,
+        2
+      ],
+      "top_three_publisher": [
+        1,
+        2
+      ],
+      "top_three_components": [
+        1,
+        2
+      ]
+    },
+    {
+      "frame": 359,
+      "floor_status": "consistent",
+      "evaluated": 64,
+      "original": [
+        {
+          "rank": 1,
+          "pixel": [
+            700,
+            387
+          ],
+          "component": 5,
+          "publisher": 2,
+          "height_mm": 55.584896529514324
+        }
+      ],
+      "distinct": [
+        {
+          "rank": 1,
+          "pixel": [
+            700,
+            387
+          ],
+          "component": 5,
+          "publisher": 2,
+          "height_mm": 55.584896529514324
+        }
+      ],
+      "top_two_publisher": [
+        1,
+        1
+      ],
+      "top_three_publisher": [
+        1,
+        1
+      ],
+      "top_three_components": [
+        1,
+        1
+      ]
+    }
+  ]
+}
