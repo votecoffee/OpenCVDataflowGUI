@@ -6,6 +6,7 @@ its source/license and any setup requirements.
 
 | Application | Data and project |
 | --- | --- |
+| Tray orientation | [T-LESS photographed housings in a controlled tray](tray_orientation/README.md). |
 | PCB presence/outline | [VisA photographs](pcb_outline/README.md). |
 | Photographic color comparison | [Lab matching](lab_color_match/README.md) and [palette classification](lab_color_classification/README.md) on a real VisA PCB. |
 | Shipping-label decoding | [Dynamsoft real label photographs](shipping_label_barcodes/README.md). |

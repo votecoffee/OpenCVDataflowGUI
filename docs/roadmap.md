@@ -4767,6 +4767,13 @@ testable inspection workflows.
 | 4 | Contrib expansion | **102/102 complete (100%)** on the [selected inspection checklist](vision-coverage-checklist.md). The [binding inventory](opencv-bindings.tsv) and [scope map](opencv-scope-map.md) cover other API families and future candidates. | Each selected tool has a qualified Python path on a supported build and ships with a CPU fixture, example and documented limits. |
 | 5 | Application-specific ToolBlocks | Package reusable tray orientation, conveyor pick selection, depth-assisted bin picking, surface and bead inspection, OCR/code grading, color checks and robot-frame measurements. | Each package has documented ports and calibration assumptions, known-good and known-bad validation sets, and repeatable ticket verdicts and reasons. Hardware-dependent acceptance is tracked separately. |
 
+The [tray orientation package](../examples/applications/tray_orientation/README.md)
+ships a reusable ToolBlock and a four-image validation set. It checks required
+occupancy, duplicate and out-of-slot matches, and symmetry-aware angle limits.
+The controls use a real T-LESS cutout in a composited tray. Station acceptance
+still needs fixture calibration and captures with real pose, lighting and
+occlusion variation. Conveyor pick selection is the next listed package.
+
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with
 [generated and recorded section examples](<../examples/Simple Plugins/3d_measure/dev/lines/README.md>).

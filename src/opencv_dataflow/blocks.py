@@ -754,6 +754,7 @@ def builtin_registry():
     from .features import FEATURE_BLOCKS
     from .fiducial_targets import GenerateFiducialTarget
     from .fisheye_calibration import FisheyeCalibration
+    from .fixture_poses import VerifyFixturePoses
     from .durand_tonemap import ToneMapDurand
     from .flat_field_reference import BuildFlatFieldReference
     from .flow_files import SaveFlowFile
@@ -1298,6 +1299,7 @@ def builtin_registry():
         EdgeBoxProposals,
         LineDescriptors,
         MatchLineDescriptors,
+        VerifyFixturePoses,
         RegisterLineMatches,
         GridMotionFilter,
         LogosVisualMatch,

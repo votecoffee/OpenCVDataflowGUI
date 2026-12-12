@@ -47,6 +47,11 @@ The [medical registration example](<../examples/SimpleITK Tools/registration_too
 uses native medical image connectors and promoted fit and Dice settings.
 It includes an importable definition and a headless case runner.
 
+The [tray orientation example](../examples/applications/tray_orientation/README.md)
+promotes a slot recipe, angle tolerance, symmetry period and minimum match score.
+It includes a reusable definition and a four-image validation set with expected
+failure reasons.
+
 ## Class structure
 
 ```text

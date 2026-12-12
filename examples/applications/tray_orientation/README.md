@@ -1,0 +1,58 @@
+# Tray orientation inspection
+
+Open [tray_orientation.json](tray_orientation.json) and choose **Run All**. Four
+file tickets replay a 2×2 tray. The filmstrip shows the inspection graphics and
+the verdict for each image. Select **Inspect tray orientation** and open
+the **Fixture poses** graphic in **Results** to review the pocket
+boxes and pose arrows. The `report` output gives the measured pose and signed
+angle error for each occupied pocket. **Final tray decision** attaches the verdict
+and failure reasons to the ticket.
+
+| Ticket | Expected | What to check |
+| --- | --- | --- |
+| `01_pass.png` | Pass | A1, A2, B1 and B2 are occupied. Each is 5° from its expected orientation after symmetry is applied. |
+| `02_wrong_angle.png` | Fail | B1 is 30° from nominal. Reason `fixture.angle_out_of_range`. |
+| `03_missing.png` | Fail | B2 is empty. Reason `fixture.missing_part`. |
+| `04_outside.png` | Fail | Four pockets pass and a fifth match is between them. Reason `fixture.unexpected_part`. |
+
+Open **Results → Validation image sets** and choose **Tray orientation controls**.
+The saved set checks the four verdicts
+and the three preferred failure codes. You can also run it headlessly from the
+repository root.
+
+```powershell
+.venv\Scripts\python.exe -m opencv_dataflow.assistant_cli run-validation examples/applications/tray_orientation/tray_orientation.json --set tray_controls --report tray-validation.json --summary
+```
+
+![Four housings in the composited tray](assets/01_pass.png)
+
+## Reuse the inspection
+
+1. Import [tray_orientation.toolblock.json](toolblocks/tray_orientation.toolblock.json)
+   using **ToolBlocks → Import ToolBlock** to add an instance. Connect a ticketed
+   image source to `image`. The ToolBlock emits the original `image` and a `report`.
+2. Edit `slots` in the ToolBlock parameters. Each entry has a unique `id` and
+   `bounds: [x, y, width, height]` in source pixels. Use nonoverlapping rectangles.
+   `expected_angle` defaults to 0°. `required: false` allows the pocket to be empty.
+   Assignment uses the matched pose origin. Multiple matches in a pocket fail
+   with `fixture.multiple_parts`.
+3. Set `angle_tolerance`, the maximum absolute error in degrees. Positive angles
+   rotate counterclockwise in the viewed image. Set `angle_period` to 360° for a
+   unique orientation, 180° for equivalent half-turns, or 90° for equivalent
+   quarter-turns. The example uses 180° and an 8° tolerance. Connect `report` to a
+   **Final ticket judgment** block to record a final decision.
+4. For a different part, open the ToolBlock and train **Locate the housings** with
+   a reference in its nominal orientation. The template center is the pose
+   origin by default. The bundled [reference image](assets/reference.png) lets you
+   repeat training for the supplied part. Review `min_score` on the outer block and
+   tune the rotation/scale search on the matcher using representative images.
+   Leave headroom in `max_matches` to expose unexpected parts.
+
+The fixed-camera fixture uses a [real T-LESS part photograph](SOURCES.md) on a
+composited tray with independently specified centers and angles. Pose coordinates
+are in the image plane. Qualify a real station separately with its pocket geometry,
+camera and lighting variation, occlusion, and actual part samples. Use physical
+calibration before consuming these poses in robot coordinates.
+
+Run `build_example.py` with the application environment to regenerate the
+reference, four control images, project, and ToolBlock from `assets/part.png`.

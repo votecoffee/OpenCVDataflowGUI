@@ -5,6 +5,7 @@ graph inspects, measures or demonstrates and what result to review.
 
 | Project | Inspects or measures | Purpose and expected result |
 | --- | --- | --- |
+| [Tray orientation](tray_orientation/tray_orientation.json) | Occupancy and angle in a four-pocket fixture | Run All for one pass and three failures with distinct reasons. Import the ToolBlock to reuse the inspection. |
 | [bead_calipers/bead_calipers.json](<bead_calipers/bead_calipers.json>) | Bead width calipers | Measure paired edges and bead width with a synthetic image. |
 | [contour_defects/contour_defects.json](<contour_defects/contour_defects.json>) | Replay two notched parts · Contour defect inspection | The command reports one pass and one failure and returns exit code 1. |
 | [contour_profile/contour_profile.json](<contour_profile/contour_profile.json>) | Nominal part silhouette and Sample part silhouette · Contour profile tolerance | The project compares a nominal outline with a sample that has a 6-pixel notch and a 9-pixel protrusion. |

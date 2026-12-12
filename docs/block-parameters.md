@@ -13077,6 +13077,22 @@ Input `train_image` — Optional image from the train branch for green and red m
 | `min_inliers` | `3` | Value must be a whole number between 1 and 100000. Minimum number of inliers required to emit the transform. |
 | `min_inlier_ratio` | `0.5` | Value must be a finite number between 0 and 1. Minimum fraction of inliers required to emit the transform. |
 
+## Verify fixture poses (`inspect.verify_fixture_poses`)
+
+Inspection / Poses
+
+Inputs: `image` (image), `matches` (data).
+
+Input `image` — Original view in the fixture's configured pixel grid.
+
+Input `matches` — Pattern match record or a list of image_pose_v1 poses for the same view.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `slots` | `[]` | List of {id, bounds: [x,y,width,height], expected_angle: 0, required: true}. Use nonoverlapping source-grid rectangles. Angle and required are optional. |
+| `angle_period` | `"360"` | `360`, `180`, `90` Degrees per equivalent orientation. Use 180 or 90 for part symmetry. |
+| `angle_tolerance` | `10.0` | Value must be a finite number between 0 and 180. Maximum absolute angle error in degrees. The endpoint is included. |
+
 ## Verify decoded text (`inspect.verify_text`)
 
 Inspection / Code reading
