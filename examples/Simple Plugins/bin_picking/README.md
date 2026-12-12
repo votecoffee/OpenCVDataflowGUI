@@ -36,6 +36,9 @@ the planner's selected instance into the same depth comparison. It includes
 a real cluttered tote with an obstructed target and a generated stack.
 The [after-view check](bin_view_check/README.md) shows a recorded fixed-view
 pick and a stationary target whose camera moved despite perfect floor agreement.
+The [known moved-view comparisons](compare_moved_view/README.md) check the
+old target against measured after rays. They cover lower, retained, occluded
+and missing-depth outcomes.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the

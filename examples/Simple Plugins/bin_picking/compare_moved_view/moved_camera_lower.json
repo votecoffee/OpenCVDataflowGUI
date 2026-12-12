@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect a target footprint after a generated camera move and part removal.",
+    "purpose": "Verify lower measured depth by testing the old points against the actual after rays."
+  },
+  "blocks": [
+    {
+      "id": "before",
+      "type": "input.depth_file",
+      "name": "Original depth on the before grid",
+      "parameters": {
+        "path": "assets/before.png",
+        "path_base": "project",
+        "units_per_sample": 0.001,
+        "units": "m",
+        "display_min": 0.0,
+        "display_max": 0.6
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "depth",
+        "preview",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "after",
+      "type": "input.depth_file",
+      "name": "Measured depth from the moved camera",
+      "parameters": {
+        "path": "assets/after-lower.png",
+        "path_base": "project",
+        "units_per_sample": 0.001,
+        "units": "m",
+        "display_min": 0.0,
+        "display_max": 0.6
+      },
+      "position": [
+        0,
+        170
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "depth",
+        "preview",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "before_image",
+      "type": "input.file",
+      "name": "Before camera image for result review",
+      "parameters": {
+        "path": "assets/before-color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        340
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ray_check",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Check original points in the moved camera",
+      "parameters": {
+        "recipe_path": "assets/bin.sbp",
+        "sha256": "780207d5b90eb5ff034f800320281627c7bf024353660a927fbc5fc010d40ccf",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "view_mode": "project_before_points"
+      },
+      "position": [
+        850,
+        0
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image",
+        "pick_report",
+        "after_bin_pose",
+        "after_camera",
+        "before_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "after_pose",
+      "type": "3d.pose",
+      "name": "After-capture bin-to-camera pose",
+      "parameters": {
+        "rvec": [
+          3.141592653589793,
+          0.0,
+          0.0
+        ],
+        "translation": [
+          0.21,
+          0.0,
+          0.5
+        ],
+        "source_frame": "bin",
+        "target_frame": "camera",
+        "units": "m"
+      },
+      "position": [
+        0,
+        510
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "after_camera",
+      "type": "3d.camera",
+      "name": "After-capture intrinsics",
+      "parameters": {
+        "fx": 260.0,
+        "fy": 260.0,
+        "cx": 200.0,
+        "cy": 150.0,
+        "width": 400,
+        "height": 300,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "camera"
+      },
+      "position": [
+        0,
+        695
+      ],
+      "exposed_inputs": [
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "after_pose",
+      "output": "transform",
+      "target": "ray_check",
+      "input": "after_bin_pose"
+    },
+    {
+      "source": "after_camera",
+      "output": "camera",
+      "target": "ray_check",
+      "input": "after_camera"
+    },
+    {
+      "source": "before",
+      "output": "depth",
+      "target": "ray_check",
+      "input": "before_depth"
+    },
+    {
+      "source": "after",
+      "output": "depth",
+      "target": "ray_check",
+      "input": "after_depth"
+    },
+    {
+      "source": "before_image",
+      "output": "image",
+      "target": "ray_check",
+      "input": "before_image"
+    }
+  ]
+}

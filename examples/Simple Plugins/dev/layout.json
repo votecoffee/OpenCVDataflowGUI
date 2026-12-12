@@ -331,6 +331,15 @@
           "recorded_final_pick.json",
           "hold_on_camera_move.json"
         ]
+      },
+      {
+        "folder": "compare_moved_view",
+        "projects": [
+          "moved_camera_lower.json",
+          "moved_camera_retained.json",
+          "moved_camera_occluded.json",
+          "moved_camera_missing.json"
+        ]
       }
     ],
     "deflectometry": [

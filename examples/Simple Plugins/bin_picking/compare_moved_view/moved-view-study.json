@@ -1,0 +1,527 @@
+{
+  "moved_camera_lower": {
+    "ray_check": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "lower_surface_observed",
+      "reason": "lower_fraction_met",
+      "units": "m",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.21
+        ],
+        [
+          0.0,
+          -1.0,
+          -1.2246467991473532e-16,
+          0.0
+        ],
+        [
+          0.0,
+          1.2246467991473532e-16,
+          -1.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "9df6a1689cef1732d787763a7eda18bab2ea147a3b52afc7c5d97daafa62adea",
+      "after_depth_sha256": "4fd141aa8caa757f9c851e2f38702cde6e0fcc7a3a0d110679fd6fc27bec69da",
+      "target_pixels": 1925,
+      "lower_pixels": 1925,
+      "retained_pixels": 0,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 0,
+      "lower_fraction": 1.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": 27215,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100,
+      "view_check": {
+        "same_view": false,
+        "translation_mm": 210.0,
+        "rotation_deg": 7.016709298534876e-15,
+        "maximum_translation_mm": 0.001,
+        "maximum_rotation_deg": 0.0001,
+        "before_bin_to_camera": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "after_bin_to_camera": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.21
+          ],
+          [
+            0.0,
+            -1.0,
+            -1.2246467991473532e-16,
+            0.0
+          ],
+          [
+            0.0,
+            1.2246467991473532e-16,
+            -1.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "view_mode": "project_before_points",
+      "result_grid": "before",
+      "after_neighborhood_pixels": 4
+    }
+  },
+  "moved_camera_retained": {
+    "ray_check": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "height_retained",
+      "reason": "retained_fraction_met",
+      "units": "m",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.21
+        ],
+        [
+          0.0,
+          -1.0,
+          -1.2246467991473532e-16,
+          0.0
+        ],
+        [
+          0.0,
+          1.2246467991473532e-16,
+          -1.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "9df6a1689cef1732d787763a7eda18bab2ea147a3b52afc7c5d97daafa62adea",
+      "after_depth_sha256": "ab198e79959a9efe07d2d8d245bc49a6ee224f5933458e7cda905b7962be9f47",
+      "target_pixels": 1925,
+      "lower_pixels": 0,
+      "retained_pixels": 1855,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 70,
+      "lower_fraction": 0.0,
+      "retained_fraction": 0.9636363636363636,
+      "shared_floor_pixels": 25143,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100,
+      "view_check": {
+        "same_view": false,
+        "translation_mm": 210.0,
+        "rotation_deg": 7.016709298534876e-15,
+        "maximum_translation_mm": 0.001,
+        "maximum_rotation_deg": 0.0001,
+        "before_bin_to_camera": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "after_bin_to_camera": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.21
+          ],
+          [
+            0.0,
+            -1.0,
+            -1.2246467991473532e-16,
+            0.0
+          ],
+          [
+            0.0,
+            1.2246467991473532e-16,
+            -1.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "view_mode": "project_before_points",
+      "result_grid": "before",
+      "after_neighborhood_pixels": 4
+    }
+  },
+  "moved_camera_occluded": {
+    "ray_check": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "unknown",
+      "reason": "mixed_or_unresolved",
+      "units": "m",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.21
+        ],
+        [
+          0.0,
+          -1.0,
+          -1.2246467991473532e-16,
+          0.0
+        ],
+        [
+          0.0,
+          1.2246467991473532e-16,
+          -1.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "9df6a1689cef1732d787763a7eda18bab2ea147a3b52afc7c5d97daafa62adea",
+      "after_depth_sha256": "0fe9143b8e8418c7edb04258054918423bd2d544b5393a7328029c7ad79ecfcd",
+      "target_pixels": 1925,
+      "lower_pixels": 0,
+      "retained_pixels": 0,
+      "nearer_pixels": 1925,
+      "unresolved_pixels": 0,
+      "lower_fraction": 0.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": 24591,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100,
+      "view_check": {
+        "same_view": false,
+        "translation_mm": 210.0,
+        "rotation_deg": 7.016709298534876e-15,
+        "maximum_translation_mm": 0.001,
+        "maximum_rotation_deg": 0.0001,
+        "before_bin_to_camera": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "after_bin_to_camera": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.21
+          ],
+          [
+            0.0,
+            -1.0,
+            -1.2246467991473532e-16,
+            0.0
+          ],
+          [
+            0.0,
+            1.2246467991473532e-16,
+            -1.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "view_mode": "project_before_points",
+      "result_grid": "before",
+      "after_neighborhood_pixels": 4
+    },
+    "warp_check": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "lower_surface_observed",
+      "reason": "lower_fraction_met",
+      "units": "m",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "9df6a1689cef1732d787763a7eda18bab2ea147a3b52afc7c5d97daafa62adea",
+      "after_depth_sha256": "59616614bbc11c113dc4c460263446cb646f01e85b42c41839d91a2e41ff1cf0",
+      "target_pixels": 1925,
+      "lower_pixels": 1925,
+      "retained_pixels": 0,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 0,
+      "lower_fraction": 1.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": 24695,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100
+    },
+    "warp_coverage": {
+      "source_frame": "camera",
+      "target_frame": "camera",
+      "size": [
+        400,
+        300
+      ],
+      "depth_units": "m",
+      "valid_source_samples": 120000,
+      "selected_source_samples": 120000,
+      "visible_destination_samples": 84190,
+      "coverage": 0.7015833333333333,
+      "has_color": false
+    }
+  },
+  "moved_camera_missing": {
+    "ray_check": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "unknown",
+      "reason": "mixed_or_unresolved",
+      "units": "m",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.21
+        ],
+        [
+          0.0,
+          -1.0,
+          -1.2246467991473532e-16,
+          0.0
+        ],
+        [
+          0.0,
+          1.2246467991473532e-16,
+          -1.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "9df6a1689cef1732d787763a7eda18bab2ea147a3b52afc7c5d97daafa62adea",
+      "after_depth_sha256": "3d13b1f12f626c96a30e10575ebdcde4c803eb8c98a01fbca0f76742a12ea2a4",
+      "target_pixels": 1925,
+      "lower_pixels": 0,
+      "retained_pixels": 0,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 1925,
+      "lower_fraction": 0.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": 24755,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100,
+      "view_check": {
+        "same_view": false,
+        "translation_mm": 210.0,
+        "rotation_deg": 7.016709298534876e-15,
+        "maximum_translation_mm": 0.001,
+        "maximum_rotation_deg": 0.0001,
+        "before_bin_to_camera": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "after_bin_to_camera": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.21
+          ],
+          [
+            0.0,
+            -1.0,
+            -1.2246467991473532e-16,
+            0.0
+          ],
+          [
+            0.0,
+            1.2246467991473532e-16,
+            -1.0,
+            0.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "view_mode": "project_before_points",
+      "result_grid": "before",
+      "after_neighborhood_pixels": 4
+    }
+  }
+}

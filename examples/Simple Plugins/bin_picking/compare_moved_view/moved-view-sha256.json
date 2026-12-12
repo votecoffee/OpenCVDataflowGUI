@@ -1,0 +1,18 @@
+{
+  "assets/after-lower.png": "e30ffc3e23baac60a68523d5416b04911d3affc686a2c4450f063e4813279b1d",
+  "assets/after-missing.png": "c1fa3e5ab5cfd5d4831a9901de08bbd5898df652aad56c1bc1867223b4a25fab",
+  "assets/after-occluded.png": "7967f915326255a9327ffc2ba8b0b769ae2174e17a2c7347972fb2b90df2c7bd",
+  "assets/after-retained.png": "bdd5fe3982ea32c32ee16093762c7bd5c9aa9e2d940011c0fcadc4714015ffce",
+  "assets/before-color.png": "0096afff47eae3c8716c4efb0f267c166dbdc137e6d0316bcdfb8822436064a8",
+  "assets/before.png": "9e4523e594c3da2bfa6563cd18e45f8013979caf2472d4bb761950a3855b1ed7",
+  "assets/bin.sbp": "780207d5b90eb5ff034f800320281627c7bf024353660a927fbc5fc010d40ccf",
+  "assets/moved_camera_lower.png": "704fd0cfe9e99bc3e7fabbedadfb39c17922aa3652459ff2912b803dbecfc70e",
+  "assets/moved_camera_missing.png": "5910dabeab46220c692abf3d31bd7d4270a27243cc1037c7c2083721ca2778bd",
+  "assets/moved_camera_occluded.png": "ca9f19f4fed6fbd3df2826a274e70c53cbca74c2e1eed525f94636fafa987755",
+  "assets/moved_camera_retained.png": "187655a512b4eb3e944b3a610bfb174c120285104cd478d70bf169cd43509fe2",
+  "moved-view-study.json": "350fc2e74e0c179e5558283eb2e412662c9a2ddf230fb8a6138530f2f627451d",
+  "moved_camera_lower.json": "63837512e88890a458d8211662863c6c168f9cde8e6d5cc10348d1cdd54930e0",
+  "moved_camera_missing.json": "f7da7913542e97daeff0cc6af3b0bd445dde29965d87e92994ec70105c12618a",
+  "moved_camera_occluded.json": "812a4f84ac7c67bec4ea5dc55c378bd54d83027c9fd2063bc6795fdcb22a7db3",
+  "moved_camera_retained.json": "57666c395363a2b5ca91aa11cd03c03bbff8407f21ec1e5d66d9072e6a16d5e8"
+}
