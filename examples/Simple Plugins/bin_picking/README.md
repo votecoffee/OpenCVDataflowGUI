@@ -39,6 +39,9 @@ pick and a stationary target whose camera moved despite perfect floor agreement.
 The [known moved-view comparisons](compare_moved_view/README.md) check the
 old target against measured after rays. They cover lower, retained, occluded
 and missing-depth outcomes.
+Projected mode can also use an independently calibrated after sensor with
+a different grid. Supply its rectified intrinsics and matching optical-frame
+pose, with both depth inputs decoded into the taught metric units.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the

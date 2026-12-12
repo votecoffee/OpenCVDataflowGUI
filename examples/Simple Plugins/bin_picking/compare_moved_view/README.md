@@ -11,6 +11,6 @@ These four generated first-return controls use **SimpleBinPicking · Compare bin
 
 Open the **ray_check** result. **Overlay** shows teal lower, blue retained, pink nearer and amber unresolved evidence on the before view. **Graphics** in Flyaround colors before points by evidence and shows measured after points in light gray. The occlusion project labels the warp comparison as a separate diagnostic branch.
 
-Use the bundled **SimpleBinPicking dev77**. The projected mode requires **after_bin_pose** from the acquisition and matching rectified intrinsics and image size. These examples use generated first-return depth and known poses.
+Use bundled **SimpleBinPicking dev77 or newer**. The projected mode requires **after_bin_pose** from the acquisition. These examples use generated first-return depth, matching rectified intrinsics and image size, and known poses.
 
 [Data and method notes](ATTRIBUTION.md) · [Measured software outputs](moved-view-study.json) · [Project and asset checksums](moved-view-sha256.json)
