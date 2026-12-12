@@ -12,6 +12,27 @@
 | Check implemented tools and remaining work | [Coverage](opencv-coverage.md), [checklist](vision-coverage-checklist.md), [roadmap](roadmap.md) |
 | Look up controls and native bindings | [Block parameters](block-parameters.md), [binding inventory](opencv-bindings.tsv) |
 
+## Find a tool by task, block ID or native API
+
+Search [Block parameters](block-parameters.md) by the exact block ID for its
+inputs, defaults, enum choices and declared limits. Search the
+[OpenCV scope map](opencv-scope-map.md) by native callable to find the relevant
+checklist item. Use the live catalog to confirm which blocks the selected
+environment provides.
+
+Run these commands from the checkout in the application Python environment.
+
+```powershell
+python -m opencv_dataflow.assistant_cli catalog --query "Verify saved color correction"
+python -m opencv_dataflow.assistant_cli describe calibration.verify_ccm
+python -m opencv_dataflow.assistant_cli examples --root . --query "saved color correction profile"
+```
+
+Use the example note to check what the graph measures and what result to review.
+The [API reference](../skills/opencv-dataflow-apps/references/api.md) documents
+the JSON output, including ports and example metadata. Optional providers can
+appear in the catalog before their packages are loaded.
+
 ## Runtime and extension contracts
 
 | Topic | Reference |
@@ -129,7 +150,3 @@
 | PLC, robot and messaging interfaces | [Industrial integration](industrial-integration.md), [ROS 2 Lyrical / Fast DDS](ros2.md) |
 | scikit-image tools | [scikit-image](scikit-image.md) |
 | Medical images, physical geometry and SimpleITK | [SimpleITK](simpleitk.md), [medical roadmap](simpleitk-roadmap.md), [labeled MRI examples](<../examples/SimpleITK Tools/README.md>) |
-
-For narrower tools, search file names under `docs/` and the machine-readable block
-catalog. The catalog reflects the running environment. Optional providers are
-listed without loading them; resolving a particular type can require its package.

@@ -4869,6 +4869,19 @@ The [coverage backlog](opencv-coverage.md) tracks the remaining inspection
 workflows. Specialized array formats and additional matrix utilities are
 deferred until a concrete workflow needs them.
 
+## Tool documentation and discovery
+
+Keep each published block's purpose, ports, parameter bounds and meaningful
+failure states documented under its stable type ID. Link a runnable workflow
+when the tool needs a setup procedure, calibration contract or interpretation of
+results. Include expected output and fixture provenance with that example.
+
+Use the [documentation map](README.md#find-a-tool-by-task-block-id-or-native-api)
+to navigate from a native callable or block ID to settings and runnable projects.
+Check the [generated parameter reference](block-parameters.md) against the
+registry when publishing block changes. Keep optional package and plugin tools
+discoverable in the installed catalog and their linked provider guides.
+
 ## Structured-light example candidates
 
 - **Accurate Structured Light Scanning Simulation.** Use one calibrated physical

@@ -156,9 +156,9 @@ Input `camera_models` — Ordered existing camera records for Fixed intrinsics m
 
 Inputs: `calibration` (data), `fit_report` (data).
 
-Input `calibration` — Pinhole Calibration output from Calibrate lens.
+Input `calibration` — Pinhole Calibration output from Calibrate lens or Load OpenCV pinhole calibration.
 
-Input `fit_report` — Fit report from the same Calibrate lens block.
+Input `fit_report` — Board-to-camera Fit report from the same calibration source.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
@@ -1420,6 +1420,16 @@ Input `region` — Optional region on the source camera image, intersected with 
 | `max_triangles` | `100000` | Value must be a whole number between 1 and 250000. Maximum input triangle count and clipped visibility triangle count. |
 | `max_pixel_tests` | `25000000` | Value must be a whole number between 1 and 2.5e+08. Combined conservative camera and atlas triangle pixel-work limit. |
 
+## Mesh vertices to point cloud (`3d.mesh_vertices`)
+
+3D vision / Point clouds
+
+Inputs: `mesh` (mesh).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `fallback_rgb` | `[]` | Optional [red, green, blue] bytes for a mesh without vertex colors. |
+
 ## Decode and scale metric depth (`3d.normalize_depth`)
 
 3D vision / Depth
@@ -2184,6 +2194,31 @@ Input `source_to_target` — Rigid pose that rotates source camera rays into the
 
 No configurable algorithm parameters.
 
+## Compare scan to reference mesh (`3d.scan_mesh_compare`)
+
+3D vision / Mesh geometry
+
+Inputs: `scan` (cloud), `reference` (mesh).
+
+Input `scan` — Measured XYZ in m or mm in the reference frame.
+
+Input `reference` — Triangle surface in the same frame. Winding defines outward direction.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `comparison` | `"distance"` | `distance`, `normal` Judge Euclidean distance or signed distance along reference winding. |
+| `maximum_distance_m` | `0.01` | Value must be a finite number between 1e-09 and 1e+12. Inclusive search distance for surface support. |
+| `distance_tolerance_m` | `0.002` | Value must be a finite number between 0 and 1e+12. Maximum Euclidean deviation in distance mode. |
+| `negative_tolerance_m` | `0.002` | Value must be a finite number between 0 and 1e+12. Allowed magnitude opposite the local normal. |
+| `positive_tolerance_m` | `0.002` | Value must be a finite number between 0 and 1e+12. Allowed magnitude along the local normal. |
+| `minimum_support_fraction` | `0.8` | Value must be a finite number between 0 and 1. Minimum scan fraction matched away from open mesh boundaries. |
+| `minimum_in_tolerance_fraction` | `1.0` | Value must be a finite number between 0 and 1. Minimum in-tolerance fraction of evaluated scan rows. |
+| `minimum_signed_fraction` | `0.95` | Value must be a finite number between 0 and 1. Minimum signed fraction of supported scan rows in normal mode. |
+| `maximum_shared_normal_angle_deg` | `30.0` | Value must be a finite number between 0 and 180. Largest compatible normal angle at shared features. |
+| `max_points` | `250000` | Value must be a whole number between 1 and 1e+06. Maximum number of measured scan points. |
+| `max_triangles` | `100000` | Value must be a whole number between 1 and 250000. Maximum number of input reference triangles. |
+| `max_work` | `10000000` | Value must be a whole number between 1 and 2e+08. Maximum point-to-box and point-to-triangle tests combined. |
+
 ## Separate support plane and foreground (`3d.separate_depth_plane`)
 
 3D vision / RGB-D
@@ -2209,31 +2244,6 @@ Input `region` — Limit points eligible for fitting, intersecting with the mask
 | `random_seed` | `0` | Value must be a whole number between 0 and 4.29497e+09. Fixed seed for reproducible sampling and model hypotheses. |
 | `input_units` | `"m"` | `m`, `mm` Units for a depth input without a declared physical encoding. |
 | `units_per_sample` | `0.001` | Value must be a finite number between 1e-09 and 1000. Physical units per raw uint16 count. |
-
-## Compare scan to reference mesh (`3d.scan_mesh_compare`)
-
-3D vision / Mesh geometry
-
-Inputs: `scan` (cloud), `reference` (mesh).
-
-Input `scan` — Measured XYZ in m or mm in the reference frame.
-
-Input `reference` — Triangle surface in the same frame. Winding defines outward direction.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `comparison` | `"distance"` | `distance`, `normal` Judge Euclidean distance or signed distance along reference winding. |
-| `maximum_distance_m` | `0.01` | Value must be a finite number between 1e-09 and 1e+12. Inclusive search distance for surface support. |
-| `distance_tolerance_m` | `0.002` | Value must be a finite number between 0 and 1e+12. Maximum Euclidean deviation in distance mode. |
-| `negative_tolerance_m` | `0.002` | Value must be a finite number between 0 and 1e+12. Allowed magnitude opposite the local normal. |
-| `positive_tolerance_m` | `0.002` | Value must be a finite number between 0 and 1e+12. Allowed magnitude along the local normal. |
-| `minimum_support_fraction` | `0.8` | Value must be a finite number between 0 and 1. Minimum scan fraction matched away from open mesh boundaries. |
-| `minimum_in_tolerance_fraction` | `1.0` | Value must be a finite number between 0 and 1. Minimum in-tolerance fraction of evaluated scan rows. |
-| `minimum_signed_fraction` | `0.95` | Value must be a finite number between 0 and 1. Minimum signed fraction of supported scan rows in normal mode. |
-| `maximum_shared_normal_angle_deg` | `30.0` | Value must be a finite number between 0 and 180. Largest compatible normal angle at shared features. |
-| `max_points` | `250000` | Value must be a whole number between 1 and 1e+06. Maximum number of measured scan points. |
-| `max_triangles` | `100000` | Value must be a whole number between 1 and 250000. Maximum number of input reference triangles. |
-| `max_work` | `10000000` | Value must be a whole number between 1 and 2e+08. Maximum point-to-box and point-to-triangle tests combined. |
 
 ## Smooth depth while preserving edges (`3d.smooth_depth`)
 
@@ -4712,6 +4722,31 @@ Input `guide` — Optional aligned guide. Otherwise the block guides with the so
 | `mode` | `"normalized_convolution"` | `normalized_convolution`, `interpolated_convolution`, `recursive_filtering` |
 | `iterations` | `3` | Value must be a whole number between 1 and 16. Number of horizontal and vertical filtering passes. |
 | `output_depth` | `"unchanged"` | `unchanged`, `uint8`, `uint16`, `float32` |
+
+## Draw dense flow vectors (`cv.draw_flow`)
+
+Image processing / Video processing
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `flow` (any).
+
+Input `image` — Display image on the field's index grid. The overlay is an 8-bit BGR preview.
+
+Input `flow` — DenseFlow or floating H×W×2 vectors. Each sample is local pixel displacement.
+
+Input `mask` — Matching uint8 support or selection mask. Filters vector origins.
+
+Input `region` — Optional selection on the index raster. Filters vector origins.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `step` | `16` | Value must be a whole number between 1 and 512. Pixel spacing on the source grid, starting half a step from its origin. |
+| `scale` | `3.0` | Value must be a finite number between 0.1 and 20. Multiply the displayed vector length. Does not change the input field. |
+| `minimum_motion` | `0.25` | Value must be a finite number between 0 and 16384. Hide zero vectors and lengths below this many local pixels. |
+| `maximum_motion` | `4096.0` | Value must be a finite number between 0.001 and 16384. Reject vectors longer than this many local pixels. |
+| `max_vectors` | `2048` | Value must be a whole number between 1 and 8192. Evenly subsample the eligible vectors in raster order at this limit. |
+| `style` | `"arrow"` | `arrow`, `line` |
+| `color_mode` | `"direction"` | `direction`, `yellow` Direction uses hue by signed angle. Yellow uses one color. |
+| `thickness` | `1` | Value must be a whole number between 1 and 8. |
 
 ## Interpolate matched image motion (`cv.edge_aware_flow`)
 
@@ -8993,6 +9028,18 @@ Input `target` — Optional surveyed layout. Overrides the target in the manifes
 | `min_border_distance` | `3` | Value must be a whole number between 0 and 1000. |
 | `error_correction_rate` | `0.6` | Value must be a finite number between 0 and 1. |
 
+## Load color correction model (`input.color_correction_model`)
+
+Input / Calibration profiles
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | OpenCV ColorCorrectionModel FileStorage (.yml, .yaml, .xml or .json). |
+| `path_base` | `"project"` | `project`, `working_directory` |
+
 ## Conveyor demo frames (`input.conveyor_demo`)
 
 Input / Synthetic
@@ -9108,6 +9155,21 @@ Ticket mode and fixed value are common inspector controls.
 | `ticket_tag` | `""` | Optional numeric or text sequence tag to use as the acquisition ticket. |
 | `value_tag` | `""` | Optional tag to expose as an individual value port. |
 
+## Load triangle mesh (OBJ / PLY) (`input.mesh`)
+
+Input / 3D geometry
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Choose a triangulated OBJ or PLY file. Relative paths use the project directory. |
+| `units` | `"m"` | `m`, `mm`, `unitless` Vertex coordinate units when file metadata does not specify them. |
+| `frame` | `"file"` | Vertex coordinate frame when file metadata does not specify it. |
+| `max_vertices` | `250000` | Value must be a whole number between 3 and 1e+06. Limit vertex rows, including any added by OBJ attribute seams. |
+| `max_faces` | `250000` | Value must be a whole number between 1 and 1e+06. Limit imported triangle faces. |
+
 ## Read MQTT message (`input.mqtt`)
 
 Industrial integration / MQTT
@@ -9165,6 +9227,41 @@ Ticket mode and fixed value are common inspector controls.
 | `maximum_frame_bytes` | `48000000` | Value must be a whole number between 3 and 1.92e+08. Shared BGR slot. Native and converted buffers excluded. |
 | `color_format` | `"bgr"` | `unchanged`, `bgr`, `rgb`, `bgra`, `rgba`, `gray`, `hsv`, `lab` Convert decoded uint8 BGR; automatic display rotation is disabled. |
 | `pixel_depth` | `"uint8"` | `unchanged`, `uint8`, `uint16`, `float32` Output conversion, not recovery of encoded high-bit-depth samples. |
+
+## Load OpenCV pinhole calibration (`input.opencv_calibration`)
+
+Input / Calibration profiles
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | OpenCV pinhole FileStorage in YAML, XML or JSON. Save extrinsics in OpenCV to view poses. |
+| `path_base` | `"project"` | `project`, `working_directory` Resolve a relative path from the project folder or process working directory. |
+| `units` | `"unitless"` | `unitless`, `mm`, `m` Units used for the original target dimensions. Applies without rescaling. |
+
+## Paced animation file (`input.paced_animation_file`)
+
+Input / Files
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `start_frame` | `0` | Value must be a whole number between 0 and 32766. |
+| `frame_count` | `0` | Value must be a whole number between 0 and 64. Zero reads the remaining frames, subject to the 64-frame budget. A positive value explicitly selects a bounded subset. |
+| `color_format` | `"unchanged"` | `unchanged`, `bgr`, `rgb`, `bgra`, `rgba`, `gray`, `hsv`, `lab` |
+| `pixel_depth` | `"unchanged"` | `unchanged`, `uint8`, `uint16`, `float32` |
+| `maximum_pixels` | `16777216` | Value must be a whole number between 1 and 1.67772e+07. Maximum total selected pixels before native decoding; not per frame. |
+| `speed` | `1.0` | Value must be a finite number between 0.01 and 100. Wall-clock playback factor. Two runs twice as fast; no implicit frame dropping. |
+| `late_policy` | `"rebase"` | `rebase`, `catch_up` Rebase after excessive delay to avoid bursts, or retain deadlines and catch up without dropping frames. |
+| `maximum_lateness_ms` | `250.0` | Value must be a finite number between 0 and 60000. Delay allowed before the chosen late policy takes effect. |
+| `maximum_gap_ms` | `10000.0` | Value must be a finite number between 0.001 and 3.6e+06. Reject larger intervals before waiting; measured in media milliseconds, before Speed. |
+| `path` | `""` |  |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `repeat` | `"stop"` | `stop`, `loop` Stop after the selected frames or replay them continuously. File loop count is reported. |
 
 ## Paced video file (`input.paced_video_file`)
 
@@ -9432,6 +9529,25 @@ Ticket mode and fixed value are common inspector controls.
 | `filename_ticket` | `true` | Use the manifest ticket or image filename in automatic number mode. |
 | `metadata_sidecar` | `"ignore"` | `ignore`, `require` Require a matching .sitk.json for each supplied image or label. |
 
+## Read DICOM series (`input.simpleitk_dicom_series`)
+
+Input / I/O
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+Inputs: `series_uid` (data, optional).
+
+Input `series_uid` — Select a series from the configured folder, overriding the parameter.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `directory` | `""` | Folder containing individual DICOM slices. Searches this folder only. |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `series_uid` | `""` | Choose a Series Instance UID from Info. Blank accepts a single series. |
+| `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum error in physical slice positions and spacing in mm. |
+| `extra_tags` | `[]` | Up to 16 public DICOM keys in lowercase group\|element notation. |
+
 ## Read medical time frames (`input.simpleitk_frames`)
 
 Input / I/O
@@ -9470,25 +9586,6 @@ Ticket mode and fixed value are common inspector controls.
 | `maximum_replay_mib` | `4096` | Value must be a whole number between 1 and 65536. Maximum decoded sample bytes for one full traversal. |
 | `repeat` | `"stop"` | `stop`, `loop` Stop after the last tile or loop. Reset flow state to reopen the source. |
 
-## Read DICOM series (`input.simpleitk_dicom_series`)
-
-Input / I/O
-
-Ticket terminals: optional `ticket` data input and `ticket` data output.
-Ticket mode and fixed value are common inspector controls.
-
-Inputs: `series_uid` (data, optional).
-
-Input `series_uid` — Select a series from the configured folder, overriding the parameter.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `directory` | `""` | Folder containing individual DICOM slices. Searches this folder only. |
-| `path_base` | `"project"` | `project`, `working_directory` |
-| `series_uid` | `""` | Choose a Series Instance UID from Info. Blank accepts a single series. |
-| `position_tolerance_mm` | `0.01` | Value must be a finite number between 1e-06 and 1. Maximum error in physical slice positions and spacing in mm. |
-| `extra_tags` | `[]` | Up to 16 public DICOM keys in lowercase group\|element notation. |
-
 ## Synthetic stereo / RGB-D (`input.stereo_demo`)
 
 Input / Depth and RGB-D
@@ -9523,6 +9620,38 @@ Ticket mode and fixed value are common inspector controls.
 | `frame_count` | `24` | Value must be a whole number between 1 and 4096. Frames per clip. Total decoded background pixels per clip cannot exceed 128 million. |
 | `fps` | `30.0` | Value must be a finite number between 0.01 and 1000. Nominal rate used for timestamps. Frame production is driven by the program. |
 | `repeat` | `"stop"` | `stop`, `loop` Stop at the end or replay the same native trajectory with new tickets. |
+
+## Synthetic planar target (`input.synthetic_planar_scene`)
+
+Input / Video
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+Inputs: `background` (image, optional), `target` (image, optional).
+
+Input `background` — Optional fixed backdrop. Sets the scene size and converts to display BGR8.
+
+Input `target` — Optional opaque texture. Sets the target size and converts to display BGR8.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `width` | `208` | Value must be a whole number between 2 and 8192. Generated background width when no background image is connected. |
+| `height` | `144` | Value must be a whole number between 2 and 8192. Generated background height when no background image is connected. |
+| `target_width` | `88` | Value must be a whole number between 2 and 8192. Generated checkerboard width when no target image is connected. |
+| `target_height` | `60` | Value must be a whole number between 2 and 8192. Generated checkerboard height when no target image is connected. |
+| `background_gray` | `40` | Value must be a whole number between 0 and 255. Generated background intensity on a 0–255 scale. |
+| `frame_count` | `16` | Value must be a whole number between 1 and 4096. Frames in the clip before stopping or repeating from its first pose. |
+| `cycle_frames` | `16` | Value must be a whole number between 2 and 4096. Frames per complete revolution of the elliptical motion. |
+| `fps` | `20.0` | Value must be a finite number between 0.01 and 1000. Nominal frame rate for simulated timestamps. No wall-clock pacing is applied. |
+| `travel_x` | `82.0` | Value must be a finite number between 0 and 4096. Horizontal distance from the center to the path extremum in pixels. |
+| `travel_y` | `28.0` | Value must be a finite number between 0 and 4096. Vertical distance from the center to the path extremum in pixels. |
+| `rotation_degrees` | `22.0` | Value must be a finite number between 0 and 180. Maximum rotation in either direction, in degrees. |
+| `scale_amplitude` | `0.12` | Value must be a finite number between 0 and 0.8. Scale varies from 1 minus this value to 1 plus this value. |
+| `keystone` | `0.18` | Value must be a finite number between 0 and 0.7. Opposite fractional changes in width at the top and bottom target edges. |
+| `noise_sigma` | `2.0` | Value must be a finite number between 0 and 80. Standard deviation of independent noise in 8-bit channel samples. |
+| `seed` | `69` | Value must be a whole number between 0 and 4.29497e+09. Random seed. The same clip index produces the same noise after rewind or loop. |
+| `repeat` | `"stop"` | `stop`, `loop` Stop after Frame count or loop. Run All and Continuous can override this. |
 
 ## Load calibration target observations (`input.target_calibration_observations`)
 
@@ -10361,6 +10490,65 @@ Inputs: `depth` (depth), `points` (data, optional).
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `pixel_points` | `[[0, 0]]` |  |
+
+## Locate QR symbols (`inspect.detect_qr`)
+
+Inspection / Code reading
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `backend` | `"standard"` | `standard`, `aruco` Standard preserves existing projects; ArUco uses finder-marker candidates. No automatic fallback. |
+| `qr_min_module_size` | `4.0` | Value must be a finite number between 1 and 128. ArUco QR: smallest pyramid module size in pixels. |
+| `qr_max_rotation_degrees` | `15.0` | Value must be a finite number between 0.01 and 90. ArUco QR: relative finder-pattern rotation tolerance in degrees; not label angle. |
+| `qr_max_module_size_mismatch` | `1.75` | Value must be a finite number between 1 and 100. ArUco QR: allowed ratio between finder-pattern module sizes. |
+| `qr_max_timing_pattern_mismatch` | `2.0` | Value must be a finite number between 0.0001 and 100. ArUco QR: timing-module size mismatch tolerance. |
+| `qr_max_penalties` | `0.4` | Value must be a finite number between 0 and 1. ArUco QR: permitted fraction of timing-pattern penalty points. |
+| `qr_max_colors_mismatch` | `0.2` | Value must be a finite number between 0 and 1. ArUco QR: relative timing-pattern intensity mismatch tolerance. |
+| `qr_scale_timing_pattern_score` | `0.9` | Value must be a finite number between 0.0001 and 1. ArUco QR: timing-score scale used to select the finder-pattern hypothesis. |
+| `aruco_adaptive_min` | `3` | Value must be a positive odd integer between 3 and 1001. ArUco backend only. Smallest adaptive threshold window, pixels. |
+| `aruco_adaptive_max` | `23` | Value must be a positive odd integer between 3 and 1001. ArUco backend only. Largest adaptive threshold window, pixels; at least the minimum. |
+| `aruco_adaptive_step` | `10` | Value must be a whole number between 1 and 1000. ArUco backend only. Threshold window step; at most 128 window scales per invocation. |
+| `aruco_adaptive_constant` | `7.0` | Value must be a finite number between -255 and 255. ArUco backend only. Adaptive threshold subtraction constant in uint8 intensity units. |
+| `aruco_min_perimeter_rate` | `0.02` | Value must be a finite number between 1e-06 and 16. ArUco backend only. Finder perimeter divided by the image's largest dimension. |
+| `aruco_max_perimeter_rate` | `4.0` | Value must be a finite number between 1e-06 and 16. ArUco backend only. Largest permitted finder perimeter ratio; at least the minimum. |
+| `aruco_polygon_accuracy` | `0.03` | Value must be a finite number between 1e-06 and 1. ArUco backend only. Polygon approximation error as a fraction of contour perimeter. |
+| `aruco_min_corner_distance` | `0.05` | Value must be a finite number between 0 and 1. ArUco backend only. Smallest corner separation relative to finder perimeter. |
+| `aruco_min_border_distance` | `3` | Value must be a whole number between 0 and 16384. ArUco backend only. Finder-corner exclusion distance from image border, pixels. |
+| `aruco_min_marker_distance` | `0.125` | Value must be a finite number between 0 and 1. ArUco backend only. Close-candidate grouping distance relative to finder perimeter. |
+| `aruco_min_group_distance` | `0.21` | Value must be a finite number between 0 and 10. ArUco backend only. Candidate group separation measured in module-size units. |
+| `aruco_refinement_window` | `5` | Value must be a whole number between 1 and 255. ArUco backend only. Corner refinement half-window, pixels. |
+| `aruco_relative_refinement_window` | `0.3` | Value must be a finite number between 0.0001 and 10. ArUco backend only. Refinement window relative to estimated module size. |
+| `aruco_refinement_iterations` | `30` | Value must be a whole number between 1 and 1000. ArUco backend only. Maximum corner-refinement iterations. |
+| `aruco_refinement_accuracy` | `0.1` | Value must be a finite number between 1e-06 and 100. ArUco backend only. Corner-refinement stopping displacement, pixels. |
+| `aruco_border_bits` | `1` | Value must be a whole number between 1 and 16. ArUco backend only. Finder marker border width in modules; QR finders normally require one. |
+| `aruco_pixels_per_cell` | `4` | Value must be a whole number between 1 and 64. ArUco backend only. Canonical pixels per finder module for identification. |
+| `aruco_cell_margin` | `0.13` | Value must be a finite number between 0 and 0.49. ArUco backend only. Fraction ignored on each side of a canonical module; below one half. |
+| `aruco_max_border_error` | `0.35` | Value must be a finite number between 0 and 1. ArUco backend only. Allowed erroneous border-bit fraction. |
+| `aruco_min_otsu_stddev` | `5.0` | Value must be a finite number between 0 and 255. ArUco backend only. Minimum canonical intensity deviation for Otsu thresholding. |
+| `aruco_error_correction` | `0.6` | Value must be a finite number between 0 and 1. ArUco backend only. Fraction of the internal finder dictionary's correction capacity. |
+| `aruco_valid_bit_threshold` | `0.49` | Value must be a finite number between 0 and 1. ArUco backend only. Native valid-bit identification threshold (OpenCV 5). |
+| `aruco_apriltag_decimate` | `0.0` | Value must be a finite number between 0 and 16. ArUco backend only. AprilTag candidate extraction only: quad decimation, zero disables. |
+| `aruco_apriltag_sigma` | `0.0` | Value must be a finite number between 0 and 16. ArUco backend only. AprilTag candidate extraction only: blur sigma. |
+| `aruco_apriltag_min_cluster` | `5` | Value must be a whole number between 1 and 100000. ArUco backend only. AprilTag candidate extraction only: smallest connected cluster. |
+| `aruco_apriltag_max_maxima` | `10` | Value must be a whole number between 4 and 128. ArUco backend only. AprilTag candidate extraction only: maximum corner maxima. |
+| `aruco_apriltag_critical_degrees` | `10.0` | Value must be a finite number between 0 and 89.9. ArUco backend only. AprilTag candidate extraction only: critical angle, degrees. |
+| `aruco_apriltag_max_line_error` | `10.0` | Value must be a finite number between 1e-06 and 1e+06. ArUco backend only. AprilTag candidate extraction only: largest line-fit mean square error. |
+| `aruco_apriltag_min_contrast` | `5` | Value must be a whole number between 0 and 255. ArUco backend only. AprilTag candidate extraction only: minimum white/black contrast. |
+| `aruco_min_canonical_side` | `32` | Value must be a whole number between 1 and 4096. ArUco backend only. ArUco3 only: smallest canonical finder side, pixels. |
+| `aruco_min_length_ratio` | `0.0` | Value must be a finite number between 0 and 1. ArUco backend only. ArUco3 only: smallest finder length relative to original image size. |
+| `aruco_corner_refinement` | `"none"` | `none`, `subpixel`, `contour`, `apriltag` ArUco finder refinement; AprilTag selects its candidate extractor. ArUco3 requires subpixel. |
+| `aruco_detect_inverted` | `false` | ArUco backend only: inverted finder markers; no guarantee of inverted QR decoding. |
+| `aruco_use_aruco3` | `false` | ArUco backend only: native multi-scale candidate extraction; use subpixel refinement. |
+| `aruco_apriltag_deglitch` | `false` | AprilTag candidate extraction only: remove isolated threshold artifacts. |
+| `maximum_pixels` | `16777216` | Value must be a whole number between 441 and 6.71089e+07. Reject larger images before grayscale/selection/native decoding; not a native workspace or time bound. |
+| `mode` | `"multi"` | `multi`, `single` Locate one flat symbol or all detectable flat symbols. No payload is read. |
+| `eps_x` | `0.2` | Value must be a finite number at least 0. Standard backend only: horizontal finder-pattern scan tolerance. |
+| `eps_y` | `0.1` | Value must be a finite number at least 0. Standard backend only: vertical finder-pattern scan tolerance. |
+| `use_alignment_markers` | `true` | Standard only: refine QR geometry using alignment markers. |
+| `minimum_detections` | `1` | Value must be a whole number between 0 and 4095. Minimum number of located symbols needed to pass. |
+| `draw_overlay` | `true` |  |
 
 ## Compare exposure-adjusted images (`inspect.differential_exposure`)
 
@@ -11733,7 +11921,7 @@ Inputs: `query` (data), `train` (data).
 | --- | --- | --- |
 | `ratio` | `0.75` | Value must be a finite number between 1e-06 and 0.999999. Reject a nearest neighbor too similar in distance to the runner-up. |
 | `max_distance` | `64.0` | Value must be a finite number at least 0. Maximum descriptor distance using the selected norm. |
-| `mode` | `"ratio"` | `ratio`, `cross_check` |
+| `mode` | `"ratio"` | `ratio`, `cross_check` Nearest keeps one best train match per query. Cross check requires mutual nearest neighbors. |
 
 ## Match BRISK descriptors (`inspect.match_brisk`)
 
@@ -11745,7 +11933,7 @@ Inputs: `query` (data), `train` (data).
 | --- | --- | --- |
 | `ratio` | `0.75` | Value must be a finite number between 1e-06 and 0.999999. Reject a nearest neighbor too similar in distance to the runner-up. |
 | `max_distance` | `100.0` | Value must be a finite number at least 0. Maximum descriptor distance using the selected norm. |
-| `mode` | `"ratio"` | `ratio`, `cross_check` |
+| `mode` | `"ratio"` | `ratio`, `cross_check` Nearest keeps one best train match per query. Cross check requires mutual nearest neighbors. |
 
 ## Match color template (`inspect.match_color_template`)
 
@@ -11788,7 +11976,7 @@ Inputs: `query` (data), `train` (data).
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `mode` | `"ratio"` | `ratio`, `cross_check` |
+| `mode` | `"ratio"` | `ratio`, `cross_check` Nearest keeps one best train match per query. Cross check requires mutual nearest neighbors. |
 | `ratio` | `0.75` | Value must be a finite number between 1e-06 and 0.999999. Reject a nearest neighbor too similar in distance to the runner-up. |
 | `max_distance` | `250.0` | Value must be a finite number at least 0. Maximum descriptor distance using the selected norm. |
 | `trees` | `5` | Value must be a whole number between 1 and 32. Number of randomized KD-trees in the search index. |
@@ -11850,7 +12038,7 @@ Inputs: `query` (data), `train` (data).
 | --- | --- | --- |
 | `ratio` | `0.75` | Value must be a finite number between 1e-06 and 0.999999. Reject a nearest neighbor too similar in distance to the runner-up. |
 | `max_distance` | `250.0` | Value must be a finite number at least 0. Maximum descriptor distance using the selected norm. |
-| `mode` | `"ratio"` | `ratio`, `cross_check` |
+| `mode` | `"ratio"` | `ratio`, `cross_check`, `nearest` Nearest keeps one best train match per query. Cross check requires mutual nearest neighbors. |
 | `norm` | `"l2"` | `l1`, `l2` |
 
 ## Match template (`inspect.match_template`)
@@ -12689,6 +12877,8 @@ Inputs: `image` (image).
 | --- | --- | --- |
 | `model` | `""` | Project-relative manifest staged by the classifier trainer. |
 | `render_overlay` | `true` | Show the input, ranked scores and confusion in a result chart. Disable to skip rendering; scores do not change. |
+| `minimum_winner_score_pct` | `0.0` | Value must be a finite number between 0 and 100. Smallest acceptable winning score in percent, inclusive. Zero leaves this check inactive. |
+| `maximum_confusion_pct` | `100.0` | Value must be a finite number between 0 and 100. Largest acceptable runner-up-to-winner ratio in percent, inclusive. 100 leaves this check inactive. |
 
 ## Skeletonize mask (scikit-image) (`inspect.skeletonize`)
 
@@ -15878,6 +16068,17 @@ Inputs: `cloud` (cloud).
 | `pcd_organization` | `"unorganized"` | `unorganized`, `source_pixels` Use a flat list or restore the source pixel grid with NaN at missing pixels. |
 | `write_inspection_attributes` | `true` | Write scalar inspection columns with PLY or PCD. |
 
+## Save color correction model (`output.color_correction_model`)
+
+Output / Calibration profiles
+
+Inputs: `model` (data).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `"ccm_output.yml"` | OpenCV ColorCorrectionModel FileStorage (.yml, .yaml, .xml or .json). |
+| `path_base` | `"project"` | `project`, `working_directory` |
+
 ## Set filmstrip image (`output.filmstrip_image`)
 
 Output / Results
@@ -15954,7 +16155,7 @@ Inputs: `map_x` (image), `map_y` (image).
 | `path` | `"lens_maps.npz"` |  |
 | `path_base` | `"working_directory"` | `working_directory`, `project` |
 
-## Save triangle mesh as PLY (`output.mesh_ply`)
+## Save triangle mesh (OBJ / PLY) (`output.mesh_ply`)
 
 Output / 3D geometry
 
@@ -15962,7 +16163,7 @@ Inputs: `mesh` (mesh).
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `path` | `"surface.ply"` | Write a new PLY. Resolve relative paths from the saved project folder. |
+| `path` | `"surface.ply"` | Write a new OBJ or binary PLY. Resolve relative paths from the project folder. |
 | `max_faces` | `250000` | Value must be a whole number between 1 and 1e+06. |
 
 ## Save mosaic layout (`output.mosaic_layout`)
@@ -16584,7 +16785,7 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `r
 | `visual_max_motion` | `10.0` | Value must be a finite number at least 1e-06. Pixels mapped to full brightness. Vectors retain pixel units. |
 | `consistency_tolerance` | `0.0` | Value must be a finite number at least 0. Maximum round-trip error in pixels. Zero disables the check. |
 | `preset` | `"fast"` | `ultrafast`, `fast`, `medium` OpenCV preset for the search and refinement defaults. |
-| `initial_flow` | `"none"` | `none`, `previous` Previous reuses the preceding unmasked vectors as the initial estimate. |
+| `initial_flow` | `"none"` | `none`, `previous`, `advected_previous` Previous reuses the preceding unmasked vectors at the same pixel coordinates. Advected previous carries them into the next pair's reference grid first. |
 | `finest_scale` | `-1` | Value must be a whole number between -1 and 9. -1 uses the preset, reduced for small images. Zero uses full resolution. |
 | `coarsest_scale` | `-1` | Value must be a whole number between -1 and 9. -1 selects the coarsest level that fits the input and OpenCV limits. |
 | `patch_size` | `0` | Value must be zero or a whole number between 4 and 64. Square matching patch in level pixels. Zero uses the preset. |
@@ -17722,7 +17923,10 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `r
 | `error_metric` | `"patch"` | `patch`, `min_eigenvalue` |
 | `max_error` | `30.0` | Patch-error limit; not applied when requesting minimum eigenvalues. |
 | `fb_tolerance` | `1.0` | Forward/backward pixel tolerance; 0 disables the backward check. |
-| `reseed_below` | `50` |  |
+| `fb_distance` | `"euclidean"` | `euclidean`, `max_axis` Euclidean distance or the largest absolute x/y round-trip error. |
+| `reseed_below` | `50` | Refill below this count in count-based mode. An empty tracker always seeds in that mode. |
+| `reseed_interval` | `0` | Value must be a whole number between 0 and 10000. Seed on frame 0 and every N frames per stream. Zero uses the point-count threshold. |
+| `trail_length` | `1` | Value must be a whole number between 1 and 120. Positions per active track, oldest to newest. One draws only the current point. |
 | `min_tracks` | `3` |  |
 | `min_track_age` | `2` |  |
 
@@ -17825,6 +18029,36 @@ Input `refresh` — Wire cadence Refresh on every image. True requires current d
 | `fit_confidence` | `0.99` | Value must be a finite number between 0.001 and 0.999999. RANSAC confidence control, not track probability. |
 | `fit_refine_iterations` | `10` | Value must be a whole number between 0 and 100. Native similarity-fit refinement iterations. |
 
+## Track rotary angle (Kalman) (`sequence.track_rotary_angle`)
+
+Sequence / Object tracking
+
+Inputs: `image` (image), `observation` (data), `dt` (number, optional), `reset` (data, optional), `stream` (data, optional).
+
+Input `observation` — Counterclockwise angle or one [x, y] centroid. Use null or [] for a missed observation.
+
+Input `dt` — Elapsed seconds since the last sample. The same interval is used for the next-step forecast.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `warmup` | `2` | Minimum eligible activations before primary data outputs are emitted. |
+| `max_streams` | `4` |  |
+| `max_bytes_mb` | `128.0` | Stored array/metadata budget; intermediates and GUI copies use extra memory. |
+| `overflow` | `"error"` | `error`, `evict_oldest` |
+| `context_change` | `"reset"` | `reset`, `separate` Reset a source on recipe/grid/settings change, or cache separate contexts. |
+| `max_gap_ms` | `0.0` | Reset after this ingress gap; zero keeps state across pauses. |
+| `observation_format` | `"centroid"` | `centroid`, `angle_degrees` Read a single image centroid or a counterclockwise angle in degrees. |
+| `period` | `"360"` | `360`, `180` 360 for a directed marker. 180 for an axis with twofold symmetry. |
+| `pivot` | `[100.0, 100.0]` | Image-grid [x, y] rotary center. Used to read a centroid and anchor the resulting pose. |
+| `dt_seconds` | `0.1` | Value must be a finite number between 0.0001 and 60. Elapsed seconds per sample when Dt is unwired. |
+| `measurement_sigma_degrees` | `5.0` | Value must be a finite number between 0.001 and 360. Observation standard deviation in degrees. Also seeds angle uncertainty. |
+| `acceleration_sigma_deg_s2` | `12.0` | Value must be a finite number between 0 and 100000. Per-interval acceleration standard deviation in degrees per second squared. |
+| `initial_velocity_deg_s` | `0.0` | Value must be a finite number between -100000 and 100000. Angular velocity prior on the first observation. |
+| `initial_velocity_sigma_deg_s` | `100.0` | Value must be a finite number between 0.001 and 100000. Uncertainty of the initial velocity prior. |
+| `maximum_innovation_degrees` | `0.0` | Value must be a finite number between 0 and 180. Reject larger wrapped residuals as misses. Zero disables rejection. |
+| `max_missed` | `3` | Value must be a whole number between 0 and 1000. Maximum consecutive missed or rejected observations to predict through. |
+| `display_radius` | `70.0` | Value must be a finite number between 1 and 4096. Length in pixels of the overlay's longest ray. Does not change the model. |
+
 ## Track object box (ViT) (`sequence.track_vit`)
 
 Sequence / Object tracking
@@ -17899,6 +18133,27 @@ Input `reset` — Wire paced Cycle start here to keep loop boundaries out of the
 | `reference_timestamps_ms` | `[]` | Independent full-clip times indexed by source frame index. |
 | `reference_tolerance_ms` | `1.0` | Value must be a finite number between 0 and 1e+12. Maximum absolute difference from the time reference. |
 
+## Medical anisotropic diffusion (`sitk.anisotropic_diffusion`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical image on its calibrated grid.
+
+Input `output_mask` — Apply filtered values at nonzero voxels after full-image diffusion.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"gradient"` | `gradient`, `curvature` Choose gradient-magnitude or curvature-driven anisotropic diffusion. |
+| `iterations` | `5` | Value must be a whole number between 1 and 200. Number of diffusion updates. |
+| `conductance` | `3.0` | Value must be a finite number at least 4.94066e-324. Native sensitivity to intensity gradients. Larger values diffuse more. |
+| `conductance_update_interval` | `1` | Value must be a whole number between 1 and 200. Number of iterations between conductance scale updates. |
+| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing, or treat all axes as unit voxels during filtering. |
+| `time_step_mode` | `"automatic"` | `automatic`, `explicit` Automatically use the ITK time-step bound or enter a smaller step. |
+| `time_step` | `0.05` | Value must be a finite number at least 4.94066e-324. Explicit positive step, at or below the limit for this grid and method. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+
 ## Resample with a medical displacement field (`sitk.apply_displacement`)
 
 Image processing / Geometry
@@ -17915,6 +18170,23 @@ Input `displacement` — Physical fixed-to-moving vectors sampled on the desired
 | `outside_value` | `0.0` | Value must be a finite number. Value where a mapped point falls outside the moving image. |
 | `output_depth` | `"source"` | `source`, `float32` Use source pixel depth or Float32 for interpolated intensities. |
 
+## Apply medical mask (`sitk.apply_mask`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `mask` (sitk).
+
+Input `image` — Scalar or vector 2D or 3D medical image.
+
+Input `mask` — Scalar integer mask or label map on the same physical grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `mask_rule` | `"nonzero"` | `nonzero`, `zero`, `equals`, `not_equals` Keep samples where the mask satisfies the selected rule. |
+| `mask_value` | `0` | Exact integer ID used by Equals and Not equals. |
+| `outside_values` | `[0]` | Fill outside the mask with one value or one per image component. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
+
 ## Apply medical metadata (`sitk.apply_metadata`)
 
 Image processing / Metadata
@@ -17926,6 +18198,36 @@ Inputs: `image` (sitk), `metadata` (data, optional).
 | `tag_updates` | `{}` | String key/value dictionary; overrides copied tags. |
 | `remove_tags` | `[]` | Tag keys to erase after merging metadata. |
 | `apply_geometry` | `false` | Explicitly copy geometry from metadata input; actual image dimensions must match. Does not resample pixels. |
+
+## Assemble medical tile cores (`sitk.assemble_tiles`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk).
+
+Input `image` — A core from Trim medical tile halo, with its medical tile payload.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `maximum_workspace_mib` | `64` | Value must be a whole number between 1 and 768. Budget for retained cores, the assembly array and native volume. |
+
+## Medical bilateral smoothing (`sitk.bilateral`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical image on its native grid.
+
+Input `output_mask` — Write filtered values at nonzero voxels after filtering the whole image.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `domain_sigma` | `1.0` | Value must be a finite number between 1e-100 and 1e+100. Gaussian spatial deviation in the grid's physical units. |
+| `range_sigma` | `12.0` | Value must be a finite number between 1e-100 and 1e+100. Gaussian deviation for intensity differences in source intensity units. |
+| `range_gaussian_samples` | `100` | Value must be a whole number between 2 and 4096. Number of samples in the native range-weight lookup table. |
+| `output_type` | `"source"` | `source`, `float32`, `float64` Keep the source type, or use Float32 or Float64 for fractional results. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
 
 ## Medical Canny edges (`sitk.canny`)
 
@@ -18053,98 +18355,6 @@ Inputs: `image` (image), `metadata` (data, optional).
 | --- | --- | --- |
 | `assume_same_grid` | `false` | Explicitly reattach metadata when spatial provenance is absent and dimensions are unchanged. Leave off when crop/resize/warp provenance is available. |
 
-## Medical anisotropic diffusion (`sitk.anisotropic_diffusion`)
-
-Image processing / Processing
-
-Inputs: `image` (sitk), `output_mask` (sitk, optional).
-
-Input `image` — Scalar 2D or 3D medical image on its calibrated grid.
-
-Input `output_mask` — Apply filtered values at nonzero voxels after full-image diffusion.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `method` | `"gradient"` | `gradient`, `curvature` Choose gradient-magnitude or curvature-driven anisotropic diffusion. |
-| `iterations` | `5` | Value must be a whole number between 1 and 200. Number of diffusion updates. |
-| `conductance` | `3.0` | Value must be a finite number at least 4.94066e-324. Native sensitivity to intensity gradients. Larger values diffuse more. |
-| `conductance_update_interval` | `1` | Value must be a whole number between 1 and 200. Number of iterations between conductance scale updates. |
-| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing, or treat all axes as unit voxels during filtering. |
-| `time_step_mode` | `"automatic"` | `automatic`, `explicit` Automatically use the ITK time-step bound or enter a smaller step. |
-| `time_step` | `0.05` | Value must be a finite number at least 4.94066e-324. Explicit positive step, at or below the limit for this grid and method. |
-| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
-
-## Medical bilateral smoothing (`sitk.bilateral`)
-
-Image processing / Processing
-
-Inputs: `image` (sitk), `output_mask` (sitk, optional).
-
-Input `image` — Scalar 2D or 3D medical image on its native grid.
-
-Input `output_mask` — Write filtered values at nonzero voxels after filtering the whole image.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `domain_sigma` | `1.0` | Value must be a finite number between 1e-100 and 1e+100. Gaussian spatial deviation in the grid's physical units. |
-| `range_sigma` | `12.0` | Value must be a finite number between 1e-100 and 1e+100. Gaussian deviation for intensity differences in source intensity units. |
-| `range_gaussian_samples` | `100` | Value must be a whole number between 2 and 4096. Number of samples in the native range-weight lookup table. |
-| `output_type` | `"source"` | `source`, `float32`, `float64` Keep the source type, or use Float32 or Float64 for fractional results. |
-| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
-
-## Medical median smoothing (`sitk.median`)
-
-Image processing / Processing
-
-Inputs: `image` (sitk), `output_mask` (sitk, optional).
-
-Input `image` — Scalar 2D or 3D medical image on its native grid.
-
-Input `output_mask` — Write filtered values at nonzero voxels after filtering the whole image.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `radius_xyz` | `[1]` | Enter one radius or one per image axis. Zero leaves that axis unfiltered. |
-| `radius_units` | `"voxel"` | `voxel`, `physical` Physical radii round down to whole voxels along each axis. |
-| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
-
-## Medical gradient (`sitk.gradient`)
-
-Image processing / Processing
-
-Inputs: `image` (sitk), `output_mask` (sitk, optional).
-
-Input `image` — Scalar 2D or 3D medical intensities.
-
-Input `output_mask` — Zero derivative outputs at zero mask voxels after full-image filtering.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `method` | `"finite_difference"` | `finite_difference`, `gaussian` Use a direct finite difference or a recursive derivative of a Gaussian. |
-| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing or treat the image axes as unit voxels. |
-| `sigma` | `1.0` | Value must be a finite number between 1e-06 and 10000. Gaussian standard deviation in the selected spacing units. |
-| `normalize_across_scale` | `false` | Scale-normalize the native Gaussian derivative. |
-| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
-| `component_frame` | `"physical"` | `physical`, `image_axes` Rotate vector components by image direction or keep native image axes. |
-
-## Medical Laplacian (`sitk.laplacian`)
-
-Image processing / Processing
-
-Inputs: `image` (sitk), `output_mask` (sitk, optional).
-
-Input `image` — Scalar 2D or 3D medical intensities.
-
-Input `output_mask` — Zero derivative outputs at zero mask voxels after full-image filtering.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `method` | `"finite_difference"` | `finite_difference`, `gaussian` Use a direct finite difference or a recursive derivative of a Gaussian. |
-| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing or treat the image axes as unit voxels. |
-| `sigma` | `1.0` | Value must be a finite number between 1e-06 and 10000. Gaussian standard deviation in the selected spacing units. |
-| `normalize_across_scale` | `false` | Scale-normalize the native Gaussian derivative. |
-| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
-
 ## Physical Gaussian smoothing (`sitk.gaussian`)
 
 Image processing / Processing
@@ -18180,6 +18390,25 @@ Input `potential` — Optional same-grid potential in [0, 1]. Values near zero s
 | `max_iterations` | `100` | Value must be a whole number between 1 and 2000. Maximum evolution iterations. |
 | `max_rms_error` | `0.01` | Value must be a finite number at least 0. Stop early when the RMS change of the evolving field is small enough. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
+
+## Medical gradient (`sitk.gradient`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical intensities.
+
+Input `output_mask` — Zero derivative outputs at zero mask voxels after full-image filtering.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"finite_difference"` | `finite_difference`, `gaussian` Use a direct finite difference or a recursive derivative of a Gaussian. |
+| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing or treat the image axes as unit voxels. |
+| `sigma` | `1.0` | Value must be a finite number between 1e-06 and 10000. Gaussian standard deviation in the selected spacing units. |
+| `normalize_across_scale` | `false` | Scale-normalize the native Gaussian derivative. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+| `component_frame` | `"physical"` | `physical`, `image_axes` Rotate vector components by image direction or keep native image axes. |
 
 ## Voxel index to physical point (`sitk.index_to_physical`)
 
@@ -18222,30 +18451,6 @@ Input `reference` — Image on the moving grid to use for the inverse. Optional.
 | `tolerance` | `0.005` | Value must be a finite number at least 4.94066e-324. Maximum accepted forward round-trip residual in physical units. |
 | `minimum_valid_fraction` | `1.0` | Value must be a finite number between 0 and 1. Required validated fraction. When partial output is allowed, consult Valid mask. |
 
-## Measure medical label shape and intensity (`sitk.label_statistics`)
-
-Image processing / Measurements
-
-Inputs: `labels` (sitk), `intensity` (sitk, optional), `mask` (sitk, optional).
-
-Input `labels` — Scalar integer 2D or 3D label image. Each ID yields one measurement row.
-
-Input `intensity` — Optional calibrated scalar image on the label grid.
-
-Input `mask` — Optional same-grid integer mask. Only nonzero mask samples contribute.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `label_ids` | `[]` | Integer IDs to measure. Empty selects up to 512 nonbackground IDs. |
-| `background_label` | `0` | Label ID excluded in all selections. |
-| `require_all_labels` | `true` | Fail if an explicitly requested label is absent after masking. |
-| `compute_perimeter` | `true` | Estimate the perimeter in 2D or the surface area in 3D. |
-| `compute_oriented_box` | `false` | Measure the box fitted to the physical principal axes. |
-| `histogram_bins` | `128` | Value must be a whole number between 2 and 4096. Number of bins used for the approximate intensity median. |
-| `length_unit` | `"source units"` | Name of the grid's existing length unit. This setting does not rescale. |
-| `frame_id` | `""` | Shared physical frame name for wiring centroids into other medical tools. |
-| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
-
 ## Compare medical label boundaries (`sitk.label_boundaries`)
 
 Image processing / Measurements
@@ -18272,6 +18477,29 @@ Input `mask` — Optional same-grid integer mask. Its nonzero samples apply to b
 | `maximum_distance` | `0.0` | Value must be a finite number at least 0. Maximum accepted physical distance when distance judgment is enabled. |
 | `length_unit` | `"source units"` | Name of the grid's existing length unit. This setting does not rescale. |
 
+## Compose medical labels (`sitk.label_compose`)
+
+Image processing / Segmentation
+
+Inputs: `labels` (sitk), `labels_b` (sitk), `labels_c` (sitk, optional), `labels_d` (sitk, optional), `labels_e` (sitk, optional).
+
+Input `labels` — First integer label map. Defines the output pixel type, grid and ticket.
+
+Input `labels_b` — Aligned integer label map or mask.
+
+Input `labels_c` — Aligned integer label map or mask.
+
+Input `labels_d` — Aligned integer label map or mask.
+
+Input `labels_e` — Aligned integer label map or mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `background_label` | `0` | Shared empty ID. Background samples never overwrite a foreground ID. |
+| `foreground_labels` | `{}` | Optional object mapping input port names to assigned foreground IDs. |
+| `conflict_policy` | `"fail"` | `fail`, `background`, `first_input`, `last_input` Fail or clear conflicting voxels, or choose the first or last input. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
 ## Medical label overlap / Dice (`sitk.label_overlap`)
 
 Image processing / Measurements
@@ -18284,6 +18512,48 @@ Inputs: `image` (sitk), `reference` (sitk).
 | `minimum_dice` | `0.0` | Value must be a finite number between 0 and 1. |
 | `geometry_tolerance` | `1e-06` | Value must be a finite number between 0 and 0.001. Absolute tolerance for spacing/origin/direction. No implicit registration or resampling is performed. |
 | `allow_integral_float` | `true` | Accept floating label files only when every voxel is finite and exactly a whole number. Probability maps are rejected. |
+
+## Select medical labels (`sitk.label_select`)
+
+Image processing / Segmentation
+
+Inputs: `labels` (sitk), `mask` (sitk, optional).
+
+Input `labels` — Scalar integer labels on a 2D or 3D medical grid.
+
+Input `mask` — Optional same-grid integer mask. Nonzero samples are eligible for selection.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `label_ids` | `[]` | Up to 512 IDs to include or exclude. Empty keeps all foreground. |
+| `background_label` | `0` | Background ID in the label image. Removed samples take this value. |
+| `mode` | `"include"` | `include`, `exclude` Include keeps the listed IDs. Exclude keeps the other foreground IDs. |
+| `require_all_labels` | `false` | Fail the result if a listed ID is absent in the selection domain. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
+## Measure medical label shape and intensity (`sitk.label_statistics`)
+
+Image processing / Measurements
+
+Inputs: `labels` (sitk), `intensity` (sitk, optional), `mask` (sitk, optional).
+
+Input `labels` — Scalar integer 2D or 3D label image. Each ID yields one measurement row.
+
+Input `intensity` — Optional calibrated scalar image on the label grid.
+
+Input `mask` — Optional same-grid integer mask. Only nonzero mask samples contribute.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `label_ids` | `[]` | Integer IDs to measure. Empty selects up to 512 nonbackground IDs. |
+| `background_label` | `0` | Label ID excluded in all selections. |
+| `require_all_labels` | `true` | Fail if an explicitly requested label is absent after masking. |
+| `compute_perimeter` | `true` | Estimate the perimeter in 2D or the surface area in 3D. |
+| `compute_oriented_box` | `false` | Measure the box fitted to the physical principal axes. |
+| `histogram_bins` | `128` | Value must be a whole number between 2 and 4096. Number of bins used for the approximate intensity median. |
+| `length_unit` | `"source units"` | Name of the grid's existing length unit. This setting does not rescale. |
+| `frame_id` | `""` | Shared physical frame name for wiring centroids into other medical tools. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
 
 ## Vote on medical labels (`sitk.label_vote`)
 
@@ -18307,6 +18577,24 @@ Input `labels_e` — Aligned scalar integer labels with the same ID meanings.
 | `tie_break` | `"undecided"` | `undecided`, `input_order` For plurality ties, use the undecided label or the first tied vote by port. |
 | `undecided_label` | `0` | Label to write where the configured rule has no winner. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
+
+## Medical Laplacian (`sitk.laplacian`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical intensities.
+
+Input `output_mask` — Zero derivative outputs at zero mask voxels after full-image filtering.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"finite_difference"` | `finite_difference`, `gaussian` Use a direct finite difference or a recursive derivative of a Gaussian. |
+| `spacing_mode` | `"physical"` | `physical`, `voxel` Use physical spacing or treat the image axes as unit voxels. |
+| `sigma` | `1.0` | Value must be a finite number between 1e-06 and 10000. Gaussian standard deviation in the selected spacing units. |
+| `normalize_across_scale` | `false` | Scale-normalize the native Gaussian derivative. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
 
 ## Load medical transform record (`sitk.load_transform`)
 
@@ -18352,6 +18640,22 @@ Inputs: `image` (sitk).
 | `label` | `1` | Value must be a whole number between 1 and 9.0072e+15. Nonzero integer label selecting the fiducial. |
 | `frame_id` | `""` | Optional physical frame name recorded with the measured center. |
 
+## Medical median smoothing (`sitk.median`)
+
+Image processing / Processing
+
+Inputs: `image` (sitk), `output_mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D medical image on its native grid.
+
+Input `output_mask` — Write filtered values at nonzero voxels after filtering the whole image.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `radius_xyz` | `[1]` | Enter one radius or one per image axis. Zero leaves that axis unfiltered. |
+| `radius_units` | `"voxel"` | `voxel`, `physical` Physical radii round down to whole voxels along each axis. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
+
 ## Medical image morphology (`sitk.morphology`)
 
 Image processing / Processing
@@ -18371,6 +18675,26 @@ Input `mask` — Optional integer mask. Nonzero samples select where to write re
 | `radius_units` | `"voxel"` | `voxel`, `physical` Use whole voxel radii or sample a footprint in the source physical units. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match mask grid. Same ticket mode also matches known tickets. |
 | `binary_output_value` | `1` | Value must be a whole number between 1 and 255. UInt8 foreground value in the binary result. Background stays zero. |
+
+## Medical Multi-Otsu threshold (`sitk.multi_otsu`)
+
+Image processing / Segmentation
+
+Inputs: `image` (sitk), `mask` (sitk, optional).
+
+Input `image` — Scalar 2D or 3D image.
+
+Input `mask` — Optional same-grid integer mask. Nonzero samples fit the histogram.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `threshold_count` | `2` | Value must be a whole number between 1 and 255. Number of cuts. The output has one more class than cuts. |
+| `bins` | `128` | Value must be a whole number between 2 and 4096. Histogram resolution. Large combinations of cuts and bins exceed the work limit. |
+| `label_offset` | `1` | Value must be a whole number between 0 and 254. Label of the lowest intensity class. Use 1 or above for clipped output. |
+| `return_bin_midpoint` | `false` | Emit and apply bin midpoints instead of upper bin edges. |
+| `valley_emphasis` | `false` | Favor cuts through lower-frequency histogram bins. |
+| `mask_output` | `true` | With a wired mask, set unselected samples to background label zero. |
+| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
 
 ## Medical N4 bias correction (`sitk.n4_bias_correction`)
 
@@ -18397,84 +18721,6 @@ Input `mask` — Optional scalar integer mask on the image's physical grid.
 | `mask_value` | `1` | Exact integer label used by the Equals rule. |
 | `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the mask grid. Same ticket mode also matches known tickets. |
 | `work_units` | `0` | Value must be a whole number between 0 and 8. Native work units for the fitting filter. Zero uses the runtime default. |
-
-## Medical Multi-Otsu threshold (`sitk.multi_otsu`)
-
-Image processing / Segmentation
-
-Inputs: `image` (sitk), `mask` (sitk, optional).
-
-Input `image` — Scalar 2D or 3D image.
-
-Input `mask` — Optional same-grid integer mask. Nonzero samples fit the histogram.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `threshold_count` | `2` | Value must be a whole number between 1 and 255. Number of cuts. The output has one more class than cuts. |
-| `bins` | `128` | Value must be a whole number between 2 and 4096. Histogram resolution. Large combinations of cuts and bins exceed the work limit. |
-| `label_offset` | `1` | Value must be a whole number between 0 and 254. Label of the lowest intensity class. Use 1 or above for clipped output. |
-| `return_bin_midpoint` | `false` | Emit and apply bin midpoints instead of upper bin edges. |
-| `valley_emphasis` | `false` | Favor cuts through lower-frequency histogram bins. |
-| `mask_output` | `true` | With a wired mask, set unselected samples to background label zero. |
-| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
-
-## Select medical labels (`sitk.label_select`)
-
-Image processing / Segmentation
-
-Inputs: `labels` (sitk), `mask` (sitk, optional).
-
-Input `labels` — Scalar integer labels on a 2D or 3D medical grid.
-
-Input `mask` — Optional same-grid integer mask. Nonzero samples are eligible for selection.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `label_ids` | `[]` | Up to 512 IDs to include or exclude. Empty keeps all foreground. |
-| `background_label` | `0` | Background ID in the label image. Removed samples take this value. |
-| `mode` | `"include"` | `include`, `exclude` Include keeps the listed IDs. Exclude keeps the other foreground IDs. |
-| `require_all_labels` | `false` | Fail the result if a listed ID is absent in the selection domain. |
-| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
-
-## Apply medical mask (`sitk.apply_mask`)
-
-Image processing / Segmentation
-
-Inputs: `image` (sitk), `mask` (sitk).
-
-Input `image` — Scalar or vector 2D or 3D medical image.
-
-Input `mask` — Scalar integer mask or label map on the same physical grid.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `mask_rule` | `"nonzero"` | `nonzero`, `zero`, `equals`, `not_equals` Keep samples where the mask satisfies the selected rule. |
-| `mask_value` | `0` | Exact integer ID used by Equals and Not equals. |
-| `outside_values` | `[0]` | Fill outside the mask with one value or one per image component. |
-| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match the grids. Same ticket mode also matches known tickets. |
-
-## Compose medical labels (`sitk.label_compose`)
-
-Image processing / Segmentation
-
-Inputs: `labels` (sitk), `labels_b` (sitk), `labels_c` (sitk, optional), `labels_d` (sitk, optional), `labels_e` (sitk, optional).
-
-Input `labels` — First integer label map. Defines the output pixel type, grid and ticket.
-
-Input `labels_b` — Aligned integer label map or mask.
-
-Input `labels_c` — Aligned integer label map or mask.
-
-Input `labels_d` — Aligned integer label map or mask.
-
-Input `labels_e` — Aligned integer label map or mask.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `background_label` | `0` | Shared empty ID. Background samples never overwrite a foreground ID. |
-| `foreground_labels` | `{}` | Optional object mapping input port names to assigned foreground IDs. |
-| `conflict_policy` | `"fail"` | `fail`, `background`, `first_input`, `last_input` Fail or clear conflicting voxels, or choose the first or last input. |
-| `input_alignment` | `"same_ticket"` | `same_ticket`, `physical_grid` Match grids. Same ticket mode also matches known tickets. |
 
 ## Medical Otsu threshold (`sitk.otsu`)
 
@@ -18507,28 +18753,6 @@ Input `coordinates` — Wired coordinate rows or a SimpleITK coordinate document
 | `frame_id` | `""` | Shared physical frame name. Blank scopes coordinates to the supplied image. |
 | `fail_if_outside` | `false` | Fail if any point is outside the image footprint. Still report it. |
 | `index_mode` | `"continuous"` | `continuous`, `nearest` Return subvoxel indices or round to the nearest voxel with ties toward +∞. |
-
-## Trim medical tile halo (`sitk.trim_tile`)
-
-Image processing / Geometry
-
-Inputs: `image` (sitk).
-
-Input `image` — Native source tile or same-grid processed tile with its replay payload.
-
-No configurable algorithm parameters.
-
-## Assemble medical tile cores (`sitk.assemble_tiles`)
-
-Image processing / Geometry
-
-Inputs: `image` (sitk).
-
-Input `image` — A core from Trim medical tile halo, with its medical tile payload.
-
-| Parameter | Default | Enum choices / help |
-| --- | --- | --- |
-| `maximum_workspace_mib` | `64` | Value must be a whole number between 1 and 768. Budget for retained cores, the assembly array and native volume. |
 
 ## Read medical metadata (`sitk.read_metadata`)
 
@@ -18958,6 +19182,16 @@ Inputs: `image` (sitk).
 | `slice_index` | `0` | Value must be a whole number between 0 and 65535. Zero-based source slice; 2D images require zero. |
 | `component_mode` | `"scalar_only"` | `scalar_only`, `rgb`, `rgba`, `component` Scalar samples retain depth/units. Color vectors require explicit RGB/RGBA interpretation; arbitrary vectors require component selection. |
 | `component` | `0` | Value must be a whole number between 0 and 15. |
+
+## Trim medical tile halo (`sitk.trim_tile`)
+
+Image processing / Geometry
+
+Inputs: `image` (sitk).
+
+Input `image` — Native source tile or same-grid processed tile with its replay payload.
+
+No configurable algorithm parameters.
 
 ## Grow medical regions from vector intensities (`sitk.vector_confidence`)
 
