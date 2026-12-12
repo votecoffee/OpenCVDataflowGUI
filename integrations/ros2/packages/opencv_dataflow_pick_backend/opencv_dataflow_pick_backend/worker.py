@@ -31,7 +31,7 @@ class CandidateCollision(RuntimeError):
 
 
 class PregraspRejection(RuntimeError):
-    """A finished candidate probe rejected this alternate in the current scene."""
+    """A completed candidate probe rejected a path in the current scene."""
 
     def __init__(self, code, reason):
         super().__init__(reason)
@@ -70,6 +70,15 @@ def waypoint_joints(trajectory, names, index, required):
     ):
         raise ValueError("Expected a finite waypoint for every arm joint")
     return dict(zip(active, values))
+
+
+def collision_entries(acm):
+    """Describe a collision matrix by link names independently of ROS array order."""
+    return (
+        {(a, b): value for a, row in zip(acm.entry_names, acm.entry_values, strict=True)
+         for b, value in zip(acm.entry_names, row.enabled, strict=True)},
+        dict(zip(acm.default_entry_names, acm.default_entry_values, strict=True)),
+    )
 
 
 def matrix(position, quaternion):
@@ -233,6 +242,7 @@ def main():
             self.environment = None
             self.seen = deque(maxlen=512)
             self.plans = {}
+            self.approach_scope = None
             self.frames = {}
             self.information = None
             self.active_goal = None
@@ -628,16 +638,25 @@ def main():
                 reply = self.cartesian_path(
                     future, self.pose(p["world_from_tcp"]), status, velocity, acceleration
                 )
-                if reply.error_code.val != 1 or not reply.fraction >= 0.999999:
-                    raise RuntimeError(
-                        f"Incomplete Cartesian approach preview: {reply.fraction}, "
-                        f"code {reply.error_code.val}"
-                    )
+                partial = (
+                    reply.error_code.val == MoveItErrorCodes.SUCCESS
+                    and 0 < reply.fraction < 0.999999
+                )
+                reason = (
+                    f"Incomplete Cartesian approach preview: {reply.fraction}, "
+                    f"code {reply.error_code.val}"
+                )
+                if not partial and (reply.error_code.val != 1 or not reply.fraction >= 0.999999):
+                    raise RuntimeError(reason)
                 if not reply.solution.joint_trajectory.points:
                     raise RuntimeError("Cartesian approach preview returned no waypoints")
                 first = waypoint_joints(reply.solution.joint_trajectory, names, 0, self.chain.required)
                 if any(abs(first[name] - value) > .001 for name, value in endpoint.items()):
                     raise RuntimeError("Cartesian approach preview used a different start")
+                if partial:
+                    self.guard()
+                    self.require_plan_start(self.scene(), start, digest)
+                    raise PregraspRejection("approach_incomplete", reason)
                 _, checks = self.check_retimed_path(reply.solution, future, digest)
                 self.guard()
                 self.require_plan_start(self.scene(), start, digest)
@@ -650,6 +669,76 @@ def main():
                 }
             except Exception:
                 self.plans.clear()
+                raise
+
+        def touch_matrix(self, acm, pairs, allow):
+            for a, b in pairs:
+                for name in (a, b):
+                    if name not in acm.entry_names:
+                        acm.entry_names.append(name)
+                        for row in acm.entry_values:
+                            row.enabled.append(False)
+                        acm.entry_values.append(
+                            AllowedCollisionEntry(enabled=[False] * len(acm.entry_names))
+                        )
+                i, j = acm.entry_names.index(a), acm.entry_names.index(b)
+                acm.entry_values[i].enabled[j] = allow
+                acm.entry_values[j].enabled[i] = allow
+            return acm
+
+        def apply_touch_matrix(self, matrix):
+            diff = PlanningScene()
+            diff.allowed_collision_matrix = matrix
+            self.apply(diff)
+
+        def begin_approach_scope(self, name, status):
+            scene = self.scene()
+            if (
+                status["attachments"].get(name) not in {"detached", "configured_detached_unobserved"}
+                or scene.robot_state.attached_collision_objects
+                or name not in {obj.id for obj in scene.world.collision_objects}
+            ):
+                raise ValueError("Expected a detached target in the current planning scene")
+            original = scene.allowed_collision_matrix
+            if not original.entry_names:
+                raise RuntimeError("Cannot verify restoration of an empty collision matrix")
+            baseline = self.geometry_hash(scene)
+            pairs = [[name, link] for link in ("gripper_left_finger_link", "gripper_right_finger_link")]
+            intended = self.touch_matrix(copy.deepcopy(original), pairs, True)
+            self.plans.clear()
+            try:
+                self.apply_touch_matrix(intended)
+                active = self.scene()
+                scene.allowed_collision_matrix = active.allowed_collision_matrix
+                digest = self.geometry_hash(active)
+                if (
+                    self.geometry_hash(scene) != digest
+                    or collision_entries(intended) != collision_entries(active.allowed_collision_matrix)
+                ):
+                    raise RuntimeError("Candidate collision allowance did not match readback")
+                key = str(uuid.uuid4())
+                self.approach_scope = (key, original, baseline, digest)
+                return {"scope_id": key, "object_id": name, "baseline_geometry_sha256": baseline}
+            except Exception:
+                self.poisoned = True
+                raise
+
+        def finish_approach_scope(self, p, restore):
+            try:
+                key, original, baseline, digest = self.approach_scope
+                if p.get("scope_id") != key or self.geometry_hash(self.scene()) != digest:
+                    raise RuntimeError("Candidate scope identity or planning geometry changed")
+                if restore:
+                    self.plans.clear()
+                    self.apply_touch_matrix(original)
+                    if self.geometry_hash(self.scene()) != baseline:
+                        raise RuntimeError("Candidate collision allowance was not restored")
+                self.approach_scope = None
+                return {"scope_id": key, "restored": restore,
+                        "geometry_sha256": baseline if restore else digest}
+            except Exception:
+                self.plans.clear()
+                self.poisoned = True
                 raise
 
         def action(self, client, goal, seconds=90):
@@ -671,6 +760,16 @@ def main():
             operation = item["operation"]
             p = item.get("parameters", {})
             status = self.guard()
+            if self.approach_scope is not None and operation not in {
+                "inspect_scene", "gripper", "plan_pose", "preview_approach", "finish_approach_scope",
+            }:
+                raise RuntimeError("Finish the candidate scope before further operations")
+            if operation == "begin_approach_scope":
+                return self.begin_approach_scope(p["object_id"], status)
+            if operation == "finish_approach_scope":
+                if self.approach_scope is None or type(p.get("restore")) is not bool:
+                    raise ValueError("Expected an active candidate scope and restoration decision")
+                return self.finish_approach_scope(p, p["restore"])
             if operation == "hello":
                 return {
                     "fixture": status,
@@ -678,6 +777,7 @@ def main():
                     "assisted": True,
                     "kinematic_model": self.model(),
                     "approach_preview": True,
+                    "approach_preview_fallback": True,
                 }
             if operation == "fixture_status":
                 return status
@@ -815,24 +915,9 @@ def main():
                     "scene_sha256": self.geometry_hash(self.scene()),
                 }
             if operation == "touch":
-                scene = self.scene()
-                acm = scene.allowed_collision_matrix
                 pairs = p["pairs"]
-                for a, b in pairs:
-                    for name in (a, b):
-                        if name not in acm.entry_names:
-                            acm.entry_names.append(name)
-                            for row in acm.entry_values:
-                                row.enabled.append(False)
-                            acm.entry_values.append(
-                                AllowedCollisionEntry(enabled=[False] * len(acm.entry_names))
-                            )
-                    i, j = acm.entry_names.index(a), acm.entry_names.index(b)
-                    acm.entry_values[i].enabled[j] = bool(p["allowed"])
-                    acm.entry_values[j].enabled[i] = bool(p["allowed"])
-                diff = PlanningScene()
-                diff.allowed_collision_matrix = acm
-                self.apply(diff)
+                acm = self.touch_matrix(self.scene().allowed_collision_matrix, pairs, bool(p["allowed"]))
+                self.apply_touch_matrix(acm)
                 return {"pairs": pairs, "allowed": bool(p["allowed"])}
             if operation == "preview_approach":
                 return self.preview_approach(p, status)

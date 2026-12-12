@@ -58,6 +58,14 @@ and returns sampled evidence without issuing an approach trajectory ID.
 The subsequent real approach is planned against freshly measured joints.
 [MoveIt Cartesian path service](https://github.com/moveit/moveit_msgs/blob/ros2/srv/GetCartesianPath.srv).
 
+Backend 0.1.4 also supports scoped contact allowances during ranked approach
+checks. The worker excludes arm execution while a scope is open. It confirms
+the original collision matrix after restoring a rejected scope, and the app
+also verifies restored jaw opening, stationary arm and fresh object poses.
+A typed incomplete-path reply requires a valid partial MoveIt result whose
+start matches the pending endpoint, plus unchanged planning geometry and
+robot start. Uncertain replies stop candidate selection.
+
 Only the allocated domain 130, unique `opencv_bin_pick_` Gazebo partition and
 advancing `opencv_bin_picking_fixture` environment are accepted. Fresh camera,
 robot and TF readiness is required before every primitive. Fixture session,

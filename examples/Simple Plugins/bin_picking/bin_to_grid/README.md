@@ -43,6 +43,11 @@ arm moves. An incomplete preview holds the sequence. On a pass, the app still
 plans the actual approach from measured joint feedback after pregrasp. The
 extra planning and validity checks add cycle time. The saved example keeps
 the optional check off.
+With backend 0.1.4 or later, **Try next on approach rejection** extends the
+configured ranked screen to incomplete approach previews. It restores
+the rejected candidate's collision permissions and jaw opening and verifies
+the scene before evaluating another visible candidate. An unconfirmed
+preview or restore still holds the sequence.
 If changing the number of cells, set **Batch serial entries → Size** to the same
 rows-times-columns count so every outcome reaches the summary.
 Enable simulation, then Run once. This deliberately performs real simulated

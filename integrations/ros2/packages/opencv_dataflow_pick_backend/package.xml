@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="3">
-  <name>opencv_dataflow_pick_backend</name><version>0.1.3</version>
+  <name>opencv_dataflow_pick_backend</name><version>0.1.4</version>
   <description>Simulation-only ROS planning/execution primitives for app-owned bin picking</description>
   <maintainer email="votecoffee@outlook.com">votecoffee</maintainer>
   <license>MIT</license><buildtool_depend>ament_python</buildtool_depend>

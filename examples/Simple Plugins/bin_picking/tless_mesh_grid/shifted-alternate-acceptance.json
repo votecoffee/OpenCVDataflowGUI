@@ -1,0 +1,39 @@
+{
+  "schema": "opencv.bin_picking.native_approach_alternate/v1",
+  "simulation_only": true,
+  "attachment_assistance": "pose_gated_fixed_joint",
+  "backend_version": "0.1.4",
+  "fixture": "shifted T-LESS part-13 stacks",
+  "deliberate_negative_control": {
+    "component": 3,
+    "original_z_m": 0.2868264865875244,
+    "requested_z_m": 0.12
+  },
+  "rejected": {
+    "rank": 1,
+    "component": 3,
+    "status": "rejected",
+    "object_id": "part_04",
+    "route": "global_rrt",
+    "code": "approach_incomplete",
+    "reason": "Incomplete Cartesian approach preview: 0.5, code 1",
+    "collision_scope_restored": true
+  },
+  "native_rejection": "Incomplete Cartesian approach preview: 0.5, code 1",
+  "selected": {
+    "rank": 2,
+    "component": 1,
+    "status": "selected",
+    "object_id": "part_02",
+    "route": "global_rrt"
+  },
+  "pregrasp_plan_id": "14899b67-bc2d-49f1-825f-4c2e6bcdcf0b",
+  "original_collision_geometry_sha256": "2e7504f65e9d3ba883a7d2be32ebd85cb0b74af2bad6be8b3559ee5f6ee92093",
+  "arm_actions_before_alternate_accepted": 0,
+  "arm_actions": 7,
+  "observed_placement_error_m": 0.0010236809596488115,
+  "arm_stationary_after_pick": true,
+  "moveit_attachments_after_pick": [],
+  "native_outcome_sha256": "202015cbd4a1f5547c7f56b34e1f74fc4e03bdec2941c302f63f2ba8d0825166",
+  "native_final_camera_sha256": "6ac02ecd21793a89a30b327420c8d930d30d5c5d4d4998f98215487101181a67"
+}

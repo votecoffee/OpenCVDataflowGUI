@@ -66,6 +66,27 @@ T-LESS provides pose ground truth; it supplies no ground-truth grasps.
 
 ## Native results
 
+### Ranked alternate after an incomplete approach
+
+Open [shifted_alternate_review.json](shifted_alternate_review.json) for the
+one-pick native control. The first camera candidate, `part_04`, retained
+its original pregrasp while its test approach endpoint was deliberately
+placed below the bin floor. MoveIt returned **50%** of the approach. The
+app restored the original collision matrix and jaw opening, verified the
+stationary arm and fresh object poses, and then selected `part_02` at rank 2.
+The alternate was placed and released with **1.024 mm** final position error.
+All seven arm actions belonged to that selected pick and its park move.
+
+The **Motion summary** shows the two candidate decisions. In **Flyaround**,
+the planned and measured tool paths belong to the second candidate.
+[Receipt and results](shifted-alternate-acceptance.json).
+
+The [six-cell alternate workflow](shifted_alternate_project.json) uses the
+same shifted fixture and saved CAD template, with **Try next on approach
+rejection** enabled. Its saved simulation is disabled. The deliberately
+blocked waypoint belongs to the recorded control. The six-cell graph takes
+all candidate targets directly from the camera workflow.
+
 ### Repeat with the Cartesian approach precheck
 
 Open [shifted_precheck_review.json](shifted_precheck_review.json) to inspect
