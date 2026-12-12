@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Compare generated depth over the same prior part footprint.",
+    "purpose": "Distinguish lower observed floor, retained height and missing depth."
+  },
+  "blocks": [
+    {
+      "id": "before",
+      "type": "input.file",
+      "name": "Before with one raised surface",
+      "parameters": {
+        "path": "assets/controls/before.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        30
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "lower_after",
+      "type": "input.file",
+      "name": "After: lower",
+      "parameters": {
+        "path": "assets/controls/lower.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        220
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "lower",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Look for lower floor",
+      "parameters": {
+        "recipe_path": "assets/controls/bin.sbp",
+        "sha256": "724edfc73f3b0bda9323a192ea2db81f4582b026e87a3c6f88750ed13700ea05",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        420,
+        220
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "same_after",
+      "type": "input.file",
+      "name": "After: same",
+      "parameters": {
+        "path": "assets/controls/before.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        440
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "same",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Check retained height",
+      "parameters": {
+        "recipe_path": "assets/controls/bin.sbp",
+        "sha256": "724edfc73f3b0bda9323a192ea2db81f4582b026e87a3c6f88750ed13700ea05",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        420,
+        440
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "missing_after",
+      "type": "input.file",
+      "name": "After: missing",
+      "parameters": {
+        "path": "assets/controls/missing.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        660
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "missing",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Check missing depth",
+      "parameters": {
+        "recipe_path": "assets/controls/bin.sbp",
+        "sha256": "724edfc73f3b0bda9323a192ea2db81f4582b026e87a3c6f88750ed13700ea05",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        420,
+        660
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "before",
+      "output": "image",
+      "target": "lower",
+      "input": "before_depth"
+    },
+    {
+      "source": "lower_after",
+      "output": "image",
+      "target": "lower",
+      "input": "after_depth"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "same",
+      "input": "before_depth"
+    },
+    {
+      "source": "same_after",
+      "output": "image",
+      "target": "same",
+      "input": "after_depth"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "missing",
+      "input": "before_depth"
+    },
+    {
+      "source": "missing_after",
+      "output": "image",
+      "target": "missing",
+      "input": "after_depth"
+    }
+  ]
+}

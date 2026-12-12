@@ -26,6 +26,8 @@ The [WISDOM fallback rechecks](progressive_suction/README.md) compare
 checking the two-part goal in batches with running the full fallback.
 The [bin occupancy examples](bin_occupancy/README.md) show how to
 distinguish observed empty, occupied and unknown from measured depth.
+The [bin capture comparisons](bin_capture_change/README.md) show
+lower, retained and unresolved depth on a previously observed part footprint.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the

@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect recorded depth before and after the final placement in a T-LESS mesh simulation.",
+    "purpose": "Verify that a lower surface is visible at the former part footprint while the common floor agrees."
+  },
+  "blocks": [
+    {
+      "id": "before",
+      "type": "input.file",
+      "name": "Before final pick",
+      "parameters": {
+        "path": "assets/recorded/before-depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        30
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "after",
+      "type": "input.file",
+      "name": "After final placement",
+      "parameters": {
+        "path": "assets/recorded/after-depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        230
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "After registered color",
+      "parameters": {
+        "path": "assets/recorded/after-color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        430
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "before_color",
+      "type": "input.file",
+      "name": "Before registered color",
+      "parameters": {
+        "path": "assets/recorded/before-color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        630
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "change",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Inspect the former part footprint",
+      "parameters": {
+        "recipe_path": "assets/recorded/bin.sbp",
+        "sha256": "e65b0b19e84e64da0012146bf6124cfc1f2c3d8657b0ce4d65db2a6c35aa936b",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        450,
+        125
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "before",
+      "output": "image",
+      "target": "change",
+      "input": "before_depth"
+    },
+    {
+      "source": "after",
+      "output": "image",
+      "target": "change",
+      "input": "after_depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "change",
+      "input": "after_image"
+    }
+  ]
+}

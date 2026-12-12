@@ -303,6 +303,13 @@
           "occupied_no_pick.json",
           "empty_vs_missing_floor.json"
         ]
+      },
+      {
+        "folder": "bin_capture_change",
+        "projects": [
+          "recorded_final_pick.json",
+          "compare_control_views.json"
+        ]
       }
     ],
     "deflectometry": [

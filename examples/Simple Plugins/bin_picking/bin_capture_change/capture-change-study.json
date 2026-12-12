@@ -1,0 +1,228 @@
+{
+  "recorded": {
+    "report": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "lower_surface_observed",
+      "reason": "lower_fraction_met",
+      "units": "m",
+      "frame": "world",
+      "camera_frame": "opencv_fixture_camera_optical_frame",
+      "bin_to_camera": [
+        [
+          4.440892098500626e-16,
+          -1.0,
+          0.0,
+          -1.9984014443252798e-16
+        ],
+        [
+          -1.0,
+          -4.440892098500626e-16,
+          0.0,
+          0.4499999999999998
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          1.249999999999999
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "ce22bb30bf1adea9b618b9fc2a35d6e09ab2ca391fd03065bc2c24d644689494",
+      "after_depth_sha256": "d6326f237805792af37dd22d67d7dfe25f940ff40b6688fa0903839b7f35320a",
+      "target_pixels": 622,
+      "lower_pixels": 622,
+      "retained_pixels": 0,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 0,
+      "lower_fraction": 1.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": 49146,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100
+    },
+    "recorded_outcome": "placed",
+    "recorded_part": "part_05",
+    "before_capture_id": "40cdf1eb-4131-4f77-b984-2b2ef06cd61b",
+    "after_capture_id": "cbc5ee2d-5bd6-437c-a168-7ac18a4b92e2",
+    "before_stamp_ns": 208000000000,
+    "after_stamp_ns": 222400000000,
+    "authored_bin_wall_inset_m": 0.002,
+    "depth_step_m": 5e-05,
+    "source_sha256": {
+      "assets/run/cell-06/before-capture.json": "b00e54123b5b4396385a811f99d7895a5b195784f00fe0827bf7e5419ae81c8a",
+      "assets/run/cell-06/after-capture.json": "a2e1991bf87172e52f4f8d461787ce77f8e45d9d7f74093e3fd3a23bc9576987",
+      "assets/run/cell-06/source-depths.npz": "cfe67376e9971eb7ae3509dab1d85d9c354246e1812b4a52d40691e096741456",
+      "assets/run/cell-06/before.png": "9a058f16fee12229532cb1e199a91ca4ea48f3068f35294bd2619c506a8ba743",
+      "assets/run/cell-06/after.png": "3eddf4f73f758ebff041173aad9caaa9095c2f8821e8f3ecc47e2a12575f7311",
+      "assets/run/cell-06/outcome.json": "d55f184ad6f167c1eedfecf095a5ab30e3fb72168183fdbf4e1dee7da4d16039",
+      "scene.json": "a3e3809132b7986d698812da011c010bf00c537aae3613ab7a073e58cc03ea76",
+      "UR_DESCRIPTION_LICENSE.txt": "143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8"
+    }
+  },
+  "generated": {
+    "lower": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "lower_surface_observed",
+      "reason": "lower_fraction_met",
+      "units": "mm",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          500.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "360b6241d7fb26d402f23c059701d7c4dee0252d5c37bfeb72c3bac6838edb9c",
+      "after_depth_sha256": "bff76e61f5df2f8756dc9ecf7e73f5d7ce1bac3e3f3aa0f6abdc7563a62372a7",
+      "target_pixels": 5760,
+      "lower_pixels": 5760,
+      "retained_pixels": 0,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 0,
+      "lower_fraction": 1.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": 33399,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100
+    },
+    "same": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "height_retained",
+      "reason": "retained_fraction_met",
+      "units": "mm",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          500.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "360b6241d7fb26d402f23c059701d7c4dee0252d5c37bfeb72c3bac6838edb9c",
+      "after_depth_sha256": "360b6241d7fb26d402f23c059701d7c4dee0252d5c37bfeb72c3bac6838edb9c",
+      "target_pixels": 5760,
+      "lower_pixels": 0,
+      "retained_pixels": 5760,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 0,
+      "lower_fraction": 0.0,
+      "retained_fraction": 1.0,
+      "shared_floor_pixels": 33399,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100
+    },
+    "missing": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "unknown",
+      "reason": "mixed_or_unresolved",
+      "units": "mm",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          500.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "360b6241d7fb26d402f23c059701d7c4dee0252d5c37bfeb72c3bac6838edb9c",
+      "after_depth_sha256": "eee5e0f00d5f1ceba6438c984ce880d6501e54745c5350019e5bbff8afe5d11d",
+      "target_pixels": 5760,
+      "lower_pixels": 0,
+      "retained_pixels": 0,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 5760,
+      "lower_fraction": 0.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": 33399,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100
+    }
+  }
+}

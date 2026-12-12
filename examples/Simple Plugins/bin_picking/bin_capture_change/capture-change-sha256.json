@@ -1,0 +1,17 @@
+{
+  "assets/control_changes.png": "a1e3462c9baf085f8f787081c654e4f640360badadd7898dfc61a148e0117703",
+  "assets/controls/before.png": "cdd5b74679851fc36dbe9efbe910107519108d657cdcff1d505afefd4095c162",
+  "assets/controls/bin.sbp": "724edfc73f3b0bda9323a192ea2db81f4582b026e87a3c6f88750ed13700ea05",
+  "assets/controls/lower.png": "4b2404f921cee0563fe5c06017e97b540e6ceeda7a14605b107dafee5fe44893",
+  "assets/controls/missing.png": "97db1591835e1cb36026658d5b0d91f96065c1e198ba663dffd2755c9e6eaea5",
+  "assets/recorded/after-color.png": "3eddf4f73f758ebff041173aad9caaa9095c2f8821e8f3ecc47e2a12575f7311",
+  "assets/recorded/after-depth.png": "d4ad0794bec9f5e286ef2e54aabb6ffdb5c832d03c20c4b616c607c22a20e781",
+  "assets/recorded/before-color.png": "9a058f16fee12229532cb1e199a91ca4ea48f3068f35294bd2619c506a8ba743",
+  "assets/recorded/before-depth.png": "d6d1d75eb20e514a8b5fc05f1ef9e887534ccf518ca9231d7c95877ac4516b1c",
+  "assets/recorded/bin.sbp": "e65b0b19e84e64da0012146bf6124cfc1f2c3d8657b0ce4d65db2a6c35aa936b",
+  "assets/recorded_change.png": "87a44ae6f6db665514eccfd46ca7e14524bcfa6c552f00d2269729baedba9ab1",
+  "capture-change-study.json": "c69990607fd2c66bc5fad39cf3755f38053732acd6354f7214b7bc4472e7ac08",
+  "compare_control_views.json": "e839e36bb5de6209884530ff018aefc78cd90236aa9a2d4a95e5400c8c1b2d3e",
+  "recorded_final_pick.json": "3945454c27c38b31c634e19838e3ed764ef3419a2e1f649d424c52dc36cae498",
+  "UR_DESCRIPTION_LICENSE.txt": "143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8"
+}

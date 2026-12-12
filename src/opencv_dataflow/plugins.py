@@ -28,7 +28,7 @@ MEASURE_3D_TYPES = (
 )
 BIN_PICKING_TYPES = (
     "3d.simple_bin_picking", "3d.simple_bin_foreground", "3d.simple_bin_split_components",
-    "3d.simple_bin_occupancy",
+    "3d.simple_bin_occupancy", "3d.simple_bin_capture_change",
 )
 
 # Application-selected providers, including the recorded sources used by examples.
