@@ -61,8 +61,10 @@ The subsequent real approach is planned against freshly measured joints.
 Only the allocated domain 130, unique `opencv_bin_pick_` Gazebo partition and
 advancing `opencv_bin_picking_fixture` environment are accepted. Fresh camera,
 robot and TF readiness is required before every primitive. Fixture session,
-reset generation and scene checksum are pinned. A primitive waits up to two
-seconds for fresh readiness without replaying actions. New picks require fresh
+reset generation and scene checksum are pinned. Backend 0.1.3 polls for fresh
+observations for up to eight seconds when the fixture reports it is unready.
+It holds immediately on a pending operation or reset. The feedback freshness
+limits remain 0.5 seconds. No motion request is replayed. New picks require fresh
 stationary joint feedback and reconciled native/MoveIt attachments. Pipe requests echo run/request/
 server/environment IDs. No ROS imports or acquisition occur on module import.
 Start with `python -m opencv_dataflow_pick_backend.worker --simulation-only

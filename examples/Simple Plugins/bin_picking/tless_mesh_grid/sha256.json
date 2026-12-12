@@ -88,7 +88,7 @@
   "prepare_scene.py": "df45c507a9703a9e301d8f00e70eece0f03edecb15ef285a2c2a76287be3c961",
   "project.json": "20988851a81fa3d9e8d7733a5160fad001209e1b5a51682048287abbfa393307",
   "provenance.json": "8a15344c9d702feef1ed63b44d036e7b8ae0cc71b6804b1e04619b17ada8d64c",
-  "README.md": "ff7eb650925eb26835af1e766d03300e164aa0d573d36b76ba52353b1438a3f2",
+  "README.md": "ce4348841def696f4f6325218dd8d6c4ee11d507e65e8ea41036fa258ed636c3",
   "rectangle-baseline-held.json": "ea913bcee63f3dcb63df4547b72b04c461d1ef0addeb63ed06b4741118b0f5ce",
   "review.json": "89d5e1163c41918ff67bb999f7891c39d76c5ab9eee0f93144bb259e25ec68a5",
   "scene.json": "a3e3809132b7986d698812da011c010bf00c537aae3613ab7a073e58cc03ea76",
@@ -134,5 +134,14 @@
   "assets/shifted-ranked/run/cell-06/before-overlay.png": "ed3641bb6e378f08dd0fdfb84e381fdb0520de0934945d38ffad19a6b28d8b75",
   "assets/shifted-ranked/run/cell-06/motion-cloud.npz": "1abd459b824e6336349b0ec2acbfd081d04ae3d2a002b305db1bddd1968d7964",
   "assets/shifted-ranked/run/cell-06/outcome.json": "683721e071c4f78307163dad23efbe1c159476994e934c38d9896044f710a257",
-  "assets/shifted-ranked/summary.png": "1bf4cb9affd7148eea0f23a3786e75d03fafe438bbbe15257fcabca40c80154b"
+  "assets/shifted-ranked/summary.png": "1bf4cb9affd7148eea0f23a3786e75d03fafe438bbbe15257fcabca40c80154b",
+  "shifted-precheck-acceptance.json": "7edd4a223d3260775aaf15654c2ddb0ff66dd9075840f928b49725dc8b872c77",
+  "shifted_precheck_project.json": "903a9b62ea7303b3f0c0a951822269764e5b862908ba69fca133d74b7c85c9b0",
+  "shifted_precheck_review.json": "eefa9d9a84cdaede9d151b4261fd70d5bcffa45835193ecc4c30f759aebdfad5",
+  "assets/shifted-precheck/final-camera-comparison.png": "15975f72214d7ca4a813a7b9233e4651ca8a83e8defbc8a60485226450aec916",
+  "assets/shifted-precheck/final-camera.png": "3e862aa145faed9ee1a984ea89bd3283052fce025abbbd7ec87281b3d7239c7c",
+  "assets/shifted-precheck/run/cell-04/before-overlay.png": "affecbf8cc3d5e68372dcf6938dfcf80bda1bff52b583a6610e7e7497bd50120",
+  "assets/shifted-precheck/run/cell-04/motion-cloud.npz": "f1b8402ca8c42a8b105ef0afed7338e34e30dc63dd6aa17fdad789bbfd24fdb7",
+  "assets/shifted-precheck/run/cell-04/outcome.json": "c3eeeb260596eb04c637a509b7d862ed4d5988dbcc3c0ae5e338c8aa355f251e",
+  "assets/shifted-precheck/summary.png": "6adc79bfaa94f6afeba4a9c75966f70d01a619898bb6acca9a94c42a244a00a4"
 }

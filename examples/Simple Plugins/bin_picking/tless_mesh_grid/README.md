@@ -66,6 +66,31 @@ T-LESS provides pose ground truth; it supplies no ground-truth grasps.
 
 ## Native results
 
+### Repeat with the Cartesian approach precheck
+
+Open [shifted_precheck_review.json](shifted_precheck_review.json) to inspect
+cell 4, the final attempted cell. The **Motion review image** identifies the
+failed preview. The companion images show all six cell outcomes and compare
+the final camera captures from the two shifted runs.
+
+| Run | Placed | Approach for part_01 | Camera evidence after the hold |
+| --- | --- | --- | --- |
+| Earlier shifted run | 5 of 6 | Cell 6 pregrasp moved. MoveIt returned 96.6% of the approach. | All 186 prior support pixels returned a nearer surface. |
+| Precheck repeat | 3 of 6 | Cell 4 preview returned 96.4%. The app held before any arm move for that cell. | All 186 prior support pixels retained their depth. |
+
+The same CAD template, fixture geometry and detector parameters were used.
+The pick order differed between the two native episodes. In the repeat,
+all three successful previews were followed by fresh approach plans from
+measured joint feedback. The simulator executed 18 arm moves with 1,679
+sampled checks. The previews added 131 sampled checks and took 0.07–0.67 s
+each for the three completed cells. The greatest final grid error was
+1.031 mm. Cells 5 and 6 were skipped after the hold.
+
+[The precheck live graph](shifted_precheck_project.json) is disabled by default.
+It uses the same [shifted scene](scene_shifted.json) with backend 0.1.3, whose
+bounded observation wait handles transient readiness drops without changing
+feedback freshness limits. See [the recorded comparison](shifted-precheck-acceptance.json).
+
 ### Shifted stacks with ranked pregrasp
 
 Open [shifted_ranked_review.json](shifted_ranked_review.json) to inspect a second

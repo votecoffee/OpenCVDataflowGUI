@@ -23,6 +23,7 @@ from .kinematics import SerialChain, joint_samples
 
 MAX_LINE = 24 * 1024 * 1024
 FINGERS = ("gripper_left_finger_joint", "gripper_right_finger_joint")
+READY_WAIT_SECONDS = 8
 
 
 class CandidateCollision(RuntimeError):
@@ -320,7 +321,7 @@ def main():
             return json.loads(reply.message)
 
         def guard(self):
-            deadline = time.monotonic() + 2
+            deadline = time.monotonic() + READY_WAIT_SECONDS
             while True:
                 status = self.trigger("/opencv_fixture/status")
                 if (
@@ -336,16 +337,27 @@ def main():
                         "Fixture restarted/reset/scene changed; start a new application run"
                     )
                 self.environment = identity
+                if status.get("pending") is not None or status.get("resetting") is True:
+                    raise RuntimeError("Fixture operation or reset remains unresolved; reconcile first")
                 if status.get("ready") is True and status.get("physics", {}).get(
                     "time_recently_advancing"
                 ):
                     return status
                 if time.monotonic() >= deadline:
+                    unavailable = [
+                        name for name, available in status.get("pose_availability", {}).items()
+                        if available is not True
+                    ]
                     raise RuntimeError(
-                        "Fresh camera/robot/TF readiness did not recover within 2 seconds"
+                        f"Fresh camera/robot/TF readiness did not recover within {READY_WAIT_SECONDS} "
+                        f"seconds (camera observed={status.get('camera_observed')}, "
+                        f"advancing clock={status.get('physics', {}).get('time_recently_advancing')}, "
+                        f"unavailable object poses={unavailable})"
                     )
                 # Reacquire readiness observations only; never replay a motion request.
-                rclpy.spin_once(self, timeout_sec=0.03)
+                if cancelled.wait(min(.1, max(0., deadline - time.monotonic()))):
+                    self.poisoned = True
+                    raise RuntimeError("Cancelled while awaiting fresh fixture readiness")
 
         def model(self):
             request = GetParameters.Request()
