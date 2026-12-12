@@ -11,6 +11,7 @@ its source/license and any setup requirements.
 | Depth-assisted bin picking | [Real WISDOM RGB-D tote](depth_bin_pick/README.md). |
 | PCB presence/outline | [VisA photographs](pcb_outline/README.md). |
 | Photographic color comparison | [Lab matching](lab_color_match/README.md) and [palette classification](lab_color_classification/README.md) on a real VisA PCB. |
+| Code 128 quality preflight | [Dynamsoft label photographs and controls](code128_preflight/README.md), with scanline contrast, sampling and quiet-zone measurements. |
 | Shipping-label decoding | [Dynamsoft real label photographs](shipping_label_barcodes/README.md). |
 | Calibrated curved-bead inspection | [Generated bead on photographed metal](curved_bead_inspection/README.md), with width, continuity, and visibility controls. |
 | Weld-bead inspection | [Real weld photographs](<../Simple Plugins/path_width/weld_bead/README.md>), using the optional SimplePathWidth integration. Pixel widths have no calibrated physical-width truth. |

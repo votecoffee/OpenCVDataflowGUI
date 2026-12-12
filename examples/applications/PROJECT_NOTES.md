@@ -9,6 +9,7 @@ graph inspects, measures or demonstrates and what result to review.
 | [bead_calipers/bead_calipers.json](<bead_calipers/bead_calipers.json>) | Bead width calipers | Measure paired edges and bead width with a synthetic image. |
 | [contour_defects/contour_defects.json](<contour_defects/contour_defects.json>) | Replay two notched parts · Contour defect inspection | The command reports one pass and one failure and returns exit code 1. |
 | [contour_profile/contour_profile.json](<contour_profile/contour_profile.json>) | Nominal part silhouette and Sample part silhouette · Contour profile tolerance | The project compares a nominal outline with a sample that has a 6-pixel notch and a 9-pixel protrusion. |
+| [Code 128 quality preflight](code128_preflight/code128_preflight.json) | Decoder and image-quality checks | Replay five shipping-label controls and verify that readable codes can fail the configured limits. |
 | [conveyor_pick/conveyor_pick.json](<conveyor_pick/conveyor_pick.json>) | 25 synthetic parts · Conveyor pick selection | The simulated obstacle mask demonstrates a clearance constraint. |
 | [Conveyor pick replay](conveyor_pick/conveyor_pick_replay.json) | Shape matches and clearance on a composited belt | Six tickets test downstream priority, obstacle, angle, neighbors and no-pick behavior. |
 | [conveyor_tracking/conveyor_tracking.json](<conveyor_tracking/conveyor_tracking.json>) | Conveyor demo frames · Conveyor tracking | Inspect the tracks and projected positions after several frames. |

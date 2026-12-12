@@ -69,6 +69,10 @@ The [surface defect example](../examples/applications/surface_defect_inspection/
 promotes surface count, mask margin, local contrast threshold, and minimum
 defect area. Its test labels and masks are independent of the ToolBlock.
 
+The [Code 128 preflight example](../examples/applications/code128_preflight/README.md)
+pairs a decoder and camera-image quality checks. It exposes the measurements
+and the decoded payloads separately.
+
 ## Class structure
 
 ```text

@@ -4802,7 +4802,13 @@ and connected-region review. Six normal VisA setup photographs establish
 the threshold. The eight-image publisher holdout scores seven correct
 verdicts, with one documented low-contrast miss. The pixel masks support
 separate localization metrics and stay outside the inspection graph.
-OCR and code grading is the next listed application.
+
+The [Code 128 preflight package](../examples/applications/code128_preflight/README.md)
+separates decode success from camera-image quality. It measures scanned
+contrast, effective module sampling, width variation and observed light
+margins. Five controls cover clear reads, insufficient resolution, reduced
+contrast, a clipped quiet zone and missing decode. Calibrated standards
+grading remains separate. OCR-to-code label cross-checking is next.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

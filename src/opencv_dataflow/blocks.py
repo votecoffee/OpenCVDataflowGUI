@@ -685,6 +685,7 @@ def builtin_registry():
     from .cloud_tools import CLOUD_BLOCKS
     from .cluster_models import CLUSTER_MODEL_BLOCKS
     from .clustering import KMeansImage, KMeansSamples
+    from .code_quality import Code128Preflight
     from .code_readers import CODE_READER_BLOCKS
     from .codec_probe import ProbeImageFile
     from .coded_rig_observations import LoadCodedRigObservations
@@ -1390,6 +1391,7 @@ def builtin_registry():
         LocalContrastEdges,
         RadonProjection,
         *CODE_READER_BLOCKS,
+        Code128Preflight,
         ReadWeChatQR,
         EncodeQRCode,
         ReadQRAppend,

@@ -1,0 +1,188 @@
+{
+  "block_type": "ToolBlocks",
+  "subtype": "Reusable",
+  "toolblock_version": 2,
+  "name": "Decode and check Code 128",
+  "description": "Decode the symbol, then check image contrast, sampling and printed margins.",
+  "graph": {
+    "schema_version": 1,
+    "blocks": [
+      {
+        "id": "route",
+        "type": "flow.split",
+        "name": "Share ticketed camera image",
+        "parameters": {
+          "branches": 2,
+          "workers": 2
+        },
+        "position": [
+          0,
+          90
+        ],
+        "exposed_inputs": [
+          "value"
+        ],
+        "exposed_outputs": [
+          "branch_1",
+          "branch_2"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "decode",
+        "type": "inspect.read_zxing",
+        "name": "Decode Code 128",
+        "parameters": {
+          "minimum_reads": 1,
+          "draw_overlay": false,
+          "format": "Code128",
+          "try_rotate": true,
+          "try_downscale": true,
+          "try_invert": true,
+          "text_mode": "HRI",
+          "binarizer": "LocalAverage",
+          "is_pure": false,
+          "ean_add_on": "Ignore",
+          "report_decode_errors": false
+        },
+        "position": [
+          305,
+          -30
+        ],
+        "exposed_inputs": [
+          "image"
+        ],
+        "exposed_outputs": [
+          "codes",
+          "count"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "check",
+        "type": "inspect.code128_preflight",
+        "name": "Measure image quality",
+        "parameters": {
+          "target_prefix": "",
+          "scanlines": 5,
+          "margin_search_fraction": 0.25,
+          "minimum_image_contrast": 0.4,
+          "minimum_pixels_per_module": 2.0,
+          "maximum_width_error_modules": 0.45,
+          "minimum_quiet_modules": 10.0,
+          "minimum_passing_scan_fraction": 0.8,
+          "draw_overlay": true
+        },
+        "position": [
+          615,
+          90
+        ],
+        "exposed_inputs": [
+          "image",
+          "codes"
+        ],
+        "exposed_outputs": [
+          "report",
+          "overlay"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      }
+    ],
+    "connections": [
+      {
+        "source": "route",
+        "output": "branch_1",
+        "target": "decode",
+        "input": "image"
+      },
+      {
+        "source": "route",
+        "output": "branch_2",
+        "target": "check",
+        "input": "image"
+      },
+      {
+        "source": "decode",
+        "output": "codes",
+        "target": "check",
+        "input": "codes"
+      }
+    ]
+  },
+  "inputs": {
+    "image": {
+      "block": "route",
+      "port": "value"
+    }
+  },
+  "outputs": {
+    "report": {
+      "block": "check",
+      "port": "report"
+    },
+    "overlay": {
+      "block": "check",
+      "port": "overlay"
+    },
+    "codes": {
+      "block": "decode",
+      "port": "codes"
+    },
+    "decoded_count": {
+      "block": "decode",
+      "port": "count"
+    }
+  },
+  "parameter_bindings": {
+    "target_prefix": {
+      "block": "check",
+      "parameter": "target_prefix"
+    },
+    "scanlines": {
+      "block": "check",
+      "parameter": "scanlines"
+    },
+    "margin_search_fraction": {
+      "block": "check",
+      "parameter": "margin_search_fraction"
+    },
+    "minimum_image_contrast": {
+      "block": "check",
+      "parameter": "minimum_image_contrast"
+    },
+    "minimum_pixels_per_module": {
+      "block": "check",
+      "parameter": "minimum_pixels_per_module"
+    },
+    "maximum_width_error_modules": {
+      "block": "check",
+      "parameter": "maximum_width_error_modules"
+    },
+    "minimum_quiet_modules": {
+      "block": "check",
+      "parameter": "minimum_quiet_modules"
+    },
+    "minimum_passing_scan_fraction": {
+      "block": "check",
+      "parameter": "minimum_passing_scan_fraction"
+    },
+    "minimum_reads": {
+      "block": "decode",
+      "parameter": "minimum_reads"
+    }
+  },
+  "parameters": {
+    "target_prefix": "",
+    "scanlines": 5,
+    "margin_search_fraction": 0.25,
+    "minimum_image_contrast": 0.4,
+    "minimum_pixels_per_module": 2.0,
+    "maximum_width_error_modules": 0.45,
+    "minimum_quiet_modules": 10.0,
+    "minimum_passing_scan_fraction": 0.8,
+    "minimum_reads": 1
+  }
+}

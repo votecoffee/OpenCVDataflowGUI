@@ -10167,6 +10167,28 @@ Inputs: `sample` (data), `references` (data, optional).
 | `references` | `{"dark gray": [30, 0, 0], "light gray": [70, 0, 0]}` | JSON object such as {"red": [53, 80, 67]}. Wired values take precedence. |
 | `minimum_margin` | `0.5` | Value must be a finite number at least 0. Minimum ΔE gap to the runner-up. Zero allows ties in label order. |
 
+## Code 128 quality preflight (`inspect.code128_preflight`)
+
+Inspection / Code reading
+
+Inputs: `image` (image), `codes` (data).
+
+Input `image` — Unmodified 8-bit camera image in the decoder's coordinate frame.
+
+Input `codes` — Decoded Code 128 records with text and ordered source corners.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `target_prefix` | `""` | Check only decoded text with this case-sensitive prefix, if supplied. |
+| `scanlines` | `5` | Value must be a positive odd integer between 3 and 21. Number of profiles across the center half of the symbol height. |
+| `margin_search_fraction` | `0.25` | Value must be a finite number between 0.05 and 0.6. Search distance on each side, relative to the symbol width. |
+| `minimum_image_contrast` | `0.4` | Value must be a finite number between 0 and 1. Image contrast, 90th minus 10th percentile on a 0..1 scale. |
+| `minimum_pixels_per_module` | `2.0` | Value must be a finite number between 0.25 and 64. Minimum mean native camera samples per inferred module. |
+| `maximum_width_error_modules` | `0.45` | Value must be a finite number between 0 and 2. 95th-percentile width tolerance in inferred modules. |
+| `minimum_quiet_modules` | `10.0` | Value must be a finite number between 0 and 30. Minimum observed light margin, in modules, on each side. |
+| `minimum_passing_scan_fraction` | `0.8` | Value must be a finite number between 0.01 and 1. Required passing scan fraction per symbol. |
+| `draw_overlay` | `true` | Show symbol verdicts on a copy of the source image. |
+
 ## Compare contours (Hu moments) (`inspect.compare_contours`)
 
 Inspection / Measurements
