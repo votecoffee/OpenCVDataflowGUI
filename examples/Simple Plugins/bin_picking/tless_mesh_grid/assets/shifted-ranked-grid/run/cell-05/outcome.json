@@ -1,0 +1,1 @@
+{"schema":"bin_grid_pick_v1","run_id":"df02e055-d50b-410e-9c9c-4177b0822152","cell":5,"row":1,"column":1,"xyz_m":[0.44999999999999996,0.5,0.223],"status":"skipped","reason":"No candidate passed the bounded pregrasp screen","simulation_only":true,"archive":"assets/shifted-ranked-grid/run/cell-05"}

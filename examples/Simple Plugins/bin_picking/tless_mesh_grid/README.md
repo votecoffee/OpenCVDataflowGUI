@@ -66,6 +66,31 @@ T-LESS provides pose ground truth; it supplies no ground-truth grasps.
 
 ## Native results
 
+### Six-cell run with ranked fallback
+
+Open [the six-cell review](shifted_alternate_grid_review.json) to inspect
+candidate detection and approach planning on the unchanged shifted scene.
+Choose **Cell 1–6** to inspect the recorded outcome. The review opens on
+cell 4. **Flyaround** shows the held pick in the observed scene, and the
+ranked decisions, camera, and readiness images explain why the grid stopped.
+
+The simulation placed and released three parts, with a maximum final grid
+error of **1.040 mm**. In cell 4 the sole admitted candidate, `part_01`,
+reached **96.4%** of its approach in the preview. The app restored the
+collision permissions and jaw opening, then held with zero arm moves for
+that cell. Cells 5 and 6 were skipped. An earlier run placed two parts and
+held before moving in cell 3 when the fresh-camera wait expired.
+
+The [held-frame comparison](assets/shifted-ranked-grid/height-band-replay.png)
+shows a second visible part, `part_06`. The recorded detector rejected an
+oversized component spanning 35.3 × 85.7 mm. A recorded-depth replay separated
+returns by height and recovered the second candidate with **0.976 mm** center
+error, using the same shape and support checks. Across 14 captured frames
+this recovered four matches and preserved all baseline matches. The recovered
+candidate was evaluated on saved depth. See the
+[run receipt](shifted-alternate-grid-acceptance.json) and
+[detection study](assets/shifted-ranked-grid/height-band-study.json).
+
 ### Ranked alternate after an incomplete approach
 
 Open [shifted_alternate_review.json](shifted_alternate_review.json) for the

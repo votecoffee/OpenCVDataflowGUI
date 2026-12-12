@@ -1,0 +1,406 @@
+[
+  {
+    "cell": 1,
+    "rank_status": "placed",
+    "base": [
+      {
+        "component": 3,
+        "center_m": [
+          0.47733652692986933,
+          -0.03280845555805832,
+          0.2688264865875244
+        ],
+        "support": 0.9960474308300395,
+        "nearest_truth_object": "part_04",
+        "nearest_truth_error_m": 0.0003859920693321136
+      },
+      {
+        "component": 1,
+        "center_m": [
+          0.38369392870170066,
+          -0.15516205847603604,
+          0.268796863079071
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_02",
+        "nearest_truth_error_m": 0.0010641143824029029
+      },
+      {
+        "component": 2,
+        "center_m": [
+          0.42676756090845874,
+          0.11962695330613696,
+          0.26879456830024717
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_06",
+        "nearest_truth_error_m": 0.0009763943640429078
+      }
+    ],
+    "no_dilation_control": [
+      {
+        "component": 3,
+        "center_m": [
+          0.47733652692986933,
+          -0.03280845555805832,
+          0.2688264865875244
+        ],
+        "support": 0.9960474308300395,
+        "nearest_truth_object": "part_04",
+        "nearest_truth_error_m": 0.0003859920693321136
+      },
+      {
+        "component": 1,
+        "center_m": [
+          0.38369392870170066,
+          -0.15516205847603604,
+          0.268796863079071
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_02",
+        "nearest_truth_error_m": 0.0010641143824029029
+      },
+      {
+        "component": 2,
+        "center_m": [
+          0.42676756090845874,
+          0.11962695330613696,
+          0.26879456830024717
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_06",
+        "nearest_truth_error_m": 0.0009763943640429078
+      }
+    ],
+    "measured_height_band_control": [
+      {
+        "component": 3,
+        "center_m": [
+          0.47733652692986933,
+          -0.03280845555805832,
+          0.2688274998664856
+        ],
+        "support": 0.9960474308300395,
+        "nearest_truth_object": "part_04",
+        "nearest_truth_error_m": 0.0003855126906809333
+      },
+      {
+        "component": 1,
+        "center_m": [
+          0.38369392870170066,
+          -0.15516205847603604,
+          0.268796863079071
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_02",
+        "nearest_truth_error_m": 0.0010641143824029029
+      },
+      {
+        "component": 2,
+        "center_m": [
+          0.42676756090845874,
+          0.11962695330613696,
+          0.26879456830024717
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_06",
+        "nearest_truth_error_m": 0.0009763943640429078
+      }
+    ],
+    "rejected_components": []
+  },
+  {
+    "cell": 2,
+    "rank_status": "placed",
+    "base": [
+      {
+        "component": 2,
+        "center_m": [
+          0.38369392870170066,
+          -0.15516205847603604,
+          0.268796863079071
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_02",
+        "nearest_truth_error_m": 0.0010641143824029029
+      },
+      {
+        "component": 3,
+        "center_m": [
+          0.42676756090845874,
+          0.11962695330613696,
+          0.26879456830024717
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_06",
+        "nearest_truth_error_m": 0.0009763943640429078
+      },
+      {
+        "component": 4,
+        "center_m": [
+          0.4786527611820919,
+          -0.034379240111693604,
+          0.22285044384002686
+        ],
+        "support": 0.9960474308300395,
+        "nearest_truth_object": "part_03",
+        "nearest_truth_error_m": 0.0008763417539770375
+      }
+    ],
+    "no_dilation_control": [
+      {
+        "component": 2,
+        "center_m": [
+          0.38369392870170066,
+          -0.15516205847603604,
+          0.268796863079071
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_02",
+        "nearest_truth_error_m": 0.0010641143824029029
+      },
+      {
+        "component": 3,
+        "center_m": [
+          0.42676756090845874,
+          0.11962695330613696,
+          0.26879456830024717
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_06",
+        "nearest_truth_error_m": 0.0009763943640429078
+      },
+      {
+        "component": 4,
+        "center_m": [
+          0.4786527611820919,
+          -0.034379240111693604,
+          0.22285044384002686
+        ],
+        "support": 0.9960474308300395,
+        "nearest_truth_object": "part_03",
+        "nearest_truth_error_m": 0.0008763417539770375
+      }
+    ],
+    "measured_height_band_control": [
+      {
+        "component": 1,
+        "center_m": [
+          0.38369392870170066,
+          -0.15516205847603604,
+          0.268796863079071
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_02",
+        "nearest_truth_error_m": 0.0010641143824029029
+      },
+      {
+        "component": 2,
+        "center_m": [
+          0.42676756090845874,
+          0.11962695330613696,
+          0.26879456830024717
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_06",
+        "nearest_truth_error_m": 0.0009763943640429078
+      },
+      {
+        "component": 3,
+        "center_m": [
+          0.4786527611820919,
+          -0.034379240111693604,
+          0.22285044384002686
+        ],
+        "support": 0.9960474308300395,
+        "nearest_truth_object": "part_03",
+        "nearest_truth_error_m": 0.0008763417539770375
+      }
+    ],
+    "rejected_components": [
+      {
+        "component": 1,
+        "reason": "box_top_dimensions",
+        "observed_dimensions_m": [
+          0.017341222403239542,
+          0.04524560383892395
+        ],
+        "support": 0.2134387351778656
+      }
+    ]
+  },
+  {
+    "cell": 3,
+    "rank_status": "placed",
+    "base": [
+      {
+        "component": 3,
+        "center_m": [
+          0.4786527611820919,
+          -0.034379240111693604,
+          0.22285044384002686
+        ],
+        "support": 0.9960474308300395,
+        "nearest_truth_object": "part_03",
+        "nearest_truth_error_m": 0.0008763417539839487
+      },
+      {
+        "component": 2,
+        "center_m": [
+          0.3819882588013247,
+          -0.15393386361190575,
+          0.22278845500946046
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_01",
+        "nearest_truth_error_m": 0.0014249953999746466
+      }
+    ],
+    "no_dilation_control": [
+      {
+        "component": 3,
+        "center_m": [
+          0.42676756090845874,
+          0.11962695330613696,
+          0.26879456830024717
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_06",
+        "nearest_truth_error_m": 0.0009763943640429078
+      },
+      {
+        "component": 4,
+        "center_m": [
+          0.4786527611820919,
+          -0.034379240111693604,
+          0.22285044384002686
+        ],
+        "support": 0.9960474308300395,
+        "nearest_truth_object": "part_03",
+        "nearest_truth_error_m": 0.0008763417539839487
+      },
+      {
+        "component": 2,
+        "center_m": [
+          0.3819882588013247,
+          -0.15393386361190575,
+          0.22278845500946046
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_01",
+        "nearest_truth_error_m": 0.0014249953999746466
+      }
+    ],
+    "measured_height_band_control": [
+      {
+        "component": 3,
+        "center_m": [
+          0.4786527611820919,
+          -0.034379240111693604,
+          0.22285211277008057
+        ],
+        "support": 0.9960474308300395,
+        "nearest_truth_object": "part_03",
+        "nearest_truth_error_m": 0.0008760584825989552
+      },
+      {
+        "component": 1,
+        "center_m": [
+          0.3819882588013247,
+          -0.15393386361190575,
+          0.22278946828842164
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_01",
+        "nearest_truth_error_m": 0.001424845329494273
+      },
+      {
+        "component": 1,
+        "center_m": [
+          0.42676756090845874,
+          0.11962695330613696,
+          0.26879608821868894
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_06",
+        "nearest_truth_error_m": 0.0009760628879225133
+      }
+    ],
+    "rejected_components": [
+      {
+        "component": 1,
+        "reason": "box_top_dimensions",
+        "observed_dimensions_m": [
+          0.05271360973756539,
+          0.09049019310451936
+        ],
+        "support": 0.7707509881422925
+      }
+    ]
+  },
+  {
+    "cell": 4,
+    "rank_status": "held",
+    "base": [
+      {
+        "component": 2,
+        "center_m": [
+          0.3819882588013247,
+          -0.15393386361190575,
+          0.22278845500946046
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_01",
+        "nearest_truth_error_m": 0.001424995399977597
+      }
+    ],
+    "no_dilation_control": [
+      {
+        "component": 2,
+        "center_m": [
+          0.3819882588013247,
+          -0.15393386361190575,
+          0.22278845500946046
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_01",
+        "nearest_truth_error_m": 0.001424995399977597
+      }
+    ],
+    "measured_height_band_control": [
+      {
+        "component": 1,
+        "center_m": [
+          0.3819882588013247,
+          -0.15393386361190575,
+          0.22278946828842164
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_01",
+        "nearest_truth_error_m": 0.0014248453294972234
+      },
+      {
+        "component": 1,
+        "center_m": [
+          0.42676756090845874,
+          0.11962695330613696,
+          0.26879608821868894
+        ],
+        "support": 1.0,
+        "nearest_truth_object": "part_06",
+        "nearest_truth_error_m": 0.0009760628879225133
+      }
+    ],
+    "rejected_components": [
+      {
+        "component": 1,
+        "reason": "box_top_dimensions",
+        "observed_dimensions_m": [
+          0.03528293933216187,
+          0.08568127596915634
+        ],
+        "support": 0.7272727272727273
+      }
+    ]
+  }
+]

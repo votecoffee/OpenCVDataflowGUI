@@ -1,0 +1,1 @@
+{"schema":"bin_grid_pick_v1","run_id":"df02e055-d50b-410e-9c9c-4177b0822152","cell":6,"row":1,"column":2,"xyz_m":[0.55,0.5,0.223],"park_world_from_tcp":[[1.0,0.0,0.0,0.15],[0.0,-1.0,0.0,-0.4],[0.0,0.0,-1.0,0.6],[0.0,0.0,0.0,1.0]],"status":"skipped","reason":"No candidate passed the bounded pregrasp screen","simulation_only":true,"archive":"assets/shifted-ranked-grid/run/cell-06"}

@@ -1,0 +1,47 @@
+{
+  "protocol": "offline detection replay using original first-return depth and unchanged shape/support acceptance",
+  "frames": 14,
+  "episodes": [
+    {
+      "episode": "ranked no precheck",
+      "frames": 6,
+      "added_matches": {},
+      "baseline_only_matches": {},
+      "unmatched_proposals": 0,
+      "repeated_object_matches": 0
+    },
+    {
+      "episode": "precheck only",
+      "frames": 4,
+      "added_matches": {
+        "3": [
+          "part_06"
+        ],
+        "4": [
+          "part_06"
+        ]
+      },
+      "baseline_only_matches": {},
+      "unmatched_proposals": 0,
+      "repeated_object_matches": 0
+    },
+    {
+      "episode": "ranked alternate",
+      "frames": 4,
+      "added_matches": {
+        "3": [
+          "part_06"
+        ],
+        "4": [
+          "part_06"
+        ]
+      },
+      "baseline_only_matches": {},
+      "unmatched_proposals": 0,
+      "repeated_object_matches": 0
+    }
+  ],
+  "camera_ready_fraction": 0.37828293974839994,
+  "longest_observed_camera_unavailable_s": 9.685000000000002,
+  "approximate_simulated_seconds_per_wall_second": 0.1221345145204512
+}
