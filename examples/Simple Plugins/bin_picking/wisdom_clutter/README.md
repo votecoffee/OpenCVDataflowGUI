@@ -139,3 +139,24 @@ instance-boundary rejections from 45 to 9, raises eligible part coverage
 from 10 to 11, and keeps every exact first contact. The comparison is
 against recorded depth and publisher instance masks.
 [Study receipt](seed-order-study.json) · [File hashes](seed-order-sha256.json)
+
+## Try eight proposals before the full search
+
+Both graphs compare an eight-proposal first pass against a full search
+using the same **Height then instances** mode, interior ordering and
+sealed 64-proposal recipe. The staged block continues the original search
+when the first pass finds zero eligible contacts.
+
+| Capture | Expected outcome |
+| --- | --- |
+| [Frame 167 · Early stop](staged_search_early.json) · [Overlay](assets/sampling/frame167_staged_search.png) | Stop after eight proposals and return one eligible contact on instance 1. The full search returns six contacts across two parts. |
+| [Frame 140 · Fallback](staged_search_fallback.json) · [Overlay](assets/sampling/frame140_staged_search.png) | The first eight proposals yield zero eligible contacts. The staged block evaluates 56 more and returns the same candidates and picks as full search. |
+
+Inspect `report.staged_search` for the evaluated first pass and fallback
+counts, **overlay** for camera-space evidence and **graphics** for
+Flyaround. Setting `first_pass_candidates` to 0 runs the full search.
+When a prefix succeeds, an early stop may select a different contact and
+produce fewer alternatives. In the five matching-floor captures in this
+study, the first-ranked part stayed the same and three first contact
+locations matched exactly. [Study receipt](staged-search-study.json) ·
+[File hashes](staged-search-sha256.json)

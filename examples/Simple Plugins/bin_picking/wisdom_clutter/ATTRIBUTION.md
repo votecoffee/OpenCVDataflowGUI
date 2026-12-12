@@ -34,3 +34,5 @@ two projected floor patches and uses the original color and depth capture.
 The interior-seed comparison uses test frame 167, the same depth
 conversion and the publisher's visible-instance IDs. The overlay and
 per-part proposal tables are derived from the measured capture.
+The staged-search comparison reuses frames 140 and 167 with the same
+depth conversion and visible-instance IDs.

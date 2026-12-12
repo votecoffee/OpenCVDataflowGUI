@@ -257,7 +257,9 @@
           "hold_floor_disagreement.json",
           "pick_with_verified_floor.json",
           "check_floor_witness_spread.json",
-          "interior_seed_frame167.json"
+          "interior_seed_frame167.json",
+          "staged_search_early.json",
+          "staged_search_fallback.json"
         ]
       }
     ],
