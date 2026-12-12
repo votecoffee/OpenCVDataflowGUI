@@ -200,3 +200,24 @@ only on the right side of the saved assessment images and in the offline
 study. Inspect **labels** on the component block, **overlay** on the picker,
 and **graphics** for Flyaround. Touching parts can merge or fragment.
 [Study receipt](depth-derived-study.json) · [File hashes](depth-derived-sha256.json)
+
+## Split touching depth components
+
+Place **Split touching components** between **Measure depth components**
+and the suction picker. It splits a label only when it finds separate,
+broad interior cores and each resulting part has enough measured area.
+Both branches use the same full depth image and the same foreground
+pixels. The splitter report maps each source label to its children.
+Inspect **core_mask**, the camera overlays and Flyaround to compare
+the new boundaries and suction contacts.
+
+| Capture | Expected outcome |
+| --- | --- |
+| [Frame 167](split_touching_frame167.json) · [Comparison](assets/component_split/frame167_comparison.png) | Match three of four publisher parts after splitting one component. The original graph matched two. |
+| [Frame 252](split_touching_frame252.json) · [Comparison](assets/component_split/frame252_comparison.png) | Match all five publisher parts after splitting one component. The original graph matched four. |
+
+The same core radius, 1.5 times the nominal projected cup radius, is
+used on both captures. The first suction pixel stays the same in both
+branches. Tight or broad contact between surfaces can still leave a
+merged component. [Study receipt](component-split-study.json) ·
+[File hashes](component-split-sha256.json)

@@ -1,0 +1,199 @@
+{
+  "dataset": "UC Berkeley WISDOM-Real-Full",
+  "recipe_sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "minimum_iou": 0.5,
+  "depth_step_mm": 5.0,
+  "core_radius_multiple": 1.5,
+  "captures": [
+    {
+      "frame": 167,
+      "floor_status": "consistent",
+      "split": {
+        "model": "simple_bin_component_split_v1",
+        "core_radius_pixels": 16.101658371009414,
+        "input_components": 3,
+        "output_components": 4,
+        "splits": [
+          {
+            "source": 2,
+            "children": [
+              {
+                "label": 2,
+                "core_pixels": 2815,
+                "pixels": 10302
+              },
+              {
+                "label": 4,
+                "core_pixels": 21452,
+                "pixels": 41948
+              }
+            ]
+          }
+        ]
+      },
+      "original": {
+        "reference_count": 4,
+        "component_count": 3,
+        "matched": [
+          {
+            "publisher": 1,
+            "component": 3,
+            "iou": 0.9138
+          },
+          {
+            "publisher": 2,
+            "component": 2,
+            "iou": 0.6264
+          }
+        ]
+      },
+      "with_split": {
+        "reference_count": 4,
+        "component_count": 4,
+        "matched": [
+          {
+            "publisher": 1,
+            "component": 3,
+            "iou": 0.9138
+          },
+          {
+            "publisher": 2,
+            "component": 4,
+            "iou": 0.7725
+          },
+          {
+            "publisher": 4,
+            "component": 2,
+            "iou": 0.7971
+          }
+        ]
+      },
+      "first_original": {
+        "component": 3,
+        "publisher": 1,
+        "pixel": [
+          332,
+          476
+        ],
+        "height_mm": 76.33440525480101
+      },
+      "first_after_split": {
+        "component": 3,
+        "publisher": 1,
+        "pixel": [
+          332,
+          476
+        ],
+        "height_mm": 76.33440525480101
+      },
+      "original_eligible": 6,
+      "split_eligible": 6,
+      "split_evaluated": 64
+    },
+    {
+      "frame": 252,
+      "floor_status": "consistent",
+      "split": {
+        "model": "simple_bin_component_split_v1",
+        "core_radius_pixels": 16.101658371009414,
+        "input_components": 5,
+        "output_components": 6,
+        "splits": [
+          {
+            "source": 4,
+            "children": [
+              {
+                "label": 4,
+                "core_pixels": 2344,
+                "pixels": 6549
+              },
+              {
+                "label": 6,
+                "core_pixels": 6363,
+                "pixels": 11804
+              }
+            ]
+          }
+        ]
+      },
+      "original": {
+        "reference_count": 5,
+        "component_count": 5,
+        "matched": [
+          {
+            "publisher": 1,
+            "component": 5,
+            "iou": 0.9591
+          },
+          {
+            "publisher": 2,
+            "component": 3,
+            "iou": 0.9414
+          },
+          {
+            "publisher": 4,
+            "component": 4,
+            "iou": 0.5552
+          },
+          {
+            "publisher": 5,
+            "component": 2,
+            "iou": 0.8617
+          }
+        ]
+      },
+      "with_split": {
+        "reference_count": 5,
+        "component_count": 6,
+        "matched": [
+          {
+            "publisher": 1,
+            "component": 5,
+            "iou": 0.9591
+          },
+          {
+            "publisher": 2,
+            "component": 3,
+            "iou": 0.9414
+          },
+          {
+            "publisher": 3,
+            "component": 4,
+            "iou": 0.8324
+          },
+          {
+            "publisher": 4,
+            "component": 6,
+            "iou": 0.8608
+          },
+          {
+            "publisher": 5,
+            "component": 2,
+            "iou": 0.8617
+          }
+        ]
+      },
+      "first_original": {
+        "component": 4,
+        "publisher": 4,
+        "pixel": [
+          628,
+          470
+        ],
+        "height_mm": 75.08349716665782
+      },
+      "first_after_split": {
+        "component": 6,
+        "publisher": 4,
+        "pixel": [
+          628,
+          470
+        ],
+        "height_mm": 75.08349716665782
+      },
+      "original_eligible": 5,
+      "split_eligible": 4,
+      "split_evaluated": 64
+    }
+  ]
+}

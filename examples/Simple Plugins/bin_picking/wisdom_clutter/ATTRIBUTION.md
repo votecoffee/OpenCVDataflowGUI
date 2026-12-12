@@ -43,3 +43,6 @@ The depth-derived cases use publisher test frames 104, 252 and 300 with
 the same metric conversion. Foreground masks, proposed depth components
 and the resulting suction overlays are derived from measured depth.
 Publisher instance masks appear in the offline assessment only.
+The touching-component graphs reuse publisher test frames 167 and 252.
+Their comparison images show depth-derived label partitions and candidate
+evidence from the original measured returns.

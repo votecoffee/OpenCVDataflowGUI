@@ -264,7 +264,9 @@
           "review_obstructed_target.json",
           "depth_derived_frame252.json",
           "depth_derived_frame300.json",
-          "depth_derived_frame104.json"
+          "depth_derived_frame104.json",
+          "split_touching_frame167.json",
+          "split_touching_frame252.json"
         ]
       }
     ],

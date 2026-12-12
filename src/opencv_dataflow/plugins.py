@@ -26,7 +26,7 @@ MEASURE_3D_TYPES = (
     "3d.simple_measure", "3d.simple_height_volume", "3d.simple_cloud_height_map", "3d.simple_circle_diameter",
     "3d.simple_circle_spacing",
 )
-BIN_PICKING_TYPES = ("3d.simple_bin_picking", "3d.simple_bin_foreground")
+BIN_PICKING_TYPES = ("3d.simple_bin_picking", "3d.simple_bin_foreground", "3d.simple_bin_split_components")
 
 # Application-selected providers, including the recorded sources used by examples.
 SIMPLE_EXTRA_PROVIDERS = {
