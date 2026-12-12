@@ -66,6 +66,22 @@ T-LESS provides pose ground truth; it supplies no ground-truth grasps.
 
 ## Native results
 
+### Separate merged surfaces by height
+
+[The shifted height-band project](shifted_height_band_project.json) inspects
+first-return depth in a shifted bin of stacked T-LESS meshes. The goal is to
+recover still-visible grasp candidates when a part and a larger surface are
+merged by XY connectivity. **Split merged tops** retries oversized rejected
+components around supported height peaks. Candidate dimensions, support and
+flatness still use the normal acceptance checks. Ranked grasp screening and
+approach prechecks are enabled. The saved simulation is disabled.
+
+[Compare the detector output](assets/shifted-height-band/held-capture-dev56.png)
+on the previous held frame. The cyan ring marks the recovered part. The
+original candidate remains visible as green support. Across the same 14
+recorded frames, dev56 recovered four additional matches and retained every
+standard candidate. [Qualification receipt](assets/shifted-height-band/qualification.json).
+
 ### Six-cell run with ranked fallback
 
 Open [the six-cell review](shifted_alternate_grid_review.json) to inspect

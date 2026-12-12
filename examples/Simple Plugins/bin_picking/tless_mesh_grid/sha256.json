@@ -88,7 +88,7 @@
   "prepare_scene.py": "df45c507a9703a9e301d8f00e70eece0f03edecb15ef285a2c2a76287be3c961",
   "project.json": "20988851a81fa3d9e8d7733a5160fad001209e1b5a51682048287abbfa393307",
   "provenance.json": "8a15344c9d702feef1ed63b44d036e7b8ae0cc71b6804b1e04619b17ada8d64c",
-  "README.md": "8bc69fcc5aac1118019fc33e674d477fed35848de40d5646c6641274dd65bd85",
+  "README.md": "c11ad54fdab2fae65647891ead4bbe6ce213c7413953a0d9c760762e1b5f1c7c",
   "rectangle-baseline-held.json": "ea913bcee63f3dcb63df4547b72b04c461d1ef0addeb63ed06b4741118b0f5ce",
   "review.json": "89d5e1163c41918ff67bb999f7891c39d76c5ab9eee0f93144bb259e25ec68a5",
   "scene.json": "a3e3809132b7986d698812da011c010bf00c537aae3613ab7a073e58cc03ea76",
@@ -176,5 +176,8 @@
   "assets/shifted-ranked-grid/run/cell-05/outcome.json": "b6caa821e015fcd434ebe765355e1eaee71ae5915fe34f166891fad17f023957",
   "assets/shifted-ranked-grid/run/cell-06/outcome.json": "edcab75e30a01aa792da1a46960aad695dd6dbe45cacd03c9a9ce278dcd70d3b",
   "shifted-alternate-grid-acceptance.json": "3fc83d4f7bacb61be6c1d88ec3074253263d3e31d051df6171e0504b56ed3c07",
-  "shifted_alternate_grid_review.json": "1cea2e7caa690c89df1cd49751f4c0b069e9cc3f8648616c18f2176715074e8c"
+  "shifted_alternate_grid_review.json": "1cea2e7caa690c89df1cd49751f4c0b069e9cc3f8648616c18f2176715074e8c",
+  "shifted_height_band_project.json": "76162b6e7a4e19c04f49df852cdb4cf7c2e14ec67c85c7b5895b87c1854c743a",
+  "assets/shifted-height-band/held-capture-dev56.png": "e5e8ea7573943beca9a80a6eb429eaac73a01b69c712bc981d5a001630575a71",
+  "assets/shifted-height-band/qualification.json": "120b4f18db061f761160ff4a29b08dfa230fa6b6168f2252d3b5a569abdc883c"
 }

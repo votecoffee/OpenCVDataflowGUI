@@ -218,6 +218,7 @@
           "shifted_alternate_grid_review.json",
           "shifted_alternate_project.json",
           "shifted_alternate_review.json",
+          "shifted_height_band_project.json",
           "shifted_precheck_project.json",
           "shifted_precheck_review.json",
           "shifted_ranked_project.json",

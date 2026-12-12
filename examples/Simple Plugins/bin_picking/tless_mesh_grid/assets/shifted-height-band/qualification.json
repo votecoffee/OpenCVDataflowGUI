@@ -1,0 +1,729 @@
+{
+  "match_tolerance_m": 0.008,
+  "frames": 14,
+  "additional_matches": 4,
+  "episodes": {
+    "native-ranked-tless-20261211": [
+      {
+        "cell": 1,
+        "status": "placed",
+        "baseline": [
+          {
+            "object": "part_04",
+            "error_m": 0.0003859920693321136,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 1,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_04",
+            "error_m": 0.0003859920693321136,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 1,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "added": [],
+        "recovery": {
+          "merged_components": [],
+          "bands_checked": 0,
+          "recovered_candidates": 0
+        },
+        "duration_ms": [
+          112.04,
+          111.71
+        ],
+        "capture_id": "384d8122-761f-4eef-b0ad-b78885afb947",
+        "depth_sha256": "fb3afb00458431d5e31cf762ffb1aee943fbaa5b037ffa16752021d12541519f"
+      },
+      {
+        "cell": 2,
+        "status": "placed",
+        "baseline": [
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 1,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 2,
+            "source": "standard"
+          },
+          {
+            "object": "part_03",
+            "error_m": 0.0008763475767248462,
+            "candidate": 3,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 1,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 2,
+            "source": "standard"
+          },
+          {
+            "object": "part_03",
+            "error_m": 0.0008763475767248462,
+            "candidate": 3,
+            "source": "standard"
+          }
+        ],
+        "added": [],
+        "recovery": {
+          "merged_components": [],
+          "bands_checked": 0,
+          "recovered_candidates": 0
+        },
+        "duration_ms": [
+          122.19,
+          111.19
+        ],
+        "capture_id": "77de8158-209f-4ef2-9163-a9802183eb75",
+        "depth_sha256": "900869f68f845f40f765a0e94d22c5b6b279819b23d8a9bbcea60daafe950187"
+      },
+      {
+        "cell": 3,
+        "status": "placed",
+        "baseline": [
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_03",
+            "error_m": 0.0008763475767304626,
+            "candidate": 4,
+            "source": "standard"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.0014232793611306486,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_03",
+            "error_m": 0.0008763475767304626,
+            "candidate": 4,
+            "source": "standard"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.0014232793611306486,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "added": [],
+        "recovery": {
+          "merged_components": [],
+          "bands_checked": 0,
+          "recovered_candidates": 0
+        },
+        "duration_ms": [
+          111.26,
+          103.39
+        ],
+        "capture_id": "14cd9535-a07b-4544-97a8-096b5924a994",
+        "depth_sha256": "83684a700589b2045cad96dcacaf54bf02945a755cc4eddee0b2f34c976f07c4"
+      },
+      {
+        "cell": 4,
+        "status": "placed",
+        "baseline": [
+          {
+            "object": "part_03",
+            "error_m": 0.0008763475767380182,
+            "candidate": 4,
+            "source": "standard"
+          },
+          {
+            "object": "part_05",
+            "error_m": 0.0014548646618340484,
+            "candidate": 2,
+            "source": "standard"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.0014232793611138887,
+            "candidate": 1,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_03",
+            "error_m": 0.0008763475767380182,
+            "candidate": 4,
+            "source": "standard"
+          },
+          {
+            "object": "part_05",
+            "error_m": 0.0014548646618340484,
+            "candidate": 2,
+            "source": "standard"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.0014232793611138887,
+            "candidate": 1,
+            "source": "standard"
+          }
+        ],
+        "added": [],
+        "recovery": {
+          "merged_components": [],
+          "bands_checked": 0,
+          "recovered_candidates": 0
+        },
+        "duration_ms": [
+          103.34,
+          102.08
+        ],
+        "capture_id": "e871266b-c925-4eef-b0a5-7504f455f9e5",
+        "depth_sha256": "dd99909905cbfa7da047664d1e7654ddba7c5235e2185854d2f1151e388f108c"
+      },
+      {
+        "cell": 5,
+        "status": "placed",
+        "baseline": [
+          {
+            "object": "part_05",
+            "error_m": 0.0014548646618276417,
+            "candidate": 2,
+            "source": "standard"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.0014232793611009674,
+            "candidate": 1,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_05",
+            "error_m": 0.0014548646618276417,
+            "candidate": 2,
+            "source": "standard"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.0014232793611009674,
+            "candidate": 1,
+            "source": "standard"
+          }
+        ],
+        "added": [],
+        "recovery": {
+          "merged_components": [],
+          "bands_checked": 0,
+          "recovered_candidates": 0
+        },
+        "duration_ms": [
+          81.51,
+          80.76
+        ],
+        "capture_id": "5da5d250-d41d-4dd7-8cb1-59435c244b93",
+        "depth_sha256": "3deb3ff9ccfcaf2f79dd1a54788dbdf218882af666998b353edd9bc3f7423997"
+      },
+      {
+        "cell": 6,
+        "status": "held",
+        "baseline": [
+          {
+            "object": "part_01",
+            "error_m": 0.0014232793610899524,
+            "candidate": 1,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_01",
+            "error_m": 0.0014232793610899524,
+            "candidate": 1,
+            "source": "standard"
+          }
+        ],
+        "added": [],
+        "recovery": {
+          "merged_components": [],
+          "bands_checked": 0,
+          "recovered_candidates": 0
+        },
+        "duration_ms": [
+          77.19,
+          86.98
+        ],
+        "capture_id": "9b97a11e-1605-4e17-be81-f544d9d70afc",
+        "depth_sha256": "53d13aba0fb05aa3cc12e2d0d88176eb38a068ac15c0de55a4f497e1ba876eec"
+      }
+    ],
+    "bounded-wait": [
+      {
+        "cell": 1,
+        "status": "placed",
+        "baseline": [
+          {
+            "object": "part_04",
+            "error_m": 0.0003859920693321136,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 1,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_04",
+            "error_m": 0.0003859920693321136,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 1,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "added": [],
+        "recovery": {
+          "merged_components": [],
+          "bands_checked": 0,
+          "recovered_candidates": 0
+        },
+        "duration_ms": [
+          80.76,
+          80.63
+        ],
+        "capture_id": "e66e3f69-25f2-4240-b18d-8951d053a3a3",
+        "depth_sha256": "fb3afb00458431d5e31cf762ffb1aee943fbaa5b037ffa16752021d12541519f"
+      },
+      {
+        "cell": 2,
+        "status": "placed",
+        "baseline": [
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 2,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_03",
+            "error_m": 0.0008763560320341496,
+            "candidate": 4,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 2,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_03",
+            "error_m": 0.0008763560320341496,
+            "candidate": 4,
+            "source": "standard"
+          }
+        ],
+        "added": [],
+        "recovery": {
+          "merged_components": [],
+          "bands_checked": 0,
+          "recovered_candidates": 0
+        },
+        "duration_ms": [
+          96.82,
+          100.57
+        ],
+        "capture_id": "a06115fb-9e0e-4bc3-9f52-2edbf92786cf",
+        "depth_sha256": "f0392bd26e7392e32e24f76f553f4196ffa49186a706707b25be139ccec2e556"
+      },
+      {
+        "cell": 3,
+        "status": "placed",
+        "baseline": [
+          {
+            "object": "part_03",
+            "error_m": 0.0008763560320390395,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.0014202631428493547,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 4,
+            "source": "height_band"
+          },
+          {
+            "object": "part_03",
+            "error_m": 0.0008763560320390395,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.0014202631428493547,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "added": [
+          "part_06"
+        ],
+        "recovery": {
+          "merged_components": [
+            1
+          ],
+          "bands_checked": 6,
+          "recovered_candidates": 1
+        },
+        "duration_ms": [
+          106.16,
+          121.88
+        ],
+        "capture_id": "9b072137-d936-4406-8189-19650a2a0a5c",
+        "depth_sha256": "ffb0acf5d64503b156cbb19052a92d8c0e03c96758099ea028e1b936cf43e0b7"
+      },
+      {
+        "cell": 4,
+        "status": "held",
+        "baseline": [
+          {
+            "object": "part_01",
+            "error_m": 0.0014202631428404367,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_06",
+            "error_m": 0.0009727267256471356,
+            "candidate": 3,
+            "source": "height_band"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.0014202631428404367,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "added": [
+          "part_06"
+        ],
+        "recovery": {
+          "merged_components": [
+            1
+          ],
+          "bands_checked": 5,
+          "recovered_candidates": 1
+        },
+        "duration_ms": [
+          100.59,
+          128.87
+        ],
+        "capture_id": "3fcc00c5-0da9-4886-bbde-eff31909b87d",
+        "depth_sha256": "681bb5204f03df747195da5fa4f66d5c8ccbd5f1af130f525fcf80f0178ed678"
+      }
+    ],
+    "repeat": [
+      {
+        "cell": 1,
+        "status": "placed",
+        "baseline": [
+          {
+            "object": "part_04",
+            "error_m": 0.0003859920693321136,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 1,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009763943640429078,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_04",
+            "error_m": 0.0003859920693321136,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 1,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009763943640429078,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "added": [],
+        "recovery": {
+          "merged_components": [],
+          "bands_checked": 0,
+          "recovered_candidates": 0
+        },
+        "duration_ms": [
+          112.87,
+          107.61
+        ],
+        "capture_id": "6eb371a4-3eac-4bd7-978d-eeaddf5c8541",
+        "depth_sha256": "261665a7d0be45fd4699f67d6b1983a1ccd711dc50f002c7beda7a1944403792"
+      },
+      {
+        "cell": 2,
+        "status": "placed",
+        "baseline": [
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 2,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009763943640429078,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_03",
+            "error_m": 0.0008763417539770375,
+            "candidate": 4,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_02",
+            "error_m": 0.0010641143824029029,
+            "candidate": 2,
+            "source": "standard"
+          },
+          {
+            "object": "part_06",
+            "error_m": 0.0009763943640429078,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_03",
+            "error_m": 0.0008763417539770375,
+            "candidate": 4,
+            "source": "standard"
+          }
+        ],
+        "added": [],
+        "recovery": {
+          "merged_components": [],
+          "bands_checked": 0,
+          "recovered_candidates": 0
+        },
+        "duration_ms": [
+          109.71,
+          112.3
+        ],
+        "capture_id": "f514f82d-3482-49dc-81c4-80a6f2eb662d",
+        "depth_sha256": "3993e1e9f1663d54ef7606e00c2dc92918efd08aa829e96b548199ae47555bcc"
+      },
+      {
+        "cell": 3,
+        "status": "placed",
+        "baseline": [
+          {
+            "object": "part_03",
+            "error_m": 0.0008763417539839487,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.0014249953999746466,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_06",
+            "error_m": 0.0009763943640429078,
+            "candidate": 4,
+            "source": "height_band"
+          },
+          {
+            "object": "part_03",
+            "error_m": 0.0008763417539839487,
+            "candidate": 3,
+            "source": "standard"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.0014249953999746466,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "added": [
+          "part_06"
+        ],
+        "recovery": {
+          "merged_components": [
+            1
+          ],
+          "bands_checked": 6,
+          "recovered_candidates": 1
+        },
+        "duration_ms": [
+          93.81,
+          107.89
+        ],
+        "capture_id": "dd936852-87f7-4203-96ac-cd7777f2e061",
+        "depth_sha256": "c11d80ec37aead9d38b4e725413f4c76c8a39bf63a9a6a64241cd75cd0ea9c47"
+      },
+      {
+        "cell": 4,
+        "status": "held",
+        "baseline": [
+          {
+            "object": "part_01",
+            "error_m": 0.001424995399977597,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "recovered": [
+          {
+            "object": "part_06",
+            "error_m": 0.0009763943640429078,
+            "candidate": 3,
+            "source": "height_band"
+          },
+          {
+            "object": "part_01",
+            "error_m": 0.001424995399977597,
+            "candidate": 2,
+            "source": "standard"
+          }
+        ],
+        "added": [
+          "part_06"
+        ],
+        "recovery": {
+          "merged_components": [
+            1
+          ],
+          "bands_checked": 5,
+          "recovered_candidates": 1
+        },
+        "duration_ms": [
+          88.87,
+          105.63
+        ],
+        "capture_id": "2e08c2fe-1023-4b22-a5f8-b89e08c9765d",
+        "depth_sha256": "3f84a03ba5768ffd245b1338a602a0bf8c4fe0abb6e455c13fd00fb01a790de3"
+      }
+    ]
+  }
+}
