@@ -522,19 +522,19 @@ binding presence. For example, the wheel exposes DynaFu but rejects construction
 
 | API | Graph disposition | Checklist IDs |
 | --- | --- | --- |
-| `cv2.ximgproc.anisotropicDiffusion`, `cv2.ximgproc.niBlackThreshold`, `cv2.ximgproc.thinning` | Preserve threshold formula, skeleton and diffusion-specific image checks. | S4-02, S4-06, S4-39 |
+| `cv2.ximgproc.anisotropicDiffusion`, `cv2.ximgproc.niBlackThreshold`, `cv2.ximgproc.thinning` | Anisotropic diffusion qualifies stable time steps, replicated native borders and a measured step edge. Thresholding and thinning retain their formula and skeleton checks. | S4-02, S4-06, S4-39 |
 | `cv::ximgproc::BrightEdges` | Compare local-contrast edges with known reference geometry using a qualified build or fallback. | S4-86 |
 | `cv2.ximgproc.colorMatchTemplate`, `cv2.ximgproc.createQuaternionImage`, `cv2.ximgproc.qconj`, `cv2.ximgproc.qdft`, `cv2.ximgproc.qmultiply`, `cv2.ximgproc.qunitary` | Quaternion helpers stay inside the color-template workflow. | S4-85 |
 | `cv2.ximgproc.GradientDericheX`, `cv2.ximgproc.GradientDericheY`, `cv::ximgproc::GradientPaillouX`, `cv::ximgproc::GradientPaillouY` | Both gradient families use the signed-axis and localization fixture. | S4-41 |
 | `cv2.ximgproc.EdgeDrawing`, `cv2.ximgproc.EdgeDrawing.Params`, `cv2.ximgproc.createEdgeDrawing` | Group parameter records with edge and primitive detection. | S4-79 |
-| `cv2.ximgproc.AdaptiveManifoldFilter`, `cv2.ximgproc.amFilter`, `cv2.ximgproc.createAMFilter` | Qualify edge-preserving manifold smoothing on selected images. | S4-37 |
+| `cv2.ximgproc.AdaptiveManifoldFilter`, `cv2.ximgproc.amFilter`, `cv2.ximgproc.createAMFilter` | Adaptive manifold filtering compares the native solve and joint bilateral baseline against a known registered edge and verifies region-limited output. | S4-37 |
 | `cv2.ximgproc.DTFilter`, `cv2.ximgproc.dtFilter`, `cv2.ximgproc.createDTFilter` | Compare domain-transform modes on the same image and guide. | S4-27 |
-| `cv2.ximgproc.FastBilateralSolverFilter`, `cv2.ximgproc.createFastBilateralSolverFilter`, `cv2.ximgproc.fastBilateralSolverFilter` | Verify confidence-weighted smoothing and supported input build. | S4-36 |
+| `cv2.ximgproc.FastBilateralSolverFilter`, `cv2.ximgproc.createFastBilateralSolverFilter`, `cv2.ximgproc.fastBilateralSolverFilter` | The standard wheel uses the SciPy solver. An Eigen-enabled OpenCV 5.0.0 build passed the same known-target and native parity checks. | S4-36 |
 | `cv2.ximgproc.FastGlobalSmootherFilter`, `cv2.ximgproc.createFastGlobalSmootherFilter`, `cv2.ximgproc.fastGlobalSmootherFilter` | S4-13 qualifies the native smoother factory and filter with an optional registered guide, selected writes, and measured edge retention. | S4-13 |
 | `cv2.ximgproc.GuidedFilter`, `cv2.ximgproc.createGuidedFilter`, `cv2.ximgproc.guidedFilter` | Qualify filter reuse and the single-call variant together. | S4-01 |
 | `cv2.ximgproc.jointBilateralFilter`, `cv2.ximgproc.rollingGuidanceFilter`, `cv2.ximgproc.l0Smooth`, `cv2.ximgproc.bilateralTextureFilter` | S4-14 qualifies typed, mixed-depth joint filtering with a registered guide and selected writes. S4-15 qualifies iterative texture removal against known boundaries and checks the zero-border semantics per pass. S4-40 and S4-88 track the other smoothing methods. | S4-14–S4-15, S4-40, S4-88 |
 | `cv2.ximgproc.EdgeBoxes`, `cv2.ximgproc.createEdgeBoxes`, `cv2.ximgproc.RFFeatureGetter`, `cv2.ximgproc.StructuredEdgeDetection`, `cv2.ximgproc.createRFFeatureGetter`, `cv2.ximgproc.createStructuredEdgeDetection` | Use model edges and geometry for reproducible proposals. | S4-44–S4-45 |
-| `cv2.ximgproc.edgePreservingFilter`, `cv2.ximgproc.weightedMedianFilter` | Qualify separate weight or variance behavior on inspection edges. | S4-38, S4-78 |
+| `cv2.ximgproc.edgePreservingFilter`, `cv2.ximgproc.weightedMedianFilter` | Qualify low-variation smoothing by flat-area error, edge center and contrast on a known step. Weighted median filtering verifies native weights, sample exclusion and edge localization. | S4-38, S4-78 |
 | `cv2.ximgproc.covarianceEstimation` | Qualify spatial patch covariance with bounded memory and a direct reference. | S4-90 |
 | `cv2.ximgproc.FastHoughTransform`, `cv2.ximgproc.HoughPoint2Line`, `cv2.ximgproc.RadonTransform` | Separate line-geometry and angular projection measurements. | S4-43, S4-87 |
 | `cv2.ximgproc.FastLineDetector`, `cv2.ximgproc.createFastLineDetector`, `cv2.ximgproc.findEllipses`, `cv2.ximgproc.RidgeDetectionFilter` | S4-18 verifies directed segments, source geometry, and edge-map ownership. S4-05 and S4-42 track ridge and ellipse detection. | S4-05, S4-18, S4-42 |

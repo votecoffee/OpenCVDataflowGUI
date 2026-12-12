@@ -352,6 +352,10 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [DeepFlow optical flow](<opencv tools/deepflow/README.md>) | Replay a moving patch and compare the agreement mask with a rendered occlusion. |
 | [Dense RLOF optical flow](<opencv tools/dense_rlof/README.md>) | Compare fixed and cross support on a translated color texture with round-trip diagnostics. |
 | [WeChat QR comparison](<opencv tools/wechat_qr/README.md>) | Compare tiny and low-contrast labels with standard QR, WeChat QR and optional pinned ONNX models. |
+| [Fast bilateral solver](<opencv tools/fast_bilateral_solver/README.md>) | Recover intensities 53 and 187 from sparse samples. The unsupported band keeps value 83. |
+| [Adaptive manifold filtering](<opencv tools/adaptive_manifold/README.md>) | Compare a registered guide with joint bilateral smoothing on a noisy 16-bit step. |
+| [Weighted median filtering](<opencv tools/weighted_median/README.md>) | Compare guide weights and sample exclusion. The damaged patch is recovered exactly. |
+| [Anisotropic diffusion](<opencv tools/anisotropic_diffusion/README.md>) | Compare iterations and edge sensitivity on a noisy target with a known 121-level step. |
 | [Extended inpainting](<opencv tools/extended_inpainting/README.md>) | Compare frequency and patch repairs of a marked defect on a known periodic surface. |
 | [DCT denoising](<opencv tools/dct_denoising/README.md>) | Compare whole-frame and region-limited noise reduction against a clean target. |
 | [Guided edge-preserving filter](<opencv tools/guided_filter/README.md>) | Smooth a noisy image while preserving its main intensity edge. |

@@ -5,7 +5,7 @@ import json
 import os
 import subprocess
 import sys
-from contextlib import redirect_stdout
+from contextlib import contextmanager, redirect_stdout
 from importlib.metadata import version
 from pathlib import Path
 
@@ -149,7 +149,9 @@ def _parser():
     p.add_argument("target_kind")
     p = sub.add_parser("examples", help="Find public project examples in a source checkout")
     p.add_argument("--root", type=Path, required=True)
-    p.add_argument("--query", default="", help="Search the path, inspection subject and expected result")
+    p.add_argument(
+        "--query", default="", help="Search the path, inspection subject and expected result"
+    )
     for name in ("inspect", "validate", "apply", "run", "run-validation", "export", "export-model"):
         p = sub.add_parser(name)
         p.add_argument("project", type=Path)
@@ -384,10 +386,30 @@ def _dispatch(args):
     raise ValueError("Unsupported command")
 
 
+@contextmanager
+def _redirect_diagnostics():
+    """Keep stdout available for the receipt when native code writes to its descriptor."""
+    stdout = sys.stdout
+    with redirect_stdout(sys.stderr):
+        try:
+            destination, diagnostics = stdout.fileno(), sys.stderr.fileno()
+        except (AttributeError, OSError):
+            yield
+            return
+        stdout.flush()
+        inheritable = os.get_inheritable(destination)
+        with os.fdopen(os.dup(destination), "wb", buffering=0) as saved:
+            os.dup2(diagnostics, destination, inheritable=inheritable)
+            try:
+                yield
+            finally:
+                os.dup2(saved.fileno(), destination, inheritable=inheritable)
+
+
 def main(argv=None):
-    """Emit one versioned JSON response. Plugin stdout goes to stderr."""
+    """Emit one versioned JSON response. Diagnostics go to stderr."""
     try:
-        with redirect_stdout(sys.stderr):
+        with _redirect_diagnostics():
             args = _parser().parse_args(argv)
             data, code = _dispatch(args)
         response = {"api_version": API_VERSION, "ok": code == 0, "data": data}

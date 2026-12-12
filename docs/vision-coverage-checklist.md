@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 35 | 3 | 64 | 102 | 34.3% |
-| **Overall** | 403 | 3 | 64 | 470 | 85.7% |
+| 4. Selected contrib | 39 | 3 | 60 | 102 | 38.2% |
+| **Overall** | 407 | 3 | 60 | 470 | 86.6% |
 
 <!-- coverage-summary:end -->
 
@@ -643,10 +643,10 @@ fixture or result needed to close the item.
 | S4-33 | LSBP adaptive foreground | bgsegm.createBackgroundSubtractorLSBP | Complete | sequence.lsbp_background. Verify learning, warmup and motion detection on replay. |
 | S4-34 | Detect color charts in a camera image | mcc.CCheckerDetector | Complete | calibration.detect_color_chart. Detect the target and return its ordered patch locations. |
 | S4-35 | Apply a fitted color correction model | ccm.ColorCorrectionModel inference | Complete | calibration.apply_ccm. Verify source encodings and corrected chart samples with a reusable model. |
-| S4-36 | Fast bilateral solver | ximgproc.createFastBilateralSolverFilter | Planned | Refine a sparse image signal with confidence weights and guide edges. Verify wheel dependencies and compare against a known target. |
-| S4-37 | Adaptive manifold filtering | ximgproc.amFilter | Planned | Compare edge preservation and selected-region behavior with the bilateral baseline. |
-| S4-38 | Weighted median filtering | ximgproc.weightedMedianFilter | Planned | Remove impulse outliers with an aligned guide and verify edge localization. |
-| S4-39 | Anisotropic diffusion | ximgproc.anisotropicDiffusion | Planned | Preserve an intensity boundary across configured iterations while reducing seeded noise. |
+| S4-36 | Fast bilateral solver | ximgproc.createFastBilateralSolverFilter, SciPy sparse CG | Complete | cv.fast_bilateral_solver now qualifies native OpenCV 5.0.0 with Eigen 3.4.1 against the SciPy path and a dense reference. Both recover the same sparse bands and keep the unobserved component. Signed RGBA, masks, fractional confidence and zero smoothness have native parity checks. Standard contrib wheels without Eigen use SciPy. |
+| S4-37 | Adaptive manifold filtering | ximgproc.createAMFilter, ximgproc.AdaptiveManifoldFilter.filter | Complete | cv.adaptive_manifold_filter exposes the Python factory controls and verifies native output, typed alpha, masks and region selection. A registered noisy target preserves the step at 8,262 levels against an 8,200-level truth, with RMSE 113.9 versus 146.4 for the configured bilateral baseline. |
+| S4-38 | Weighted median filtering | ximgproc.weightedMedianFilter | Complete | cv.weighted_median_filter exposes six native weighting modes and separates sample exclusion from output selection. The synthetic control retains all known edge pixels with Gaussian weighting and exactly recovers the target when damaged samples are excluded. |
+| S4-39 | Anisotropic diffusion | ximgproc.anisotropicDiffusion | Complete | cv.anisotropic_diffusion verifies one-pass native parity, replicated borders across repeated passes, full-range and higher-depth diffusion, and region selection. Ten passes reduced fixture RMSE from 11.43 to 1.75 and preserved the 121-level step at 120.90. |
 | S4-40 | L0 image smoothing | ximgproc.l0Smooth | Planned | Reduce low-amplitude texture while retaining larger boundaries, with stable output depth and range. |
 | S4-41 | Extended gradient operators | ximgproc GradientDeriche and GradientPaillou families | Planned | Verify signed axis response and localization on a step-edge fixture. |
 | S4-42 | Contour ellipse detection | ximgproc.findEllipses | Planned | Detect multiple rotated ellipses in clutter with scores and oriented image geometry. |

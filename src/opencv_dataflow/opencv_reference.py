@@ -319,6 +319,14 @@ BINDINGS = {
     "cv.gradient": "Sobel Scharr Laplacian",
     "cv.gray": "cvtColor",
     "cv.guided_filter": "ximgproc.guidedFilter",
+    "cv.fast_bilateral_solver": (
+        "ximgproc.createFastBilateralSolverFilter ximgproc.FastBilateralSolverFilter.filter"
+    ),
+    "cv.adaptive_manifold_filter": (
+        "ximgproc.createAMFilter ximgproc.AdaptiveManifoldFilter.filter ximgproc.dtFilter"
+    ),
+    "cv.weighted_median_filter": "ximgproc.weightedMedianFilter",
+    "cv.anisotropic_diffusion": "ximgproc.anisotropicDiffusion",
     "cv.joint_bilateral_filter": "ximgproc.jointBilateralFilter",
     "cv.rolling_guidance_filter": "ximgproc.rollingGuidanceFilter ximgproc.jointBilateralFilter",
     "cv.fast_global_smoother": (

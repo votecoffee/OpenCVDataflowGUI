@@ -145,7 +145,10 @@ IMPLEMENTATION_MODULES = {
     "rgbd": "ptcloud3d rgbd_registration color_tsdf hash_tsdf",
     "tracking": "native_trackers",
     "features": "native_lightglue native_index",
-    "ximgproc": "fast_lines local_threshold region_proposals ridge_response superpixels",
+    "ximgproc": (
+        "anisotropic_diffusion fast_bilateral_solver fast_lines "
+        "local_threshold region_proposals ridge_response superpixels weighted_median"
+    ),
     "xfeatures2d": "compact_descriptors daisy_descriptor",
     "optflow": "deepflow dense_rlof dual_tvl1_flow",
 }
@@ -208,7 +211,8 @@ BLOCK_MODULES = {
     "linemod": "3d.train_linemod_pose 3d.match_linemod_pose",
     "surface_matching": "3d.icp 3d.ppf_train 3d.ppf_match 3d.register_cloud_features",
     "ximgproc": (
-        "cv.guided_filter cv.domain_transform_filter cv.fast_global_smoother "
+        "cv.guided_filter cv.domain_transform_filter cv.adaptive_manifold_filter "
+        "cv.fast_global_smoother "
         "cv.joint_bilateral_filter cv.rolling_guidance_filter "
         "inspect.thin_mask 3d.smooth_depth"
     ),

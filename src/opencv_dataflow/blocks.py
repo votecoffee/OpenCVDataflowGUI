@@ -949,6 +949,9 @@ def builtin_registry():
     from .registration import REGISTRATION_BLOCKS
     from .regression import REGRESSION_BLOCKS
     from .remap_maps import BuildLensMaps, LensMapDisplacement, UndistortLensPoints
+    from .anisotropic_diffusion import AnisotropicDiffusion
+    from .fast_bilateral_solver import FastBilateralSolver
+    from .weighted_median import WeightedMedianFilter
     from .restoration import RESTORATION_BLOCKS
     from .rgbd_recording import RecordedRGBD
     from .rgbd_registration import RegisterRGBD
@@ -1204,6 +1207,9 @@ def builtin_registry():
         PairOrderedPoints, ReviewFeatureMatches,
         AlignECC,
         *RESTORATION_BLOCKS,
+        FastBilateralSolver,
+        WeightedMedianFilter,
+        AnisotropicDiffusion,
         DctDenoise,
         ExtendedInpaint,
         *PHOTO_FILTER_BLOCKS,

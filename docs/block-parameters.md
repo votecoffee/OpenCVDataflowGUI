@@ -3645,6 +3645,28 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `min_background` | `0.001` | Value must be a finite number at least 0. Division floor, as integer full-scale fraction or float units. |
 | `output_depth` | `"same"` | `same`, `float32`, `float64` Floating output retains signed differences in raw sample units. |
 
+## Adaptive manifold filter (`cv.adaptive_manifold_filter`)
+
+Image processing / Filters
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `guide` (image, optional).
+
+Input `guide` — Optional aligned monochrome or color image. Float guides use [0, 1].
+
+Input `image` — Monochrome or RGB/BGR(A), uint8, uint16 or float32. Alpha is preserved.
+
+Input `mask` — Select output pixels to replace. Filtering uses the full image.
+
+Input `region` — Select output pixels to replace, intersected with the mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `sigma_spatial` | `8.0` | Value must be a finite number between 1 and 512. Spatial standard deviation in pixels. |
+| `sigma_color` | `0.2` | Value must be a finite number between 1e-06 and 1. Range standard deviation in normalized guide units. |
+| `adjust_outliers` | `false` | Blend back the source where the guide is far from a fitted manifold. |
+| `output_depth` | `"unchanged"` | `unchanged`, `uint8`, `uint16`, `float32` Unchanged keeps the source depth. Integers convert through [0, 1]. |
+| `guide_alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Pixel grid accepts independently loaded, preregistered images. |
+
 ## Adaptive threshold (`cv.adaptive_threshold`)
 
 Image processing / Segmentation
@@ -3724,6 +3746,27 @@ Input `region` — Optional circle, rectangle or polygon intersected with the se
 | `opacity` | `1.0` | Value must be a finite number between 0 and 1. Multiply foreground embedded alpha, optional alpha map, and associated colors. |
 | `alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Same frame validates identity; pixel grid explicitly pairs equal-size image grids. |
 | `ticket_policy` | `"same_ticket"` | `same_ticket`, `background` Require matching known tickets, or explicitly use background ownership across sources. |
+
+## Anisotropic diffusion (`cv.anisotropic_diffusion`)
+
+Image processing / Filters
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Mono or RGB/BGR(A), uint8, uint16 or normalized float32. Preserves alpha.
+
+Input `mask` — Select output pixels to replace. Neighbor calculations use the full source.
+
+Input `region` — Select output pixels to replace, intersected with the mask.
+
+Selection writes: `image`; outside policy: `preserve` (preserve requires matching channels).
+Neighborhood operations retain full-image context. See [regions](regions.md).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `time_step` | `0.1` | Value must be a finite number between 1e-06 and 0.125. Step size per pass. At most 1/8 for stability with eight neighbors. |
+| `edge_sensitivity` | `0.12` | Value must be a finite number between 1e-06 and 16. OpenCV K in normalized intensity units. Smaller values retain edges. |
+| `iterations` | `8` | Value must be a whole number between 0 and 128. Number of diffusion passes. Zero copies the source. |
 
 ## Add annotation layer (`cv.annotation_layer`)
 
@@ -4671,6 +4714,33 @@ Inputs: `image` (image).
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `channel` | `"0"` | `0`, `1`, `2`, `3` |
+
+## Fast bilateral solver (`cv.fast_bilateral_solver`)
+
+Image processing / Filters
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `guide` (image), `confidence` (image, optional).
+
+Input `image` — Signal to reconstruct. Keeps grayscale or color encoding, depth and alpha.
+
+Input `guide` — Aligned intensity or color guide. Converted to 8-bit luma and chroma bins.
+
+Input `confidence` — Mono uint8 [0,255] or float32 [0,1]. Omit for equal weights.
+
+Input `mask` — Select output pixels to replace. The solve uses confidence across the image.
+
+Input `region` — Select output pixels to replace, intersected with the mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `backend` | `"auto"` | `auto`, `scipy`, `opencv` Auto uses Eigen-enabled OpenCV for supported guide bins and SciPy otherwise. |
+| `alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Pixel grid accepts independently loaded, preregistered images. |
+| `sigma_spatial` | `8.0` | Value must be a finite number between 1 and 8192. Size of a spatial bin in pixels. |
+| `sigma_luma` | `8.0` | Value must be a finite number between 1 and 255. Size of a luma bin in 8-bit guide levels. |
+| `sigma_chroma` | `8.0` | Value must be a finite number between 1 and 255. Size of a chroma bin in 8-bit guide levels. |
+| `lambda_weight` | `128.0` | Value must be a finite number between 0 and 1e+06. Smoothness weight. Zero computes confidence-weighted bin means. |
+| `iterations` | `100` | Value must be a whole number between 1 and 1000. Maximum conjugate-gradient iterations per channel. |
+| `max_tolerance` | `1e-05` | Value must be a finite number between 1e-08 and 1. Relative residual tolerance for conjugate gradients. |
 
 ## Fast global smoother (`cv.fast_global_smoother`)
 
@@ -7067,6 +7137,29 @@ Input `region` — Optional input-grid region. Filters the validity output.
 | `center_x` | `0.0` | Value must be a finite number between -32764 and 32764. Custom Cartesian X coordinate. A wired value takes precedence. |
 | `center_y` | `0.0` | Value must be a finite number between -32764 and 32764. Custom Cartesian Y coordinate. A wired value takes precedence. |
 | `radius` | `0.0` | Value must be a finite number between 0 and 32764. Cartesian radial extent. Zero fits the largest circle around the chosen center. |
+
+## Weighted median filter (`cv.weighted_median_filter`)
+
+Image processing / Filters
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `guide` (image, optional), `sample_mask` (image, optional).
+
+Input `image` — Mono or RGB/BGR(A), uint8, int16, uint16 or float32. Preserves alpha.
+
+Input `guide` — Optional aligned guide. Uses the source when disconnected. Converted to 8-bit.
+
+Input `sample_mask` — Only nonzero pixels contribute samples to the neighborhood median.
+
+Input `mask` — Only selected output pixels are replaced.
+
+Input `region` — Select output pixels to replace, intersected with the output mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `radius` | `3` | Value must be a whole number between 1 and 63. Half-width of the square neighborhood in pixels. |
+| `sigma_color` | `25.5` | Value must be a finite number between 0.001 and 4096. Range scale in 8-bit guide levels for Gaussian and inverse weights. |
+| `weight` | `"gaussian"` | `gaussian`, `inverse_linear`, `inverse_squared`, `cosine`, `jaccard`, `unweighted` Guide weighting mode. Cosine gives equal weights for a monochrome guide. |
+| `guide_alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Pixel grid accepts preregistered guides and sample masks. |
 
 ## Wiener deblur (`cv.wiener_deblur`)
 

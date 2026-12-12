@@ -50,6 +50,14 @@ and four passes on a textured plate with a cutout.
 
 [WeChat QR](wechat_qr/README.md) compares standard QR, model-free WeChat and an optional pinned-model project on tiny and low-contrast labels.
 
+[Fast bilateral solver](fast_bilateral_solver/README.md) Recover intensities 53 and 187 from sparse samples. The unsupported band keeps value 83.
+
+[Adaptive manifold filtering](adaptive_manifold/README.md) Compare a registered guide with joint bilateral smoothing on a noisy 16-bit step.
+
+[Weighted median filtering](weighted_median/README.md) Compare guide weights and sample exclusion. The damaged patch is recovered exactly.
+
+[Anisotropic diffusion](anisotropic_diffusion/README.md) Compare iterations and edge sensitivity on a noisy target with a known 121-level step.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 
