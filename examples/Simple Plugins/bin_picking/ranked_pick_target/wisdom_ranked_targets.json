@@ -1,0 +1,379 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect the first- and second-ranked measured footprints in the real WISDOM frame 113 cluttered tote.",
+    "purpose": "Review two distinct instance targets and verify retained height when the same scan is repeated."
+  },
+  "blocks": [
+    {
+      "id": "before",
+      "type": "input.file",
+      "name": "Before depth",
+      "parameters": {
+        "path": "assets/frame113_depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "labels",
+      "type": "input.file",
+      "name": "Before instance labels",
+      "parameters": {
+        "path": "assets/frame113_labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        150
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Registered camera color",
+      "parameters": {
+        "path": "assets/frame113_color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        320
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "plan",
+      "type": "3d.simple_bin_picking",
+      "name": "Plan both alternatives once",
+      "parameters": {
+        "recipe_path": "assets/frame113.sbp",
+        "sha256": "b773af5df9ef6183f15e198221780776e3d438b3c249071a07af8fe06e5797d8",
+        "render_graphics": true,
+        "review_instances": false,
+        "ranking": "height",
+        "sampling": "per_instance",
+        "instance_seed_order": "interior",
+        "prefer_distinct_instances": true,
+        "first_pass_candidates": 0,
+        "first_pass_min_instances": 0,
+        "recheck_fallback": false,
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 100,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 0
+      },
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "depth",
+        "instances",
+        "image"
+      ],
+      "exposed_outputs": [
+        "count",
+        "report",
+        "target_labels",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "target_1",
+      "type": "3d.simple_bin_pick_target",
+      "name": "First choice \u00b7 rank 1",
+      "parameters": {
+        "rank": 1
+      },
+      "position": [
+        635,
+        0
+      ],
+      "exposed_inputs": [
+        "report",
+        "target_labels",
+        "rank",
+        "image"
+      ],
+      "exposed_outputs": [
+        "target_mask",
+        "pick_report",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "verify_1",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Check first choice footprint",
+      "parameters": {
+        "recipe_path": "assets/frame113.sbp",
+        "sha256": "b773af5df9ef6183f15e198221780776e3d438b3c249071a07af8fe06e5797d8",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "minimum_shared_floor_quadrants": 0,
+        "view_mode": "fixed"
+      },
+      "position": [
+        985,
+        0
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "target_mask",
+        "pick_report",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "target_2",
+      "type": "3d.simple_bin_pick_target",
+      "name": "Fallback choice \u00b7 rank 2",
+      "parameters": {
+        "rank": 2
+      },
+      "position": [
+        635,
+        315
+      ],
+      "exposed_inputs": [
+        "report",
+        "target_labels",
+        "rank",
+        "image"
+      ],
+      "exposed_outputs": [
+        "target_mask",
+        "pick_report",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "verify_2",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Check fallback choice footprint",
+      "parameters": {
+        "recipe_path": "assets/frame113.sbp",
+        "sha256": "b773af5df9ef6183f15e198221780776e3d438b3c249071a07af8fe06e5797d8",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "minimum_shared_floor_quadrants": 0,
+        "view_mode": "fixed"
+      },
+      "position": [
+        985,
+        315
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "target_mask",
+        "pick_report",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "before",
+      "output": "image",
+      "target": "plan",
+      "input": "depth"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "plan",
+      "input": "instances"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "plan",
+      "input": "image"
+    },
+    {
+      "source": "plan",
+      "output": "report",
+      "target": "target_1",
+      "input": "report"
+    },
+    {
+      "source": "plan",
+      "output": "target_labels",
+      "target": "target_1",
+      "input": "target_labels"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "verify_1",
+      "input": "before_depth"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "verify_1",
+      "input": "after_depth"
+    },
+    {
+      "source": "target_1",
+      "output": "target_mask",
+      "target": "verify_1",
+      "input": "target_mask"
+    },
+    {
+      "source": "target_1",
+      "output": "pick_report",
+      "target": "verify_1",
+      "input": "pick_report"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "target_1",
+      "input": "image"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "verify_1",
+      "input": "after_image"
+    },
+    {
+      "source": "plan",
+      "output": "report",
+      "target": "target_2",
+      "input": "report"
+    },
+    {
+      "source": "plan",
+      "output": "target_labels",
+      "target": "target_2",
+      "input": "target_labels"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "verify_2",
+      "input": "before_depth"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "verify_2",
+      "input": "after_depth"
+    },
+    {
+      "source": "target_2",
+      "output": "target_mask",
+      "target": "verify_2",
+      "input": "target_mask"
+    },
+    {
+      "source": "target_2",
+      "output": "pick_report",
+      "target": "verify_2",
+      "input": "pick_report"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "target_2",
+      "input": "image"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "verify_2",
+      "input": "after_image"
+    }
+  ]
+}

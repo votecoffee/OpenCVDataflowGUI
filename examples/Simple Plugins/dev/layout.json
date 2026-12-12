@@ -326,6 +326,13 @@
         ]
       },
       {
+        "folder": "ranked_pick_target",
+        "projects": [
+          "wisdom_ranked_targets.json",
+          "verify_fallback_removal.json"
+        ]
+      },
+      {
         "folder": "bin_view_check",
         "projects": [
           "recorded_final_pick.json",

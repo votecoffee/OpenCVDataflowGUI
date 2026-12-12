@@ -1,0 +1,246 @@
+{
+  "generated": [
+    {
+      "model": "simple_bin_capture_change_v1",
+      "state": "height_retained",
+      "reason": "retained_fraction_met",
+      "units": "mm",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          500.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "6985256055efff45b9e6ee79d86756ebe2156e2d53541332bc5785cb77205ea1",
+      "after_depth_sha256": "1f5fb066f7ddc6286918b3cbd1bf3dcea061bff72bc81aeec842c019ca06bde6",
+      "target_pixels": 7920,
+      "lower_pixels": 0,
+      "retained_pixels": 7920,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 0,
+      "lower_fraction": 0.0,
+      "retained_fraction": 1.0,
+      "shared_floor_pixels": 23677,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100,
+      "selected_target": {
+        "instance_id": 1,
+        "rank": 1,
+        "mask_sha256": "df3438797b3a2104cc547aacdb1aad08a83b61c25c234df32df19d3068692801",
+        "candidate_id": 0
+      }
+    },
+    {
+      "model": "simple_bin_capture_change_v1",
+      "state": "lower_surface_observed",
+      "reason": "lower_fraction_met",
+      "units": "mm",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          500.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "6985256055efff45b9e6ee79d86756ebe2156e2d53541332bc5785cb77205ea1",
+      "after_depth_sha256": "1f5fb066f7ddc6286918b3cbd1bf3dcea061bff72bc81aeec842c019ca06bde6",
+      "target_pixels": 7650,
+      "lower_pixels": 7650,
+      "retained_pixels": 0,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 0,
+      "lower_fraction": 1.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": 23677,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100,
+      "selected_target": {
+        "instance_id": 2,
+        "rank": 2,
+        "mask_sha256": "c2b21f3b807e0d77711a9e2056c99bcf50059c281745cc1071d62694cc3c3128",
+        "candidate_id": 1
+      }
+    }
+  ],
+  "wisdom": {
+    "results": [
+      {
+        "model": "simple_bin_capture_change_v1",
+        "state": "height_retained",
+        "reason": "retained_fraction_met",
+        "units": "mm",
+        "frame": "bin",
+        "camera_frame": "wisdom_camera",
+        "bin_to_camera": [
+          [
+            0.9881058986996352,
+            -6.88698400162178e-18,
+            -0.15377494254587198,
+            8.650226244343884
+          ],
+          [
+            0.0007592516409943552,
+            -0.9999878108623133,
+            0.004878694881255852,
+            -51.08963800904974
+          ],
+          [
+            -0.1537730681619245,
+            -0.004937421067596061,
+            -0.9880938545407869,
+            877.2666666666668
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "before_depth_sha256": "74c4cc3b860ba3417f268053e46f2742d5b75e901ca003a7c4f54a72bb029a7a",
+        "after_depth_sha256": "74c4cc3b860ba3417f268053e46f2742d5b75e901ca003a7c4f54a72bb029a7a",
+        "target_pixels": 7724,
+        "lower_pixels": 0,
+        "retained_pixels": 7724,
+        "nearer_pixels": 0,
+        "unresolved_pixels": 0,
+        "lower_fraction": 0.0,
+        "retained_fraction": 1.0,
+        "shared_floor_pixels": 175089,
+        "p95_absolute_floor_shift_mm": 0.0,
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "selected_target": {
+          "instance_id": 6,
+          "rank": 1,
+          "mask_sha256": "64f2744cfb205c092d0b5aa79d1050f3415fa4c19ddcd2d8af4f3cce05b13478",
+          "candidate_id": 40
+        }
+      },
+      {
+        "model": "simple_bin_capture_change_v1",
+        "state": "height_retained",
+        "reason": "retained_fraction_met",
+        "units": "mm",
+        "frame": "bin",
+        "camera_frame": "wisdom_camera",
+        "bin_to_camera": [
+          [
+            0.9881058986996352,
+            -6.88698400162178e-18,
+            -0.15377494254587198,
+            8.650226244343884
+          ],
+          [
+            0.0007592516409943552,
+            -0.9999878108623133,
+            0.004878694881255852,
+            -51.08963800904974
+          ],
+          [
+            -0.1537730681619245,
+            -0.004937421067596061,
+            -0.9880938545407869,
+            877.2666666666668
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "before_depth_sha256": "74c4cc3b860ba3417f268053e46f2742d5b75e901ca003a7c4f54a72bb029a7a",
+        "after_depth_sha256": "74c4cc3b860ba3417f268053e46f2742d5b75e901ca003a7c4f54a72bb029a7a",
+        "target_pixels": 12120,
+        "lower_pixels": 0,
+        "retained_pixels": 12120,
+        "nearer_pixels": 0,
+        "unresolved_pixels": 0,
+        "lower_fraction": 0.0,
+        "retained_fraction": 1.0,
+        "shared_floor_pixels": 175089,
+        "p95_absolute_floor_shift_mm": 0.0,
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "selected_target": {
+          "instance_id": 3,
+          "rank": 2,
+          "mask_sha256": "d3ce7bc35176487a35e53bb73bc589bf6b444a84c599c6cd541928625fc59155",
+          "candidate_id": 169
+        }
+      }
+    ],
+    "source_archive": {
+      "url": "https://drive.google.com/file/d/1pRPlt841Z5TwiDuGfD3BfOkCUt3JvokB/view",
+      "sha256": "e66277c77ac4b427dc21572b389128472a2113bbebb13bc3fb678b5f8701f76b"
+    },
+    "original_members": {
+      "wisdom-real/high-res/camera_intrinsics.intr": "8ef9232b9e977292e2aeb957ed2baae6a7e9f57f623fdbfbeed723eca7ad8428",
+      "wisdom-real/high-res/depth_ims_numpy/image_000113.npy": "26141b55733240db8c0d909b347527878fb64fe0ea1fe7b9482e8869177a98e0",
+      "wisdom-real/high-res/color_ims/image_000113.png": "d895a3489e3f6055c957a430794fe74fd82fad75d5285da67aaa1f4d06f016cf",
+      "wisdom-real/high-res/modal_segmasks/image_000113.png": "1d12f9b2cb54d549a9491a66153fdd11ead7d1672b2c070b056f53e96e638085"
+    }
+  }
+}

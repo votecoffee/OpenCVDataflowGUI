@@ -1,0 +1,15 @@
+{
+  "assets/frame113.sbp": "b773af5df9ef6183f15e198221780776e3d438b3c249071a07af8fe06e5797d8",
+  "assets/frame113_color.png": "d895a3489e3f6055c957a430794fe74fd82fad75d5285da67aaa1f4d06f016cf",
+  "assets/frame113_depth.png": "747689ce099b797752648b4df595cbd3e9a48adf2c318d7a5abcca73a37af60e",
+  "assets/frame113_labels.png": "c3cfa449c8a202853df6c1a48007a6e9bc509e6dc3f75a72cf70045a9dd4767a",
+  "assets/tote.sbp": "ddeb1d4c6b7879105794da20b4609145a93ebc8432fdd1c7291aed67c9e98ded",
+  "assets/tote_after.png": "3d883d1cc98588e937d01768789428050db996065740be98a022df30b9b65814",
+  "assets/tote_before.png": "d35c4e70864099f7648e2af9e7f2ea74887738b998e19342ef892912a808086e",
+  "assets/tote_labels.png": "aa7b1f510e459114f6f7258a1da49931d8c4c6873299d0c6208551b3532fc446",
+  "assets/verify_fallback_removal_review.png": "cb045617dc5a77acff2139d0a91ac490279a75c31daeefa366b4ffb032b6d3fe",
+  "assets/wisdom_ranked_targets_review.png": "54695ad44d016ada508de19449069c7aa8248db8b11479a6856209bf3a171716",
+  "ranked-target-study.json": "205081eee71acf6aeea2407b42fd365ee6ab2c9d8dc53089b64381aadf49e487",
+  "verify_fallback_removal.json": "a569697f338c0d2e24e78429b4ec81f44ea068f4069ca84b51878fb9f8a9677d",
+  "wisdom_ranked_targets.json": "70726b5f28ae354ced4e4710540e5880a828d4e296704eada2ad28ed4fbc67c0"
+}
