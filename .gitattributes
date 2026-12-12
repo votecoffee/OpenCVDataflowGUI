@@ -10,3 +10,7 @@
 *.mha binary
 *.mrc binary
 "examples/SimpleITK Tools/cryo_em_tiles/*.vtk" binary
+src/opencv_dataflow/models/text_er/*.xml -text
+src/opencv_dataflow/models/text_er/LICENSE-APACHE-2.0.txt -text
+"examples/Optional packages/Tesseract/assets/tessdata/LICENSE-APACHE-2.0.txt" -text
+"examples/Optional packages/Tesseract/assets/tessdata/*.traineddata" binary

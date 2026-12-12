@@ -30,6 +30,7 @@ The same notes are available in these catalogs.
 - [OpenCV tools](<opencv tools/PROJECT_NOTES.md>) and [OpenCV Python samples](<OpenCV Python Samples/PROJECT_NOTES.md>)
 - [SimpleITK tools](<SimpleITK Tools/PROJECT_NOTES.md>) and [scikit-image tools](<skimage tools/PROJECT_NOTES.md>)
 - [Custom tools](<custom tools/PROJECT_NOTES.md>) and [User tools](user_tools/PROJECT_NOTES.md)
+- [Optional packages](<Optional packages/PROJECT_NOTES.md>)
 - [Control flow tools](<control flow tools/PROJECT_NOTES.md>) and [Synthetic graph fixtures](assets/PROJECT_NOTES.md)
 
 For a new example, add a row to its category's `PROJECT_NOTES.md`. Use the
@@ -73,6 +74,7 @@ Classify examples by their primary learning goal:
 | [OpenCV Python Samples](<OpenCV Python Samples/README.md>) | Saved Dataflow recreations of the official OpenCV 5.x Python samples. |
 | `skimage tools` | scikit-image measurements, thresholding, morphology and mesh extraction. |
 | `custom tools` | Our own inspection algorithms and tools, plus other-library integrations. |
+| [Optional packages](<Optional packages/README.md>) | Examples with separately installed runtimes. |
 | `applications` | Complete inspection tasks such as picking parts, inspecting defects or reading labels. |
 | `control flow tools` | Splitting, joining, branching, queues, batching, recipes and ticket coordination. |
 | `industrial integration` | PLC, robot and industrial messaging interfaces, including [ROS 2 / Fast DDS](<industrial integration/ros2_fastdds/README.md>) and [self-starting ROS programs](<industrial integration/ros2_program_lifecycle/README.md>). |
@@ -377,6 +379,7 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Learned white balance](<opencv tools/learned_white_balance/README.md>) | Compare a pinned embedded model with a neutral reference under three different casts. |
 | [Oil painting texture smoothing](<opencv tools/oil_painting/README.md>) | Compare native gray-intensity grouping with Gaussian smoothing and verify selected writes on a textured two-color surface. |
 | [Percentile white balance](<opencv tools/percentile_white_balance/README.md>) | Compare native histogram and exact percentile fits on a cast step chart with clipped tails. |
+| [Native text components and groups](<opencv tools/native_text_regions/README.md>) | Find and group contrast-varied printing and compare the boxes with independent glyph bounds. |
 | [PCAFlow and SimpleFlow](<opencv tools/pca_simple_flow/README.md>) | Compare pixel displacement and round-trip agreement on a known image translation. |
 | [Sparse-to-dense optical flow](<opencv tools/sparse_to_dense_flow/README.md>) | Compare grid spacing and smoothing at a known boundary between opposing motions. |
 | [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |
@@ -562,6 +565,12 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Video codec round trip](<opencv tools/video_codec_roundtrip/README.md>) | Record/replay original moving color targets and qualify six lossless/lossy codecs for exact pixels or bounded error, count, order and rate. |
 | [Voronoi cells](<opencv tools/voronoi_cells/README.md>) | Divide an image around five detected centers and measure intensities inside the selected cell. |
 | [Watershed separation](<opencv tools/watershed/README.md>) | Separate touching parts using distance-peak seeds or points placed on the image. |
+
+## Optional packages
+
+These examples use an additional runtime. See the [package guide](<Optional packages/README.md>).
+
+- [Tesseract OCR on printed labels](<Optional packages/Tesseract/README.md>). Read six words from three detected labels and report confidence and source-image boxes.
 
 ## scikit-image tools
 

@@ -7108,6 +7108,61 @@ Input `frames` — Ordered batch of aligned frames of the same scene.
 | `target_index` | `-1` | Value must be a whole number between -1 and 63. Zero-based frame to denoise. −1 chooses the earlier middle frame. |
 | `temporal_window` | `3` | Value must be a positive odd integer between 1 and 31. Odd number of frames centered on the target. |
 
+## Recognize text (Tesseract) (`cv.tesseract_ocr`)
+
+Inspection / Text inspection
+
+Inputs: `image` (image), `regions` (data, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Gray or color, converted to 8-bit gray for recognition.
+
+Input `regions` — Optional same-ticket OCR quadrilaterals. Each enclosing rectangle is cropped.
+
+Input `mask` — Paint excluded source pixels white and select OCR crop centers.
+
+Input `region` — Restrict recognition to a source region or its intersection with the mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `language` | `"eng"` | Tesseract language code or language codes joined with +. |
+| `tessdata_path` | `""` | Traineddata folder. Relative paths are based on the saved project. |
+| `language_sha256` | `{}` | Optional map from language code to exact traineddata SHA-256. |
+| `layout` | `"block"` | `automatic`, `column`, `block`, `line`, `word`, `character`, `sparse`, `raw_line` Tesseract page segmentation mode for each crop. |
+| `engine` | `"lstm"` | `lstm`, `legacy`, `combined`, `automatic` Tesseract recognition engine. Fast traineddata uses LSTM. |
+| `whitelist` | `""` | Optional literal characters allowed by the recognizer. |
+| `minimum_confidence` | `30` | Value must be a whole number between 0 and 100. Retain words with confidence above this percentage. |
+| `padding` | `8` | Value must be a whole number between 0 and 128. White pixels around each crop before recognition. |
+| `timeout_seconds` | `12.0` | Value must be a finite number between 0.1 and 120. Total time allowed for all recognition subprocesses in one activation. |
+
+## Detect extremal text regions (`cv.text_extremal_regions`)
+
+Inspection / Text inspection
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Gray or color. Converted to 8-bit RGB for the native detector.
+
+Input `mask` — Retain boxes whose centers lie within the mask.
+
+Input `region` — Retain boxes whose centers lie inside this region and any wired mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `mode` | `"horizontal_groups"` | `horizontal_groups`, `components` Group horizontal text in both gray polarities, or return individual components. |
+| `component_channels` | `"gray"` | `gray`, `rgb_lightness_gradient`, `hsv_gradient` Channels used only in components mode. |
+| `polarity` | `"both"` | `both`, `dark`, `bright` Contrast polarity used only in components mode. |
+| `nm1_model_path` | `""` | Local first-stage Boost XML/YAML. Empty uses the shipped model. |
+| `nm2_model_path` | `""` | Local second-stage Boost XML/YAML. Empty uses the shipped model. |
+| `threshold_delta` | `8` | Value must be a whole number between 1 and 128. Intensity step used when extracting the first-stage component tree. |
+| `minimum_area_fraction` | `0.00025` | Value must be a finite number between 0 and 1. Minimum component area as a fraction of image area. |
+| `maximum_area_fraction` | `0.13` | Value must be a finite number between 0 and 1. Maximum component area as a fraction of image area. |
+| `nm1_probability` | `0.4` | Value must be a finite number between 0 and 1. Minimum first-stage estimated character probability. |
+| `nm1_nonmax` | `true` | Suppress branch probabilities that are not local maxima. |
+| `nm1_probability_difference` | `0.1` | Value must be a finite number between 0 and 1. Minimum difference between branch probability extrema. |
+| `nm2_probability` | `0.3` | Value must be a finite number between 0 and 1. Minimum second-stage estimated character probability. |
+| `minimum_count` | `1` | Value must be a whole number between 0 and 256. Fail when fewer OCR regions remain after selection. Zero allows none. |
+| `maximum_regions` | `256` | Value must be a whole number between 1 and 256. Keep up to this many regions. Truncation marks the result as failed. |
+
 ## Flatten selected texture (`cv.texture_flattening`)
 
 Image processing / Illumination and texture

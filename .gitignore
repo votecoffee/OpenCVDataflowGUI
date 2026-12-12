@@ -19,6 +19,7 @@ dist/
 !/examples/Simple Plugins/
 !/examples/opencv tools/
 !/examples/OpenCV Python Samples/
+!/examples/Optional packages/
 !/examples/skimage tools/
 !/examples/SimpleITK Tools/
 !/examples/user_tools/

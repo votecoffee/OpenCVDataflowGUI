@@ -21,7 +21,11 @@ from .visual_style import INDUSTRIAL
 
 TOOL_MIME = "application/x-opencv-dataflow-tool"
 SIMPLE_PLUGINS = "Simple Plugins"
-TOOL_SOURCES = ("OpenCV", "scikit-image", "SimpleITK", INDUSTRIAL, "Custom", SIMPLE_PLUGINS, "User")
+OPTIONAL_PACKAGES = "Optional packages"
+TOOL_SOURCES = (
+    "OpenCV", "scikit-image", "SimpleITK", OPTIONAL_PACKAGES, INDUSTRIAL,
+    "Custom", SIMPLE_PLUGINS, "User",
+)
 _OPTIONAL_SIMPLE_FAMILIES = {
     **dict.fromkeys(GEOMETRIC_MATCHER_TYPES, "Pattern matching"),
     **dict.fromkeys(PIXEL_SEGMENTATION_TYPES, "Segmentation"),
@@ -53,6 +57,7 @@ OPENCV_MODULES = {
     "objdetect": "Object Detection",
     "wechat_qrcode": "WeChat QR Code Detection",
     "dnn": "Deep Neural Networks",
+    "text": "Scene Text Detection",
     "flann": "Clustering and Search",
     "photo": "Computational Photography",
     "xphoto": "Extended Computational Photography",
@@ -140,6 +145,7 @@ IMPLEMENTATION_MODULES = {
         "oil_painting percentile_white_balance learned_white_balance"
     ),
     "ml": "svm_blocks image_mixtures visual_words",
+    "text": "text_er",
     "stitching": "image_stitching scan_stitching tiled_mosaic mosaic_layout_io registered_replay "
     "rotating_panorama panorama_points",
     "stereo": (
@@ -381,6 +387,8 @@ _NATIVE_NAMES = {
     "cv.bm3d_denoise": ("bm3dDenoising", "collaborative filtering"),
     "cv.tonemap_durand": ("createTonemapDurand", "TonemapDurand"),
     "cv.oil_painting": ("oilPainting",),
+    "cv.text_extremal_regions": ("detectRegions", "erGrouping", "ERFilter", "NM1", "NM2"),
+    "cv.tesseract_ocr": ("Tesseract", "OCRTesseract", "word confidence"),
     "cv.percentile_white_balance": ("createSimpleWB", "histogram white balance"),
     "cv.learned_white_balance": ("createLearningBasedWB", "extractSimpleFeatures"),
     "sequence.sparse_to_dense": ("calcOpticalFlowSparseToDense", "PyrLK interpolation"),
@@ -428,6 +436,8 @@ def block_entry(block):
         path = ("User", kind, subtype)
     elif kind == INDUSTRIAL:
         path = (INDUSTRIAL, subtype)
+    elif type_id == "cv.tesseract_ocr":
+        path = (OPTIONAL_PACKAGES, "Tesseract")
     elif block.category == "SimpleITK":
         path = ("SimpleITK", subtype)
     elif file == "multiscale_ridges":

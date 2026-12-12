@@ -94,6 +94,9 @@ and four passes on a textured plate with a cutout.
 [Learned white balance](<learned_white_balance/README.md>) Compare a pinned embedded model with a neutral reference under three different casts.
 [Oil painting texture smoothing](<oil_painting/README.md>) Compare native gray-intensity grouping with Gaussian smoothing and verify selected writes on a textured two-color surface.
 [Percentile white balance](<percentile_white_balance/README.md>) Compare native histogram and exact percentile fits on a cast step chart with clipped tails.
+
+[Native text components and groups](<native_text_regions/README.md>) Find and group contrast-varied printing and compare the boxes with independent glyph bounds.
+[Tesseract OCR on printed labels](<../Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.
 [Motion saliency](<motion_saliency/README.md>) Compare native Bin Wang and Retina transient masks during warmup, part motion and exit.
