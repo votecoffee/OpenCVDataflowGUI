@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 87 | 3 | 12 | 102 | 85.3% |
-| **Overall** | 455 | 3 | 12 | 470 | 96.8% |
+| 4. Selected contrib | 90 | 3 | 9 | 102 | 88.2% |
+| **Overall** | 458 | 3 | 9 | 470 | 97.4% |
 
 <!-- coverage-summary:end -->
 
@@ -720,9 +720,9 @@ fixture or result needed to close the item.
 | S4-85 | Joint color template correlation | ximgproc.colorMatchTemplate | Complete | inspect.match_color_template maps wrapped native phase peaks to legal source positions and publishes a float64 response, eligible center and gated pose. Typed color, source-grid selection and native score parity are verified. Saved projects distinguish equal-luminance inserts and reject the wrong color against the grayscale baseline. |
 | S4-86 | Multiscale local-contrast edge maps | OpenCV GaussianBlur, blur, Sobel and derivative Canny | Complete | cv.local_contrast_edges subtracts broad illumination, thresholds fine gradients and publishes the selected source-grid response. The saved faint plate example checks two continuous boundaries and scores localization against known edges. The supported wheel lacks the native BrightEdges binding. |
 | S4-87 | Angular projection profiles for inspection | ximgproc.RadonTransform | Complete | inspect.radon_projection retains native integer or double sums, reports explicit angle and distance axes, and maps ranked peaks to selected source-grid line spans. Saved stripes and tilted-edge projects verify known directions, offsets, descending sweeps and circle cropping. |
-| S4-88 | Smooth texture while retaining structural edges | ximgproc.bilateralTextureFilter | Planned | Use a known textured surface with a measured boundary. Verify texture attenuation, edge displacement, selected-region writes and parameter limits. |
-| S4-89 | Scan-based superpixel segmentation | ximgproc.createScanSegment | Planned | Measure target region count, boundary recall and runtime on a representative image. Verify integer labels, stable image coordinates and label-mask output. |
-| S4-90 | Spatial texture covariance from image patches | ximgproc.covarianceEstimation | Planned | Verify window dimensions, sample support and covariance against a direct patch reference. Compare normal and defective texture while bounding output memory. |
+| S4-88 | Smooth texture while retaining structural edges | ximgproc.bilateralTextureFilter | Complete | cv.bilateral_texture exposes native settings, preserves color encoding and depth, and filters selected writes with an iteration-dependent halo. Tests qualify native output, parameter limits and source payloads. The saved textured step measures surface attenuation and edge position against known geometry. |
+| S4-89 | Scan-based superpixel segmentation | ximgproc.createScanSegment | Complete | cv.scan_superpixels isolates native Lab segmentation, publishes source-grid int32 labels and native boundaries, and measures observed counts, unassigned pixels and run time. The panel fixture checks target count, boundary recall and reconstruction of a mask from filtered label IDs. |
+| S4-90 | Spatial texture covariance from image patches | Bounded NumPy patch products and OpenCV integral-image selection | Complete | cv.spatial_texture_covariance verifies complete selected windows, real and complex covariance, bounded matrix size and direct patch parity. Saved normal and defect projects compare covariance distances. The OpenCV 5.0.0 native function left entries unwritten in a controlled test. |
 | S4-91 | Distribution-based image texture signatures | xfeatures2d.PCTSignatures and PCTSignaturesSQFD | Planned | Generate seeded signatures and compare known-good and defective patches. Verify ranking, repeatability and persistence of the sampling and clustering settings. |
 | S4-92 | Spatial verification for visual-word matches | xfeatures2d.matchLOGOS with a pinned visual vocabulary | Planned | Match repeated parts against a trained vocabulary. Verify that spatial support suppresses look-alike outliers, and preserve image positions and correspondence IDs. |
 

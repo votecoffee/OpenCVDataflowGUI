@@ -397,6 +397,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Joint color template matching](<opencv tools/color_template/README.md>) | Locate the correct color insert among equal-luminance shapes and withhold the pose for the wrong color. |
 | [Local-contrast edges under uneven lighting](<opencv tools/local_contrast_edges/README.md>) | Check boundary precision and continuity against known geometry and a standard Canny baseline. |
 | [Radon angular projection](<opencv tools/radon_projection/README.md>) | Recover stripe directions and offsets or inspect a slanted edge from the native sinogram. |
+| [Bilateral texture smoothing](<opencv tools/bilateral_texture/README.md>) | Measure surface texture reduction, edge position and selected writes on a known step. |
+| [ScanSegment superpixels](<opencv tools/scan_superpixels/README.md>) | Segment a synthetic panel, measure boundary recall and recover a mask from selected labels. |
 | [PCAFlow and SimpleFlow](<opencv tools/pca_simple_flow/README.md>) | Compare pixel displacement and round-trip agreement on a known image translation. |
 | [Sparse-to-dense optical flow](<opencv tools/sparse_to_dense_flow/README.md>) | Compare grid spacing and smoothing at a known boundary between opposing motions. |
 | [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |
@@ -671,6 +673,7 @@ Project-defined inspection algorithms, region/metrology tools and integrations w
 | [Motion blur estimation](<custom tools/motion_blur_estimation/README.md>) | Infer a conditional line PSF, validate on separate tiles and restore only accepted cases. |
 | [Classical multi-frame super-resolution](<custom tools/multi_frame_super_resolution/README.md>) | Reconstruct a 2× image from five shifted observations and measure error against bicubic and known truth. |
 | [Run-length binary morphology](<custom tools/run_length_morphology/README.md>) | Compare sparse opening with dense OpenCV and check that the decoded result matches exactly. |
+| [Spatial texture covariance](<custom tools/spatial_texture_covariance/README.md>) | Compare sliding patch covariance on normal and directionally defective textures. |
 
 ## Control flow tools
 

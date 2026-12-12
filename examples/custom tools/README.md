@@ -117,3 +117,4 @@ and tests cross-scan overlap suppression and provenance.
 
 [Classical multi-frame super-resolution](<multi_frame_super_resolution/README.md>) Reconstruct a 2× image from five shifted observations and measure error against bicubic and known truth.
 [Run-length binary morphology](<run_length_morphology/README.md>) Compare sparse opening with dense OpenCV and check that the decoded result matches exactly.
+[Spatial texture covariance](<spatial_texture_covariance/README.md>) Compare sliding patch covariance on normal and directionally defective textures.

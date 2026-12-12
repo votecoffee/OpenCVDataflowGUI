@@ -971,6 +971,7 @@ def builtin_registry():
     from .fast_bilateral_solver import FastBilateralSolver
     from .weighted_median import WeightedMedianFilter
     from .variance_smoothing import VarianceAdaptiveSmoothing
+    from .bilateral_texture import BilateralTextureFilter
     from .restoration import RESTORATION_BLOCKS
     from .l0_smoothing import L0Smoothing
     from .recursive_gradients import DericheGradient, PaillouGradient
@@ -1057,6 +1058,8 @@ def builtin_registry():
     from .super_resolution import SuperResolution
     from .multi_frame_super_resolution import MultiFrameSuperResolution
     from .superpixels import SuperpixelsLSC, SuperpixelsSEEDS, SuperpixelsSLIC
+    from .scan_superpixels import SuperpixelsScan
+    from .spatial_covariance import SpatialTextureCovariance
     from .superpoint_features import SuperPointONNXFeatures
     from .svm_blocks import SVM_BLOCKS
     from .synthetic_planar_scene import SyntheticPlanarScene
@@ -1273,6 +1276,7 @@ def builtin_registry():
         FastBilateralSolver,
         WeightedMedianFilter,
         VarianceAdaptiveSmoothing,
+        BilateralTextureFilter,
         AnisotropicDiffusion,
         L0Smoothing,
         DericheGradient,
@@ -1393,6 +1397,8 @@ def builtin_registry():
         SuperpixelsSLIC,
         SuperpixelsLSC,
         SuperpixelsSEEDS,
+        SuperpixelsScan,
+        SpatialTextureCovariance,
         SelectiveSearchProposals,
         Skeletonize,
         PruneSkeleton,

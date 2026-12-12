@@ -344,6 +344,9 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 [Joint color template matching](<../examples/opencv tools/color_template/README.md>) Locate the correct color insert among equal-luminance shapes and withhold the pose for the wrong color.
 [Local-contrast edges under uneven lighting](<../examples/opencv tools/local_contrast_edges/README.md>) Check boundary precision and continuity against known geometry and a standard Canny baseline.
 [Radon angular projection](<../examples/opencv tools/radon_projection/README.md>) Recover stripe directions and offsets or inspect a slanted edge from the native sinogram.
+[Bilateral texture smoothing](<../examples/opencv tools/bilateral_texture/README.md>) Measure surface texture reduction, edge position and selected writes on a known step.
+[ScanSegment superpixels](<../examples/opencv tools/scan_superpixels/README.md>) Segment a synthetic panel, measure boundary recall and recover a mask from selected labels.
+[Spatial texture covariance](<../examples/custom tools/spatial_texture_covariance/README.md>) Compare sliding patch covariance on normal and directionally defective textures.
 [Run-length binary morphology](<../examples/custom tools/run_length_morphology/README.md>) Compare sparse opening with dense OpenCV and check that the decoded result matches exactly.
 [Tesseract OCR on printed labels](<../examples/Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<../examples/opencv tools/pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.

@@ -169,7 +169,7 @@ IMPLEMENTATION_MODULES = {
     "features": "native_lightglue native_index",
     "ximgproc": (
         "anisotropic_diffusion fast_bilateral_solver fast_lines peilin_normalization "
-        "local_threshold region_proposals ridge_response superpixels weighted_median"
+        "local_threshold region_proposals ridge_response scan_superpixels superpixels weighted_median"
     ),
     "xfeatures2d": (
         "compact_descriptors daisy_descriptor grid_motion harris_laplace tbmr texture_descriptors"
@@ -248,6 +248,7 @@ BLOCK_MODULES = {
         "cv.variance_adaptive_smoothing "
         "inspect.edge_drawing inspect.fourier_contour inspect.fit_fourier_contours "
         "inspect.match_color_template inspect.radon_projection "
+        "cv.bilateral_texture "
         "cv.joint_bilateral_filter cv.rolling_guidance_filter "
         "inspect.thin_mask 3d.smooth_depth"
     ),
@@ -365,6 +366,7 @@ _NATIVE_NAMES = {
     "cv.slic_superpixels": ("createSuperpixelSLIC", "SLICO", "MSLIC"),
     "cv.lsc_superpixels": ("createSuperpixelLSC", "Linear Spectral Clustering"),
     "cv.seeds_superpixels": ("createSuperpixelSEEDS",),
+    "cv.scan_superpixels": ("createScanSegment", "F-DBSCAN", "scan-based superpixels"),
     "cv.distance_labels": ("distanceTransformWithLabels",),
     "cv.demosaic_bayer": ("demosaicing",),
     "input.file": ("imread", "imdecode"),
@@ -401,6 +403,12 @@ _NATIVE_NAMES = {
         "colorMatchTemplate", "quaternion phase correlation", "color template",
     ),
     "inspect.radon_projection": ("RadonTransform", "sinogram", "angular projection profiles"),
+    "cv.bilateral_texture": (
+        "bilateralTextureFilter", "texture attenuation", "structure preserving",
+    ),
+    "cv.spatial_texture_covariance": (
+        "patch covariance", "covarianceEstimation", "texture inspection",
+    ),
     "cv.local_contrast_edges": (
         "BrightEdges equivalent", "local contrast", "uneven lighting", "multiscale edges",
     ),

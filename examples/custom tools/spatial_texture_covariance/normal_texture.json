@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Inspect the direction of a textured patch",
+      "description": "Run Once. Compare the covariance of 5 \u00d7 5 patches within the same region on a reference and sample. A change in light level should pass. A change in the texture direction should fail. Original synthetic fixture.",
+      "parameters": {},
+      "position": [
+        35,
+        -190
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "input.file",
+      "name": "Reference texture",
+      "parameters": {
+        "path": "assets/reference.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        25,
+        40
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample",
+      "type": "input.file",
+      "name": "Sample texture",
+      "parameters": {
+        "path": "assets/normal.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        25,
+        345
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ref_region",
+      "type": "region.shape",
+      "name": "Reference support",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          50,
+          30,
+          44,
+          40
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        -35
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample_region",
+      "type": "region.shape",
+      "name": "Sample support",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          50,
+          30,
+          44,
+          40
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        320,
+        280
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "region",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference_covariance",
+      "type": "cv.spatial_texture_covariance",
+      "name": "Reference patch covariance",
+      "description": "Measure spatial texture by comparing intensity variation within sliding patches.",
+      "parameters": {
+        "window_rows": 5,
+        "window_cols": 5,
+        "stride_x": 1,
+        "stride_y": 1,
+        "statistic": "population_covariance"
+      },
+      "position": [
+        645,
+        25
+      ],
+      "exposed_inputs": [
+        "image",
+        "imaginary",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "covariance",
+        "imaginary_covariance",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "covariance"
+    },
+    {
+      "id": "sample_covariance",
+      "type": "cv.spatial_texture_covariance",
+      "name": "Sample patch covariance",
+      "description": "Measure spatial texture by comparing intensity variation within sliding patches.",
+      "parameters": {
+        "window_rows": 5,
+        "window_cols": 5,
+        "stride_x": 1,
+        "stride_y": 1,
+        "statistic": "population_covariance"
+      },
+      "position": [
+        645,
+        320
+      ],
+      "exposed_inputs": [
+        "image",
+        "imaginary",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "covariance",
+        "imaginary_covariance",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "covariance"
+    },
+    {
+      "id": "compare",
+      "type": "cv.image_norm",
+      "name": "Judge the covariance difference",
+      "parameters": {
+        "metric": "l2",
+        "mode": "relative",
+        "alignment": "pixel_grid",
+        "include_alpha": false,
+        "check_threshold": true,
+        "maximum": 0.15
+      },
+      "position": [
+        960,
+        135
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "ref_region",
+      "input": "image"
+    },
+    {
+      "source": "sample",
+      "output": "image",
+      "target": "sample_region",
+      "input": "image"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "reference_covariance",
+      "input": "image"
+    },
+    {
+      "source": "sample",
+      "output": "image",
+      "target": "sample_covariance",
+      "input": "image"
+    },
+    {
+      "source": "ref_region",
+      "output": "region",
+      "target": "reference_covariance",
+      "input": "region"
+    },
+    {
+      "source": "sample_region",
+      "output": "region",
+      "target": "sample_covariance",
+      "input": "region"
+    },
+    {
+      "source": "reference_covariance",
+      "output": "covariance",
+      "target": "compare",
+      "input": "reference"
+    },
+    {
+      "source": "sample_covariance",
+      "output": "covariance",
+      "target": "compare",
+      "input": "image"
+    }
+  ]
+}

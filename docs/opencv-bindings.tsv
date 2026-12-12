@@ -1442,7 +1442,7 @@ P2	function	cv2.ximgproc.createQuaternionImage	no static reference	-
 P2	function	cv2.ximgproc.createRFFeatureGetter	no static reference	-
 P2	function	cv2.ximgproc.createRICInterpolator	no static reference	-
 P2	function	cv2.ximgproc.createRightMatcher	literal reference	-
-P2	function	cv2.ximgproc.createScanSegment	no static reference	-
+P2	function	cv2.ximgproc.createScanSegment	literal reference	-
 P2	function	cv2.ximgproc.createStructuredEdgeDetection	no static reference	-
 P2	function	cv2.ximgproc.createSuperpixelLSC	literal reference	-
 P2	function	cv2.ximgproc.createSuperpixelSEEDS	literal reference	-

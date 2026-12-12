@@ -3875,6 +3875,25 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | `sigma_space` | `5.0` | Value must be a finite number at least 0. |
 | `border` | `"reflect"` | `constant`, `replicate`, `reflect`, `reflect_101`, `reflect_edge` |
 
+## Bilateral texture smoothing (`cv.bilateral_texture`)
+
+Image processing / Filters
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Gray or RGB/BGR(A), uint8, uint16 or float in [0,1]. Straight alpha is preserved.
+
+Input `mask` — Only selected pixels are replaced. Surrounding source pixels still contribute.
+
+Input `region` — Intersect this source-grid region with the write mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `radius` | `3` | Value must be a whole number between 1 and 63. Native fine-window radius. The final bilateral window uses twice this radius. |
+| `iterations` | `1` | Value must be a whole number between 1 and 50. Number of complete filtering passes. |
+| `sigma_alpha` | `-1.0` | Value must be a finite number at most 3.40282e+38. Edge-to-texture transition sharpness. Negative uses automatic 5 × radius. |
+| `sigma_avg` | `-1.0` | Value must be a finite number. Range sigma in unit intensity. Larger values admit greater color differences. Negative uses the native automatic value. |
+
 ## Enhance low light (BIMEF) (`cv.bimef`)
 
 Image processing / Contrast
@@ -6926,6 +6945,26 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | `scale` | `1.0` | Value must be a finite number. Multiply each stored sample by this value before applying the offset. |
 | `offset` | `0.0` | Value must be a finite number. Add this value to the scaled sample before taking the absolute value. |
 
+## ScanSegment superpixels (`cv.scan_superpixels`)
+
+Image processing / Segmentation
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — uint8 gray, RGB, BGR or Lab. ScanSegment works in Lab.
+
+Input `mask` — Limit published labels and boundaries to the selected pixels.
+
+Input `region` — Intersect the source-grid region with the optional mask. Segmentation uses the full image.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `target_count` | `160` | Value must be a whole number between 1 and 10000. Desired number of superpixels. The actual count depends on the image and merge setting. |
+| `slices` | `1` | Value must be a whole number between -1 and 32. Native processing slices. −1 uses OpenCV’s thread default in the worker. One slice gives repeatable label numbering on the same input. |
+| `merge_small` | `true` | Merge smaller clusters toward the target count with native watershed. |
+| `thick_boundaries` | `false` | Use the thicker native boundary mask. |
+| `timeout_seconds` | `15.0` | Value must be a finite number between 0.1 and 120. Time allowed for the isolated native worker, including its startup. |
+
 ## Seamless clone (`cv.seamless_clone`)
 
 Image processing / Compositing
@@ -7101,6 +7140,28 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `border` | `"reflect_101"` | `reflect_101`, `replicate` |
+
+## Spatial texture covariance (`cv.spatial_texture_covariance`)
+
+Image processing / Statistics
+
+Inputs: `image` (image), `imaginary` (image, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Real image intensity. Color inputs are converted to grayscale.
+
+Input `imaginary` — Optional monochrome imaginary samples on the same source grid.
+
+Input `mask` — Only complete patches inside this mask contribute.
+
+Input `region` — Intersect this region with the optional patch selection mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `window_rows` | `5` | Value must be a whole number between 1 and 256. Patch height in source pixels. |
+| `window_cols` | `5` | Value must be a whole number between 1 and 256. Patch width in source pixels. |
+| `stride_x` | `1` | Value must be a whole number between 1 and 2.1e+06. Horizontal step between candidate window origins. |
+| `stride_y` | `1` | Value must be a whole number between 1 and 2.1e+06. Vertical step between candidate window origins. |
+| `statistic` | `"population_covariance"` | `population_covariance`, `sample_covariance`, `second_moment` Centered covariance divided by N or N−1, or uncentered second moment divided by N. |
 
 ## Split four channels (alpha) (`cv.split_alpha_channels`)
 
