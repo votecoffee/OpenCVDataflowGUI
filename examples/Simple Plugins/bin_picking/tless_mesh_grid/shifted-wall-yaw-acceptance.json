@@ -1,0 +1,296 @@
+{
+  "schema": "opencv.bin_picking.wall_yaw_grid/v1",
+  "simulation_only": true,
+  "camera_targets_only": true,
+  "fixture": "shifted T-LESS part-13 stacks",
+  "workcell_sha256": "26f641ecac7a1faa3a11eb767326ea80f16d318731252f38372205ca7a27f96c",
+  "package": "0.1.0.dev57",
+  "backend": "0.1.4",
+  "input_identity": {
+    "source_graph_sha256": "9609127381aea4a60c605fd3ba6bb1a4015da366214f5e4214110159f873ba0a",
+    "new_graph_sha256": "66c69fac7d7f2df6833eff0896dd6b5f6353069b044ce2db27caf3228f003aca",
+    "changed_parameter": "try_wall_aligned_yaw",
+    "scene_files": {
+      "scene_shifted.json": "dcd55a781c7f3004f462c605b77bf9a5997c5227d6cda0efdd333cc173834073",
+      "assets/top-template.json": "ba2e115294153688fb604b63d992e9f5460c81f42fce72fb339210c25e9aeed8",
+      "assets/tless13.stl": "bae5510eed578f2f56c29c18f204a9b7ffbc6b4e62eaf2686b53b129e5dd1c85",
+      "assets/tless13_convex.stl": "356e35a355af2fe6aaa21ab47592620109fe5a3ce151945680f3ead53ddf339a"
+    },
+    "package": "0.1.0.dev57",
+    "backend": "0.1.4"
+  },
+  "statuses": {
+    "placed": 6
+  },
+  "cells": [
+    {
+      "cell": 1,
+      "status": "placed",
+      "object_id": "part_04",
+      "arm_actions": 6,
+      "post_retiming_checks": 758,
+      "preview_sampled_checks": 47,
+      "trial_count": 1,
+      "rejected_previews": [],
+      "executed_approaches": 1,
+      "selected_rank": 1,
+      "selected_id": "part_04",
+      "source_depth_sha256": "fb3afb00458431d5e31cf762ffb1aee943fbaa5b037ffa16752021d12541519f",
+      "capture_id": "a864c369-8f3f-46bd-b578-d5249f461205",
+      "height_band_recovery": {
+        "merged_components": [],
+        "bands_checked": 0,
+        "recovered_candidates": 0
+      }
+    },
+    {
+      "cell": 2,
+      "status": "placed",
+      "object_id": "part_02",
+      "arm_actions": 6,
+      "post_retiming_checks": 476,
+      "preview_sampled_checks": 44,
+      "trial_count": 1,
+      "rejected_previews": [],
+      "executed_approaches": 1,
+      "selected_rank": 1,
+      "selected_id": "part_02",
+      "source_depth_sha256": "906e9396eac7bfbc42ce0659ce539d6e6be0b50c58bc39d75857ca7eb8bc8867",
+      "capture_id": "f474c4c1-9290-4976-8f9a-f29697f550de",
+      "height_band_recovery": {
+        "merged_components": [],
+        "bands_checked": 0,
+        "recovered_candidates": 0
+      }
+    },
+    {
+      "cell": 3,
+      "status": "placed",
+      "object_id": "part_06",
+      "arm_actions": 6,
+      "post_retiming_checks": 559,
+      "preview_sampled_checks": 46,
+      "trial_count": 1,
+      "rejected_previews": [],
+      "executed_approaches": 1,
+      "selected_rank": 1,
+      "selected_id": "part_06",
+      "source_depth_sha256": "c0aadae313953545c8e0615206dee51ce3cb94236c9152ac44c72b701876ebc2",
+      "capture_id": "9fa5fdee-be92-4480-9611-0d76a570c2dc",
+      "height_band_recovery": {
+        "merged_components": [],
+        "bands_checked": 0,
+        "recovered_candidates": 0
+      }
+    },
+    {
+      "cell": 4,
+      "status": "placed",
+      "object_id": "part_03",
+      "arm_actions": 6,
+      "post_retiming_checks": 538,
+      "preview_sampled_checks": 43,
+      "trial_count": 1,
+      "rejected_previews": [],
+      "executed_approaches": 1,
+      "selected_rank": 1,
+      "selected_id": "part_03",
+      "source_depth_sha256": "3ad7b05dd500273ce2986dd18cf62d752040ff71ca8695ea6bbee50987b78168",
+      "capture_id": "e86d5d06-b9f1-43c3-884a-95fa01fd034e",
+      "height_band_recovery": {
+        "merged_components": [
+          1
+        ],
+        "bands_checked": 4,
+        "recovered_candidates": 1
+      }
+    },
+    {
+      "cell": 5,
+      "status": "placed",
+      "object_id": "part_01",
+      "arm_actions": 6,
+      "post_retiming_checks": 814,
+      "preview_sampled_checks": 44,
+      "trial_count": 2,
+      "rejected_previews": [
+        {
+          "rank": 1,
+          "object_id": "part_01",
+          "fraction": 0.9642857142857143,
+          "restored": true,
+          "jaw_opening_m": 0.055942148480052606
+        }
+      ],
+      "executed_approaches": 1,
+      "selected_rank": 2,
+      "selected_id": "part_01",
+      "wall_yaw": {
+        "object_id": "part_01",
+        "initial_fraction": 0.9642857142857143,
+        "archived_rank": 1,
+        "selected_rank": 2,
+        "outcome": "selected",
+        "yaw_degrees": 90.00000000000001,
+        "recovered_placement": true,
+        "same_camera_target": true,
+        "full_fraction": 1.0,
+        "first_yaw_degrees": 44.86601706269598
+      },
+      "source_depth_sha256": "d916e0cf00aa483d8c7b1f8842aeaa68eacfa3af911baa37fe998531d0a21fa9",
+      "capture_id": "de48f529-47f9-4fb8-a034-fbbff9f4c66e",
+      "height_band_recovery": {
+        "merged_components": [],
+        "bands_checked": 0,
+        "recovered_candidates": 0
+      }
+    },
+    {
+      "cell": 6,
+      "status": "placed",
+      "object_id": "part_05",
+      "arm_actions": 7,
+      "post_retiming_checks": 675,
+      "preview_sampled_checks": 43,
+      "trial_count": 1,
+      "rejected_previews": [],
+      "executed_approaches": 1,
+      "selected_rank": 1,
+      "selected_id": "part_05",
+      "source_depth_sha256": "ae13c6fc5cd1abef5874b03a5523a40ef343b4f80cdd4ab9359ab0e65e24fa41",
+      "capture_id": "b885a7e1-ff6a-42c4-b9ef-c6d92ae89ef1",
+      "height_band_recovery": {
+        "merged_components": [],
+        "bands_checked": 0,
+        "recovered_candidates": 0
+      }
+    }
+  ],
+  "placed": 6,
+  "complete": true,
+  "arm_actions": 37,
+  "preview_sampled_checks": 267,
+  "execution_sampled_checks": 3820,
+  "final_grid_positions": [
+    {
+      "cell": 1,
+      "object_id": "part_04",
+      "final_xyz_m": [
+        0.3498770791132725,
+        0.3597908049363757,
+        0.22299999553887445
+      ],
+      "distance_m": 0.00024263577448211738
+    },
+    {
+      "cell": 2,
+      "object_id": "part_02",
+      "final_xyz_m": [
+        0.4500657364038032,
+        0.35896527158845937,
+        0.22299999553887423
+      ],
+      "distance_m": 0.0010368144291310088
+    },
+    {
+      "cell": 3,
+      "object_id": "part_06",
+      "final_xyz_m": [
+        0.55005207178865,
+        0.3590764981919253,
+        0.22299999553887445
+      ],
+      "distance_m": 0.0009249686809348572
+    },
+    {
+      "cell": 4,
+      "object_id": "part_03",
+      "final_xyz_m": [
+        0.3499337306094879,
+        0.5000005493985146,
+        0.22299999700035958
+      ],
+      "distance_m": 6.627166790241156e-05
+    },
+    {
+      "cell": 5,
+      "object_id": "part_01",
+      "final_xyz_m": [
+        0.44992509343249204,
+        0.5009505056881225,
+        0.2229999970034934
+      ],
+      "distance_m": 0.0009534527030839088
+    },
+    {
+      "cell": 6,
+      "object_id": "part_05",
+      "final_xyz_m": [
+        0.5499659471938461,
+        0.4989217576808074,
+        0.2229999970034934
+      ],
+      "distance_m": 0.0010787799092093937
+    }
+  ],
+  "maximum_final_grid_error_m": 0.0010787799092093937,
+  "remaining_bin_candidates": 0,
+  "release_states": {
+    "part_01": "detached",
+    "part_02": "detached",
+    "part_03": "detached",
+    "part_04": "detached",
+    "part_05": "detached",
+    "part_06": "detached"
+  },
+  "stationary": true,
+  "moveit_attachments": [],
+  "selected_recovered_cells": [
+    5
+  ],
+  "natural_fallback_after_incomplete_preview": [
+    5
+  ],
+  "featured_cell": 5,
+  "stack_order": [
+    {
+      "upper_part": "part_02",
+      "lower_part": "part_01",
+      "upper_placed_cell": 2,
+      "lower_placed_cell": 5,
+      "upper_placed_first": true
+    },
+    {
+      "upper_part": "part_04",
+      "lower_part": "part_03",
+      "upper_placed_cell": 1,
+      "lower_placed_cell": 4,
+      "upper_placed_first": true
+    },
+    {
+      "upper_part": "part_06",
+      "lower_part": "part_05",
+      "upper_placed_cell": 3,
+      "lower_placed_cell": 6,
+      "upper_placed_first": true
+    }
+  ],
+  "placement_overlay_sha256": "fd5341e21b05eca929d380eeeaeae0f8514c703519888ec07e1885dcc14acdc7",
+  "readiness": {
+    "status_messages": 10729,
+    "ready_messages": 6851,
+    "camera_ready_messages": 6852,
+    "max_heartbeat_gap_s": 0.08812000000034459,
+    "observed_wall_s": 537.2840414000002
+  },
+  "source_outcome_sha256": {
+    "cell-01": "29d122357f716555a6d31c350a9efa9d139458dda4616f13da3d51319ae8290e",
+    "cell-02": "aed561f60f6098cd9d499bd58d1c6b4ae37e9a3de6c275448ade0dbe8e396e00",
+    "cell-03": "a0ae4497a8b654c79fcde655f04bfcd97c60e80f1311706621ba5b288b768b02",
+    "cell-04": "e14ff2a0f3709f208127aa840a7e07a161831a07f369d36345d6b7e2d3557677",
+    "cell-05": "e7b7ef9be88ba9f847ad3d353f056f336b5eb979526468e4b39ee11c447648f9",
+    "cell-06": "08ebf88d01d6b26fe0190987678d3b08c796ce3180db472c70be846ce12abb53"
+  },
+  "native_final_camera_sha256": "0a40c685ed42d58caf274fbe3fca892b0a3bcfd24456b9aa1315b5d8fb794cb5",
+  "native_input_graph_sha256": "66c69fac7d7f2df6833eff0896dd6b5f6353069b044ce2db27caf3228f003aca"
+}

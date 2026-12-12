@@ -224,6 +224,8 @@
           "shifted_precheck_review.json",
           "shifted_ranked_project.json",
           "shifted_ranked_review.json",
+          "shifted_wall_yaw_project.json",
+          "shifted_wall_yaw_review.json",
           "wall_aligned_yaw_project.json",
           "wall_aligned_yaw_review.json"
         ]

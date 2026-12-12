@@ -66,6 +66,24 @@ T-LESS provides pose ground truth; it supplies no ground-truth grasps.
 
 ## Native results
 
+### Full shifted grid with wall-aligned yaw
+
+The [six-cell project](shifted_wall_yaw_project.json) inspects first-return depth in the original
+shifted stack arrangement and places the parts into a 2 × 3 grid. It includes
+**Try wall-aligned yaw** for the round taught part. The saved simulation is
+disabled.
+
+The [recorded six-cell review](shifted_wall_yaw_review.json) opens on cell
+**5**. Use **Flyaround** for the pick path and
+**Final grid and measured placement error** for the released parts.
+
+The simulation released 6 parts with a maximum grid error of **1.079 mm**.
+Cell 5 retried part_01 at **90.0°** after its original approach stopped at **96.4%**. The retry reached **100%** before arm motion.
+Final observation confirmed an empty bin, a stationary arm and no attached parts.
+Camera-guided picks removed the upper part before its lower mate in 3 completed stacks.
+
+[Native receipt](shifted-wall-yaw-acceptance.json) · [Final overhead overlay](assets/shifted-wall-yaw-grid/final-placement.png)
+
 ### Turn the jaws parallel to the bin wall
 
 The [wall-aligned yaw project](wall_aligned_yaw_project.json) targets the last
