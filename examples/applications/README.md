@@ -12,6 +12,7 @@ its source/license and any setup requirements.
 | PCB presence/outline | [VisA photographs](pcb_outline/README.md). |
 | Photographic color comparison | [Lab matching](lab_color_match/README.md) and [palette classification](lab_color_classification/README.md) on a real VisA PCB. |
 | Shipping-label decoding | [Dynamsoft real label photographs](shipping_label_barcodes/README.md). |
+| Calibrated curved-bead inspection | [Generated bead on photographed metal](curved_bead_inspection/README.md), with width, continuity, and visibility controls. |
 | Weld-bead inspection | [Real weld photographs](<../Simple Plugins/path_width/weld_bead/README.md>), using the optional SimplePathWidth integration. Pixel widths have no calibrated physical-width truth. |
 | PCB pose/localization | [Real VisA pattern example](<../Simple Plugins/pattern_matching/visa_pcb2/README.md>), using SimplePatternMatch. |
 | Clear/occupied tote | [Real ARMBench reference inspection](<../Simple Plugins/reference_inspect/armbench_tote/README.md>), with fixed-view assumptions. |

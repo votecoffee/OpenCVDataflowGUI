@@ -61,6 +61,10 @@ joins three inputs by ticket inside a ToolBlock. The saved graph retains its
 child's project-relative sealed recipe after Save As. Its importable template
 lets a new project stage its own recipe.
 
+The [curved-bead example](../examples/applications/curved_bead_inspection/README.md)
+promotes the nominal path, threshold, width limits and per-kind defect limits.
+It accepts an independent planar calibration and observation mask.
+
 ## Class structure
 
 ```text

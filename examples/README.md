@@ -113,6 +113,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | [Conveyor pick selection](applications/conveyor_pick/README.md) | Select one downstream part, review clearance and angle rejections, and replay six validation tickets. |
 | [Conveyor tracking](applications/conveyor_tracking/README.md) | Find repeated parts in a synthetic moving sequence and track them using encoder displacement. |
 | [Depth-assisted bin picking](applications/depth_bin_pick/README.md) | Replay a real RGB-D tote and compare available contacts, an obstructed target and no target. |
+| [Curved-bead inspection](applications/curved_bead_inspection/README.md) | Measure bead widths and grouped defects in millimeters, with a six-image validation set. |
 | [Data Matrix reading](applications/datamatrix_reading/README.md) | Read the bundled synthetic Data Matrix and verify the decoded text. |
 | [Lab color classification](applications/lab_color_classification/README.md) | Classify a measured image patch against a named Lab palette. |
 | [Lab color matching](applications/lab_color_match/README.md) | Measure separate reference and sample regions and compare their Lab colors. |

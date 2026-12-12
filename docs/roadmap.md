@@ -4787,8 +4787,15 @@ joins depth, color and target labels by capture ticket, then plans suction
 contacts with a sealed recipe. A real WISDOM tote supplies the eligible,
 obstructed and no-target controls. Recorded gates, scene holds and simulated
 motion remain covered in the [SimpleBinPicking gallery](<../examples/Simple Plugins/bin_picking/README.md>).
-Physical pick acceptance remains separate. Surface and bead inspection is
-the next listed package.
+Physical pick acceptance remains separate.
+
+The [curved bead package](../examples/applications/curved_bead_inspection/README.md)
+ships a reusable workplane ToolBlock that measures widths in millimeters,
+groups defects on a closed path, and maps observations onto the filmstrip.
+Six controlled examples on a photographed metal background distinguish a
+permitted short constriction from excess width, a long constriction,
+a seam-spanning gap and unobserved material. General surface defect
+inspection is the next application in this milestone.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

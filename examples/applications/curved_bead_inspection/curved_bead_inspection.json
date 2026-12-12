@@ -1,0 +1,1692 @@
+{
+  "schema_version": 1,
+  "validation_sets": [
+    {
+      "id": "curved_bead_controls",
+      "name": "Calibrated curved bead controls",
+      "source": "replay",
+      "judgment": "final",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "01_nominal",
+          "path": "assets/01_nominal.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "02_short_narrow",
+          "path": "assets/02_short_narrow.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "03_long_narrow",
+          "path": "assets/03_long_narrow.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "strip_defect_length_above_maximum"
+        },
+        {
+          "id": "04_seam_gap",
+          "path": "assets/04_seam_gap.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "strip_defect_count_above_maximum"
+        },
+        {
+          "id": "05_unobserved",
+          "path": "assets/05_unobserved.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "strip_defect_count_above_maximum"
+        },
+        {
+          "id": "06_wide",
+          "path": "assets/06_wide.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "strip_defect_count_above_maximum"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "replay",
+      "type": "input.file",
+      "name": "Replay the six bead controls",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/01_nominal.png",
+          "assets/02_short_narrow.png",
+          "assets/03_long_narrow.png",
+          "assets/04_seam_gap.png",
+          "assets/05_unobserved.png",
+          "assets/06_wide.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        60
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "availability",
+      "type": "cv.split_alpha_channels",
+      "name": "Read observed-pixel mask",
+      "parameters": {},
+      "position": [
+        300,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "alpha"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "calibration",
+      "type": "input.calibration",
+      "name": "Load the fixed workplane",
+      "parameters": {
+        "path": "assets/workplane.json",
+        "path_base": "project",
+        "profile_id": "",
+        "revision": ""
+      },
+      "position": [
+        295,
+        -100
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "profile",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "bead",
+      "type": "core.toolblock",
+      "name": "Inspect the calibrated bead",
+      "description": "Measure and group path defects in millimeters, with mapped review graphics.",
+      "parameters": {
+        "path": [
+          [
+            288.0,
+            150.0
+          ],
+          [
+            287.894,
+            154.31796
+          ],
+          [
+            287.57626,
+            158.62551
+          ],
+          [
+            287.04753,
+            162.91228
+          ],
+          [
+            286.3091,
+            167.16795
+          ],
+          [
+            285.36275,
+            171.38226
+          ],
+          [
+            284.21075,
+            175.54505
+          ],
+          [
+            282.85588,
+            179.64631
+          ],
+          [
+            281.3014,
+            183.67614
+          ],
+          [
+            279.55106,
+            187.62485
+          ],
+          [
+            277.60907,
+            191.48291
+          ],
+          [
+            275.48012,
+            195.24104
+          ],
+          [
+            273.16933,
+            198.89018
+          ],
+          [
+            270.68226,
+            202.42154
+          ],
+          [
+            268.02492,
+            205.82661
+          ],
+          [
+            265.2037,
+            209.09719
+          ],
+          [
+            262.2254,
+            212.2254
+          ],
+          [
+            259.09719,
+            215.2037
+          ],
+          [
+            255.82661,
+            218.02492
+          ],
+          [
+            252.42154,
+            220.68226
+          ],
+          [
+            248.89018,
+            223.16933
+          ],
+          [
+            245.24104,
+            225.48012
+          ],
+          [
+            241.48291,
+            227.60907
+          ],
+          [
+            237.62485,
+            229.55106
+          ],
+          [
+            233.67614,
+            231.3014
+          ],
+          [
+            229.64631,
+            232.85588
+          ],
+          [
+            225.54505,
+            234.21075
+          ],
+          [
+            221.38226,
+            235.36275
+          ],
+          [
+            217.16795,
+            236.3091
+          ],
+          [
+            212.91228,
+            237.04753
+          ],
+          [
+            208.62551,
+            237.57626
+          ],
+          [
+            204.31796,
+            237.894
+          ],
+          [
+            200.0,
+            238.0
+          ],
+          [
+            195.68204,
+            237.894
+          ],
+          [
+            191.37449,
+            237.57626
+          ],
+          [
+            187.08772,
+            237.04753
+          ],
+          [
+            182.83205,
+            236.3091
+          ],
+          [
+            178.61774,
+            235.36275
+          ],
+          [
+            174.45495,
+            234.21075
+          ],
+          [
+            170.35369,
+            232.85588
+          ],
+          [
+            166.32386,
+            231.3014
+          ],
+          [
+            162.37515,
+            229.55106
+          ],
+          [
+            158.51709,
+            227.60907
+          ],
+          [
+            154.75896,
+            225.48012
+          ],
+          [
+            151.10982,
+            223.16933
+          ],
+          [
+            147.57846,
+            220.68226
+          ],
+          [
+            144.17339,
+            218.02492
+          ],
+          [
+            140.90281,
+            215.2037
+          ],
+          [
+            137.7746,
+            212.2254
+          ],
+          [
+            134.7963,
+            209.09719
+          ],
+          [
+            131.97508,
+            205.82661
+          ],
+          [
+            129.31774,
+            202.42154
+          ],
+          [
+            126.83067,
+            198.89018
+          ],
+          [
+            124.51988,
+            195.24104
+          ],
+          [
+            122.39093,
+            191.48291
+          ],
+          [
+            120.44894,
+            187.62485
+          ],
+          [
+            118.6986,
+            183.67614
+          ],
+          [
+            117.14412,
+            179.64631
+          ],
+          [
+            115.78925,
+            175.54505
+          ],
+          [
+            114.63725,
+            171.38226
+          ],
+          [
+            113.6909,
+            167.16795
+          ],
+          [
+            112.95247,
+            162.91228
+          ],
+          [
+            112.42374,
+            158.62551
+          ],
+          [
+            112.106,
+            154.31796
+          ],
+          [
+            112.0,
+            150.0
+          ],
+          [
+            112.106,
+            145.68204
+          ],
+          [
+            112.42374,
+            141.37449
+          ],
+          [
+            112.95247,
+            137.08772
+          ],
+          [
+            113.6909,
+            132.83205
+          ],
+          [
+            114.63725,
+            128.61774
+          ],
+          [
+            115.78925,
+            124.45495
+          ],
+          [
+            117.14412,
+            120.35369
+          ],
+          [
+            118.6986,
+            116.32386
+          ],
+          [
+            120.44894,
+            112.37515
+          ],
+          [
+            122.39093,
+            108.51709
+          ],
+          [
+            124.51988,
+            104.75896
+          ],
+          [
+            126.83067,
+            101.10982
+          ],
+          [
+            129.31774,
+            97.57846
+          ],
+          [
+            131.97508,
+            94.17339
+          ],
+          [
+            134.7963,
+            90.90281
+          ],
+          [
+            137.7746,
+            87.7746
+          ],
+          [
+            140.90281,
+            84.7963
+          ],
+          [
+            144.17339,
+            81.97508
+          ],
+          [
+            147.57846,
+            79.31774
+          ],
+          [
+            151.10982,
+            76.83067
+          ],
+          [
+            154.75896,
+            74.51988
+          ],
+          [
+            158.51709,
+            72.39093
+          ],
+          [
+            162.37515,
+            70.44894
+          ],
+          [
+            166.32386,
+            68.6986
+          ],
+          [
+            170.35369,
+            67.14412
+          ],
+          [
+            174.45495,
+            65.78925
+          ],
+          [
+            178.61774,
+            64.63725
+          ],
+          [
+            182.83205,
+            63.6909
+          ],
+          [
+            187.08772,
+            62.95247
+          ],
+          [
+            191.37449,
+            62.42374
+          ],
+          [
+            195.68204,
+            62.106
+          ],
+          [
+            200.0,
+            62.0
+          ],
+          [
+            204.31796,
+            62.106
+          ],
+          [
+            208.62551,
+            62.42374
+          ],
+          [
+            212.91228,
+            62.95247
+          ],
+          [
+            217.16795,
+            63.6909
+          ],
+          [
+            221.38226,
+            64.63725
+          ],
+          [
+            225.54505,
+            65.78925
+          ],
+          [
+            229.64631,
+            67.14412
+          ],
+          [
+            233.67614,
+            68.6986
+          ],
+          [
+            237.62485,
+            70.44894
+          ],
+          [
+            241.48291,
+            72.39093
+          ],
+          [
+            245.24104,
+            74.51988
+          ],
+          [
+            248.89018,
+            76.83067
+          ],
+          [
+            252.42154,
+            79.31774
+          ],
+          [
+            255.82661,
+            81.97508
+          ],
+          [
+            259.09719,
+            84.7963
+          ],
+          [
+            262.2254,
+            87.7746
+          ],
+          [
+            265.2037,
+            90.90281
+          ],
+          [
+            268.02492,
+            94.17339
+          ],
+          [
+            270.68226,
+            97.57846
+          ],
+          [
+            273.16933,
+            101.10982
+          ],
+          [
+            275.48012,
+            104.75896
+          ],
+          [
+            277.60907,
+            108.51709
+          ],
+          [
+            279.55106,
+            112.37515
+          ],
+          [
+            281.3014,
+            116.32386
+          ],
+          [
+            282.85588,
+            120.35369
+          ],
+          [
+            284.21075,
+            124.45495
+          ],
+          [
+            285.36275,
+            128.61774
+          ],
+          [
+            286.3091,
+            132.83205
+          ],
+          [
+            287.04753,
+            137.08772
+          ],
+          [
+            287.57626,
+            141.37449
+          ],
+          [
+            287.894,
+            145.68204
+          ]
+        ],
+        "closed": true,
+        "threshold": 150.0,
+        "minimum_width": 1.8,
+        "maximum_width": 3.2,
+        "defect_limits": {
+          "narrow": {
+            "max_count": 1,
+            "max_length": 2.0
+          }
+        }
+      },
+      "position": [
+        620,
+        90
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "mapping"
+      ],
+      "exposed_outputs": [
+        "summary",
+        "measurements",
+        "defects",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay",
+      "toolblock": {
+        "block_type": "ToolBlocks",
+        "subtype": "Reusable",
+        "toolblock_version": 2,
+        "name": "Inspect the calibrated bead",
+        "description": "Measure and group path defects in millimeters, with mapped review graphics.",
+        "graph": {
+          "schema_version": 1,
+          "blocks": [
+            {
+              "id": "workplane",
+              "type": "calibration.rectify_workplane",
+              "name": "Rectify the bead plane",
+              "parameters": {
+                "origin": [
+                  0.0,
+                  0.0
+                ],
+                "width": 400,
+                "height": 300,
+                "units_per_pixel": 0.2,
+                "maximum_rms_error": 1.0,
+                "registration": "fixed_grid",
+                "interpolation": "linear"
+              },
+              "position": [
+                0,
+                60
+              ],
+              "exposed_inputs": [
+                "image",
+                "mapping",
+                "mask",
+                "region"
+              ],
+              "exposed_outputs": [
+                "image",
+                "valid_mask",
+                "geometry",
+                "scale"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "strip",
+              "type": "cv.unwrap_path_strip",
+              "name": "Straighten the closed bead",
+              "parameters": {
+                "vertices": [
+                  [
+                    288.0,
+                    150.0
+                  ],
+                  [
+                    287.894,
+                    154.31796
+                  ],
+                  [
+                    287.57626,
+                    158.62551
+                  ],
+                  [
+                    287.04753,
+                    162.91228
+                  ],
+                  [
+                    286.3091,
+                    167.16795
+                  ],
+                  [
+                    285.36275,
+                    171.38226
+                  ],
+                  [
+                    284.21075,
+                    175.54505
+                  ],
+                  [
+                    282.85588,
+                    179.64631
+                  ],
+                  [
+                    281.3014,
+                    183.67614
+                  ],
+                  [
+                    279.55106,
+                    187.62485
+                  ],
+                  [
+                    277.60907,
+                    191.48291
+                  ],
+                  [
+                    275.48012,
+                    195.24104
+                  ],
+                  [
+                    273.16933,
+                    198.89018
+                  ],
+                  [
+                    270.68226,
+                    202.42154
+                  ],
+                  [
+                    268.02492,
+                    205.82661
+                  ],
+                  [
+                    265.2037,
+                    209.09719
+                  ],
+                  [
+                    262.2254,
+                    212.2254
+                  ],
+                  [
+                    259.09719,
+                    215.2037
+                  ],
+                  [
+                    255.82661,
+                    218.02492
+                  ],
+                  [
+                    252.42154,
+                    220.68226
+                  ],
+                  [
+                    248.89018,
+                    223.16933
+                  ],
+                  [
+                    245.24104,
+                    225.48012
+                  ],
+                  [
+                    241.48291,
+                    227.60907
+                  ],
+                  [
+                    237.62485,
+                    229.55106
+                  ],
+                  [
+                    233.67614,
+                    231.3014
+                  ],
+                  [
+                    229.64631,
+                    232.85588
+                  ],
+                  [
+                    225.54505,
+                    234.21075
+                  ],
+                  [
+                    221.38226,
+                    235.36275
+                  ],
+                  [
+                    217.16795,
+                    236.3091
+                  ],
+                  [
+                    212.91228,
+                    237.04753
+                  ],
+                  [
+                    208.62551,
+                    237.57626
+                  ],
+                  [
+                    204.31796,
+                    237.894
+                  ],
+                  [
+                    200.0,
+                    238.0
+                  ],
+                  [
+                    195.68204,
+                    237.894
+                  ],
+                  [
+                    191.37449,
+                    237.57626
+                  ],
+                  [
+                    187.08772,
+                    237.04753
+                  ],
+                  [
+                    182.83205,
+                    236.3091
+                  ],
+                  [
+                    178.61774,
+                    235.36275
+                  ],
+                  [
+                    174.45495,
+                    234.21075
+                  ],
+                  [
+                    170.35369,
+                    232.85588
+                  ],
+                  [
+                    166.32386,
+                    231.3014
+                  ],
+                  [
+                    162.37515,
+                    229.55106
+                  ],
+                  [
+                    158.51709,
+                    227.60907
+                  ],
+                  [
+                    154.75896,
+                    225.48012
+                  ],
+                  [
+                    151.10982,
+                    223.16933
+                  ],
+                  [
+                    147.57846,
+                    220.68226
+                  ],
+                  [
+                    144.17339,
+                    218.02492
+                  ],
+                  [
+                    140.90281,
+                    215.2037
+                  ],
+                  [
+                    137.7746,
+                    212.2254
+                  ],
+                  [
+                    134.7963,
+                    209.09719
+                  ],
+                  [
+                    131.97508,
+                    205.82661
+                  ],
+                  [
+                    129.31774,
+                    202.42154
+                  ],
+                  [
+                    126.83067,
+                    198.89018
+                  ],
+                  [
+                    124.51988,
+                    195.24104
+                  ],
+                  [
+                    122.39093,
+                    191.48291
+                  ],
+                  [
+                    120.44894,
+                    187.62485
+                  ],
+                  [
+                    118.6986,
+                    183.67614
+                  ],
+                  [
+                    117.14412,
+                    179.64631
+                  ],
+                  [
+                    115.78925,
+                    175.54505
+                  ],
+                  [
+                    114.63725,
+                    171.38226
+                  ],
+                  [
+                    113.6909,
+                    167.16795
+                  ],
+                  [
+                    112.95247,
+                    162.91228
+                  ],
+                  [
+                    112.42374,
+                    158.62551
+                  ],
+                  [
+                    112.106,
+                    154.31796
+                  ],
+                  [
+                    112.0,
+                    150.0
+                  ],
+                  [
+                    112.106,
+                    145.68204
+                  ],
+                  [
+                    112.42374,
+                    141.37449
+                  ],
+                  [
+                    112.95247,
+                    137.08772
+                  ],
+                  [
+                    113.6909,
+                    132.83205
+                  ],
+                  [
+                    114.63725,
+                    128.61774
+                  ],
+                  [
+                    115.78925,
+                    124.45495
+                  ],
+                  [
+                    117.14412,
+                    120.35369
+                  ],
+                  [
+                    118.6986,
+                    116.32386
+                  ],
+                  [
+                    120.44894,
+                    112.37515
+                  ],
+                  [
+                    122.39093,
+                    108.51709
+                  ],
+                  [
+                    124.51988,
+                    104.75896
+                  ],
+                  [
+                    126.83067,
+                    101.10982
+                  ],
+                  [
+                    129.31774,
+                    97.57846
+                  ],
+                  [
+                    131.97508,
+                    94.17339
+                  ],
+                  [
+                    134.7963,
+                    90.90281
+                  ],
+                  [
+                    137.7746,
+                    87.7746
+                  ],
+                  [
+                    140.90281,
+                    84.7963
+                  ],
+                  [
+                    144.17339,
+                    81.97508
+                  ],
+                  [
+                    147.57846,
+                    79.31774
+                  ],
+                  [
+                    151.10982,
+                    76.83067
+                  ],
+                  [
+                    154.75896,
+                    74.51988
+                  ],
+                  [
+                    158.51709,
+                    72.39093
+                  ],
+                  [
+                    162.37515,
+                    70.44894
+                  ],
+                  [
+                    166.32386,
+                    68.6986
+                  ],
+                  [
+                    170.35369,
+                    67.14412
+                  ],
+                  [
+                    174.45495,
+                    65.78925
+                  ],
+                  [
+                    178.61774,
+                    64.63725
+                  ],
+                  [
+                    182.83205,
+                    63.6909
+                  ],
+                  [
+                    187.08772,
+                    62.95247
+                  ],
+                  [
+                    191.37449,
+                    62.42374
+                  ],
+                  [
+                    195.68204,
+                    62.106
+                  ],
+                  [
+                    200.0,
+                    62.0
+                  ],
+                  [
+                    204.31796,
+                    62.106
+                  ],
+                  [
+                    208.62551,
+                    62.42374
+                  ],
+                  [
+                    212.91228,
+                    62.95247
+                  ],
+                  [
+                    217.16795,
+                    63.6909
+                  ],
+                  [
+                    221.38226,
+                    64.63725
+                  ],
+                  [
+                    225.54505,
+                    65.78925
+                  ],
+                  [
+                    229.64631,
+                    67.14412
+                  ],
+                  [
+                    233.67614,
+                    68.6986
+                  ],
+                  [
+                    237.62485,
+                    70.44894
+                  ],
+                  [
+                    241.48291,
+                    72.39093
+                  ],
+                  [
+                    245.24104,
+                    74.51988
+                  ],
+                  [
+                    248.89018,
+                    76.83067
+                  ],
+                  [
+                    252.42154,
+                    79.31774
+                  ],
+                  [
+                    255.82661,
+                    81.97508
+                  ],
+                  [
+                    259.09719,
+                    84.7963
+                  ],
+                  [
+                    262.2254,
+                    87.7746
+                  ],
+                  [
+                    265.2037,
+                    90.90281
+                  ],
+                  [
+                    268.02492,
+                    94.17339
+                  ],
+                  [
+                    270.68226,
+                    97.57846
+                  ],
+                  [
+                    273.16933,
+                    101.10982
+                  ],
+                  [
+                    275.48012,
+                    104.75896
+                  ],
+                  [
+                    277.60907,
+                    108.51709
+                  ],
+                  [
+                    279.55106,
+                    112.37515
+                  ],
+                  [
+                    281.3014,
+                    116.32386
+                  ],
+                  [
+                    282.85588,
+                    120.35369
+                  ],
+                  [
+                    284.21075,
+                    124.45495
+                  ],
+                  [
+                    285.36275,
+                    128.61774
+                  ],
+                  [
+                    286.3091,
+                    132.83205
+                  ],
+                  [
+                    287.04753,
+                    137.08772
+                  ],
+                  [
+                    287.57626,
+                    141.37449
+                  ],
+                  [
+                    287.894,
+                    145.68204
+                  ]
+                ],
+                "closed": true,
+                "sample_spacing": 1.0,
+                "half_width": 18.0,
+                "cross_samples": 37,
+                "tangent_radius": 2.0,
+                "interpolation": "linear"
+              },
+              "position": [
+                300,
+                60
+              ],
+              "exposed_inputs": [
+                "image",
+                "mask",
+                "region",
+                "path",
+                "scale"
+              ],
+              "exposed_outputs": [
+                "image",
+                "valid_mask",
+                "map_x",
+                "map_y",
+                "sampling",
+                "result_graphics"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "threshold",
+              "type": "cv.threshold",
+              "name": "Segment bright bead material",
+              "parameters": {
+                "value": 150.0,
+                "invert": false,
+                "max_value": 255.0,
+                "mode": "binary"
+              },
+              "position": [
+                640,
+                5
+              ],
+              "exposed_inputs": [
+                "image"
+              ],
+              "exposed_outputs": [
+                "image",
+                "threshold"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "width",
+              "type": "inspect.strip_width",
+              "name": "Measure bead width",
+              "parameters": {
+                "center_row": -1,
+                "minimum_width": 1.8,
+                "maximum_width": 3.2,
+                "enforce_limits": false,
+                "minimum_valid_fraction": 1.0,
+                "minimum_coverage": 1.0,
+                "minimum_in_range_fraction": 1.0
+              },
+              "position": [
+                960,
+                45
+              ],
+              "exposed_inputs": [
+                "image",
+                "mask",
+                "sampling"
+              ],
+              "exposed_outputs": [
+                "profile",
+                "measurements",
+                "pass_fraction"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "defects",
+              "type": "inspect.strip_defects",
+              "name": "Group continuous defects",
+              "parameters": {
+                "minimum_length": 0.0
+              },
+              "position": [
+                1270,
+                75
+              ],
+              "exposed_inputs": [
+                "profile",
+                "sampling"
+              ],
+              "exposed_outputs": [
+                "defects",
+                "defect_count",
+                "longest_defect",
+                "inspection_report",
+                "result_graphics"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "judge",
+              "type": "inspect.judge_strip_defects",
+              "name": "Apply bead defect limits",
+              "parameters": {
+                "length_units": "mm",
+                "limits": {
+                  "narrow": {
+                    "max_count": 1,
+                    "max_length": 2.0
+                  }
+                }
+              },
+              "position": [
+                1590,
+                55
+              ],
+              "exposed_inputs": [
+                "inspection_report"
+              ],
+              "exposed_outputs": [
+                "summary",
+                "passed"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "annotate",
+              "type": "inspect.map_strip_graphics",
+              "name": "Map defects to the workplane",
+              "parameters": {
+                "sample_spacing": 0.5
+              },
+              "position": [
+                1590,
+                355
+              ],
+              "exposed_inputs": [
+                "image",
+                "map_x",
+                "map_y",
+                "sampling",
+                "graphics"
+              ],
+              "exposed_outputs": [
+                "counts",
+                "result_graphics"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "review",
+              "type": "cv.overlay_result_graphics",
+              "name": "Overlay path and defects",
+              "parameters": {
+                "excluded_graphics": {}
+              },
+              "position": [
+                1920,
+                265
+              ],
+              "exposed_inputs": [
+                "image",
+                "graphics_1",
+                "graphics_2"
+              ],
+              "exposed_outputs": [
+                "image"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            }
+          ],
+          "connections": [
+            {
+              "source": "workplane",
+              "output": "image",
+              "target": "strip",
+              "input": "image"
+            },
+            {
+              "source": "workplane",
+              "output": "valid_mask",
+              "target": "strip",
+              "input": "mask"
+            },
+            {
+              "source": "workplane",
+              "output": "scale",
+              "target": "strip",
+              "input": "scale"
+            },
+            {
+              "source": "strip",
+              "output": "image",
+              "target": "threshold",
+              "input": "image"
+            },
+            {
+              "source": "strip",
+              "output": "valid_mask",
+              "target": "width",
+              "input": "mask"
+            },
+            {
+              "source": "strip",
+              "output": "sampling",
+              "target": "width",
+              "input": "sampling"
+            },
+            {
+              "source": "threshold",
+              "output": "image",
+              "target": "width",
+              "input": "image"
+            },
+            {
+              "source": "width",
+              "output": "profile",
+              "target": "defects",
+              "input": "profile"
+            },
+            {
+              "source": "strip",
+              "output": "sampling",
+              "target": "defects",
+              "input": "sampling"
+            },
+            {
+              "source": "defects",
+              "output": "inspection_report",
+              "target": "judge",
+              "input": "inspection_report"
+            },
+            {
+              "source": "workplane",
+              "output": "image",
+              "target": "annotate",
+              "input": "image"
+            },
+            {
+              "source": "strip",
+              "output": "map_x",
+              "target": "annotate",
+              "input": "map_x"
+            },
+            {
+              "source": "strip",
+              "output": "map_y",
+              "target": "annotate",
+              "input": "map_y"
+            },
+            {
+              "source": "strip",
+              "output": "sampling",
+              "target": "annotate",
+              "input": "sampling"
+            },
+            {
+              "source": "defects",
+              "output": "result_graphics",
+              "target": "annotate",
+              "input": "graphics"
+            },
+            {
+              "source": "workplane",
+              "output": "image",
+              "target": "review",
+              "input": "image"
+            },
+            {
+              "source": "strip",
+              "output": "result_graphics",
+              "target": "review",
+              "input": "graphics_1"
+            },
+            {
+              "source": "annotate",
+              "output": "result_graphics",
+              "target": "review",
+              "input": "graphics_2"
+            }
+          ]
+        },
+        "inputs": {
+          "image": {
+            "block": "workplane",
+            "port": "image"
+          },
+          "mask": {
+            "block": "workplane",
+            "port": "mask"
+          },
+          "mapping": {
+            "block": "workplane",
+            "port": "mapping"
+          }
+        },
+        "outputs": {
+          "summary": {
+            "block": "judge",
+            "port": "summary"
+          },
+          "measurements": {
+            "block": "width",
+            "port": "measurements"
+          },
+          "defects": {
+            "block": "defects",
+            "port": "inspection_report"
+          },
+          "overlay": {
+            "block": "review",
+            "port": "image"
+          }
+        },
+        "parameter_bindings": {
+          "path": {
+            "block": "strip",
+            "parameter": "vertices"
+          },
+          "closed": {
+            "block": "strip",
+            "parameter": "closed"
+          },
+          "threshold": {
+            "block": "threshold",
+            "parameter": "value"
+          },
+          "minimum_width": {
+            "block": "width",
+            "parameter": "minimum_width"
+          },
+          "maximum_width": {
+            "block": "width",
+            "parameter": "maximum_width"
+          },
+          "defect_limits": {
+            "block": "judge",
+            "parameter": "limits"
+          }
+        }
+      }
+    },
+    {
+      "id": "final",
+      "type": "inspect.final_judgment",
+      "name": "Final bead judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        975,
+        10
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "output.filmstrip_image",
+      "name": "Show the workplane review",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        975,
+        210
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sources",
+      "type": "layout.comment",
+      "name": "Bead controls and image source",
+      "description": "Generated bead geometry on a re-toned metal crop from Hyun Soo Kim's Weld bead images and masks (MIT). The perspective model and scale are generated. See SOURCES.md.",
+      "parameters": {},
+      "position": [
+        0,
+        280
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "replay",
+      "output": "image",
+      "target": "availability",
+      "input": "image"
+    },
+    {
+      "source": "replay",
+      "output": "image",
+      "target": "bead",
+      "input": "image"
+    },
+    {
+      "source": "availability",
+      "output": "alpha",
+      "target": "bead",
+      "input": "mask"
+    },
+    {
+      "source": "calibration",
+      "output": "profile",
+      "target": "bead",
+      "input": "mapping"
+    },
+    {
+      "source": "bead",
+      "output": "summary",
+      "target": "final",
+      "input": "value"
+    },
+    {
+      "source": "bead",
+      "output": "overlay",
+      "target": "review",
+      "input": "image"
+    }
+  ]
+}
