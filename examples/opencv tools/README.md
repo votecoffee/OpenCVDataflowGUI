@@ -82,6 +82,11 @@ and four passes on a textured plate with a cutout.
 
 [Thin-plate spline registration](thin_plate_spline/README.md) Warp a deformed plate and inspect independent held-out landmarks and image error.
 
+[Adaptive foreground models](<adaptive_foreground_models/README.md>) Compare MOG, GMG and CNT on the same empty-conveyor clip, including warmup and each model's recovery.
+[Motion history and direction](<motion_history/README.md>) Measure per-pixel age and timed decay while a part moves first rightward and then downward.
+[Motion saliency](<motion_saliency/README.md>) Compare native Bin Wang and Retina transient masks during warmup, part motion and exit.
+[Static saliency maps](<static_saliency/README.md>) Compare spectral residual and fine-grained maps and masks with a known part silhouette.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 

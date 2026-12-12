@@ -861,6 +861,7 @@ def builtin_registry():
     from .multipage_blocks import MULTIPAGE_BLOCKS
     from .multiscale_ridges import MultiscaleRidges
     from .multiscale_super_resolution import MultiScaleSuperResolution
+    from .adaptive_foreground import ADAPTIVE_FOREGROUND_BLOCKS
     from .native_background import NATIVE_BACKGROUND_BLOCKS
     from .native_index import NATIVE_INDEX_BLOCKS
     from .native_lightglue import NATIVE_LIGHTGLUE_BLOCKS
@@ -971,6 +972,9 @@ def builtin_registry():
     from .hausdorff_distance import HausdorffContourDistance
     from .shape_context import ShapeContextDistance
     from .thin_plate_spline import RegisterThinPlateSpline
+    from .static_saliency import StaticSaliencyMap
+    from .motion_saliency import MotionSaliency
+    from .motion_history import MotionHistory
     from .rgbd_recording import RecordedRGBD
     from .rgbd_registration import RegisterRGBD
     from .rgbd_warp import WarpRGBDByPose
@@ -1245,6 +1249,9 @@ def builtin_registry():
         ShapeContextDistance,
         HausdorffContourDistance,
         RegisterThinPlateSpline,
+        StaticSaliencyMap,
+        MotionSaliency,
+        MotionHistory,
         DctDenoise,
         ExtendedInpaint,
         *PHOTO_FILTER_BLOCKS,
@@ -1398,6 +1405,7 @@ def builtin_registry():
         StabilizeRecordedSequence,
         StabilizeStream,
         *NATIVE_BACKGROUND_BLOCKS,
+        *ADAPTIVE_FOREGROUND_BLOCKS,
         *NATIVE_TRACKER_BLOCKS,
         MILSequence,
         ColorDistributionTracker,

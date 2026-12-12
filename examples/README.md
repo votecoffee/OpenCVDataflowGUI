@@ -368,6 +368,10 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Shape context contour comparison](<opencv tools/shape_context/README.md>) | Compare a reference silhouette, a mild deformation and a different shape against one limit. |
 | [Ranked Hausdorff contour distance](<opencv tools/hausdorff_distance/README.md>) | Measure known translation and compare full-rank and 90th-percentile response to a tab. |
 | [Thin-plate spline registration](<opencv tools/thin_plate_spline/README.md>) | Warp a deformed plate and inspect independent held-out landmarks and image error. |
+| [Adaptive foreground models](<opencv tools/adaptive_foreground_models/README.md>) | Compare MOG, GMG and CNT on the same empty-conveyor clip, including warmup and each model's recovery. |
+| [Motion history and direction](<opencv tools/motion_history/README.md>) | Measure per-pixel age and timed decay while a part moves first rightward and then downward. |
+| [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |
+| [Static saliency maps](<opencv tools/static_saliency/README.md>) | Compare spectral residual and fine-grained maps and masks with a known part silhouette. |
 | [Extended inpainting](<opencv tools/extended_inpainting/README.md>) | Compare frequency and patch repairs of a marked defect on a known periodic surface. |
 | [DCT denoising](<opencv tools/dct_denoising/README.md>) | Compare whole-frame and region-limited noise reduction against a clean target. |
 | [Guided edge-preserving filter](<opencv tools/guided_filter/README.md>) | Smooth a noisy image while preserving its main intensity edge. |

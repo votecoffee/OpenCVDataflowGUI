@@ -395,6 +395,11 @@ BINDINGS = {
         "createThinPlateSplineShapeTransformer ShapeTransformer.estimateTransformation "
         "ShapeTransformer.applyTransformation remap"
     ),
+    "cv.static_saliency": (
+        "saliency.StaticSaliencySpectralResidual_create saliency.StaticSaliencyFineGrained_create "
+        "saliency.StaticSaliencySpectralResidual.computeSaliency "
+        "saliency.StaticSaliencyFineGrained.computeSaliency"
+    ),
     "cv.transpose_image": "transpose",
     "cv.unsharp": "GaussianBlur addWeighted",
     "cv.warp_affine": "warpAffine",
@@ -561,9 +566,21 @@ BINDINGS = {
     "sequence.farneback": "calcOpticalFlowFarneback",
     "sequence.gsoc_background": "bgsegm.createBackgroundSubtractorGSOC BackgroundSubtractor.apply",
     "sequence.lsbp_background": "bgsegm.createBackgroundSubtractorLSBP BackgroundSubtractor.apply",
+    "sequence.mog_background": "bgsegm.createBackgroundSubtractorMOG BackgroundSubtractor.apply",
+    "sequence.gmg_background": "bgsegm.createBackgroundSubtractorGMG BackgroundSubtractor.apply",
+    "sequence.cnt_background": "bgsegm.createBackgroundSubtractorCNT BackgroundSubtractor.apply",
     "sequence.knn_background": "createBackgroundSubtractorKNN BackgroundSubtractor.apply",
     "sequence.lk_grid_flow": "calcOpticalFlowPyrLK remap",
     "sequence.mog2": "createBackgroundSubtractorMOG2 BackgroundSubtractor.apply",
+    "sequence.motion_history": (
+        "motempl.updateMotionHistory motempl.calcMotionGradient "
+        "motempl.calcGlobalOrientation motempl.segmentMotion"
+    ),
+    "sequence.motion_saliency": (
+        "saliency.MotionSaliencyBinWangApr2014_create "
+        "saliency.MotionSaliencyBinWangApr2014.computeSaliency "
+        "bioinspired.Retina.getMagnoRAW bioinspired.TransientAreasSegmentationModule.run"
+    ),
     "sequence.track_points": "calcOpticalFlowPyrLK",
     "sequence.track_mil": "TrackerMIL.create TrackerMIL.init TrackerMIL.update",
     "sequence.pixel_moments": "accumulate accumulateSquare accumulateProduct accumulateWeighted",

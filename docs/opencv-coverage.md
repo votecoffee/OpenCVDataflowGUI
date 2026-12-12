@@ -306,6 +306,11 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 [Shape context contour comparison](<../examples/opencv tools/shape_context/README.md>) Compare a reference silhouette, a mild deformation and a different shape against one limit.
 [Ranked Hausdorff contour distance](<../examples/opencv tools/hausdorff_distance/README.md>) Measure known translation and compare full-rank and 90th-percentile response to a tab.
 [Thin-plate spline registration](<../examples/opencv tools/thin_plate_spline/README.md>) Warp a deformed plate and inspect independent held-out landmarks and image error.
+
+[Adaptive foreground models](<../examples/opencv tools/adaptive_foreground_models/README.md>) Compare MOG, GMG and CNT on the same empty-conveyor clip, including warmup and each model's recovery.
+[Motion history and direction](<../examples/opencv tools/motion_history/README.md>) Measure per-pixel age and timed decay while a part moves first rightward and then downward.
+[Motion saliency](<../examples/opencv tools/motion_saliency/README.md>) Compare native Bin Wang and Retina transient masks during warmup, part motion and exit.
+[Static saliency maps](<../examples/opencv tools/static_saliency/README.md>) Compare spectral residual and fine-grained maps and masks with a known part silhouette.
 [Clip line segments](<../examples/custom tools/clip_line_segments/README.md>) trims measured
 lines to image or rectangular region bounds and measures the visible span.
 [Hough circle collections](<../examples/opencv tools/hough_circle_collections/README.md>) expose
@@ -352,7 +357,7 @@ region selection.
 | --- | --- |
 | Photo and exposure | Decolorization, motion deblur, `xphoto` white-balance variants and learning-based super-resolution. Exposure stacks support MTB alignment, Mertens fusion, Debevec and Robertson response calibration and HDR merge, and four tone-mapping operators. Seamless clone and edge-aware photo filters have blocks. |
 | Recognition | [WeChat QR](<../examples/opencv tools/wechat_qr/README.md>) compares model-free decoding and pinned ONNX models on tiny and low-contrast labels. QR encoding, multiple-code layout, cascade and HOG detector workflows, saliency, line descriptors, image retrieval/vocabulary and OpenCV-specific OCR variants. Face-specific models are outside the inspection baseline. |
-| Sequence | Additional tracker families, background subtractors in `bgsegm`, motion history and advanced video stabilization. |
+| Sequence | Additional tracker families, controlled native background sequence generation, and advanced video stabilization. |
 | Geometric utilities | Expanded robust estimators, graph matching, rectification variants, affine-invariant feature variants, panorama detail steps and coordinate-space diagnostics. |
 | Diagnostics and visualization | Display overlays as reusable blocks, density maps, 3D axes and camera frusta, disparity confidence views and inspection measurement plots. Review feature matches draws inlier and outlier layers on a comparison canvas. [Colorize scalar image](<../examples/opencv tools/colorize_scalar/README.md>) provides built-in or custom palettes, fixed and automatic ranges, and invalid-pixel masking. |
 | Contrib and domain tools | Fuzzy and bioinspired processing, structured-light modes beyond Gray code, saliency, radial-variance and color-moment hashing, and optional SfM, mesh/visualization and hardware-specific modules where the Python build supplies them. |

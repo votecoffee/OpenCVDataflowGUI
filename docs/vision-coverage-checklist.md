@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 52 | 3 | 47 | 102 | 51.0% |
-| **Overall** | 420 | 3 | 47 | 470 | 89.4% |
+| 4. Selected contrib | 56 | 3 | 43 | 102 | 54.9% |
+| **Overall** | 424 | 3 | 43 | 470 | 90.2% |
 
 <!-- coverage-summary:end -->
 
@@ -665,10 +665,10 @@ fixture or result needed to close the item.
 
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
-| S4-53 | Static saliency image maps | saliency.StaticSaliencySpectralResidual and StaticSaliencyFineGrained | Planned | Compare ranked foreground prominence on controlled images and emit a selected mask. |
-| S4-54 | Motion saliency maps | saliency.MotionSaliencyBinWangApr2014 and bioinspired transient-area segmentation | Planned | Verify warmup, reset and localization on moving parts and transient changes in a short clip. |
-| S4-55 | Motion history and time surfaces | motempl.updateMotionHistory, calcMotionGradient, segmentMotion | Planned | Recover motion age and dominant direction with explicit frame timestamps and reset behavior. |
-| S4-56 | Additional adaptive foreground models | bgsegm MOG, GMG and CNT | Planned | Compare warmup and foreground response using the existing empty-conveyor fixture. |
+| S4-53 | Static saliency image maps | saliency.StaticSaliencySpectralResidual and StaticSaliencyFineGrained | Complete | cv.static_saliency emits both native responses and deterministic thresholded masks. Known foreground ranks ahead of background at 0.986/0.993 AUC, with 0.543/0.597 mask IoU at the same percentile. |
+| S4-54 | Motion saliency maps | saliency.MotionSaliencyBinWangApr2014 and bioinspired transient-area segmentation | Complete | sequence.motion_saliency qualifies both native backends on timestamped frames. Bin Wang exactly selects the part across 15 frames. Retina detects local changes and the part exit. Focused checks cover warmup, reset, grid, selection and bounded native state. |
+| S4-55 | Motion history and time surfaces | motempl.updateMotionHistory, calcMotionGradient, calcGlobalOrientation, segmentMotion | Complete | sequence.motion_history publishes pixel age, recency, global direction and native region labels. The timestamped replay verifies 0° rightward, 90° downward and history expiration after the inclusive 250 ms window. |
+| S4-56 | Additional adaptive foreground models | bgsegm MOG, GMG and CNT | Complete | Three bounded sequence blocks compare warmup, part masks, and recovery on a lossless empty-conveyor replay. MOG and CNT recover all 480 part pixels and GMG recovers 460 with native median smoothing. |
 | S4-57 | Sparse-to-dense flow interpolation | optflow.calcOpticalFlowSparseToDense | Planned | Verify displacement, sparse sampling controls and behavior at motion boundaries. |
 | S4-58 | PCAFlow and SimpleFlow | optflow.createOptFlow_PCAFlow and createOptFlow_SimpleFlow | Planned | Compare each estimator on a known displacement and preserve vector units. |
 | S4-59 | Edge-aware interpolation of image matches | ximgproc.EdgeAwareInterpolator | Planned | Turn sparse matches into a dense field and verify preservation of known motion edges. |

@@ -6779,6 +6779,27 @@ Input `image` — uint8, uint16, int16 or float32 gray/RGB/BGR/RGBA/BGRA. A mask
 | `alpha_mode` | `"preserve"` | `preserve`, `filter` Preserve keeps alpha exactly; filter smooths all channels independently. No alpha association conversion is performed. |
 | `maximum_pixels` | `16777216` | Value must be a whole number between 1 and 1.67772e+07. Whole-image work limit, including when only a region is written. Native scratch storage also has a fixed 128 MiB limit. |
 
+## Static saliency map (`cv.static_saliency`)
+
+Image processing / Static saliency
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Color or grayscale converted to uint8 luminance for comparison.
+
+Input `mask` — Restrict published scores and threshold statistics after full-image analysis.
+
+Input `region` — Output selection on the original image grid, intersected with any mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"spectral residual"` | `spectral residual`, `fine-grained` Spectral residual uses frequency contrast. Fine-grained uses local contrast. |
+| `spectral_width` | `64` | Value must be a whole number between 8 and 512. Working DFT grid width in pixels for spectral residual. |
+| `spectral_height` | `64` | Value must be a whole number between 8 and 512. Working DFT grid height in pixels for spectral residual. |
+| `threshold_mode` | `"otsu"` | `otsu`, `fixed`, `percentile` Otsu uses selected 8-bit scores. Fixed and percentile use float scores. |
+| `threshold` | `0.5` | Value must be a finite number between 0 and 1. Inclusive positive-score cutoff in [0,1] for fixed mode. |
+| `percentile` | `95.0` | Value must be a finite number between 0 and 100. Cutoff percentile among selected pixels. Positive ties at the cutoff count. |
+
 ## Stitch image pair (`cv.stitch_image_pair`)
 
 Image processing / Geometry
@@ -15295,6 +15316,36 @@ Input `transforms` — Matching stabilization transforms, or valid=false/reason 
 | `frame_period_ms` | `40.0` | Value must be a finite number between 0.001 and 1e+06. Nominal indexed frame period; does not assert exposure timing. |
 | `interpolation` | `"linear"` | `nearest`, `linear` Saved sampling policy; match the original stabilization interpolation. |
 
+## CNT background subtraction (`sequence.cnt_background`)
+
+Sequence / Foreground segmentation
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reset` (data, optional), `stream` (data, optional).
+
+Input `image` — Consecutive frames on one camera grid, starting with a clean scene.
+
+Input `mask` — Limit the published foreground; learning still uses the full image.
+
+Input `region` — Intersect this region with the optional mask on the source grid.
+
+Input `reset` — Clear this stream's model before processing the current frame.
+
+Input `stream` — Optional key to keep independent camera models.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `warmup` | `2` | Value must be a whole number between 1 and 10000. Minimum frames before publishing a mask. Use a clean scene during startup. |
+| `max_streams` | `4` | Value must be a whole number between 1 and 64. |
+| `max_bytes_mb` | `256.0` | Value must be a finite number between 0.01 and 4096. Estimated retained model budget across streams, in MiB. |
+| `overflow` | `"error"` | `error`, `evict_oldest` |
+| `context_change` | `"reset"` | `reset`, `separate` Reset a source on recipe/grid/settings change, or cache separate contexts. |
+| `max_gap_ms` | `0.0` | Value must be a finite number at least 0. Reset after this ingress gap; zero keeps state across pauses. |
+| `min_stability` | `15` | Value must be a whole number between 1 and 9999. Consecutive stable frames before classifying a pixel as background. |
+| `max_stability` | `900` | Value must be a whole number between 2 and 1e+06. Maximum stability count of a pixel's historical background value. |
+| `use_history` | `true` | Use accumulated pixel history as well as adjacent-frame stability. |
+| `history_scale` | `1.0` | Value must be a finite number between 1e-06 and 1. Fraction of maximum stability used in history mode. |
+| `parallel` | `true` | Process image rows in parallel within OpenCV. |
+
 ## Track region by color (`sequence.color_tracker`)
 
 Sequence / Object tracking
@@ -15569,6 +15620,42 @@ Input `image` — Single-channel foreground image; numeric samples are threshold
 | `minimum_iou` | `0.0` | Value must be a finite number between 0 and 1. Minimum bounding-box intersection over union. Zero disables overlap gating and allows disjoint moving masks. |
 | `maximum_components` | `256` | Value must be a whole number between 1 and 512. Eligible components per frame. Exceeding the bound fails and clears sequence memory. |
 
+## GMG background subtraction (`sequence.gmg_background`)
+
+Sequence / Foreground segmentation
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reset` (data, optional), `stream` (data, optional).
+
+Input `image` — Consecutive frames on one camera grid, starting with a clean scene.
+
+Input `mask` — Limit the published foreground; learning still uses the full image.
+
+Input `region` — Intersect this region with the optional mask on the source grid.
+
+Input `reset` — Clear this stream's model before processing the current frame.
+
+Input `stream` — Optional key to keep independent camera models.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `warmup` | `2` | Value must be a whole number between 1 and 10000. Minimum frames before publishing a mask. Use a clean scene during startup. |
+| `max_streams` | `4` | Value must be a whole number between 1 and 64. |
+| `max_bytes_mb` | `256.0` | Value must be a finite number between 0.01 and 4096. Estimated retained model budget across streams, in MiB. |
+| `overflow` | `"error"` | `error`, `evict_oldest` |
+| `context_change` | `"reset"` | `reset`, `separate` Reset a source on recipe/grid/settings change, or cache separate contexts. |
+| `max_gap_ms` | `0.0` | Value must be a finite number at least 0. Reset after this ingress gap; zero keeps state across pauses. |
+| `initialization_frames` | `120` | Value must be a whole number between 1 and 9998. Native training frames, followed by a clean priming frame. |
+| `decision_threshold` | `0.8` | Value must be a finite number between 0 and 1. Foreground probability threshold. |
+| `max_features` | `64` | Value must be a whole number between 1 and 256. Maximum quantized colors per pixel. Higher values use more memory. |
+| `learning_rate` | `0.025` | Value must be a finite number between 1e-08 and 1. Weight of a new sample during live histogram updates. |
+| `quantization_levels` | `16` | Value must be a whole number between 1 and 255. Number of levels per channel over the selected intensity range. |
+| `background_prior` | `0.8` | Value must be a finite number between 1e-06 and 0.999999. Prior probability that a pixel belongs to the background. |
+| `smoothing_size` | `7` | Value must be a whole number between 0 and 31. Odd median kernel width. Zero disables smoothing. |
+| `update_background` | `true` | Keep adapting after warmup. Disable to hold the learned scene. |
+| `intensity_range` | `"native"` | `native`, `custom` Native uses the full unsigned range or [0, 1] for float images. |
+| `minimum_intensity` | `0.0` | Lower bound of the custom range in canonical image units. |
+| `maximum_intensity` | `1.0` | Upper bound of the custom range in canonical image units. |
+
 ## GSoC background subtraction (`sequence.gsoc_background`)
 
 Sequence / Foreground segmentation
@@ -15759,6 +15846,101 @@ Input `known_foreground` — Current-grid uint8 object mask. With a restored ref
 | `minimum_variance` | `4.0` |  |
 | `maximum_variance` | `75.0` |  |
 | `complexity_reduction` | `0.05` | Evidence threshold for retaining a mixture. Zero disables it. |
+
+## MOG background subtraction (`sequence.mog_background`)
+
+Sequence / Foreground segmentation
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reset` (data, optional), `stream` (data, optional).
+
+Input `image` — Consecutive frames on one camera grid, starting with a clean scene.
+
+Input `mask` — Limit the published foreground; learning still uses the full image.
+
+Input `region` — Intersect this region with the optional mask on the source grid.
+
+Input `reset` — Clear this stream's model before processing the current frame.
+
+Input `stream` — Optional key to keep independent camera models.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `warmup` | `2` | Value must be a whole number between 1 and 10000. Minimum frames before publishing a mask. Use a clean scene during startup. |
+| `max_streams` | `4` | Value must be a whole number between 1 and 64. |
+| `max_bytes_mb` | `256.0` | Value must be a finite number between 0.01 and 4096. Estimated retained model budget across streams, in MiB. |
+| `overflow` | `"error"` | `error`, `evict_oldest` |
+| `context_change` | `"reset"` | `reset`, `separate` Reset a source on recipe/grid/settings change, or cache separate contexts. |
+| `max_gap_ms` | `0.0` | Value must be a finite number at least 0. Reset after this ingress gap; zero keeps state across pauses. |
+| `history` | `200` | Value must be a whole number between 1 and 1e+06. Frame history for automatic learning. |
+| `mixtures` | `5` | Value must be a whole number between 1 and 8. Maximum Gaussian components per pixel. |
+| `background_ratio` | `0.7` | Value must be a finite number between 1e-06 and 1. Minimum cumulative weight of the background components. |
+| `noise_sigma` | `0.0` | Value must be a finite number between 0 and 255. Background noise standard deviation. Zero selects the native default. |
+| `learning_rate` | `-1.0` | Value must be a finite number between -1 and 0.999999. Use -1 for automatic learning or 0 to freeze after the first frame. |
+
+## Motion history and direction (`sequence.motion_history`)
+
+Sequence / Motion
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reset` (data, optional), `stream` (data, optional), `timestamp_ms` (number, optional).
+
+Input `image` — Uint8 silhouette. Nonzero input pixels indicate motion at this frame time.
+
+Input `timestamp_ms` — Capture time in milliseconds, or the time from video metadata.
+
+Input `mask` — Restrict motion updates and reported history to the selected pixels.
+
+Input `region` — Limit updates and outputs, intersected with the optional mask.
+
+Input `reset` — Clear this stream's history before updating with the current silhouette.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `warmup` | `1` | Value must be a whole number between 1 and 10000. Minimum eligible activations before primary data outputs are emitted. |
+| `max_streams` | `4` | Value must be a whole number between 1 and 64. |
+| `max_bytes_mb` | `128.0` | Value must be a finite number between 0.01 and 4096. Stored array/metadata budget; intermediates and GUI copies use extra memory. |
+| `overflow` | `"error"` | `error`, `evict_oldest` |
+| `context_change` | `"reset"` | `reset`, `separate` Reset a source on recipe/grid/settings change, or cache separate contexts. |
+| `max_gap_ms` | `0.0` | Value must be a finite number at least 0. Reset after this ingress gap; zero keeps state across pauses. |
+| `duration_ms` | `250.0` | Value must be a finite number between 1 and 600000. Keep pixels up to this age in milliseconds. |
+| `minimum_delta_ms` | `1.0` | Value must be a finite number between 0.01 and 600000. Smallest valid neighborhood time change for the motion gradient. |
+| `maximum_delta_ms` | `0.0` | Value must be a finite number between 0 and 600000. Largest valid local time change. Zero uses the history duration. |
+| `aperture` | `"3"` | `3`, `5`, `7` Sobel aperture for local motion direction, in pixels. |
+| `segment_regions` | `true` | Group adjacent motion history around the current silhouette. |
+| `segment_tolerance_ms` | `60.0` | Value must be a finite number between 0 and 600000. Maximum time difference between neighboring region pixels. |
+| `maximum_regions` | `64` | Value must be a whole number between 1 and 256. Maximum number of region records. The label raster keeps all regions. |
+
+## Motion saliency (`sequence.motion_saliency`)
+
+Sequence / Motion saliency
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reset` (data, optional), `stream` (data, optional).
+
+Input `image` — Consecutive color or grayscale frames from the same camera and pixel grid.
+
+Input `mask` — Limit the published motion mask while the model processes the full image.
+
+Input `region` — Limit motion to this region, intersected with the optional mask.
+
+Input `reset` — Clear this stream's model before processing the current frame.
+
+Input `stream` — Optional stream ID to maintain separate models for different cameras.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `warmup` | `60` | Value must be a whole number between 1 and 10000. Minimum frames before publishing. Bin Wang also waits to establish background. |
+| `max_streams` | `4` | Value must be a whole number between 1 and 64. |
+| `max_bytes_mb` | `128.0` | Value must be a finite number between 0.01 and 4096. Budget for estimated retained native models across streams. |
+| `overflow` | `"error"` | `error`, `evict_oldest` |
+| `context_change` | `"reset"` | `reset`, `separate` Reset a source on recipe/grid/settings change, or cache separate contexts. |
+| `max_gap_ms` | `0.0` | Value must be a finite number at least 0. Reset after this ingress gap; zero keeps state across pauses. |
+| `method` | `"bin wang"` | `bin wang`, `retina transient` Bin Wang learns a background. Retina transient finds local changes over time. |
+| `transient_threshold` | `100.0` | Value must be a finite number between 0.1 and 100000. Local motion energy threshold in Retina transient mode. |
+| `local_temporal` | `0.5` | Value must be a finite number between 0.01 and 32. Local motion filter temporal constant in Retina transient mode. |
+| `local_spatial` | `5.0` | Value must be a finite number between 1 and 256. Local motion filter spatial constant in Retina transient mode. |
+| `neighborhood_temporal` | `1.0` | Value must be a finite number between 0.01 and 32. Neighborhood temporal constant in Retina transient mode. |
+| `neighborhood_spatial` | `15.0` | Value must be a finite number between 1 and 256. Neighborhood spatial constant in Retina transient mode. |
+| `context_temporal` | `1.0` | Value must be a finite number between 0.01 and 32. Wide-area context temporal constant in Retina transient mode. |
+| `context_spatial` | `75.0` | Value must be a finite number between 1 and 256. Wide-area context spatial constant in Retina transient mode. |
 
 ## Temporal pixel statistics (`sequence.pixel_moments`)
 
