@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect after captures with identical lower depth on the former part and different floor coverage.",
+    "purpose": "Distinguish a floor witness concentrated in one bin quadrant from agreement across the bin."
+  },
+  "blocks": [
+    {
+      "id": "before",
+      "type": "input.file",
+      "name": "Before depth with a raised top",
+      "parameters": {
+        "path": "assets/before.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "wide",
+      "type": "input.file",
+      "name": "After depth \u00b7 wide",
+      "parameters": {
+        "path": "assets/wide.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        180
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "one_quadrant",
+      "type": "input.file",
+      "name": "After depth \u00b7 one quadrant",
+      "parameters": {
+        "path": "assets/one_quadrant.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        350
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "wide_pass",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Require three quadrants on a broadly visible floor",
+      "parameters": {
+        "recipe_path": "assets/bin.sbp",
+        "sha256": "09d8103555280da18083fbeb1267c5f811e545394c605295f0bca5efd340bf24",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "minimum_shared_floor_quadrants": 3,
+        "view_mode": "fixed"
+      },
+      "position": [
+        470,
+        0
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image",
+        "pick_report",
+        "after_bin_pose",
+        "after_camera",
+        "before_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics",
+        "floor_overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "patch_pooled",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Compare with only a pooled floor count",
+      "parameters": {
+        "recipe_path": "assets/bin.sbp",
+        "sha256": "09d8103555280da18083fbeb1267c5f811e545394c605295f0bca5efd340bf24",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "minimum_shared_floor_quadrants": 0,
+        "view_mode": "fixed"
+      },
+      "position": [
+        470,
+        220
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image",
+        "pick_report",
+        "after_bin_pose",
+        "after_camera",
+        "before_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics",
+        "floor_overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "patch_hold",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Require three quadrants on a partially visible floor",
+      "parameters": {
+        "recipe_path": "assets/bin.sbp",
+        "sha256": "09d8103555280da18083fbeb1267c5f811e545394c605295f0bca5efd340bf24",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "minimum_shared_floor_quadrants": 3,
+        "view_mode": "fixed"
+      },
+      "position": [
+        470,
+        440
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image",
+        "pick_report",
+        "after_bin_pose",
+        "after_camera",
+        "before_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics",
+        "floor_overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "before",
+      "output": "image",
+      "target": "wide_pass",
+      "input": "before_depth"
+    },
+    {
+      "source": "wide",
+      "output": "image",
+      "target": "wide_pass",
+      "input": "after_depth"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "patch_pooled",
+      "input": "before_depth"
+    },
+    {
+      "source": "one_quadrant",
+      "output": "image",
+      "target": "patch_pooled",
+      "input": "after_depth"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "patch_hold",
+      "input": "before_depth"
+    },
+    {
+      "source": "one_quadrant",
+      "output": "image",
+      "target": "patch_hold",
+      "input": "after_depth"
+    }
+  ]
+}

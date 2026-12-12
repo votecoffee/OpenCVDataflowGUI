@@ -1,0 +1,13 @@
+{
+  "assets/before.png": "d0eacdaeec1e3357eaa51afe17dfec63ca575297208381380a473741c9892dab",
+  "assets/bin.sbp": "09d8103555280da18083fbeb1267c5f811e545394c605295f0bca5efd340bf24",
+  "assets/local_shift.png": "cf81a0e71b2b47fe2c8c06ca51177e488e9eb0e93b681b46287bfe17295906e9",
+  "assets/one_quadrant.png": "dbca806a14e46211f6a6070bd3104131608a3187a0ec270b55380bf1fe67abbb",
+  "assets/patch_hold_floor.png": "8673df24106fc132ba68cfd6de3878e6d96f9108dca03549affa9b6df8f190ac",
+  "assets/shift_hold_floor.png": "a9ce855b6118ca19b8be335e55f246c4cc380d304db2cda8a8d62f1035971489",
+  "assets/wide.png": "4b2404f921cee0563fe5c06017e97b540e6ceeda7a14605b107dafee5fe44893",
+  "assets/wide_pass_floor.png": "0aae18451e8e2d6b223869558177794b7fe4bb3de7fc2ef9d871dc9a5907f1d9",
+  "floor-quadrants-study.json": "fd8c604daae9f92387154618f36528e4b0022816273f36eac4b6504186085ab4",
+  "local_floor_shift.json": "5bf15620450f3fb2731414b701f368e62712d4212b45c33410ba6caee7717ca1",
+  "shared_floor_spread.json": "ed3022d208fa83104d14de51b173a30543fff7f26193265657452a8015b1eefe"
+}

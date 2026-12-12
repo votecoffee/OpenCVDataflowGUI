@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect a small measured floor shift in one bin quadrant while the pooled percentile stays within tolerance.",
+    "purpose": "Hold the lower-surface result when a well-observed floor quadrant disagrees."
+  },
+  "blocks": [
+    {
+      "id": "before",
+      "type": "input.file",
+      "name": "Before depth with a raised top",
+      "parameters": {
+        "path": "assets/before.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "local_shift",
+      "type": "input.file",
+      "name": "After depth \u00b7 local shift",
+      "parameters": {
+        "path": "assets/local_shift.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        180
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shift_pooled",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Compare with one pooled floor percentile",
+      "parameters": {
+        "recipe_path": "assets/bin.sbp",
+        "sha256": "09d8103555280da18083fbeb1267c5f811e545394c605295f0bca5efd340bf24",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "minimum_shared_floor_quadrants": 0,
+        "view_mode": "fixed"
+      },
+      "position": [
+        470,
+        0
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image",
+        "pick_report",
+        "after_bin_pose",
+        "after_camera",
+        "before_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics",
+        "floor_overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "shift_hold",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Check each observed floor quadrant",
+      "parameters": {
+        "recipe_path": "assets/bin.sbp",
+        "sha256": "09d8103555280da18083fbeb1267c5f811e545394c605295f0bca5efd340bf24",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "minimum_shared_floor_quadrants": 3,
+        "view_mode": "fixed"
+      },
+      "position": [
+        470,
+        220
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image",
+        "pick_report",
+        "after_bin_pose",
+        "after_camera",
+        "before_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics",
+        "floor_overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "before",
+      "output": "image",
+      "target": "shift_pooled",
+      "input": "before_depth"
+    },
+    {
+      "source": "local_shift",
+      "output": "image",
+      "target": "shift_pooled",
+      "input": "after_depth"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "shift_hold",
+      "input": "before_depth"
+    },
+    {
+      "source": "local_shift",
+      "output": "image",
+      "target": "shift_hold",
+      "input": "after_depth"
+    }
+  ]
+}

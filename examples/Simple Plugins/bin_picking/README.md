@@ -42,6 +42,8 @@ and missing-depth outcomes.
 Projected mode can also use an independently calibrated after sensor with
 a different grid. Supply its rectified intrinsics and matching optical-frame
 pose, with both depth inputs decoded into the taught metric units.
+The [spatial floor checks](capture_floor_quadrants/README.md) show when
+shared floor evidence is concentrated or an individual quadrant shifts.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the

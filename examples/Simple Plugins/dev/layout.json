@@ -340,6 +340,13 @@
           "moved_camera_occluded.json",
           "moved_camera_missing.json"
         ]
+      },
+      {
+        "folder": "capture_floor_quadrants",
+        "projects": [
+          "shared_floor_spread.json",
+          "local_floor_shift.json"
+        ]
       }
     ],
     "deflectometry": [
