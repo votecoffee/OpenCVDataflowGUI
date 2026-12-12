@@ -562,6 +562,11 @@ BINDINGS = {
     "inspect.sift": "SIFT_create Feature2D.detectAndCompute",
     "inspect.teblid_descriptor": "xfeatures2d.TEBLID_create",
     "inspect.shape_context_distance": "createShapeContextDistanceExtractor",
+    "inspect.fourier_contour": "ximgproc.contourSampling ximgproc.fourierDescriptor",
+    "inspect.fit_fourier_contours": (
+        "ximgproc.contourSampling ximgproc.fourierDescriptor ximgproc.createContourFitting "
+        "ximgproc.ContourFitting.estimateTransformation ximgproc.transformFD"
+    ),
     "inspect.selective_search": "ximgproc.segmentation.createSelectiveSearchSegmentation",
     "inspect.simple_blob_detector": "SimpleBlobDetector.create Feature2D.detect",
     "inspect.thin_mask": "ximgproc.thinning",
@@ -607,6 +612,7 @@ BINDINGS = {
         "ximgproc.createEdgeAwareInterpolator ximgproc.EdgeAwareInterpolator.interpolate"
     ),
     "sequence.dense_rlof": "optflow.calcOpticalFlowDenseRLOF optflow.RLOFOpticalFlowParameter",
+    "cv.sparse_rlof": "optflow.calcOpticalFlowSparseRLOF optflow.RLOFOpticalFlowParameter",
     "sequence.dis": "DISOpticalFlow.create DenseOpticalFlow.calc",
     "sequence.dual_tvl1": "optflow.createOptFlow_DualTVL1 optflow.DualTVL1OpticalFlow_create DenseOpticalFlow.calc",
     "sequence.foreground_debounce": "connectedComponentsWithStats findContours moments",

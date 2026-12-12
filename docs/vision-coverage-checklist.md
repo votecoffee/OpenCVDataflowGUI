@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 81 | 3 | 18 | 102 | 79.4% |
-| **Overall** | 449 | 3 | 18 | 470 | 95.5% |
+| 4. Selected contrib | 84 | 3 | 15 | 102 | 82.4% |
+| **Overall** | 452 | 3 | 15 | 470 | 96.2% |
 
 <!-- coverage-summary:end -->
 
@@ -704,14 +704,14 @@ fixture or result needed to close the item.
 
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
-| S4-82 | Fourier contour descriptors and alignment | ximgproc.contourSampling, fourierDescriptor and createContourFitting | Planned | Verify periodic contour sampling, transform recovery, and shape matching under known rotation and scale. |
-| S4-83 | Run-length encoded binary morphology | ximgproc run-length mask encoding and morphology | Planned | Verify erosion and dilation parity with dense masks and measure memory on sparse large tiles. Check Python support or qualify an equivalent implementation. |
+| S4-82 | Fourier contour descriptors and alignment | ximgproc.contourSampling, fourierDescriptor, createContourFitting and transformFD | Complete | Periodic sampling and full or compact descriptors feed similarity alignment with a bounded spectral phase check. The saved projects verify transform recovery and withhold a transform for the altered outline. |
+| S4-83 | Run-length encoded binary morphology | Python interval morphology and OpenCV structuring elements | Complete | mask.encode_runs, mask.morphology_runs and mask.decode_runs preserve ticket and geometry. All seven operations match dense OpenCV in the qualified tests for neutral and zero borders. The large-tile probe measures bounded sparse execution outside the dense decode limit. The native ximgproc run-length functions are C++ only in the supported build. |
 
 ### Additional sparse motion
 
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
-| S4-84 | Sparse RLOF correspondence | optflow.calcOpticalFlowSparseRLOF | Planned | Track wired image points with configurable rejection and compare displacement, status and error on known motion. |
+| S4-84 | Sparse RLOF correspondence | optflow.calcOpticalFlowSparseRLOF | Complete | cv.sparse_rlof tracks wired source points with fixed or cross support, initial guesses or global initialization, selection, and motion and round-trip gating. Native estimates, status and errors match on valid points. Saved translation and occlusion graphs verify displacement, rejected tracks and separate source and target contexts. |
 
 ### Color templates, texture and spatial verification
 

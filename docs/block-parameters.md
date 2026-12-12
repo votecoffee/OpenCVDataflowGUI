@@ -7027,6 +7027,45 @@ Inputs: `table` (data, optional).
 | `order` | `"ascending"` | `ascending`, `descending` |
 | `key_index` | `0` | Value must be a whole number between 0 and 99999. Zero-based column for Rows by column or row for Columns by row. |
 
+## Track wired points (Sparse RLOF) (`cv.sparse_rlof`)
+
+Image processing / Video processing
+
+Inputs: `image` (image), `target` (image), `points` (data), `initial_points` (data, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Source image where the supplied points were found.
+
+Input `target` — Target image with the same raster dimensions. May have another ticket and frame.
+
+Input `points` — Ordered [x,y] coordinates on the source image, such as the corners block output.
+
+Input `initial_points` — Optional target-grid guesses in the same order as the source points.
+
+Input `mask` — Select source points before tracking using a mask on the source grid.
+
+Input `region` — Select source points inside a region on the source grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `support` | `"cross"` | `fixed`, `cross` Fixed windows or color-adaptive cross support. |
+| `solver` | `"bilinear"` | `standard`, `bilinear` Standard or bilinear local motion solver. |
+| `small_window` | `9` | Value must be a positive odd integer between 3 and 63. Minimum local support window side in pixels. |
+| `large_window` | `21` | Value must be a positive odd integer between 3 and 63. Maximum local support window side in pixels. |
+| `cross_threshold` | `25` | Value must be a whole number between 0 and 255. Maximum 8-bit channel difference when extending cross support. |
+| `max_level` | `4` | Value must be a whole number between 0 and 8. Maximum zero-based pyramid level. |
+| `iterations` | `30` | Value must be a whole number between 1 and 100. Maximum local iterations per level. |
+| `min_eigenvalue` | `0.0001` | Value must be a finite number between 0 and 1. Reject local solves below this structure tensor eigenvalue. |
+| `illumination_model` | `true` | Use an illumination variation model in local solves. |
+| `global_motion_prior` | `false` | Homography initialization for images at least 40 × 30. Choose this or the initial point input. |
+| `global_motion_percentile` | `10.0` | Value must be a finite number between 0 and 99.99. Motion percentile used for the homography RANSAC threshold. |
+| `m_estimator` | `false` | Enable the robust Hampel estimator. Off uses least squares. |
+| `norm_sigma0` | `3.2` | Value must be a finite number between 1e-06 and 255. First Hampel residual cutoff when the M-estimator is enabled. |
+| `norm_sigma1` | `7.0` | Value must be a finite number between 1e-06 and 255. Second Hampel residual cutoff when the M-estimator is enabled. |
+| `fb_tolerance` | `1.5` | Value must be a finite number between 0 and 100. Maximum forward/backward round-trip error in source pixels. Zero disables it. |
+| `max_displacement` | `0.0` | Value must be a finite number at least 0. Maximum source-to-target displacement in pixels. Zero disables it. |
+| `minimum_tracks` | `1` | Value must be a whole number between 0 and 10000. Minimum number of accepted correspondences for a pass. |
+| `max_graphics` | `250` | Value must be a whole number between 0 and 1000. Maximum number of candidate tracks drawn on the source image. |
+
 ## Paired Sobel derivatives (`cv.spatial_gradient`)
 
 Image processing / Edges
@@ -10508,6 +10547,28 @@ Input `region` — Optional region intersected with the mask. Selection does not
 | `maximum_rmse` | `1.0` | Value must be a finite number between 0 and 1e+07. Inclusive fitting-support RMSE limit in output pixels. |
 | `sample_limit` | `2000` | Value must be a whole number between 0 and 100000. Maximum residual rows; zero skips the table without changing the fit. |
 
+## Align contours (Fourier) (`inspect.fit_fourier_contours`)
+
+Inspection / Contour matching
+
+Inputs: `reference` (data), `sample` (data), `reference_image` (image, optional).
+
+Input `reference` — Reference outline as ordered points, a collection, or a full contour spectrum.
+
+Input `sample` — Outline to align as ordered points, a collection, or a full contour spectrum.
+
+Input `reference_image` — Optional image in the reference grid for the overlay.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `reference_index` | `0` | Value must be a whole number between 0 and 99999. Zero-based item when Reference is a collection. |
+| `sample_index` | `0` | Value must be a whole number between 0 and 99999. Zero-based item when Sample is a collection. |
+| `samples` | `128` | Value must be a whole number between 16 and 1024. Number of periodic samples or full Fourier coefficients on both contours. |
+| `harmonics` | `16` | Value must be a whole number between 1 and 128. Positive and matching negative harmonics used to find phase. At most floor(samples/2) minus one. |
+| `maximum_normalized_rms` | `0.07` | Value must be a finite number between 0 and 10. Maximum pointwise RMS residual divided by the reference RMS radius. |
+| `minimum_scale` | `0.05` | Value must be a finite number between 0.0001 and 1000. Smallest accepted sample-to-reference scale. |
+| `maximum_scale` | `20.0` | Value must be a finite number between 0.0001 and 1000. Largest accepted sample-to-reference scale. |
+
 ## Fit line, ellipse or enclosing circle (`inspect.fit_shape`)
 
 Inspection / Measurements
@@ -10561,6 +10622,18 @@ Input `region` — Optional scoring region, intersected with the mask when both 
 | `check_threshold` | `false` |  |
 | `minimum_sharpness` | `0.0` | Value must be a finite number at least 0. Inclusive lower limit when threshold checking is enabled. |
 | `emit_response` | `false` | Output absolute Laplacian or squared gradient; zero outside selection. |
+
+## Describe contour spectrum (`inspect.fourier_contour`)
+
+Inspection / Contour matching
+
+Inputs: `contour` (data).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `contour_index` | `0` | Value must be a whole number between 0 and 99999. Zero-based item in a contour or shape collection. |
+| `samples` | `128` | Value must be a whole number between 16 and 1024. Periodic arc-length samples around the full perimeter. |
+| `coefficients` | `0` | Value must be a whole number between 0 and 512. Zero keeps the full spectrum. Otherwise use an even count up to half the samples. |
 
 ## Fourier correlation (`inspect.fourier_correlation`)
 
@@ -12589,6 +12662,46 @@ Input `valid_mask` — Rectify workplane validity mask. The footprint needs comp
 Annotations / Layout
 
 No configurable algorithm parameters.
+
+## Decode binary mask runs (`mask.decode_runs`)
+
+Image processing / Morphology
+
+Inputs: `runs` (data).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `foreground` | `255` | Value must be a whole number between 1 and 255. |
+| `max_pixels` | `64000000` | Value must be a whole number between 1 and 6.4e+07. Maximum number of pixels to allocate for the dense uint8 output. |
+
+## Encode binary mask runs (`mask.encode_runs`)
+
+Image processing / Morphology
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `threshold` | `0.0` | Value must be a finite number. Bright selects samples above this value. Dark includes equality. |
+| `polarity` | `"bright"` | `bright`, `dark` |
+
+## Run-length binary morphology (`mask.morphology_runs`)
+
+Image processing / Morphology
+
+Inputs: `runs` (data).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `operation` | `"open"` | `erode`, `dilate`, `open`, `close`, `gradient`, `tophat`, `blackhat` |
+| `shape` | `"ellipse"` | `rect`, `ellipse`, `cross`, `diamond`, `custom` |
+| `kernel` | `3` | Value must be a whole number between 1 and 255. |
+| `iterations` | `1` | Value must be a whole number between 1 and 100. |
+| `kernel_y` | `0` | Value must be a whole number between 0 and 255. |
+| `custom_kernel` | `[]` | Rectangular grid of 0s and 1s used when Shape is custom. |
+| `anchor` | `[-1, -1]` |  |
+| `shape_anchor` | `[-1, -1]` | Kernel construction anchor (cross shape); operation anchor is separate. |
+| `erosion_border` | `"foreground"` | `foreground`, `background` Foreground matches the neutral OpenCV border. Dilation always uses background. |
 
 ## Shape mask (`mask.shape`)
 

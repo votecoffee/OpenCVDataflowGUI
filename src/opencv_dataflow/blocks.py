@@ -701,6 +701,7 @@ def builtin_registry():
     from .contour_enclosures import ContourEnclosures
     from .contour_pca import ContourPCAOrientation
     from .contour_raster import RasterizeContours
+    from .run_length_masks import DecodeBinaryMaskRuns, EncodeBinaryMaskRuns, MorphologyMaskRuns
     from .control_flow import CONTROL_BLOCKS
     from .convex_overlap import ConvexPolygonOverlap
     from .conveyor_tracking import ConveyorDemo, TrackConveyorParts
@@ -979,6 +980,7 @@ def builtin_registry():
     from .harris_laplace import HarrisLaplaceInterestPoints
     from .tbmr import TreeMorseRegions
     from .hausdorff_distance import HausdorffContourDistance
+    from .fourier_contours import DescribeFourierContour, FitFourierContours
     from .shape_context import ShapeContextDistance
     from .peilin_normalization import PeiLinNormalization
     from .thin_plate_spline import RegisterThinPlateSpline
@@ -1006,6 +1008,7 @@ def builtin_registry():
     from .semantic_segmentation import DecodeSegmentation
     from .deepflow import DeepFlowSequence
     from .dense_rlof import DenseRLOFSequence
+    from .sparse_rlof import SparseRLOF
     from .edge_aware_flow import EdgeAwareFlow
     from .ric_flow import RobustCorrespondenceFlow
     from .sparse_to_dense_flow import SparseToDenseSequence
@@ -1282,6 +1285,8 @@ def builtin_registry():
         TreeMorseRegions,
         ShapeContextDistance,
         HausdorffContourDistance,
+        DescribeFourierContour,
+        FitFourierContours,
         RegisterThinPlateSpline,
         StaticSaliencyMap,
         MotionSaliency,
@@ -1351,6 +1356,9 @@ def builtin_registry():
         ContourEnclosures,
         ContourPCAOrientation,
         RasterizeContours,
+        EncodeBinaryMaskRuns,
+        MorphologyMaskRuns,
+        DecodeBinaryMaskRuns,
         FitCircleArc,
         CompareEdgeMaps,
         *CODE_READER_BLOCKS,
@@ -1445,6 +1453,7 @@ def builtin_registry():
         DualTVL1Sequence,
         DeepFlowSequence,
         DenseRLOFSequence,
+        SparseRLOF,
         SparseToDenseSequence,
         EdgeAwareFlow,
         RobustCorrespondenceFlow,

@@ -392,6 +392,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Variance-adaptive edge smoothing](<opencv tools/variance_smoothing/README.md>) | Measure flat-area noise and step contrast against a clean reference and a Gaussian comparison. |
 | [Edge Drawing paths and primitives](<opencv tools/edge_drawing/README.md>) | Trace ordered paths, filter lines by geometry and inspect circle and ellipse fits on a known plate. |
 | [Tree-based Morse region repeatability](<opencv tools/tbmr_repeatability/README.md>) | Compare TBMR and MSER centers and size ratios on a nested region target resized by 1.5×. |
+| [Fourier contour alignment](<opencv tools/fourier_contours/README.md>) | Align a rotated and scaled outline, then reject an altered outline using a residual limit. |
+| [Sparse RLOF point tracking](<opencv tools/sparse_rlof/README.md>) | Recover a known translation from wired points and reject inconsistent tracks on an occluded version. |
 | [PCAFlow and SimpleFlow](<opencv tools/pca_simple_flow/README.md>) | Compare pixel displacement and round-trip agreement on a known image translation. |
 | [Sparse-to-dense optical flow](<opencv tools/sparse_to_dense_flow/README.md>) | Compare grid spacing and smoothing at a known boundary between opposing motions. |
 | [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |
@@ -665,6 +667,7 @@ Project-defined inspection algorithms, region/metrology tools and integrations w
 | [Wiener deblur](<custom tools/wiener_deblur/README.md>) | Recover detail after a known Gaussian blur and measure the change in RMSE. |
 | [Motion blur estimation](<custom tools/motion_blur_estimation/README.md>) | Infer a conditional line PSF, validate on separate tiles and restore only accepted cases. |
 | [Classical multi-frame super-resolution](<custom tools/multi_frame_super_resolution/README.md>) | Reconstruct a 2× image from five shifted observations and measure error against bicubic and known truth. |
+| [Run-length binary morphology](<custom tools/run_length_morphology/README.md>) | Compare sparse opening with dense OpenCV and check that the decoded result matches exactly. |
 
 ## Control flow tools
 

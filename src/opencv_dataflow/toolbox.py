@@ -180,7 +180,7 @@ IMPLEMENTATION_MODULES = {
     "motempl": "motion_history",
     "bgsegm": "adaptive_foreground synthetic_background_sequence",
     "line_descriptor": "line_descriptors",
-    "optflow": "deepflow dense_rlof dual_tvl1_flow sparse_to_dense_flow pca_simple_flow",
+    "optflow": "deepflow dense_rlof dual_tvl1_flow sparse_rlof sparse_to_dense_flow pca_simple_flow",
 }
 BLOCK_MODULES = {
     "core": (
@@ -246,7 +246,7 @@ BLOCK_MODULES = {
         "cv.deriche_gradient inspect.find_ellipses inspect.fast_hough_lines "
         "cv.structured_edges inspect.edge_boxes cv.edge_aware_flow cv.ric_flow "
         "cv.variance_adaptive_smoothing "
-        "inspect.edge_drawing "
+        "inspect.edge_drawing inspect.fourier_contour inspect.fit_fourier_contours "
         "cv.joint_bilateral_filter cv.rolling_guidance_filter "
         "inspect.thin_mask 3d.smooth_depth"
     ),
@@ -381,6 +381,14 @@ _NATIVE_NAMES = {
     "inspect.components": ("connectedComponents", "connectedComponentsWithStats"),
     "inspect.line_segments": ("HoughLinesP", "createLineSegmentDetector"),
     "inspect.edge_drawing": ("createEdgeDrawing", "EDLines", "EDCircles", "EDPF", "ColorED"),
+    "inspect.fourier_contour": ("fourierDescriptor", "contourSampling"),
+    "inspect.fit_fourier_contours": ("createContourFitting", "similarity registration", "transformFD"),
+    "cv.sparse_rlof": (
+        "calcOpticalFlowSparseRLOF", "robust local optical flow", "point correspondence",
+    ),
+    "mask.encode_runs": ("RLE", "sparse mask", "run-length threshold"),
+    "mask.morphology_runs": ("RLE", "sparse mask", "run-length erosion", "run-length dilation"),
+    "mask.decode_runs": ("RLE", "sparse mask", "paint runs"),
     "inspect.tbmr": ("TBMR_create", "component tree", "Morse regions"),
     "sequence.multi_frame_super_resolution": (
         "burst reconstruction", "subpixel alignment", "classical super resolution",

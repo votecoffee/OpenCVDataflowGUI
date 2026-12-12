@@ -112,6 +112,8 @@ and four passes on a textured plate with a cutout.
 [Variance-adaptive edge smoothing](<variance_smoothing/README.md>) Measure flat-area noise and step contrast against a clean reference and a Gaussian comparison.
 [Edge Drawing paths and primitives](<edge_drawing/README.md>) Trace ordered paths, filter lines by geometry and inspect circle and ellipse fits on a known plate.
 [Tree-based Morse region repeatability](<tbmr_repeatability/README.md>) Compare TBMR and MSER centers and size ratios on a nested region target resized by 1.5×.
+[Fourier contour alignment](<fourier_contours/README.md>) Align a rotated and scaled outline, then reject an altered outline using a residual limit.
+[Sparse RLOF point tracking](<sparse_rlof/README.md>) Recover a known translation from wired points and reject inconsistent tracks on an occluded version.
 [Tesseract OCR on printed labels](<../Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.
