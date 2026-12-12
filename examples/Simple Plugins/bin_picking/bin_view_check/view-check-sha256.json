@@ -1,0 +1,17 @@
+{
+  "assets/lateral_move/after.png": "26882ab42ade9507492efc862caedf79ed8d2d13b72da5ae7d1dc41fc70f5079",
+  "assets/lateral_move/before.png": "f593ecd72625bd631d09b2f5a3577ee654e3f292ee32ce6a21f98b7744b51e4d",
+  "assets/lateral_move/bin.sbp": "c559f597393db24843455bcf8af9b782e1b1d9153c8306e9bc647655a242d6c9",
+  "assets/lateral_move/color.png": "33f468829e039757478012092338d413ea583fd2553fbf80370b7ac2891aff1d",
+  "assets/lateral_move_comparison.png": "d1002aac7b3642eda5c3268e6187ed72b039232db71025d63056285f384b005e",
+  "assets/recorded/after-color.png": "3eddf4f73f758ebff041173aad9caaa9095c2f8821e8f3ecc47e2a12575f7311",
+  "assets/recorded/after-depth.png": "d4ad0794bec9f5e286ef2e54aabb6ffdb5c832d03c20c4b616c607c22a20e781",
+  "assets/recorded/before-color.png": "9a058f16fee12229532cb1e199a91ca4ea48f3068f35294bd2619c506a8ba743",
+  "assets/recorded/before-depth.png": "d6d1d75eb20e514a8b5fc05f1ef9e887534ccf518ca9231d7c95877ac4516b1c",
+  "assets/recorded/bin.sbp": "e65b0b19e84e64da0012146bf6124cfc1f2c3d8657b0ce4d65db2a6c35aa936b",
+  "assets/recorded_change.png": "87a44ae6f6db665514eccfd46ca7e14524bcfa6c552f00d2269729baedba9ab1",
+  "hold_on_camera_move.json": "6adf4310a3c1e1012f4c4e4ed18162e74dc495fc2f65ae00ce60226ff106e701",
+  "recorded_final_pick.json": "6ca220db5992fce263f1e0a53ae8945c847f523403b0c862d818d477adf55eaa",
+  "UR_DESCRIPTION_LICENSE.txt": "143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8",
+  "view-check-study.json": "c846d923e68a86b4ba92e73b2d93d1380f37ea1724f109c49d93e614853b5eea"
+}

@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect recorded depth before and after the final placement in a T-LESS mesh simulation.",
+    "purpose": "Verify that a lower surface is visible at the former part footprint while the common floor agrees."
+  },
+  "blocks": [
+    {
+      "id": "before",
+      "type": "input.file",
+      "name": "Before final pick",
+      "parameters": {
+        "path": "assets/recorded/before-depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        30
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "after",
+      "type": "input.file",
+      "name": "After final placement",
+      "parameters": {
+        "path": "assets/recorded/after-depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        230
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "After registered color",
+      "parameters": {
+        "path": "assets/recorded/after-color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        430
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "before_color",
+      "type": "input.file",
+      "name": "Before registered color",
+      "parameters": {
+        "path": "assets/recorded/before-color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        630
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "change",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Inspect the former part footprint",
+      "parameters": {
+        "recipe_path": "assets/recorded/bin.sbp",
+        "sha256": "e65b0b19e84e64da0012146bf6124cfc1f2c3d8657b0ce4d65db2a6c35aa936b",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        450,
+        125
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image",
+        "pick_report",
+        "after_bin_pose",
+        "after_camera"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "after_pose",
+      "type": "3d.pose",
+      "name": "After-capture bin-to-camera pose",
+      "parameters": {
+        "rvec": [
+          2.2214414480057587,
+          -2.2214414480057587,
+          0.0
+        ],
+        "translation": [
+          -1.9984014443252798e-16,
+          0.4499999999999998,
+          1.249999999999999
+        ],
+        "source_frame": "world",
+        "target_frame": "opencv_fixture_camera_optical_frame",
+        "units": "m"
+      },
+      "position": [
+        0,
+        670
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "after_camera",
+      "type": "3d.camera",
+      "name": "After-capture intrinsics",
+      "parameters": {
+        "fx": 701.6140937805176,
+        "fy": 701.6140794754028,
+        "cx": 480.0,
+        "cy": 360.0,
+        "width": 960,
+        "height": 720,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "opencv_fixture_camera_optical_frame"
+      },
+      "position": [
+        0,
+        855
+      ],
+      "exposed_inputs": [
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "before",
+      "output": "image",
+      "target": "change",
+      "input": "before_depth"
+    },
+    {
+      "source": "after",
+      "output": "image",
+      "target": "change",
+      "input": "after_depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "change",
+      "input": "after_image"
+    },
+    {
+      "source": "after_pose",
+      "output": "transform",
+      "target": "change",
+      "input": "after_bin_pose"
+    },
+    {
+      "source": "after_camera",
+      "output": "camera",
+      "target": "change",
+      "input": "after_camera"
+    }
+  ]
+}

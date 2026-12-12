@@ -324,6 +324,13 @@
           "wisdom_selected_or_held.json",
           "expose_lower_part.json"
         ]
+      },
+      {
+        "folder": "bin_view_check",
+        "projects": [
+          "recorded_final_pick.json",
+          "hold_on_camera_move.json"
+        ]
       }
     ],
     "deflectometry": [

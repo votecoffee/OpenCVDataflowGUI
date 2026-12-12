@@ -34,6 +34,8 @@ through the last placement and inspect the two results side by side.
 The [planned footprint handoff](planned_pick_footprint/README.md) wires
 the planner's selected instance into the same depth comparison. It includes
 a real cluttered tote with an obstructed target and a generated stack.
+The [after-view check](bin_view_check/README.md) shows a recorded fixed-view
+pick and a stationary target whose camera moved despite perfect floor agreement.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the

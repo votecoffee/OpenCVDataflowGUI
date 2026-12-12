@@ -1,0 +1,296 @@
+{
+  "recorded": {
+    "report": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "lower_surface_observed",
+      "reason": "lower_fraction_met",
+      "units": "m",
+      "frame": "world",
+      "camera_frame": "opencv_fixture_camera_optical_frame",
+      "bin_to_camera": [
+        [
+          4.440892098500626e-16,
+          -0.9999999999999998,
+          -2.1073424335717256e-08,
+          -1.9984014443252798e-16
+        ],
+        [
+          -0.9999999999999998,
+          0.0,
+          -2.107342434204262e-08,
+          0.4499999999999998
+        ],
+        [
+          2.107342434204262e-08,
+          2.1073424335717256e-08,
+          -0.9999999999999996,
+          1.249999999999999
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "ce22bb30bf1adea9b618b9fc2a35d6e09ab2ca391fd03065bc2c24d644689494",
+      "after_depth_sha256": "d6326f237805792af37dd22d67d7dfe25f940ff40b6688fa0903839b7f35320a",
+      "target_pixels": 622,
+      "lower_pixels": 622,
+      "retained_pixels": 0,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 0,
+      "lower_fraction": 1.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": 49146,
+      "p95_absolute_floor_shift_mm": 1.4749789362111798e-05,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100,
+      "view_check": {
+        "same_view": true,
+        "translation_mm": 3.844095298619488e-05,
+        "rotation_deg": 1.7075472992636298e-06,
+        "maximum_translation_mm": 0.001,
+        "maximum_rotation_deg": 0.0001,
+        "before_bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -1.0,
+            0.0,
+            -1.9984014443252798e-16
+          ],
+          [
+            -1.0,
+            -4.440892098500626e-16,
+            0.0,
+            0.4499999999999998
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "after_bin_to_camera": [
+          [
+            4.440892098500626e-16,
+            -0.9999999999999998,
+            -2.1073424335717256e-08,
+            -1.9984014443252798e-16
+          ],
+          [
+            -0.9999999999999998,
+            0.0,
+            -2.107342434204262e-08,
+            0.4499999999999998
+          ],
+          [
+            2.107342434204262e-08,
+            2.1073424335717256e-08,
+            -0.9999999999999996,
+            1.249999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    "recorded_outcome": "placed",
+    "recorded_part": "part_05",
+    "before_capture_id": "40cdf1eb-4131-4f77-b984-2b2ef06cd61b",
+    "after_capture_id": "cbc5ee2d-5bd6-437c-a168-7ac18a4b92e2",
+    "before_stamp_ns": 208000000000,
+    "after_stamp_ns": 222400000000,
+    "authored_bin_wall_inset_m": 0.002,
+    "depth_step_m": 5e-05,
+    "source_sha256": {
+      "assets/run/cell-06/before-capture.json": "b00e54123b5b4396385a811f99d7895a5b195784f00fe0827bf7e5419ae81c8a",
+      "assets/run/cell-06/after-capture.json": "a2e1991bf87172e52f4f8d461787ce77f8e45d9d7f74093e3fd3a23bc9576987",
+      "assets/run/cell-06/source-depths.npz": "cfe67376e9971eb7ae3509dab1d85d9c354246e1812b4a52d40691e096741456",
+      "assets/run/cell-06/before.png": "9a058f16fee12229532cb1e199a91ca4ea48f3068f35294bd2619c506a8ba743",
+      "assets/run/cell-06/after.png": "3eddf4f73f758ebff041173aad9caaa9095c2f8821e8f3ecc47e2a12575f7311",
+      "assets/run/cell-06/outcome.json": "d55f184ad6f167c1eedfecf095a5ab30e3fb72168183fdbf4e1dee7da4d16039",
+      "scene.json": "a3e3809132b7986d698812da011c010bf00c537aae3613ab7a073e58cc03ea76",
+      "UR_DESCRIPTION_LICENSE.txt": "143077f9f6a8de5a99f78c2c2472801fb53cf240277ef661642f079b9acdfff8"
+    }
+  },
+  "control": {
+    "translation_mm": 90.0,
+    "unchecked": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "lower_surface_observed",
+      "reason": "lower_fraction_met",
+      "units": "mm",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          500.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "935b52f933a1071a4b0bf6e2e5e9cde0f71220a2bfe3e59ac7e83028a642b9dd",
+      "after_depth_sha256": "d499ec06c2829b755f923b6bb4102542a9dbe2f625fce7ed19dc0eb38442c53b",
+      "target_pixels": 2535,
+      "lower_pixels": 2535,
+      "retained_pixels": 0,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 0,
+      "lower_fraction": 1.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": 34089,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100
+    },
+    "guarded": {
+      "model": "simple_bin_capture_change_v1",
+      "state": "unknown",
+      "reason": "view_pose_changed",
+      "units": "mm",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          90.0
+        ],
+        [
+          0.0,
+          -1.0,
+          -1.2246467991473532e-16,
+          0.0
+        ],
+        [
+          0.0,
+          1.2246467991473532e-16,
+          -1.0,
+          500.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "935b52f933a1071a4b0bf6e2e5e9cde0f71220a2bfe3e59ac7e83028a642b9dd",
+      "after_depth_sha256": "d499ec06c2829b755f923b6bb4102542a9dbe2f625fce7ed19dc0eb38442c53b",
+      "target_pixels": 2535,
+      "lower_pixels": 0,
+      "retained_pixels": 0,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 2535,
+      "lower_fraction": 0.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": null,
+      "p95_absolute_floor_shift_mm": null,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100,
+      "view_check": {
+        "same_view": false,
+        "translation_mm": 90.0,
+        "rotation_deg": 7.016709298534876e-15,
+        "maximum_translation_mm": 0.001,
+        "maximum_rotation_deg": 0.0001,
+        "before_bin_to_camera": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            500.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "after_bin_to_camera": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            -1.0,
+            -1.2246467991473532e-16,
+            0.0
+          ],
+          [
+            0.0,
+            1.2246467991473532e-16,
+            -1.0,
+            500.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    }
+  }
+}

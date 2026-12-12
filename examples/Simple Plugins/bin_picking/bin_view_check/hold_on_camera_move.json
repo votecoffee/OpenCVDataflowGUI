@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect a stationary part and flat bin floor before and after a 90 mm lateral camera displacement.",
+    "purpose": "Compare the false lower result from assuming a fixed view with the unknown result using the after pose."
+  },
+  "blocks": [
+    {
+      "id": "before",
+      "type": "input.file",
+      "name": "Before depth with stationary part",
+      "parameters": {
+        "path": "assets/lateral_move/before.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "after",
+      "type": "input.file",
+      "name": "After depth from the moved camera",
+      "parameters": {
+        "path": "assets/lateral_move/after.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        170
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "After view from the moved camera",
+      "parameters": {
+        "path": "assets/lateral_move/color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        340
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "unchecked",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Compare as if both views were fixed",
+      "parameters": {
+        "recipe_path": "assets/lateral_move/bin.sbp",
+        "sha256": "c559f597393db24843455bcf8af9b782e1b1d9153c8306e9bc647655a242d6c9",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        420,
+        0
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image",
+        "pick_report",
+        "after_bin_pose",
+        "after_camera"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "guarded",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Check the supplied after camera pose first",
+      "parameters": {
+        "recipe_path": "assets/lateral_move/bin.sbp",
+        "sha256": "c559f597393db24843455bcf8af9b782e1b1d9153c8306e9bc647655a242d6c9",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        420,
+        345
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "camera",
+        "bin_pose",
+        "target_mask",
+        "after_image",
+        "pick_report",
+        "after_bin_pose",
+        "after_camera"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "lower_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "after_pose",
+      "type": "3d.pose",
+      "name": "After-capture bin-to-camera pose",
+      "parameters": {
+        "rvec": [
+          3.141592653589793,
+          0.0,
+          0.0
+        ],
+        "translation": [
+          90.0,
+          0.0,
+          500.0
+        ],
+        "source_frame": "bin",
+        "target_frame": "camera",
+        "units": "mm"
+      },
+      "position": [
+        0,
+        510
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "after_camera",
+      "type": "3d.camera",
+      "name": "After-capture intrinsics",
+      "parameters": {
+        "fx": 360.0,
+        "fy": 360.0,
+        "cx": 160.0,
+        "cy": 120.0,
+        "width": 320,
+        "height": 240,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "mm",
+        "frame": "camera"
+      },
+      "position": [
+        0,
+        695
+      ],
+      "exposed_inputs": [
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "after_pose",
+      "output": "transform",
+      "target": "guarded",
+      "input": "after_bin_pose"
+    },
+    {
+      "source": "after_camera",
+      "output": "camera",
+      "target": "guarded",
+      "input": "after_camera"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "unchecked",
+      "input": "before_depth"
+    },
+    {
+      "source": "after",
+      "output": "image",
+      "target": "unchecked",
+      "input": "after_depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "unchecked",
+      "input": "after_image"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "guarded",
+      "input": "before_depth"
+    },
+    {
+      "source": "after",
+      "output": "image",
+      "target": "guarded",
+      "input": "after_depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "guarded",
+      "input": "after_image"
+    }
+  ]
+}
