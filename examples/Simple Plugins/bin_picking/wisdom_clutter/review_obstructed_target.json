@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "picker",
+      "type": "3d.simple_bin_picking",
+      "name": "Obstructed target instance 8",
+      "documentation": "Inspect the colored instance outlines in overlay and measured points in Flyaround. Read report.instance_review for the searchable returns and candidate reason counts.",
+      "parameters": {
+        "recipe_path": "assets/frame113.sbp",
+        "sha256": "b773af5df9ef6183f15e198221780776e3d438b3c249071a07af8fe06e5797d8",
+        "render_graphics": true,
+        "review_instances": true,
+        "ranking": "height",
+        "sampling": "height_cells",
+        "instance_seed_order": "height",
+        "first_pass_candidates": 0,
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 100,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 0
+      },
+      "position": [
+        390,
+        195
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Measured depth",
+      "parameters": {
+        "path": "assets/frame113_depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Recorded color",
+      "parameters": {
+        "path": "assets/frame113_color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        205
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "labels",
+      "type": "input.file",
+      "name": "Allowed visible instances",
+      "parameters": {
+        "path": "assets/frame113_target8.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        410
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "picker",
+      "input": "depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "picker",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "picker",
+      "input": "instances"
+    }
+  ]
+}

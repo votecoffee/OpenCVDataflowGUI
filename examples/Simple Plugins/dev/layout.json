@@ -259,7 +259,9 @@
           "check_floor_witness_spread.json",
           "interior_seed_frame167.json",
           "staged_search_early.json",
-          "staged_search_fallback.json"
+          "staged_search_fallback.json",
+          "review_staged_instances.json",
+          "review_obstructed_target.json"
         ]
       }
     ],

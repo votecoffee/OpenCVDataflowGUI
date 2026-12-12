@@ -160,3 +160,22 @@ produce fewer alternatives. In the five matching-floor captures in this
 study, the first-ranked part stayed the same and three first contact
 locations matched exactly. [Study receipt](staged-search-study.json) ·
 [File hashes](staged-search-sha256.json)
+
+## Explain the search result for each part
+
+Set **review_instances** with the registered instance mask connected.
+The camera overlay colors and labels each visible part. Flyaround uses
+the same colors for its measured points. Inspect
+`report.instance_review` for the observed and searchable depth counts,
+the contacts evaluated, and the count for each rejection reason.
+Different reasons can be recorded for the same proposal.
+
+| Capture | Expected outcome |
+| --- | --- |
+| [Frame 167 · Review an early stop](review_staged_instances.json) · [Overlay](assets/instance_review/review_staged_instances.png) | The first pass leaves instances 2 and 3 gray and **Unprobed**, even though each has depth within the search volume. It tries five proposals on instance 4 and marks it **Rejected**. |
+| [Frame 113 · Review an obstructed target](review_obstructed_target.json) · [Overlay](assets/instance_review/review_obstructed_target.png) | The picker holds on target 8. Three proposals report measured sweep collisions, and other proposals report contact support, boundary and tilt problems. |
+
+The same review reports missing depth, depth outside the search range,
+floor holds, unresolved observations and ranking limits. The original
+candidate, contact and clearance reports remain available.
+[Study receipt](instance-review-study.json) · [File hashes](instance-review-sha256.json)

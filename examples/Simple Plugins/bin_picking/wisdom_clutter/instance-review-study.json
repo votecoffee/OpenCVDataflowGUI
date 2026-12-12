@@ -1,0 +1,222 @@
+{
+  "review_staged_instances": {
+    "source_project": "staged_search_early.json",
+    "source_sha256": "9594e6b00cbe074f56f3516b879de4cd96301909f44f2ae41396378e39ed5ad2",
+    "branches": {
+      "full": {
+        "state": "pass",
+        "evaluated": 64,
+        "eligible": 6,
+        "report_sha256": "e800cd684c10d78c8231391a817e73db750fe3f257d878b23525aba5f24b97f7",
+        "instances": [
+          {
+            "instance_id": 1,
+            "label_pixels": 11006,
+            "observed_depth_pixels": 11006,
+            "candidate_count": 17,
+            "eligible_picks": 4,
+            "unknown_candidates": 0,
+            "rejected_candidates": 13,
+            "first_pick_rank": 1,
+            "status": "eligible",
+            "searchable_depth_pixels": 10840,
+            "reasons": [
+              {
+                "code": "overlap_with_higher_ranked",
+                "candidates": 13
+              }
+            ]
+          },
+          {
+            "instance_id": 2,
+            "label_pixels": 36345,
+            "observed_depth_pixels": 36345,
+            "candidate_count": 14,
+            "eligible_picks": 0,
+            "unknown_candidates": 0,
+            "rejected_candidates": 14,
+            "first_pick_rank": null,
+            "status": "rejected",
+            "searchable_depth_pixels": 34335,
+            "reasons": [
+              {
+                "code": "surface_tilt",
+                "candidates": 14
+              }
+            ]
+          },
+          {
+            "instance_id": 3,
+            "label_pixels": 32433,
+            "observed_depth_pixels": 32433,
+            "candidate_count": 14,
+            "eligible_picks": 0,
+            "unknown_candidates": 0,
+            "rejected_candidates": 14,
+            "first_pick_rank": null,
+            "status": "rejected",
+            "searchable_depth_pixels": 7072,
+            "reasons": [
+              {
+                "code": "configured_bin_collision",
+                "candidates": 8
+              },
+              {
+                "code": "instance_boundary",
+                "candidates": 3
+              },
+              {
+                "code": "surface_tilt",
+                "candidates": 2
+              },
+              {
+                "code": "insufficient_contact_support",
+                "candidates": 1
+              }
+            ]
+          },
+          {
+            "instance_id": 4,
+            "label_pixels": 10196,
+            "observed_depth_pixels": 10196,
+            "candidate_count": 19,
+            "eligible_picks": 2,
+            "unknown_candidates": 0,
+            "rejected_candidates": 17,
+            "first_pick_rank": 5,
+            "status": "eligible",
+            "searchable_depth_pixels": 9649,
+            "reasons": [
+              {
+                "code": "surface_tilt",
+                "candidates": 10
+              },
+              {
+                "code": "overlap_with_higher_ranked",
+                "candidates": 5
+              },
+              {
+                "code": "observed_tool_sweep_collision",
+                "candidates": 2
+              }
+            ]
+          }
+        ]
+      },
+      "staged": {
+        "state": "pass",
+        "evaluated": 8,
+        "eligible": 1,
+        "report_sha256": "4c83049615098efd917e4c0ab1c9c2779f925e0ac6114d2b0dab4f64577d71b5",
+        "instances": [
+          {
+            "instance_id": 1,
+            "label_pixels": 11006,
+            "observed_depth_pixels": 11006,
+            "candidate_count": 3,
+            "eligible_picks": 1,
+            "unknown_candidates": 0,
+            "rejected_candidates": 2,
+            "first_pick_rank": 1,
+            "status": "eligible",
+            "searchable_depth_pixels": 10840,
+            "reasons": [
+              {
+                "code": "overlap_with_higher_ranked",
+                "candidates": 2
+              }
+            ]
+          },
+          {
+            "instance_id": 2,
+            "label_pixels": 36345,
+            "observed_depth_pixels": 36345,
+            "candidate_count": 0,
+            "eligible_picks": 0,
+            "unknown_candidates": 0,
+            "rejected_candidates": 0,
+            "first_pick_rank": null,
+            "status": "unprobed",
+            "searchable_depth_pixels": 34335,
+            "reasons": []
+          },
+          {
+            "instance_id": 3,
+            "label_pixels": 32433,
+            "observed_depth_pixels": 32433,
+            "candidate_count": 0,
+            "eligible_picks": 0,
+            "unknown_candidates": 0,
+            "rejected_candidates": 0,
+            "first_pick_rank": null,
+            "status": "unprobed",
+            "searchable_depth_pixels": 7072,
+            "reasons": []
+          },
+          {
+            "instance_id": 4,
+            "label_pixels": 10196,
+            "observed_depth_pixels": 10196,
+            "candidate_count": 5,
+            "eligible_picks": 0,
+            "unknown_candidates": 0,
+            "rejected_candidates": 5,
+            "first_pick_rank": null,
+            "status": "rejected",
+            "searchable_depth_pixels": 9649,
+            "reasons": [
+              {
+                "code": "surface_tilt",
+                "candidates": 5
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "review_obstructed_target": {
+    "source_project": "hold_occluded_target.json",
+    "source_sha256": "b90b465514b1c229a2341771edef7c847349f9eec63a7042ef8e790e7495f1f2",
+    "branches": {
+      "picker": {
+        "state": "fail",
+        "evaluated": 46,
+        "eligible": 0,
+        "report_sha256": "33645e70e54018f46a6539421114b287cb4a5be0526446de3faf6f21799939fc",
+        "instances": [
+          {
+            "instance_id": 8,
+            "label_pixels": 2868,
+            "observed_depth_pixels": 2868,
+            "candidate_count": 46,
+            "eligible_picks": 0,
+            "unknown_candidates": 0,
+            "rejected_candidates": 46,
+            "first_pick_rank": null,
+            "status": "rejected",
+            "searchable_depth_pixels": 2615,
+            "reasons": [
+              {
+                "code": "insufficient_contact_support",
+                "candidates": 24
+              },
+              {
+                "code": "instance_boundary",
+                "candidates": 22
+              },
+              {
+                "code": "surface_tilt",
+                "candidates": 19
+              },
+              {
+                "code": "observed_tool_sweep_collision",
+                "candidates": 3
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
