@@ -617,6 +617,7 @@ def builtin_registry():
     from .affine_features import AffineFeatures
     from .aliked_features import ALIKED_BLOCKS
     from .alpha_composition import AlphaOver
+    from .trimap_matting import TrimapMatting
     from .analysis_tools import ANALYSIS_BLOCKS
     from .animation_blocks import ANIMATION_BLOCKS
     from .animation_replay import PacedAnimationFile
@@ -747,6 +748,7 @@ def builtin_registry():
     from .features import FEATURE_BLOCKS
     from .fiducial_targets import GenerateFiducialTarget
     from .fisheye_calibration import FisheyeCalibration
+    from .durand_tonemap import ToneMapDurand
     from .flat_field_reference import BuildFlatFieldReference
     from .flow_files import SaveFlowFile
     from .flow_refinement import RefineDenseFlow
@@ -974,6 +976,7 @@ def builtin_registry():
     from .thin_plate_spline import RegisterThinPlateSpline
     from .static_saliency import StaticSaliencyMap
     from .motion_saliency import MotionSaliency
+    from .retina_preprocessing import RetinaPreprocessing
     from .motion_history import MotionHistory
     from .rgbd_recording import RecordedRGBD
     from .rgbd_registration import RegisterRGBD
@@ -1073,6 +1076,7 @@ def builtin_registry():
     from .wechat_qr import ReadWeChatQR
     from .workplane import RectifyWorkplane
     from .xphoto_denoising import DctDenoise
+    from .bm3d_denoising import Bm3dDenoise
     from .xphoto_inpainting import ExtendedInpaint
     from .yuv_formats import DecodePackedYuv, RawYuvFile
     from .zxing_reader import ReadZXingBarcode
@@ -1254,8 +1258,10 @@ def builtin_registry():
         RegisterThinPlateSpline,
         StaticSaliencyMap,
         MotionSaliency,
+        RetinaPreprocessing,
         MotionHistory,
         DctDenoise,
+        Bm3dDenoise,
         ExtendedInpaint,
         *PHOTO_FILTER_BLOCKS,
         AlignExposures,
@@ -1266,6 +1272,7 @@ def builtin_registry():
         MergeRobertson,
         MergeMotionHDR,
         ToneMapHDR,
+        ToneMapDurand,
         *SPECTRAL_BLOCKS,
         FourierComponents,
         ReconstructFourierImage,
@@ -1274,6 +1281,7 @@ def builtin_registry():
         *ANALYSIS_BLOCKS,
         BlendWeightMaps,
         AlphaOver,
+        TrimapMatting,
         InterpolateFrames,
         RefineDenseFlow,
         LoadFlowFile,

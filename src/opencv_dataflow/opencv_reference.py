@@ -355,6 +355,8 @@ BINDINGS = {
     "cv.image_pyramid": "pyrDown",
     "cv.in_range": "inRange",
     "cv.dct_denoise": "xphoto.dctDenoising",
+    "cv.bm3d_denoise": "xphoto.bm3dDenoising",
+    "cv.tonemap_durand": "xphoto.createTonemapDurand xphoto.TonemapDurand",
     "cv.extended_inpaint": "xphoto.inpaint",
     "cv.inpaint": "inpaint",
     "cv.insert_channel": "insertChannel",
@@ -581,6 +583,10 @@ BINDINGS = {
     "sequence.motion_history": (
         "motempl.updateMotionHistory motempl.calcMotionGradient "
         "motempl.calcGlobalOrientation motempl.segmentMotion"
+    ),
+    "sequence.retina": (
+        "bioinspired.Retina_create Retina.setupOPLandIPLParvoChannel "
+        "Retina.setupIPLMagnoChannel Retina.getParvoRAW Retina.getMagnoRAW"
     ),
     "sequence.motion_saliency": (
         "saliency.MotionSaliencyBinWangApr2014_create "

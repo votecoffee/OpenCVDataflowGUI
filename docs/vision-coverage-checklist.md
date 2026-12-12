@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 59 | 3 | 40 | 102 | 57.8% |
-| **Overall** | 427 | 3 | 40 | 470 | 90.9% |
+| 4. Selected contrib | 63 | 3 | 36 | 102 | 61.8% |
+| **Overall** | 431 | 3 | 36 | 470 | 91.7% |
 
 <!-- coverage-summary:end -->
 
@@ -672,10 +672,10 @@ fixture or result needed to close the item.
 | S4-57 | Sparse-to-dense flow interpolation | optflow.calcOpticalFlowSparseToDense | Complete | sequence.sparse_to_dense uses native PyrLK and edge-aware interpolation with checked match support. Verified against the combined OpenCV function and measured opposing motion at a known boundary. |
 | S4-58 | PCAFlow and SimpleFlow | optflow.createOptFlow_PCAFlow, optflow.createOptFlow_SimpleFlow, optflow.calcOpticalFlowSF | Complete | sequence.pcaflow uses native factory defaults and sequence.simpleflow exposes the full native parameter list. Both match native flow on the previous-frame grid and verify pixel units against known translation. |
 | S4-59 | Edge-aware interpolation of image matches | ximgproc.EdgeAwareInterpolator | Complete | cv.edge_aware_flow consumes ordered point pairs or query/train match records, optionally with a source-grid edge cost map. Native parity and an analytic motion seam verify displacement and edge preservation. |
-| S4-60 | Image matting from a trimap | alphamat.infoFlow or equivalent | Planned | The pinned Python wheel has no direct binding. Qualify another backend or tested equivalent and recover a soft alpha channel with known opaque, transparent and mixed regions. |
-| S4-61 | Retina-inspired contrast and motion preprocessing | bioinspired.Retina | Planned | Verify image enhancement and motion output on a short exposure-change sequence with reset. |
-| S4-62 | Block-matching 3D denoising of images | xphoto.bm3dDenoising | Planned | Measure denoising and edge retention on seeded noise. Verify that the target build enables the algorithm. |
-| S4-63 | Additional HDR tone mapping | xphoto.createTonemapDurand | Planned | Compare local contrast against baseline tone mapping. Verify that the target build enables the algorithm. |
+| S4-60 | Image matting from a trimap | alphamat.infoFlow or equivalent | Complete | cv.trimap_matting qualifies a closed-form SciPy alternative with exact seed opacity and analytic mixed-edge truth. Native information-flow matting remains unavailable in the pinned wheel. |
+| S4-61 | Retina-inspired contrast and motion preprocessing | bioinspired.Retina | Complete | sequence.retina exposes Parvo detail and Magno motion with native filter settings, per-stream warmup and reset. A lossless replay verifies exposure adaptation, localized motion and source-grid payloads. |
+| S4-62 | Block-matching 3D denoising of images | xphoto.bm3dDenoising | Complete | cv.bm3d_denoise runs portable two-stage collaborative DCT filtering on the stock wheel. An isolated enabled OpenCV 5.0.0 build verifies all native stages with uint8 L2 and uint16 L1. Both backends reduce seeded noise and retain the measured step edge. |
+| S4-63 | Additional HDR tone mapping | xphoto.createTonemapDurand | Complete | cv.tonemap_durand compares shadow, midtone and highlight texture against global linear mapping. The portable backend runs on the stock wheel. An isolated enabled OpenCV 5.0.0 build matches direct native output after clipping. |
 | S4-64 | Frequency-selective detail smoothing | xphoto.oilPainting | Planned | Verify supported encodings and degree of texture suppression on a segmented surface fixture. |
 | S4-65 | Percentile white balance | xphoto.createSimpleWB | Planned | Verify independent channel stretch and clipping behavior with known channel extrema. |
 | S4-66 | Learned white balance | xphoto.createLearningBasedWB | Planned | Verify color correction on independent illuminant fixtures and record the model revision. |

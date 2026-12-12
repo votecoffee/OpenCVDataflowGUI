@@ -86,6 +86,10 @@ and four passes on a textured plate with a cutout.
 [Motion history and direction](<motion_history/README.md>) Measure per-pixel age and timed decay while a part moves first rightward and then downward.
 
 [Edge-aware flow from image matches](<edge_aware_matches/README.md>) Interpolate sparse point pairs and verify opposing displacements across a known seam.
+
+[Retina contrast and motion](<retina_preprocessing/README.md>) Inspect native detail and motion responses to an exposure step and part movement.
+[BM3D denoising](<bm3d_denoising/README.md>) Compare a noisy step edge, the hard-threshold estimate and the Wiener result.
+[Durand HDR tone mapping](<durand_tonemap/README.md>) Compare local and global display mapping on three textured bands with known radiance.
 [PCAFlow and SimpleFlow](<pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.
 [Motion saliency](<motion_saliency/README.md>) Compare native Bin Wang and Retina transient masks during warmup, part motion and exit.

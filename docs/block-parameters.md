@@ -3902,6 +3902,35 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | `alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Pixel grid pairs equal-size images and weights by index across frame IDs. |
 | `zero_weight` | `"keep_a"` | `keep_a`, `zero` When both weights are zero, keep Image A or write zero. |
 
+## BM3D denoising (`cv.bm3d_denoise`)
+
+Image processing / Filters
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `basic` (image, optional).
+
+Input `image` — Grayscale source. Portable supports uint8, uint16, or float in [0, 1].
+
+Input `basic` — Same-depth grayscale estimate required for the Wiener-only stage.
+
+Input `mask` — Limit writes while patch matching uses the full image.
+
+Input `region` — Intersect the source-grid region with the optional write mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `backend` | `"portable"` | `portable`, `opencv` Portable orthonormal DCT or native Haar on an enabled OpenCV build. |
+| `stage` | `"both"` | `both`, `hard_threshold`, `wiener` Run both stages, the hard-threshold estimate, or Wiener with a basic image. |
+| `noise_sigma` | `10.0` | Value must be a finite number between 0 and 255. Noise sigma in 8-bit-equivalent levels. Zero bypasses filtering. |
+| `patch_size` | `8` | Value must be a whole number between 2 and 64. Power-of-two square patch width in pixels. |
+| `search_window` | `19` | Value must be a whole number between 3 and 127. Side of the candidate window in patch positions. |
+| `hard_match` | `2500` | Value must be a whole number between 0 and 65025. First-stage match limit in squared 8-bit-equivalent pixel levels. |
+| `wiener_match` | `400` | Value must be a whole number between 0 and 65025. Second-stage match limit in squared 8-bit-equivalent pixel levels. |
+| `group_size` | `16` | Value must be a whole number between 1 and 64. Maximum similar patches in one group. |
+| `sliding_step` | `3` | Value must be a whole number between 1 and 63. Reference stride in pixels, smaller than the patch. |
+| `beta` | `2.0` | Value must be a finite number between 0 and 16. Kaiser aggregation window parameter. Zero uses uniform patch weights. |
+| `norm` | `"l2"` | `l2`, `l1` L2 is mean squared difference. L1 compares squared mean absolute difference. |
+| `basic_alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Check known coordinate frames or explicitly pair equal pixel grids. |
+
 ## Box blur (`cv.box_blur`)
 
 Image processing / Filtering
@@ -7108,6 +7137,24 @@ Input `windows` — Optional list of tilted windows that replaces the configured
 | `windows` | `[[32, 0, 16, 16]]` | Each [x, y, width, height] starts at the top integral-grid vertex. Width extends down-right and height extends down-left at 45 degrees. |
 | `include_alpha` | `false` | Measure alpha as its own channel on four-channel input. |
 
+## Tone map HDR (Durand) (`cv.tonemap_durand`)
+
+Image processing / Exposure stacks
+
+Inputs: `image` (image).
+
+Input `image` — Nonnegative float32 gray, BGR or RGB radiance for the whole frame.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `backend` | `"portable"` | `portable`, `opencv` Portable log-bilateral mapping, or Durand from an enabled OpenCV contrib build. |
+| `contrast` | `4.0` | Value must be a finite number between 0.1 and 20. Base contrast limit in stops for portable. Target natural-log span for OpenCV. |
+| `saturation` | `1.0` | Value must be a finite number between 0.01 and 5. Exponent applied to channel-to-luminance ratios. One preserves the ratios. |
+| `sigma_color` | `2.0` | Value must be a finite number between 0.01 and 16. Bilateral range sigma. Stops for portable, natural-log units for OpenCV. |
+| `sigma_space` | `2.0` | Value must be a finite number between 0.1 and 16. Bilateral spatial sigma in pixels. |
+| `gamma` | `1.0` | Value must be a finite number between 0.1 and 8. Display gamma. Values above one brighten midtones. |
+| `output_depth` | `"uint8"` | `uint8`, `float32` 8-bit display image or float32 display samples in [0, 1]. |
+
 ## Tone map HDR (`cv.tonemap_hdr`)
 
 Image processing / Exposure stacks
@@ -7169,6 +7216,28 @@ Inputs: `image` (image).
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `diagonal` | `"main"` | `main`, `anti` Main swaps X and Y. Anti swaps axes and reverses both output directions. |
+
+## Trimap alpha matting (`cv.trimap_matting`)
+
+Image processing / Segmentation
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `trimap` (image).
+
+Input `image` — Gray or RGB/BGR composite, including alpha-tagged images.
+
+Input `trimap` — Matching uint8 gray raster. 0 is background, 255 is foreground, others unknown.
+
+Input `mask` — Limit published alpha; the solve retains all trimap constraints.
+
+Input `region` — Intersect a source-grid region with the optional output mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `trimap_alignment` | `"pixel_grid"` | `pixel_grid`, `same_frame` Use matching rasters or also check known spatial frame identities. |
+| `window_radius` | `1` | Value must be a whole number between 1 and 3. Radius of each local color model. Default gives 3 × 3 windows. |
+| `color_regularization` | `1e-07` | Value must be a finite number between 1e-10 and 0.1. Diagonal regularization of the normalized color scatter matrix. |
+| `solver_tolerance` | `1e-07` | Value must be a finite number between 1e-10 and 0.001. Relative residual tolerance for the conjugate-gradient solve. |
+| `max_iterations` | `1000` | Value must be a whole number between 1 and 5000. Maximum iterations before the block reports lack of convergence. |
 
 ## Unsharp mask (`cv.unsharp`)
 
@@ -16087,6 +16156,52 @@ Input `region` — Optional target-grid region intersected with mask.
 | `mix` | `1.0` | Value must be a finite number between 0.001 and 1. Convex mix of restored detail and original target; one uses the accepted donor result. |
 | `minimum_restored_fraction` | `0.0` | Value must be a finite number between 0 and 1. Required restored fraction of selected, originally supported target pixels. |
 | `no_neighbor` | `"pass_through"` | `pass_through`, `fail` Pass through unchanged when no pixels qualify, or report an inspection failure. |
+
+## Retina contrast and motion (`sequence.retina`)
+
+Sequence / Temporal preprocessing
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reset` (data, optional), `stream` (data, optional).
+
+Input `image` — Consecutive color or grayscale frames on one camera grid.
+
+Input `mask` — Limit published pixels while the model adapts to the full frame.
+
+Input `region` — Intersect the source-grid region with the optional mask.
+
+Input `reset` — Recreate the native model for the current stream.
+
+Input `stream` — Optional stream ID for independent temporal models.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `warmup` | `6` | Value must be a whole number between 1 and 10000. Minimum eligible activations before primary data outputs are emitted. |
+| `max_streams` | `4` | Value must be a whole number between 1 and 64. |
+| `max_bytes_mb` | `256.0` | Value must be a finite number between 0.01 and 4096. Budget for estimated retained Retina models across streams. |
+| `overflow` | `"error"` | `error`, `evict_oldest` |
+| `context_change` | `"reset"` | `reset`, `separate` Reset a source on recipe/grid/settings change, or cache separate contexts. |
+| `max_gap_ms` | `0.0` | Value must be a finite number at least 0. Reset after this ingress gap; zero keeps state across pauses. |
+| `channels` | `"both"` | `both`, `detail`, `motion` Publish detail (Parvo), motion (Magno), or both. |
+| `color_mode` | `"auto"` | `auto`, `gray`, `color` Follow the source layout or force grayscale or color detail. |
+| `color_sampling` | `"bayer"` | `bayer`, `diagonal`, `random` Native color mosaic. A random mosaic varies between model instances. |
+| `normalize_detail` | `true` | Apply native per-frame scaling to the detail response. |
+| `normalize_motion` | `false` | Apply per-frame scaling. Turn off to compare magnitudes over time. |
+| `saturate_colors` | `false` | Enable the native color saturation adjustment. |
+| `color_saturation` | `4.0` | Value must be a finite number between 0.01 and 32. Strength of the optional native color saturation. |
+| `photoreceptor_sensitivity` | `0.75` | Value must be a finite number between 0 and 1. Compression strength for local light adaptation. |
+| `photoreceptor_time` | `0.9` | Value must be a finite number between 0 and 128. Photoreceptor temporal smoothing, in frames. |
+| `photoreceptor_space` | `0.53` | Value must be a finite number between 0.01 and 256. Photoreceptor spatial smoothing, in pixels. |
+| `horizontal_gain` | `0.01` | Value must be a finite number between 0 and 1. Amount of broad luminance retained in the detail channel. |
+| `horizontal_time` | `0.5` | Value must be a finite number between 0 and 128. Horizontal-cell temporal smoothing, in frames. |
+| `horizontal_space` | `7.0` | Value must be a finite number between 0.01 and 256. Horizontal-cell spatial smoothing, in pixels. |
+| `detail_sensitivity` | `0.75` | Value must be a finite number between 0 and 1. Local contrast compression in the detail channel. |
+| `parasol_gain` | `0.0` | Value must be a finite number between 0 and 1. Gain of the parasol-cell local adaptation filter. |
+| `parasol_time` | `0.0` | Value must be a finite number between 0 and 128. Parasol-cell temporal smoothing, in frames. |
+| `parasol_space` | `7.0` | Value must be a finite number between 0.01 and 256. Parasol-cell spatial smoothing, in pixels. |
+| `amacrine_time` | `2.0` | Value must be a finite number between 0.01 and 128. Motion high-pass time constant, in frames. |
+| `motion_sensitivity` | `0.95` | Value must be a finite number between 0 and 1. Local contrast compression in the motion channel. |
+| `motion_integration_time` | `0.0` | Value must be a finite number between 0 and 128. Local motion averaging time, in frames. |
+| `motion_integration_space` | `7.0` | Value must be a finite number between 0.01 and 256. Local motion averaging radius, in pixels. |
 
 ## SimpleFlow optical flow (`sequence.simpleflow`)
 

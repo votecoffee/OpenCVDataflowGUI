@@ -311,6 +311,11 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 [Motion history and direction](<../examples/opencv tools/motion_history/README.md>) Measure per-pixel age and timed decay while a part moves first rightward and then downward.
 
 [Edge-aware flow from image matches](<../examples/opencv tools/edge_aware_matches/README.md>) Interpolate sparse point pairs and verify opposing displacements across a known seam.
+
+[Trimap alpha matting](<../examples/custom tools/trimap_matting/README.md>) Recover soft opacity from foreground and background seeds and compare against analytic truth.
+[Retina contrast and motion](<../examples/opencv tools/retina_preprocessing/README.md>) Inspect native detail and motion responses to an exposure step and part movement.
+[BM3D denoising](<../examples/opencv tools/bm3d_denoising/README.md>) Compare a noisy step edge, the hard-threshold estimate and the Wiener result.
+[Durand HDR tone mapping](<../examples/opencv tools/durand_tonemap/README.md>) Compare local and global display mapping on three textured bands with known radiance.
 [PCAFlow and SimpleFlow](<../examples/opencv tools/pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<../examples/opencv tools/sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.
 [Motion saliency](<../examples/opencv tools/motion_saliency/README.md>) Compare native Bin Wang and Retina transient masks during warmup, part motion and exit.

@@ -371,6 +371,9 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Adaptive foreground models](<opencv tools/adaptive_foreground_models/README.md>) | Compare MOG, GMG and CNT on the same empty-conveyor clip, including warmup and each model's recovery. |
 | [Motion history and direction](<opencv tools/motion_history/README.md>) | Measure per-pixel age and timed decay while a part moves first rightward and then downward. |
 | [Edge-aware flow from image matches](<opencv tools/edge_aware_matches/README.md>) | Interpolate sparse point pairs and verify opposing displacements across a known seam. |
+| [Retina contrast and motion](<opencv tools/retina_preprocessing/README.md>) | Inspect native detail and motion responses to an exposure step and part movement. |
+| [BM3D denoising](<opencv tools/bm3d_denoising/README.md>) | Compare a noisy step edge, the hard-threshold estimate and the Wiener result. |
+| [Durand HDR tone mapping](<opencv tools/durand_tonemap/README.md>) | Compare local and global display mapping on three textured bands with known radiance. |
 | [PCAFlow and SimpleFlow](<opencv tools/pca_simple_flow/README.md>) | Compare pixel displacement and round-trip agreement on a known image translation. |
 | [Sparse-to-dense optical flow](<opencv tools/sparse_to_dense_flow/README.md>) | Compare grid spacing and smoothing at a known boundary between opposing motions. |
 | [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |
@@ -606,6 +609,7 @@ Project-defined inspection algorithms, region/metrology tools and integrations w
 | Example | Demonstrates |
 | --- | --- |
 | [Adaptive background correction](<custom tools/adaptive_background/README.md>) | Flatten a lighting gradient so a fixed threshold finds a dark defect. |
+| [Trimap alpha matting](<custom tools/trimap_matting/README.md>) | Recover soft opacity from foreground and background seeds and compare against analytic truth. |
 | [L0 image smoothing](<custom tools/l0_smoothing/README.md>) | Compare SciPy and OpenCV DCT on a 16-bit step and narrow stripe. |
 | [Annoy nearest neighbors](<custom tools/annoy_search/README.md>) | Turn synthetic image colors into an ONNX embedding and rank three labeled reference vectors with an Annoy index. |
 | [Build flat-field references](<custom tools/flat_field_reference/README.md>) | Estimate bright/dark maps from repeated captures, compare mean/median handling and verify a held-out color image. |
