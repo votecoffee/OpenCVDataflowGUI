@@ -1,0 +1,330 @@
+{
+  "schema": "opencv.bin_picking_scene/v1",
+  "units": "m",
+  "world": "opencv_bin_picking",
+  "world_frame": "world",
+  "robot_model": "ur",
+  "tcp": "gripper_tcp",
+  "group": "ur_manipulator",
+  "static_boxes": [
+    {
+      "id": "table_top",
+      "size": [
+        0.5,
+        0.94,
+        0.03
+      ],
+      "pose": [
+        0.51,
+        0.15,
+        0.185,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bin_floor",
+      "size": [
+        0.24,
+        0.48,
+        0.01
+      ],
+      "pose": [
+        0.45,
+        0,
+        0.195,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bin_x_min",
+      "size": [
+        0.01,
+        0.48,
+        0.1
+      ],
+      "pose": [
+        0.325,
+        0,
+        0.25,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bin_x_max",
+      "size": [
+        0.01,
+        0.48,
+        0.1
+      ],
+      "pose": [
+        0.575,
+        0,
+        0.25,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bin_y_min",
+      "size": [
+        0.24,
+        0.01,
+        0.1
+      ],
+      "pose": [
+        0.45,
+        -0.245,
+        0.25,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bin_y_max",
+      "size": [
+        0.24,
+        0.01,
+        0.1
+      ],
+      "pose": [
+        0.45,
+        0.245,
+        0.25,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "part_01",
+      "size": [
+        0.04,
+        0.04,
+        0.046
+      ],
+      "pose": [
+        0.3810359950823282,
+        -0.1549620364384983,
+        0.2229999977918219,
+        7.541961222212734e-08,
+        -1.0356085411444838e-07,
+        0.28964283446581696
+      ],
+      "mass": 0.05,
+      "mesh": {
+        "visual": "assets/tless13.stl",
+        "collision": "assets/tless13_convex.stl",
+        "visual_sha256": "bae5510eed578f2f56c29c18f204a9b7ffbc6b4e62eaf2686b53b129e5dd1c85",
+        "collision_sha256": "356e35a355af2fe6aaa21ab47592620109fe5a3ce151945680f3ead53ddf339a"
+      },
+      "axial_grasp": {
+        "yaw_symmetry": "continuous_z",
+        "jaw_width_m": 0.04,
+        "tcp_above_center_m": 0.018
+      },
+      "dataset": {
+        "name": "T-LESS",
+        "obj_id": 13,
+        "license": "CC-BY-4.0",
+        "model_revision": "5fd309a04476a842d93abfb584fba9ee7caecdf1"
+      }
+    },
+    {
+      "id": "part_02",
+      "size": [
+        0.04,
+        0.04,
+        0.046
+      ],
+      "pose": [
+        0.44970880342968683,
+        0.3603886829432594,
+        0.22299999553887445,
+        1.5084930682363051e-07,
+        -2.071157814143021e-07,
+        -0.4759422636444295
+      ],
+      "mass": 0.05,
+      "mesh": {
+        "visual": "assets/tless13.stl",
+        "collision": "assets/tless13_convex.stl",
+        "visual_sha256": "bae5510eed578f2f56c29c18f204a9b7ffbc6b4e62eaf2686b53b129e5dd1c85",
+        "collision_sha256": "356e35a355af2fe6aaa21ab47592620109fe5a3ce151945680f3ead53ddf339a"
+      },
+      "axial_grasp": {
+        "yaw_symmetry": "continuous_z",
+        "jaw_width_m": 0.04,
+        "tcp_above_center_m": 0.018
+      },
+      "dataset": {
+        "name": "T-LESS",
+        "obj_id": 13,
+        "license": "CC-BY-4.0",
+        "model_revision": "5fd309a04476a842d93abfb584fba9ee7caecdf1"
+      }
+    },
+    {
+      "id": "part_03",
+      "size": [
+        0.04,
+        0.04,
+        0.046
+      ],
+      "pose": [
+        0.3499340100533043,
+        0.5000028107948669,
+        0.22299999700035958,
+        1.1728805837663003e-07,
+        -1.3155324407598812e-07,
+        -1.1465990077390285
+      ],
+      "mass": 0.05,
+      "mesh": {
+        "visual": "assets/tless13.stl",
+        "collision": "assets/tless13_convex.stl",
+        "visual_sha256": "bae5510eed578f2f56c29c18f204a9b7ffbc6b4e62eaf2686b53b129e5dd1c85",
+        "collision_sha256": "356e35a355af2fe6aaa21ab47592620109fe5a3ce151945680f3ead53ddf339a"
+      },
+      "axial_grasp": {
+        "yaw_symmetry": "continuous_z",
+        "jaw_width_m": 0.04,
+        "tcp_above_center_m": 0.018
+      },
+      "dataset": {
+        "name": "T-LESS",
+        "obj_id": 13,
+        "license": "CC-BY-4.0",
+        "model_revision": "5fd309a04476a842d93abfb584fba9ee7caecdf1"
+      }
+    },
+    {
+      "id": "part_04",
+      "size": [
+        0.04,
+        0.04,
+        0.046
+      ],
+      "pose": [
+        0.3498775218218913,
+        0.3598044745982113,
+        0.22299999699961848,
+        1.1764516202883435e-07,
+        -1.3132446086139282e-07,
+        -0.32988474654916855
+      ],
+      "mass": 0.05,
+      "mesh": {
+        "visual": "assets/tless13.stl",
+        "collision": "assets/tless13_convex.stl",
+        "visual_sha256": "bae5510eed578f2f56c29c18f204a9b7ffbc6b4e62eaf2686b53b129e5dd1c85",
+        "collision_sha256": "356e35a355af2fe6aaa21ab47592620109fe5a3ce151945680f3ead53ddf339a"
+      },
+      "axial_grasp": {
+        "yaw_symmetry": "continuous_z",
+        "jaw_width_m": 0.04,
+        "tcp_above_center_m": 0.018
+      },
+      "dataset": {
+        "name": "T-LESS",
+        "obj_id": 13,
+        "license": "CC-BY-4.0",
+        "model_revision": "5fd309a04476a842d93abfb584fba9ee7caecdf1"
+      }
+    },
+    {
+      "id": "part_05",
+      "size": [
+        0.04,
+        0.04,
+        0.046
+      ],
+      "pose": [
+        0.4499742884557025,
+        0.498870702215576,
+        0.2229999970020198,
+        1.1716174722065098e-07,
+        -1.3160983902693602e-07,
+        0.47295165899990743
+      ],
+      "mass": 0.05,
+      "mesh": {
+        "visual": "assets/tless13.stl",
+        "collision": "assets/tless13_convex.stl",
+        "visual_sha256": "bae5510eed578f2f56c29c18f204a9b7ffbc6b4e62eaf2686b53b129e5dd1c85",
+        "collision_sha256": "356e35a355af2fe6aaa21ab47592620109fe5a3ce151945680f3ead53ddf339a"
+      },
+      "axial_grasp": {
+        "yaw_symmetry": "continuous_z",
+        "jaw_width_m": 0.04,
+        "tcp_above_center_m": 0.018
+      },
+      "dataset": {
+        "name": "T-LESS",
+        "obj_id": 13,
+        "license": "CC-BY-4.0",
+        "model_revision": "5fd309a04476a842d93abfb584fba9ee7caecdf1"
+      }
+    },
+    {
+      "id": "part_06",
+      "size": [
+        0.04,
+        0.04,
+        0.046
+      ],
+      "pose": [
+        0.5500726971564296,
+        0.3591350757165915,
+        0.22299999553887423,
+        1.5084975751866736e-07,
+        -2.0711546788731994e-07,
+        0.4921946414184232
+      ],
+      "mass": 0.05,
+      "mesh": {
+        "visual": "assets/tless13.stl",
+        "collision": "assets/tless13_convex.stl",
+        "visual_sha256": "bae5510eed578f2f56c29c18f204a9b7ffbc6b4e62eaf2686b53b129e5dd1c85",
+        "collision_sha256": "356e35a355af2fe6aaa21ab47592620109fe5a3ce151945680f3ead53ddf339a"
+      },
+      "axial_grasp": {
+        "yaw_symmetry": "continuous_z",
+        "jaw_width_m": 0.04,
+        "tcp_above_center_m": 0.018
+      },
+      "dataset": {
+        "name": "T-LESS",
+        "obj_id": 13,
+        "license": "CC-BY-4.0",
+        "model_revision": "5fd309a04476a842d93abfb584fba9ee7caecdf1"
+      }
+    }
+  ],
+  "camera": {
+    "pose": [
+      0.45,
+      0,
+      1.25,
+      0,
+      1.5707963267948966,
+      0
+    ],
+    "width": 960,
+    "height": 720,
+    "horizontal_fov": 1.2,
+    "near": 0.05,
+    "far": 3.0,
+    "rate_hz": 15,
+    "optical_frame": "opencv_fixture_camera_optical_frame"
+  }
+}

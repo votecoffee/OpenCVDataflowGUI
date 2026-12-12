@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "review",
+      "type": "input.sim_pick_review",
+      "name": "Recorded wall-aligned pick",
+      "documentation": "Review the incomplete first preview and the cleared grasp with the jaws parallel to the wall. The same part is picked and released.",
+      "parameters": {
+        "archive_directory": "assets/wall-aligned-yaw/run",
+        "cell": 1
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "outcome",
+        "before",
+        "after",
+        "graphics",
+        "motion",
+        "motion_summary",
+        "approach_lift_review",
+        "approach_lift",
+        "motion_review",
+        "motion_review_image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "motion"
+    },
+    {
+      "id": "clearance",
+      "type": "input.file",
+      "name": "Gripper and wall at the target",
+      "parameters": {
+        "path": "assets/wall-aligned-yaw/wall-clearance.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        430,
+        10
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "camera",
+      "type": "input.file",
+      "name": "Independent final camera",
+      "parameters": {
+        "path": "assets/wall-aligned-yaw/final-camera.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        430,
+        275
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": []
+}

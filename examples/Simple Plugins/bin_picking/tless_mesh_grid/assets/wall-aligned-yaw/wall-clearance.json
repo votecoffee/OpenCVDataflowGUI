@@ -1,0 +1,78 @@
+{
+  "protocol": "Rigid-box separating-axis comparison at the archived commanded TCP pose",
+  "scope": "gripper base versus nearest bin wall at the approach endpoint",
+  "wall_id": "bin_x_min",
+  "wall_face_x_m": 0.33,
+  "wall_top_m": 0.3,
+  "gripper_base_dimensions_m": [
+    0.11,
+    0.06,
+    0.045
+  ],
+  "comparisons": [
+    {
+      "label": "Original yaw",
+      "yaw_deg": 44.87204228686957,
+      "body_xy_corners_m": [
+        [
+          0.3218446510320802,
+          -0.17147686321974384
+        ],
+        [
+          0.3997999115297378,
+          -0.09386901979691484
+        ],
+        [
+          0.4421314624876445,
+          -0.13639007097745534
+        ],
+        [
+          0.3641762019899869,
+          -0.21399791440028434
+        ]
+      ],
+      "tcp_m": [
+        0.38198805675986236,
+        -0.1539334670985996,
+        0.24078440189361572
+      ],
+      "body_x_min_m": 0.3218446510320802,
+      "body_bottom_m": 0.2957844018936157,
+      "separation_axis_gap_m": -0.004215598106384277,
+      "wall_face_x_margin_m": -0.008155348967919807,
+      "wall_body_overlap": true
+    },
+    {
+      "label": "Wall-aligned yaw",
+      "yaw_deg": 89.99999999999999,
+      "body_xy_corners_m": [
+        [
+          0.35198805675986233,
+          -0.20893346709859958
+        ],
+        [
+          0.3519880567598624,
+          -0.09893346709859958
+        ],
+        [
+          0.4119880567598624,
+          -0.0989334670985996
+        ],
+        [
+          0.41198805675986233,
+          -0.2089334670985996
+        ]
+      ],
+      "tcp_m": [
+        0.38198805675986236,
+        -0.1539334670985996,
+        0.24078440189361572
+      ],
+      "body_x_min_m": 0.35198805675986233,
+      "body_bottom_m": 0.2957844018936157,
+      "separation_axis_gap_m": 0.021988056759862318,
+      "wall_face_x_margin_m": 0.021988056759862318,
+      "wall_body_overlap": false
+    }
+  ]
+}

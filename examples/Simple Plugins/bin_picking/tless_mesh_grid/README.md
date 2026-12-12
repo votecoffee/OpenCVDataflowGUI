@@ -66,6 +66,28 @@ T-LESS provides pose ground truth; it supplies no ground-truth grasps.
 
 ## Native results
 
+### Turn the jaws parallel to the bin wall
+
+The [wall-aligned yaw project](wall_aligned_yaw_project.json) targets the last
+round T-LESS part beside the bin wall. Its [scene](scene_wall_aligned_yaw.json)
+recreates the recorded final-cell part arrangement. **Try wall-aligned yaw**
+uses one ranked trial to turn the jaws parallel to the wall after the first
+approach is rejected and the trial state is restored. The saved project
+runs disabled.
+
+In the [native one-pick review](wall_aligned_yaw_review.json), the original
+**44.9°** yaw reached **96.4%** in the approach preview. The **90.0°** yaw
+reached **100%** with 44 sampled validity checks before any arm movement.
+Both trials used the same measured pick position and jaw opening. The part
+was released within **0.957 mm** of its grid target. **Flyaround** shows
+the executed path, and the Motion summary identifies both trials.
+
+The [gripper-to-wall comparison](assets/wall-aligned-yaw/wall-clearance.png)
+shows the commanded endpoint geometry. In the archived hold, the original
+body footprint extends **8.2 mm** over the inside wall. The wall-aligned
+footprint has **22.0 mm** of lateral clearance for the gripper body.
+[Native receipt](assets/wall-aligned-yaw/wall-yaw-acceptance.json).
+
 ### Separate merged surfaces by height
 
 [The shifted height-band project](shifted_height_band_project.json) inspects

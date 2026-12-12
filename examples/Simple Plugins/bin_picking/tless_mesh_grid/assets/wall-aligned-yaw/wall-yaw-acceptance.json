@@ -1,0 +1,31 @@
+{
+  "package": "0.1.0.dev57",
+  "backend": "0.1.4",
+  "simulation_only": true,
+  "source": "Last-part layout recreated from final-cell measured simulator poses",
+  "fixture_sha256": "9da9ca9767428011d111857e048daafdf7703c08952ad28b20263ed715644c86",
+  "source_capture_id": "35434475-5344-4e46-b411-5a34f7bda1e7",
+  "placed": {
+    "cell": 1,
+    "object_id": "part_01",
+    "final_xyz_m": [
+      0.5500028065093377,
+      0.5009567985077646,
+      0.22299999553887423
+    ],
+    "distance_m": 0.0009568026238337847
+  },
+  "initial_preview_fraction": 0.9642857142857143,
+  "final_preview_fraction": 1.0,
+  "yaw_degrees": 89.99999999999999,
+  "first_yaw_degrees": 44.87204228686957,
+  "same_camera_measured_target": true,
+  "scope_restored_before_retry": true,
+  "preview_sampled_states": 44,
+  "arm_actions": 7,
+  "all_arm_moves_after_accepted_preview": true,
+  "observed_released": true,
+  "remaining_bin_candidates": 0,
+  "before_source_depth_sha256": "69a1e8bd50a3530d4dc4cdcfc8c1ee5d0d3a2740319916ff3e7abc28a69533c5",
+  "raw_outcome_sha256": "ded3ca331d8a3a8e518ce43c414c6250715d77a0494d61e01efc25b82fb3036e"
+}

@@ -88,7 +88,7 @@
   "prepare_scene.py": "df45c507a9703a9e301d8f00e70eece0f03edecb15ef285a2c2a76287be3c961",
   "project.json": "20988851a81fa3d9e8d7733a5160fad001209e1b5a51682048287abbfa393307",
   "provenance.json": "8a15344c9d702feef1ed63b44d036e7b8ae0cc71b6804b1e04619b17ada8d64c",
-  "README.md": "31e5383c95293dcd3ee38b99456f4f163828903446c4668760c0d1476d28d639",
+  "README.md": "1a784fe23f4311586402f45aa242e1850e2cbb43d2452303c719e710d67edc30",
   "rectangle-baseline-held.json": "ea913bcee63f3dcb63df4547b72b04c461d1ef0addeb63ed06b4741118b0f5ce",
   "review.json": "89d5e1163c41918ff67bb999f7891c39d76c5ab9eee0f93144bb259e25ec68a5",
   "scene.json": "a3e3809132b7986d698812da011c010bf00c537aae3613ab7a073e58cc03ea76",
@@ -207,5 +207,16 @@
   "assets/shifted-height-band-native/run/cell-05/outcome.json": "dcb7daea6fbe04baff78698e7f0e1c2906a29bca49bea349ecff17952edddec6",
   "assets/shifted-height-band-native/run/cell-06/before-overlay.png": "86ef188b393280919216e15a1a5e1be44166a51a81da52caef2aff7ef917a168",
   "assets/shifted-height-band-native/run/cell-06/motion-cloud.npz": "f551ddacdedea02285ac047c6988fd548bb07243aafa9fd88ac5813d22b19023",
-  "assets/shifted-height-band-native/run/cell-06/outcome.json": "8beddc3a46399a7be6022b8c5fddb21442e3001934970ed7902c17db2305b4b3"
+  "assets/shifted-height-band-native/run/cell-06/outcome.json": "8beddc3a46399a7be6022b8c5fddb21442e3001934970ed7902c17db2305b4b3",
+  "wall_aligned_yaw_project.json": "9a5a31735093543a446127ebd95ea95c97cc1c6edc8deb691351aa926db8a24f",
+  "wall_aligned_yaw_review.json": "e885cf8018a30f3dfb989907bece707a3f83d86ff03bcb4ccc11867c1ff8e5c9",
+  "scene_wall_aligned_yaw.json": "abbca102c52d86b455e1d1cfcb53c901dbdbb97bd9e7f2f65273c5c1aa3fefb5",
+  "assets/wall-aligned-yaw/final-camera.png": "d60edd04b1dc79693de5e7087a78cad90bb35d433753cbf71076d6b8eccc3b1f",
+  "assets/wall-aligned-yaw/run/cell-01/after-overlay.png": "e23e7b4c6c2e0a60188f59896b29b2a7324134f1d89c836192acefca66c63f96",
+  "assets/wall-aligned-yaw/run/cell-01/before-overlay.png": "ffbaacefdae9f57ebd112c144b07248e463002e5fee53aac125059c8414afac3",
+  "assets/wall-aligned-yaw/run/cell-01/motion-cloud.npz": "8c680ce430b2b987fd4c1142366e81eb20062f5e8cf25e7bd6fcf49ee9ada41a",
+  "assets/wall-aligned-yaw/run/cell-01/outcome.json": "f6f7a0ef1a21bcb7f6c45036137504dc816dcefad482efd10d56ff162980fc1f",
+  "assets/wall-aligned-yaw/wall-clearance.json": "651525664153e3b39c9e13643e6d0d8bb6af1bc2cc2546d8affca72d9965c37f",
+  "assets/wall-aligned-yaw/wall-clearance.png": "46e12fb8b0533cd759b8e6cb145dfefb9c9aa7f87d56c590be5044d455b51215",
+  "assets/wall-aligned-yaw/wall-yaw-acceptance.json": "dc64c24a33da950fd827c7a80a52de7799d04d3e6391a4a690ecc36c4164a3b3"
 }
