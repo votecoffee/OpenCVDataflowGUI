@@ -6724,6 +6724,49 @@ Inputs: `image` (image).
 | `scale_y` | `1.0` |  |
 | `padding_value` | `0.0` | Letterbox padding in image units, applied to every channel. |
 
+## Interpolate motion with RIC (`cv.ric_flow`)
+
+Image processing / Video processing
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `target` (image), `matches` (data, optional), `source_points` (data, optional), `target_points` (data, optional), `cost_map` (image, optional).
+
+Input `image` — Query/source image. Its edges guide interpolation onto its own pixel grid.
+
+Input `target` — Train/target image on an equal-size grid.
+
+Input `matches` — Descriptor match record with query and train points in corresponding order.
+
+Input `source_points` — An ordered list of source pixel coordinates.
+
+Input `target_points` — The matching list of target pixel coordinates.
+
+Input `cost_map` — Optional source-grid float32 edge costs in [0, 1].
+
+Input `mask` — Limit the published vectors and support on the source grid.
+
+Input `region` — Intersect this source-grid region with the optional mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `neighbors` | `32` | Value must be a whole number between 4 and 256. Native neighbor limit for the match and superpixel graphs. |
+| `alpha` | `0.7` | Value must be a finite number between 0.0001 and 10. Controls how quickly the weight of geodesically distant matches falls off. |
+| `superpixel_mode` | `"slic"` | `slic`, `slico`, `mslic` SLIC variant used to partition the source image. |
+| `superpixel_size` | `15` | Value must be a whole number between 6 and 512. Nominal source superpixel size in pixels. |
+| `superpixel_neighbors` | `150` | Value must be a whole number between 4 and 512. Distinct matches requested per superpixel for model estimation. |
+| `superpixel_ruler` | `15.0` | Value must be a finite number between 0.0001 and 255. Native compactness or smoothness factor for superpixels. |
+| `model_iterations` | `4` | Value must be a whole number between 1 and 12. Number of native model propagation passes. |
+| `refine_models` | `true` | Refit affine models with enough inliers. |
+| `max_flow` | `250.0` | Value must be a finite number between 0.0001 and 8192. If a predicted component exceeds this limit, RIC uses a local translation. |
+| `variational_refinement` | `false` | Refine the field using the source and target images. |
+| `post_smoothing` | `true` | Apply the native fast global smoother to the flow. |
+| `fgs_lambda` | `500.0` | Value must be a finite number between 0 and 100000. Regularization weight for post-smoothing. |
+| `fgs_sigma` | `1.5` | Value must be a finite number between 1e-06 and 255. Sensitivity to guide intensity during post-smoothing. |
+| `support_radius` | `0.0` | Value must be a finite number between 0 and 8192. Limit support to this distance from a source seed in pixels. Zero disables. |
+| `timeout_seconds` | `30.0` | Value must be a finite number between 0.1 and 120. Time budget for the isolated OpenCV worker. |
+| `visual_max_motion` | `10.0` | Value must be a finite number at least 1e-06. Motion in pixels mapped to full brightness in the flow view. |
+| `source_points` | `[]` | Optional ordered [x,y] source coordinates for offline or fixed pairs. |
+| `target_points` | `[]` | Target coordinates in the same order as the configured source points. |
+
 ## Ridge response (`cv.ridge_response`)
 
 Image processing / Filtering
@@ -7525,6 +7568,26 @@ Input `scale` — Optional Rectify workplane scale for this same input grid. The
 | `cross_samples` | `33` | Value must be a positive odd integer between 3 and 513. Odd row count. The middle row is the path and the outer rows are at ±Half width. |
 | `tangent_radius` | `2.0` | Value must be a finite number between 0.25 and 512. Arc-length window radius for estimating the local path direction. For closed paths, use less than half the total length. |
 | `interpolation` | `"linear"` | `nearest`, `linear` Nearest preserves labels and masks. Linear interpolates intensities. |
+
+## Variance-adaptive edge smoothing (`cv.variance_adaptive_smoothing`)
+
+Image processing / Filters
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — 8-bit grayscale or RGB/BGR(A). Straight alpha and the input encoding are preserved.
+
+Input `mask` — Select output pixels to replace. Neighborhood estimates use the full source.
+
+Input `region` — Select output pixels to replace, intersected with the mask.
+
+Selection writes: `image`; outside policy: `preserve` (preserve requires matching channels).
+Neighborhood operations retain full-image context. See [regions](regions.md).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `diameter` | `7` | Value must be a whole number between 3 and 31. Side of the native square neighborhood in pixels. Both raster axes must be larger. |
+| `threshold` | `30.0` | Value must be a finite number between 0 and 442. Maximum mean Euclidean color distance from the window mean, in 8-bit units. Zero copies the input. Raising it admits more varied windows and can blur across an edge. |
 
 ## Warp affine (`cv.warp_affine`)
 
@@ -9216,6 +9279,25 @@ Ticket mode and fixed value are common inspector controls.
 | `focal_length` | `200.0` |  |
 | `baseline_m` | `0.12` |  |
 | `seed` | `3` |  |
+
+## Synthetic background sequence (`input.synthetic_background_sequence`)
+
+Input / Video
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `background_path` | `""` | 8-bit grayscale or BGR PNG, JPEG or BMP. Relative to the project. |
+| `object_path` | `""` | Opaque rectangular foreground image. Same formats as the background. |
+| `amplitude` | `2.0` | Value must be a finite number between 0 and 4096. Native background distortion amplitude in pixels. |
+| `wavelength` | `20.0` | Value must be a finite number between 0.01 and 1e+06. Native background distortion wavelength in pixels. |
+| `wave_speed` | `0.2` | Value must be a finite number between -4096 and 4096. Native wave phase increment per frame. Negative reverses the phase advance. |
+| `object_speed` | `3.0` | Value must be a finite number between 0 and 1024. Foreground motion in pixels per frame. Limited by its available clearance. |
+| `frame_count` | `24` | Value must be a whole number between 1 and 4096. Frames per clip. Total decoded background pixels per clip cannot exceed 128 million. |
+| `fps` | `30.0` | Value must be a finite number between 0.01 and 1000. Nominal rate used for timestamps. Frame production is driven by the program. |
+| `repeat` | `"stop"` | `stop`, `loop` Stop at the end or replay the same native trajectory with new tickets. |
 
 ## Load calibration target observations (`input.target_calibration_observations`)
 

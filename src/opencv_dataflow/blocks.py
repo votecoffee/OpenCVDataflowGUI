@@ -964,6 +964,7 @@ def builtin_registry():
     from .anisotropic_diffusion import AnisotropicDiffusion
     from .fast_bilateral_solver import FastBilateralSolver
     from .weighted_median import WeightedMedianFilter
+    from .variance_smoothing import VarianceAdaptiveSmoothing
     from .restoration import RESTORATION_BLOCKS
     from .l0_smoothing import L0Smoothing
     from .recursive_gradients import DericheGradient, PaillouGradient
@@ -1003,6 +1004,7 @@ def builtin_registry():
     from .deepflow import DeepFlowSequence
     from .dense_rlof import DenseRLOFSequence
     from .edge_aware_flow import EdgeAwareFlow
+    from .ric_flow import RobustCorrespondenceFlow
     from .sparse_to_dense_flow import SparseToDenseSequence
     from .pca_simple_flow import PCAFlowSequence, SimpleFlowSequence
     from .dual_tvl1_flow import DualTVL1Sequence
@@ -1065,6 +1067,7 @@ def builtin_registry():
     from .tsdf_mesh import TSDF_MESH_BLOCKS
     from .uncalibrated_stereo import RectifyUncalibratedStereo
     from .video_buffer import DecodeVideo
+    from .synthetic_background_sequence import SyntheticBackgroundSequence
     from .video_files import VideoFile, WriteVideo
     from .video_time import VideoAtTime
     from .video_timing import VideoTiming
@@ -1111,6 +1114,7 @@ def builtin_registry():
         ImageFile,
         SyntheticPlanarScene,
         VideoFile,
+        SyntheticBackgroundSequence,
         RecordedCapture,
         PacedVideoFile,
         NetworkVideo,
@@ -1258,6 +1262,7 @@ def builtin_registry():
         *RESTORATION_BLOCKS,
         FastBilateralSolver,
         WeightedMedianFilter,
+        VarianceAdaptiveSmoothing,
         AnisotropicDiffusion,
         L0Smoothing,
         DericheGradient,
@@ -1436,6 +1441,7 @@ def builtin_registry():
         DenseRLOFSequence,
         SparseToDenseSequence,
         EdgeAwareFlow,
+        RobustCorrespondenceFlow,
         PCAFlowSequence,
         SimpleFlowSequence,
         *SIMPLEITK_BLOCKS,

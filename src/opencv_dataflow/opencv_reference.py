@@ -333,6 +333,7 @@ BINDINGS = {
         "ximgproc.createAMFilter ximgproc.AdaptiveManifoldFilter.filter ximgproc.dtFilter"
     ),
     "cv.weighted_median_filter": "ximgproc.weightedMedianFilter",
+    "cv.variance_adaptive_smoothing": "ximgproc.edgePreservingFilter",
     "cv.anisotropic_diffusion": "ximgproc.anisotropicDiffusion",
     "cv.deriche_gradient": "ximgproc.GradientDericheX ximgproc.GradientDericheY",
     "cv.structured_edges": (
@@ -591,6 +592,7 @@ BINDINGS = {
     "sequence.deepflow": "optflow.createOptFlow_DeepFlow DenseOpticalFlow.calc",
     "sequence.pcaflow": "optflow.createOptFlow_PCAFlow DenseOpticalFlow.calc",
     "sequence.simpleflow": "optflow.createOptFlow_SimpleFlow optflow.calcOpticalFlowSF",
+    "cv.ric_flow": "ximgproc.createRICInterpolator ximgproc.RICInterpolator.interpolate",
     "sequence.sparse_to_dense": "optflow.calcOpticalFlowSparseToDense calcOpticalFlowPyrLK",
     "cv.edge_aware_flow": (
         "ximgproc.createEdgeAwareInterpolator ximgproc.EdgeAwareInterpolator.interpolate"
@@ -605,6 +607,9 @@ BINDINGS = {
     "sequence.mog_background": "bgsegm.createBackgroundSubtractorMOG BackgroundSubtractor.apply",
     "sequence.gmg_background": "bgsegm.createBackgroundSubtractorGMG BackgroundSubtractor.apply",
     "sequence.cnt_background": "bgsegm.createBackgroundSubtractorCNT BackgroundSubtractor.apply",
+    "input.synthetic_background_sequence": (
+        "bgsegm.createSyntheticSequenceGenerator bgsegm.SyntheticSequenceGenerator.getNextFrame"
+    ),
     "sequence.knn_background": "createBackgroundSubtractorKNN BackgroundSubtractor.apply",
     "sequence.lk_grid_flow": "calcOpticalFlowPyrLK remap",
     "sequence.mog2": "createBackgroundSubtractorMOG2 BackgroundSubtractor.apply",

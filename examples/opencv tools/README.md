@@ -106,6 +106,10 @@ and four passes on a textured plate with a cutout.
 
 [BoostDesc matching](<boost_descriptors/README.md>) Compare BGM, BinBoost and LBGM on a rotated, scaled and relit reference pair.
 [VGG and LUCID texture descriptors](<texture_descriptors/README.md>) Compare VGG float and byte descriptors with LUCID color descriptors on a known shift and relighting.
+
+[Synthetic background sequences](<synthetic_background_sequence/README.md>) Replay 24 ticketed frames and compare thresholded foreground against exact native masks.
+[Robust correspondence interpolation](<ric_correspondences/README.md>) Recover a known motion seam from noisy correspondences and mask unsupported pixels before warping.
+[Variance-adaptive edge smoothing](<variance_smoothing/README.md>) Measure flat-area noise and step contrast against a clean reference and a Gaussian comparison.
 [Tesseract OCR on printed labels](<../Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.
