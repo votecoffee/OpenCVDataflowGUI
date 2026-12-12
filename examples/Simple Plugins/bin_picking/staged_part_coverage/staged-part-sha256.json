@@ -1,0 +1,12 @@
+{
+  "assets/sampling/frame123_color.png": "922ee5a8f969cf759da8f1cc36c81d5818ddcc08c6ebac08fad41e96c89c9ed8",
+  "assets/sampling/frame123_depth.png": "a693acebb3988c027a9965688414116604b1e46b72d9f578c635a66aa697e393",
+  "assets/sampling/frame166_color.png": "25b2f6aa340a3d17d185c51b39f66b5ad9b7673f6b85f48401d2164c4c429178",
+  "assets/sampling/frame166_depth.png": "6230ae45bf2063bd4f87a02d33556e6a2cdf6540cd6a2929b9f05fabde13c452",
+  "assets/sampling/sampling64.sbp": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "assets/staged_parts_frame123.png": "7d2ae0dd880d67edca639a82f9f623b123572a700223176c3398cccf9fd939c7",
+  "assets/staged_parts_frame166.png": "6b5716aa1b30e76d5b52f17b4ad793d4423e4e9b4d4eb7c89e824ee2046f551d",
+  "staged-part-study.json": "5f8fbad42f3d400e8f810b35e85b03bf1c94c947c86999e6e846fde7c4f21f31",
+  "staged_parts_frame123.json": "f97adb0ab654e1045a8eff84edfacbd41c3dc17b75e7ad2dd5992b5700e65329",
+  "staged_parts_frame166.json": "4ab43842c85581ab5e6a8fef640b2dbf61f49c92a3acd5ecb671e03096b388ad"
+}

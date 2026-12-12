@@ -1,0 +1,275 @@
+{
+  "frames": [
+    4,
+    41,
+    84,
+    123,
+    145,
+    166,
+    189,
+    210,
+    231,
+    253,
+    274,
+    295,
+    317,
+    338,
+    359
+  ],
+  "excluded": [
+    104,
+    140,
+    167,
+    180,
+    223,
+    252,
+    300
+  ],
+  "recipe_sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "first_pass": 16,
+  "minimum_parts": 2,
+  "captures": [
+    {
+      "frame": 123,
+      "floor_status": "consistent",
+      "full": {
+        "evaluated": 64,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              321,
+              456
+            ],
+            "component": 4,
+            "publisher": 3,
+            "height_mm": 77.65916636115595
+          },
+          {
+            "rank": 2,
+            "pixel": [
+              514,
+              261
+            ],
+            "component": 2,
+            "publisher": 2,
+            "height_mm": 34.417490130631016
+          },
+          {
+            "rank": 3,
+            "pixel": [
+              426,
+              417
+            ],
+            "component": 3,
+            "publisher": 1,
+            "height_mm": 30.245737245249675
+          },
+          {
+            "rank": 4,
+            "pixel": [
+              332,
+              468
+            ],
+            "component": 4,
+            "publisher": 3,
+            "height_mm": 76.1444005225362
+          },
+          {
+            "rank": 5,
+            "pixel": [
+              309,
+              467
+            ],
+            "component": 4,
+            "publisher": 3,
+            "height_mm": 75.39435838739456
+          },
+          {
+            "rank": 6,
+            "pixel": [
+              343,
+              456
+            ],
+            "component": 4,
+            "publisher": 3,
+            "height_mm": 75.35410993904671
+          },
+          {
+            "rank": 7,
+            "pixel": [
+              448,
+              492
+            ],
+            "component": 3,
+            "publisher": 1,
+            "height_mm": 28.484493534553824
+          }
+        ],
+        "stage": null,
+        "publisher_parts": 3
+      },
+      "any": {
+        "evaluated": 16,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              321,
+              456
+            ],
+            "component": 4,
+            "publisher": 3,
+            "height_mm": 77.65916636115595
+          },
+          {
+            "rank": 2,
+            "pixel": [
+              514,
+              261
+            ],
+            "component": 2,
+            "publisher": 2,
+            "height_mm": 34.417490130631016
+          }
+        ],
+        "stage": {
+          "status": "first_pass_eligible",
+          "requested_first_pass": 16,
+          "first_pass_limit": 16,
+          "first_pass_evaluated": 16,
+          "fallback_evaluated": 0
+        },
+        "publisher_parts": 2
+      },
+      "multiple": {
+        "evaluated": 16,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              321,
+              456
+            ],
+            "component": 4,
+            "publisher": 3,
+            "height_mm": 77.65916636115595
+          },
+          {
+            "rank": 2,
+            "pixel": [
+              514,
+              261
+            ],
+            "component": 2,
+            "publisher": 2,
+            "height_mm": 34.417490130631016
+          }
+        ],
+        "stage": {
+          "status": "first_pass_eligible",
+          "requested_first_pass": 16,
+          "first_pass_limit": 16,
+          "first_pass_evaluated": 16,
+          "fallback_evaluated": 0,
+          "minimum_distinct_instances": 2,
+          "first_pass_distinct_instances": 2,
+          "final_distinct_instances": 2,
+          "distinct_instance_goal_met": true
+        },
+        "publisher_parts": 2
+      }
+    },
+    {
+      "frame": 166,
+      "floor_status": "consistent",
+      "full": {
+        "evaluated": 64,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              534,
+              500
+            ],
+            "component": 5,
+            "publisher": 2,
+            "height_mm": 79.50061488656554
+          },
+          {
+            "rank": 2,
+            "pixel": [
+              429,
+              508
+            ],
+            "component": 4,
+            "publisher": 1,
+            "height_mm": 51.8950719893867
+          }
+        ],
+        "stage": null,
+        "publisher_parts": 2
+      },
+      "any": {
+        "evaluated": 16,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              534,
+              500
+            ],
+            "component": 5,
+            "publisher": 2,
+            "height_mm": 79.50061488656554
+          }
+        ],
+        "stage": {
+          "status": "first_pass_eligible",
+          "requested_first_pass": 16,
+          "first_pass_limit": 16,
+          "first_pass_evaluated": 16,
+          "fallback_evaluated": 0
+        },
+        "publisher_parts": 1
+      },
+      "multiple": {
+        "evaluated": 64,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              534,
+              500
+            ],
+            "component": 5,
+            "publisher": 2,
+            "height_mm": 79.50061488656554
+          },
+          {
+            "rank": 2,
+            "pixel": [
+              429,
+              508
+            ],
+            "component": 4,
+            "publisher": 1,
+            "height_mm": 51.8950719893867
+          }
+        ],
+        "stage": {
+          "status": "fallback_eligible",
+          "requested_first_pass": 16,
+          "first_pass_limit": 16,
+          "first_pass_evaluated": 16,
+          "fallback_evaluated": 48,
+          "minimum_distinct_instances": 2,
+          "first_pass_distinct_instances": 1,
+          "final_distinct_instances": 2,
+          "distinct_instance_goal_met": true
+        },
+        "publisher_parts": 2
+      }
+    }
+  ]
+}

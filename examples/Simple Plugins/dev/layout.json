@@ -282,6 +282,13 @@
           "ranked_alternatives_frame231.json",
           "ranked_alternatives_frame274.json"
         ]
+      },
+      {
+        "folder": "staged_part_coverage",
+        "projects": [
+          "staged_parts_frame123.json",
+          "staged_parts_frame166.json"
+        ]
       }
     ],
     "deflectometry": [

@@ -19,6 +19,9 @@ include the results of the full 15-capture assessment.
 The [WISDOM ranked alternatives](ranked_alternatives/README.md) show how
 **Prefer distinct instances** can offer a different part earlier from
 the same shortlist. Compare the numbered camera overlays and Flyaround.
+The [WISDOM first-pass comparison](staged_part_coverage/README.md)
+shows when asking for two eligible parts stops at the first-pass
+budget and when it continues to find a second part.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the
