@@ -1,0 +1,256 @@
+{
+  "recipe_sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "records": [
+    {
+      "frame": 104,
+      "floor_check": {
+        "status": "outside_tolerance",
+        "marked_pixels": 733703,
+        "usable_returns": 168109,
+        "below_returns": 168108,
+        "within_returns": 1,
+        "above_returns": 0,
+        "agreement": 5.948521494982422e-06,
+        "median_offset_mm": -53.73394222974393,
+        "tolerance_mm": 2.0,
+        "minimum_returns": 10000,
+        "minimum_agreement": 0.5
+      },
+      "proposals": 0,
+      "eligible": 0,
+      "first_pick": null,
+      "without_floor_check": {
+        "proposals": 64,
+        "eligible_instances": [
+          4
+        ],
+        "first_pick": {
+          "instance_id": 4,
+          "height_mm": 21.00879522829934,
+          "pixel": [
+            287,
+            152
+          ],
+          "score": 0.8700885721590228
+        }
+      }
+    },
+    {
+      "frame": 140,
+      "floor_check": {
+        "status": "consistent",
+        "marked_pixels": 749830,
+        "usable_returns": 218605,
+        "below_returns": 0,
+        "within_returns": 181834,
+        "above_returns": 36771,
+        "agreement": 0.8317925024587727,
+        "median_offset_mm": 0.19521971272609034,
+        "tolerance_mm": 2.0,
+        "minimum_returns": 10000,
+        "minimum_agreement": 0.5
+      },
+      "proposals": 64,
+      "eligible": 4,
+      "first_pick": {
+        "instance_id": 1,
+        "height_mm": 75.05651035002096,
+        "pixel": [
+          574,
+          140
+        ],
+        "score": 0.8386632888743757
+      },
+      "without_floor_check": {
+        "proposals": 64,
+        "eligible_instances": [
+          1,
+          2,
+          3
+        ],
+        "first_pick": {
+          "instance_id": 1,
+          "height_mm": 75.05651035002096,
+          "pixel": [
+            574,
+            140
+          ],
+          "score": 0.8386632888743757
+        }
+      }
+    },
+    {
+      "frame": 167,
+      "floor_check": {
+        "status": "consistent",
+        "marked_pixels": 706724,
+        "usable_returns": 200210,
+        "below_returns": 0,
+        "within_returns": 162950,
+        "above_returns": 37260,
+        "agreement": 0.8138954098196893,
+        "median_offset_mm": 0.14598257235949477,
+        "tolerance_mm": 2.0,
+        "minimum_returns": 10000,
+        "minimum_agreement": 0.5
+      },
+      "proposals": 64,
+      "eligible": 4,
+      "first_pick": {
+        "instance_id": 1,
+        "height_mm": 76.33440525480101,
+        "pixel": [
+          332,
+          476
+        ],
+        "score": 0.8815449875749675
+      },
+      "without_floor_check": {
+        "proposals": 64,
+        "eligible_instances": [
+          1
+        ],
+        "first_pick": {
+          "instance_id": 1,
+          "height_mm": 76.33440525480101,
+          "pixel": [
+            332,
+            476
+          ],
+          "score": 0.8815449875749675
+        }
+      }
+    },
+    {
+      "frame": 223,
+      "floor_check": {
+        "status": "consistent",
+        "marked_pixels": 743655,
+        "usable_returns": 212794,
+        "below_returns": 0,
+        "within_returns": 177944,
+        "above_returns": 34850,
+        "agreement": 0.8362265853360528,
+        "median_offset_mm": -0.024066619665925514,
+        "tolerance_mm": 2.0,
+        "minimum_returns": 10000,
+        "minimum_agreement": 0.5
+      },
+      "proposals": 64,
+      "eligible": 5,
+      "first_pick": {
+        "instance_id": 2,
+        "height_mm": 70.84515652183566,
+        "pixel": [
+          645,
+          399
+        ],
+        "score": 0.8865387903618279
+      },
+      "without_floor_check": {
+        "proposals": 64,
+        "eligible_instances": [
+          2
+        ],
+        "first_pick": {
+          "instance_id": 2,
+          "height_mm": 70.84515652183566,
+          "pixel": [
+            645,
+            399
+          ],
+          "score": 0.8865387903618279
+        }
+      }
+    },
+    {
+      "frame": 252,
+      "floor_check": {
+        "status": "consistent",
+        "marked_pixels": 755076,
+        "usable_returns": 222525,
+        "below_returns": 0,
+        "within_returns": 186789,
+        "above_returns": 35736,
+        "agreement": 0.8394068082237951,
+        "median_offset_mm": 0.01687894819186366,
+        "tolerance_mm": 2.0,
+        "minimum_returns": 10000,
+        "minimum_agreement": 0.5
+      },
+      "proposals": 64,
+      "eligible": 5,
+      "first_pick": {
+        "instance_id": 4,
+        "height_mm": 75.08349716665782,
+        "pixel": [
+          628,
+          470
+        ],
+        "score": 0.8402673704744864
+      },
+      "without_floor_check": {
+        "proposals": 64,
+        "eligible_instances": [
+          2,
+          4
+        ],
+        "first_pick": {
+          "instance_id": 4,
+          "height_mm": 75.08349716665782,
+          "pixel": [
+            628,
+            470
+          ],
+          "score": 0.8402673704744864
+        }
+      }
+    },
+    {
+      "frame": 300,
+      "floor_check": {
+        "status": "consistent",
+        "marked_pixels": 756788,
+        "usable_returns": 224761,
+        "below_returns": 0,
+        "within_returns": 186346,
+        "above_returns": 38415,
+        "agreement": 0.8290851170799205,
+        "median_offset_mm": -0.003071795688340004,
+        "tolerance_mm": 2.0,
+        "minimum_returns": 10000,
+        "minimum_agreement": 0.5
+      },
+      "proposals": 64,
+      "eligible": 5,
+      "first_pick": {
+        "instance_id": 5,
+        "height_mm": 72.74917815096394,
+        "pixel": [
+          777,
+          178
+        ],
+        "score": 0.8848837101055468
+      },
+      "without_floor_check": {
+        "proposals": 64,
+        "eligible_instances": [
+          1,
+          3,
+          5
+        ],
+        "first_pick": {
+          "instance_id": 5,
+          "height_mm": 72.74917815096394,
+          "pixel": [
+            777,
+            178
+          ],
+          "score": 0.8848837101055468
+        }
+      }
+    }
+  ],
+  "dataset": "UC Berkeley WISDOM-Real-Full",
+  "original_member_index": "sampling-source-identity.json"
+}

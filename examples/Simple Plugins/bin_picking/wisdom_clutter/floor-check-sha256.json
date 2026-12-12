@@ -1,0 +1,17 @@
+{
+  "assets/floor/frame104_color.png": "3e8fea62070a911902776190c37d9aaf0025cb49ee6a4bb625f51c68673dc257",
+  "assets/floor/frame104_depth.png": "4e747853ce51c981e2d901f1e924a21967927af94e8a57583600ebd0ab40eb6e",
+  "assets/floor/frame104_floor_mask.png": "df04b1111bfb25a4066a6ae6d8ce683de17aab781d501cbd7fcc94961cd1bbe1",
+  "assets/floor/frame104_labels.png": "c95c329ec1f927aeb3effc96fc02ed794cdd56fbdcc372b39fabcec11fd484a8",
+  "assets/floor/frame104_result.png": "3eaf474f9804609e44982ce48afdb093f7ac5a7e0386712e62e223b7d48e1490",
+  "assets/floor/frame140_floor_mask.png": "7707c66394f6cdc72bed3ad49a47e5b27db6167697739490da91b9c1b3d1db09",
+  "assets/floor/frame140_result.png": "9f5552752788f9e1877680d380b777aa540961ea2d589ebef830745abe21803a",
+  "assets/sampling/frame140_color.png": "f90b957d08a83ee84a0e6a6ef60ec81687f69cb264e7d509d61c8d383fec3fc4",
+  "assets/sampling/frame140_depth.png": "50c863ac0dd29ceddbfa21f0a1b955c7b08c6934c8e9e821d86d043864089a4e",
+  "assets/sampling/frame140_labels.png": "9fb042db76813f1118dc30637056bfb24cb402db2e55fa5506bc3edf6b6adcff",
+  "assets/sampling/sampling64.sbp": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "floor-check-study.json": "b84f9764b24b96213ef9da97117aa01e055e480a5feb1c643c0c9b3088d6279a",
+  "hold_floor_disagreement.json": "030aa3e653cbf8bdc4e89ae7954e6e45f938c4c740b1e0a248484d8c4f4a46fd",
+  "pick_with_verified_floor.json": "fe26b534c108036866031c29ffa2d2e22b45e2e89e1dde364ce50f8ea7847a9f",
+  "sampling-source-identity.json": "64960b7b40694189b4eeda5ca7e1f2a828f621e41ed018faa75e1b09ccfd6ea9"
+}

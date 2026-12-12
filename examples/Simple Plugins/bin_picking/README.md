@@ -8,6 +8,8 @@ packed-bin examples to see changes across recaptures, WISDOM to inspect an
 obstructed target and NIST to compare suction tooling on real metal parts.
 The [three-mode WISDOM comparisons](wisdom_clutter/README.md#find-a-high-contact-and-evaluate-more-parts)
 show how the proposal budget affects the first pick and eligible alternatives.
+The [floor-check pair](wisdom_clutter/README.md#check-the-floor-before-proposing-a-pick)
+shows a normal pick and a hold on incompatible measured depth.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the

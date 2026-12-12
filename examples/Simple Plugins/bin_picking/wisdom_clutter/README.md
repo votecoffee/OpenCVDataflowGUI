@@ -71,3 +71,27 @@ found eligible contacts on 10 labeled parts in total. Per-instance sampling
 and height cells found contacts on 9 and 5, respectively. These are
 offline geometric and clearance results against recorded depth.
 [Study receipt](height-then-instances-study.json) · [File hashes](adaptive-sampling-sha256.json)
+
+## Check the floor before proposing a pick
+
+These projects measure first returns marked by **floor_mask** inside the
+taught bin footprint. They require at least 10,000 usable returns and
+at least half within 2 mm of the taught floor. The witness mask uses
+the publisher's background pixels. For a new application, mark likely
+visible floor patches on the current depth grid.
+
+| Project | Expected outcome |
+| --- | --- |
+| [Hold on floor disagreement](hold_floor_disagreement.json) · [Result image](assets/floor/frame104_result.png) | Just one of 168,109 usable returns agrees, and the median offset is −53.7 mm. The block holds at zero evaluated proposals and emits no TCP or pregrasp pose. |
+| [Pick with a verified floor](pick_with_verified_floor.json) · [Result image](assets/floor/frame140_result.png) | 83.2% agree. The original first-ranked instance 1 contact is preserved. |
+
+Run once, then inspect **overlay**, **graphics** (Flyaround) and
+`report.floor_check`. Teal marks returns within tolerance, blue below
+and orange above. The report distinguishes floor disagreement from
+too few usable floor returns. The [six-capture receipt](floor-check-study.json)
+also records the unguarded frame 104 result, which rated a contact on
+instance 4 eligible under the same mismatched teaching.
+[Checked assets](floor-check-sha256.json)
+
+Copy the entire WISDOM example folder for an independent portable replay.
+Save As copies the sealed recipe and keeps the source images linked.

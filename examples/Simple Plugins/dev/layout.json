@@ -253,7 +253,9 @@
           "sampling_frame140.json",
           "sampling_frame300.json",
           "adaptive_sampling_frame140.json",
-          "adaptive_sampling_frame300.json"
+          "adaptive_sampling_frame300.json",
+          "hold_floor_disagreement.json",
+          "pick_with_verified_floor.json"
         ]
       }
     ],
