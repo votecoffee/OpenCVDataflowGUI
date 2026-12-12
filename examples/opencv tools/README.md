@@ -72,6 +72,16 @@ and four passes on a textured plate with a cutout.
 
 [Grid motion match filtering](grid_motion/README.md) Compare unfiltered and GMS-filtered ORB matches and affine fits on an occluded image pair.
 
+[Binary patch descriptors](binary_patch_descriptors/README.md) Compare native LATCH, BEBLID and TEBLID matches on the same transformed ORB keypoints.
+
+[Harris-Laplace interest points](harris_laplace/README.md) Measure corner repeatability and detected scale after doubling an image.
+
+[Shape context contour comparison](shape_context/README.md) Compare a reference silhouette, a mild deformation and a different shape against one limit.
+
+[Ranked Hausdorff contour distance](hausdorff_distance/README.md) Measure known translation and compare full-rank and 90th-percentile response to a tab.
+
+[Thin-plate spline registration](thin_plate_spline/README.md) Warp a deformed plate and inspect independent held-out landmarks and image error.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 

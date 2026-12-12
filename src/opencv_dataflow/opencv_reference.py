@@ -391,6 +391,10 @@ BINDINGS = {
     "cv.tonemap_hdr": "createTonemap createTonemapDrago createTonemapReinhard createTonemapMantiuk",
     "cv.threshold": "threshold",
     "cv.transform_points": "perspectiveTransform",
+    "cv.thin_plate_spline": (
+        "createThinPlateSplineShapeTransformer ShapeTransformer.estimateTransformation "
+        "ShapeTransformer.applyTransformation remap"
+    ),
     "cv.transpose_image": "transpose",
     "cv.unsharp": "GaussianBlur addWeighted",
     "cv.warp_affine": "warpAffine",
@@ -438,6 +442,7 @@ BINDINGS = {
     "inspect.blobs": "connectedComponentsWithStatsWithAlgorithm",
     "inspect.bounding_convex_polygon": "convexHull",
     "inspect.bounding_rotated_rectangle": "minAreaRect boxPoints",
+    "inspect.beblid_descriptor": "xfeatures2d.BEBLID_create",
     "inspect.brief_descriptor": "xfeatures2d.BriefDescriptorExtractor_create",
     "inspect.brisk": "xfeatures2d.BRISK_create",
     "inspect.compare_contours": "matchShapes",
@@ -469,6 +474,10 @@ BINDINGS = {
     "inspect.find_ellipses": "ximgproc.findEllipses",
     "inspect.edge_boxes": "ximgproc.createEdgeBoxes ximgproc.EdgeBoxes.getBoundingBoxes",
     "inspect.fast_hough_lines": "ximgproc.FastHoughTransform ximgproc.HoughPoint2Line",
+    "inspect.harris_laplace": (
+        "xfeatures2d.HarrisLaplaceFeatureDetector_create "
+        "xfeatures2d.HarrisLaplaceFeatureDetector.detect"
+    ),
     "inspect.hough_circles": "HoughCircles HoughCirclesWithAccumulator",
     "inspect.hough_lines": "HoughLinesP",
     "inspect.hough_point_lines": "HoughLinesPointSet",
@@ -478,6 +487,7 @@ BINDINGS = {
     "inspect.freak_descriptor": "xfeatures2d.FREAK_create",
     "inspect.kaze": "xfeatures2d.KAZE_create",
     "inspect.kmeans_image": "kmeans",
+    "inspect.latch_descriptor": "xfeatures2d.LATCH_create",
     "inspect.line_descriptors": (
         "line_descriptor.BinaryDescriptor.createBinaryDescriptor "
         "line_descriptor.BinaryDescriptor.detect line_descriptor.BinaryDescriptor.compute"
@@ -505,6 +515,8 @@ BINDINGS = {
     ),
     "inspect.refine_corners": "cornerSubPix",
     "inspect.sift": "SIFT_create Feature2D.detectAndCompute",
+    "inspect.teblid_descriptor": "xfeatures2d.TEBLID_create",
+    "inspect.shape_context_distance": "createShapeContextDistanceExtractor",
     "inspect.selective_search": "ximgproc.segmentation.createSelectiveSearchSegmentation",
     "inspect.simple_blob_detector": "SimpleBlobDetector.create Feature2D.detect",
     "inspect.thin_mask": "ximgproc.thinning",

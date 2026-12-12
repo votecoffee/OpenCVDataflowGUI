@@ -301,6 +301,11 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 [EdgeBoxes proposals](<../examples/opencv tools/edge_boxes/README.md>) ranks image-space boxes from those responses or Canny and Sobel fields.
 [Binary line descriptors](<../examples/opencv tools/line_descriptors/README.md>) keeps source endpoints with Hamming matches.
 [Grid motion filtering](<../examples/opencv tools/grid_motion/README.md>) retains spatially consistent ORB matches before affine fitting.
+[Binary patch descriptors](<../examples/opencv tools/binary_patch_descriptors/README.md>) Compare native LATCH, BEBLID and TEBLID matches on the same transformed ORB keypoints.
+[Harris-Laplace interest points](<../examples/opencv tools/harris_laplace/README.md>) Measure corner repeatability and detected scale after doubling an image.
+[Shape context contour comparison](<../examples/opencv tools/shape_context/README.md>) Compare a reference silhouette, a mild deformation and a different shape against one limit.
+[Ranked Hausdorff contour distance](<../examples/opencv tools/hausdorff_distance/README.md>) Measure known translation and compare full-rank and 90th-percentile response to a tab.
+[Thin-plate spline registration](<../examples/opencv tools/thin_plate_spline/README.md>) Warp a deformed plate and inspect independent held-out landmarks and image error.
 [Clip line segments](<../examples/custom tools/clip_line_segments/README.md>) trims measured
 lines to image or rectangular region bounds and measures the visible span.
 [Hough circle collections](<../examples/opencv tools/hough_circle_collections/README.md>) expose

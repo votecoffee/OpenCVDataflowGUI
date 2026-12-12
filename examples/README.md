@@ -363,6 +363,11 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [EdgeBoxes object proposals](<opencv tools/edge_boxes/README.md>) | Rank proposals around two known parts and retain high-scoring rectangles for inspection. |
 | [Binary line descriptors](<opencv tools/line_descriptors/README.md>) | Match part edges across known rotation and translation and review both endpoints. |
 | [Grid motion match filtering](<opencv tools/grid_motion/README.md>) | Compare unfiltered and GMS-filtered ORB matches and affine fits on an occluded image pair. |
+| [Binary patch descriptors](<opencv tools/binary_patch_descriptors/README.md>) | Compare native LATCH, BEBLID and TEBLID matches on the same transformed ORB keypoints. |
+| [Harris-Laplace interest points](<opencv tools/harris_laplace/README.md>) | Measure corner repeatability and detected scale after doubling an image. |
+| [Shape context contour comparison](<opencv tools/shape_context/README.md>) | Compare a reference silhouette, a mild deformation and a different shape against one limit. |
+| [Ranked Hausdorff contour distance](<opencv tools/hausdorff_distance/README.md>) | Measure known translation and compare full-rank and 90th-percentile response to a tab. |
+| [Thin-plate spline registration](<opencv tools/thin_plate_spline/README.md>) | Warp a deformed plate and inspect independent held-out landmarks and image error. |
 | [Extended inpainting](<opencv tools/extended_inpainting/README.md>) | Compare frequency and patch repairs of a marked defect on a known periodic surface. |
 | [DCT denoising](<opencv tools/dct_denoising/README.md>) | Compare whole-frame and region-limited noise reduction against a clean target. |
 | [Guided edge-preserving filter](<opencv tools/guided_filter/README.md>) | Smooth a noisy image while preserving its main intensity edge. |

@@ -6982,6 +6982,35 @@ Input `region` — Optional region on the same grid. No mask/region means the fu
 | `high_threshold` | `45.0` | Value must be a finite number between 0 and 65535. Canny high threshold; retain strong edges and suppress weaker texture. |
 | `kernel_size` | `3` | `3`, `5`, `7` Native Sobel/Canny aperture. Threshold sensitivity changes with aperture. |
 
+## Register image (thin-plate spline) (`cv.thin_plate_spline`)
+
+Image processing / Registration
+
+Inputs: `image` (image), `target` (image, optional), `source_points` (data, optional), `target_points` (data, optional), `probe_points` (data, optional), `expected_source_points` (data, optional).
+
+Input `image` — Source grayscale or color image to warp.
+
+Input `target` — Optional target image. Its size and spatial frame define the output grid.
+
+Input `source_points` — 4–64 ordered [x,y] control points in source pixels.
+
+Input `target_points` — Same control pairs in target pixels.
+
+Input `probe_points` — Optional [x,y] locations in target pixels to map with the image sampler.
+
+Input `expected_source_points` — Optional exact source positions of the target probe points.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `source_points` | `[]` | 4–64 ordered points in source pixels. A wired list takes precedence. |
+| `target_points` | `[]` | Corresponding points in target pixels, in the same order as the source. |
+| `probe_points` | `[]` | Up to 256 held-out target locations to map to source pixels. |
+| `expected_source_points` | `[]` | Optional known source locations for measuring probe error. |
+| `regularization` | `0.0` | Value must be a finite number between 0 and 1. Smoothing in normalized coordinates. Zero interpolates controls. |
+| `interpolation` | `"linear"` | `nearest`, `linear`, `cubic`, `lanczos4` |
+| `border` | `"constant"` | `constant`, `replicate`, `reflect`, `reflect_101`, `reflect_edge`, `wrap` |
+| `border_value` | `0` | Constant fill as a scalar or stored-channel values. |
+
 ## Threshold (`cv.threshold`)
 
 Image processing / Segmentation
@@ -9105,6 +9134,25 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `p
 | `maximum_gap` | `-1` | Maximum consecutive scans with missing measurements. -1 disables. |
 | `draw_overlay` | `true` |  |
 
+## BEBLID descriptors (`inspect.beblid_descriptor`)
+
+Inspection / Features
+
+Inputs: `image` (image), `keypoints` (data), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Source intensity image. Descriptor computation uses 8-bit grayscale.
+
+Input `keypoints` — Feature record, keypoint records, or [x, y] rows. Bare points use size 7 and unknown orientation.
+
+Input `mask` — Describe keypoints whose centers are inside the mask.
+
+Input `region` — Describe keypoints whose centers are inside the region and any wired mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `descriptor_bits` | `"512"` | `256`, `512` Select the native 256-bit or 512-bit pattern. |
+| `scale_factor` | `1.0` | Value must be a finite number between 0.01 and 32. Scale the patch relative to the keypoint's size. Use 1 for ORB, 6.75 for SIFT, 6.25 for KAZE, or 5 for FAST and BRISK. |
+
 ## Find blobs (`inspect.blobs`)
 
 Inspection / Shapes
@@ -9711,7 +9759,7 @@ Inspection / Feature evaluation
 
 Inputs: `query_image` (image), `train_image` (image), `query` (data), `train` (data), `transform` (data, optional), `matches` (data, optional), `query_mask` (image, optional), `train_mask` (image, optional), `query_region` (data, optional), `train_region` (data, optional).
 
-Input `query` — ORB/BRISK/AKAZE/SIFT/KAZE/BRIEF/FREAK/DAISY feature data for Query image.
+Input `query` — Built-in binary or float descriptor feature data for Query image.
 
 Input `train` — Same descriptor family/settings for Train image.
 
@@ -10186,6 +10234,46 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `t
 | `pair_angle` | `90.0` | Value must be a finite number between 1 and 359. Target angle difference between the two gradients of a feature pair. |
 | `angle_epsilon` | `4.0` | Value must be a finite number between 0.1 and 30. Angular tolerance in degrees for building and matching pairs. |
 
+## Harris–Laplace interest points (`inspect.harris_laplace`)
+
+Inspection / Features
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Grayscale or color image converted to 8-bit grayscale for detection. The native doubled pyramid limits the input to 1,048,576 pixels.
+
+Input `mask` — Restrict corner centers to this mask before retaining the strongest keypoints.
+
+Input `region` — Restrict corner centers to this region and any wired mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `octaves` | `6` | Value must be a whole number between 1 and 8. Requested scale-space octaves. OpenCV bounds this by the input dimensions. |
+| `layers` | `"4"` | `2`, `4` Number of intermediate scales per octave. OpenCV supports 2 or 4. |
+| `corner_threshold` | `0.01` | Value must be a finite number between 0 and 1. Minimum Harris response as a fraction of the strongest response at each scale. |
+| `dog_threshold` | `0.01` | Value must be a finite number between 0 and 1. Minimum Difference-of-Gaussians response on normalized intensity. |
+| `max_corners` | `512` | Value must be a whole number between 1 and 5000. Keep at most this many selected corners, strongest first. |
+| `preview_count` | `100` | Value must be a whole number between 0 and 512. Number of scale circles to draw in response order. Zero hides drawings. |
+
+## Compare contours (Hausdorff) (`inspect.hausdorff_distance`)
+
+Inspection / Contour matching
+
+Inputs: `reference` (data), `sample` (data).
+
+Input `reference` — Contour collection or [x,y] point list in the comparison grid.
+
+Input `sample` — Contour collection or [x,y] point list in the reference grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `reference_index` | `0` | Value must be a whole number at least 0. Zero-based contour collection item. Ignored for a point list. |
+| `sample_index` | `0` | Value must be a whole number at least 0. Zero-based contour collection item. Ignored for a point list. |
+| `metric` | `"L2"` | `L2`, `L1` L2 is Euclidean distance. L1 sums the absolute X and Y displacements. |
+| `rank_proportion` | `1.0` | Value must be a finite number between 0 and 1. Select floor(rank × (count − 1)) in each ascending distance list. 1 uses the farthest nearest neighbor. Lower ranks ignore larger distances. |
+| `check_distance` | `false` | Fail when the symmetric distance exceeds the maximum. |
+| `maximum_distance` | `1.0` | Value must be a finite number at least 0. Inclusive distance limit in the supplied coordinate units. |
+
 ## Histogram (`inspect.histogram`)
 
 Image processing / Statistics
@@ -10515,6 +10603,27 @@ Input `initial_labels` — Optional single-channel integer label image for the f
 | `termination` | `"both"` | `both`, `iterations`, `epsilon` |
 | `max_iterations` | `50` | Value must be a whole number between 2 and 100. Used by the both and iterations modes. |
 | `epsilon` | `0.01` | Value must be a finite number at least 0. Center movement tolerance in feature units, used by both and epsilon modes. |
+
+## LATCH descriptors (`inspect.latch_descriptor`)
+
+Inspection / Features
+
+Inputs: `image` (image), `keypoints` (data), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Source intensity image. Descriptor computation uses 8-bit grayscale.
+
+Input `keypoints` — Feature record, keypoint records, or [x, y] rows. Bare points use size 7 and unknown orientation.
+
+Input `mask` — Describe keypoints whose centers are inside the mask.
+
+Input `region` — Describe keypoints whose centers are inside the region and any wired mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `descriptor_bytes` | `"32"` | `1`, `2`, `4`, `8`, `16`, `32`, `64` Number of bytes in the native binary descriptor. |
+| `use_orientation` | `true` | Rotate the patch triplets by the measured keypoint angle. |
+| `half_ssd_size` | `3` | Value must be a whole number between 0 and 32. Radius of each square patch used for squared intensity differences. |
+| `sigma` | `2.0` | Value must be a finite number between 0 and 32. Gaussian smoothing sigma. Zero skips smoothing. |
 
 ## Binary line descriptors (`inspect.line_descriptors`)
 
@@ -11467,6 +11576,37 @@ Input `region` — Keep proposals whose centers fall within this optional select
 | `max_proposals` | `200` | Value must be a whole number between 1 and 5000. Maximum number of retained boxes after the selection filter. |
 | `preview_count` | `25` | Value must be a whole number between 0 and 250. Number of retained boxes to draw. Zero disables the overlay. |
 
+## Compare contours (shape context) (`inspect.shape_context_distance`)
+
+Inspection / Contour matching
+
+Inputs: `reference` (data), `sample` (data).
+
+Input `reference` — Closed reference silhouette as ordered [x,y] points or a contour collection.
+
+Input `sample` — Closed sample silhouette as ordered [x,y] points or a contour collection.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `reference_index` | `0` | Value must be a whole number at least 0. Zero-based collection item. Ignored for a point list. |
+| `sample_index` | `0` | Value must be a whole number at least 0. Zero-based collection item. Ignored for a point list. |
+| `samples` | `64` | Value must be a whole number between 16 and 128. Number of equally spaced perimeter samples on each closed contour. |
+| `angular_bins` | `12` | Value must be a whole number between 4 and 24. Angular sectors in the log-polar shape descriptor. |
+| `radial_bins` | `4` | Value must be a whole number between 2 and 8. Logarithmic radius bins in the shape descriptor. |
+| `inner_radius` | `0.2` | Value must be a finite number between 0.01 and 2. Smallest descriptor radius in mean point-separation units. |
+| `outer_radius` | `2.0` | Value must be a finite number between 0.1 and 8. Largest descriptor radius in mean point-separation units. |
+| `iterations` | `3` | Value must be a whole number between 1 and 6. Number of rounds of descriptor matching and alignment. |
+| `rotation_invariant` | `false` | Orient each descriptor relative to the contour centroid. |
+| `histogram_cost` | `"chi-square"` | `chi-square`, `norm`, `earth mover`, `earth mover L1` Distance used to compare each pair of local shape histograms. |
+| `histogram_norm` | `"L2"` | `L1`, `L2` Ground distance for the norm and earth mover histogram costs. |
+| `dummy_count` | `12` | Value must be a whole number between 1 and 32. Dummy assignments available for unmatched contour samples. |
+| `dummy_cost` | `0.2` | Value must be a finite number between 0.01 and 10. Cost of assigning a point to a dummy instead of a real match. |
+| `alignment` | `"thin-plate spline"` | `thin-plate spline`, `full affine`, `partial affine` Transform applied between rounds of correspondence matching. |
+| `shape_weight` | `1.0` | Value must be a finite number between 0 and 10. Weight of the final histogram matching cost. |
+| `bending_weight` | `0.3` | Value must be a finite number between 0 and 10. Weight of the accumulated deformation cost for thin-plate spline. |
+| `check_distance` | `false` | Fail an inspection if the measured distance exceeds the maximum. |
+| `maximum_distance` | `0.05` | Value must be a finite number at least 0. Inclusive limit for the chosen settings. Smaller means closer. |
+
 ## SIFT keypoints and descriptors (`inspect.sift`)
 
 Inspection / Features
@@ -11631,6 +11771,25 @@ Input `region` — Optional circle, rectangle or polygon intersected with the ma
 | `glyph_step` | `16` | Value must be a whole number between 1 and 256. Spacing of direction marks in input pixels; graphics only. |
 | `glyph_length` | `12.0` | Value must be a finite number between 1 and 256. Full length of each unsigned direction mark in input pixels. |
 | `max_glyphs` | `1000` | Value must be a whole number between 1 and 2000. Bounded, evenly subsampled marks across the selected sampling grid. |
+
+## TEBLID descriptors (`inspect.teblid_descriptor`)
+
+Inspection / Features
+
+Inputs: `image` (image), `keypoints` (data), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Source intensity image. Descriptor computation uses 8-bit grayscale.
+
+Input `keypoints` — Feature record, keypoint records, or [x, y] rows. Bare points use size 7 and unknown orientation.
+
+Input `mask` — Describe keypoints whose centers are inside the mask.
+
+Input `region` — Describe keypoints whose centers are inside the region and any wired mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `descriptor_bits` | `"256"` | `256`, `512` Select the native 256-bit or 512-bit pattern. |
+| `scale_factor` | `1.0` | Value must be a finite number between 0.01 and 32. Scale the patch relative to the keypoint's size. Use 1 for ORB, 6.75 for SIFT, 6.25 for KAZE, or 5 for FAST and BRISK. |
 
 ## Find template instances (`inspect.template_instances`)
 

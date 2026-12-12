@@ -40,6 +40,7 @@ OPENCV_MODULES = {
     "imgcodecs": "Image Codecs",
     "features": "Features Framework",
     "xfeatures2d": "Extra 2D Features",
+    "shape": "Shape Distance and Matching",
     "calib": "Camera Calibration",
     "geometry": "Computational Geometry",
     "video": "Video Analysis",
@@ -150,7 +151,8 @@ IMPLEMENTATION_MODULES = {
         "anisotropic_diffusion fast_bilateral_solver fast_lines "
         "local_threshold region_proposals ridge_response superpixels weighted_median"
     ),
-    "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion",
+    "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion harris_laplace",
+    "shape": "shape_context hausdorff_distance thin_plate_spline",
     "line_descriptor": "line_descriptors",
     "optflow": "deepflow dense_rlof dual_tvl1_flow",
 }

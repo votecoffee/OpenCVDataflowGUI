@@ -944,7 +944,13 @@ def builtin_registry():
     from .region_proposals import GraphSegments, SelectiveSearchProposals
     from .regions import REGION_BLOCKS
     from .registered_replay import ReplayRegisteredViews
-    from .compact_descriptors import BriefDescriptor, FreakDescriptor
+    from .compact_descriptors import (
+        BeblidDescriptor,
+        BriefDescriptor,
+        FreakDescriptor,
+        LatchDescriptor,
+        TeblidDescriptor,
+    )
     from .daisy_descriptor import DaisyDescriptor
     from .registration import REGISTRATION_BLOCKS
     from .regression import REGRESSION_BLOCKS
@@ -961,6 +967,10 @@ def builtin_registry():
     from .edge_boxes import EdgeBoxProposals
     from .line_descriptors import LineDescriptors, MatchLineDescriptors
     from .grid_motion import GridMotionFilter
+    from .harris_laplace import HarrisLaplaceInterestPoints
+    from .hausdorff_distance import HausdorffContourDistance
+    from .shape_context import ShapeContextDistance
+    from .thin_plate_spline import RegisterThinPlateSpline
     from .rgbd_recording import RecordedRGBD
     from .rgbd_registration import RegisterRGBD
     from .rgbd_warp import WarpRGBDByPose
@@ -1210,6 +1220,9 @@ def builtin_registry():
         *REGISTRATION_BLOCKS,
         BriefDescriptor,
         FreakDescriptor,
+        LatchDescriptor,
+        BeblidDescriptor,
+        TeblidDescriptor,
         DaisyDescriptor,
         AffineFeatures,
         PairOrderedPoints, ReviewFeatureMatches,
@@ -1228,6 +1241,10 @@ def builtin_registry():
         LineDescriptors,
         MatchLineDescriptors,
         GridMotionFilter,
+        HarrisLaplaceInterestPoints,
+        ShapeContextDistance,
+        HausdorffContourDistance,
+        RegisterThinPlateSpline,
         DctDenoise,
         ExtendedInpaint,
         *PHOTO_FILTER_BLOCKS,
