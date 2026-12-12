@@ -1,0 +1,16 @@
+{
+  "assets/depth_derived/frame104_assessment.png": "476a200b4f75c17531f9bdb174715233be12669224e7520499a5081adf350a1f",
+  "assets/depth_derived/frame252_assessment.png": "c5b56127e129d463ec41c6ed4f79e1c79afa997d63567458036b71d77ea4de64",
+  "assets/depth_derived/frame300_assessment.png": "f28b0f6b6ec480e20f956c0752900f0e0848bc6ed4a6ae47cd486e2115090ab9",
+  "assets/floor/frame104_color.png": "3e8fea62070a911902776190c37d9aaf0025cb49ee6a4bb625f51c68673dc257",
+  "assets/floor/frame104_depth.png": "4e747853ce51c981e2d901f1e924a21967927af94e8a57583600ebd0ab40eb6e",
+  "assets/sampling/frame252_color.png": "b84097cc5afe535b3c30e58bb33551b87e397e149dfb766dc1418848d1bfc86c",
+  "assets/sampling/frame252_depth.png": "c95857b2cc027e120ba7eb7c925c41e6e25bec2276af81708f1d8d00819541d8",
+  "assets/sampling/frame300_color.png": "4278016558667c0125939eb89bd66fefdcf600af755836527e009fb5809a613d",
+  "assets/sampling/frame300_depth.png": "647a152959008dfe52eca000c2332a1014c5fbde94bc3b76e00843a960be71cb",
+  "assets/sampling/sampling64.sbp": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "depth-derived-study.json": "c8a20d026e9436dd4fd160c57752d1674b4429b81cb35b02110c883ec248b202",
+  "depth_derived_frame104.json": "0e97185978b1e81e0805bae26ed4b3622642d641d9a504c9e9baf92de0f923d8",
+  "depth_derived_frame252.json": "b8dda1f2ec93e6705735b4583e9d986e6f383d2354b60e60b69f3724df359b76",
+  "depth_derived_frame300.json": "cf13492f24db3e5f7672186dddcb8ddfb79aeeed1f086e16a0eb9a148134c306"
+}

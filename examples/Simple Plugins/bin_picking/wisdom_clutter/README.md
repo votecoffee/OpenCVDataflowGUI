@@ -179,3 +179,24 @@ The same review reports missing depth, depth outside the search range,
 floor holds, unresolved observations and ranking limits. The original
 candidate, contact and clearance reports remain available.
 [Study receipt](instance-review-study.json) · [File hashes](instance-review-sha256.json)
+
+## Generate suction targets from measured depth
+
+**Bin foreground** uses the sealed recipe to select measured returns
+above the taught floor and inside the bin. **Measure depth components**
+groups nearby visible returns and passes its integer labels to the
+picker. The picker also receives the original depth for clearance and the
+projected floor region for checking the taught calibration.
+
+| Capture | What to inspect |
+| --- | --- |
+| [Frame 252 · Touching parts](depth_derived_frame252.json) · [Comparison](assets/depth_derived/frame252_assessment.png) | Four of five publisher parts match a depth component. The selected first contact remains on the same part as the annotation-fed replay. |
+| [Frame 300 · Five visible parts](depth_derived_frame300.json) · [Comparison](assets/depth_derived/frame300_assessment.png) | Every publisher part matches, with two additional depth components. The picker returns four eligible contacts. |
+| [Frame 104 · Shifted floor](depth_derived_frame104.json) · [Comparison](assets/depth_derived/frame104_assessment.png) | Foreground segmentation runs. The downstream floor check holds before it evaluates suction proposals. |
+
+The matching threshold is one-to-one intersection over union of 0.5.
+All graphs derive labels from depth at runtime. The publisher masks appear
+only on the right side of the saved assessment images and in the offline
+study. Inspect **labels** on the component block, **overlay** on the picker,
+and **graphics** for Flyaround. Touching parts can merge or fragment.
+[Study receipt](depth-derived-study.json) · [File hashes](depth-derived-sha256.json)

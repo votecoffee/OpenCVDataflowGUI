@@ -1,0 +1,404 @@
+{
+  "dataset": "UC Berkeley WISDOM-Real-Full",
+  "recipe_sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "minimum_iou": 0.5,
+  "maximum_depth_step_mm": 5.0,
+  "projected_footprint": [
+    [
+      209,
+      515
+    ],
+    [
+      831,
+      526
+    ],
+    [
+      831,
+      98
+    ],
+    [
+      209,
+      121
+    ]
+  ],
+  "minimum_component_pixels": 362,
+  "captures": [
+    {
+      "frame": 104,
+      "foreground": {
+        "model": "simple_bin_foreground_v1",
+        "frame": "bin",
+        "camera_frame": "wisdom_camera",
+        "units": "mm",
+        "bin_to_camera": [
+          [
+            0.9889033604469666,
+            1.2856637974046188e-16,
+            -0.14856023592030668,
+            13.163770739064853
+          ],
+          [
+            -0.00042803532167345816,
+            -0.9999958492654293,
+            -0.002849252125717492,
+            -6.27300150829561
+          ],
+          [
+            -0.14855961928619962,
+            0.002881224030252614,
+            -0.988899255771601,
+            821.9833333333332
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "depth_sha256": "3d9bda0108b7f31d893e03f586018018e98bfbce6e31d16d66ef2cb003f37e24",
+        "measured_returns": 796704,
+        "foreground_returns": 13518,
+        "floor_witness_pixels": 256675,
+        "minimum_pick_height": 8.0
+      },
+      "floor_check": {
+        "status": "outside_tolerance",
+        "marked_pixels": 256675,
+        "usable_returns": 215499,
+        "below_returns": 211561,
+        "within_returns": 1329,
+        "above_returns": 2609,
+        "agreement": 0.006167081981818941,
+        "median_offset_mm": -53.22144860702901,
+        "tolerance_mm": 2.0,
+        "minimum_returns": 10000,
+        "minimum_agreement": 0.5,
+        "quadrant_check": {
+          "minimum_observed_quadrants": 2,
+          "minimum_returns_per_quadrant": 2500,
+          "observed_quadrants": 4,
+          "consistent_quadrants": 0,
+          "quadrants": [
+            {
+              "quadrant": 1,
+              "status": "outside_tolerance",
+              "usable_returns": 53389,
+              "within_returns": 0,
+              "agreement": 0.0
+            },
+            {
+              "quadrant": 2,
+              "status": "outside_tolerance",
+              "usable_returns": 60332,
+              "within_returns": 0,
+              "agreement": 0.0
+            },
+            {
+              "quadrant": 3,
+              "status": "outside_tolerance",
+              "usable_returns": 41331,
+              "within_returns": 1329,
+              "agreement": 0.032155041010379616
+            },
+            {
+              "quadrant": 4,
+              "status": "outside_tolerance",
+              "usable_returns": 60447,
+              "within_returns": 0,
+              "agreement": 0.0
+            }
+          ]
+        }
+      },
+      "labels": {
+        "reference_count": 4,
+        "component_count": 2,
+        "matched": [
+          {
+            "publisher": 4,
+            "component": 1,
+            "iou": 0.6265
+          }
+        ]
+      },
+      "eligible": 0,
+      "picker_state": "fail",
+      "first": null,
+      "reference_picker_first": null
+    },
+    {
+      "frame": 252,
+      "foreground": {
+        "model": "simple_bin_foreground_v1",
+        "frame": "bin",
+        "camera_frame": "wisdom_camera",
+        "units": "mm",
+        "bin_to_camera": [
+          [
+            0.9889033604469666,
+            1.2856637974046188e-16,
+            -0.14856023592030668,
+            13.163770739064853
+          ],
+          [
+            -0.00042803532167345816,
+            -0.9999958492654293,
+            -0.002849252125717492,
+            -6.27300150829561
+          ],
+          [
+            -0.14855961928619962,
+            0.002881224030252614,
+            -0.988899255771601,
+            821.9833333333332
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "depth_sha256": "c7d6fc1183b470b1dbccc2cedde98016fcf73c403fdce6c795c5ad144f6c97d3",
+        "measured_returns": 796704,
+        "foreground_returns": 55293,
+        "floor_witness_pixels": 256675,
+        "minimum_pick_height": 8.0
+      },
+      "floor_check": {
+        "status": "consistent",
+        "marked_pixels": 256675,
+        "usable_returns": 208479,
+        "below_returns": 0,
+        "within_returns": 187207,
+        "above_returns": 21272,
+        "agreement": 0.8979657423529468,
+        "median_offset_mm": -0.06102931299483217,
+        "tolerance_mm": 2.0,
+        "minimum_returns": 10000,
+        "minimum_agreement": 0.5,
+        "quadrant_check": {
+          "minimum_observed_quadrants": 2,
+          "minimum_returns_per_quadrant": 2500,
+          "observed_quadrants": 4,
+          "consistent_quadrants": 4,
+          "quadrants": [
+            {
+              "quadrant": 1,
+              "status": "consistent",
+              "usable_returns": 48804,
+              "within_returns": 42688,
+              "agreement": 0.8746824030817146
+            },
+            {
+              "quadrant": 2,
+              "status": "consistent",
+              "usable_returns": 39297,
+              "within_returns": 37969,
+              "agreement": 0.9662060717103087
+            },
+            {
+              "quadrant": 3,
+              "status": "consistent",
+              "usable_returns": 54379,
+              "within_returns": 45786,
+              "agreement": 0.8419794405928759
+            },
+            {
+              "quadrant": 4,
+              "status": "consistent",
+              "usable_returns": 65999,
+              "within_returns": 60764,
+              "agreement": 0.9206806163729754
+            }
+          ]
+        }
+      },
+      "labels": {
+        "reference_count": 5,
+        "component_count": 5,
+        "matched": [
+          {
+            "publisher": 1,
+            "component": 5,
+            "iou": 0.9591
+          },
+          {
+            "publisher": 2,
+            "component": 3,
+            "iou": 0.9414
+          },
+          {
+            "publisher": 4,
+            "component": 4,
+            "iou": 0.5552
+          },
+          {
+            "publisher": 5,
+            "component": 2,
+            "iou": 0.8617
+          }
+        ]
+      },
+      "eligible": 5,
+      "picker_state": "pass",
+      "first": {
+        "component": 4,
+        "publisher": 4,
+        "pixel": [
+          628,
+          470
+        ],
+        "height_mm": 75.08349716665782
+      },
+      "reference_picker_first": {
+        "publisher": 4,
+        "pixel": [
+          628,
+          470
+        ],
+        "height_mm": 75.08349716665782
+      }
+    },
+    {
+      "frame": 300,
+      "foreground": {
+        "model": "simple_bin_foreground_v1",
+        "frame": "bin",
+        "camera_frame": "wisdom_camera",
+        "units": "mm",
+        "bin_to_camera": [
+          [
+            0.9889033604469666,
+            1.2856637974046188e-16,
+            -0.14856023592030668,
+            13.163770739064853
+          ],
+          [
+            -0.00042803532167345816,
+            -0.9999958492654293,
+            -0.002849252125717492,
+            -6.27300150829561
+          ],
+          [
+            -0.14855961928619962,
+            0.002881224030252614,
+            -0.988899255771601,
+            821.9833333333332
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "depth_sha256": "e22d6d6e6a38ff90885364acbc673ef4fe1d99285e2b22b3e178214afbfe0ca5",
+        "measured_returns": 796704,
+        "foreground_returns": 49479,
+        "floor_witness_pixels": 256675,
+        "minimum_pick_height": 8.0
+      },
+      "floor_check": {
+        "status": "consistent",
+        "marked_pixels": 256675,
+        "usable_returns": 214470,
+        "below_returns": 0,
+        "within_returns": 187417,
+        "above_returns": 27053,
+        "agreement": 0.8738611460810369,
+        "median_offset_mm": -0.07117906988727712,
+        "tolerance_mm": 2.0,
+        "minimum_returns": 10000,
+        "minimum_agreement": 0.5,
+        "quadrant_check": {
+          "minimum_observed_quadrants": 2,
+          "minimum_returns_per_quadrant": 2500,
+          "observed_quadrants": 4,
+          "consistent_quadrants": 4,
+          "quadrants": [
+            {
+              "quadrant": 1,
+              "status": "consistent",
+              "usable_returns": 47171,
+              "within_returns": 36037,
+              "agreement": 0.7639651480782684
+            },
+            {
+              "quadrant": 2,
+              "status": "consistent",
+              "usable_returns": 64666,
+              "within_returns": 63127,
+              "agreement": 0.976200785575109
+            },
+            {
+              "quadrant": 3,
+              "status": "consistent",
+              "usable_returns": 52981,
+              "within_returns": 44781,
+              "agreement": 0.8452275343991242
+            },
+            {
+              "quadrant": 4,
+              "status": "consistent",
+              "usable_returns": 49652,
+              "within_returns": 43472,
+              "agreement": 0.8755337146539918
+            }
+          ]
+        }
+      },
+      "labels": {
+        "reference_count": 5,
+        "component_count": 7,
+        "matched": [
+          {
+            "publisher": 1,
+            "component": 7,
+            "iou": 0.8875
+          },
+          {
+            "publisher": 2,
+            "component": 5,
+            "iou": 0.9584
+          },
+          {
+            "publisher": 3,
+            "component": 4,
+            "iou": 0.917
+          },
+          {
+            "publisher": 4,
+            "component": 6,
+            "iou": 0.8067
+          },
+          {
+            "publisher": 5,
+            "component": 3,
+            "iou": 0.8304
+          }
+        ]
+      },
+      "eligible": 4,
+      "picker_state": "pass",
+      "first": {
+        "component": 3,
+        "publisher": 5,
+        "pixel": [
+          777,
+          178
+        ],
+        "height_mm": 72.74917815096394
+      },
+      "reference_picker_first": {
+        "publisher": 5,
+        "pixel": [
+          777,
+          178
+        ],
+        "height_mm": 72.74917815096394
+      }
+    }
+  ]
+}

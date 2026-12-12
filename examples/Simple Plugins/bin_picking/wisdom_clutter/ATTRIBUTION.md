@@ -39,3 +39,7 @@ depth conversion and visible-instance IDs.
 The instance review graphs reuse the recorded frame 167 and target-only
 frame 113 projects. Their status colors are authored from the existing
 depth and visible-label evidence.
+The depth-derived cases use publisher test frames 104, 252 and 300 with
+the same metric conversion. Foreground masks, proposed depth components
+and the resulting suction overlays are derived from measured depth.
+Publisher instance masks appear in the offline assessment only.
