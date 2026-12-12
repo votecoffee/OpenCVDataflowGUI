@@ -1,0 +1,12 @@
+{
+  "assets/progressive_suction_frame210.png": "7868619e9db4df1bf95b0d6bb17c0776ce48df5a9013ce593b67b09787f02cde",
+  "assets/progressive_suction_frame295.png": "1edd5e1c623bd53fa79d31f649f5597151ce29e883659cda642d2001086500db",
+  "assets/sampling/frame210_color.png": "8a8ce830deb42a63470bbe29d0848e1cb766575a25513275feb88d0199417276",
+  "assets/sampling/frame210_depth.png": "0a7916aa8161b10b102594945e0ae989df5a04ddde0630039f76b57f565080a2",
+  "assets/sampling/frame295_color.png": "b2f865a2d4323d6634340f3083b8e0b835afac857797d7908a1164e6af799898",
+  "assets/sampling/frame295_depth.png": "637a6655f3bff223b4443cb1c6e85faeb7702fdf07d4833a796706ab096ca7e8",
+  "assets/sampling/sampling64.sbp": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "progressive-suction-study.json": "3c0aaeb6c06bd3ed2bcc9ed233933333424bdbafa3906fd95cb881e63032b0ca",
+  "progressive_suction_frame210.json": "d6888dc6eeabb1cb62ecab601d98f026de779cefb9a728887014314e3f821731",
+  "progressive_suction_frame295.json": "6784c0e5e8816eff5b8c246e97ffb90fadcbb56847c42ebc5edf25ec954a4900"
+}

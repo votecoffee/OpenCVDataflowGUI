@@ -1,0 +1,401 @@
+{
+  "frames": [
+    4,
+    41,
+    84,
+    123,
+    145,
+    166,
+    189,
+    210,
+    231,
+    253,
+    274,
+    295,
+    317,
+    338,
+    359
+  ],
+  "excluded": [
+    104,
+    140,
+    167,
+    180,
+    223,
+    252,
+    300
+  ],
+  "recipe_sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "first_pass": 16,
+  "minimum_parts": 2,
+  "captures": [
+    {
+      "frame": 210,
+      "floor_status": "consistent",
+      "full": {
+        "evaluated": 64,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              720,
+              516
+            ],
+            "component": 4,
+            "publisher": 5,
+            "height_mm": 63.01524102807944
+          }
+        ],
+        "stage": null,
+        "publisher_parts": 1
+      },
+      "fixed_fallback": {
+        "evaluated": 64,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              720,
+              516
+            ],
+            "component": 4,
+            "publisher": 5,
+            "height_mm": 63.01524102807944
+          }
+        ],
+        "stage": {
+          "status": "fallback_eligible",
+          "requested_first_pass": 16,
+          "first_pass_limit": 16,
+          "first_pass_evaluated": 16,
+          "fallback_evaluated": 48,
+          "minimum_distinct_instances": 2,
+          "first_pass_distinct_instances": 0,
+          "final_distinct_instances": 1,
+          "distinct_instance_goal_met": false
+        },
+        "publisher_parts": 1
+      },
+      "rechecked_fallback": {
+        "evaluated": 64,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              720,
+              516
+            ],
+            "component": 4,
+            "publisher": 5,
+            "height_mm": 63.01524102807944
+          }
+        ],
+        "stage": {
+          "status": "fallback_eligible",
+          "requested_first_pass": 16,
+          "first_pass_limit": 16,
+          "first_pass_evaluated": 16,
+          "fallback_evaluated": 48,
+          "minimum_distinct_instances": 2,
+          "first_pass_distinct_instances": 0,
+          "final_distinct_instances": 1,
+          "distinct_instance_goal_met": false,
+          "fallback_coverage_checks": [
+            {
+              "evaluated_candidates": 24,
+              "eligible_instances": 0
+            },
+            {
+              "evaluated_candidates": 32,
+              "eligible_instances": 0
+            },
+            {
+              "evaluated_candidates": 40,
+              "eligible_instances": 0
+            },
+            {
+              "evaluated_candidates": 50,
+              "eligible_instances": 0
+            },
+            {
+              "evaluated_candidates": 62,
+              "eligible_instances": 1
+            }
+          ]
+        },
+        "publisher_parts": 1
+      }
+    },
+    {
+      "frame": 295,
+      "floor_status": "consistent",
+      "full": {
+        "evaluated": 64,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              496,
+              290
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 75.44735914037437
+          },
+          {
+            "rank": 2,
+            "pixel": [
+              402,
+              485
+            ],
+            "component": 3,
+            "publisher": 1,
+            "height_mm": 46.01004672481709
+          },
+          {
+            "rank": 3,
+            "pixel": [
+              515,
+              281
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 75.22308866639797
+          },
+          {
+            "rank": 4,
+            "pixel": [
+              538,
+              280
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 74.8286228187167
+          },
+          {
+            "rank": 5,
+            "pixel": [
+              479,
+              293
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 74.8102628499684
+          },
+          {
+            "rank": 6,
+            "pixel": [
+              552,
+              268
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 74.67924590017871
+          },
+          {
+            "rank": 7,
+            "pixel": [
+              576,
+              262
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 74.21981027964357
+          },
+          {
+            "rank": 8,
+            "pixel": [
+              383,
+              477
+            ],
+            "component": 3,
+            "publisher": 1,
+            "height_mm": 45.97230500929693
+          },
+          {
+            "rank": 9,
+            "pixel": [
+              421,
+              487
+            ],
+            "component": 3,
+            "publisher": 1,
+            "height_mm": 45.638988098860175
+          }
+        ],
+        "stage": null,
+        "publisher_parts": 2
+      },
+      "fixed_fallback": {
+        "evaluated": 64,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              496,
+              290
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 75.44735914037437
+          },
+          {
+            "rank": 2,
+            "pixel": [
+              402,
+              485
+            ],
+            "component": 3,
+            "publisher": 1,
+            "height_mm": 46.01004672481709
+          },
+          {
+            "rank": 3,
+            "pixel": [
+              515,
+              281
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 75.22308866639797
+          },
+          {
+            "rank": 4,
+            "pixel": [
+              538,
+              280
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 74.8286228187167
+          },
+          {
+            "rank": 5,
+            "pixel": [
+              479,
+              293
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 74.8102628499684
+          },
+          {
+            "rank": 6,
+            "pixel": [
+              552,
+              268
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 74.67924590017871
+          },
+          {
+            "rank": 7,
+            "pixel": [
+              576,
+              262
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 74.21981027964357
+          },
+          {
+            "rank": 8,
+            "pixel": [
+              383,
+              477
+            ],
+            "component": 3,
+            "publisher": 1,
+            "height_mm": 45.97230500929693
+          },
+          {
+            "rank": 9,
+            "pixel": [
+              421,
+              487
+            ],
+            "component": 3,
+            "publisher": 1,
+            "height_mm": 45.638988098860175
+          }
+        ],
+        "stage": {
+          "status": "fallback_eligible",
+          "requested_first_pass": 16,
+          "first_pass_limit": 16,
+          "first_pass_evaluated": 16,
+          "fallback_evaluated": 48,
+          "minimum_distinct_instances": 2,
+          "first_pass_distinct_instances": 1,
+          "final_distinct_instances": 2,
+          "distinct_instance_goal_met": true
+        },
+        "publisher_parts": 2
+      },
+      "rechecked_fallback": {
+        "evaluated": 24,
+        "picks": [
+          {
+            "rank": 1,
+            "pixel": [
+              496,
+              290
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 75.44735914037437
+          },
+          {
+            "rank": 2,
+            "pixel": [
+              402,
+              485
+            ],
+            "component": 3,
+            "publisher": 1,
+            "height_mm": 46.01004672481709
+          },
+          {
+            "rank": 3,
+            "pixel": [
+              515,
+              281
+            ],
+            "component": 2,
+            "publisher": 3,
+            "height_mm": 75.22308866639797
+          },
+          {
+            "rank": 4,
+            "pixel": [
+              383,
+              477
+            ],
+            "component": 3,
+            "publisher": 1,
+            "height_mm": 45.97230500929693
+          }
+        ],
+        "stage": {
+          "status": "fallback_eligible",
+          "requested_first_pass": 16,
+          "first_pass_limit": 16,
+          "first_pass_evaluated": 16,
+          "fallback_evaluated": 8,
+          "minimum_distinct_instances": 2,
+          "first_pass_distinct_instances": 1,
+          "final_distinct_instances": 2,
+          "distinct_instance_goal_met": true,
+          "fallback_coverage_checks": [
+            {
+              "evaluated_candidates": 24,
+              "eligible_instances": 2
+            }
+          ]
+        },
+        "publisher_parts": 2
+      }
+    }
+  ]
+}

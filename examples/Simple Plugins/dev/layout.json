@@ -289,6 +289,13 @@
           "staged_parts_frame123.json",
           "staged_parts_frame166.json"
         ]
+      },
+      {
+        "folder": "progressive_suction",
+        "projects": [
+          "progressive_suction_frame210.json",
+          "progressive_suction_frame295.json"
+        ]
       }
     ],
     "deflectometry": [

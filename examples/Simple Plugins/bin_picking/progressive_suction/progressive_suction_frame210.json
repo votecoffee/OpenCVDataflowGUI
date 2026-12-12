@@ -1,0 +1,459 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Search for suction contacts in WISDOM depth capture 210.",
+    "purpose": "Compare stopping at fallback checkpoints with finishing the full fallback."
+  },
+  "blocks": [
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Measured axial depth",
+      "parameters": {
+        "path": "assets/sampling/frame210_depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        30
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Registered color",
+      "parameters": {
+        "path": "assets/sampling/frame210_color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        260
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "camera",
+      "type": "3d.camera",
+      "name": "WISDOM depth intrinsics",
+      "parameters": {
+        "fx": 1105.0,
+        "fy": 1105.0,
+        "cx": 511.5,
+        "cy": 384.0,
+        "width": 1032,
+        "height": 772,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "mm",
+        "frame": "wisdom_camera"
+      },
+      "position": [
+        0,
+        470
+      ],
+      "exposed_inputs": [
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "foreground",
+      "type": "3d.simple_bin_foreground",
+      "name": "Find measured returns inside the taught bin",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349"
+      },
+      "position": [
+        365,
+        50
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose"
+      ],
+      "exposed_outputs": [
+        "foreground_mask",
+        "floor_mask",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "foreground_mask"
+    },
+    {
+      "id": "parts",
+      "type": "3d.depth_components",
+      "name": "Propose parts from depth",
+      "parameters": {
+        "minimum_depth_m": 0.001,
+        "maximum_depth_m": 2.0,
+        "maximum_depth_step_m": 0.005,
+        "connectivity": "8",
+        "minimum_pixels": 362,
+        "maximum_pixels": 0,
+        "maximum_components": 256,
+        "preview_count": 25,
+        "input_units": "mm",
+        "units_per_sample": 0.05
+      },
+      "position": [
+        720,
+        185
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection",
+        "count",
+        "points",
+        "labels",
+        "mask",
+        "candidate_mask",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "picker",
+      "type": "3d.simple_bin_picking",
+      "name": "Evaluate the full recipe budget",
+      "documentation": "Reference search using the entire sealed budget.",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+        "render_graphics": true,
+        "review_instances": true,
+        "ranking": "height",
+        "sampling": "height_then_instances",
+        "instance_seed_order": "interior",
+        "prefer_distinct_instances": true,
+        "first_pass_candidates": 0,
+        "first_pass_min_instances": 0,
+        "recheck_fallback": false,
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 10000,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 2
+      },
+      "position": [
+        1070,
+        20
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image",
+        "floor_mask"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "split",
+      "type": "3d.simple_bin_split_components",
+      "name": "Split components at narrow bridges",
+      "parameters": {
+        "core_radius_pixels": 16.101658371009414,
+        "minimum_core_pixels": 45,
+        "minimum_part_pixels": 362
+      },
+      "position": [
+        1060,
+        420
+      ],
+      "exposed_inputs": [
+        "labels"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "core_mask",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "labels"
+    },
+    {
+      "id": "split_picker",
+      "type": "3d.simple_bin_picking",
+      "name": "Recheck for two eligible parts during fallback",
+      "documentation": "Recheck eligible labels at fallback checkpoints. Inspect proposal and eligible part counts in report.staged_search.",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+        "render_graphics": true,
+        "review_instances": true,
+        "ranking": "height",
+        "sampling": "height_then_instances",
+        "instance_seed_order": "interior",
+        "prefer_distinct_instances": true,
+        "first_pass_candidates": 16,
+        "first_pass_min_instances": 2,
+        "recheck_fallback": true,
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 10000,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 2
+      },
+      "position": [
+        1450,
+        395
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image",
+        "floor_mask"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "single_picker",
+      "type": "3d.simple_bin_picking",
+      "name": "Run the full fallback when two eligible parts are needed",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+        "render_graphics": true,
+        "review_instances": true,
+        "ranking": "height",
+        "sampling": "height_then_instances",
+        "instance_seed_order": "interior",
+        "prefer_distinct_instances": true,
+        "first_pass_candidates": 16,
+        "first_pass_min_instances": 2,
+        "recheck_fallback": false,
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 10000,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 2
+      },
+      "position": [
+        1450,
+        80
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image",
+        "floor_mask"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "foreground",
+      "input": "depth"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "foreground",
+      "input": "camera"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "parts",
+      "input": "depth"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "parts",
+      "input": "camera"
+    },
+    {
+      "source": "foreground",
+      "output": "foreground_mask",
+      "target": "parts",
+      "input": "mask"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "picker",
+      "input": "depth"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "picker",
+      "input": "camera"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "picker",
+      "input": "image"
+    },
+    {
+      "source": "foreground",
+      "output": "floor_mask",
+      "target": "picker",
+      "input": "floor_mask"
+    },
+    {
+      "source": "split",
+      "output": "labels",
+      "target": "picker",
+      "input": "instances"
+    },
+    {
+      "source": "parts",
+      "output": "labels",
+      "target": "split",
+      "input": "labels"
+    },
+    {
+      "source": "split",
+      "output": "labels",
+      "target": "split_picker",
+      "input": "instances"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "split_picker",
+      "input": "depth"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "split_picker",
+      "input": "camera"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "split_picker",
+      "input": "image"
+    },
+    {
+      "source": "foreground",
+      "output": "floor_mask",
+      "target": "split_picker",
+      "input": "floor_mask"
+    },
+    {
+      "source": "split",
+      "output": "labels",
+      "target": "single_picker",
+      "input": "instances"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "single_picker",
+      "input": "depth"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "single_picker",
+      "input": "camera"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "single_picker",
+      "input": "image"
+    },
+    {
+      "source": "foreground",
+      "output": "floor_mask",
+      "target": "single_picker",
+      "input": "floor_mask"
+    }
+  ]
+}

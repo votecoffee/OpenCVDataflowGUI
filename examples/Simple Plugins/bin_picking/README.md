@@ -22,6 +22,8 @@ the same shortlist. Compare the numbered camera overlays and Flyaround.
 The [WISDOM first-pass comparison](staged_part_coverage/README.md)
 shows when asking for two eligible parts stops at the first-pass
 budget and when it continues to find a second part.
+The [WISDOM fallback rechecks](progressive_suction/README.md) compare
+checking the two-part goal in batches with running the full fallback.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the
