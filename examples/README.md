@@ -394,6 +394,9 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Tree-based Morse region repeatability](<opencv tools/tbmr_repeatability/README.md>) | Compare TBMR and MSER centers and size ratios on a nested region target resized by 1.5×. |
 | [Fourier contour alignment](<opencv tools/fourier_contours/README.md>) | Align a rotated and scaled outline, then reject an altered outline using a residual limit. |
 | [Sparse RLOF point tracking](<opencv tools/sparse_rlof/README.md>) | Recover a known translation from wired points and reject inconsistent tracks on an occluded version. |
+| [Joint color template matching](<opencv tools/color_template/README.md>) | Locate the correct color insert among equal-luminance shapes and withhold the pose for the wrong color. |
+| [Local-contrast edges under uneven lighting](<opencv tools/local_contrast_edges/README.md>) | Check boundary precision and continuity against known geometry and a standard Canny baseline. |
+| [Radon angular projection](<opencv tools/radon_projection/README.md>) | Recover stripe directions and offsets or inspect a slanted edge from the native sinogram. |
 | [PCAFlow and SimpleFlow](<opencv tools/pca_simple_flow/README.md>) | Compare pixel displacement and round-trip agreement on a known image translation. |
 | [Sparse-to-dense optical flow](<opencv tools/sparse_to_dense_flow/README.md>) | Compare grid spacing and smoothing at a known boundary between opposing motions. |
 | [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |

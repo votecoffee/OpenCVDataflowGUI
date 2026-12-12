@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 84 | 3 | 15 | 102 | 82.4% |
-| **Overall** | 452 | 3 | 15 | 470 | 96.2% |
+| 4. Selected contrib | 87 | 3 | 12 | 102 | 85.3% |
+| **Overall** | 455 | 3 | 12 | 470 | 96.8% |
 
 <!-- coverage-summary:end -->
 
@@ -717,9 +717,9 @@ fixture or result needed to close the item.
 
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
-| S4-85 | Joint color template correlation | ximgproc.colorMatchTemplate | Planned | Use a color template with equal-luminance distractors. Verify score peaks, source coordinates and typed color handling, and compare localization with the existing template matcher. |
-| S4-86 | Multiscale local-contrast edge maps | ximgproc.BrightEdges or a tested equivalent | Planned | Measure edge localization and continuity on low-contrast parts over an uneven background. Verify range and threshold controls and preserve the selected region. The pinned wheel lacks a direct binding. |
-| S4-87 | Angular projection profiles for inspection | ximgproc.RadonTransform | Planned | Verify angle and distance axes on synthetic stripes and tilted edges, retain projection precision for scoring, and map the strongest directions back to the inspected region. |
+| S4-85 | Joint color template correlation | ximgproc.colorMatchTemplate | Complete | inspect.match_color_template maps wrapped native phase peaks to legal source positions and publishes a float64 response, eligible center and gated pose. Typed color, source-grid selection and native score parity are verified. Saved projects distinguish equal-luminance inserts and reject the wrong color against the grayscale baseline. |
+| S4-86 | Multiscale local-contrast edge maps | OpenCV GaussianBlur, blur, Sobel and derivative Canny | Complete | cv.local_contrast_edges subtracts broad illumination, thresholds fine gradients and publishes the selected source-grid response. The saved faint plate example checks two continuous boundaries and scores localization against known edges. The supported wheel lacks the native BrightEdges binding. |
+| S4-87 | Angular projection profiles for inspection | ximgproc.RadonTransform | Complete | inspect.radon_projection retains native integer or double sums, reports explicit angle and distance axes, and maps ranked peaks to selected source-grid line spans. Saved stripes and tilted-edge projects verify known directions, offsets, descending sweeps and circle cropping. |
 | S4-88 | Smooth texture while retaining structural edges | ximgproc.bilateralTextureFilter | Planned | Use a known textured surface with a measured boundary. Verify texture attenuation, edge displacement, selected-region writes and parameter limits. |
 | S4-89 | Scan-based superpixel segmentation | ximgproc.createScanSegment | Planned | Measure target region count, boundary recall and runtime on a representative image. Verify integer labels, stable image coordinates and label-mask output. |
 | S4-90 | Spatial texture covariance from image patches | ximgproc.covarianceEstimation | Planned | Verify window dimensions, sample support and covariance against a direct patch reference. Compare normal and defective texture while bounding output memory. |

@@ -114,6 +114,9 @@ and four passes on a textured plate with a cutout.
 [Tree-based Morse region repeatability](<tbmr_repeatability/README.md>) Compare TBMR and MSER centers and size ratios on a nested region target resized by 1.5×.
 [Fourier contour alignment](<fourier_contours/README.md>) Align a rotated and scaled outline, then reject an altered outline using a residual limit.
 [Sparse RLOF point tracking](<sparse_rlof/README.md>) Recover a known translation from wired points and reject inconsistent tracks on an occluded version.
+[Joint color template matching](<color_template/README.md>) Locate the correct color insert among equal-luminance shapes and withhold the pose for the wrong color.
+[Local-contrast edges under uneven lighting](<local_contrast_edges/README.md>) Check boundary precision and continuity against known geometry and a standard Canny baseline.
+[Radon angular projection](<radon_projection/README.md>) Recover stripe directions and offsets or inspect a slanted edge from the native sinogram.
 [Tesseract OCR on printed labels](<../Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.

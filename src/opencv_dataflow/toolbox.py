@@ -94,7 +94,7 @@ IMPLEMENTATION_MODULES = {
     "imgproc": (
         "analysis_tools annotation basic_processing blocks collection_tools contour_raster "
         "features focus_stacking generalized_hough hit_miss "
-        "histogram histogram_comparison image_blend image_colorize path_strip "
+        "histogram histogram_comparison image_blend image_colorize local_contrast_edges path_strip "
         "logpolar_registration mask_boundary mask_resampling point_set_lines polar_image "
         "laplacian_pyramids processing differential_exposure "
         "pixel_moments pyramids raster_hough_lines registration run_contours segmentation "
@@ -247,6 +247,7 @@ BLOCK_MODULES = {
         "cv.structured_edges inspect.edge_boxes cv.edge_aware_flow cv.ric_flow "
         "cv.variance_adaptive_smoothing "
         "inspect.edge_drawing inspect.fourier_contour inspect.fit_fourier_contours "
+        "inspect.match_color_template inspect.radon_projection "
         "cv.joint_bilateral_filter cv.rolling_guidance_filter "
         "inspect.thin_mask 3d.smooth_depth"
     ),
@@ -396,6 +397,13 @@ _NATIVE_NAMES = {
     "inspect.fit_shape": ("fitEllipse", "fitLine", "minEnclosingCircle"),
     "inspect.bounding_rotated_rectangle": ("minAreaRect",),
     "inspect.match_template": ("matchTemplate",),
+    "inspect.match_color_template": (
+        "colorMatchTemplate", "quaternion phase correlation", "color template",
+    ),
+    "inspect.radon_projection": ("RadonTransform", "sinogram", "angular projection profiles"),
+    "cv.local_contrast_edges": (
+        "BrightEdges equivalent", "local contrast", "uneven lighting", "multiscale edges",
+    ),
     "inspect.histogram": ("calcHist",),
     "inspect.joint_histogram": ("calcHist",),
     "sequence.dis": ("DISOpticalFlow",),

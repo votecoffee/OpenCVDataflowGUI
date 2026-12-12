@@ -701,6 +701,7 @@ def builtin_registry():
     from .contour_enclosures import ContourEnclosures
     from .contour_pca import ContourPCAOrientation
     from .contour_raster import RasterizeContours
+    from .color_template import MatchColorTemplate
     from .run_length_masks import DecodeBinaryMaskRuns, EncodeBinaryMaskRuns, MorphologyMaskRuns
     from .control_flow import CONTROL_BLOCKS
     from .convex_overlap import ConvexPolygonOverlap
@@ -731,6 +732,8 @@ def builtin_registry():
     from .dnn_profiling import DNN_PROFILING_BLOCKS
     from .ecc_registration import AlignECC
     from .edge_agreement import CompareEdgeMaps
+    from .local_contrast_edges import LocalContrastEdges
+    from .radon_projection import RadonProjection
     from .epipolar import CheckEpipolarCorrespondences
     from .epipolar_refinement import RefineEpipolarCorrespondences
     from .example_plugins import hand_eye_review, recorded_connection_health
@@ -1356,11 +1359,14 @@ def builtin_registry():
         ContourEnclosures,
         ContourPCAOrientation,
         RasterizeContours,
+        MatchColorTemplate,
         EncodeBinaryMaskRuns,
         MorphologyMaskRuns,
         DecodeBinaryMaskRuns,
         FitCircleArc,
         CompareEdgeMaps,
+        LocalContrastEdges,
+        RadonProjection,
         *CODE_READER_BLOCKS,
         ReadWeChatQR,
         EncodeQRCode,

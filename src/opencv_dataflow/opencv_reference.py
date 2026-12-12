@@ -284,6 +284,7 @@ BINDINGS = {
     "cv.box_filter": "boxFilter",
     "cv.canny": "Canny",
     "cv.canny_derivatives": "Canny",
+    "cv.local_contrast_edges": "GaussianBlur blur Sobel magnitude Canny",
     "cv.clahe": "createCLAHE CLAHE.apply",
     "cv.colorize_scalar": "applyColorMap",
     "cv.color_change": "colorChange",
@@ -539,6 +540,8 @@ BINDINGS = {
     ),
     "inspect.match_descriptor_radius": "DescriptorMatcher.radiusMatch",
     "inspect.match_template": "matchTemplate",
+    "inspect.match_color_template": "ximgproc.colorMatchTemplate",
+    "inspect.radon_projection": "ximgproc.RadonTransform",
     "inspect.mser": "MSER_create MSER.detectRegions",
     "cv.text_extremal_regions": (
         "text.createERFilterNM1 text.createERFilterNM2 text.detectRegions text.erGrouping "

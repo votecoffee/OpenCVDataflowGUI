@@ -5749,6 +5749,27 @@ Image processing / Statistics
 | --- | --- | --- |
 | `path` | `""` |  |
 
+## Local-contrast edges (`cv.local_contrast_edges`)
+
+Image processing / Edges
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Monochrome or color intensity. Float 0–1 and uint16 full scale map to the byte range.
+
+Input `mask` — Publish detections only within this source-grid mask. Neighborhoods use the full image.
+
+Input `region` — Intersect this region with the mask to select published pixels.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `short_range` | `3` | Value must be a positive odd integer between 1 and 63. Fine Gaussian window side in pixels. A size of 1 skips fine smoothing. |
+| `long_range` | `25` | Value must be a positive odd integer between 3 and 255. Background window side in pixels. Choose a scale wider than the edge transition. |
+| `background` | `"box"` | `box`, `gaussian` Use a box mean or a broader Gaussian to estimate local illumination. |
+| `low` | `0.6` | Value must be a finite number between 0 and 1023.97. Lower hysteresis threshold in 8-bit-equivalent intensity units per pixel. |
+| `high` | `1.2` | Value must be a finite number between 0 and 1023.97. Upper seed threshold in the same units as Low. |
+| `border` | `"reflect_101"` | `reflect_101`, `reflect_edge`, `replicate` Pixel extension at the image boundary for smoothing and gradient estimation. |
+
 ## Local window statistics (`cv.local_statistics`)
 
 Image processing / Intensity
@@ -11518,6 +11539,28 @@ Inputs: `query` (data), `train` (data).
 | `max_distance` | `100.0` | Value must be a finite number at least 0. Maximum descriptor distance using the selected norm. |
 | `mode` | `"ratio"` | `ratio`, `cross_check` |
 
+## Match color template (`inspect.match_color_template`)
+
+Inspection / Matching
+
+Inputs: `image` (image), `template` (image), `search_mask` (image, optional), `region` (data, optional).
+
+Input `image` — Color search image at the same scale as the template.
+
+Input `template` — Tightly cropped color patch. RGB, BGR, HSV and Lab are converted to BGR working pixels.
+
+Input `search_mask` — Accept peaks whose template center lies on a nonzero search-image mask pixel.
+
+Input `region` — Restrict eligible template centers to this region in the source grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `min_score` | `0.25` | Value must be a finite number between 0 and 1. Minimum native phase-correlation peak. Tune for the actual scene and template. |
+| `subpixel` | `false` | Refine an interior peak by a local quadratic fit when its neighbors are eligible. |
+| `pose_offset_x` | `0.0` | Value must be a finite number between -1e+06 and 1e+06. Local x offset in feature/model pixels; follows rotation and scale. |
+| `pose_offset_y` | `0.0` | Value must be a finite number between -1e+06 and 1e+06. Local y offset in feature/model pixels; follows rotation and scale. |
+| `pose_offset_angle` | `0.0` | Value must be a finite number. Local counterclockwise rotation in degrees (OpenCV convention). |
+
 ## Match descriptors within radius (`inspect.match_descriptor_radius`)
 
 Inspection / Matching
@@ -11801,6 +11844,30 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `max_length` | `5.0` | Value must be a finite number between 0 and 4096. Endpoint-to-junction length in pixels. Zero keeps all branches. |
 | `max_passes` | `4` | Value must be a whole number between 1 and 32. Recompute branches after each pass. Stops early when no spurs qualify. |
 | `connectivity` | `"8"` | `4`, `8` Eight includes diagonals that have no equivalent cardinal path. |
+
+## Radon angular projection (`inspect.radon_projection`)
+
+Inspection / Measurements
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Intensity image or color converted to grayscale. Higher depths retain signed or fractional sums.
+
+Input `mask` — Only selected source pixels contribute to the projections.
+
+Input `region` — Intersect this source-grid region with the optional mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `start_angle` | `0.0` | Value must be a finite number between -360 and 360. First line-normal angle. Zero gives vertical lines. |
+| `end_angle` | `180.0` | Value must be a finite number between -360 and 360. Sweep boundary. OpenCV rounds the span divided by the angle step to get the bin count. |
+| `angle_step` | `1.0` | Value must be a finite number between 0.01 and 360. Angle spacing in degrees. A descending interval sweeps in reverse. |
+| `circle_crop` | `false` | Use the native centered circle cut from the largest inscribed square. |
+| `peak_polarity` | `"positive"` | `positive`, `negative`, `absolute` Rank positive sums, negative sums by magnitude, or absolute sums. |
+| `maximum_peaks` | `1` | Value must be a whole number between 0 and 64. Maximum reported peaks after suppression. Zero publishes profiles only. |
+| `minimum_strength` | `0.0` | Value must be a finite number at least 0. Minimum absolute or polarity-selected projection sum for a reported peak. |
+| `angle_separation` | `5.0` | Value must be a finite number between 0 and 90. Suppress nearby line directions within this many degrees of a selected peak. |
+| `distance_separation` | `4` | Value must be a whole number between 0 and 4096. Suppress nearby peak distances in pixels within the angle window. |
 
 ## Read linear barcodes (`inspect.read_barcode`)
 
