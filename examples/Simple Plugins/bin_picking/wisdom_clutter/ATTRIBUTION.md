@@ -31,3 +31,6 @@ Their witness masks select background pixels from the publisher's visible
 instance annotations. Their floor evidence overlays are authored derivatives.
 The witness-spread comparison filters the frame 140 background mask to
 two projected floor patches and uses the original color and depth capture.
+The interior-seed comparison uses test frame 167, the same depth
+conversion and the publisher's visible-instance IDs. The overlay and
+per-part proposal tables are derived from the measured capture.

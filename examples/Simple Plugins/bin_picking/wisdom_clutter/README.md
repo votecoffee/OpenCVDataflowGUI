@@ -118,3 +118,24 @@ disagree, and gray numbers have too few usable returns. Inspect
 `report.floor_check.quadrant_check` for the counts and agreement by
 quadrant.
 [Study receipt](floor-spread-study.json) · [File hashes](floor-spread-sha256.json)
+
+## Compare proposals at the edges and interiors of visible parts
+
+[Open the frame 167 project](interior_seed_frame167.json) or
+[inspect the recorded comparison](assets/sampling/frame167_seed_order.png).
+Both branches use the same 64-proposal recipe and **Height then instances**
+mode. They share eight initial height probes and rank the same first
+contact on instance 1.
+
+With **Interior** ordering, the remaining proposals favor a cup-sized
+neighborhood inside the visible part mask. Frame 167 returns two
+eligible contacts on instance 4 and reduces instance-boundary rejections
+from ten to three. The overlay shows the camera-space candidates and the
+per-part comparison shows which instances have eligible contacts. Open
+**graphics** to look around both sets of proposed contacts in 3D.
+
+Across five calibrated test frames at this budget, this change cuts
+instance-boundary rejections from 45 to 9, raises eligible part coverage
+from 10 to 11, and keeps every exact first contact. The comparison is
+against recorded depth and publisher instance masks.
+[Study receipt](seed-order-study.json) · [File hashes](seed-order-sha256.json)

@@ -256,7 +256,8 @@
           "adaptive_sampling_frame300.json",
           "hold_floor_disagreement.json",
           "pick_with_verified_floor.json",
-          "check_floor_witness_spread.json"
+          "check_floor_witness_spread.json",
+          "interior_seed_frame167.json"
         ]
       }
     ],

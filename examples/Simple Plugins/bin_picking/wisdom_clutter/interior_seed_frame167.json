@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Measured first-return depth",
+      "parameters": {
+        "path": "assets/sampling/frame167_depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Recorded color",
+      "parameters": {
+        "path": "assets/sampling/frame167_color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        160
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "labels",
+      "type": "input.file",
+      "name": "Publisher visible-instance mask",
+      "parameters": {
+        "path": "assets/sampling/frame167_labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        320
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "comparison",
+      "type": "input.file",
+      "name": "Per-part suction comparison",
+      "parameters": {
+        "path": "assets/sampling/frame167_seed_order.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        380,
+        540
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "height",
+      "type": "3d.simple_bin_picking",
+      "name": "Height-first instance seeds",
+      "documentation": "Compare where the remaining instance proposals go after the shared height probes. Review the camera overlay, Flyaround and per-instance eligible contacts.",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+        "render_graphics": true,
+        "ranking": "height",
+        "sampling": "height_then_instances",
+        "instance_seed_order": "height",
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 100,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 0
+      },
+      "position": [
+        380,
+        160
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image",
+        "floor_mask"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "interior",
+      "type": "3d.simple_bin_picking",
+      "name": "Interior-first instance seeds",
+      "documentation": "Compare where the remaining instance proposals go after the shared height probes. Review the camera overlay, Flyaround and per-instance eligible contacts.",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+        "render_graphics": true,
+        "ranking": "height",
+        "sampling": "height_then_instances",
+        "instance_seed_order": "interior",
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 100,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 0
+      },
+      "position": [
+        760,
+        160
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image",
+        "floor_mask"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "height",
+      "input": "depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "height",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "height",
+      "input": "instances"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "interior",
+      "input": "depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "interior",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "interior",
+      "input": "instances"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "assets/sampling/frame167_color.png": "5740754f33612c95351b2d311e31053340e5180d0af7a1222c4723bde2b30dfe",
+  "assets/sampling/frame167_depth.png": "60914325e2bc47629b041081a2045b21a8c16c9378ee0490cac8c05044c75bb3",
+  "assets/sampling/frame167_labels.png": "0ad96ec02c38b58f201fa8f8e936a74b2260ff29426f232be99b62e88ba7ef29",
+  "assets/sampling/frame167_seed_order.png": "9b93c2e45a03b88c6d1f8adea16cce938d5ab251acca45130c6ce3fb51208a6c",
+  "assets/sampling/sampling64.sbp": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "interior_seed_frame167.json": "b1eeb50b25b8476040785724f3aef97b40fbeffa561f28fc1e8ce2b5d5aeee3d",
+  "sampling-source-identity.json": "64960b7b40694189b4eeda5ca7e1f2a828f621e41ed018faa75e1b09ccfd6ea9",
+  "seed-order-study.json": "f86217ea5070eefe7e604cbd983fd4658718703f92d9d4319ba4a397574c2803"
+}

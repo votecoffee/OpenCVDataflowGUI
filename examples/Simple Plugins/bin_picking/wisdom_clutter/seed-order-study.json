@@ -1,0 +1,2986 @@
+{
+  "dataset": "UC Berkeley WISDOM-Real-Full",
+  "frames": [
+    104,
+    140,
+    167,
+    223,
+    252,
+    300
+  ],
+  "sealed_recipe_sha256": {
+    "64": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+    "256": "4056f9f8e2376b3dc15d0545908e3afb338300aac2e44aa6311b42c592c4d4d4"
+  },
+  "results": [
+    {
+      "frame": 104,
+      "floor_check": {
+        "observed_background_pixels": 168109,
+        "median_height_mm": -53.73394222974393,
+        "within_2mm_fraction": 5.948521494982422e-06,
+        "accepted": false
+      }
+    },
+    {
+      "frame": 140,
+      "floor_check": {
+        "observed_background_pixels": 218605,
+        "median_height_mm": 0.19521971272602856,
+        "within_2mm_fraction": 0.8317925024587727,
+        "accepted": true
+      },
+      "budgets": {
+        "64": {
+          "per_instance": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3
+              ],
+              "eligible_instances": [
+                2,
+                3
+              ],
+              "first_pick": {
+                "instance_id": 2,
+                "height_mm": 43.32373793920132,
+                "pixel": [
+                  693,
+                  325
+                ],
+                "score": 0.781946290749892
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 21041,
+                  "observed_depth_pixels": 21041,
+                  "candidate_count": 22,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 22,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11771,
+                  "observed_depth_pixels": 11771,
+                  "candidate_count": 21,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 18,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 14062,
+                  "observed_depth_pixels": 14062,
+                  "candidate_count": 21,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 19,
+                  "first_pick_rank": 4
+                }
+              ],
+              "cycle_ms": 549.678,
+              "boundary_rejected": 6,
+              "supported": 12,
+              "height_probes": null,
+              "eligible": 4
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3
+              ],
+              "eligible_instances": [
+                2,
+                3
+              ],
+              "first_pick": {
+                "instance_id": 2,
+                "height_mm": 43.32373793920132,
+                "pixel": [
+                  693,
+                  325
+                ],
+                "score": 0.781946290749892
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 21041,
+                  "observed_depth_pixels": 21041,
+                  "candidate_count": 22,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 22,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11771,
+                  "observed_depth_pixels": 11771,
+                  "candidate_count": 21,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 18,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 14062,
+                  "observed_depth_pixels": 14062,
+                  "candidate_count": 21,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 19,
+                  "first_pick_rank": 4
+                }
+              ],
+              "cycle_ms": 615.154,
+              "boundary_rejected": 0,
+              "supported": 14,
+              "height_probes": null,
+              "eligible": 4
+            },
+            "shared_seeds": 58,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          },
+          "height_then_instances": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 75.05651035002096,
+                "pixel": [
+                  574,
+                  140
+                ],
+                "score": 0.8386632888743757
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 21041,
+                  "observed_depth_pixels": 21041,
+                  "candidate_count": 42,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 40,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11771,
+                  "observed_depth_pixels": 11771,
+                  "candidate_count": 11,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 10,
+                  "first_pick_rank": 3
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 14062,
+                  "observed_depth_pixels": 14062,
+                  "candidate_count": 11,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 10,
+                  "first_pick_rank": 4
+                }
+              ],
+              "cycle_ms": 561.901,
+              "boundary_rejected": 4,
+              "supported": 15,
+              "height_probes": 32,
+              "eligible": 4
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 75.05651035002096,
+                "pixel": [
+                  574,
+                  140
+                ],
+                "score": 0.8386632888743757
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 21041,
+                  "observed_depth_pixels": 21041,
+                  "candidate_count": 42,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 40,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11771,
+                  "observed_depth_pixels": 11771,
+                  "candidate_count": 11,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 9,
+                  "first_pick_rank": 3
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 14062,
+                  "observed_depth_pixels": 14062,
+                  "candidate_count": 11,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 10,
+                  "first_pick_rank": 5
+                }
+              ],
+              "cycle_ms": 636.969,
+              "boundary_rejected": 0,
+              "supported": 16,
+              "height_probes": 32,
+              "eligible": 5
+            },
+            "shared_seeds": 60,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          }
+        },
+        "256": {
+          "per_instance": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 75.05651035002096,
+                "pixel": [
+                  574,
+                  140
+                ],
+                "score": 0.8386632888743757
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 21041,
+                  "observed_depth_pixels": 21041,
+                  "candidate_count": 86,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 81,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11771,
+                  "observed_depth_pixels": 11771,
+                  "candidate_count": 85,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 82,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 14062,
+                  "observed_depth_pixels": 14062,
+                  "candidate_count": 85,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 81,
+                  "first_pick_rank": 8
+                }
+              ],
+              "cycle_ms": 662.337,
+              "boundary_rejected": 22,
+              "supported": 56,
+              "height_probes": null,
+              "eligible": 10
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 75.05651035002096,
+                "pixel": [
+                  574,
+                  140
+                ],
+                "score": 0.8386632888743757
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 21041,
+                  "observed_depth_pixels": 21041,
+                  "candidate_count": 86,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 81,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11771,
+                  "observed_depth_pixels": 11771,
+                  "candidate_count": 85,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 82,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 14062,
+                  "observed_depth_pixels": 14062,
+                  "candidate_count": 85,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 81,
+                  "first_pick_rank": 8
+                }
+              ],
+              "cycle_ms": 728.125,
+              "boundary_rejected": 1,
+              "supported": 61,
+              "height_probes": null,
+              "eligible": 10
+            },
+            "shared_seeds": 216,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          },
+          "height_then_instances": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 75.05651035002096,
+                "pixel": [
+                  574,
+                  140
+                ],
+                "score": 0.8386632888743757
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 21041,
+                  "observed_depth_pixels": 21041,
+                  "candidate_count": 106,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 101,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11771,
+                  "observed_depth_pixels": 11771,
+                  "candidate_count": 75,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 72,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 14062,
+                  "observed_depth_pixels": 14062,
+                  "candidate_count": 75,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 71,
+                  "first_pick_rank": 8
+                }
+              ],
+              "cycle_ms": 695.255,
+              "boundary_rejected": 22,
+              "supported": 56,
+              "height_probes": 32,
+              "eligible": 10
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 75.05651035002096,
+                "pixel": [
+                  574,
+                  140
+                ],
+                "score": 0.8386632888743757
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 21041,
+                  "observed_depth_pixels": 21041,
+                  "candidate_count": 106,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 101,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11771,
+                  "observed_depth_pixels": 11771,
+                  "candidate_count": 75,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 72,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 14062,
+                  "observed_depth_pixels": 14062,
+                  "candidate_count": 75,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 71,
+                  "first_pick_rank": 8
+                }
+              ],
+              "cycle_ms": 720.621,
+              "boundary_rejected": 1,
+              "supported": 56,
+              "height_probes": 32,
+              "eligible": 10
+            },
+            "shared_seeds": 226,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": 167,
+      "floor_check": {
+        "observed_background_pixels": 200210,
+        "median_height_mm": 0.14598257235945444,
+        "within_2mm_fraction": 0.8138954098196893,
+        "accepted": true
+      },
+      "budgets": {
+        "64": {
+          "per_instance": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "eligible_instances": [
+                1
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 76.33440525480101,
+                "pixel": [
+                  332,
+                  476
+                ],
+                "score": 0.8815449875749675
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 11006,
+                  "observed_depth_pixels": 11006,
+                  "candidate_count": 16,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 36345,
+                  "observed_depth_pixels": 36345,
+                  "candidate_count": 16,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 16,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 32433,
+                  "observed_depth_pixels": 32433,
+                  "candidate_count": 16,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 16,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10196,
+                  "observed_depth_pixels": 10196,
+                  "candidate_count": 16,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 16,
+                  "first_pick_rank": null
+                }
+              ],
+              "cycle_ms": 483.347,
+              "boundary_rejected": 7,
+              "supported": 16,
+              "height_probes": null,
+              "eligible": 4
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "eligible_instances": [
+                1,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 76.33440525480101,
+                "pixel": [
+                  332,
+                  476
+                ],
+                "score": 0.8815449875749675
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 11006,
+                  "observed_depth_pixels": 11006,
+                  "candidate_count": 16,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 36345,
+                  "observed_depth_pixels": 36345,
+                  "candidate_count": 16,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 16,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 32433,
+                  "observed_depth_pixels": 32433,
+                  "candidate_count": 16,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 16,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10196,
+                  "observed_depth_pixels": 10196,
+                  "candidate_count": 16,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 14,
+                  "first_pick_rank": 5
+                }
+              ],
+              "cycle_ms": 557.79,
+              "boundary_rejected": 3,
+              "supported": 35,
+              "height_probes": null,
+              "eligible": 6
+            },
+            "shared_seeds": 25,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          },
+          "height_then_instances": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "eligible_instances": [
+                1
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 76.33440525480101,
+                "pixel": [
+                  332,
+                  476
+                ],
+                "score": 0.8815449875749675
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 11006,
+                  "observed_depth_pixels": 11006,
+                  "candidate_count": 17,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 13,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 36345,
+                  "observed_depth_pixels": 36345,
+                  "candidate_count": 14,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 14,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 32433,
+                  "observed_depth_pixels": 32433,
+                  "candidate_count": 14,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 14,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10196,
+                  "observed_depth_pixels": 10196,
+                  "candidate_count": 19,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 19,
+                  "first_pick_rank": null
+                }
+              ],
+              "cycle_ms": 526.096,
+              "boundary_rejected": 10,
+              "supported": 17,
+              "height_probes": 8,
+              "eligible": 4
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "eligible_instances": [
+                1,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 76.33440525480101,
+                "pixel": [
+                  332,
+                  476
+                ],
+                "score": 0.8815449875749675
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 11006,
+                  "observed_depth_pixels": 11006,
+                  "candidate_count": 17,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 13,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 36345,
+                  "observed_depth_pixels": 36345,
+                  "candidate_count": 14,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 14,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 32433,
+                  "observed_depth_pixels": 32433,
+                  "candidate_count": 14,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 14,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10196,
+                  "observed_depth_pixels": 10196,
+                  "candidate_count": 19,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 17,
+                  "first_pick_rank": 5
+                }
+              ],
+              "cycle_ms": 626.005,
+              "boundary_rejected": 3,
+              "supported": 37,
+              "height_probes": 8,
+              "eligible": 6
+            },
+            "shared_seeds": 27,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          }
+        },
+        "256": {
+          "per_instance": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "eligible_instances": [
+                1,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 76.33440525480101,
+                "pixel": [
+                  332,
+                  476
+                ],
+                "score": 0.8815449875749675
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 11006,
+                  "observed_depth_pixels": 11006,
+                  "candidate_count": 64,
+                  "eligible_picks": 7,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 57,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 36345,
+                  "observed_depth_pixels": 36345,
+                  "candidate_count": 64,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 64,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 32433,
+                  "observed_depth_pixels": 32433,
+                  "candidate_count": 64,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 64,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10196,
+                  "observed_depth_pixels": 10196,
+                  "candidate_count": 64,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 61,
+                  "first_pick_rank": 8
+                }
+              ],
+              "cycle_ms": 559.848,
+              "boundary_rejected": 41,
+              "supported": 61,
+              "height_probes": null,
+              "eligible": 10
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "eligible_instances": [
+                1,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 76.33440525480101,
+                "pixel": [
+                  332,
+                  476
+                ],
+                "score": 0.8815449875749675
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 11006,
+                  "observed_depth_pixels": 11006,
+                  "candidate_count": 64,
+                  "eligible_picks": 7,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 57,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 36345,
+                  "observed_depth_pixels": 36345,
+                  "candidate_count": 64,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 64,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 32433,
+                  "observed_depth_pixels": 32433,
+                  "candidate_count": 64,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 64,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10196,
+                  "observed_depth_pixels": 10196,
+                  "candidate_count": 64,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 61,
+                  "first_pick_rank": 8
+                }
+              ],
+              "cycle_ms": 672.304,
+              "boundary_rejected": 16,
+              "supported": 87,
+              "height_probes": null,
+              "eligible": 10
+            },
+            "shared_seeds": 124,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          },
+          "height_then_instances": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "eligible_instances": [
+                1,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 76.33440525480101,
+                "pixel": [
+                  332,
+                  476
+                ],
+                "score": 0.8815449875749675
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 11006,
+                  "observed_depth_pixels": 11006,
+                  "candidate_count": 65,
+                  "eligible_picks": 7,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 58,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 36345,
+                  "observed_depth_pixels": 36345,
+                  "candidate_count": 62,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 62,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 32433,
+                  "observed_depth_pixels": 32433,
+                  "candidate_count": 62,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 62,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10196,
+                  "observed_depth_pixels": 10196,
+                  "candidate_count": 67,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 64,
+                  "first_pick_rank": 8
+                }
+              ],
+              "cycle_ms": 573.281,
+              "boundary_rejected": 40,
+              "supported": 60,
+              "height_probes": 8,
+              "eligible": 10
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "eligible_instances": [
+                1,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 1,
+                "height_mm": 76.33440525480101,
+                "pixel": [
+                  332,
+                  476
+                ],
+                "score": 0.8815449875749675
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 11006,
+                  "observed_depth_pixels": 11006,
+                  "candidate_count": 65,
+                  "eligible_picks": 7,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 58,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 36345,
+                  "observed_depth_pixels": 36345,
+                  "candidate_count": 62,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 62,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 32433,
+                  "observed_depth_pixels": 32433,
+                  "candidate_count": 62,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 62,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10196,
+                  "observed_depth_pixels": 10196,
+                  "candidate_count": 67,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 64,
+                  "first_pick_rank": 8
+                }
+              ],
+              "cycle_ms": 779.428,
+              "boundary_rejected": 14,
+              "supported": 87,
+              "height_probes": 8,
+              "eligible": 10
+            },
+            "shared_seeds": 127,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": 223,
+      "floor_check": {
+        "observed_background_pixels": 212794,
+        "median_height_mm": -0.024066619665950965,
+        "within_2mm_fraction": 0.8362265853360528,
+        "accepted": true
+      },
+      "budgets": {
+        "64": {
+          "per_instance": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2
+              ],
+              "eligible_instances": [
+                2
+              ],
+              "first_pick": {
+                "instance_id": 2,
+                "height_mm": 70.84515652183566,
+                "pixel": [
+                  645,
+                  399
+                ],
+                "score": 0.8865387903618279
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 42031,
+                  "observed_depth_pixels": 42031,
+                  "candidate_count": 32,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 32,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11018,
+                  "observed_depth_pixels": 11018,
+                  "candidate_count": 32,
+                  "eligible_picks": 5,
+                  "unknown_candidates": 3,
+                  "rejected_candidates": 24,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 449.397,
+              "boundary_rejected": 0,
+              "supported": 21,
+              "height_probes": null,
+              "eligible": 5
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2
+              ],
+              "eligible_instances": [
+                2
+              ],
+              "first_pick": {
+                "instance_id": 2,
+                "height_mm": 70.84515652183566,
+                "pixel": [
+                  645,
+                  399
+                ],
+                "score": 0.8865387903618279
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 42031,
+                  "observed_depth_pixels": 42031,
+                  "candidate_count": 32,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 32,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11018,
+                  "observed_depth_pixels": 11018,
+                  "candidate_count": 32,
+                  "eligible_picks": 5,
+                  "unknown_candidates": 3,
+                  "rejected_candidates": 24,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 525.324,
+              "boundary_rejected": 0,
+              "supported": 21,
+              "height_probes": null,
+              "eligible": 5
+            },
+            "shared_seeds": 53,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          },
+          "height_then_instances": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2
+              ],
+              "eligible_instances": [
+                2
+              ],
+              "first_pick": {
+                "instance_id": 2,
+                "height_mm": 70.84515652183566,
+                "pixel": [
+                  645,
+                  399
+                ],
+                "score": 0.8865387903618279
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 42031,
+                  "observed_depth_pixels": 42031,
+                  "candidate_count": 30,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 30,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11018,
+                  "observed_depth_pixels": 11018,
+                  "candidate_count": 34,
+                  "eligible_picks": 5,
+                  "unknown_candidates": 3,
+                  "rejected_candidates": 26,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 495.116,
+              "boundary_rejected": 0,
+              "supported": 21,
+              "height_probes": 4,
+              "eligible": 5
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2
+              ],
+              "eligible_instances": [
+                2
+              ],
+              "first_pick": {
+                "instance_id": 2,
+                "height_mm": 70.84515652183566,
+                "pixel": [
+                  645,
+                  399
+                ],
+                "score": 0.8865387903618279
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 42031,
+                  "observed_depth_pixels": 42031,
+                  "candidate_count": 30,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 30,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11018,
+                  "observed_depth_pixels": 11018,
+                  "candidate_count": 34,
+                  "eligible_picks": 5,
+                  "unknown_candidates": 3,
+                  "rejected_candidates": 26,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 723.724,
+              "boundary_rejected": 0,
+              "supported": 21,
+              "height_probes": 4,
+              "eligible": 5
+            },
+            "shared_seeds": 53,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          }
+        },
+        "256": {
+          "per_instance": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2
+              ],
+              "eligible_instances": [
+                2
+              ],
+              "first_pick": {
+                "instance_id": 2,
+                "height_mm": 70.84515652183566,
+                "pixel": [
+                  645,
+                  399
+                ],
+                "score": 0.8865387903618279
+              },
+              "candidates": 207,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 42031,
+                  "observed_depth_pixels": 42031,
+                  "candidate_count": 98,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 98,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11018,
+                  "observed_depth_pixels": 11018,
+                  "candidate_count": 109,
+                  "eligible_picks": 5,
+                  "unknown_candidates": 3,
+                  "rejected_candidates": 101,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 579.681,
+              "boundary_rejected": 5,
+              "supported": 21,
+              "height_probes": null,
+              "eligible": 5
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2
+              ],
+              "eligible_instances": [
+                2
+              ],
+              "first_pick": {
+                "instance_id": 2,
+                "height_mm": 70.84515652183566,
+                "pixel": [
+                  645,
+                  399
+                ],
+                "score": 0.8865387903618279
+              },
+              "candidates": 207,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 42031,
+                  "observed_depth_pixels": 42031,
+                  "candidate_count": 98,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 98,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11018,
+                  "observed_depth_pixels": 11018,
+                  "candidate_count": 109,
+                  "eligible_picks": 5,
+                  "unknown_candidates": 3,
+                  "rejected_candidates": 101,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 713.062,
+              "boundary_rejected": 5,
+              "supported": 21,
+              "height_probes": null,
+              "eligible": 5
+            },
+            "shared_seeds": 169,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          },
+          "height_then_instances": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2
+              ],
+              "eligible_instances": [
+                2
+              ],
+              "first_pick": {
+                "instance_id": 2,
+                "height_mm": 70.84515652183566,
+                "pixel": [
+                  645,
+                  399
+                ],
+                "score": 0.8865387903618279
+              },
+              "candidates": 207,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 42031,
+                  "observed_depth_pixels": 42031,
+                  "candidate_count": 98,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 98,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11018,
+                  "observed_depth_pixels": 11018,
+                  "candidate_count": 109,
+                  "eligible_picks": 5,
+                  "unknown_candidates": 3,
+                  "rejected_candidates": 101,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 582.067,
+              "boundary_rejected": 5,
+              "supported": 21,
+              "height_probes": 4,
+              "eligible": 5
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2
+              ],
+              "eligible_instances": [
+                2
+              ],
+              "first_pick": {
+                "instance_id": 2,
+                "height_mm": 70.84515652183566,
+                "pixel": [
+                  645,
+                  399
+                ],
+                "score": 0.8865387903618279
+              },
+              "candidates": 207,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 42031,
+                  "observed_depth_pixels": 42031,
+                  "candidate_count": 98,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 98,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 11018,
+                  "observed_depth_pixels": 11018,
+                  "candidate_count": 109,
+                  "eligible_picks": 5,
+                  "unknown_candidates": 3,
+                  "rejected_candidates": 101,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 975.339,
+              "boundary_rejected": 5,
+              "supported": 21,
+              "height_probes": 4,
+              "eligible": 5
+            },
+            "shared_seeds": 169,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": 252,
+      "floor_check": {
+        "observed_background_pixels": 222525,
+        "median_height_mm": 0.01687894819190075,
+        "within_2mm_fraction": 0.8394068082237951,
+        "accepted": true
+      },
+      "budgets": {
+        "64": {
+          "per_instance": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                2,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 4,
+                "height_mm": 75.08349716665782,
+                "pixel": [
+                  628,
+                  470
+                ],
+                "score": 0.8402673704744864
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 13261,
+                  "observed_depth_pixels": 13261,
+                  "candidate_count": 13,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 13,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 8511,
+                  "observed_depth_pixels": 8511,
+                  "candidate_count": 12,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 10,
+                  "first_pick_rank": 2
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 6036,
+                  "observed_depth_pixels": 6036,
+                  "candidate_count": 13,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 13,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10336,
+                  "observed_depth_pixels": 10336,
+                  "candidate_count": 13,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 11,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 3484,
+                  "observed_depth_pixels": 3484,
+                  "candidate_count": 13,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 13,
+                  "first_pick_rank": null
+                }
+              ],
+              "cycle_ms": 553.229,
+              "boundary_rejected": 12,
+              "supported": 20,
+              "height_probes": null,
+              "eligible": 3
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                2,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 4,
+                "height_mm": 75.08349716665782,
+                "pixel": [
+                  628,
+                  470
+                ],
+                "score": 0.8402673704744864
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 13261,
+                  "observed_depth_pixels": 13261,
+                  "candidate_count": 13,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 13,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 8511,
+                  "observed_depth_pixels": 8511,
+                  "candidate_count": 12,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 10,
+                  "first_pick_rank": 2
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 6036,
+                  "observed_depth_pixels": 6036,
+                  "candidate_count": 13,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 13,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10336,
+                  "observed_depth_pixels": 10336,
+                  "candidate_count": 13,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 11,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 3484,
+                  "observed_depth_pixels": 3484,
+                  "candidate_count": 13,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 13,
+                  "first_pick_rank": null
+                }
+              ],
+              "cycle_ms": 614.147,
+              "boundary_rejected": 1,
+              "supported": 25,
+              "height_probes": null,
+              "eligible": 3
+            },
+            "shared_seeds": 41,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          },
+          "height_then_instances": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                2,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 4,
+                "height_mm": 75.08349716665782,
+                "pixel": [
+                  628,
+                  470
+                ],
+                "score": 0.8402673704744864
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 13261,
+                  "observed_depth_pixels": 13261,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 8511,
+                  "observed_depth_pixels": 8511,
+                  "candidate_count": 12,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 10,
+                  "first_pick_rank": 4
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 6036,
+                  "observed_depth_pixels": 6036,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10336,
+                  "observed_depth_pixels": 10336,
+                  "candidate_count": 16,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 3484,
+                  "observed_depth_pixels": 3484,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                }
+              ],
+              "cycle_ms": 653.54,
+              "boundary_rejected": 11,
+              "supported": 23,
+              "height_probes": 4,
+              "eligible": 5
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                2,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 4,
+                "height_mm": 75.08349716665782,
+                "pixel": [
+                  628,
+                  470
+                ],
+                "score": 0.8402673704744864
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 13261,
+                  "observed_depth_pixels": 13261,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 8511,
+                  "observed_depth_pixels": 8511,
+                  "candidate_count": 12,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 10,
+                  "first_pick_rank": 4
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 6036,
+                  "observed_depth_pixels": 6036,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10336,
+                  "observed_depth_pixels": 10336,
+                  "candidate_count": 16,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 3484,
+                  "observed_depth_pixels": 3484,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                }
+              ],
+              "cycle_ms": 686.815,
+              "boundary_rejected": 1,
+              "supported": 28,
+              "height_probes": 4,
+              "eligible": 5
+            },
+            "shared_seeds": 42,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          }
+        },
+        "256": {
+          "per_instance": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 4,
+                "height_mm": 75.08349716665782,
+                "pixel": [
+                  628,
+                  470
+                ],
+                "score": 0.8402673704744864
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 13261,
+                  "observed_depth_pixels": 13261,
+                  "candidate_count": 54,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 51,
+                  "first_pick_rank": 7
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 8511,
+                  "observed_depth_pixels": 8511,
+                  "candidate_count": 54,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 53,
+                  "first_pick_rank": 10
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 6036,
+                  "observed_depth_pixels": 6036,
+                  "candidate_count": 54,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 52,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10336,
+                  "observed_depth_pixels": 10336,
+                  "candidate_count": 55,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 2,
+                  "rejected_candidates": 49,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 3484,
+                  "observed_depth_pixels": 3484,
+                  "candidate_count": 39,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 39,
+                  "first_pick_rank": null
+                }
+              ],
+              "cycle_ms": 661.865,
+              "boundary_rejected": 27,
+              "supported": 71,
+              "height_probes": null,
+              "eligible": 10
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                3,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 4,
+                "height_mm": 75.08349716665782,
+                "pixel": [
+                  628,
+                  470
+                ],
+                "score": 0.8402673704744864
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 13261,
+                  "observed_depth_pixels": 13261,
+                  "candidate_count": 54,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 50,
+                  "first_pick_rank": 7
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 8511,
+                  "observed_depth_pixels": 8511,
+                  "candidate_count": 54,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 54,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 6036,
+                  "observed_depth_pixels": 6036,
+                  "candidate_count": 54,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 52,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10336,
+                  "observed_depth_pixels": 10336,
+                  "candidate_count": 55,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 2,
+                  "rejected_candidates": 49,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 3484,
+                  "observed_depth_pixels": 3484,
+                  "candidate_count": 39,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 39,
+                  "first_pick_rank": null
+                }
+              ],
+              "cycle_ms": 896.489,
+              "boundary_rejected": 5,
+              "supported": 75,
+              "height_probes": null,
+              "eligible": 10
+            },
+            "shared_seeds": 190,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          },
+          "height_then_instances": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 4,
+                "height_mm": 75.08349716665782,
+                "pixel": [
+                  628,
+                  470
+                ],
+                "score": 0.8402673704744864
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 13261,
+                  "observed_depth_pixels": 13261,
+                  "candidate_count": 53,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 50,
+                  "first_pick_rank": 7
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 8511,
+                  "observed_depth_pixels": 8511,
+                  "candidate_count": 53,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 52,
+                  "first_pick_rank": 10
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 6036,
+                  "observed_depth_pixels": 6036,
+                  "candidate_count": 54,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 52,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10336,
+                  "observed_depth_pixels": 10336,
+                  "candidate_count": 57,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 2,
+                  "rejected_candidates": 51,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 3484,
+                  "observed_depth_pixels": 3484,
+                  "candidate_count": 39,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 39,
+                  "first_pick_rank": null
+                }
+              ],
+              "cycle_ms": 815.413,
+              "boundary_rejected": 26,
+              "supported": 71,
+              "height_probes": 4,
+              "eligible": 10
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "first_pick": {
+                "instance_id": 4,
+                "height_mm": 75.08349716665782,
+                "pixel": [
+                  628,
+                  470
+                ],
+                "score": 0.8402673704744864
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 13261,
+                  "observed_depth_pixels": 13261,
+                  "candidate_count": 53,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 50,
+                  "first_pick_rank": 7
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 8511,
+                  "observed_depth_pixels": 8511,
+                  "candidate_count": 53,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 52,
+                  "first_pick_rank": 10
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 6036,
+                  "observed_depth_pixels": 6036,
+                  "candidate_count": 54,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 52,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 10336,
+                  "observed_depth_pixels": 10336,
+                  "candidate_count": 57,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 2,
+                  "rejected_candidates": 51,
+                  "first_pick_rank": 1
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 3484,
+                  "observed_depth_pixels": 3484,
+                  "candidate_count": 39,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 39,
+                  "first_pick_rank": null
+                }
+              ],
+              "cycle_ms": 971.321,
+              "boundary_rejected": 5,
+              "supported": 74,
+              "height_probes": 4,
+              "eligible": 10
+            },
+            "shared_seeds": 190,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          }
+        }
+      }
+    },
+    {
+      "frame": 300,
+      "floor_check": {
+        "observed_background_pixels": 224761,
+        "median_height_mm": -0.003071795688352409,
+        "within_2mm_fraction": 0.8290851170799205,
+        "accepted": true
+      },
+      "budgets": {
+        "64": {
+          "per_instance": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                3,
+                5
+              ],
+              "first_pick": {
+                "instance_id": 5,
+                "height_mm": 72.74917815096394,
+                "pixel": [
+                  777,
+                  178
+                ],
+                "score": 0.8848837101055468
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 6384,
+                  "observed_depth_pixels": 6384,
+                  "candidate_count": 13,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 11,
+                  "first_pick_rank": 3
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 12942,
+                  "observed_depth_pixels": 12942,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 3057,
+                  "observed_depth_pixels": 3057,
+                  "candidate_count": 13,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 3771,
+                  "observed_depth_pixels": 3771,
+                  "candidate_count": 13,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 13,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 13762,
+                  "observed_depth_pixels": 13762,
+                  "candidate_count": 13,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 11,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 991.111,
+              "boundary_rejected": 21,
+              "supported": 20,
+              "height_probes": null,
+              "eligible": 5
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                3,
+                5
+              ],
+              "first_pick": {
+                "instance_id": 5,
+                "height_mm": 72.74917815096394,
+                "pixel": [
+                  777,
+                  178
+                ],
+                "score": 0.8848837101055468
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 6384,
+                  "observed_depth_pixels": 6384,
+                  "candidate_count": 13,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 11,
+                  "first_pick_rank": 3
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 12942,
+                  "observed_depth_pixels": 12942,
+                  "candidate_count": 13,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 13,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 3057,
+                  "observed_depth_pixels": 3057,
+                  "candidate_count": 13,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 3771,
+                  "observed_depth_pixels": 3771,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 13762,
+                  "observed_depth_pixels": 13762,
+                  "candidate_count": 13,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 11,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 977.002,
+              "boundary_rejected": 5,
+              "supported": 22,
+              "height_probes": null,
+              "eligible": 5
+            },
+            "shared_seeds": 41,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          },
+          "height_then_instances": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                3,
+                5
+              ],
+              "first_pick": {
+                "instance_id": 5,
+                "height_mm": 72.74917815096394,
+                "pixel": [
+                  777,
+                  178
+                ],
+                "score": 0.8848837101055468
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 6384,
+                  "observed_depth_pixels": 6384,
+                  "candidate_count": 12,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 10,
+                  "first_pick_rank": 3
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 12942,
+                  "observed_depth_pixels": 12942,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 3057,
+                  "observed_depth_pixels": 3057,
+                  "candidate_count": 12,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 11,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 3771,
+                  "observed_depth_pixels": 3771,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 13762,
+                  "observed_depth_pixels": 13762,
+                  "candidate_count": 16,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 14,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 780.949,
+              "boundary_rejected": 20,
+              "supported": 23,
+              "height_probes": 4,
+              "eligible": 5
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                3,
+                5
+              ],
+              "first_pick": {
+                "instance_id": 5,
+                "height_mm": 72.74917815096394,
+                "pixel": [
+                  777,
+                  178
+                ],
+                "score": 0.8848837101055468
+              },
+              "candidates": 64,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 6384,
+                  "observed_depth_pixels": 6384,
+                  "candidate_count": 12,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 10,
+                  "first_pick_rank": 3
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 12942,
+                  "observed_depth_pixels": 12942,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 3057,
+                  "observed_depth_pixels": 3057,
+                  "candidate_count": 12,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 11,
+                  "first_pick_rank": 5
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 3771,
+                  "observed_depth_pixels": 3771,
+                  "candidate_count": 12,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 12,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 13762,
+                  "observed_depth_pixels": 13762,
+                  "candidate_count": 16,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 14,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 958.197,
+              "boundary_rejected": 5,
+              "supported": 25,
+              "height_probes": 4,
+              "eligible": 5
+            },
+            "shared_seeds": 43,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          }
+        },
+        "256": {
+          "per_instance": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3,
+                5
+              ],
+              "first_pick": {
+                "instance_id": 5,
+                "height_mm": 72.74917815096394,
+                "pixel": [
+                  777,
+                  178
+                ],
+                "score": 0.8848837101055468
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 6384,
+                  "observed_depth_pixels": 6384,
+                  "candidate_count": 59,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 55,
+                  "first_pick_rank": 4
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 12942,
+                  "observed_depth_pixels": 12942,
+                  "candidate_count": 58,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 56,
+                  "first_pick_rank": 9
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 3057,
+                  "observed_depth_pixels": 3057,
+                  "candidate_count": 35,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 34,
+                  "first_pick_rank": 8
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 3771,
+                  "observed_depth_pixels": 3771,
+                  "candidate_count": 45,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 45,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 13762,
+                  "observed_depth_pixels": 13762,
+                  "candidate_count": 59,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 55,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 996.823,
+              "boundary_rejected": 48,
+              "supported": 45,
+              "height_probes": null,
+              "eligible": 10
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3,
+                5
+              ],
+              "first_pick": {
+                "instance_id": 5,
+                "height_mm": 72.74917815096394,
+                "pixel": [
+                  777,
+                  178
+                ],
+                "score": 0.8848837101055468
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 6384,
+                  "observed_depth_pixels": 6384,
+                  "candidate_count": 59,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 55,
+                  "first_pick_rank": 4
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 12942,
+                  "observed_depth_pixels": 12942,
+                  "candidate_count": 58,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 56,
+                  "first_pick_rank": 9
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 3057,
+                  "observed_depth_pixels": 3057,
+                  "candidate_count": 35,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 34,
+                  "first_pick_rank": 8
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 3771,
+                  "observed_depth_pixels": 3771,
+                  "candidate_count": 45,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 45,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 13762,
+                  "observed_depth_pixels": 13762,
+                  "candidate_count": 59,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 55,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 1028.515,
+              "boundary_rejected": 31,
+              "supported": 48,
+              "height_probes": null,
+              "eligible": 10
+            },
+            "shared_seeds": 182,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          },
+          "height_then_instances": {
+            "height": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3,
+                5
+              ],
+              "first_pick": {
+                "instance_id": 5,
+                "height_mm": 72.74917815096394,
+                "pixel": [
+                  777,
+                  178
+                ],
+                "score": 0.8848837101055468
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 6384,
+                  "observed_depth_pixels": 6384,
+                  "candidate_count": 58,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 54,
+                  "first_pick_rank": 4
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 12942,
+                  "observed_depth_pixels": 12942,
+                  "candidate_count": 57,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 55,
+                  "first_pick_rank": 9
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 3057,
+                  "observed_depth_pixels": 3057,
+                  "candidate_count": 35,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 34,
+                  "first_pick_rank": 8
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 3771,
+                  "observed_depth_pixels": 3771,
+                  "candidate_count": 45,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 45,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 13762,
+                  "observed_depth_pixels": 13762,
+                  "candidate_count": 61,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 57,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 985.924,
+              "boundary_rejected": 48,
+              "supported": 45,
+              "height_probes": 4,
+              "eligible": 10
+            },
+            "interior": {
+              "evaluated_instances": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "eligible_instances": [
+                1,
+                2,
+                3,
+                5
+              ],
+              "first_pick": {
+                "instance_id": 5,
+                "height_mm": 72.74917815096394,
+                "pixel": [
+                  777,
+                  178
+                ],
+                "score": 0.8848837101055468
+              },
+              "candidates": 256,
+              "instance_coverage": [
+                {
+                  "instance_id": 1,
+                  "label_pixels": 6384,
+                  "observed_depth_pixels": 6384,
+                  "candidate_count": 58,
+                  "eligible_picks": 4,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 54,
+                  "first_pick_rank": 4
+                },
+                {
+                  "instance_id": 2,
+                  "label_pixels": 12942,
+                  "observed_depth_pixels": 12942,
+                  "candidate_count": 57,
+                  "eligible_picks": 2,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 55,
+                  "first_pick_rank": 9
+                },
+                {
+                  "instance_id": 3,
+                  "label_pixels": 3057,
+                  "observed_depth_pixels": 3057,
+                  "candidate_count": 35,
+                  "eligible_picks": 1,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 34,
+                  "first_pick_rank": 8
+                },
+                {
+                  "instance_id": 4,
+                  "label_pixels": 3771,
+                  "observed_depth_pixels": 3771,
+                  "candidate_count": 45,
+                  "eligible_picks": 0,
+                  "unknown_candidates": 0,
+                  "rejected_candidates": 45,
+                  "first_pick_rank": null
+                },
+                {
+                  "instance_id": 5,
+                  "label_pixels": 13762,
+                  "observed_depth_pixels": 13762,
+                  "candidate_count": 61,
+                  "eligible_picks": 3,
+                  "unknown_candidates": 1,
+                  "rejected_candidates": 57,
+                  "first_pick_rank": 1
+                }
+              ],
+              "cycle_ms": 1315.23,
+              "boundary_rejected": 31,
+              "supported": 48,
+              "height_probes": 4,
+              "eligible": 10
+            },
+            "shared_seeds": 181,
+            "same_first_contact": true,
+            "same_first_instance": true,
+            "first_delta_mm": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "totals": {
+    "64": {
+      "per_instance": {
+        "height": {
+          "candidates": 320,
+          "eligible": 21,
+          "eligible_instances": 9,
+          "boundary_rejected": 46,
+          "supported": 89
+        },
+        "interior": {
+          "candidates": 320,
+          "eligible": 23,
+          "eligible_instances": 10,
+          "boundary_rejected": 9,
+          "supported": 117
+        },
+        "same_first_contact": 5,
+        "same_first_instance": 5
+      },
+      "height_then_instances": {
+        "height": {
+          "candidates": 320,
+          "eligible": 23,
+          "eligible_instances": 10,
+          "boundary_rejected": 45,
+          "supported": 99
+        },
+        "interior": {
+          "candidates": 320,
+          "eligible": 26,
+          "eligible_instances": 11,
+          "boundary_rejected": 9,
+          "supported": 127
+        },
+        "same_first_contact": 5,
+        "same_first_instance": 5
+      }
+    },
+    "256": {
+      "per_instance": {
+        "height": {
+          "candidates": 1231,
+          "eligible": 45,
+          "eligible_instances": 14,
+          "boundary_rejected": 143,
+          "supported": 254
+        },
+        "interior": {
+          "candidates": 1231,
+          "eligible": 45,
+          "eligible_instances": 13,
+          "boundary_rejected": 58,
+          "supported": 292
+        },
+        "same_first_contact": 5,
+        "same_first_instance": 5
+      },
+      "height_then_instances": {
+        "height": {
+          "candidates": 1231,
+          "eligible": 45,
+          "eligible_instances": 14,
+          "boundary_rejected": 141,
+          "supported": 253
+        },
+        "interior": {
+          "candidates": 1231,
+          "eligible": 45,
+          "eligible_instances": 14,
+          "boundary_rejected": 56,
+          "supported": 286
+        },
+        "same_first_contact": 5,
+        "same_first_instance": 5
+      }
+    }
+  }
+}
