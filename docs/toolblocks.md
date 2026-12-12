@@ -56,6 +56,11 @@ The [conveyor pick example](../examples/applications/conveyor_pick/README.md)
 exposes clearance, ranking, symmetry and occupancy controls from its internal
 selector. Its report remains available when a ticket has no eligible pose.
 
+The [depth-assisted bin-pick example](../examples/applications/depth_bin_pick/README.md)
+joins three inputs by ticket inside a ToolBlock. The saved graph retains its
+child's project-relative sealed recipe after Save As. Its importable template
+lets a new project stage its own recipe.
+
 ## Class structure
 
 ```text

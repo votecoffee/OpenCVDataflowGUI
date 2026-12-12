@@ -4780,7 +4780,15 @@ clearance and angle limits, an optional obstacle mask, and selectable score or
 downstream ranking. Its six replay controls verify downstream priority,
 fallback after obstacle, angle and neighbor rejection, and no-pick outcomes.
 Belt timing, robot calibration and physical clearances still need station
-qualification. Depth-assisted bin picking is the next listed package.
+qualification.
+
+The [depth-assisted bin-pick package](../examples/applications/depth_bin_pick/README.md)
+joins depth, color and target labels by capture ticket, then plans suction
+contacts with a sealed recipe. A real WISDOM tote supplies the eligible,
+obstructed and no-target controls. Recorded gates, scene holds and simulated
+motion remain covered in the [SimpleBinPicking gallery](<../examples/Simple Plugins/bin_picking/README.md>).
+Physical pick acceptance remains separate. Surface and bead inspection is
+the next listed package.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

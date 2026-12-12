@@ -1788,6 +1788,7 @@ class Graph:
                     _depth + 1,
                     block_id=item["id"],
                     parameters=item["parameters"],
+                    project_dir=project_dir,
                 )
             elif item["type"] == "core.toolblock":
                 from .toolblocks import ToolBlock
@@ -1796,6 +1797,7 @@ class Graph:
                     item["toolblock"], registry, _depth + 1,
                     block_id=item["id"],
                     parameters=item.get("parameters", item["toolblock"].get("parameters")),
+                    project_dir=project_dir,
                 )
             else:
                 block = registry.create(

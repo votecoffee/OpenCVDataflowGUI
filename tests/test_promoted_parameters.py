@@ -253,3 +253,57 @@ def test_save_as_preserves_public_aliases_named_like_project_path_fields(tmp_pat
     )
     graph.close()
     restored.close()
+
+
+def test_nested_promotion_loads_with_the_saved_asset_directory(tmp_path):
+    class SealedRecipe(Block):
+        type_id = "test.sealed_recipe"
+        defaults = {"recipe_path": "assets/recipe.txt", "limit": 1}
+
+        def validate_parameters(self, parameters=None):
+            super().validate_parameters(parameters)
+            values = self.parameters if parameters is None else parameters
+            if self.project_dir is None:
+                raise ValidationError("Recipe needs a saved project directory", "recipe_path")
+            if (self.project_dir / values["recipe_path"]).read_text(encoding="utf-8") != "trained":
+                raise ValidationError("Recipe content differs", "recipe_path")
+
+    source = tmp_path / "source"
+    (source / "assets").mkdir(parents=True)
+    (source / "assets/recipe.txt").write_text("trained", encoding="utf-8")
+    registry = builtin_registry()
+    registry.register(SealedRecipe)
+    inner = Graph()
+    leaf = inner.add(SealedRecipe(block_id="recipe"))
+    detailed = ToolBlock(
+        inner,
+        {},
+        {},
+        parameter_bindings={"limit": ParameterBinding(leaf.id, "limit")},
+        block_id="detailed",
+    )
+    middle = Graph()
+    middle.add(detailed)
+    outer = ToolBlock(
+        middle,
+        {},
+        {},
+        parameter_bindings={"limit": ParameterBinding(detailed.id, "limit")},
+        parameters={"limit": 3},
+        block_id="outer",
+    )
+    graph = Graph()
+    graph.bind_project_dir(source)
+    graph.add(outer)
+    filename = source / "asset_check.json"
+    graph.save(filename)
+
+    with ProjectSession.open(filename, registry) as session:
+        assert session.graph.blocks["outer"].parameters["limit"] == 3
+        session.apply([{"op": "arrange"}])
+        renamed = tmp_path / "renamed" / "copied.json"
+        renamed.parent.mkdir()
+        session.save(renamed)
+    assert (renamed.parent / "assets/recipe.txt").read_text(encoding="utf-8") == "trained"
+    with ProjectSession.open(renamed, registry) as session:
+        assert session.graph.blocks["outer"].parameters["limit"] == 3

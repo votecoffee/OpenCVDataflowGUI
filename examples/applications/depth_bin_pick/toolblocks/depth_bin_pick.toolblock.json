@@ -1,0 +1,146 @@
+{
+  "block_type": "ToolBlocks",
+  "subtype": "Reusable",
+  "toolblock_version": 1,
+  "name": "Review depth-assisted bin picks",
+  "description": "Plan suction contacts only after depth, target labels and color share a ticket.",
+  "graph": {
+    "schema_version": 1,
+    "blocks": [
+      {
+        "id": "join",
+        "type": "flow.join",
+        "name": "Wait for matching capture tickets",
+        "parameters": {
+          "branches": 3,
+          "max_pending": 8,
+          "max_bytes_mb": 32.0
+        },
+        "position": [
+          0,
+          70
+        ],
+        "exposed_inputs": [
+          "branch_1",
+          "branch_2",
+          "branch_3"
+        ],
+        "exposed_outputs": [
+          "branch_1",
+          "branch_2",
+          "branch_3",
+          "queued"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "plan",
+        "type": "3d.simple_bin_picking",
+        "name": "Plan suction contacts",
+        "parameters": {
+          "recipe_path": "",
+          "sha256": "",
+          "render_graphics": true,
+          "ranking": "height",
+          "sampling": "height_cells",
+          "floor_tolerance_mm": 2.0,
+          "floor_min_pixels": 100,
+          "floor_min_agreement": 0.5
+        },
+        "position": [
+          335,
+          70
+        ],
+        "exposed_inputs": [
+          "depth",
+          "camera",
+          "bin_pose",
+          "instances",
+          "image",
+          "floor_mask"
+        ],
+        "exposed_outputs": [
+          "picks",
+          "candidates",
+          "report",
+          "count",
+          "tcp",
+          "pregrasp",
+          "graphics",
+          "overlay"
+        ],
+        "thumbnail": true,
+        "preview_output": "graphics"
+      }
+    ],
+    "connections": [
+      {
+        "source": "join",
+        "output": "branch_1",
+        "target": "plan",
+        "input": "depth"
+      },
+      {
+        "source": "join",
+        "output": "branch_2",
+        "target": "plan",
+        "input": "instances"
+      },
+      {
+        "source": "join",
+        "output": "branch_3",
+        "target": "plan",
+        "input": "image"
+      }
+    ]
+  },
+  "inputs": {
+    "depth": {
+      "block": "join",
+      "port": "branch_1"
+    },
+    "instances": {
+      "block": "join",
+      "port": "branch_2"
+    },
+    "image": {
+      "block": "join",
+      "port": "branch_3"
+    }
+  },
+  "outputs": {
+    "picks": {
+      "block": "plan",
+      "port": "picks"
+    },
+    "count": {
+      "block": "plan",
+      "port": "count"
+    },
+    "report": {
+      "block": "plan",
+      "port": "report"
+    },
+    "overlay": {
+      "block": "plan",
+      "port": "overlay"
+    },
+    "graphics": {
+      "block": "plan",
+      "port": "graphics"
+    },
+    "tcp": {
+      "block": "plan",
+      "port": "tcp"
+    },
+    "pregrasp": {
+      "block": "plan",
+      "port": "pregrasp"
+    },
+    "queued": {
+      "block": "join",
+      "port": "queued"
+    }
+  }
+}

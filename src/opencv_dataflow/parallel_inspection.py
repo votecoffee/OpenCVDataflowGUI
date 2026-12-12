@@ -207,9 +207,13 @@ class ParallelInspect(Block):
         return {"inspection": self.inspection.definition(include_recipes=False)}
 
     @classmethod
-    def from_definition(cls, data, registry, depth=0, **kwargs):
+    def from_definition(cls, data, registry, depth=0, *, project_dir=None, **kwargs):
         return cls(
-            inspection=ToolBlock.from_definition(data, registry, depth), registry=registry, **kwargs
+            inspection=ToolBlock.from_definition(
+                data, registry, depth, project_dir=project_dir
+            ),
+            registry=registry,
+            **kwargs,
         )
 
     def clear_result(self, preserve_history=False):

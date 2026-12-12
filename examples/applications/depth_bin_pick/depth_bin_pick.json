@@ -1,0 +1,433 @@
+{
+  "schema_version": 1,
+  "validation_sets": [
+    {
+      "id": "depth_pick_controls",
+      "name": "Depth-assisted contact controls",
+      "source": "targets",
+      "judgment": "decision",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "frame113_labels",
+          "path": "assets/frame113_labels.png",
+          "image_sha256": "c3cfa449c8a202853df6c1a48007a6e9bc509e6dc3f75a72cf70045a9dd4767a",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "frame113_target8",
+          "path": "assets/frame113_target8.png",
+          "image_sha256": "43360f467d3eb3641d28549703f5a6499b5e1e836677e09ab8f87df315626373",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "No geometrically eligible suction alternative"
+        },
+        {
+          "id": "frame113_no_targets",
+          "path": "assets/frame113_no_targets.png",
+          "image_sha256": "0d0c41a178dc926e6e035622cc342280c2654cde01ed59657a65c4cb2719623e",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "No geometrically eligible suction alternative"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "targets",
+      "type": "input.file",
+      "name": "Replay the three target maps",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/frame113_labels.png",
+          "assets/frame113_target8.png",
+          "assets/frame113_no_targets.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        70
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Read measured axial depth",
+      "parameters": {
+        "path": "assets/frame113_depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        310,
+        210
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Read registered color",
+      "parameters": {
+        "path": "assets/frame113_color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        310,
+        365
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "pick",
+      "type": "core.toolblock",
+      "name": "Review depth-assisted bin picks",
+      "description": "Plan suction contacts only after depth, target labels and color share a ticket.",
+      "parameters": {
+        "ranking": "height",
+        "sampling": "height_cells",
+        "render_graphics": true
+      },
+      "position": [
+        640,
+        95
+      ],
+      "exposed_inputs": [
+        "depth",
+        "instances",
+        "image"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "count",
+        "report",
+        "overlay",
+        "graphics",
+        "tcp",
+        "pregrasp",
+        "queued"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics",
+      "toolblock": {
+        "block_type": "ToolBlocks",
+        "subtype": "Reusable",
+        "toolblock_version": 2,
+        "name": "Review depth-assisted bin picks",
+        "description": "Plan suction contacts only after depth, target labels and color share a ticket.",
+        "graph": {
+          "schema_version": 1,
+          "blocks": [
+            {
+              "id": "join",
+              "type": "flow.join",
+              "name": "Wait for matching capture tickets",
+              "parameters": {
+                "branches": 3,
+                "max_pending": 8,
+                "max_bytes_mb": 32.0
+              },
+              "position": [
+                0,
+                70
+              ],
+              "exposed_inputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3"
+              ],
+              "exposed_outputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3",
+                "queued"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "plan",
+              "type": "3d.simple_bin_picking",
+              "name": "Plan suction contacts",
+              "parameters": {
+                "recipe_path": "assets/frame113.sbp",
+                "sha256": "b773af5df9ef6183f15e198221780776e3d438b3c249071a07af8fe06e5797d8",
+                "render_graphics": true,
+                "ranking": "height",
+                "sampling": "height_cells",
+                "floor_tolerance_mm": 2.0,
+                "floor_min_pixels": 100,
+                "floor_min_agreement": 0.5
+              },
+              "position": [
+                335,
+                70
+              ],
+              "exposed_inputs": [
+                "depth",
+                "camera",
+                "bin_pose",
+                "instances",
+                "image",
+                "floor_mask"
+              ],
+              "exposed_outputs": [
+                "picks",
+                "candidates",
+                "report",
+                "count",
+                "tcp",
+                "pregrasp",
+                "graphics",
+                "overlay"
+              ],
+              "thumbnail": true,
+              "preview_output": "graphics"
+            }
+          ],
+          "connections": [
+            {
+              "source": "join",
+              "output": "branch_1",
+              "target": "plan",
+              "input": "depth"
+            },
+            {
+              "source": "join",
+              "output": "branch_2",
+              "target": "plan",
+              "input": "instances"
+            },
+            {
+              "source": "join",
+              "output": "branch_3",
+              "target": "plan",
+              "input": "image"
+            }
+          ]
+        },
+        "inputs": {
+          "depth": {
+            "block": "join",
+            "port": "branch_1"
+          },
+          "instances": {
+            "block": "join",
+            "port": "branch_2"
+          },
+          "image": {
+            "block": "join",
+            "port": "branch_3"
+          }
+        },
+        "outputs": {
+          "picks": {
+            "block": "plan",
+            "port": "picks"
+          },
+          "count": {
+            "block": "plan",
+            "port": "count"
+          },
+          "report": {
+            "block": "plan",
+            "port": "report"
+          },
+          "overlay": {
+            "block": "plan",
+            "port": "overlay"
+          },
+          "graphics": {
+            "block": "plan",
+            "port": "graphics"
+          },
+          "tcp": {
+            "block": "plan",
+            "port": "tcp"
+          },
+          "pregrasp": {
+            "block": "plan",
+            "port": "pregrasp"
+          },
+          "queued": {
+            "block": "join",
+            "port": "queued"
+          }
+        },
+        "parameter_bindings": {
+          "ranking": {
+            "block": "plan",
+            "parameter": "ranking"
+          },
+          "sampling": {
+            "block": "plan",
+            "parameter": "sampling"
+          },
+          "render_graphics": {
+            "block": "plan",
+            "parameter": "render_graphics"
+          }
+        }
+      }
+    },
+    {
+      "id": "decision",
+      "type": "inspect.final_judgment",
+      "name": "Final contact decision",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        990,
+        70
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "output.filmstrip_image",
+      "name": "Show the camera overlay",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        990,
+        235
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source_credits",
+      "type": "layout.comment",
+      "name": "WISDOM real frame 113",
+      "description": "Recorded color, depth and visible labels from WISDOM-Real (UC Berkeley, CC BY 4.0). Run All to compare all visible parts, obstructed instance 8, and an empty target map. See SOURCES.md for the source and depth units.",
+      "parameters": {},
+      "position": [
+        0,
+        310
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "targets",
+      "output": "ticket",
+      "target": "depth",
+      "input": "ticket"
+    },
+    {
+      "source": "targets",
+      "output": "ticket",
+      "target": "color",
+      "input": "ticket"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "pick",
+      "input": "depth"
+    },
+    {
+      "source": "targets",
+      "output": "image",
+      "target": "pick",
+      "input": "instances"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "pick",
+      "input": "image"
+    },
+    {
+      "source": "pick",
+      "output": "report",
+      "target": "decision",
+      "input": "value"
+    },
+    {
+      "source": "pick",
+      "output": "overlay",
+      "target": "review",
+      "input": "image"
+    }
+  ]
+}

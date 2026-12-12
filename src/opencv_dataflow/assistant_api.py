@@ -218,7 +218,7 @@ def _keys(operation, required, optional=()):
         raise ValueError(f"Invalid fields for {operation.get('op')!r}: expected {sorted(allowed)}")
 
 
-def _apply_operation(data, operation, registry):
+def _apply_operation(data, operation, registry, project_dir):
     if not isinstance(operation, dict):
         raise ValueError("Each operation must be an object")
     target = _scope(data, operation.get("scope", []))
@@ -297,7 +297,7 @@ def _apply_operation(data, operation, registry):
         _keys(operation, ())
         from .workspace import arranged_positions
 
-        graph = Graph.from_dict(target, registry)
+        graph = Graph.from_dict(target, registry, project_dir=project_dir)
         try:
             sizes = {
                 b.id: (
@@ -396,7 +396,7 @@ class ProjectSession:
             raise ValueError("Operations must be a list")
         data = copy.deepcopy(self.graph.to_dict())
         for operation in operations:
-            _apply_operation(data, operation, self.registry)
+            _apply_operation(data, operation, self.registry, self.graph.project_dir)
         candidate = Graph.from_dict(data, self.registry, project_dir=self.graph.project_dir)
         try:
             validation = validate_graph(candidate, require_complete=False)

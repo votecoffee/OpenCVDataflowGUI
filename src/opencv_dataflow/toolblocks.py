@@ -505,9 +505,11 @@ class ToolBlock(Block):
         return {"toolblock": self.definition(include_recipes=False, include_parameters=False)}
 
     @classmethod
-    def from_definition(cls, data, registry, depth=0, **kwargs):
+    def from_definition(cls, data, registry, depth=0, *, project_dir=None, **kwargs):
         _require_toolblock_version(data)
-        graph = Graph.from_dict(copy.deepcopy(data["graph"]), registry, depth)
+        graph = Graph.from_dict(
+            copy.deepcopy(data["graph"]), registry, depth, project_dir=project_dir
+        )
         try:
             block = cls(
                 graph,
