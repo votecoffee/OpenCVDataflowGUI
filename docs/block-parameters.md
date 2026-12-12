@@ -4451,6 +4451,26 @@ Input `observations` — Ordered batch of aligned 8-bit monochrome views of the 
 | `lambda_weight` | `1.0` | Value must be a finite number between 1e-06 and 1e+06. Weight of the L1 observation error relative to total variation. |
 | `iterations` | `30` | Value must be a whole number between 1 and 200. Number of primal-dual solver iterations. |
 
+## Deriche gradients (`cv.deriche_gradient`)
+
+Image processing / Edges
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Mono or RGB/BGR(A), uint8, int8, uint16, int16 or float32. Alpha is ignored.
+
+Input `mask` — Select where to publish gradients. Neighborhoods use the full source.
+
+Input `region` — Select published pixels, intersected with the output mask.
+
+Selection writes: `dx`, `dy`, `magnitude`, `preview`; outside policy: `zero` (preserve requires matching channels).
+Neighborhood operations retain full-image context. See [regions](regions.md).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `alpha` | `1.2` | Value must be a finite number between 0.05 and 16. Decay parameter in inverse pixels. Smaller values increase spatial support. |
+| `omega` | `0.6` | Value must be a finite number between 0.01 and 3.13. Frequency parameter of the recursive filter in inverse pixels. |
+
 ## Enhance photo detail (`cv.detail_enhance`)
 
 Image processing / Edge-aware rendering
@@ -5478,6 +5498,27 @@ Input `guide` — Optional aligned monochrome or color guide. Disconnected uses 
 | `guide_alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Pixel grid accepts separately loaded guides registered by index. |
 | `output_depth` | `"unchanged"` | `unchanged`, `uint8`, `uint16`, `float32` Unchanged keeps the source depth. Integers convert through [0, 1]. |
 
+## L0 image smoothing (`cv.l0_smoothing`)
+
+Image processing / Filters
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Mono or RGB/BGR(A), uint8, uint16 or normalized float. Keeps depth and alpha.
+
+Input `mask` — Select output pixels to replace. Smoothing uses the full source.
+
+Input `region` — Select output pixels to replace, intersected with the mask.
+
+Selection writes: `image`; outside policy: `preserve` (preserve requires matching channels).
+Neighborhood operations retain full-image context. See [regions](regions.md).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `lambda_weight` | `0.02` | Value must be zero or a finite number between 1e-06 and 1. Penalty for keeping a nonzero gradient. Zero copies the input. |
+| `kappa` | `2.0` | Value must be a finite number between 1.01 and 16. Factor that increases the gradient-fit weight between solver steps. |
+| `backend` | `"scipy"` | `scipy`, `opencv_dct` SciPy or OpenCV cosine transforms with the same zero-outward boundary. |
+
 ## Laplacian image pyramid set (`cv.laplacian_pyramid`)
 
 Image processing / Pyramids
@@ -5868,6 +5909,27 @@ Inputs: `map_x` (image), `map_y` (image).
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `sampling` | `"subpixel"` | `subpixel`, `nearest` Subpixel retains fractional indices. Nearest stores rounded coordinates only. |
+
+## Paillou gradients (`cv.paillou_gradient`)
+
+Image processing / Edges
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Mono or RGB/BGR(A), uint8, int8, uint16, int16 or float32. Alpha is ignored.
+
+Input `mask` — Select where to publish gradients. Neighborhoods use the full source.
+
+Input `region` — Select published pixels, intersected with the output mask.
+
+Selection writes: `dx`, `dy`, `magnitude`, `preview`; outside policy: `zero` (preserve requires matching channels).
+Neighborhood operations retain full-image context. See [regions](regions.md).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `alpha` | `1.2` | Value must be a finite number between 0.05 and 16. Decay parameter in inverse pixels. Smaller values increase spatial support. |
+| `omega` | `0.6` | Value must be a finite number between 0.01 and 15.999. Separates the real poles. Values closer to alpha extend the response. |
+| `backend` | `"scipy"` | `scipy`, `opencv` OpenCV uses native Paillou axes through Python bindings or a local bridge. |
 
 ## Map source points into panorama (`cv.panorama_points`)
 
@@ -9636,6 +9698,30 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `nonmax_suppression` | `true` |  |
 | `pattern` | `"9_16"` | `5_8`, `7_12`, `9_16` |
 
+## Fast Hough lines (`inspect.fast_hough_lines`)
+
+Inspection / Features
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — 8-bit monochrome edge map. Higher pixel values have more weight in Sum mode.
+
+Input `mask` — Zero votes outside this mask before the transform.
+
+Input `region` — Zero votes outside this region and any wired mask before the transform.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `angle_range` | `"full"` | `full`, `vertical`, `horizontal`, `near_vertical`, `near_horizontal`, `vertical_down_right`, `vertical_down_left`, `horizontal_up_right`, `horizontal_down_right` Search all slopes, one direction family, one quadrant, or within about 26.6 degrees of an axis. Direction names use image coordinates. |
+| `operation` | `"sum"` | `sum`, `average`, `minimum`, `maximum` Native intensity reduction along digital lines. Average combines pairs recursively, and integer depth rounds the intermediate results. |
+| `layout` | `"deskewed"` | `deskewed`, `raw` Deskewed shifts rows to reduce wraparound. Raw keeps the cyclic grid. |
+| `accumulator_depth` | `"float32"` | `float32`, `float64`, `int32` Native accumulator precision. Float32 represents 8-bit sums exactly within this block's image limits. |
+| `minimum_response` | `0.0` | Value must be a finite number between 0 and 1.04448e+06. Inclusive minimum in native accumulator units. Zero still requires a positive response. |
+| `minimum_peak_fraction` | `0.6` | Value must be a finite number between 0 and 1. Require this fraction of the strongest accumulator response. |
+| `suppression_bins` | `7` | Value must be a whole number between 0 and 128. Ignore this many bins in each direction around each examined peak. |
+| `maximum_lines` | `24` | Value must be a whole number between 1 and 64. Keep at most this many visible lines, strongest first. |
+| `minimum_lines` | `1` | Value must be a whole number between 0 and 64. Fewest retained lines needed to pass. Zero allows no detections. |
+
 ## Fast line detector (`inspect.fast_line_segments`)
 
 Inspection / Features
@@ -9680,6 +9766,26 @@ Inputs: `value` (any), `passed` (data, optional), `reasons` (data, optional).
 | `data` | `{}` | Compact JSON record attached to the final ticket event. |
 | `fail_reason` | `""` | Stable code assigned when the final decision is FAIL. |
 | `reason_message` | `""` | Human-readable explanation; defaults to the reason code. |
+
+## Find contour ellipses (`inspect.find_ellipses`)
+
+Inspection / Features
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Color or monochrome image converted to 8-bit grayscale for detection. The output image retains its original encoding and depth.
+
+Input `mask` — Keep detections whose centers fall inside this mask.
+
+Input `region` — Keep detections whose centers fall inside this region.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `score_threshold` | `0.7` | Value must be a finite number between 0 and 1. Native contour score threshold. The reported score also uses reliability, so it can be lower than this threshold. |
+| `reliability_threshold` | `0.5` | Value must be a finite number between 0 and 1. Native threshold on the extent of supporting contour arcs. |
+| `center_distance_threshold` | `0.05` | Value must be a finite number between 0 and 1. Allowed discrepancy between contour-arc center estimates as a fraction of the image diagonal. |
+| `minimum_count` | `1` | Value must be a whole number between 0 and 256. Require at least this many retained detections to pass. Zero allows an empty result. |
+| `maximum_results` | `64` | Value must be a whole number between 1 and 256. Keep at most this many detections, ranked by reported score. |
 
 ## Find quadrilateral in mask (`inspect.find_quadrilateral`)
 

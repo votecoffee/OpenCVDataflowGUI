@@ -356,6 +356,9 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Adaptive manifold filtering](<opencv tools/adaptive_manifold/README.md>) | Compare a registered guide with joint bilateral smoothing on a noisy 16-bit step. |
 | [Weighted median filtering](<opencv tools/weighted_median/README.md>) | Compare guide weights and sample exclusion. The damaged patch is recovered exactly. |
 | [Anisotropic diffusion](<opencv tools/anisotropic_diffusion/README.md>) | Compare iterations and edge sensitivity on a noisy target with a known 121-level step. |
+| [Recursive gradients](<opencv tools/recursive_gradients/README.md>) | Compare signed Deriche and Paillou responses at rising and falling edges along both axes. |
+| [Find contour ellipses](<opencv tools/contour_ellipses/README.md>) | Find three rotated ellipses in clutter and use the collection to filter and build a fitted region. |
+| [Fast Hough lines](<opencv tools/fast_hough_lines/README.md>) | Recover three source lines from accumulator peaks, then isolate the vertical line. |
 | [Extended inpainting](<opencv tools/extended_inpainting/README.md>) | Compare frequency and patch repairs of a marked defect on a known periodic surface. |
 | [DCT denoising](<opencv tools/dct_denoising/README.md>) | Compare whole-frame and region-limited noise reduction against a clean target. |
 | [Guided edge-preserving filter](<opencv tools/guided_filter/README.md>) | Smooth a noisy image while preserving its main intensity edge. |
@@ -587,6 +590,7 @@ Project-defined inspection algorithms, region/metrology tools and integrations w
 | Example | Demonstrates |
 | --- | --- |
 | [Adaptive background correction](<custom tools/adaptive_background/README.md>) | Flatten a lighting gradient so a fixed threshold finds a dark defect. |
+| [L0 image smoothing](<custom tools/l0_smoothing/README.md>) | Compare SciPy and OpenCV DCT on a 16-bit step and narrow stripe. |
 | [Annoy nearest neighbors](<custom tools/annoy_search/README.md>) | Turn synthetic image colors into an ONNX embedding and rank three labeled reference vectors with an Annoy index. |
 | [Build flat-field references](<custom tools/flat_field_reference/README.md>) | Estimate bright/dark maps from repeated captures, compare mean/median handling and verify a held-out color image. |
 | [Camera health monitoring](<custom tools/camera_health/README.md>) | Train a frozen image history; check background/fiducial movement, per-region lighting and focus with warning/alarm limits on a real PCB photograph. |

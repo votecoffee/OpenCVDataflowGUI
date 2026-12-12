@@ -327,6 +327,7 @@ BINDINGS = {
     ),
     "cv.weighted_median_filter": "ximgproc.weightedMedianFilter",
     "cv.anisotropic_diffusion": "ximgproc.anisotropicDiffusion",
+    "cv.deriche_gradient": "ximgproc.GradientDericheX ximgproc.GradientDericheY",
     "cv.joint_bilateral_filter": "ximgproc.jointBilateralFilter",
     "cv.rolling_guidance_filter": "ximgproc.rollingGuidanceFilter ximgproc.jointBilateralFilter",
     "cv.fast_global_smoother": (
@@ -460,6 +461,8 @@ BINDINGS = {
     "inspect.histogram_backproject": "calcBackProject",
     "inspect.hog": "HOGDescriptor HOGDescriptor.compute",
     "inspect.homography": "findHomography",
+    "inspect.find_ellipses": "ximgproc.findEllipses",
+    "inspect.fast_hough_lines": "ximgproc.FastHoughTransform ximgproc.HoughPoint2Line",
     "inspect.hough_circles": "HoughCircles HoughCirclesWithAccumulator",
     "inspect.hough_lines": "HoughLinesP",
     "inspect.hough_point_lines": "HoughLinesPointSet",

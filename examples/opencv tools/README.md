@@ -58,6 +58,12 @@ and four passes on a textured plate with a cutout.
 
 [Anisotropic diffusion](anisotropic_diffusion/README.md) Compare iterations and edge sensitivity on a noisy target with a known 121-level step.
 
+[Recursive gradients](recursive_gradients/README.md) Compare signed Deriche and Paillou responses at rising and falling edges along both axes.
+
+[Find contour ellipses](contour_ellipses/README.md) Find three rotated ellipses in clutter and use the collection to filter and build a fitted region.
+
+[Fast Hough lines](fast_hough_lines/README.md) Recover three source lines from accumulator peaks, then isolate the vertical line.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 

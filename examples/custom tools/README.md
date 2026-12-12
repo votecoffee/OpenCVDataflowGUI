@@ -26,6 +26,8 @@ try [DISK and LightGlue](disk_matching/README.md).
 For ALIKED presets, native subpixel/fallback controls and matching local weights,
 try [ALIKED and LightGlue](aliked_matching/README.md).
 
+[L0 image smoothing](l0_smoothing/README.md) Compare SciPy and OpenCV DCT on a 16-bit step and narrow stripe.
+
 For image measurements on a shared pixel or physical grid, try [profile resampling](profile_resampling/README.md).
 For conditional motion-kernel estimation, separate validation and gated restoration, try [motion blur estimation](motion_blur_estimation/README.md).
 

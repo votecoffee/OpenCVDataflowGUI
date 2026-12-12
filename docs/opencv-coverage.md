@@ -293,6 +293,10 @@ and intensity-weighted raster voting with masks and regions.
 [Fast line detection](<../examples/opencv tools/fast_line_detection/README.md>) emits directed segments and sortable geometry from intensity images or precomputed edge maps.
 [DAISY descriptors](<../examples/opencv tools/daisy_descriptors/README.md>) sample
 local gradient histograms on a grid or at wired keypoints for L2 matching.
+[L0 image smoothing](<../examples/custom tools/l0_smoothing/README.md>) compares SciPy and OpenCV DCT on a known 16-bit step.
+[Recursive gradients](<../examples/opencv tools/recursive_gradients/README.md>) compare signed edge responses on both axes.
+[Find contour ellipses](<../examples/opencv tools/contour_ellipses/README.md>) routes normalized fits through collection filters and region creation.
+[Fast Hough lines](<../examples/opencv tools/fast_hough_lines/README.md>) turns accumulator peaks into source-image lines.
 [Clip line segments](<../examples/custom tools/clip_line_segments/README.md>) trims measured
 lines to image or rectangular region bounds and measures the visible span.
 [Hough circle collections](<../examples/opencv tools/hough_circle_collections/README.md>) expose
