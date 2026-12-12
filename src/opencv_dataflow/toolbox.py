@@ -60,6 +60,8 @@ OPENCV_MODULES = {
     "text": "Scene Text Detection",
     "flann": "Clustering and Search",
     "photo": "Computational Photography",
+    "fuzzy": "Fuzzy Image Processing",
+    "hfs": "Hierarchical Feature Selection",
     "xphoto": "Extended Computational Photography",
     "stitching": "Image Stitching",
     "stereo": "Stereo Correspondence",
@@ -140,6 +142,8 @@ IMPLEMENTATION_MODULES = {
     "semantic_segmentation prompt_segmentation prompt_mask_decode regression local_anomaly "
     "input_shifts",
     "photo": "chromatic_aberration exposure hdr hdr_motion photo_filters restoration",
+    "fuzzy": "fuzzy_restoration",
+    "hfs": "hfs_segmentation",
     "xphoto": (
         "white_balance xphoto_denoising xphoto_inpainting bm3d_denoising durand_tonemap "
         "oil_painting percentile_white_balance learned_white_balance"
@@ -160,7 +164,7 @@ IMPLEMENTATION_MODULES = {
     "tracking": "native_trackers",
     "features": "native_lightglue native_index",
     "ximgproc": (
-        "anisotropic_diffusion fast_bilateral_solver fast_lines "
+        "anisotropic_diffusion fast_bilateral_solver fast_lines peilin_normalization "
         "local_threshold region_proposals ridge_response superpixels weighted_median"
     ),
     "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion harris_laplace",
@@ -387,6 +391,10 @@ _NATIVE_NAMES = {
     "cv.bm3d_denoise": ("bm3dDenoising", "collaborative filtering"),
     "cv.tonemap_durand": ("createTonemapDurand", "TonemapDurand"),
     "cv.oil_painting": ("oilPainting",),
+    "cv.peilin_normalization": ("PeiLinNormalization", "affine silhouette"),
+    "cv.fuzzy_filter": ("ft.filter", "F-transform"),
+    "cv.fuzzy_inpaint": ("ft.inpaint", "FT02D_iteration"),
+    "cv.hfs_segments": ("HfsSegment", "performSegmentCpu"),
     "cv.text_extremal_regions": ("detectRegions", "erGrouping", "ERFilter", "NM1", "NM2"),
     "cv.tesseract_ocr": ("Tesseract", "OCRTesseract", "word confidence"),
     "cv.percentile_white_balance": ("createSimpleWB", "histogram white balance"),

@@ -322,6 +322,10 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 [Percentile white balance](<../examples/opencv tools/percentile_white_balance/README.md>) Compare native histogram and exact percentile fits on a cast step chart with clipped tails.
 
 [Native text components and groups](<../examples/opencv tools/native_text_regions/README.md>) Find and group contrast-varied printing and compare the boxes with independent glyph bounds.
+
+[Pei–Lin affine shape normalization](<../examples/opencv tools/peilin_normalization/README.md>) Align independently rasterized affine-equivalent silhouettes and measure their overlap.
+[Fuzzy filtering and inpainting](<../examples/opencv tools/fuzzy_restoration/README.md>) Compare smoothing and three bounded repair modes on a ramp with known noise and missing pixels.
+[Hierarchical feature-selection segmentation](<../examples/opencv tools/hfs_segmentation/README.md>) Separate two textured panels and feed the integer label map into region measurements.
 [Tesseract OCR on printed labels](<../examples/Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<../examples/opencv tools/pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<../examples/opencv tools/sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.

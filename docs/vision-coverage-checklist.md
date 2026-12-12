@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 68 | 3 | 31 | 102 | 66.7% |
-| **Overall** | 436 | 3 | 31 | 470 | 92.8% |
+| 4. Selected contrib | 71 | 3 | 28 | 102 | 69.6% |
+| **Overall** | 439 | 3 | 28 | 470 | 93.4% |
 
 <!-- coverage-summary:end -->
 
@@ -681,14 +681,14 @@ fixture or result needed to close the item.
 | S4-66 | Learned white balance | xphoto.createLearningBasedWB | Complete | cv.learned_white_balance qualifies native uint8/uint16 inference, optional external forest digest, and guarded palette support. Three independent cast charts record two improvements and one regression with the pinned embedded-model revision. |
 | S4-67 | Native text component detection | text.detectRegions and supported extremal-region grouping | Complete | cv.text_extremal_regions qualifies native components and horizontal grouping with pinned NM1/NM2 classifiers. Three contrast-varied labels match independent glyph boxes at over 0.90 IoU. Arbitrary-angle grouping is unavailable on the pinned OpenCV build. |
 | S4-68 | OCR through the contrib Tesseract adapter | text.OCRTesseract, standalone Tesseract TSV | Complete | OpenCV 5.0.0 compiled with Tesseract 5.5.1 and pinned English data verifies text, confidence and boxes on three crops. cv.tesseract_ocr uses TSV with the stock wheel and matches all six native words and boxes. |
-| S4-69 | Color-independent global image normalization | ximgproc.PeiLinNormalization | Planned | Return the normalization transform and verify alignment of equivalent shape images. |
-| S4-70 | Fuzzy image smoothing and inpainting | ft.filter and ft.inpaint | Planned | Verify local smoothing or fill quality on an image fixture, with bounded controls. |
+| S4-69 | Affine shape normalization | ximgproc.PeiLinNormalization | Complete | cv.peilin_normalization returns both transform directions and preserves source geometry, with mask-based estimation and a stable moment path for singular native eigenvectors. Independently sampled silhouettes improve from 38.9% to 97.7% IoU. |
+| S4-70 | Fuzzy image smoothing and inpainting | ft.filter and ft.inpaint | Complete | cv.fuzzy_filter and cv.fuzzy_inpaint qualify native smoothing, native one-step repair and bounded adaptive iterations. Known-ramp tests verify noise reduction, selected writes, border behavior and parity with all three native repair methods. |
 
 ### Additional upstream image and video families
 
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
-| S4-71 | Hierarchical feature-selection segmentation | hfs.HfsSegment | Planned | Compare boundaries and region IDs against a known segmented image with CPU execution. |
+| S4-71 | Hierarchical feature-selection segmentation | hfs.HfsSegment | Complete | cv.hfs_segments qualifies CPU labels, boundaries and mean colors against native output and labeled ground truth. The label plane feeds region measurements. |
 | S4-72 | Mapper-based multiscale image registration | reg MapperGrad variants, MapperPyramid and Map | Planned | Recover a declared shift, Euclidean, similarity, affine or projective mapping from paired images. Verify seeded refinement, source-frame maps and inverse round trips on valid coverage. |
 | S4-73 | Low-light enhancement | intensity_transform.BIMEF and BIMEF2 | Planned | Recover known shadow contrast with automatic and explicit exposure settings. Quantify noise and clipping against the baseline. |
 | S4-74 | Boosted binary image descriptors | xfeatures2d.BoostDesc | Planned | Compare matching under illumination or viewpoint changes on a known registered pair. |

@@ -5023,6 +5023,43 @@ Input `region` — Optional output selection on the reference grid.
 | `exposure_weight` | `0.0` | Value must be a finite number between 0 and 10. Favor pixels near midrange intensity. |
 | `output_depth` | `"uint8"` | `uint8`, `float32` Clip and scale to uint8, or preserve the native float32 samples. |
 
+## Fuzzy image smoothing (`cv.fuzzy_filter`)
+
+Image processing / Filters
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — uint8, uint16 or float32 intensity or color. Straight alpha is preserved.
+
+Input `mask` — Replace nonzero output pixels. Nearby unselected samples still contribute.
+
+Input `region` — Limit output writes to this region and any connected mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `kernel` | `"linear"` | `linear`, `custom` Native triangular kernel or separate horizontal and vertical weight profiles. |
+| `radius` | `3` | Value must be a whole number between 1 and 64. Linear half-width in pixels. One is an identity operation. |
+| `horizontal_weights` | `[0.0, 0.5, 1.0, 0.5, 0.0]` | Custom horizontal membership weights. Zero ends and a unit center. |
+| `vertical_weights` | `[0.0, 0.5, 1.0, 0.5, 0.0]` | Custom vertical weights. Overlapping weights must sum to one. |
+
+## Fuzzy inpainting (`cv.fuzzy_inpaint`)
+
+Image processing / Filters
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — uint8, uint16 or float32 intensity or color. Straight alpha is preserved.
+
+Input `mask` — Nonzero pixels are missing. The rest are measured context.
+
+Input `region` — Select a repair area. With a mask, their intersection is repaired.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `algorithm` | `"iterative"` | `one_step`, `multi_step`, `iterative` One step uses one linear radius. Multi-step searches for full support. Iterative also reuses completed estimates. |
+| `radius` | `2` | Value must be a whole number between 1 and 64. Starting radius of the triangular membership kernel in pixels. |
+| `maximum_radius` | `16` | Value must be a whole number between 1 and 64. Inclusive upper radius for the adaptive methods. |
+
 ## Gabor orientation bank (`cv.gabor_bank`)
 
 Image processing / Filtering
@@ -5207,6 +5244,27 @@ Inputs: `image` (image).
 | `axes` | `"2d"` | `2d`, `rows` Taper both dimensions or taper each row independently. |
 | `window` | `"hann"` | `hann`, `sqrt_hann` Square-root Hann matches OpenCV's phase-correlation coefficients. |
 | `precision` | `"auto"` | `auto`, `float32`, `float64` Auto uses float64 for float64 input and float32 otherwise. |
+
+## Hierarchical feature-selection segmentation (`cv.hfs_segments`)
+
+Image processing / Segmentation
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Grayscale, BGR or RGB uint8 image. The CPU runs full-frame with up to 2.1 MP.
+
+Input `mask` — Optional output selection, intersected with the supplied region.
+
+Input `region` — Optional output selection in the image coordinate frame.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `stage1_threshold` | `0.08` | Value must be a finite number between 0 and 1000. First graph merge threshold, applied to the SLIC superpixels. |
+| `stage1_min_size` | `100` | Value must be a whole number between 1 and 2.1e+06. First graph pass merges adjacent regions smaller than this pixel area. |
+| `stage2_threshold` | `0.28` | Value must be a finite number between 0 and 1000. Second graph merge threshold, applied to the first pass regions. |
+| `stage2_min_size` | `200` | Value must be a whole number between 1 and 2.1e+06. Second graph pass merges adjacent regions smaller than this area. |
+| `spatial_weight` | `0.6` | Value must be a finite number between 0 and 1000. SLIC proximity weight. Larger weights favor compact regions. |
+| `superpixel_size` | `8` | Value must be a whole number between 8 and 4096. Initial SLIC grid spacing in pixels. Increase it for larger frames. |
 
 ## Hit-or-miss binary pattern (`cv.hit_or_miss`)
 
@@ -6092,6 +6150,29 @@ Input `path` — Ordered [x, y] point list in the image's pixel coordinate frame
 | `sample_spacing` | `1.0` | Value must be a finite number at least 0.25. Maximum arc-length spacing between samples, in pixels. |
 | `interpolation` | `"linear"` | `nearest`, `linear` |
 | `include_alpha` | `false` | Include alpha as its own profile on four-channel images. |
+
+## Normalize shape (Pei–Lin) (`cv.peilin_normalization`)
+
+Image processing / Geometry
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Warp the original encoding and depth. Intensity fitting uses grayscale.
+
+Input `mask` — Restrict the moment estimate. Selection mode fits the mask as the silhouette.
+
+Input `region` — Restrict the moment estimate and intersect with any wired mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `weight_source` | `"intensity"` | `intensity`, `threshold`, `selection` Fit from nonnegative grayscale intensity, a binary threshold, or the wired mask and region treated as a binary silhouette. |
+| `threshold` | `0.5` | Value must be a finite number between 0 and 1. Threshold relative to full uint8/uint16 scale or in float [0, 1] units. |
+| `polarity` | `"bright"` | `bright`, `dark` Threshold mode selects samples at or above the cutoff for bright foreground or below it for dark foreground. |
+| `width` | `0` | Value must be zero or a whole number between 8 and 16384. Output canvas width. Zero uses the source width. |
+| `height` | `0` | Value must be zero or a whole number between 8 and 16384. Output canvas height. Zero uses the source height. |
+| `interpolation` | `"linear"` | `nearest`, `linear`, `cubic`, `lanczos4` Sampling method when warping the image. |
+| `border` | `"constant"` | `constant`, `replicate`, `reflect`, `reflect_101`, `reflect_edge`, `wrap` Sampling rule outside the source grid. |
+| `border_value` | `0.0` | Exterior sample value for constant borders, in source units. |
 
 ## Pencil sketch (`cv.pencil_sketch`)
 

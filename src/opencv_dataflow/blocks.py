@@ -975,6 +975,7 @@ def builtin_registry():
     from .harris_laplace import HarrisLaplaceInterestPoints
     from .hausdorff_distance import HausdorffContourDistance
     from .shape_context import ShapeContextDistance
+    from .peilin_normalization import PeiLinNormalization
     from .thin_plate_spline import RegisterThinPlateSpline
     from .static_saliency import StaticSaliencyMap
     from .motion_saliency import MotionSaliency
@@ -1083,6 +1084,8 @@ def builtin_registry():
     from .oil_painting import OilPaintingFilter
     from .bm3d_denoising import Bm3dDenoise
     from .xphoto_inpainting import ExtendedInpaint
+    from .fuzzy_restoration import FuzzyFilter, FuzzyInpaint
+    from .hfs_segmentation import HfsSegments
     from .yuv_formats import DecodePackedYuv, RawYuvFile
     from .zxing_reader import ReadZXingBarcode
 
@@ -1271,6 +1274,8 @@ def builtin_registry():
         Bm3dDenoise,
         OilPaintingFilter,
         ExtendedInpaint,
+        FuzzyFilter,
+        FuzzyInpaint,
         *PHOTO_FILTER_BLOCKS,
         AlignExposures,
         FuseExposures,
@@ -1347,6 +1352,7 @@ def builtin_registry():
         SkimageLocalThreshold,
         MaskFromLabelCollection,
         GraphSegments,
+        HfsSegments,
         RidgeResponse,
         StructureTensor,
         MultiscaleRidges,
@@ -1365,6 +1371,7 @@ def builtin_registry():
         CompareGradientQuality,
         CompareImageQuality,
         CompareMaskBoundary,
+        PeiLinNormalization,
         CompareAlignedImages,
         DifferentialExposure,
         CameraHealth,

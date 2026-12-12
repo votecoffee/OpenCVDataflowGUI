@@ -380,6 +380,9 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Oil painting texture smoothing](<opencv tools/oil_painting/README.md>) | Compare native gray-intensity grouping with Gaussian smoothing and verify selected writes on a textured two-color surface. |
 | [Percentile white balance](<opencv tools/percentile_white_balance/README.md>) | Compare native histogram and exact percentile fits on a cast step chart with clipped tails. |
 | [Native text components and groups](<opencv tools/native_text_regions/README.md>) | Find and group contrast-varied printing and compare the boxes with independent glyph bounds. |
+| [Pei–Lin affine shape normalization](<opencv tools/peilin_normalization/README.md>) | Align independently rasterized affine-equivalent silhouettes and measure their overlap. |
+| [Fuzzy filtering and inpainting](<opencv tools/fuzzy_restoration/README.md>) | Compare smoothing and three bounded repair modes on a ramp with known noise and missing pixels. |
+| [Hierarchical feature-selection segmentation](<opencv tools/hfs_segmentation/README.md>) | Separate two textured panels and feed the integer label map into region measurements. |
 | [PCAFlow and SimpleFlow](<opencv tools/pca_simple_flow/README.md>) | Compare pixel displacement and round-trip agreement on a known image translation. |
 | [Sparse-to-dense optical flow](<opencv tools/sparse_to_dense_flow/README.md>) | Compare grid spacing and smoothing at a known boundary between opposing motions. |
 | [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |
