@@ -951,6 +951,7 @@ def builtin_registry():
     from .registered_replay import ReplayRegisteredViews
     from .compact_descriptors import (
         BeblidDescriptor,
+        BoostDescriptor,
         BriefDescriptor,
         FreakDescriptor,
         LatchDescriptor,
@@ -1088,6 +1089,7 @@ def builtin_registry():
     from .hfs_segmentation import HfsSegments
     from .mapper_registration import AlignMapper
     from .low_light import EnhanceLowLight
+    from .texture_descriptors import LucidDescriptor, VggDescriptor
     from .yuv_formats import DecodePackedYuv, RawYuvFile
     from .zxing_reader import ReadZXingBarcode
 
@@ -1246,6 +1248,9 @@ def builtin_registry():
         LatchDescriptor,
         BeblidDescriptor,
         TeblidDescriptor,
+        BoostDescriptor,
+        VggDescriptor,
+        LucidDescriptor,
         DaisyDescriptor,
         AffineFeatures,
         PairOrderedPoints, ReviewFeatureMatches,

@@ -385,6 +385,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Hierarchical feature-selection segmentation](<opencv tools/hfs_segmentation/README.md>) | Separate two textured panels and feed the integer label map into region measurements. |
 | [Multiscale mapper registration](<opencv tools/mapper_registration/README.md>) | Refine a coarse similarity estimate and check reference-grid residual and source-coordinate maps. |
 | [BIMEF low-light enhancement](<opencv tools/low_light_enhancement/README.md>) | Compare automatic and fixed exposure with gamma using shadow contrast, noise and saturation. |
+| [BoostDesc matching](<opencv tools/boost_descriptors/README.md>) | Compare BGM, BinBoost and LBGM on a rotated, scaled and relit reference pair. |
+| [VGG and LUCID texture descriptors](<opencv tools/texture_descriptors/README.md>) | Compare VGG float and byte descriptors with LUCID color descriptors on a known shift and relighting. |
 | [PCAFlow and SimpleFlow](<opencv tools/pca_simple_flow/README.md>) | Compare pixel displacement and round-trip agreement on a known image translation. |
 | [Sparse-to-dense optical flow](<opencv tools/sparse_to_dense_flow/README.md>) | Compare grid spacing and smoothing at a known boundary between opposing motions. |
 | [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |

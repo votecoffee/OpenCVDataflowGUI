@@ -103,6 +103,9 @@ and four passes on a textured plate with a cutout.
 
 [Multiscale mapper registration](<mapper_registration/README.md>) Refine a coarse similarity estimate and check reference-grid residual and source-coordinate maps.
 [BIMEF low-light enhancement](<low_light_enhancement/README.md>) Compare automatic and fixed exposure with gamma using shadow contrast, noise and saturation.
+
+[BoostDesc matching](<boost_descriptors/README.md>) Compare BGM, BinBoost and LBGM on a rotated, scaled and relit reference pair.
+[VGG and LUCID texture descriptors](<texture_descriptors/README.md>) Compare VGG float and byte descriptors with LUCID color descriptors on a known shift and relighting.
 [Tesseract OCR on printed labels](<../Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.

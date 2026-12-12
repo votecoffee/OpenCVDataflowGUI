@@ -171,7 +171,7 @@ IMPLEMENTATION_MODULES = {
         "anisotropic_diffusion fast_bilateral_solver fast_lines peilin_normalization "
         "local_threshold region_proposals ridge_response superpixels weighted_median"
     ),
-    "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion harris_laplace",
+    "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion harris_laplace texture_descriptors",
     "shape": "shape_context hausdorff_distance thin_plate_spline",
     "saliency": "static_saliency motion_saliency",
     "bioinspired": "retina_preprocessing",
@@ -401,6 +401,9 @@ _NATIVE_NAMES = {
     "cv.hfs_segments": ("HfsSegment", "performSegmentCpu"),
     "cv.align_mapper": ("MapperPyramid", "MapperGradAffine", "MapperGradProj"),
     "cv.bimef": ("BIMEF", "BIMEF2", "multi-exposure fusion"),
+    "inspect.boost_descriptor": ("BoostDesc", "BINBOOST", "BGM", "LBGM"),
+    "inspect.vgg_descriptor": ("VGG_create", "VGG descriptor"),
+    "inspect.lucid_descriptor": ("LUCID_create", "LUCID descriptor"),
     "cv.text_extremal_regions": ("detectRegions", "erGrouping", "ERFilter", "NM1", "NM2"),
     "cv.tesseract_ocr": ("Tesseract", "OCRTesseract", "word confidence"),
     "cv.percentile_white_balance": ("createSimpleWB", "histogram white balance"),
