@@ -297,6 +297,10 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 [Recursive gradients](<../examples/opencv tools/recursive_gradients/README.md>) compare signed edge responses on both axes.
 [Find contour ellipses](<../examples/opencv tools/contour_ellipses/README.md>) routes normalized fits through collection filters and region creation.
 [Fast Hough lines](<../examples/opencv tools/fast_hough_lines/README.md>) turns accumulator peaks into source-image lines.
+[Structured forest edges](<../examples/opencv tools/structured_edges/README.md>) publishes a pinned model's thinned responses and orientations.
+[EdgeBoxes proposals](<../examples/opencv tools/edge_boxes/README.md>) ranks image-space boxes from those responses or Canny and Sobel fields.
+[Binary line descriptors](<../examples/opencv tools/line_descriptors/README.md>) keeps source endpoints with Hamming matches.
+[Grid motion filtering](<../examples/opencv tools/grid_motion/README.md>) retains spatially consistent ORB matches before affine fitting.
 [Clip line segments](<../examples/custom tools/clip_line_segments/README.md>) trims measured
 lines to image or rectangular region bounds and measures the visible span.
 [Hough circle collections](<../examples/opencv tools/hough_circle_collections/README.md>) expose

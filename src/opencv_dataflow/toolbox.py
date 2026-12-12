@@ -67,6 +67,7 @@ OPENCV_MODULES = {
     "linemod": "RGB-D Template Matching",
     "surface_matching": "Surface Matching",
     "tracking": "Tracking",
+    "line_descriptor": "Line Descriptors",
     "ximgproc": "Extended Image Processing",
     "xobjdetect": "Extended Object Detection",
 }
@@ -149,7 +150,8 @@ IMPLEMENTATION_MODULES = {
         "anisotropic_diffusion fast_bilateral_solver fast_lines "
         "local_threshold region_proposals ridge_response superpixels weighted_median"
     ),
-    "xfeatures2d": "compact_descriptors daisy_descriptor",
+    "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion",
+    "line_descriptor": "line_descriptors",
     "optflow": "deepflow dense_rlof dual_tvl1_flow",
 }
 BLOCK_MODULES = {
@@ -214,6 +216,7 @@ BLOCK_MODULES = {
         "cv.guided_filter cv.domain_transform_filter cv.adaptive_manifold_filter "
         "cv.fast_global_smoother "
         "cv.deriche_gradient inspect.find_ellipses inspect.fast_hough_lines "
+        "cv.structured_edges inspect.edge_boxes "
         "cv.joint_bilateral_filter cv.rolling_guidance_filter "
         "inspect.thin_mask 3d.smooth_depth"
     ),

@@ -774,7 +774,13 @@ class MatchORB(Block):
     inputs = (Port("query", "data"), Port("train", "data"))
     outputs = (Port("matches", "data"), Port("count", "number"))
     defaults = {"ratio": 0.75, "max_distance": 64.0, "mode": "ratio", "norm": "auto"}
-    parameter_choices = {"mode": ("ratio", "cross_check"), "norm": ("auto", "hamming", "hamming2")}
+    parameter_choices = {
+        "mode": ("ratio", "cross_check", "nearest"),
+        "norm": ("auto", "hamming", "hamming2"),
+    }
+    parameter_help = {
+        "mode": "Nearest returns up to one candidate per query for spatial verification such as GMS.",
+    }
 
     def process(self, inputs):
         query, qpoints = orb_data(inputs["query"])

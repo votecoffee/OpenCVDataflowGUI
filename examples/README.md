@@ -359,6 +359,10 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Recursive gradients](<opencv tools/recursive_gradients/README.md>) | Compare signed Deriche and Paillou responses at rising and falling edges along both axes. |
 | [Find contour ellipses](<opencv tools/contour_ellipses/README.md>) | Find three rotated ellipses in clutter and use the collection to filter and build a fitted region. |
 | [Fast Hough lines](<opencv tools/fast_hough_lines/README.md>) | Recover three source lines from accumulator peaks, then isolate the vertical line. |
+| [Structured forest edges](<opencv tools/structured_edges/README.md>) | Prepare the pinned reference forest and compare thinned responses with known boundaries. |
+| [EdgeBoxes object proposals](<opencv tools/edge_boxes/README.md>) | Rank proposals around two known parts and retain high-scoring rectangles for inspection. |
+| [Binary line descriptors](<opencv tools/line_descriptors/README.md>) | Match part edges across known rotation and translation and review both endpoints. |
+| [Grid motion match filtering](<opencv tools/grid_motion/README.md>) | Compare unfiltered and GMS-filtered ORB matches and affine fits on an occluded image pair. |
 | [Extended inpainting](<opencv tools/extended_inpainting/README.md>) | Compare frequency and patch repairs of a marked defect on a known periodic surface. |
 | [DCT denoising](<opencv tools/dct_denoising/README.md>) | Compare whole-frame and region-limited noise reduction against a clean target. |
 | [Guided edge-preserving filter](<opencv tools/guided_filter/README.md>) | Smooth a noisy image while preserving its main intensity edge. |

@@ -328,6 +328,10 @@ BINDINGS = {
     "cv.weighted_median_filter": "ximgproc.weightedMedianFilter",
     "cv.anisotropic_diffusion": "ximgproc.anisotropicDiffusion",
     "cv.deriche_gradient": "ximgproc.GradientDericheX ximgproc.GradientDericheY",
+    "cv.structured_edges": (
+        "ximgproc.createStructuredEdgeDetection ximgproc.StructuredEdgeDetection.detectEdges "
+        "ximgproc.StructuredEdgeDetection.computeOrientation ximgproc.StructuredEdgeDetection.edgesNms"
+    ),
     "cv.joint_bilateral_filter": "ximgproc.jointBilateralFilter",
     "cv.rolling_guidance_filter": "ximgproc.rollingGuidanceFilter ximgproc.jointBilateralFilter",
     "cv.fast_global_smoother": (
@@ -461,7 +465,9 @@ BINDINGS = {
     "inspect.histogram_backproject": "calcBackProject",
     "inspect.hog": "HOGDescriptor HOGDescriptor.compute",
     "inspect.homography": "findHomography",
+    "inspect.filter_matches_gms": "xfeatures2d.matchGMS",
     "inspect.find_ellipses": "ximgproc.findEllipses",
+    "inspect.edge_boxes": "ximgproc.createEdgeBoxes ximgproc.EdgeBoxes.getBoundingBoxes",
     "inspect.fast_hough_lines": "ximgproc.FastHoughTransform ximgproc.HoughPoint2Line",
     "inspect.hough_circles": "HoughCircles HoughCirclesWithAccumulator",
     "inspect.hough_lines": "HoughLinesP",
@@ -472,6 +478,13 @@ BINDINGS = {
     "inspect.freak_descriptor": "xfeatures2d.FREAK_create",
     "inspect.kaze": "xfeatures2d.KAZE_create",
     "inspect.kmeans_image": "kmeans",
+    "inspect.line_descriptors": (
+        "line_descriptor.BinaryDescriptor.createBinaryDescriptor "
+        "line_descriptor.BinaryDescriptor.detect line_descriptor.BinaryDescriptor.compute"
+    ),
+    "inspect.match_line_descriptors": (
+        "line_descriptor.BinaryDescriptorMatcher.match line_descriptor.BinaryDescriptorMatcher.knnMatch"
+    ),
     "inspect.line_segments": "createLineSegmentDetector LineSegmentDetector.detect",
     "inspect.match_descriptor_radius": "DescriptorMatcher.radiusMatch",
     "inspect.match_template": "matchTemplate",

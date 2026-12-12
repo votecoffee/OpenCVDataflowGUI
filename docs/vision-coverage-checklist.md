@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 43 | 3 | 56 | 102 | 42.2% |
-| **Overall** | 411 | 3 | 56 | 470 | 87.4% |
+| 4. Selected contrib | 47 | 3 | 52 | 102 | 46.1% |
+| **Overall** | 415 | 3 | 52 | 470 | 88.3% |
 
 <!-- coverage-summary:end -->
 
@@ -651,10 +651,10 @@ fixture or result needed to close the item.
 | S4-41 | Extended gradient operators | ximgproc.GradientDericheX/Y, ximgproc.GradientPaillouX/Y, SciPy Paillou recurrence | Complete | cv.deriche_gradient and cv.paillou_gradient locate rising and falling edges on both axes within 0.5 pixels. Paillou offers a qualified OpenCV 5.0.0 bridge with matched sign and border continuation, retaining SciPy as the default. Tests cover signed and unsigned samples, floating inputs, selection and both gradient axes. |
 | S4-42 | Contour ellipse detection | ximgproc.findEllipses | Complete | inspect.find_ellipses finds three rotated ellipses in a cluttered image with centers within 2 pixels, full diameters within 4 pixels and orientations within 2 degrees. Fits retain source geometry and support collection filtering and fitted regions. |
 | S4-43 | Fast Hough line transform | ximgproc.FastHoughTransform, HoughPoint2Line | Complete | inspect.fast_hough_lines matches the native accumulator and recovers known endpoints and offsets in nine angle ranges and both bin layouts. Selected votes, separate bin geometry, and sortable source-frame lines are verified. |
-| S4-44 | Structured edge detection | ximgproc.createStructuredEdgeDetection | Planned | Use a revisioned local model and compare detected boundaries with marked reference edges. |
-| S4-45 | EdgeBoxes object proposals | ximgproc.createEdgeBoxes | Planned | Use oriented edge maps to rank region proposals and verify overlap against known objects. |
-| S4-46 | Line feature descriptors and matching | line_descriptor.BinaryDescriptor and BinaryDescriptorMatcher | Planned | Match line features across a known camera motion and retain segment endpoints and native distances. |
-| S4-47 | Grid motion statistics match filtering | xfeatures2d.matchGMS | Planned | Filter outlier image matches before pose fitting and compare against unfiltered geometry. |
+| S4-44 | Structured edge detection | ximgproc.createStructuredEdgeDetection, detectEdges, computeOrientation, edgesNms | Complete | cv.structured_edges verifies the OpenCV 5.0.0 reference forest and publishes native response, orientation and thinned maps. On the example, 459 of 460 detections are within three pixels per axis of a marked boundary, and every marked boundary pixel has a nearby detection. |
+| S4-45 | EdgeBoxes object proposals | ximgproc.createEdgeBoxes, EdgeBoxes.getBoundingBoxes | Complete | inspect.edge_boxes preserves ranked native scores and source-frame boxes. Its top two proposals reach 0.919 and 0.859 IoU using Canny/Sobel and 0.836 and 0.810 using the pinned structured forest on the same two targets. |
+| S4-46 | Line feature descriptors and matching | line_descriptor.BinaryDescriptor and BinaryDescriptorMatcher | Complete | inspect.line_descriptors and inspect.match_line_descriptors preserve native 32-byte descriptors, Hamming distances and source endpoints. The example matches 22 pairs across a 3-degree rotation and translation with at most 2.80 pixels endpoint error. Extraction runs one native octave per selected image level. |
+| S4-47 | Grid motion statistics match filtering | xfeatures2d.matchGMS | Complete | inspect.filter_matches_gms preserves aligned rows, original distances, and frames. The occluded ORB example improves correct-pair fraction from 7.2% to 80.2% and held-out affine error from 261.13 to 0.48 pixels with the same RANSAC budget. |
 | S4-48 | Additional binary patch descriptors | xfeatures2d LATCH, BEBLID and TEBLID | Planned | Compare repeatability and descriptor distance against a known transformed image pair. |
 | S4-49 | Scale-aware interest points | xfeatures2d.HarrisLaplaceFeatureDetector | Planned | Locate the same corners through a scale change and preserve size and response. |
 | S4-50 | Shape context contour comparison | createShapeContextDistanceExtractor | Planned | Match similar contours despite small deformation and report a distance with known variants. |

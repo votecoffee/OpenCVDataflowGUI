@@ -6908,6 +6908,27 @@ Input `masks` — Optional ordered uint8 masks for feature detection and valid m
 | `max_exposure_gain` | `2.0` | Value must be a finite number between 1 and 8. Limit cumulative gain to this ratio and its reciprocal. |
 | `max_exposure_offset_fraction` | `0.25` | Value must be a finite number between 0 and 1. Limit cumulative offset as a fraction of full scale. |
 
+## Structured forest edges (`cv.structured_edges`)
+
+Image processing / Edges
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Gray or color in 8-bit, 16-bit, or normalized float32. Color is converted to float32 RGB and alpha is ignored by inference.
+
+Input `mask` — Zero returned maps outside this mask after full-image inference.
+
+Input `region` — Zero returned maps outside this region and any wired mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `model_path` | `""` | Local model.yml.gz from OpenCV's 5.0.0 reference data. Its exact release bytes are verified before native loading. |
+| `suppression_radius` | `2` | Value must be a whole number between 0 and 32. Native non-maximum suppression radius in pixels. Zero skips the directional comparisons. |
+| `boundary_radius` | `0` | Value must be a whole number between 0 and 512. Native fading distance at the image border. Zero disables fading. |
+| `suppression_multiplier` | `1.0` | Value must be a finite number between 0.01 and 100. Multiply the center response before the directional comparison. Higher values preserve more responses. |
+| `parallel_nms` | `true` | Use OpenCV's parallel path for non-maximum suppression. |
+| `edge_threshold` | `0.15` | Value must be a finite number at least 0. Keep positive thinned responses at or above this value in the mask. |
+
 ## Stylize photo (`cv.stylize_photo`)
 
 Image processing / Edge-aware rendering
@@ -9614,6 +9635,39 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `background_gap` | `1` | Value must be a whole number between 0 and 255. Number of pixel layers to leave unlabeled outside the foreground. |
 | `connectivity` | `"8"` | `4`, `8` Connectivity used to group adjacent peak pixels into one seed. |
 
+## EdgeBoxes proposals (`inspect.edge_boxes`)
+
+Inspection / Segmentation
+
+Inputs: `edge_map` (image), `orientation` (image), `image` (image, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `edge_map` — Monochrome nonnegative strengths. Integer maps use full-scale conversion to [0,1]. Floating maps keep their native scale.
+
+Input `orientation` — Aligned float map of edge-normal angles. Directed angles are folded modulo half a turn.
+
+Input `image` — Optional aligned image for the overlays. Defaults to the edge map.
+
+Input `mask` — Keep only proposals centered inside this mask.
+
+Input `region` — Keep only proposals centered inside this region and any wired mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `alpha` | `0.65` | Value must be a finite number between 0.05 and 0.95. Sliding-window search density. Higher values try more windows. |
+| `beta` | `0.75` | Value must be a finite number between 0.01 and 1. Initial intersection-over-union suppression threshold. Values above 0.99 disable native suppression while retaining the output limit. |
+| `eta` | `1.0` | Value must be a finite number between 0.1 and 1. Multiply the suppression threshold after accepting boxes while it is above 0.5. |
+| `min_score` | `0.01` | Value must be a finite number between 1e-06 and 1e+09. Native minimum edge-enclosure score. |
+| `max_boxes` | `200` | Value must be a whole number between 1 and 2048. Maximum native candidates retained before the optional center filter. |
+| `edge_min_mag` | `0.1` | Value must be a finite number between 0 and 1e+06. Minimum individual edge strength used in clustering. |
+| `edge_merge_threshold` | `0.5` | Value must be a finite number between 0.001 and 10. Angular difference budget when joining neighboring edge pixels. |
+| `cluster_min_mag` | `0.5` | Value must be a finite number between 0 and 1e+06. Minimum accumulated edge strength for a segment. |
+| `max_aspect_ratio` | `3.0` | Value must be a finite number between 1 and 20. Longest-to-shortest side ratio used in the window search. |
+| `min_box_area` | `1000.0` | Value must be a finite number between 16 and 2.09715e+06. Starting search window area in square pixels. Refinement can shrink it. |
+| `gamma` | `2.0` | Value must be a finite number between 0.01 and 16. Sensitivity of affinity between nearby edge clusters. |
+| `kappa` | `1.5` | Value must be a finite number between 0.01 and 8. Sensitivity of the proposal score to window size. |
+| `angle_units` | `"auto"` | `auto`, `radians`, `degrees` Auto reads the orientation payload, or uses radians for an untagged map. |
+| `preview_count` | `12` | Value must be a whole number between 0 and 100. Draw only this many top-ranked proposals. Zero hides the boxes. |
+
 ## Estimate linear motion blur (`inspect.estimate_motion_blur`)
 
 Image processing / Restoration
@@ -9753,6 +9807,21 @@ Inputs: `image` (image).
 | --- | --- | --- |
 | `background_connectivity` | `"4"` | `4`, `8` Connectivity of background paths to the image edge. |
 | `maximum_area` | `0` | Largest hole to fill, in pixels. Zero fills all enclosed holes. |
+
+## Grid motion match filter (`inspect.filter_matches_gms`)
+
+Inspection / Matching
+
+Inputs: `matches` (data).
+
+Input `matches` — Paired feature matches with both image sizes in pixels and one candidate per query feature. Dense ORB nearest matches are a good starting point.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `with_rotation` | `false` | Test additional grid neighborhood orientations. |
+| `with_scale` | `false` | Test additional grid size ratios. |
+| `threshold_factor` | `6.0` | Value must be a finite number between 0.1 and 100. Require more neighboring support as this factor increases. |
+| `min_matches` | `0` | Value must be a whole number between 0 and 10000. Fewest retained pairs required to pass. Zero allows an empty result. |
 
 ## Final ticket judgment (`inspect.final_judgment`)
 
@@ -10447,6 +10516,25 @@ Input `initial_labels` — Optional single-channel integer label image for the f
 | `max_iterations` | `50` | Value must be a whole number between 2 and 100. Used by the both and iterations modes. |
 | `epsilon` | `0.01` | Value must be a finite number at least 0. Center movement tolerance in feature units, used by both and epsilon modes. |
 
+## Binary line descriptors (`inspect.line_descriptors`)
+
+Inspection / Features
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Gray or color source converted to 8-bit grayscale. Describes the selected application pyramid level at one native octave.
+
+Input `mask` — Retain segments whose two endpoints lie inside the mask.
+
+Input `region` — Retain segments whose two endpoints lie inside the region and any wired mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `band_width` | `7` | Value must be a positive odd integer between 3 and 31. Pixel width of each native descriptor band. Match sets with the same width. |
+| `min_length` | `16.0` | Value must be a finite number between 1 and 4096. Minimum detected segment length in pixels at the selected level. |
+| `max_features` | `256` | Value must be a whole number between 1 and 1024. Describe at most this many selected segments, longest first. |
+| `preview_count` | `80` | Value must be a whole number between 0 and 256. Draw at most this many described segments. Zero hides the drawings. |
+
 ## Measure line pair (`inspect.line_pair`)
 
 Inspection / Measurements
@@ -10731,6 +10819,19 @@ Inputs: `query` (data), `train` (data).
 | `trees` | `5` | Value must be a whole number between 1 and 32. Number of randomized KD-trees in the search index. |
 | `checks` | `50` | Value must be a whole number between 1 and 10000. Search budget. Higher values can improve recall at greater cost. |
 
+## Match binary line descriptors (`inspect.match_line_descriptors`)
+
+Inspection / Matching
+
+Inputs: `query` (data), `train` (data).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `mode` | `"ratio_cross_check"` | `ratio`, `cross_check`, `ratio_cross_check` Use the two-neighbor distance ratio, reciprocal nearest matches, or both. |
+| `ratio` | `0.82` | Value must be a finite number between 0.01 and 0.99. Best distance must be strictly below this fraction of the second-best distance. |
+| `max_distance` | `48` | Value must be a whole number between 0 and 256. Largest accepted Hamming distance, in differing bits. |
+| `min_matches` | `0` | Value must be a whole number between 0 and 1024. Fewest accepted matches needed to pass. Zero permits empty results. |
+
 ## Match ORB descriptors (`inspect.match_orb`)
 
 Inspection / Matching
@@ -10741,7 +10842,7 @@ Inputs: `query` (data), `train` (data).
 | --- | --- | --- |
 | `ratio` | `0.75` |  |
 | `max_distance` | `64.0` |  |
-| `mode` | `"ratio"` | `ratio`, `cross_check` |
+| `mode` | `"ratio"` | `ratio`, `cross_check`, `nearest` Nearest returns up to one candidate per query for spatial verification such as GMS. |
 | `norm` | `"auto"` | `auto`, `hamming`, `hamming2` |
 
 ## Match SIFT descriptors (`inspect.match_sift`)
@@ -11221,7 +11322,7 @@ Input `query_image` — Image used by the query feature detector, displayed on t
 
 Input `train_image` — Image used by the train feature detector, displayed on the right.
 
-Input `matches` — Paired Query and Train points in image pixels.
+Input `matches` — Paired Query and Train points in image pixels, with optional line endpoints.
 
 Input `fit` — Optional geometric fit made from this same ordered match list.
 

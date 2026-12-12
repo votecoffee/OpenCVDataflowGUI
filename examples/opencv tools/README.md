@@ -64,6 +64,14 @@ and four passes on a textured plate with a cutout.
 
 [Fast Hough lines](fast_hough_lines/README.md) Recover three source lines from accumulator peaks, then isolate the vertical line.
 
+[Structured forest edges](structured_edges/README.md) Prepare the pinned reference forest and compare thinned responses with known boundaries.
+
+[EdgeBoxes object proposals](edge_boxes/README.md) Rank proposals around two known parts and retain high-scoring rectangles for inspection.
+
+[Binary line descriptors](line_descriptors/README.md) Match part edges across known rotation and translation and review both endpoints.
+
+[Grid motion match filtering](grid_motion/README.md) Compare unfiltered and GMS-filtered ORB matches and affine fits on an occluded image pair.
+
 [Partial ArUco board recovery](aruco_board_recovery/README.md) recovers a
 rejected marker and compares the recovered board pose with known geometry.
 
