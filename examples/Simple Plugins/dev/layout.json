@@ -296,6 +296,13 @@
           "progressive_suction_frame210.json",
           "progressive_suction_frame295.json"
         ]
+      },
+      {
+        "folder": "bin_occupancy",
+        "projects": [
+          "occupied_no_pick.json",
+          "empty_vs_missing_floor.json"
+        ]
       }
     ],
     "deflectometry": [

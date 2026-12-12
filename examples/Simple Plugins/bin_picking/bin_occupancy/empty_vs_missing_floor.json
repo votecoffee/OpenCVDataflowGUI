@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect complete and missing floor returns in two generated depth images.",
+    "purpose": "Verify observed empty only for sufficient measured floor."
+  },
+  "blocks": [
+    {
+      "id": "complete_depth",
+      "type": "input.file",
+      "name": "Complete floor input",
+      "parameters": {
+        "path": "assets/controls/complete.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        30
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "complete",
+      "type": "3d.simple_bin_occupancy",
+      "name": "Verify observed empty",
+      "parameters": {
+        "recipe_path": "assets/controls/floor.sbp",
+        "sha256": "724edfc73f3b0bda9323a192ea2db81f4582b026e87a3c6f88750ed13700ea05",
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "position": [
+        420,
+        30
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "empty",
+        "foreground_mask",
+        "verified_floor_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "missing_depth",
+      "type": "input.file",
+      "name": "Missing floor input",
+      "parameters": {
+        "path": "assets/controls/missing.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        280
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "missing",
+      "type": "3d.simple_bin_occupancy",
+      "name": "Hold on missing floor depth",
+      "parameters": {
+        "recipe_path": "assets/controls/floor.sbp",
+        "sha256": "724edfc73f3b0bda9323a192ea2db81f4582b026e87a3c6f88750ed13700ea05",
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "position": [
+        420,
+        280
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "empty",
+        "foreground_mask",
+        "verified_floor_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "complete_depth",
+      "output": "image",
+      "target": "complete",
+      "input": "depth"
+    },
+    {
+      "source": "missing_depth",
+      "output": "image",
+      "target": "missing",
+      "input": "depth"
+    }
+  ]
+}

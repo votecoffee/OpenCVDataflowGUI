@@ -24,6 +24,8 @@ shows when asking for two eligible parts stops at the first-pass
 budget and when it continues to find a second part.
 The [WISDOM fallback rechecks](progressive_suction/README.md) compare
 checking the two-part goal in batches with running the full fallback.
+The [bin occupancy examples](bin_occupancy/README.md) show how to
+distinguish observed empty, occupied and unknown from measured depth.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the

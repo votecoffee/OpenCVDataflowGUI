@@ -1,0 +1,157 @@
+{
+  "measured": {
+    "frame": 189,
+    "source": "UC Berkeley WISDOM-Real-Full",
+    "occupancy": {
+      "model": "simple_bin_occupancy_v1",
+      "state": "occupied",
+      "reason": "foreground_present",
+      "units": "mm",
+      "frame": "bin",
+      "camera_frame": "wisdom_camera",
+      "bin_to_camera": [
+        [
+          0.9889033604469666,
+          1.2856637974046188e-16,
+          -0.14856023592030668,
+          13.163770739064853
+        ],
+        [
+          -0.00042803532167345816,
+          -0.9999958492654293,
+          -0.002849252125717492,
+          -6.27300150829561
+        ],
+        [
+          -0.14855961928619962,
+          0.002881224030252614,
+          -0.988899255771601,
+          821.9833333333332
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "depth_sha256": "c18fd9fd0217ed0358022301e3a63f0f02e6637896f8182db2f81f2d4953e1a8",
+      "minimum_pick_height": 8.0,
+      "floor_within_image": true,
+      "floor_edge_inset_pixels": 1,
+      "floor_pixels": 254575,
+      "verified_floor_pixels": 156150,
+      "missing_floor_pixels": 0,
+      "disagreeing_floor_pixels": 20746,
+      "foreground_on_floor_pixels": 77679,
+      "foreground_pixels": 85570,
+      "floor_coverage": 0.613375233231857,
+      "floor_tolerance_mm": 2.0,
+      "minimum_floor_coverage": 1.0,
+      "minimum_floor_pixels": 100,
+      "minimum_foreground_pixels": 8
+    },
+    "eligible_contacts": 0,
+    "publisher_instances": 5
+  },
+  "generated": {
+    "complete": {
+      "model": "simple_bin_occupancy_v1",
+      "state": "observed_empty",
+      "reason": "floor_verified",
+      "units": "mm",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          500.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "depth_sha256": "bff76e61f5df2f8756dc9ecf7e73f5d7ce1bac3e3f3aa0f6abdc7563a62372a7",
+      "minimum_pick_height": 5.0,
+      "floor_within_image": true,
+      "floor_edge_inset_pixels": 1,
+      "floor_pixels": 39159,
+      "verified_floor_pixels": 39159,
+      "missing_floor_pixels": 0,
+      "disagreeing_floor_pixels": 0,
+      "foreground_on_floor_pixels": 0,
+      "foreground_pixels": 0,
+      "floor_coverage": 1.0,
+      "floor_tolerance_mm": 2.0,
+      "minimum_floor_coverage": 1.0,
+      "minimum_floor_pixels": 100,
+      "minimum_foreground_pixels": 8
+    },
+    "missing": {
+      "model": "simple_bin_occupancy_v1",
+      "state": "unknown",
+      "reason": "insufficient_floor_coverage",
+      "units": "mm",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          500.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "depth_sha256": "9655a3d5c1d006ecfce9d9fcddfc98195c25587f48ca0ad1382062230cc9ea3c",
+      "minimum_pick_height": 5.0,
+      "floor_within_image": true,
+      "floor_edge_inset_pixels": 1,
+      "floor_pixels": 39159,
+      "verified_floor_pixels": 33527,
+      "missing_floor_pixels": 5632,
+      "disagreeing_floor_pixels": 0,
+      "foreground_on_floor_pixels": 0,
+      "foreground_pixels": 0,
+      "floor_coverage": 0.8561761025562451,
+      "floor_tolerance_mm": 2.0,
+      "minimum_floor_coverage": 1.0,
+      "minimum_floor_pixels": 100,
+      "minimum_foreground_pixels": 8
+    }
+  }
+}

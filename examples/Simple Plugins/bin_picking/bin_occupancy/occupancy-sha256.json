@@ -1,0 +1,13 @@
+{
+  "assets/controls/complete.png": "4b2404f921cee0563fe5c06017e97b540e6ceeda7a14605b107dafee5fe44893",
+  "assets/controls/floor.sbp": "724edfc73f3b0bda9323a192ea2db81f4582b026e87a3c6f88750ed13700ea05",
+  "assets/controls/missing.png": "cfe979b948a385946f50ce578858eb309c924376372927fa68b69cd2db498c30",
+  "assets/empty_vs_missing.png": "e3caa278af57270bb1e9841653168770bab1b4f3b96c2ab9531ad4e6b26f9ca3",
+  "assets/occupied_no_pick.png": "56d35074ac11491db909c318cb3b7195774c3290a7088082bbc978bc62670079",
+  "assets/sampling/frame189_color.png": "013c0ee1029e05afe507ddc5e4a7f328b87c5ffb46e9ec313c8cc81c752a2f95",
+  "assets/sampling/frame189_depth.png": "4aaa2d430367f4a501e0094dcec6f4569eae463fadf876602494e10a3ddd14db",
+  "assets/sampling/sampling64.sbp": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "empty_vs_missing_floor.json": "869346bf7a8c45c995d9f46ca8793cc30d0cf4c48da5f20c254618c84ecf2235",
+  "occupancy-study.json": "49cbbe101210fc48eb655fec37d379f8b753b038e1346803586cf359d305fcf6",
+  "occupied_no_pick.json": "1a4d41b5c79c7699beaae0c81cf27af1eb8cb4059da6d18d2cb0c6c091bcb958"
+}
