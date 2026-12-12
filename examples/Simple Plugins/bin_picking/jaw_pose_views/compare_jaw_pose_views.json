@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "example_note": {
+    "subject": "Inspect corresponding box poses in a generated stationary bin after moving the depth camera 10 mm.",
+    "purpose": "Verify that the alternate capture independently supports a pose held for missing primary depth."
+  },
+  "blocks": [
+    {
+      "id": "comparison",
+      "type": "3d.simple_jaw_pose_compare",
+      "name": "Compare measured pose support",
+      "parameters": {
+        "same_stationary_scene": true,
+        "maximum_offset_mm": 2.0
+      },
+      "position": [
+        705,
+        135
+      ],
+      "exposed_inputs": [
+        "primary",
+        "alternate"
+      ],
+      "exposed_outputs": [
+        "report",
+        "comparison"
+      ],
+      "thumbnail": true,
+      "preview_output": "comparison"
+    },
+    {
+      "id": "primary_capture",
+      "type": "input.simple_jaw_example",
+      "name": "Primary capture",
+      "parameters": {
+        "depth_path": "assets/primary/depth.npy",
+        "records_path": "assets/primary/records.json",
+        "locator_scene_path": "",
+        "locator_depth_path": "",
+        "labels_path": "assets/primary/labels.npy"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "depth",
+        "part_instances",
+        "camera",
+        "capture_id",
+        "instances"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "primary_jaw",
+      "type": "3d.simple_bin_picking_jaw",
+      "name": "Primary pose check",
+      "parameters": {
+        "recipe_path": "assets/primary/trained.sbpj",
+        "sha256": "5b2e713b62a8fd9532a9e3597de5788334a5107b7b60e1e1e3c24f885209963b",
+        "render_graphics": true
+      },
+      "position": [
+        340,
+        0
+      ],
+      "exposed_inputs": [
+        "depth",
+        "part_instances",
+        "capture_id",
+        "camera",
+        "bin_pose",
+        "instances"
+      ],
+      "exposed_outputs": [
+        "count",
+        "report",
+        "pose_view",
+        "pose_fit",
+        "graphics",
+        "pose_diagnostics_image"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "alternate_capture",
+      "type": "input.simple_jaw_example",
+      "name": "Alternate capture",
+      "parameters": {
+        "depth_path": "assets/alternate/depth.npy",
+        "records_path": "assets/alternate/records.json",
+        "locator_scene_path": "",
+        "locator_depth_path": "",
+        "labels_path": "assets/alternate/labels.npy"
+      },
+      "position": [
+        0,
+        270
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "depth",
+        "part_instances",
+        "camera",
+        "capture_id",
+        "instances"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "alternate_jaw",
+      "type": "3d.simple_bin_picking_jaw",
+      "name": "Alternate pose check",
+      "parameters": {
+        "recipe_path": "assets/alternate/trained.sbpj",
+        "sha256": "56944f631d9c397b22b1a86c839d9c8c5b0d94166f109ead88733e3ffac6bf05",
+        "render_graphics": true
+      },
+      "position": [
+        340,
+        270
+      ],
+      "exposed_inputs": [
+        "depth",
+        "part_instances",
+        "capture_id",
+        "camera",
+        "bin_pose",
+        "instances"
+      ],
+      "exposed_outputs": [
+        "count",
+        "report",
+        "pose_view",
+        "pose_fit",
+        "graphics",
+        "pose_diagnostics_image"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "primary_capture",
+      "output": "depth",
+      "target": "primary_jaw",
+      "input": "depth"
+    },
+    {
+      "source": "primary_capture",
+      "output": "part_instances",
+      "target": "primary_jaw",
+      "input": "part_instances"
+    },
+    {
+      "source": "primary_capture",
+      "output": "camera",
+      "target": "primary_jaw",
+      "input": "camera"
+    },
+    {
+      "source": "primary_capture",
+      "output": "capture_id",
+      "target": "primary_jaw",
+      "input": "capture_id"
+    },
+    {
+      "source": "primary_capture",
+      "output": "instances",
+      "target": "primary_jaw",
+      "input": "instances"
+    },
+    {
+      "source": "primary_jaw",
+      "output": "pose_view",
+      "target": "comparison",
+      "input": "primary"
+    },
+    {
+      "source": "alternate_capture",
+      "output": "depth",
+      "target": "alternate_jaw",
+      "input": "depth"
+    },
+    {
+      "source": "alternate_capture",
+      "output": "part_instances",
+      "target": "alternate_jaw",
+      "input": "part_instances"
+    },
+    {
+      "source": "alternate_capture",
+      "output": "camera",
+      "target": "alternate_jaw",
+      "input": "camera"
+    },
+    {
+      "source": "alternate_capture",
+      "output": "capture_id",
+      "target": "alternate_jaw",
+      "input": "capture_id"
+    },
+    {
+      "source": "alternate_capture",
+      "output": "instances",
+      "target": "alternate_jaw",
+      "input": "instances"
+    },
+    {
+      "source": "alternate_jaw",
+      "output": "pose_view",
+      "target": "comparison",
+      "input": "alternate"
+    }
+  ]
+}

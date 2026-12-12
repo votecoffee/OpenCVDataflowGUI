@@ -43,6 +43,8 @@ same sealed jaw recipe.
 The [jaw pose diagnostics](jaw_pose_diagnostics/README.md) show why a pose
 holds when some of its depth returns are missing. Use the per-part chart
 with the colored pose-fit Flyaround.
+The [two-view comparison](jaw_pose_views/README.md) checks whether an
+alternate calibrated view supports a pose that held in the primary capture.
 The [after-view check](bin_view_check/README.md) shows a recorded fixed-view
 pick and a stationary target whose camera moved despite perfect floor agreement.
 The [known moved-view comparisons](compare_moved_view/README.md) check the

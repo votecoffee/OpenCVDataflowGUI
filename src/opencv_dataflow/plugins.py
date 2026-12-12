@@ -34,6 +34,7 @@ BIN_PICKING_TYPES = (
 # Application-selected providers, including the recorded sources used by examples.
 SIMPLE_EXTRA_PROVIDERS = {
     "3d.simple_bin_picking_jaw": ("opencv_simple_bin_picking", "jaw_dataflow", "Bin picking"),
+    "3d.simple_jaw_pose_compare": ("opencv_simple_bin_picking", "jaw_dataflow", "Bin picking"),
     "3d.simple_jaw_sweep_review": ("opencv_simple_bin_picking", "sweep_dataflow", "Bin picking"),
     "3d.simple_jaw_sweep_batch_review": ("opencv_simple_bin_picking", "sweep_dataflow", "Bin picking"),
     "3d.simple_part_instances": ("opencv_simple_bin_picking", "pose_dataflow", "Bin picking"),

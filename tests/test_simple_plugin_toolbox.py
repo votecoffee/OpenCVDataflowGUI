@@ -69,6 +69,7 @@ def test_optional_simple_tools_are_searchable_without_importing(
         ("Simple3DMeasure", "3d.simple_measure", "opencv_simple_3d_measure.dataflow"),
         ("SimpleBinPicking", "3d.simple_bin_picking", "opencv_simple_bin_picking.dataflow"),
         ("SimpleBinPicking · Select bin pick target", "3d.simple_bin_pick_target", "opencv_simple_bin_picking.dataflow"),
+        ("SimpleBinPicking · Compare jaw pose views", "3d.simple_jaw_pose_compare", "opencv_simple_bin_picking.jaw_dataflow"),
         (
             "SimpleSegmentation", "inspection.ocv_segment_image",
             "opencv_defect_segmentation.dataflow",

@@ -1,0 +1,111 @@
+{
+  "capture_id": "control-primary",
+  "camera": {
+    "model": "camera_model_v1",
+    "camera_matrix": [
+      [
+        1200.0,
+        0.0,
+        320.0
+      ],
+      [
+        0.0,
+        1200.0,
+        180.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "image_size": [
+      640,
+      360
+    ],
+    "frame": "camera",
+    "units": "m",
+    "lens": "pinhole",
+    "distortion": []
+  },
+  "part_instances": [
+    {
+      "model": "part_instance_v1",
+      "id": "box-1",
+      "accepted": true,
+      "capture_id": "control-primary",
+      "pose": {
+        "model": "pose_3d_v1",
+        "units": "m",
+        "source_frame": "box",
+        "target_frame": "camera",
+        "source_to_target": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -0.055
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.48
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "label_id": 21
+    },
+    {
+      "model": "part_instance_v1",
+      "id": "box-2",
+      "accepted": true,
+      "capture_id": "control-primary",
+      "pose": {
+        "model": "pose_3d_v1",
+        "units": "m",
+        "source_frame": "box",
+        "target_frame": "camera",
+        "source_to_target": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.055
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.48
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "label_id": 22
+    }
+  ]
+}

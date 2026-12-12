@@ -1,0 +1,55 @@
+{
+  "model": "simple_bin_jaw_pose_view_comparison_v1",
+  "primary_capture": "control-primary",
+  "alternate_capture": "control-alternate",
+  "maximum_offset_mm": 2.0,
+  "thresholds": {
+    "minimum_samples": 12,
+    "minimum_support": 0.7,
+    "maximum_contradiction": 0.1,
+    "tolerance_m": 0.003
+  },
+  "paired": 2,
+  "counts": {
+    "passed_both": 1,
+    "primary_only": 0,
+    "alternate_only": 1,
+    "held_both": 0,
+    "unpaired": 0,
+    "pose_disagreement": 0
+  },
+  "instances": [
+    {
+      "instance_id": "box-1",
+      "status": "passed_both",
+      "maximum_corner_offset_mm": 0.0,
+      "support_change": 0.021681811117078675,
+      "primary": {
+        "status": "accepted",
+        "coverage": 0.7766847024102311,
+        "contradiction": 0.0
+      },
+      "alternate": {
+        "status": "accepted",
+        "coverage": 0.7983665135273098,
+        "contradiction": 0.0
+      }
+    },
+    {
+      "instance_id": "box-2",
+      "status": "alternate_only",
+      "maximum_corner_offset_mm": 0.0,
+      "support_change": 0.4995739871710541,
+      "primary": {
+        "status": "rejected",
+        "coverage": 0.37383177570093457,
+        "contradiction": 0.0
+      },
+      "alternate": {
+        "status": "accepted",
+        "coverage": 0.8734057628719887,
+        "contradiction": 0.0
+      }
+    }
+  ]
+}
