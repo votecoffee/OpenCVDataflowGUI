@@ -110,7 +110,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | [Bead width calipers](applications/bead_calipers/README.md) | Measure paired edges and bead width with a synthetic image. |
 | [Contour defect inspection](applications/contour_defects/README.md) | Replay passing and failing parts with shallow and deep edge notches. |
 | [Contour profile tolerance](applications/contour_profile/README.md) | Compare aligned outlines for missing and excess material. |
-| [Conveyor pick selection](applications/conveyor_pick/README.md) | Find 25 fixed-scale parts and select a candidate using clearance and downstream position. |
+| [Conveyor pick selection](applications/conveyor_pick/README.md) | Select one downstream part, review clearance and angle rejections, and replay six validation tickets. |
 | [Conveyor tracking](applications/conveyor_tracking/README.md) | Find repeated parts in a synthetic moving sequence and track them using encoder displacement. |
 | [Data Matrix reading](applications/datamatrix_reading/README.md) | Read the bundled synthetic Data Matrix and verify the decoded text. |
 | [Lab color classification](applications/lab_color_classification/README.md) | Classify a measured image patch against a named Lab palette. |

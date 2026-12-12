@@ -52,6 +52,10 @@ promotes a slot recipe, angle tolerance, symmetry period and minimum match score
 It includes a reusable definition and a four-image validation set with expected
 failure reasons.
 
+The [conveyor pick example](../examples/applications/conveyor_pick/README.md)
+exposes clearance, ranking, symmetry and occupancy controls from its internal
+selector. Its report remains available when a ticket has no eligible pose.
+
 ## Class structure
 
 ```text

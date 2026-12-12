@@ -1,16 +1,62 @@
 # Conveyor pick selection
 
-**Data:** controlled synthetic fixture with explicit reference geometry or labels.
+Open [conveyor_pick_replay.json](conveyor_pick_replay.json) and choose **Run All**.
+A trained shape matcher locates photographed housings. **Find and select a
+conveyor pick** rejects candidates that miss the score or angle limits, have a
+neighbor or obstacle in their clearance zone, or extend beyond the image.
+It returns the eligible part furthest downstream, using match score to break
+position ties. Choose **score** in the `ranking` dropdown to prioritize score.
 
-Find 25 fixed-scale parts and select a candidate using clearance and downstream position.
+The filmstrip shows the selected part in yellow, other eligible parts in green,
+and rejected parts in red. Open the larger image from the filmstrip. Inspect
+the ToolBlock's `candidates` output for each part's score, angle error, obstacle
+pixels and blocking neighbors. **Final pick decision** commits the verdict for
+the file ticket. No-pick frames emit a candidate report and no `pose`.
 
-Open [`conveyor_pick.json`](conveyor_pick.json) with **File → Open…**. Run once and inspect **Select pick candidate**. The simulated obstacle mask demonstrates a clearance constraint.
+| Ticket | Expected result |
+| --- | --- |
+| `01_downstream.png` | Pick (363, 286), the downstream candidate, even though its match score is lower. |
+| `02_obstacle.png` | Pick (138, 130). Blue obstacle pixels block the downstream clearance ring. |
+| `03_angle.png` | Pick (138, 130). The downstream part is 35° from nominal and exceeds the 12° limit. |
+| `04_neighbors.png` | Pick (138, 130). The two downstream housings block each other. |
+| `05_no_pick.png` | No pick. The upstream part is blocked and the downstream part is misoriented. |
+| `06_empty.png` | No pick. No housings are detected. |
 
-[All examples](../../README.md)
+Use **Results → Validation image sets → Conveyor pick controls** for the six
+expected verdicts. The two failures require the code `no_pick_candidate`.
+The [earlier 25-part project](conveyor_pick.json) is also available and uses an
+explicit rectangular obstacle mask.
 
+![Conveyor replay with an obstacle adjacent to the downstream housing](assets/02_obstacle.png)
 
-## Controlled fixture
+## Reuse the ToolBlock
 
-Generated poses/scores/clearances provide exact candidate-selection rules.
+1. Choose **ToolBlocks → Import ToolBlock** and select
+   [conveyor_pick.toolblock.json](toolblocks/conveyor_pick.toolblock.json).
+   Connect an 8-bit ticketed image to `image` and an aligned grayscale obstacle
+   mask for that image to `occupancy`. The mask uses nonzero pixels for occupied
+   cells. The example's blue threshold is specific to its controlled images.
+2. Adjust the matcher training and search inside the ToolBlock for your part.
+   [reference.png](assets/reference.png) reproduces the bundled training.
+   Set the matcher's internal threshold at or below the external `min_score`
+   so lower-scoring matched parts can still block their neighbors. Leave
+   sufficient headroom in the matcher limit to detect all parts in view.
+3. Set the `footprint` rectangle relative to the matched pose origin and its
+   `clearance` margin in local pixels. Configure the angle target and tolerance,
+   part symmetry, and downstream direction. `[0, 1]` points down the image.
+   Expose `region` in the block configuration if you need to restrict eligible
+   pose origins to a particular belt area.
+4. Connect `candidates` to a **Final ticket judgment** if you need a verdict even
+   when the image has no pick. Use `pose` or `selected` for an accepted pick.
+   The example requires an occupancy mask. Set `require_occupancy` to false
+   only when clearance against detected neighbors alone is appropriate.
 
-New application showcase variants should prefer suitable, attributed real captures.
+This example uses a [real T-LESS part photograph](SOURCES.md) on a composited
+belt. The expected positions and angles come from the image generator. The
+ToolBlock returns an image-plane candidate. Physical picks require calibrated
+camera-to-robot coordinates, timing or encoder alignment for a moving belt,
+and clearance qualification for the actual gripper and scene.
+
+Run `build_example.py` in the app environment to regenerate the assets and
+project from the adjacent [tray orientation source](../tray_orientation/SOURCES.md).
+The published replay and exported ToolBlock carry their own runtime assets.

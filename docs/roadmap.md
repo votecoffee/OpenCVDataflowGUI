@@ -4772,7 +4772,15 @@ ships a reusable ToolBlock and a four-image validation set. It checks required
 occupancy, duplicate and out-of-slot matches, and symmetry-aware angle limits.
 The controls use a real T-LESS cutout in a composited tray. Station acceptance
 still needs fixture calibration and captures with real pose, lighting and
-occlusion variation. Conveyor pick selection is the next listed package.
+occlusion variation.
+
+The [conveyor pick package](../examples/applications/conveyor_pick/README.md)
+ships a reusable image-plane ToolBlock with trained matches, configurable
+clearance and angle limits, an optional obstacle mask, and selectable score or
+downstream ranking. Its six replay controls verify downstream priority,
+fallback after obstacle, angle and neighbor rejection, and no-pick outcomes.
+Belt timing, robot calibration and physical clearances still need station
+qualification. Depth-assisted bin picking is the next listed package.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

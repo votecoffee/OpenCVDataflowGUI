@@ -91,3 +91,33 @@ def test_pick_project_runs_with_masked_downstream_part():
         assert [candidate["reasons"] for candidate in rejected] == [["occupancy_in_clearance"]]
     finally:
         graph.close()
+
+
+def test_pick_selection_emits_review_objects_without_changing_the_source():
+    image = np.zeros((96, 128, 3), np.uint8)
+    pick = builtin_registry().create(
+        "inspect.select_pick",
+        parameters={
+            "footprint": [-4, -4, 8, 8],
+            "angle_tolerance": 10,
+        },
+    )
+    inputs = {"image": image, "matches": [match(28, 30, angle=90), match(70, 60)]}
+    result = pick.execute(inputs)
+    objects = result.drawings["pick clearance"].objects
+    assert [obj.kind for obj in objects] == ["polyline", "polyline", "marker", "text"]
+    assert objects[-1].text == "PICK"
+    assert objects[-2].points == ((70.0, 60.0),)
+    assert np.any(result.outputs["overlay"])
+    assert not np.any(image)
+
+    pick.set_graphics_mode("off")
+    without_drawing = pick.execute(inputs)
+    assert not without_drawing.drawings
+    assert not without_drawing.graphics
+    np.testing.assert_array_equal(result.outputs["overlay"], without_drawing.outputs["overlay"])
+
+    pick.parameters["draw_overlay"] = False
+    result = pick.execute(inputs)
+    assert result.outputs["overlay"] is NO_VALUE
+    assert result.outputs["pose"]["origin"] == [70, 60]

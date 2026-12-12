@@ -12715,17 +12715,25 @@ Inspection / Pick selection
 
 Inputs: `image` (image), `matches` (data), `occupancy` (image, optional), `region` (data, optional).
 
+Input `image` — Source grid for all positions, masks and regions.
+
+Input `matches` — Pattern or template matches with an image pose and score per candidate.
+
+Input `occupancy` — Aligned uint8 mask of obstacles. Nonzero pixels occupy the clearance ring.
+
+Input `region` — Optional pick region. The pose origin must be inside it.
+
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `footprint` | `[-16.0, -16.0, 32.0, 32.0]` | Part rectangle [x, y, width, height] relative to each supplied pose. |
-| `clearance` | `8.0` | Extra margin on all sides of the footprint in local pose pixels. |
-| `min_score` | `0.8` |  |
+| `clearance` | `8.0` | Value must be a finite number between 0 and 10000. Extra margin on all sides of the footprint in local pose pixels. |
+| `min_score` | `0.8` | Value must be a finite number between 0 and 1. |
 | `target_angle` | `0.0` | Desired image pose angle, counterclockwise in degrees. |
-| `angle_tolerance` | `180.0` |  |
+| `angle_tolerance` | `180.0` | Value must be a finite number between 0 and 180. |
 | `angle_period` | `"360"` | `360`, `180`, `90` Set 180 or 90 for a part with twofold or fourfold rotational symmetry. |
 | `ranking` | `"downstream"` | `downstream`, `score` |
 | `downstream_direction` | `[0.0, 1.0]` | Image-space vector [dx, dy], with positive Y down. |
-| `maximum_occupied_pixels` | `0` | Maximum nonzero occupancy pixels outside the part footprint. |
+| `maximum_occupied_pixels` | `0` | Value must be a whole number between 0 and 2.14748e+09. Maximum nonzero occupancy pixels outside the part footprint. |
 | `require_occupancy` | `false` | Require an obstacle mask in addition to match footprints. |
 | `draw_overlay` | `true` |  |
 

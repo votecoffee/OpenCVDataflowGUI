@@ -5,6 +5,8 @@ import numpy as np
 
 from .core import Block, Port, Result
 from .features import overlay_image
+from .graphics_layers import GraphicDrawing, draw_object, graphic_object
+from .parameter_validation import NumericRange
 from .payloads import NO_VALUE
 from .poses import pose_for_image
 from .processing import finite, integer
@@ -71,6 +73,25 @@ class SelectPickCandidate(Block):
         "draw_overlay": True,
     }
     parameter_choices = {"angle_period": ("360", "180", "90"), "ranking": ("downstream", "score")}
+    parameter_ranges = {
+        "clearance": NumericRange(0, 10000),
+        "min_score": NumericRange(0, 1),
+        "angle_tolerance": NumericRange(0, 180),
+        "maximum_occupied_pixels": NumericRange(0, 2**31 - 1, whole=True),
+    }
+    input_help = {
+        "image": "Source grid for all positions, masks and regions.",
+        "matches": "Pattern or template matches with an image pose and score per candidate.",
+        "occupancy": "Aligned uint8 mask of obstacles. Nonzero pixels occupy the clearance ring.",
+        "region": "Optional pick region. The pose origin must be inside it.",
+    }
+    output_help = {
+        "pose": "The selected image pose. A failed inspection emits no pose.",
+        "selected": "Selected candidate, including score, angle error and pose.",
+        "candidates": "All evaluated candidates with rejection reasons and blocker indices.",
+        "count": "Number of eligible candidates before ranking.",
+        "overlay": "Source image with the clearance boxes and the selected pick marked.",
+    }
     parameter_help = {
         "footprint": "Part rectangle [x, y, width, height] relative to each supplied pose.",
         "clearance": "Extra margin on all sides of the footprint in local pose pixels.",
@@ -176,9 +197,6 @@ class SelectPickCandidate(Block):
             candidate.update(reasons=reasons, blocking_indices=blockers, occupied_pixels=occupied)
             if not reasons:
                 eligible.append(candidate)
-            if overlay is not NO_VALUE:
-                color = (60, 80, 240) if reasons else (70, 220, 140)
-                cv2.polylines(overlay, [np.rint(outer).astype(np.int32)], True, color, 1)
         rank = (
             ("downstream_position", "score")
             if p["ranking"] == "downstream"
@@ -190,9 +208,37 @@ class SelectPickCandidate(Block):
             default=NO_VALUE,
         )
         found = selected is not NO_VALUE
-        if found and overlay is not NO_VALUE:
-            outline = np.rint(clearances[selected["index"]]).astype(np.int32)
-            cv2.polylines(overlay, [outline], True, (0, 255, 255), 2)
+        drawings = {}
+        if overlay is not NO_VALUE:
+            objects = [
+                graphic_object(
+                    "polyline",
+                    candidate["clearance"],
+                    (60, 80, 240) if candidate["reasons"] else (70, 220, 140),
+                    closed=True,
+                    thickness=1,
+                )
+                for candidate in candidates
+                if candidate is not selected
+            ]
+            if found:
+                origin = selected["pose"]["origin"]
+                objects.extend(
+                    (
+                        graphic_object(
+                            "polyline", selected["clearance"], (0, 255, 255), closed=True
+                        ),
+                        graphic_object("marker", [origin], (0, 255, 255)),
+                        graphic_object(
+                            "text", [(origin[0] + 8, origin[1])], (0, 255, 255), text="PICK"
+                        ),
+                    )
+                )
+            identity = np.eye(3)
+            for obj in objects:
+                draw_object(overlay, obj, identity)
+            if self.generate_graphics and objects:
+                drawings["pick clearance"] = GraphicDrawing(tuple(objects))
         return Result(
             {
                 "pose": selected["pose"] if found else NO_VALUE,
@@ -202,6 +248,7 @@ class SelectPickCandidate(Block):
                 "overlay": overlay,
             },
             graphics={"pick clearance": overlay} if overlay is not NO_VALUE else {},
+            drawings=drawings,
             passed=found,
             score=selected["score"] if found else 0.0,
             message=f"{len(eligible)} of {len(candidates)} candidates eligible",
