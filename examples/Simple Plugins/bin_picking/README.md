@@ -37,6 +37,9 @@ a real cluttered tote with an obstructed target and a generated stack.
 The [ranked target handoff](ranked_pick_target/README.md) compares two
 footprints from one completed plan. Use it when a caller chooses a fallback
 rank and the depth check needs to follow that part.
+The [ranked jaw handoff](jaw_ranked_target/README.md) uses the same selector
+with CAD-taught parallel-jaw grasps and verifies the fallback through the
+same sealed jaw recipe.
 The [after-view check](bin_view_check/README.md) shows a recorded fixed-view
 pick and a stationary target whose camera moved despite perfect floor agreement.
 The [known moved-view comparisons](compare_moved_view/README.md) check the

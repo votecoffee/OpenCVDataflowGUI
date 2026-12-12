@@ -25,12 +25,13 @@ class RecordedJawExample(Block):
     category = block_type = "Input"
     subtype = "Examples"
     preview_safe = process_inputs_readonly = parallel_safe = True
-    defaults = dict(depth_path="", records_path="", locator_scene_path="", locator_depth_path="")
+    defaults = dict(depth_path="", records_path="", locator_scene_path="", locator_depth_path="", labels_path="")
     project_asset_parameters = (
         "depth_path",
         "records_path",
         "locator_scene_path",
         "locator_depth_path",
+        "labels_path",
     )
     outputs = (
         Port("depth", "depth"),
@@ -39,13 +40,19 @@ class RecordedJawExample(Block):
         Port("capture_id", "text"),
         Port("locator_scene", "cloud", required=False),
         Port("locator_depth", "cloud", required=False),
+        Port("instances", "image", required=False),
     )
     parameter_help = {
         "depth_path": "Recorded axial depth in meters, bounded numeric NPY, never pickle.",
         "records_path": "Supplied pose/camera/capture records. Pose labels are assistance.",
         "locator_scene_path": "Optional paired PLY/PCD scene; preserve units/frame/normals.",
         "locator_depth_path": "Optional full measured first-return cloud for locator depth checks.",
+        "labels_path": "Optional co-registered nonnegative instance labels on the depth grid (numeric NPY).",
     }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.exposed_outputs.remove("instances")
 
     def _path(self, relative):
         if not self.project_dir or not isinstance(relative, str) or not relative:
@@ -66,6 +73,14 @@ class RecordedJawExample(Block):
         depth = read_numeric(self._path(self.parameters["depth_path"]))
         records = read_json(self._path(self.parameters["records_path"]))
         identity = records["capture_id"]
+        spatial = frame(depth.shape[1::-1], f"recorded:{identity}")
+        payloads = {"depth": {"spatial": spatial}}
+        labels = NO_VALUE
+        if self.parameters["labels_path"]:
+            labels = read_numeric(self._path(self.parameters["labels_path"]), labels=True)
+            if labels.shape != depth.shape:
+                raise ValueError("Recorded instance labels must match the depth grid")
+            payloads["instances"] = {"spatial": spatial}
         clouds = {}
         for name in ("locator_scene", "locator_depth"):
             relative = self.parameters[name + "_path"]
@@ -96,9 +111,10 @@ class RecordedJawExample(Block):
                 part_instances=records["part_instances"],
                 camera=records["camera"],
                 capture_id=identity,
+                instances=labels,
                 **clouds,
             ),
-            payloads={"depth": {"spatial": frame(depth.shape[1::-1], f"recorded:{identity}")}},
+            payloads=payloads,
             message=(
                 "Recorded first-return inputs with supplied pose assistance; no motion"
                 if records["part_instances"]

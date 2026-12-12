@@ -1,0 +1,385 @@
+{
+  "eligible": 2,
+  "picks": [
+    {
+      "id": 0,
+      "instance_id": "box-1",
+      "grasp_name": "sides_y",
+      "status": "eligible",
+      "reasons": [],
+      "score": 0.8883423512051156,
+      "opening": 0.052000000000000005,
+      "span": 0.04,
+      "grasp_pose": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          -0.055
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.020000000000000018
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "tcp_pose": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          -0.055
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.020000000000000018
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "pregrasp_pose": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          -0.055
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.05000000000000002
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "approach_direction": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "retract_direction": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pose_status": "accepted",
+      "contact_fraction": 1.0,
+      "contact_sides": [
+        1.0,
+        1.0
+      ],
+      "contact_source": "CAD_model_assisted",
+      "contact_identity": "matching_instance_labels",
+      "clearance_status": "sampled_free_outside_CAD_contact_band",
+      "collision_rows": [],
+      "unknown_samples": [],
+      "model_collision_rows": [],
+      "tilt_degrees": 0.0,
+      "overlap_bounds": [
+        [
+          -0.059,
+          -0.02,
+          0.01700000000000002
+        ],
+        [
+          -0.051000000000000004,
+          0.02,
+          0.023000000000000017
+        ]
+      ],
+      "collision_points": 0,
+      "clearance_samples": 6560,
+      "free_samples": 6301,
+      "contact_band_samples": 259,
+      "unknown_sample_count": 0,
+      "rank": 1
+    },
+    {
+      "id": 1,
+      "instance_id": "box-2",
+      "grasp_name": "sides_y",
+      "status": "eligible",
+      "reasons": [],
+      "score": 0.8883423512051156,
+      "opening": 0.052000000000000005,
+      "span": 0.04,
+      "grasp_pose": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.055
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.020000000000000018
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "tcp_pose": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.055
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.020000000000000018
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "pregrasp_pose": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.055
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.05000000000000002
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "approach_direction": [
+        -0.0,
+        -0.0,
+        -1.0
+      ],
+      "retract_direction": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pose_status": "accepted",
+      "contact_fraction": 1.0,
+      "contact_sides": [
+        1.0,
+        1.0
+      ],
+      "contact_source": "CAD_model_assisted",
+      "contact_identity": "matching_instance_labels",
+      "clearance_status": "sampled_free_outside_CAD_contact_band",
+      "collision_rows": [],
+      "unknown_samples": [],
+      "model_collision_rows": [],
+      "tilt_degrees": 0.0,
+      "overlap_bounds": [
+        [
+          0.051000000000000004,
+          -0.02,
+          0.01700000000000002
+        ],
+        [
+          0.059,
+          0.02,
+          0.023000000000000017
+        ]
+      ],
+      "collision_points": 0,
+      "clearance_samples": 6560,
+      "free_samples": 6301,
+      "contact_band_samples": 259,
+      "unknown_sample_count": 0,
+      "rank": 2
+    }
+  ],
+  "comparison": [
+    {
+      "model": "simple_bin_capture_change_v1",
+      "state": "height_retained",
+      "reason": "retained_fraction_met",
+      "units": "m",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "b5ac70a57a6b224b296de0646c3634355b21592ccdf22eaf5e64e2d084cc6028",
+      "after_depth_sha256": "07da68c4ebc264c59d47db55c19048d5a2dce9dc92aa69996952422fac9b868e",
+      "target_pixels": 11623,
+      "lower_pixels": 0,
+      "retained_pixels": 11623,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 0,
+      "lower_fraction": 0.0,
+      "retained_fraction": 1.0,
+      "shared_floor_pixels": 118245,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100,
+      "selected_target": {
+        "instance_id": 21,
+        "rank": 1,
+        "mask_sha256": "dbe0b882b9e7190a3fbb25980b63690acc52d6760991392fb76c77c4de1f8502",
+        "candidate_id": 0,
+        "part_instance_id": "box-1",
+        "grasp_name": "sides_y",
+        "capture_id": "tote-before"
+      }
+    },
+    {
+      "model": "simple_bin_capture_change_v1",
+      "state": "lower_surface_observed",
+      "reason": "lower_fraction_met",
+      "units": "m",
+      "frame": "bin",
+      "camera_frame": "camera",
+      "bin_to_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "before_depth_sha256": "b5ac70a57a6b224b296de0646c3634355b21592ccdf22eaf5e64e2d084cc6028",
+      "after_depth_sha256": "07da68c4ebc264c59d47db55c19048d5a2dce9dc92aa69996952422fac9b868e",
+      "target_pixels": 11623,
+      "lower_pixels": 11623,
+      "retained_pixels": 0,
+      "nearer_pixels": 0,
+      "unresolved_pixels": 0,
+      "lower_fraction": 1.0,
+      "retained_fraction": 0.0,
+      "shared_floor_pixels": 118245,
+      "p95_absolute_floor_shift_mm": 0.0,
+      "minimum_drop_mm": 5.0,
+      "minimum_target_fraction": 0.9,
+      "minimum_target_pixels": 40,
+      "floor_tolerance_mm": 2.0,
+      "maximum_floor_shift_mm": 1.0,
+      "minimum_shared_floor_pixels": 100,
+      "selected_target": {
+        "instance_id": 22,
+        "rank": 2,
+        "mask_sha256": "a8c81687ddffeb385febf56041e5361f7967c10868c0537bdc82de3f4c52ad77",
+        "candidate_id": 1,
+        "part_instance_id": "box-2",
+        "grasp_name": "sides_y",
+        "capture_id": "tote-before"
+      }
+    }
+  ]
+}

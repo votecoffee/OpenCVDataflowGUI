@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "example_note": {
+    "subject": "Inspect two box parts in an authored first-return pair after the second-ranked jaw target is removed.",
+    "purpose": "Confirm the selected jaw target shows lower depth while the first-ranked target retains its height."
+  },
+  "blocks": [
+    {
+      "id": "before",
+      "type": "input.simple_jaw_example",
+      "name": "Before depth and part poses",
+      "parameters": {
+        "depth_path": "assets/before.npy",
+        "records_path": "assets/records.json",
+        "locator_scene_path": "",
+        "locator_depth_path": "",
+        "labels_path": "assets/labels.npy"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "depth",
+        "part_instances",
+        "camera",
+        "capture_id",
+        "instances"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "jaw",
+      "type": "3d.simple_bin_picking_jaw",
+      "name": "Plan jaw grasps",
+      "parameters": {
+        "recipe_path": "assets/trained.sbpj",
+        "sha256": "5b2e713b62a8fd9532a9e3597de5788334a5107b7b60e1e1e3c24f885209963b",
+        "render_graphics": true
+      },
+      "position": [
+        330,
+        0
+      ],
+      "exposed_inputs": [
+        "depth",
+        "part_instances",
+        "capture_id",
+        "camera",
+        "bin_pose",
+        "instances"
+      ],
+      "exposed_outputs": [
+        "count",
+        "report",
+        "target_labels",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "after",
+      "type": "input.simple_jaw_example",
+      "name": "After depth with fallback removed",
+      "parameters": {
+        "depth_path": "assets/after.npy",
+        "records_path": "assets/after.json",
+        "locator_scene_path": "",
+        "locator_depth_path": "",
+        "labels_path": ""
+      },
+      "position": [
+        0,
+        340
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "depth"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "target_1",
+      "type": "3d.simple_bin_pick_target",
+      "name": "Select rank 1",
+      "parameters": {
+        "rank": 1
+      },
+      "position": [
+        675,
+        0
+      ],
+      "exposed_inputs": [
+        "report",
+        "target_labels",
+        "rank",
+        "image"
+      ],
+      "exposed_outputs": [
+        "target_mask",
+        "pick_report",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "verify_1",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Compare rank 1 footprint",
+      "parameters": {
+        "recipe_path": "assets/trained.sbpj",
+        "sha256": "5b2e713b62a8fd9532a9e3597de5788334a5107b7b60e1e1e3c24f885209963b",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "minimum_shared_floor_quadrants": 0,
+        "view_mode": "fixed"
+      },
+      "position": [
+        995,
+        0
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "target_mask",
+        "pick_report"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "target_2",
+      "type": "3d.simple_bin_pick_target",
+      "name": "Select rank 2",
+      "parameters": {
+        "rank": 2
+      },
+      "position": [
+        675,
+        275
+      ],
+      "exposed_inputs": [
+        "report",
+        "target_labels",
+        "rank",
+        "image"
+      ],
+      "exposed_outputs": [
+        "target_mask",
+        "pick_report",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "verify_2",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Compare rank 2 footprint",
+      "parameters": {
+        "recipe_path": "assets/trained.sbpj",
+        "sha256": "5b2e713b62a8fd9532a9e3597de5788334a5107b7b60e1e1e3c24f885209963b",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100,
+        "minimum_shared_floor_quadrants": 0,
+        "view_mode": "fixed"
+      },
+      "position": [
+        995,
+        275
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "target_mask",
+        "pick_report"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "before",
+      "output": "depth",
+      "target": "jaw",
+      "input": "depth"
+    },
+    {
+      "source": "before",
+      "output": "part_instances",
+      "target": "jaw",
+      "input": "part_instances"
+    },
+    {
+      "source": "before",
+      "output": "camera",
+      "target": "jaw",
+      "input": "camera"
+    },
+    {
+      "source": "before",
+      "output": "capture_id",
+      "target": "jaw",
+      "input": "capture_id"
+    },
+    {
+      "source": "before",
+      "output": "instances",
+      "target": "jaw",
+      "input": "instances"
+    },
+    {
+      "source": "jaw",
+      "output": "report",
+      "target": "target_1",
+      "input": "report"
+    },
+    {
+      "source": "jaw",
+      "output": "target_labels",
+      "target": "target_1",
+      "input": "target_labels"
+    },
+    {
+      "source": "before",
+      "output": "depth",
+      "target": "verify_1",
+      "input": "before_depth"
+    },
+    {
+      "source": "after",
+      "output": "depth",
+      "target": "verify_1",
+      "input": "after_depth"
+    },
+    {
+      "source": "target_1",
+      "output": "target_mask",
+      "target": "verify_1",
+      "input": "target_mask"
+    },
+    {
+      "source": "target_1",
+      "output": "pick_report",
+      "target": "verify_1",
+      "input": "pick_report"
+    },
+    {
+      "source": "jaw",
+      "output": "report",
+      "target": "target_2",
+      "input": "report"
+    },
+    {
+      "source": "jaw",
+      "output": "target_labels",
+      "target": "target_2",
+      "input": "target_labels"
+    },
+    {
+      "source": "before",
+      "output": "depth",
+      "target": "verify_2",
+      "input": "before_depth"
+    },
+    {
+      "source": "after",
+      "output": "depth",
+      "target": "verify_2",
+      "input": "after_depth"
+    },
+    {
+      "source": "target_2",
+      "output": "target_mask",
+      "target": "verify_2",
+      "input": "target_mask"
+    },
+    {
+      "source": "target_2",
+      "output": "pick_report",
+      "target": "verify_2",
+      "input": "pick_report"
+    }
+  ]
+}

@@ -333,6 +333,12 @@
         ]
       },
       {
+        "folder": "jaw_ranked_target",
+        "projects": [
+          "verify_jaw_fallback.json"
+        ]
+      },
+      {
         "folder": "bin_view_check",
         "projects": [
           "recorded_final_pick.json",

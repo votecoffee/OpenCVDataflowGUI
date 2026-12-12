@@ -1,0 +1,32 @@
+{
+  "capture_id": "tote-after",
+  "camera": {
+    "model": "camera_model_v1",
+    "camera_matrix": [
+      [
+        1200.0,
+        0.0,
+        320.0
+      ],
+      [
+        0.0,
+        1200.0,
+        180.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "image_size": [
+      640,
+      360
+    ],
+    "frame": "camera",
+    "units": "m",
+    "lens": "pinhole",
+    "distortion": []
+  },
+  "part_instances": []
+}

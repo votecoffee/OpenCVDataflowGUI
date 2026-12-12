@@ -20,6 +20,7 @@ from opencv_dataflow.core import Block, Port, Result
 from opencv_dataflow.payloads import NO_VALUE
 from opencv_dataflow.plugin_dialog import PluginDialogContext
 from opencv_dataflow.pointclouds import PointCloud
+from opencv_dataflow.simple_plugin_inputs import RecordedJawExample
 
 ROOT = Path(__file__).resolve().parents[1] / "examples/Simple Plugins/bin_picking"
 TLESS_CASES = {
@@ -32,6 +33,29 @@ CASES = [
     *(f"dev/generated/{name}" for name in ("empty", "missing", "holes", "narrow_bin")),
     *TLESS_CASES.values(),
 ]
+
+
+def test_recorded_jaw_source_preserves_optional_label_grid(tmp_path):
+    depth = np.full((7, 9), .5, np.float32)
+    labels = np.arange(depth.size, dtype=np.uint16).reshape(depth.shape)
+    np.save(tmp_path / "depth.npy", depth)
+    np.save(tmp_path / "labels.npy", labels)
+    (tmp_path / "records.json").write_text(json.dumps(dict(
+        capture_id="recorded", part_instances=[], camera={"frame": "camera"},
+    )), encoding="utf-8")
+    source = RecordedJawExample(parameters=dict(depth_path="depth.npy", records_path="records.json"))
+    source.project_dir = tmp_path
+    assert "instances" not in source.exposed_outputs
+    assert source.execute({}).outputs["instances"] is NO_VALUE
+
+    source.exposed_outputs += ["instances"]
+    source.parameters["labels_path"] = "labels.npy"
+    paired = source.execute({})
+    np.testing.assert_array_equal(paired.outputs["instances"], labels)
+    assert paired.payloads["instances"]["spatial"] == paired.payloads["depth"]["spatial"]
+
+    np.save(tmp_path / "labels.npy", labels[:5])
+    assert source.execute({}) is None and "match the depth grid" in source.error
 
 
 @pytest.mark.local_examples
