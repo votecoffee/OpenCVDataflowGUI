@@ -48,6 +48,16 @@ Stationary joint feedback and the empty attachment list were verified
 after both probes. Native acceptance covers the no-IK reply; the other
 two rejection codes and rewind hold have offline dispatch coverage.
 
+Backend 0.1.2 adds the read-only `preview_approach` primitive. Supply a current
+pending plan ID and the Cartesian approach target. It checks the scene and
+actual joints against that pending plan, projects the start to the plan's
+terminal arm joints, and confirms MoveIt used that start. It requires a
+complete straight-line response and whole-robot post-retiming samples. A
+rejection discards the pending plan. A successful preview retains that plan
+and returns sampled evidence without issuing an approach trajectory ID.
+The subsequent real approach is planned against freshly measured joints.
+[MoveIt Cartesian path service](https://github.com/moveit/moveit_msgs/blob/ros2/srv/GetCartesianPath.srv).
+
 Only the allocated domain 130, unique `opencv_bin_pick_` Gazebo partition and
 advancing `opencv_bin_picking_fixture` environment are accepted. Fresh camera,
 robot and TF readiness is required before every primitive. Fixture session,

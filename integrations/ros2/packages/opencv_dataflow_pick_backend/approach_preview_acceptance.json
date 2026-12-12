@@ -1,0 +1,39 @@
+{
+  "schema": "opencv.bin_pick.approach_preview_acceptance/v1",
+  "backend_version": "0.1.2",
+  "fixture": "shifted T-LESS part-13 stacks",
+  "qualification": "planning_only",
+  "simulation_only": true,
+  "fixture_session": "7cf4b257-be0f-4207-b2b7-7337a5189bb1",
+  "capture_id": "581fe540-fecd-45c1-acd8-53241285fb0f",
+  "camera_candidates": 3,
+  "clear_probe": {
+    "target": "40 mm above the camera-derived grasp pose",
+    "fraction": 1.0,
+    "post_retiming_checks": {
+      "states": 32,
+      "maximum_joint_step": 0.01,
+      "interpolation": "linear in joint space",
+      "valid": true,
+      "continuous_collision_certificate": false
+    },
+    "planning_scene_sha256": "4838022484cd45f10b441637bc3695a454162b132249a7d59afe5e9d0265ab90"
+  },
+  "blocked_probe": {
+    "target": "deliberate below-bin-floor negative control",
+    "fraction": 0.6129032258064516,
+    "worker_reason": "Incomplete Cartesian approach preview: 0.6129032258064516, code 1",
+    "pending_plan_invalidated": true
+  },
+  "stationary_at_end": true,
+  "maximum_absolute_joint_delta_native_units": 5.555556015224283e-13,
+  "arm_or_gripper_actions": 0,
+  "attached_ids": [],
+  "remaining_owned_processes": 0,
+  "packed_worker_sha256": "93f3aa907b62da6c3888b43b260b5d866f246bcdd1a6a8ccfaedad17b44dfc45",
+  "native_evidence_sha256": {
+    "preview-probe.json": "b5e84fde94a8ab3de27267c9a5c2b5dae139990f026b2aedf8b1c229ec7b425c",
+    "owned-session.json": "fd008f6526eeefc9a9fb4d42439c18423ea0cf93e0b2c949b4670a406ddcc858",
+    "source-depth-and-color.npz": "d0ecb33b458210bf7f582ca097fb78980cc6579be35235bcdbce16294104b9f7"
+  }
+}

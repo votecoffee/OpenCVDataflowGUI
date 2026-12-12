@@ -58,6 +58,19 @@ def plain(value):
     return value
 
 
+def waypoint_joints(trajectory, names, index, required):
+    """Read an arm waypoint by name and reject missing or unintended joints."""
+    active = list(trajectory.joint_names)
+    values = list(trajectory.points[index].positions)
+    if (
+        len(active) != len(values) or len(set(active)) != len(active)
+        or set(active) != set(required) or not set(active) <= set(names)
+        or not np.isfinite(values).all()
+    ):
+        raise ValueError("Expected a finite waypoint for every arm joint")
+    return dict(zip(active, values))
+
+
 def matrix(position, quaternion):
     x, y, z, w = quaternion
     if not np.isfinite([*position, x, y, z, w]).all() or abs(np.linalg.norm(quaternion) - 1) > 0.01:
@@ -499,7 +512,7 @@ def main():
                 raise RuntimeError("Planning geometry changed during the pregrasp probe")
             raise PregraspRejection(code, reason)
 
-        def remember(self, solution, start, reference_digest, fraction=1.0):
+        def check_retimed_path(self, solution, start, reference_digest):
             self.model()
             points = solution.joint_trajectory.points
             if not points or not solution.joint_trajectory.joint_names:
@@ -532,13 +545,19 @@ def main():
                     raise CandidateCollision("Retimed candidate collision: " + ", ".join(pairs))
             if self.geometry_hash(self.scene()) != reference_digest:
                 raise RuntimeError("Planning geometry changed during post-retiming checks")
+            return times[-1], {
+                "states": len(states),
+                "maximum_joint_step": 0.01,
+                "interpolation": "linear in joint space",
+                "valid": True,
+                "continuous_collision_certificate": False,
+            }
+
+        def remember(self, solution, start, reference_digest, fraction=1.0):
+            duration, checks = self.check_retimed_path(solution, start, reference_digest)
             key = str(uuid.uuid4())
             self.plans.clear()
-            self.plans[key] = (
-                solution,
-                copy.deepcopy(start),
-                self.geometry_hash(current),
-            )
+            self.plans[key] = (solution, copy.deepcopy(start), reference_digest)
             review = self.chain.trajectory(
                 plain(message_to_ordereddict(solution.joint_trajectory)),
                 dict(zip(start.joint_state.name, start.joint_state.position)),
@@ -549,18 +568,77 @@ def main():
                 "trajectory": plain(message_to_ordereddict(solution)),
                 "start_state": plain(message_to_ordereddict(start)),
                 "fraction": fraction,
-                "geometry_sha256": self.geometry_hash(current),
-                "point_count": len(points),
-                "duration_s": times[-1],
+                "geometry_sha256": reference_digest,
+                "point_count": len(solution.joint_trajectory.points),
+                "duration_s": duration,
                 "tcp_path": review,
-                "post_retiming_checks": {
-                    "states": len(states),
-                    "maximum_joint_step": 0.01,
-                    "interpolation": "linear in joint space",
-                    "valid": True,
-                    "continuous_collision_certificate": False,
-                },
+                "post_retiming_checks": checks,
             }
+
+        def require_plan_start(self, scene, start, digest):
+            if self.geometry_hash(scene) != digest:
+                raise RuntimeError("Planning scene changed after planning")
+            expected = dict(zip(start.joint_state.name, start.joint_state.position))
+            actual = dict(zip(scene.robot_state.joint_state.name, scene.robot_state.joint_state.position))
+            if any(name not in actual or abs(actual[name] - value) > .02
+                   for name, value in expected.items()):
+                raise RuntimeError("Robot moved after planning")
+
+        def cartesian_path(self, start, target, status, velocity, acceleration):
+            request = GetCartesianPath.Request()
+            request.header.frame_id = "world"
+            request.start_state = start
+            request.group_name = status["planning_group"]
+            request.link_name = status["tcp"]
+            request.waypoints = [target]
+            request.max_step = 0.005
+            request.jump_threshold = 2.0
+            request.avoid_collisions = True
+            request.max_velocity_scaling_factor = velocity
+            request.max_acceleration_scaling_factor = acceleration
+            return self.service("cartesian", request)
+
+        def preview_approach(self, p, status):
+            try:
+                key = p["after_plan_id"]
+                solution, start, digest = self.plans[key]
+                self.require_plan_start(self.scene(), start, digest)
+                future = copy.deepcopy(start)
+                names = future.joint_state.name
+                endpoint = waypoint_joints(solution.joint_trajectory, names, -1, self.chain.required)
+                future.joint_state.position = [
+                    endpoint.get(name, initial)
+                    for name, initial in zip(names, start.joint_state.position)
+                ]
+                velocity, acceleration = float(p["velocity_scale"]), float(p["acceleration_scale"])
+                if not 0 < velocity <= 0.5 or not 0 < acceleration <= 0.5:
+                    raise ValueError("Use scales in (0,.5]")
+                reply = self.cartesian_path(
+                    future, self.pose(p["world_from_tcp"]), status, velocity, acceleration
+                )
+                if reply.error_code.val != 1 or not reply.fraction >= 0.999999:
+                    raise RuntimeError(
+                        f"Incomplete Cartesian approach preview: {reply.fraction}, "
+                        f"code {reply.error_code.val}"
+                    )
+                if not reply.solution.joint_trajectory.points:
+                    raise RuntimeError("Cartesian approach preview returned no waypoints")
+                first = waypoint_joints(reply.solution.joint_trajectory, names, 0, self.chain.required)
+                if any(abs(first[name] - value) > .001 for name, value in endpoint.items()):
+                    raise RuntimeError("Cartesian approach preview used a different start")
+                _, checks = self.check_retimed_path(reply.solution, future, digest)
+                self.guard()
+                self.require_plan_start(self.scene(), start, digest)
+                return {
+                    "after_plan_id": key,
+                    "fraction": reply.fraction,
+                    "geometry_sha256": digest,
+                    "planning_only": True,
+                    "post_retiming_checks": checks,
+                }
+            except Exception:
+                self.plans.clear()
+                raise
 
         def action(self, client, goal, seconds=90):
             if not client.wait_for_server(timeout_sec=5):
@@ -587,6 +665,7 @@ def main():
                     "native_python": sys.executable,
                     "assisted": True,
                     "kinematic_model": self.model(),
+                    "approach_preview": True,
                 }
             if operation == "fixture_status":
                 return status
@@ -743,6 +822,8 @@ def main():
                 diff.allowed_collision_matrix = acm
                 self.apply(diff)
                 return {"pairs": pairs, "allowed": bool(p["allowed"])}
+            if operation == "preview_approach":
+                return self.preview_approach(p, status)
             if operation in {"plan_pose", "plan_cartesian", "inspect_pose"}:
                 pregrasp = operation == "plan_pose" and p.get("pregrasp_screen") is True
                 self.plans.clear()
@@ -757,18 +838,7 @@ def main():
                     raise ValueError("Use scales in (0,.5]")
                 direct_probe = None
                 if operation in {"plan_cartesian", "plan_pose"}:
-                    request = GetCartesianPath.Request()
-                    request.header.frame_id = "world"
-                    request.start_state = start
-                    request.group_name = status["planning_group"]
-                    request.link_name = status["tcp"]
-                    request.waypoints = [target]
-                    request.max_step = 0.005
-                    request.jump_threshold = 2.0
-                    request.avoid_collisions = True
-                    request.max_velocity_scaling_factor = velocity
-                    request.max_acceleration_scaling_factor = acceleration
-                    reply = self.service("cartesian", request)
+                    reply = self.cartesian_path(start, target, status, velocity, acceleration)
                     if reply.error_code.val == 1 and reply.fraction >= 0.999999:
                         try:
                             result = self.remember(
@@ -944,21 +1014,7 @@ def main():
             if operation == "execute_simulation":
                 self.model()
                 solution, start, digest = self.plans.pop(p["plan_id"])
-                scene = self.scene()
-                if self.geometry_hash(scene) != digest:
-                    raise RuntimeError("Planning scene changed after planning")
-                expected = dict(zip(start.joint_state.name, start.joint_state.position))
-                actual = dict(
-                    zip(
-                        scene.robot_state.joint_state.name,
-                        scene.robot_state.joint_state.position,
-                    )
-                )
-                if any(
-                    name not in actual or abs(actual[name] - value) > 0.02
-                    for name, value in expected.items()
-                ):
-                    raise RuntimeError("Robot moved after planning")
+                self.require_plan_start(self.scene(), start, digest)
                 goal = ExecuteTrajectory.Goal()
                 goal.trajectory = solution
                 self.motion_samples = []

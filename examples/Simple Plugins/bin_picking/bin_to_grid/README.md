@@ -37,6 +37,12 @@ part height/retract on **Simulated pick and grid place**. Planning time and
 velocity/acceleration scales are separate robot execution controls. Coordinates are world
 metres. The default grid is 3 columns by 2 rows, 100/140 mm pitch, on a 200 mm-high
 table. The last cell parks the arm away from the camera's view of the grid.
+With backend 0.1.2 or later, enable **Precheck Cartesian approach** to preview
+the straight-line approach from the selected pregrasp plan endpoint before the
+arm moves. An incomplete preview holds the sequence. On a pass, the app still
+plans the actual approach from measured joint feedback after pregrasp. The
+extra planning and validity checks add cycle time. The saved example keeps
+the optional check off.
 If changing the number of cells, set **Batch serial entries → Size** to the same
 rows-times-columns count so every outcome reaches the summary.
 Enable simulation, then Run once. This deliberately performs real simulated
