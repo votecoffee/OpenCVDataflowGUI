@@ -19,3 +19,9 @@ set other labels to zero, while the depth image remains intact. The authored
 bin teaching, overlays, and geometric decisions are derived from these
 inputs. See `evidence.json` for the capture, member paths, original SHA-256
 values, and taught floor and bounds.
+
+The sampling comparison adds publisher test frames 140 and 300 with
+the same depth conversion. Both panels use the publisher's visible
+instance IDs. Candidate markers, instance outlines and assessment tables
+are derived. `sampling-source-identity.json` lists the benchmark cohort
+and the checked original member hashes.

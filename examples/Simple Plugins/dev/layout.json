@@ -249,7 +249,9 @@
           "allow_other_instances.json",
           "clear_packed_tote.json",
           "hold_occluded_target.json",
-          "pick_covered_package.json"
+          "pick_covered_package.json",
+          "sampling_frame140.json",
+          "sampling_frame300.json"
         ]
       }
     ],

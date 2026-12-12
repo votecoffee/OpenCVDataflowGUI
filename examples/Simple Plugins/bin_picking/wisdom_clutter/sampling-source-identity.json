@@ -1,0 +1,40 @@
+{
+  "dataset": "UC Berkeley WISDOM-Real-Full",
+  "license": "CC BY 4.0",
+  "cohort_frames": [
+    104,
+    140,
+    167,
+    223,
+    252,
+    300
+  ],
+  "publisher_split": "test",
+  "selection": "All prior staged publisher test captures except reference-calibration frame 180",
+  "original_archive_sha256": "e66277c77ac4b427dc21572b389128472a2113bbebb13bc3fb678b5f8701f76b",
+  "distribution_url": "https://sites.google.com/view/wisdom-dataset/dataset_links",
+  "retained_archive_sha256": "d9473bb7cc47e25a171343eb6b84136b2199688164c77cbfde80a61382e9de42",
+  "calibration_sha256": "f284b0f59371308a406c0768446f8279419fbc9507c449e4af314141fec8f6ca",
+  "original_members": {
+    "camera_intrinsics.intr": "8ef9232b9e977292e2aeb957ed2baae6a7e9f57f623fdbfbeed723eca7ad8428",
+    "test_indices.npy": "5ab73f65c5447c2a41a2bf54fc87a3ba4658f4d15a4f555e0dc4319b898f2432",
+    "depth_ims_numpy/image_000104.npy": "4a380deb86390a1acc5bb074f7cabd49e1bce81a4601abbbca47fa2a7e0a5333",
+    "color_ims/image_000104.png": "3e8fea62070a911902776190c37d9aaf0025cb49ee6a4bb625f51c68673dc257",
+    "modal_segmasks/image_000104.png": "61430ea8a51f071d4c40bdd6156b6a724627dff0e1f2f9c844176b025f7f6439",
+    "depth_ims_numpy/image_000140.npy": "77549f1525f87c5c1f30bf819c96fb53c096cd154c915f78b9967cb3c8ad007f",
+    "color_ims/image_000140.png": "f90b957d08a83ee84a0e6a6ef60ec81687f69cb264e7d509d61c8d383fec3fc4",
+    "modal_segmasks/image_000140.png": "beb6c2538ec5eac2894cfe81a728487913d93a5c83b5f3bbcb134d43c1e6bade",
+    "depth_ims_numpy/image_000167.npy": "f4c5443e3eaefd569a52c52ae45b9be10af5211df80cb02e226711d1e0dc5495",
+    "color_ims/image_000167.png": "5740754f33612c95351b2d311e31053340e5180d0af7a1222c4723bde2b30dfe",
+    "modal_segmasks/image_000167.png": "9767534e85a93d039e605e8f4a894ce2035fabb08197f6b7c0f7371b0e0263a2",
+    "depth_ims_numpy/image_000223.npy": "856bb3f19480349c3f63cb17e94337bcfb91fa6fb650c28f7ee03cf12bdbb3ef",
+    "color_ims/image_000223.png": "4d65f8b359c7c342dcdd769201485ff250559273f8b7d18c37a1c7012ead6845",
+    "modal_segmasks/image_000223.png": "09008ebb064a6b9bb02dc87b39d9685ef473b7100a87f53c5a809dc423d0327d",
+    "depth_ims_numpy/image_000252.npy": "f4296eb83234077044b6d600a65afb7f640a7c6f1b38a78415b70f6837ec60cd",
+    "color_ims/image_000252.png": "b84097cc5afe535b3c30e58bb33551b87e397e149dfb766dc1418848d1bfc86c",
+    "modal_segmasks/image_000252.png": "c9c318bfbbde12e956d2694856d66ab628c17d252d3a8b3a7affcf220eeb45a1",
+    "depth_ims_numpy/image_000300.npy": "7bd297bbcd137bfaeb1a39d7ccef87b327d437b03e53fb6502a689db10626827",
+    "color_ims/image_000300.png": "4278016558667c0125939eb89bd66fefdcf600af755836527e009fb5809a613d",
+    "modal_segmasks/image_000300.png": "68e602a264b9c3989b42056d020b3a3338658f74e9ca1c8c336c893804393fc3"
+  }
+}

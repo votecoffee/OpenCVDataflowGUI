@@ -29,4 +29,24 @@ were selected to demonstrate different operator decisions. The results
 evaluate visible contact geometry and sampled clearance. There are no
 published grasp outcomes for these frames.
 
+## Compare which parts get evaluated
+
+Run either of the sampling comparisons below. Both picker blocks read the
+same measured depth and publisher instance mask, rank eligible contacts by
+height, and share a sealed 64-proposal recipe. Open **overlay** to inspect
+camera-space candidates and **graphics** for the native Flyaround. The
+comparison image labels every instance, including those without a proposal.
+
+| Capture | Purpose | Expected result |
+| --- | --- | --- |
+| [Frame 300](sampling_frame300.json) · [Comparison](assets/sampling/frame300_assessment.png) | Preserve the first-ranked contact while finding more alternatives | Instance 5 ranks first in both modes. Per-instance sampling evaluates all five parts and finds eligible contacts on instances 1, 3 and 5. |
+| [Frame 140](sampling_frame140.json) · [Comparison](assets/sampling/frame140_assessment.png) | Show how the proposal budget can change the first-ranked part | Highest XY cells samples only instance 1. Per-instance sampling evaluates three parts, with eligible contacts on instances 2 and 3 at this budget. |
+
+Across the five publisher test captures that matched the reference floor,
+the 64-proposal mode evaluated **19 labeled parts** with per-instance
+sampling and **7** with highest XY cells. Eligible coverage was **9**
+and **5**, respectively. At 256 proposals eligible coverage was **14**
+and **11**. A sixth test frame failed the fixed floor-calibration check.
+See the [study receipt](sampling-study.json) and the [publisher input hashes](sampling-source-identity.json).
+
 [Evidence and input hashes](evidence.json) · [Dataset attribution](ATTRIBUTION.md)
