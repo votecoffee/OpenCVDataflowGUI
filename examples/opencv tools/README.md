@@ -119,6 +119,9 @@ and four passes on a textured plate with a cutout.
 [Radon angular projection](<radon_projection/README.md>) Recover stripe directions and offsets or inspect a slanted edge from the native sinogram.
 [Bilateral texture smoothing](<bilateral_texture/README.md>) Measure surface texture reduction, edge position and selected writes on a known step.
 [ScanSegment superpixels](<scan_superpixels/README.md>) Segment a synthetic panel, measure boundary recall and recover a mask from selected labels.
+[PCT texture signatures and SQFD](<pct_texture_signatures/README.md>) Build seeded position, color and texture signatures and judge a normal patch and a directional defect.
+[LOGOS visual-word matching](<logos_visual_words/README.md>) Verify geometric support for a translated part and reject a look-alike with a shared visual vocabulary.
+[Stroke-width text detection](<stroke_width_text/README.md>) Find grouped text boxes in both polarities and reject isolated strokes on the same synthetic plate.
 [Tesseract OCR on printed labels](<../Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.

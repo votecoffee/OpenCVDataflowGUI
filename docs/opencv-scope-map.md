@@ -546,8 +546,8 @@ binding presence. For example, the wheel exposes DynaFu but rejects construction
 | `cv2.xfeatures2d.HarrisLaplaceFeatureDetector`, `cv2.xfeatures2d.MSDDetector`, `cv2.xfeatures2d.StarDetector`, `cv2.xfeatures2d.TBMR`, `cv2.xfeatures2d.AffineFeature2D`, `cv::xfeatures2d::Elliptic_KeyPoint` | Qualify Harris–Laplace and TBMR center/scale repeatability on known resizes. TBMR returns source-grid centers and major axes through Python KeyPoint. | S4-49, S4-80, S1-128 |
 | `cv::xfeatures2d::AGAST`, `cv2.xfeatures2d.AgastFeatureDetector`, `cv::xfeatures2d::FASTForPointSet` | Share the feature detection and selected-point workflow. | S1-42 |
 | `cv2.xfeatures2d.AKAZE`, `cv2.xfeatures2d.KAZE`, `cv2.xfeatures2d.BRISK` | These descriptor classes are under xfeatures2d on the pinned wheel. | S1-43 |
-| `cv2.xfeatures2d.PCTSignatures`, `cv2.xfeatures2d.PCTSignaturesSQFD` | Qualify reusable patch signatures and distribution-distance scoring together. | S4-91 |
-| `cv2.xfeatures2d.matchGMS`, `cv2.xfeatures2d.matchLOGOS`, `cv2.xfeatures2d.BOWTrainer`, `cv2.xfeatures2d.BOWKMeansTrainer`, `cv2.xfeatures2d.BOWImgDescriptorExtractor` | S4-47 verifies GMS before pose fitting on an occluded pair with known motion. Related entries track other verification and vocabulary methods. | S2-44, S4-47, S4-92 |
+| `cv2.xfeatures2d.PCTSignatures`, `cv2.xfeatures2d.PCTSignaturesSQFD` | Seeded native signatures verify mask support, weighted Lab and texture features, and repeatable clustering. SQFD verifies native scoring, near-zero precision and ticketed defect ranking. | S4-91 |
+| `cv2.xfeatures2d.matchGMS`, `cv2.xfeatures2d.matchLOGOS`, `cv2.xfeatures2d.BOWTrainer`, `cv2.xfeatures2d.BOWKMeansTrainer`, `cv2.xfeatures2d.BOWImgDescriptorExtractor` | S4-47 verifies GMS before pose fitting. S4-92 pairs a pinned vocabulary with native LOGOS, checks safe neighborhood size and preserves IDs, frames, and known-shift accuracy on repeated parts. | S2-44, S4-47, S4-92 |
 | `cv2.xfeatures2d.SURF` | Defer restricted SURF execution until an explicitly qualified build and inspection fixture justify it. | — |
 
 #### Contrib motion, restoration and image quality
@@ -637,7 +637,7 @@ a working backend and reproducible graph result.
 | API | Graph disposition | Checklist IDs |
 | --- | --- | --- |
 | `cv2.text.ERFilter`, `cv2.text.ERFilter.Callback`, `cv::text::ERStat`, `cv::text::MSERsToERStats`, `cv2.text.computeNMChannels`, `cv2.text.createERFilterNM1`, `cv2.text.createERFilterNM2`, `cv2.text.detectRegions`, `cv2.text.erGrouping`, `cv2.text.loadClassifierNM1`, `cv2.text.loadClassifierNM2` | S4-67 qualifies the bundled NM1/NM2 cascade, native channel extraction and horizontal grouping through detectRegions. Arbitrary-angle grouping raises an unsupported-operation error on the pinned build. | S4-67 |
-| `cv2.text.detectTextSWT` | Qualify stroke-width detection and its grouped boxes without trained detector assets. | S4-93 |
+| `cv2.text.detectTextSWT` | Bounded native stroke-width worker returns character and group boxes on the source grid. Label fixtures check both polarities, mask support, and rejection of isolated strokes. | S4-93 |
 | `cv2.text.TextDetector`, `cv2.text.TextDetectorCNN` | Use an image-to-text-region model contract and a pinned detection fixture. | S2-32 |
 | `cv2.text.BaseOCR`, `cv2.text.OCRTesseract` | S4-68 qualifies the C++ adapter with linked Tesseract 5.5.1 and pinned English data. The app uses standalone TSV with the stock wheel and verifies matching words, confidence and source boxes. | S4-68 |
 | `cv2.text.OCRHMMDecoder`, `cv2.text.OCRHMMDecoder.ClassifierCallback`, `cv2.text.OCRBeamSearchDecoder`, `cv2.text.OCRBeamSearchDecoder.ClassifierCallback`, `cv2.text.loadOCRHMMClassifier`, `cv2.text.loadOCRHMMClassifierNM`, `cv2.text.loadOCRHMMClassifierCNN`, `cv2.text.loadOCRBeamSearchClassifierCNN`, `cv2.text.createOCRHMMTransitionsTable` | Group native decoder helpers with their classifiers and calibrated output records. | S4-94 |

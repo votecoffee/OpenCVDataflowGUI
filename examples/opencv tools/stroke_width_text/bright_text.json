@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Verify printed text by stroke width",
+      "description": "Run Once. Inspect the original plate and boxes around PORT. The region limits native processing. Original synthetic fixture.",
+      "parameters": {},
+      "position": [
+        20,
+        -230
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Text and stroke plate",
+      "parameters": {
+        "path": "plate.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        100
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "roi",
+      "type": "region.shape",
+      "name": "Inspect one plate",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          60,
+          185,
+          380,
+          112
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        270,
+        20
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "region"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "detect",
+      "type": "cv.text_swt",
+      "name": "Find text groups",
+      "description": "Detect grouped text and character boxes with OpenCV's stroke-width transform.",
+      "parameters": {
+        "polarity": "light on dark",
+        "minimum_count": 1,
+        "maximum_regions": 128,
+        "timeout_seconds": 8.0
+      },
+      "position": [
+        530,
+        125
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "regions",
+        "components",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "finish",
+      "type": "inspect.final_judgment",
+      "name": "Judge text presence",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        815,
+        235
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "value",
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "roi",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "detect",
+      "input": "image"
+    },
+    {
+      "source": "roi",
+      "output": "region",
+      "target": "detect",
+      "input": "region"
+    },
+    {
+      "source": "detect",
+      "output": "count",
+      "target": "finish",
+      "input": "value"
+    }
+  ]
+}

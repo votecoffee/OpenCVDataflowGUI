@@ -21,7 +21,8 @@ layers/contrast/edge/sigma/precise upscale, and ORB scale/levels/border/first le
 WTA, score mode, patch size and FAST threshold. The SIFT descriptor representation
 is fixed to native float32. Unused settings for the other detector do not enter
 the active preprocessing identity. The identity includes the OpenCV version.
-Points are sorted by response and geometry and capped at Max features.
+Points are sorted by response and geometry and capped at Max features. Each
+feature also carries its native keypoint diameter and angle.
 
 Images convert to uint8 gray using fixed depth scaling; floating inputs must be
 in [0,1]. The original image keeps its pixels, encoding and depth. Optional mask
@@ -72,6 +73,19 @@ the histogram is also available as a diagnostic plot. Lean omits optional graphi
 without changing numerical results. Native exceptions are contained by the base
 executor and suppress current emissions; later valid inputs can recover.
 
+## Verify matches spatially
+
+Connect both feature sets and a shared codebook to **LOGOS visual-word matches**
+(`inspect.match_logos`). It assigns the nearest word using the same distance
+metric as histogram encoding and checks matches for local geometric support.
+Use at least six assigned features per image. The block reports the candidate
+and retained pair counts, codebook revision, and assignment counts. Retained
+pairs keep their feature indices, image frames, and original descriptor
+distances for downstream review and fitting. The candidate, work, and workspace
+limits bound native verification. Older feature records remain usable for
+histograms. Extract them again to supply the keypoint geometry LOGOS requires.
+[LOGOS examples](<../examples/opencv tools/logos_visual_words/README.md>)
+
 ## Persistence and resource limits
 
 Codebooks store exact native descriptor/center values, extractor settings, metric,
@@ -107,9 +121,7 @@ recorded controls; SIFT distance roundoff is below **2.8e-5**, ORB distances agr
 exactly, and the complete saved pipelines match the independent signatures.
 
 A shuffled-quadrant query still ranks as washers, at SIFT distance **0.0087**.
-This exposes the loss of spatial layout in a bag of local descriptors. The tools
-retrieve similar appearance; they do not verify geometry, part count, pose,
-occlusion or pickability. An intentionally strict distance threshold rejects even
+This exposes the loss of spatial layout in a bag of local descriptors. Use LOGOS and a geometric fit when a retrieved image needs pose verification. An intentionally strict distance threshold rejects even
 a known query. Real application thresholds, illumination/scale variation and
 unknown-image rejection require separate validation, rather than extrapolating
 accuracy from these controls.

@@ -346,6 +346,9 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 [Radon angular projection](<../examples/opencv tools/radon_projection/README.md>) Recover stripe directions and offsets or inspect a slanted edge from the native sinogram.
 [Bilateral texture smoothing](<../examples/opencv tools/bilateral_texture/README.md>) Measure surface texture reduction, edge position and selected writes on a known step.
 [ScanSegment superpixels](<../examples/opencv tools/scan_superpixels/README.md>) Segment a synthetic panel, measure boundary recall and recover a mask from selected labels.
+[PCT texture signatures and SQFD](<../examples/opencv tools/pct_texture_signatures/README.md>) Build seeded position, color and texture signatures and judge a normal patch and a directional defect.
+[LOGOS visual-word matching](<../examples/opencv tools/logos_visual_words/README.md>) Verify geometric support for a translated part and reject a look-alike with a shared visual vocabulary.
+[Stroke-width text detection](<../examples/opencv tools/stroke_width_text/README.md>) Find grouped text boxes in both polarities and reject isolated strokes on the same synthetic plate.
 [Spatial texture covariance](<../examples/custom tools/spatial_texture_covariance/README.md>) Compare sliding patch covariance on normal and directionally defective textures.
 [Run-length binary morphology](<../examples/custom tools/run_length_morphology/README.md>) Compare sparse opening with dense OpenCV and check that the decoded result matches exactly.
 [Tesseract OCR on printed labels](<../examples/Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.

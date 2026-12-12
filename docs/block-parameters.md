@@ -7457,6 +7457,25 @@ Input `region` — Retain boxes whose centers lie inside this region and any wir
 | `minimum_count` | `1` | Value must be a whole number between 0 and 256. Fail when fewer OCR regions remain after selection. Zero allows none. |
 | `maximum_regions` | `256` | Value must be a whole number between 1 and 256. Keep up to this many regions. Truncation marks the result as failed. |
 
+## Detect stroke-width text (`cv.text_swt`)
+
+Inspection / Text inspection
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Gray or color, converted to BGR8. Source pixels are preserved.
+
+Input `mask` — Limit work to the selection bounds. Retain boxes fully supported by the mask.
+
+Input `region` — Intersect with the mask and retain boxes fully inside the resulting selection.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `polarity` | `"dark on light"` | `dark on light`, `light on dark`, `both` Choose foreground contrast. Both runs one detector pass for each polarity. |
+| `minimum_count` | `1` | Value must be a whole number between 0 and 256. Fewest grouped regions required to pass. Zero allows an empty result. |
+| `maximum_regions` | `128` | Value must be a whole number between 1 and 256. Maximum rows per box output. Truncation fails the inspection. |
+| `timeout_seconds` | `8.0` | Value must be a finite number between 0.2 and 60. Time allowed for the isolated detection worker. |
+
 ## Flatten selected texture (`cv.texture_flattening`)
 
 Image processing / Illumination and texture
@@ -11660,6 +11679,26 @@ Inputs: `query` (data), `train` (data).
 | `max_distance` | `48` | Value must be a whole number between 0 and 256. Largest accepted Hamming distance, in differing bits. |
 | `min_matches` | `0` | Value must be a whole number between 0 and 1024. Fewest accepted matches needed to pass. Zero permits empty results. |
 
+## LOGOS visual-word matches (`inspect.match_logos`)
+
+Inspection / Matching
+
+Inputs: `query` (data), `train` (data), `model` (data).
+
+Input `query` — Visual local features with positions, sizes, and orientations on the query grid.
+
+Input `train` — Visual local features extracted with the same settings on the reference grid.
+
+Input `model` — A trained visual-word codebook shared by both feature sets.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `max_word_distance` | `-1.0` | Value must be a finite number at least -1. Inclusive distance to the nearest word in native units. -1 disables. |
+| `min_matches` | `1` | Value must be a whole number between 1 and 20000. Require this many spatially supported pairs to pass. |
+| `max_candidates` | `20000` | Value must be a whole number between 1 and 20000. Cap same-word candidate pairs before calling the native matcher. |
+| `max_work` | `128000000` | Value must be a whole number between 1 and 1e+09. Estimated word assignment and spatial verification work. |
+| `max_bytes_mb` | `128.0` | Value must be a finite number between 0.01 and 4096. Estimated numeric workspace allowance, not process RSS. |
+
 ## Match ORB descriptors (`inspect.match_orb`)
 
 Inspection / Matching
@@ -11865,6 +11904,50 @@ Input `profile` — Ordered samples and path length from Path intensity profile.
 | `maximum_value` | `255.0` | Value must be a finite number. |
 | `maximum_gap` | `0.0` | Value must be a finite number at least -1. Maximum contiguous out-of-range length in path pixels. Negative disables. |
 | `minimum_sampled_fraction` | `1.0` | Value must be a finite number between 0 and 1. Minimum fraction of path samples with values. Unavailable samples break a gap and are checked separately. |
+
+## PCT texture signature (`inspect.pct_signature`)
+
+Inspection / Texture
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Nonempty 8-bit grayscale or RGB/BGR(A) image. Alpha is ignored for sampling.
+
+Input `mask` — Sample only texture neighborhoods that fit within the selected pixels.
+
+Input `region` — Crop to the region bounds and intersect it with the optional mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `sample_count` | `800` | Value must be a whole number between 1 and 4096. Maximum distinct pixel centers to sample in the selected patch. |
+| `sampling` | `"uniform"` | `uniform`, `stratified`, `center weighted` Uniform, one per raster stratum, or weighted toward the crop center. |
+| `seed` | `0` | Value must be a whole number between 0 and 4.29497e+09. Reproduce sampled pixel centers and the initial cluster seeds. |
+| `initial_seeds` | `32` | Value must be a whole number between 1 and 128. Distinct sampled points used as initial centroids. |
+| `max_clusters` | `32` | Value must be a whole number between 1 and 128. Keep up to this many centroids, preferring larger clusters. |
+| `iterations` | `10` | Value must be a whole number between 1 and 30. Number of native clustering passes. |
+| `cluster_min_size` | `2` | Value must be a whole number between 0 and 4096. Drop clusters at or below this count times the pass number. |
+| `joining_distance` | `0.2` | Value must be a finite number between 0 and 64. Join centroids at or below this weighted feature distance. |
+| `drop_threshold` | `0.0` | Value must be a finite number between 0 and 1. Drop clusters at or below this weight. Keep the threshold below 1. |
+| `cluster_distance` | `"l2"` | `l0.25`, `l0.5`, `l1`, `l2`, `squared l2`, `l5`, `native l-infinity` Native centroid distance. OpenCV L-infinity uses signed gaps. |
+| `window_radius` | `3` | Value must be a whole number between 0 and 32. Radius of the native contrast and entropy neighborhood in pixels. |
+| `grayscale_bits` | `4` | Value must be a whole number between 1 and 8. Gray-level quantization for texture statistics. |
+| `feature_weights` | `[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]` | Weights for x, y, L, a, b, contrast, entropy. Zero disables a feature. |
+| `feature_offsets` | `[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]` | Offsets for x, y, L, a, b, contrast, entropy after weighting. |
+
+## PCT signature distance (`inspect.pct_sqfd`)
+
+Inspection / Texture
+
+Inputs: `reference` (data), `sample` (data).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `distance_function` | `"l2"` | `l0.25`, `l0.5`, `l1`, `l2`, `squared l2`, `l5`, `chebyshev` Centroid distance. Chebyshev uses the maximum absolute gap. |
+| `similarity` | `"heuristic"` | `heuristic`, `gaussian`, `minus` Kernel applied to the centroid distance. |
+| `similarity_parameter` | `1.0` | Value must be a finite number between 1e-06 and 1e+06. Positive alpha for the heuristic and Gaussian kernels. |
+| `weight_mode` | `"unit sum"` | `unit sum`, `native` Normalize to unit mass or keep OpenCV's max-normalized weights. |
+| `check_distance` | `false` | Judge the inspection against the inclusive maximum distance. |
+| `maximum_distance` | `0.1` | Value must be a finite number at least 0. Set the limit from representative normal and defective samples. |
 
 ## Phase correlation shift (`inspect.phase_correlation`)
 

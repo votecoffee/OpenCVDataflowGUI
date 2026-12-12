@@ -879,6 +879,7 @@ def builtin_registry():
     from .ocr import OCR_BLOCKS
     from .tesseract_ocr import TesseractOCR
     from .text_er import TextExtremalRegions
+    from .text_swt import StrokeWidthText
     from .ocr_batch import RecognizeTextBatch
     from .ocr_constraints import RecognizeConstrainedText
     from .offline_stabilization import StabilizeRecordedSequence
@@ -981,6 +982,7 @@ def builtin_registry():
     from .edge_boxes import EdgeBoxProposals
     from .line_descriptors import LineDescriptors, MatchLineDescriptors
     from .grid_motion import GridMotionFilter
+    from .logos_match import LogosVisualMatch
     from .harris_laplace import HarrisLaplaceInterestPoints
     from .tbmr import TreeMorseRegions
     from .hausdorff_distance import HausdorffContourDistance
@@ -1060,6 +1062,7 @@ def builtin_registry():
     from .superpixels import SuperpixelsLSC, SuperpixelsSEEDS, SuperpixelsSLIC
     from .scan_superpixels import SuperpixelsScan
     from .spatial_covariance import SpatialTextureCovariance
+    from .pct_signatures import PctSignature, PctSignatureDistance
     from .superpoint_features import SuperPointONNXFeatures
     from .svm_blocks import SVM_BLOCKS
     from .synthetic_planar_scene import SyntheticPlanarScene
@@ -1288,6 +1291,7 @@ def builtin_registry():
         LineDescriptors,
         MatchLineDescriptors,
         GridMotionFilter,
+        LogosVisualMatch,
         HarrisLaplaceInterestPoints,
         TreeMorseRegions,
         ShapeContextDistance,
@@ -1399,6 +1403,8 @@ def builtin_registry():
         SuperpixelsSEEDS,
         SuperpixelsScan,
         SpatialTextureCovariance,
+        PctSignature,
+        PctSignatureDistance,
         SelectiveSearchProposals,
         Skeletonize,
         PruneSkeleton,
@@ -1536,6 +1542,7 @@ def builtin_registry():
         *IMAGE_EM_BLOCKS,
         *OCR_BLOCKS,
         TextExtremalRegions,
+        StrokeWidthText,
         TesseractOCR,
         RecognizeTextBatch,
         RecognizeConstrainedText,

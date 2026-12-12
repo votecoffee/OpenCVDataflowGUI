@@ -153,7 +153,7 @@ IMPLEMENTATION_MODULES = {
         "oil_painting percentile_white_balance learned_white_balance"
     ),
     "ml": "svm_blocks image_mixtures visual_words",
-    "text": "text_er",
+    "text": "text_er text_swt",
     "stitching": "image_stitching scan_stitching tiled_mosaic mosaic_layout_io registered_replay "
     "rotating_panorama panorama_points",
     "stereo": (
@@ -172,7 +172,8 @@ IMPLEMENTATION_MODULES = {
         "local_threshold region_proposals ridge_response scan_superpixels superpixels weighted_median"
     ),
     "xfeatures2d": (
-        "compact_descriptors daisy_descriptor grid_motion harris_laplace tbmr texture_descriptors"
+        "compact_descriptors daisy_descriptor grid_motion harris_laplace logos_match "
+        "pct_signatures tbmr texture_descriptors"
     ),
     "shape": "shape_context hausdorff_distance thin_plate_spline",
     "saliency": "static_saliency motion_saliency",
@@ -384,6 +385,11 @@ _NATIVE_NAMES = {
     "inspect.components": ("connectedComponents", "connectedComponentsWithStats"),
     "inspect.line_segments": ("HoughLinesP", "createLineSegmentDetector"),
     "inspect.edge_drawing": ("createEdgeDrawing", "EDLines", "EDCircles", "EDPF", "ColorED"),
+    "inspect.match_logos": ("matchLOGOS", "visual words", "spatial verification"),
+    "inspect.pct_signature": ("PCTSignatures", "patch texture", "Lab contrast entropy"),
+    "inspect.pct_sqfd": (
+        "PCTSignaturesSQFD", "signature quadratic form distance", "texture matching",
+    ),
     "inspect.fourier_contour": ("fourierDescriptor", "contourSampling"),
     "inspect.fit_fourier_contours": ("createContourFitting", "similarity registration", "transformFD"),
     "cv.sparse_rlof": (
@@ -438,6 +444,7 @@ _NATIVE_NAMES = {
     "inspect.vgg_descriptor": ("VGG_create", "VGG descriptor"),
     "inspect.lucid_descriptor": ("LUCID_create", "LUCID descriptor"),
     "cv.text_extremal_regions": ("detectRegions", "erGrouping", "ERFilter", "NM1", "NM2"),
+    "cv.text_swt": ("detectTextSWT", "stroke width", "text grouping"),
     "cv.tesseract_ocr": ("Tesseract", "OCRTesseract", "word confidence"),
     "cv.percentile_white_balance": ("createSimpleWB", "histogram white balance"),
     "cv.learned_white_balance": ("createLearningBasedWB", "extractSimpleFeatures"),

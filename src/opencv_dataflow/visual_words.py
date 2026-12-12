@@ -114,7 +114,9 @@ def check_feature_context(value, context):
 def read_features(value):
     if (
         not isinstance(value, dict)
-        or set(value) != {"model", "extractor", "image_size", "points", "descriptors"}
+        or value.keys() - {"keypoint_geometry"} != {
+            "model", "extractor", "image_size", "points", "descriptors",
+        }
         or value.get("model") != FEATURES
     ):
         raise ValidationError("Connect visual local features")
@@ -395,6 +397,7 @@ class VisualFeatures(_Words):
             "extractor": identity,
             "image_size": [gray.shape[1], gray.shape[0]],
             "points": [list(keys[i].pt) for i in selected],
+            "keypoint_geometry": [[keys[i].size, keys[i].angle] for i in selected],
             "descriptors": rows.tolist(),
         }
         read_features(features)

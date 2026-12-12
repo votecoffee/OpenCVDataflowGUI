@@ -510,6 +510,14 @@ BINDINGS = {
     "inspect.hog": "HOGDescriptor HOGDescriptor.compute",
     "inspect.homography": "findHomography",
     "inspect.filter_matches_gms": "xfeatures2d.matchGMS",
+    "inspect.match_logos": "xfeatures2d.matchLOGOS BFMatcher norm",
+    "inspect.pct_signature": (
+        "xfeatures2d.PCTSignatures_create xfeatures2d.PCTSignatures.computeSignature"
+    ),
+    "inspect.pct_sqfd": (
+        "xfeatures2d.PCTSignaturesSQFD_create "
+        "xfeatures2d.PCTSignaturesSQFD.computeQuadraticFormDistance"
+    ),
     "inspect.find_ellipses": "ximgproc.findEllipses",
     "inspect.tbmr": "xfeatures2d.TBMR_create xfeatures2d.TBMR.detect",
     "inspect.edge_boxes": "ximgproc.createEdgeBoxes ximgproc.EdgeBoxes.getBoundingBoxes",
@@ -548,6 +556,7 @@ BINDINGS = {
     "inspect.radon_projection": "ximgproc.RadonTransform",
     "cv.bilateral_texture": "ximgproc.bilateralTextureFilter",
     "inspect.mser": "MSER_create MSER.detectRegions",
+    "cv.text_swt": "text.detectTextSWT",
     "cv.text_extremal_regions": (
         "text.createERFilterNM1 text.createERFilterNM2 text.detectRegions text.erGrouping "
         "text.computeNMChannels"

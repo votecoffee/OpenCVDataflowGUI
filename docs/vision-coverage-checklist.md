@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 90 | 3 | 9 | 102 | 88.2% |
-| **Overall** | 458 | 3 | 9 | 470 | 97.4% |
+| 4. Selected contrib | 93 | 3 | 6 | 102 | 91.2% |
+| **Overall** | 461 | 3 | 6 | 470 | 98.1% |
 
 <!-- coverage-summary:end -->
 
@@ -723,14 +723,14 @@ fixture or result needed to close the item.
 | S4-88 | Smooth texture while retaining structural edges | ximgproc.bilateralTextureFilter | Complete | cv.bilateral_texture exposes native settings, preserves color encoding and depth, and filters selected writes with an iteration-dependent halo. Tests qualify native output, parameter limits and source payloads. The saved textured step measures surface attenuation and edge position against known geometry. |
 | S4-89 | Scan-based superpixel segmentation | ximgproc.createScanSegment | Complete | cv.scan_superpixels isolates native Lab segmentation, publishes source-grid int32 labels and native boundaries, and measures observed counts, unassigned pixels and run time. The panel fixture checks target count, boundary recall and reconstruction of a mask from filtered label IDs. |
 | S4-90 | Spatial texture covariance from image patches | Bounded NumPy patch products and OpenCV integral-image selection | Complete | cv.spatial_texture_covariance verifies complete selected windows, real and complex covariance, bounded matrix size and direct patch parity. Saved normal and defect projects compare covariance distances. The OpenCV 5.0.0 native function left entries unwritten in a controlled test. |
-| S4-91 | Distribution-based image texture signatures | xfeatures2d.PCTSignatures and PCTSignaturesSQFD | Planned | Generate seeded signatures and compare known-good and defective patches. Verify ranking, repeatability and persistence of the sampling and clustering settings. |
-| S4-92 | Spatial verification for visual-word matches | xfeatures2d.matchLOGOS with a pinned visual vocabulary | Planned | Match repeated parts against a trained vocabulary. Verify that spatial support suppresses look-alike outliers, and preserve image positions and correspondence IDs. |
+| S4-91 | Distribution-based image texture signatures | xfeatures2d.PCTSignatures and PCTSignaturesSQFD | Complete | inspect.pct_signature and inspect.pct_sqfd verify seeded native extraction, selected neighborhoods, saved settings, and SQFD ranking. The example records ticketed pass and fail results for a normal and defective patch. |
+| S4-92 | Spatial verification for visual-word matches | xfeatures2d.matchLOGOS with a pinned visual vocabulary | Complete | inspect.match_logos verifies SIFT and ORB word assignments with native geometry. Saved repeated-part panels measure outlier suppression and fit the known translation while preserving both image frames and original feature IDs. |
 
 ### Text, appearance, image retrieval and object proposals
 
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
-| S4-93 | Detect text by stroke width | text.detectTextSWT | Planned | Detect marked text regions on light and dark backgrounds with controlled stroke widths. Verify component and grouped-box outputs, polarity, selected-region coordinates, and rejection of non-text strokes. |
+| S4-93 | Detect text by stroke width | text.detectTextSWT | Complete | cv.text_swt verifies native character and group boxes, dark/bright polarity, mask support, source coordinates, and rejection of isolated strokes. A bounded worker contains timeouts and native failures. |
 | S4-94 | Recognize text with native HMM or beam search | text.OCRHMMDecoder and text.OCRBeamSearchDecoder with compatible classifiers | Planned | Pin classifiers, alphabet and transition data. Verify ambiguous characters and out-of-vocabulary text on labeled crops, and preserve per-read confidence, source boxes and method provenance. |
 | S4-95 | Use image appearance to distinguish similar contours | ShapeContextDistanceExtractor.setImages and appearance weighting | Planned | Rank otherwise similar outlines that have different markings or texture. Verify contour and image coordinate alignment, configured appearance and geometry weights, and ranking on known deformation. |
 | S4-96 | Search a saved image hash catalog | Versioned perceptual hashes and method-specific ranking | Partial | cv.image_hash and inspect.compare_image_hashes compute and compare binary hashes. Build and reload a reference catalog with stable image IDs. Verify near-duplicate ranking, score direction, settings compatibility and rejection thresholds for each supported hash family. |
