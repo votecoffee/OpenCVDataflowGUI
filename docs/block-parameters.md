@@ -7629,6 +7629,24 @@ Input `image` — Finite nonnegative float32 radiance in gray, BGR or RGB.
 | `color_adaptation` | `0.0` | Value must be a finite number between 0 and 1. Reinhard channel adaptation. Retains a tiny shared luminance term. |
 | `contrast_scale` | `0.7` | Value must be a finite number between 0.01 and 1. Mantiuk contrast response scale. |
 
+## Tone map (Retina) (`cv.tonemap_retina`)
+
+Image processing / Exposure stacks
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Grayscale, BGR or RGB in uint8, uint16 or nonnegative float. For HDR, float samples above 1 set the working white point.
+
+Input `mask` — Write the adapted values inside this mask. Outside uses linear byte conversion.
+
+Input `region` — Combine a source-grid region with the optional mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `photoreceptor_sensitivity` | `0.75` | Value must be a finite number between 0 and 0.99. Strength of the first local luminance compression stage. |
+| `ganglion_sensitivity` | `0.75` | Value must be a finite number between 0 and 0.99. Strength of the second local luminance compression stage. |
+| `color_sampling` | `"bayer"` | `bayer`, `diagonal`, `random` Native color mosaic. Random may vary between executions. |
+
 ## Transform principal components (`cv.transform_pca`)
 
 Image processing / Statistics
@@ -9770,6 +9788,28 @@ Input `region` — Describe keypoints whose centers are inside the region and an
 | --- | --- | --- |
 | `descriptor_bits` | `"512"` | `256`, `512` Select the native 256-bit or 512-bit pattern. |
 | `scale_factor` | `1.0` | Value must be a finite number between 0.01 and 32. Scale the patch relative to the keypoint's size. Use 1 for ORB, 6.75 for SIFT, 6.25 for KAZE, or 5 for FAST and BRISK. |
+
+## BING objectness proposals (`inspect.bing_objectness`)
+
+Inspection / Segmentation
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — 8-bit gray or color image, 16–4096 pixels per axis and at most 1,048,576 pixels.
+
+Input `mask` — Keep proposals centered in the selected pixels.
+
+Input `region` — Keep proposals centered in this region and any connected mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `training_path` | `""` | Leave blank for the bundled model, or supply the same nine OpenCV 5.0.0 model files in a local folder. |
+| `suppression_radius` | `2` | Value must be a whole number between 0 and 16. Native NSS radius in feature-window cells. |
+| `ordering` | `"model_order"` | `model_order`, `native_score` Model order preserves OpenCV's proposal sequence. Native score sorts the paired scores from high to low. These are rank-derived values. |
+| `minimum_native_score` | `0.0` | Value must be a finite number at least 0. Keep windows at or above this raw BING score. |
+| `max_boxes` | `128` | Value must be a whole number between 1 and 2048. Return up to this many boxes after the selection and score filters. |
+| `preview_count` | `12` | Value must be a whole number between 0 and 100. Draw up to this many accepted boxes. Zero hides proposal graphics. |
+| `timeout_seconds` | `15.0` | Value must be a finite number between 0.05 and 120. Maximum wait for the isolated OpenCV worker. |
 
 ## Find blobs (`inspect.blobs`)
 
@@ -12294,6 +12334,22 @@ Input `background_region` — Region on the image grid, used only with Explicit 
 | `check_threshold` | `false` | Require minimum Value and requested polarity on the selected channel. |
 | `minimum_value` | `3.0` | Value must be a finite number at least 0. |
 | `polarity` | `"either"` | `either`, `bright`, `dark` Bright/dark checks the sign of signal minus background. Equal means satisfy only Either. |
+
+## Register images from matched lines (`inspect.register_line_matches`)
+
+Inspection / Registration
+
+Inputs: `matches` (data).
+
+Input `matches` — Binary line matches, or paired Query and Train endpoints and image sizes.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `ransac_pixels` | `2.0` | Value must be a finite number between 0.001 and 100. Inclusive maximum perpendicular residual across both images, in pixels. |
+| `min_inliers` | `4` | Value must be a whole number between 3 and 1024. Fewest matched lines required to publish a transform. |
+| `min_inlier_ratio` | `0.6` | Value must be a finite number between 0 and 1. Required inlier fraction of the original match list. |
+| `maximum_trials` | `512` | Value must be a whole number between 1 and 2048. Maximum candidate samples considered before consensus refinement. |
+| `random_seed` | `0` | Value must be a whole number between 0 and 4.29497e+09. Seed for reproducible sampling when the candidate count exceeds the limit. |
 
 ## Review feature matches (`inspect.review_matches`)
 

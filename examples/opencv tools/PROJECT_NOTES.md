@@ -43,6 +43,7 @@ graph inspects, measures or demonstrates and what result to review.
 | [binary_patch_descriptors/binary_patch_descriptors.json](<binary_patch_descriptors/binary_patch_descriptors.json>) | Binary patch descriptors | Compare native LATCH, BEBLID and TEBLID matches on the same transformed ORB keypoints. |
 | [binary_stereo/binary_stereo.json](<binary_stereo/binary_stereo.json>) | Truth · Binary Census stereo | Census uses a 5 × 5 local comparison window and a 5 × 5 aggregation window. |
 | [binary_stereo_costs/binary_stereo_costs.json](<binary_stereo_costs/binary_stereo_costs.json>) | Inspect binary stereo match costs | Plot candidate costs at a textured match, a flat tie and a masked occlusion. The last two probes withhold disparity. |
+| [bing_objectness/bing_objectness.json](<bing_objectness/bing_objectness.json>) | BING objectness proposals | Review the ranked source-grid proposals and compare part recall under the two orderings. |
 | [blend_weight_maps/blend_weight_maps.json](<blend_weight_maps/blend_weight_maps.json>) | Synthetic inspection target · Blend with weight maps | The left portion of the inspection target stays sharp and the right portion uses a blurred copy. |
 | [bm3d_denoising/bm3d_denoising.json](<bm3d_denoising/bm3d_denoising.json>) | BM3D denoising | Compare a noisy step edge, the hard-threshold estimate and the Wiener result. |
 | [boost_descriptors/boost_descriptors.json](<boost_descriptors/boost_descriptors.json>) | BoostDesc matching | Compare BGM, BinBoost and LBGM on a rotated, scaled and relit reference pair. |
@@ -517,6 +518,7 @@ graph inspects, measures or demonstrates and what result to review.
 | [lens_fit_report/lens_fit_report.json](<lens_fit_report/lens_fit_report.json>) | Lens fit report | Inspect Fit report on the calibration block. |
 | [lens_map_displacement/lens_map_displacement.json](<lens_map_displacement/lens_map_displacement.json>) | Load the synthetic lens profile · Lens map displacement | Set it to zero to fit the data or use the same value to compare profiles. |
 | [line_descriptors/line_descriptors.json](<line_descriptors/line_descriptors.json>) | Binary line descriptors | Match part edges across known rotation and translation and review both endpoints. |
+| [line_registration/line_registration.json](<line_registration/line_registration.json>) | Register images from matched lines | Inspect accepted and rejected line correspondences, the registered image and transferred marks. |
 | [linear_program/linear_program.json](<linear_program/linear_program.json>) | Solve linear program | The solution is wired to Multiply matrices, which reports actual usage &#91;4, 2, 2&#93;. |
 | [linear_system/linear_system.json](<linear_system/linear_system.json>) | Solve linear system | The first block fits two calibration curves using the same four sample positions. |
 | [linemod_pose/linemod_pose.json](<linemod_pose/linemod_pose.json>) | Find a metric pose from RGB-D templates | The search image shows the quarter-turn view at a new position and under changed lighting. |
@@ -828,6 +830,7 @@ graph inspects, measures or demonstrates and what result to review.
 | [registered_view_replay/reordered_missing.json](<registered_view_replay/reordered_missing.json>) | Registered views on a common canvas · reordered missing | Pass with incomplete status. Right/Middle retain received order, full canvas and filename tickets. |
 | [registered_view_replay/union.json](<registered_view_replay/union.json>) | Registered views on a common canvas · union | Pass. Three separate color frames on the union canvas, with invalid borders zeroed. |
 | [retina_preprocessing/retina_preprocessing.json](<retina_preprocessing/retina_preprocessing.json>) | Retina contrast and motion | Inspect native detail and motion responses to an exposure step and part movement. |
+| [retina_tonemap/retina_tonemap.json](<retina_tonemap/retina_tonemap.json>) | Single-frame Retina tone mapping | Read the shadow and bright marks after local tone mapping and compare with the linear branch. |
 | [reusable_clusters/palette_defect.json](<reusable_clusters/palette_defect.json>) | Reusable palettes and image descriptor clusters · palette defect | Training preserves existing files. |
 | [reusable_clusters/palette_lab.json](<reusable_clusters/palette_lab.json>) | Reusable palettes and image descriptor clusters · palette lab | Training preserves existing files. |
 | [reusable_clusters/palette_ok.json](<reusable_clusters/palette_ok.json>) | Reusable palettes and image descriptor clusters · palette ok | Training preserves existing files. |

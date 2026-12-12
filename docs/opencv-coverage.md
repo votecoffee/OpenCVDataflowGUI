@@ -352,6 +352,9 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 [Native HMM OCR](<../examples/opencv tools/native_hmm_ocr/README.md>) Read pinned single-word crops with native path scores, source bounds and strict lexicon judgment.
 [Appearance-assisted contour comparison](<../examples/opencv tools/shape_context_appearance/README.md>) Compare matching and altered markings on two panels with the same geometric deformation.
 [Saved image hash catalogs](<../examples/opencv tools/image_hash_catalog/README.md>) Build a catalog with stable IDs and search it using method-specific scores and rejection limits.
+[BING objectness proposals](<../examples/opencv tools/bing_objectness/README.md>) Compare the model order and raw-score order on a three-part scene with known boxes.
+[Single-frame Retina tone mapping](<../examples/opencv tools/retina_tonemap/README.md>) Compare a 16-bit plate against linear conversion using known marks, clipping and false-edge controls.
+[Register images from matched lines](<../examples/opencv tools/line_registration/README.md>) Fit a source-to-reference transform from fragmented lines and verify five held-out marks.
 [Spatial texture covariance](<../examples/custom tools/spatial_texture_covariance/README.md>) Compare sliding patch covariance on normal and directionally defective textures.
 [Run-length binary morphology](<../examples/custom tools/run_length_morphology/README.md>) Compare sparse opening with dense OpenCV and check that the decoded result matches exactly.
 [Tesseract OCR on printed labels](<../examples/Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.

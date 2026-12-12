@@ -373,6 +373,10 @@ BINDINGS = {
     "cv.bm3d_denoise": "xphoto.bm3dDenoising",
     "cv.oil_painting": "xphoto.oilPainting",
     "cv.tonemap_durand": "xphoto.createTonemapDurand xphoto.TonemapDurand",
+    "cv.tonemap_retina": (
+        "bioinspired.Retina_create bioinspired.Retina.setupOPLandIPLParvoChannel "
+        "bioinspired.Retina.applyFastToneMapping"
+    ),
     "cv.extended_inpaint": "xphoto.inpaint",
     "cv.fuzzy_filter": "ft.filter ft.createKernel ft.createKernel1",
     "cv.fuzzy_inpaint": "ft.inpaint ft.FT02D_iteration ft.createKernel",
@@ -424,6 +428,10 @@ BINDINGS = {
     "cv.unsharp": "GaussianBlur addWeighted",
     "cv.warp_affine": "warpAffine",
     "cv.peilin_normalization": "ximgproc.PeiLinNormalization moments warpAffine",
+    "inspect.bing_objectness": (
+        "saliency.ObjectnessBING_create saliency.ObjectnessBING.computeSaliency "
+        "saliency.ObjectnessBING.getobjectnessValues"
+    ),
     "cv.rectify_quadrilateral": "getPerspectiveTransform warpPerspective",
     "cv.warp_perspective": "warpPerspective",
     "cv.warp_polar": "warpPolar",

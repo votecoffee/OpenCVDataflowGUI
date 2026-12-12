@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Compare BING proposal ranking",
+      "description": "Run Once. Compare model order and native score sorting on three synthetic parts. Both use the model from OpenCV Contrib 5.0.0. Source and license are in the README.",
+      "parameters": {},
+      "position": [
+        20,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Three parts on textured background",
+      "parameters": {
+        "path": "assets/clutter.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        120
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "model_order",
+      "type": "inspect.bing_objectness",
+      "name": "Model order",
+      "description": "Propose source-image rectangles with the bundled OpenCV BING model.",
+      "parameters": {
+        "training_path": "",
+        "suppression_radius": 2,
+        "ordering": "model_order",
+        "minimum_native_score": 0.0,
+        "max_boxes": 128,
+        "preview_count": 12,
+        "timeout_seconds": 15.0
+      },
+      "position": [
+        320,
+        20
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "collection",
+        "proposals",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "native_score",
+      "type": "inspect.bing_objectness",
+      "name": "Native score",
+      "description": "Propose source-image rectangles with the bundled OpenCV BING model.",
+      "parameters": {
+        "training_path": "",
+        "suppression_radius": 2,
+        "ordering": "native_score",
+        "minimum_native_score": 0.0,
+        "max_boxes": 128,
+        "preview_count": 12,
+        "timeout_seconds": 15.0
+      },
+      "position": [
+        320,
+        280
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "collection",
+        "proposals",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "model_order",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "native_score",
+      "input": "image"
+    }
+  ]
+}

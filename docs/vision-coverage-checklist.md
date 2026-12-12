@@ -17,8 +17,8 @@ native calls or graph blocks implement it.
 | 1. Core and baseline 2D | 175 | 0 | 0 | 175 | 100.0% |
 | 2. ML and DNN | 62 | 0 | 0 | 62 | 100.0% |
 | 3. 3D imagery and point clouds | 131 | 0 | 0 | 131 | 100.0% |
-| 4. Selected contrib | 96 | 2 | 4 | 102 | 94.1% |
-| **Overall** | 464 | 2 | 4 | 470 | 98.7% |
+| 4. Selected contrib | 99 | 2 | 1 | 102 | 97.1% |
+| **Overall** | 467 | 2 | 1 | 470 | 99.4% |
 
 <!-- coverage-summary:end -->
 
@@ -734,14 +734,14 @@ fixture or result needed to close the item.
 | S4-94 | Recognize text with native HMM or beam search | text.OCRHMMDecoder with native KNN and generated transitions | Complete | cv.recognize_text_hmm pins the classifier and transitions and uses the native 62-class alphabet. Labeled crops verify ambiguous characters, strict lexicon rejection, native path scores, source bounds, and decoder provenance. |
 | S4-95 | Use image appearance to distinguish similar contours | ShapeContextDistanceExtractor.setImages and appearance weighting | Complete | inspect.shape_context_appearance verifies native byte parity and defaults to symmetric squared intensity differences with a coverage gate. Paired panels verify coordinate alignment and separate markings under the same known deformation. |
 | S4-96 | Search a saved image hash catalog | Versioned perceptual hashes and method-specific ranking | Complete | Build, save, reload, and search bounded catalogs with stable image IDs and a verified revision. Reopened fixtures qualify ranked native scores, inclusive thresholds, unrelated-image rejection, and incompatible settings across all six hash methods, including both Block Mean modes. |
-| S4-97 | Propose image regions using objectness scores | saliency.ObjectnessBING and pinned training assets | Planned | Return ranked source-grid boxes with their native scores. Verify proposal recall, score order and clipping on cluttered images with known parts, and diagnose missing or incompatible model assets. |
+| S4-97 | Propose image regions using objectness scores | saliency.ObjectnessBING and pinned training assets | Complete | inspect.bing_objectness preserves native score/box pairs and supports native model order or descending score. A three-part fixture qualifies proposal recall, source-grid clipping and ordering. The isolated worker uses nine verified model files and rejects missing or incompatible assets. |
 
 ### Local contrast, line registration and restoration support
 
 | ID | Capability | Functions or implementation | State | Shipped evidence or completion check |
 | --- | --- | --- | --- | --- |
-| S4-98 | Preserve local contrast in unevenly lit images | bioinspired.RetinaFastToneMapping or Retina.applyFastToneMapping | Planned | Enhance mixed bright and shadowed regions while preserving fine inspection features. Compare local contrast, clipping and false defect response against the original image. |
-| S4-99 | Register low-texture views from line correspondences | line_descriptor matches and a robust line-based image transform fit | Planned | Recover a source-to-reference transform from annotated lines with partial segments and false matches. Verify transferred geometry on independent marks and reject parallel or otherwise degenerate configurations. |
+| S4-98 | Preserve local contrast in unevenly lit images | bioinspired.Retina.applyFastToneMapping | Complete | cv.tonemap_retina qualifies native gray and color parity, source-aligned mask/region output and stateless execution. A lossless 16-bit plate compares contrast, clipping and false-edge response against linear conversion. |
+| S4-99 | Register low-texture views from line correspondences | line_descriptor matches and robust affine fitting from supporting lines | Complete | inspect.register_line_matches qualifies disjoint reversed fragments, false matches, line degeneracy, source-to-reference transfer and withheld transforms on weak consensus. The saved two-view example retains 21 of 24 matches and transfers five held-out marks within 0.15 px. |
 | S4-100 | Recover masked image samples with explicit restoration support | ft.FT02D_iteration and its output support mask | Planned | Restore holes on a known image and report which samples each iteration can support. Verify convergence or bounded stop, unchanged measured samples, and unsupported regions when valid neighbors are insufficient. |
 
 ### Reference spaces and color profile verification

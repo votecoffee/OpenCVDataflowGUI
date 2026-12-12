@@ -405,6 +405,9 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Native HMM OCR](<opencv tools/native_hmm_ocr/README.md>) | Read pinned single-word crops with native path scores, source bounds and strict lexicon judgment. |
 | [Appearance-assisted contour comparison](<opencv tools/shape_context_appearance/README.md>) | Compare matching and altered markings on two panels with the same geometric deformation. |
 | [Saved image hash catalogs](<opencv tools/image_hash_catalog/README.md>) | Build a catalog with stable IDs and search it using method-specific scores and rejection limits. |
+| [BING objectness proposals](<opencv tools/bing_objectness/README.md>) | Compare the model order and raw-score order on a three-part scene with known boxes. |
+| [Single-frame Retina tone mapping](<opencv tools/retina_tonemap/README.md>) | Compare a 16-bit plate against linear conversion using known marks, clipping and false-edge controls. |
+| [Register images from matched lines](<opencv tools/line_registration/README.md>) | Fit a source-to-reference transform from fragmented lines and verify five held-out marks. |
 | [PCAFlow and SimpleFlow](<opencv tools/pca_simple_flow/README.md>) | Compare pixel displacement and round-trip agreement on a known image translation. |
 | [Sparse-to-dense optical flow](<opencv tools/sparse_to_dense_flow/README.md>) | Compare grid spacing and smoothing at a known boundary between opposing motions. |
 | [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |

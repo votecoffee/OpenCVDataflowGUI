@@ -983,6 +983,7 @@ def builtin_registry():
     from .structured_edges import StructuredEdges
     from .edge_boxes import EdgeBoxProposals
     from .line_descriptors import LineDescriptors, MatchLineDescriptors
+    from .line_registration import RegisterLineMatches
     from .grid_motion import GridMotionFilter
     from .logos_match import LogosVisualMatch
     from .harris_laplace import HarrisLaplaceInterestPoints
@@ -994,8 +995,10 @@ def builtin_registry():
     from .peilin_normalization import PeiLinNormalization
     from .thin_plate_spline import RegisterThinPlateSpline
     from .static_saliency import StaticSaliencyMap
+    from .bing_objectness import BingObjectness
     from .motion_saliency import MotionSaliency
     from .retina_preprocessing import RetinaPreprocessing
+    from .retina_tonemap import RetinaToneMap
     from .motion_history import MotionHistory
     from .rgbd_recording import RecordedRGBD
     from .rgbd_registration import RegisterRGBD
@@ -1293,6 +1296,7 @@ def builtin_registry():
         EdgeBoxProposals,
         LineDescriptors,
         MatchLineDescriptors,
+        RegisterLineMatches,
         GridMotionFilter,
         LogosVisualMatch,
         HarrisLaplaceInterestPoints,
@@ -1304,8 +1308,10 @@ def builtin_registry():
         FitFourierContours,
         RegisterThinPlateSpline,
         StaticSaliencyMap,
+        BingObjectness,
         MotionSaliency,
         RetinaPreprocessing,
+        RetinaToneMap,
         MotionHistory,
         DctDenoise,
         Bm3dDenoise,

@@ -125,6 +125,9 @@ and four passes on a textured plate with a cutout.
 [Native HMM OCR](<native_hmm_ocr/README.md>) Read pinned single-word crops with native path scores, source bounds and strict lexicon judgment.
 [Appearance-assisted contour comparison](<shape_context_appearance/README.md>) Compare matching and altered markings on two panels with the same geometric deformation.
 [Saved image hash catalogs](<image_hash_catalog/README.md>) Build a catalog with stable IDs and search it using method-specific scores and rejection limits.
+[BING objectness proposals](<bing_objectness/README.md>) Compare the model order and raw-score order on a three-part scene with known boxes.
+[Single-frame Retina tone mapping](<retina_tonemap/README.md>) Compare a 16-bit plate against linear conversion using known marks, clipping and false-edge controls.
+[Register images from matched lines](<line_registration/README.md>) Fit a source-to-reference transform from fragmented lines and verify five held-out marks.
 [Tesseract OCR on printed labels](<../Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.

@@ -176,11 +176,11 @@ IMPLEMENTATION_MODULES = {
         "pct_signatures tbmr texture_descriptors"
     ),
     "shape": "shape_context shape_appearance hausdorff_distance thin_plate_spline",
-    "saliency": "static_saliency motion_saliency",
-    "bioinspired": "retina_preprocessing",
+    "saliency": "static_saliency motion_saliency bing_objectness",
+    "bioinspired": "retina_preprocessing retina_tonemap",
     "motempl": "motion_history",
     "bgsegm": "adaptive_foreground synthetic_background_sequence",
-    "line_descriptor": "line_descriptors",
+    "line_descriptor": "line_descriptors line_registration",
     "optflow": "deepflow dense_rlof dual_tvl1_flow sparse_rlof sparse_to_dense_flow pca_simple_flow",
 }
 BLOCK_MODULES = {
@@ -414,6 +414,11 @@ _NATIVE_NAMES = {
     ),
     "cv.spatial_texture_covariance": (
         "patch covariance", "covarianceEstimation", "texture inspection",
+    ),
+    "inspect.bing_objectness": ("ObjectnessBING", "ranked proposals", "objectness"),
+    "cv.tonemap_retina": ("applyFastToneMapping", "local luminance", "HDR"),
+    "inspect.register_line_matches": (
+        "line correspondences", "affine registration", "line RANSAC",
     ),
     "cv.local_contrast_edges": (
         "BrightEdges equivalent", "local contrast", "uneven lighting", "multiscale edges",

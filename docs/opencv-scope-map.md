@@ -664,7 +664,7 @@ a working backend and reproducible graph result.
 | `cv2.bgsegm.SyntheticSequenceGenerator.getNextFrame`, `cv2.bgsegm.createSyntheticSequenceGenerator` | Replay the native deterministic trajectory with ticketed reference masks for controlled segmentation and tracking fixtures. | S4-76 |
 | `cv2.saliency.Saliency`, `cv2.saliency.StaticSaliency`, `cv2.saliency.StaticSaliencyFineGrained`, `cv2.saliency.StaticSaliencySpectralResidual` | S4-53 verifies both native maps and repeatable fixed, Otsu and percentile masks on a known silhouette. | S4-53 |
 | `cv2.saliency.MotionSaliency`, `cv2.saliency.MotionSaliencyBinWangApr2014` | S4-54 verifies warmup, reset and source-grid motion masks on timestamped footage. It bounds prolonged foreground promotion work. | S4-54 |
-| `cv2.saliency.Objectness`, `cv2.saliency.ObjectnessBING` | Qualify ranked proposals and their training assets separately from saliency maps. | S4-97 |
+| `cv2.saliency.Objectness`, `cv2.saliency.ObjectnessBING` | Bounded model-ordered or score-ordered boxes with paired native values and pinned BING training assets. | S4-97 |
 
 #### Super-resolution
 
@@ -715,7 +715,7 @@ their owning graph workflows. Generic tabular learning remains outside scope.
 | `cv2.HOGDescriptor` | Separate extracting descriptors, training a detector and running multi-scale inference. | S2-46, S2-61, S4-26 |
 | `cv2.groupRectangles`, `cv::groupRectangles_meanshift`, `cv::SimilarRects` | Preserve vote counts and output geometry. Alternative clustering remains a backend choice. | S2-62 |
 | `cv::createFaceDetectionMaskGenerator`, `cv::xobjdetect::WBDetector`, `cv2.dpm.DPMDetector`, `cv::dnn_objdetect::InferBbox` | Domain-specific, legacy and unbound detector helpers remain deferred. Reuse the standard detector adapter when a pinned inspection model needs equivalent behavior. | — |
-| `cv2.line_descriptor.BinaryDescriptor`, `cv2.line_descriptor.BinaryDescriptorMatcher`, `cv2.line_descriptor.DrawLinesMatchesFlags`, `cv::line_descriptor::EDLineDetector`, `cv::line_descriptor::EDLineParam`, `cv2.line_descriptor.KeyLine`, `cv2.line_descriptor.LSDDetector`, `cv2.line_descriptor.LSDParam`, `cv2.line_descriptor.drawKeylines`, `cv2.line_descriptor.drawLineMatches` | S4-46 verifies single-octave binary descriptors, native matches and endpoints under known view motion. S4-99 tracks registration from partial line correspondences. | S4-46, S4-99 |
+| `cv2.line_descriptor.BinaryDescriptor`, `cv2.line_descriptor.BinaryDescriptorMatcher`, `cv2.line_descriptor.DrawLinesMatchesFlags`, `cv::line_descriptor::EDLineDetector`, `cv::line_descriptor::EDLineParam`, `cv2.line_descriptor.KeyLine`, `cv2.line_descriptor.LSDDetector`, `cv2.line_descriptor.LSDParam`, `cv2.line_descriptor.drawKeylines`, `cv2.line_descriptor.drawLineMatches` | S4-46 verifies single-octave binary descriptors and match endpoints. S4-99 uses those endpoint records to fit and verify affine registration from partial line correspondences. | S4-46, S4-99 |
 | `cv2.wechat_qrcode.WeChatQRCode` | WeChat QR block decodes with or without pinned ONNX assets and retains the shared code, outline and ticket contract. The public example compares both paths against standard multi-read on original fixtures. | S4-25 |
 
 #### Restoration and segmentation
@@ -724,7 +724,7 @@ their owning graph workflows. Generic tabular learning remains outside scope.
 | --- | --- | --- |
 | `cv::alphamat::infoFlow` | S4-60 verifies a SciPy closed-form alternative on analytic alpha and hard seeds. The installed wheel lacks the native information-flow binding. | S4-60 |
 | `cv2.bioinspired.Retina`, `cv2.bioinspired.TransientAreasSegmentationModule` | S4-54 uses the raw Retina Magno signal for transient-area segmentation and verifies warmup and exposure response. S4-61 verifies both Parvo detail and Magno motion with per-stream warmup and reset. | S4-54, S4-61 |
-| `cv2.bioinspired.RetinaFastToneMapping` | Verify tone mapping on mixed illumination separately from stateful video processing. | S4-98 |
+| `cv2.bioinspired.Retina.applyFastToneMapping`, `cv2.bioinspired.RetinaFastToneMapping` | S4-98 uses the qualified single-frame method on `Retina` and compares mixed-exposure contrast, clipping and false edges. The standalone class remains outside the supported path. | S4-98 |
 | `cv2.ft.createKernel`, `cv2.ft.createKernel1`, `cv2.ft.filter`, `cv2.ft.inpaint`, `cv2.ft.FT02D_FL_process`, `cv2.ft.FT02D_FL_process_float`, `cv2.ft.FT02D_components`, `cv2.ft.FT02D_inverseFT`, `cv2.ft.FT02D_iteration`, `cv2.ft.FT02D_process`, `cv2.ft.FT12D_components`, `cv2.ft.FT12D_createPolynomMatrixHorizontal`, `cv2.ft.FT12D_createPolynomMatrixVertical`, `cv2.ft.FT12D_inverseFT`, `cv2.ft.FT12D_polynomial`, `cv2.ft.FT12D_process` | S4-70 qualifies fuzzy filtering and three repair methods with bounded radius and selected writes. Partial support-mask propagation remains in S4-100. | S4-70, S4-100 |
 | `cv2.intensity_transform.autoscaling`, `cv2.intensity_transform.contrastStretching`, `cv2.intensity_transform.gammaCorrection`, `cv2.intensity_transform.logTransform` | These variants follow the typed intensity transform contract. | S1-17 |
 | `cv2.intensity_transform.BIMEF`, `cv2.intensity_transform.BIMEF2` | S4-73 qualifies both exposure modes on an Eigen-enabled build and ships a portable sparse illumination solve for other builds. | S4-73 |
