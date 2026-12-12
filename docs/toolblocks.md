@@ -73,6 +73,10 @@ The [Code 128 preflight example](../examples/applications/code128_preflight/READ
 pairs a decoder and camera-image quality checks. It exposes the measurements
 and the decoded payloads separately.
 
+The [tracking-label example](../examples/applications/label_text_verification/README.md)
+uses the barcode corners to select the printed field and compares independent
+reads. It returns a report even when the target barcode or printed line is missing.
+
 ## Class structure
 
 ```text

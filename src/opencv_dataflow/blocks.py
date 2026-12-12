@@ -1079,6 +1079,7 @@ def builtin_registry():
     from .target_calibration import LoadTargetCalibrationObservations, RefineCalibrationTarget
     from .template_instances import FindTemplateInstances
     from .tensor_comparison import CompareImageTensors
+    from .label_text import CropCode128Text, VerifyPrintedCodeText
     from .text_rules import VerifyText
     from .texture_patterns import MatchTexturePattern, TrainTexturePattern
     from .tiff_files import TiffFile, WriteTiffFile
@@ -1397,6 +1398,8 @@ def builtin_registry():
         ReadQRAppend,
         ReadZXingBarcode,
         VerifyText,
+        CropCode128Text,
+        VerifyPrintedCodeText,
         *SEGMENTATION_BLOCKS,
         MeasureLabelRegions,
         RegionProperties,

@@ -1,0 +1,525 @@
+{
+  "schema_version": 1,
+  "validation_sets": [
+    {
+      "id": "tracking_label_controls",
+      "name": "Printed tracking label controls",
+      "source": "replay",
+      "judgment": "judge",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "IMG_8745",
+          "path": "assets/IMG_8745.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "IMG_8747",
+          "path": "assets/IMG_8747.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "IMG_9568",
+          "path": "assets/IMG_9568.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "IMG_9591",
+          "path": "assets/IMG_9591.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "printed_mismatch",
+          "path": "assets/printed_mismatch.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "label_text_mismatch"
+        },
+        {
+          "id": "missing_print",
+          "path": "assets/missing_print.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "label_print_missing"
+        },
+        {
+          "id": "missing_barcode",
+          "path": "assets/missing_barcode.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "label_code_missing"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "replay",
+      "type": "input.file",
+      "name": "Recorded tracking labels",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/IMG_8745.jpg",
+          "assets/IMG_8747.jpg",
+          "assets/IMG_9568.jpg",
+          "assets/IMG_9591.jpg",
+          "assets/printed_mismatch.png",
+          "assets/missing_print.png",
+          "assets/missing_barcode.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        35
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "label_check",
+      "type": "core.toolblock",
+      "name": "Verify printed tracking number",
+      "description": "Find the printed field from the Code 128 geometry, then compare independent reads.",
+      "parameters": {
+        "barcode_prefix": "1Z",
+        "printed_field": [
+          0.28,
+          1.085,
+          0.43,
+          0.18
+        ],
+        "normalization": "ignore_ascii_whitespace",
+        "printed_threshold": 200.0,
+        "minimum_ocr_confidence": 1
+      },
+      "position": [
+        330,
+        35
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "report",
+        "matched",
+        "barcode",
+        "words",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay",
+      "toolblock": {
+        "block_type": "ToolBlocks",
+        "subtype": "Reusable",
+        "toolblock_version": 2,
+        "name": "Verify printed tracking number",
+        "description": "Find the printed field from the Code 128 geometry, then compare independent reads.",
+        "graph": {
+          "schema_version": 1,
+          "blocks": [
+            {
+              "id": "route",
+              "type": "flow.split",
+              "name": "Share camera image",
+              "parameters": {
+                "branches": 3,
+                "workers": 2
+              },
+              "position": [
+                0,
+                95
+              ],
+              "exposed_inputs": [
+                "value"
+              ],
+              "exposed_outputs": [
+                "branch_1",
+                "branch_2",
+                "branch_3"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "reader",
+              "type": "inspect.read_zxing",
+              "name": "Decode Code 128 symbols",
+              "parameters": {
+                "minimum_reads": 1,
+                "draw_overlay": false,
+                "format": "Code128",
+                "try_rotate": true,
+                "try_downscale": true,
+                "try_invert": true,
+                "text_mode": "HRI",
+                "binarizer": "LocalAverage",
+                "is_pure": false,
+                "ean_add_on": "Ignore",
+                "report_decode_errors": false
+              },
+              "position": [
+                315,
+                -30
+              ],
+              "exposed_inputs": [
+                "image"
+              ],
+              "exposed_outputs": [
+                "codes",
+                "count"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "crop",
+              "type": "inspect.crop_code128_text",
+              "name": "Straighten the printed line",
+              "parameters": {
+                "target_prefix": "1Z",
+                "relative_rect": [
+                  0.28,
+                  1.085,
+                  0.43,
+                  0.18
+                ],
+                "width": 760,
+                "height": 72,
+                "interpolation": "cubic"
+              },
+              "position": [
+                625,
+                150
+              ],
+              "exposed_inputs": [
+                "image",
+                "codes"
+              ],
+              "exposed_outputs": [
+                "image",
+                "regions",
+                "selected",
+                "result_graphics"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "threshold",
+              "type": "cv.threshold",
+              "name": "Separate print from paper",
+              "parameters": {
+                "value": 200.0,
+                "invert": false,
+                "max_value": 255.0,
+                "mode": "binary"
+              },
+              "position": [
+                940,
+                135
+              ],
+              "exposed_inputs": [
+                "image"
+              ],
+              "exposed_outputs": [
+                "image"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "ocr",
+              "type": "cv.tesseract_ocr",
+              "name": "Read the printed tracking number",
+              "description": "Recognize words and return normalized confidences and source-grid boxes.",
+              "parameters": {
+                "language": "eng",
+                "tessdata_path": "assets/tessdata",
+                "language_sha256": {
+                  "eng": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+                },
+                "layout": "line",
+                "engine": "lstm",
+                "whitelist": "",
+                "minimum_confidence": 1,
+                "padding": 12,
+                "timeout_seconds": 12.0
+              },
+              "position": [
+                1255,
+                10
+              ],
+              "exposed_inputs": [
+                "image",
+                "regions"
+              ],
+              "exposed_outputs": [
+                "text",
+                "words",
+                "report",
+                "result_graphics"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "compare",
+              "type": "inspect.verify_printed_code",
+              "name": "Compare the two reads",
+              "parameters": {
+                "normalization": "ignore_ascii_whitespace"
+              },
+              "position": [
+                1585,
+                25
+              ],
+              "exposed_inputs": [
+                "text",
+                "codes"
+              ],
+              "exposed_outputs": [
+                "report",
+                "matched"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "overlay",
+              "type": "cv.overlay_result_graphics",
+              "name": "Mark text on the original label",
+              "parameters": {
+                "excluded_graphics": {}
+              },
+              "position": [
+                1585,
+                265
+              ],
+              "exposed_inputs": [
+                "image",
+                "graphics_1",
+                "graphics_2"
+              ],
+              "exposed_outputs": [
+                "image"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            }
+          ],
+          "connections": [
+            {
+              "source": "route",
+              "output": "branch_1",
+              "target": "reader",
+              "input": "image"
+            },
+            {
+              "source": "route",
+              "output": "branch_2",
+              "target": "crop",
+              "input": "image"
+            },
+            {
+              "source": "route",
+              "output": "branch_3",
+              "target": "overlay",
+              "input": "image"
+            },
+            {
+              "source": "reader",
+              "output": "codes",
+              "target": "crop",
+              "input": "codes"
+            },
+            {
+              "source": "crop",
+              "output": "image",
+              "target": "threshold",
+              "input": "image"
+            },
+            {
+              "source": "threshold",
+              "output": "image",
+              "target": "ocr",
+              "input": "image"
+            },
+            {
+              "source": "crop",
+              "output": "regions",
+              "target": "ocr",
+              "input": "regions"
+            },
+            {
+              "source": "crop",
+              "output": "selected",
+              "target": "compare",
+              "input": "codes"
+            },
+            {
+              "source": "ocr",
+              "output": "text",
+              "target": "compare",
+              "input": "text"
+            },
+            {
+              "source": "crop",
+              "output": "result_graphics",
+              "target": "overlay",
+              "input": "graphics_1"
+            },
+            {
+              "source": "ocr",
+              "output": "result_graphics",
+              "target": "overlay",
+              "input": "graphics_2"
+            }
+          ]
+        },
+        "inputs": {
+          "image": {
+            "block": "route",
+            "port": "value"
+          }
+        },
+        "outputs": {
+          "report": {
+            "block": "compare",
+            "port": "report"
+          },
+          "matched": {
+            "block": "compare",
+            "port": "matched"
+          },
+          "barcode": {
+            "block": "crop",
+            "port": "selected"
+          },
+          "words": {
+            "block": "ocr",
+            "port": "words"
+          },
+          "overlay": {
+            "block": "overlay",
+            "port": "image"
+          }
+        },
+        "parameter_bindings": {
+          "barcode_prefix": {
+            "block": "crop",
+            "parameter": "target_prefix"
+          },
+          "printed_field": {
+            "block": "crop",
+            "parameter": "relative_rect"
+          },
+          "normalization": {
+            "block": "compare",
+            "parameter": "normalization"
+          },
+          "printed_threshold": {
+            "block": "threshold",
+            "parameter": "value"
+          },
+          "minimum_ocr_confidence": {
+            "block": "ocr",
+            "parameter": "minimum_confidence"
+          }
+        }
+      }
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Final label judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        675,
+        35
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "output.filmstrip_image",
+      "name": "Show label and OCR boxes",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        675,
+        220
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Dynamsoft label photographs",
+      "description": "UPS Synthetic Shipping Label Dataset, creator G (Dynamsoft), CC BY 4.0. The four captures and three edited controls are described in SOURCES.md.",
+      "parameters": {},
+      "position": [
+        0,
+        285
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "replay",
+      "output": "image",
+      "target": "label_check",
+      "input": "image"
+    },
+    {
+      "source": "label_check",
+      "output": "report",
+      "target": "judge",
+      "input": "value"
+    },
+    {
+      "source": "label_check",
+      "output": "overlay",
+      "target": "review",
+      "input": "image"
+    }
+  ]
+}

@@ -4808,7 +4808,15 @@ separates decode success from camera-image quality. It measures scanned
 contrast, effective module sampling, width variation and observed light
 margins. Five controls cover clear reads, insufficient resolution, reduced
 contrast, a clipped quiet zone and missing decode. Calibrated standards
-grading remains separate. OCR-to-code label cross-checking is next.
+grading remains separate.
+
+The [printed tracking-label package](../examples/applications/label_text_verification/README.md)
+selects a decoded Code 128, rectifies the adjacent text field, and compares the
+independent OCR read with the barcode. Recorded label controls cover matching
+text, a changed digit, missing print and a missing tracking barcode. One
+original photograph retains a documented OCR false reject. Whitespace
+normalization preserves digit and letter differences. Color checks are
+the next listed application.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

@@ -108,6 +108,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | Example | Demonstrates |
 | --- | --- |
 | [Bead width calipers](applications/bead_calipers/README.md) | Measure paired edges and bead width with a synthetic image. |
+| [Printed tracking-number verification](applications/label_text_verification/README.md) | Locate and read the human-readable tracking line, then check it against the decoded barcode. |
 | [Code 128 quality preflight](applications/code128_preflight/README.md) | Separate successful reads from poor contrast, low sampling and clipped quiet zones on shipping-label photographs. |
 | [Contour defect inspection](applications/contour_defects/README.md) | Replay passing and failing parts with shallow and deep edge notches. |
 | [Contour profile tolerance](applications/contour_profile/README.md) | Compare aligned outlines for missing and excess material. |

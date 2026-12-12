@@ -1,0 +1,254 @@
+"""Read a printed line near a Code 128 symbol and compare the two inspections."""
+
+import string
+from numbers import Real
+
+import cv2
+import numpy as np
+
+from .code_quality import symbol_quad
+from .core import Block, Port, Result
+from .graphics_layers import GraphicDrawing, graphic_object
+from .parameter_validation import NumericRange, ValidationError
+from .payloads import NO_VALUE, ValuePacket, require_same_frame
+from .registration import warped
+from .tickets import ticket_key
+
+_CODE_LIMIT = 32
+_TEXT_LIMIT = 4096
+_MODES = ("literal", "ignore_ascii_whitespace", "ignore_ascii_whitespace_and_case")
+_REMOVE_SPACE = str.maketrans("", "", string.whitespace)
+_UPPER_ASCII = str.maketrans(string.ascii_lowercase, string.ascii_uppercase)
+_CROP_COLOR = (255, 170, 35)
+
+
+def barcode_records(value):
+    if (
+        not isinstance(value, list)
+        or len(value) > _CODE_LIMIT
+        or any(
+            not isinstance(record, dict)
+            or not isinstance(record.get("text"), str)
+            or len(record["text"]) > _TEXT_LIMIT
+            for record in value
+        )
+    ):
+        raise ValidationError(f"Use up to {_CODE_LIMIT} barcode records with bounded text")
+    return value
+
+
+def check_ticket(first, second):
+    a, b = first.get("ticket"), second.get("ticket")
+    if a is not None and b is not None and ticket_key(a) != ticket_key(b):
+        raise ValidationError("Barcode and printed text must belong to the same image ticket")
+
+
+def projected_text_quad(rect, quad, image_size):
+    x, y, width, height = rect
+    unit = np.float32([[0, 0], [1, 0], [1, 1], [0, 1]])
+    local = np.float32([[x, y], [x + width, y], [x + width, y + height], [x, y + height]])
+    transform = cv2.getPerspectiveTransform(unit, quad)
+    depths = local @ transform[2, :2] + transform[2, 2]
+    if not np.all(depths > 1e-9):
+        return None
+    points = cv2.perspectiveTransform(local[None, :, :], transform)[0]
+    if (
+        not np.isfinite(points).all()
+        or np.any(points < 0)
+        or np.any(points > np.asarray(image_size) - 1)
+        or not cv2.isContourConvex(points)
+        or cv2.contourArea(points) < 2
+    ):
+        return None
+    return points
+
+
+def regions_for(image_size, corners=()):
+    items = [{"id": 0, "corners": corners}] if corners else []
+    return {"model": "ocr_regions_v1", "image_size": list(image_size), "items": items}
+
+
+class CropCode128Text(Block):
+    """Rectify an expected printed-text region positioned relative to one decoded symbol."""
+
+    type_id, title = "inspect.crop_code128_text", "Crop text near Code 128"
+    category = block_type = "Inspection"
+    subtype = "Code reading"
+    inputs = (Port("image"), Port("codes", "data"))
+    outputs = (
+        Port("image"),
+        Port("regions", "data"),
+        Port("selected", "data"),
+        Port("geometry", "data", required=False),
+    )
+    defaults = {
+        "target_prefix": "",
+        "relative_rect": [0.28, 1.085, 0.43, 0.18],
+        "width": 760,
+        "height": 72,
+        "interpolation": "cubic",
+    }
+    parameter_ranges = {
+        "width": NumericRange(16, 2048, whole=True),
+        "height": NumericRange(8, 512, whole=True),
+    }
+    parameter_choices = {"interpolation": ("linear", "cubic")}
+    parameter_help = {
+        "target_prefix": "Case-sensitive prefix used to select exactly one decoded Code 128.",
+        "relative_rect": "Normalized [x, y, width, height] in the barcode frame. "
+        "The barcode spans [0, 0] to [1, 1]. Values beyond 1 reach outside the barcode.",
+        "width": "Width of the rectified text patch in pixels.",
+        "height": "Height of the rectified text patch in pixels.",
+    }
+    output_help = {
+        "image": "Rectified text image, or the source image when no region is available.",
+        "regions": "OCR regions in the output image. Empty when the text cannot be located.",
+        "selected": "Matching barcode records with their original camera coordinates.",
+        "geometry": "Transform from the rectified crop back to the input image.",
+    }
+    payload_reference = "image"
+    preview_safe = parallel_safe = process_inputs_readonly = True
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        prefix = p["target_prefix"]
+        if not isinstance(prefix, str) or len(prefix) > 128:
+            raise ValidationError("Use a text prefix of at most 128 characters", "target_prefix")
+        rect = p["relative_rect"]
+        if (
+            not isinstance(rect, list)
+            or len(rect) != 4
+            or any(isinstance(value, bool) or not isinstance(value, Real) for value in rect)
+            or not all(-4 <= value <= 4 for value in rect[:2])
+            or not all(0 < value <= 4 for value in rect[2:])
+        ):
+            raise ValidationError("Use a bounded [x, y, width, height] rectangle", "relative_rect")
+
+    def process(self, inputs):
+        image, codes = inputs["image"], barcode_records(inputs["codes"])
+        image_context, code_context = (self.input_payloads[name] for name in ("image", "codes"))
+        check_ticket(image_context, code_context)
+        require_same_frame(
+            (image, ValuePacket(None, code_context)),
+            message="Code corners must share the source image frame",
+        )
+        p = self.parameters
+        selected = [
+            record
+            for record in codes
+            if record.get("symbology") == "Code128"
+            and record["text"].startswith(p["target_prefix"])
+        ]
+        image_size = image.shape[1::-1]
+        reason = anchor_failure(selected)
+        if reason is None:
+            quad = projected_text_quad(p["relative_rect"], symbol_quad(selected[0]), image_size)
+            if quad is None:
+                reason = {"code": "label_text_out_of_view", "message": "Text region is out of view"}
+        if reason is not None:
+            return Result(
+                {
+                    "image": image,
+                    "regions": regions_for(image_size),
+                    "selected": selected,
+                    "geometry": NO_VALUE,
+                },
+                passed=False,
+                fail_reasons=[reason],
+                message=reason["message"],
+            )
+        width, height = p["width"], p["height"]
+        target = [[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]]
+        transform = cv2.getPerspectiveTransform(quad, np.float32(target))
+        result = warped(image, transform, (width, height), p["interpolation"], "constant", 255)
+        result.outputs.update(
+            regions=regions_for((width, height), target),
+            selected=selected,
+        )
+        result.payloads["selected"] = image_context
+        if self.generate_graphics:
+            outline = graphic_object("polyline", quad, _CROP_COLOR, closed=True)
+            result.drawings["Printed field"] = GraphicDrawing((outline,))
+        result.message = f"Rectified the printed field to {width} × {height}"
+        return result
+
+
+def anchor_failure(codes):
+    if not codes:
+        return {"code": "label_code_missing", "message": "No matching barcode was decoded"}
+    if len(codes) != 1:
+        return {
+            "code": "label_code_ambiguous",
+            "message": "Multiple matching barcodes were decoded",
+        }
+    if not codes[0]["text"].strip():
+        return {"code": "label_code_empty", "message": "The recognized code has no text"}
+    return None
+
+
+def normalized(text, mode):
+    if mode == "literal":
+        return text
+    compact = text.translate(_REMOVE_SPACE)
+    return compact.translate(_UPPER_ASCII) if mode == _MODES[2] else compact
+
+
+class VerifyPrintedCodeText(Block):
+    """Compare a printed OCR field with the text from one selected decoded barcode."""
+
+    type_id, title = "inspect.verify_printed_code", "Compare printed text with barcode"
+    category = block_type = "Inspection"
+    subtype = "Code reading"
+    inputs = (Port("text", "text"), Port("codes", "data"))
+    outputs = (Port("report", "data"), Port("matched", "boolean"))
+    defaults = {"normalization": "ignore_ascii_whitespace"}
+    parameter_choices = {"normalization": _MODES}
+    parameter_help = {
+        "normalization": "Choose literal equality, remove ASCII whitespace, or also ignore "
+        "the case of ASCII letters. Digits and punctuation retain their identities.",
+    }
+    input_help = {
+        "text": "Recognized text for the printed field, in reading order.",
+        "codes": "Exactly one decoded barcode record for the same ticket.",
+    }
+    output_help = {
+        "report": "Raw text, normalization mode, compared values and pass/fail result.",
+        "matched": "Whether one decoded barcode and a nonempty OCR field agree.",
+    }
+    payload_reference = "codes"
+    preview_safe = parallel_safe = process_inputs_readonly = True
+
+    def process(self, inputs):
+        text, codes = inputs["text"], barcode_records(inputs["codes"])
+        check_ticket(self.input_payloads["text"], self.input_payloads["codes"])
+        if not isinstance(text, str) or len(text) > _TEXT_LIMIT:
+            raise ValidationError("Use recognized text of at most 4096 characters")
+        mode = self.parameters["normalization"]
+        printed = normalized(text, mode)
+        reason = anchor_failure(codes)
+        encoded = None if reason else normalized(codes[0]["text"], mode)
+        if reason is None:
+            if not printed.strip():
+                reason = {"code": "label_print_missing", "message": "No accepted printed text"}
+            elif printed != encoded:
+                reason = {
+                    "code": "label_text_mismatch",
+                    "message": "Printed text differs from the decoded barcode",
+                }
+        passed = reason is None
+        report = {
+            "model": "printed_code_comparison_v1",
+            "printed_text": text,
+            "decoded_text": codes[0]["text"] if len(codes) == 1 else None,
+            "normalized_printed": printed,
+            "normalized_decoded": encoded,
+            "normalization": mode,
+            "matched": passed,
+        }
+        return Result(
+            {"report": report, "matched": passed},
+            passed=passed,
+            fail_reasons=[] if passed else [reason],
+            message="Printed text matches the barcode" if passed else reason["message"],
+        )

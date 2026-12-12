@@ -10467,6 +10467,20 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `harris_k` | `0.04` | Value must be a finite number at least 0. |
 | `gradient_size` | `"3"` | `3`, `5`, `7` |
 
+## Crop text near Code 128 (`inspect.crop_code128_text`)
+
+Inspection / Code reading
+
+Inputs: `image` (image), `codes` (data).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `target_prefix` | `""` | Case-sensitive prefix used to select exactly one decoded Code 128. |
+| `relative_rect` | `[0.28, 1.085, 0.43, 0.18]` | Normalized [x, y, width, height] in the barcode frame. The barcode spans [0, 0] to [1, 1]. Values beyond 1 reach outside the barcode. |
+| `width` | `760` | Value must be a whole number between 16 and 2048. Width of the rectified text patch in pixels. |
+| `height` | `72` | Value must be a whole number between 8 and 512. Height of the rectified text patch in pixels. |
+| `interpolation` | `"cubic"` | `linear`, `cubic` |
+
 ## DAISY descriptors (`inspect.daisy_descriptor`)
 
 Inspection / Features
@@ -13122,6 +13136,20 @@ Input `matches` — Pattern match record or a list of image_pose_v1 poses for th
 | `slots` | `[]` | List of {id, bounds: [x,y,width,height], expected_angle: 0, required: true}. Use nonoverlapping source-grid rectangles. Angle and required are optional. |
 | `angle_period` | `"360"` | `360`, `180`, `90` Degrees per equivalent orientation. Use 180 or 90 for part symmetry. |
 | `angle_tolerance` | `10.0` | Value must be a finite number between 0 and 180. Maximum absolute angle error in degrees. The endpoint is included. |
+
+## Compare printed text with barcode (`inspect.verify_printed_code`)
+
+Inspection / Code reading
+
+Inputs: `text` (text), `codes` (data).
+
+Input `text` — Recognized text for the printed field, in reading order.
+
+Input `codes` — Exactly one decoded barcode record for the same ticket.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `normalization` | `"ignore_ascii_whitespace"` | `literal`, `ignore_ascii_whitespace`, `ignore_ascii_whitespace_and_case` Choose literal equality, remove ASCII whitespace, or also ignore the case of ASCII letters. Digits and punctuation retain their identities. |
 
 ## Verify decoded text (`inspect.verify_text`)
 
