@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Compare outline and surface markings",
+      "description": "Run Once. Both candidates undergo the same affine deformation. A dark stripe and light dot belong to the reference. Compare the geometry and appearance distances in Results. Original synthetic panel.",
+      "parameters": {},
+      "position": [
+        20,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "input.file",
+      "name": "Reference panel",
+      "parameters": {
+        "path": "assets/reference.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        30
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference_mask",
+      "type": "cv.threshold",
+      "name": "Extract silhouette",
+      "parameters": {
+        "value": 30.0,
+        "invert": false,
+        "max_value": 255.0,
+        "mode": "binary"
+      },
+      "position": [
+        270,
+        30
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference_outline",
+      "type": "inspect.contours",
+      "name": "Find outline",
+      "parameters": {
+        "min_area": 100.0,
+        "expected_count": 1,
+        "retrieval": "external",
+        "approximation": "simple",
+        "offset": [
+          0,
+          0
+        ],
+        "region_mode": "center"
+      },
+      "position": [
+        510,
+        30
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample",
+      "type": "input.file",
+      "name": "Correct panel",
+      "parameters": {
+        "path": "assets/correct.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        20,
+        380
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample_mask",
+      "type": "cv.threshold",
+      "name": "Extract silhouette",
+      "parameters": {
+        "value": 30.0,
+        "invert": false,
+        "max_value": 255.0,
+        "mode": "binary"
+      },
+      "position": [
+        270,
+        380
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "image",
+        "threshold"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample_outline",
+      "type": "inspect.contours",
+      "name": "Find outline",
+      "parameters": {
+        "min_area": 100.0,
+        "expected_count": 1,
+        "retrieval": "external",
+        "approximation": "simple",
+        "offset": [
+          0,
+          0
+        ],
+        "region_mode": "center"
+      },
+      "position": [
+        510,
+        380
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compare",
+      "type": "inspect.shape_context_appearance",
+      "name": "Compare markings and outline",
+      "description": "Align two contours and combine shape distance with nearby image differences.",
+      "parameters": {
+        "reference_index": 0,
+        "sample_index": 0,
+        "samples": 48,
+        "angular_bins": 12,
+        "radial_bins": 4,
+        "inner_radius": 0.2,
+        "outer_radius": 2.0,
+        "iterations": 1,
+        "rotation_invariant": false,
+        "histogram_cost": "chi-square",
+        "histogram_norm": "L2",
+        "dummy_count": 12,
+        "dummy_cost": 0.2,
+        "alignment": "thin-plate spline",
+        "shape_weight": 1.0,
+        "bending_weight": 0.3,
+        "check_distance": true,
+        "maximum_distance": 0.08,
+        "appearance_metric": "normalized squared error",
+        "appearance_weight": 4.0,
+        "appearance_sigma": 8.0,
+        "minimum_coverage": 0.75
+      },
+      "position": [
+        775,
+        190
+      ],
+      "exposed_inputs": [
+        "reference",
+        "sample",
+        "reference_image",
+        "sample_image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "distance",
+        "geometry_distance",
+        "appearance_distance",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Judge appearance",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1085,
+        250
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "value",
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "reference_mask",
+      "input": "image"
+    },
+    {
+      "source": "reference_mask",
+      "output": "image",
+      "target": "reference_outline",
+      "input": "image"
+    },
+    {
+      "source": "sample",
+      "output": "image",
+      "target": "sample_mask",
+      "input": "image"
+    },
+    {
+      "source": "sample_mask",
+      "output": "image",
+      "target": "sample_outline",
+      "input": "image"
+    },
+    {
+      "source": "reference_outline",
+      "output": "collection",
+      "target": "compare",
+      "input": "reference"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "compare",
+      "input": "reference_image"
+    },
+    {
+      "source": "sample_outline",
+      "output": "collection",
+      "target": "compare",
+      "input": "sample"
+    },
+    {
+      "source": "sample",
+      "output": "image",
+      "target": "compare",
+      "input": "sample_image"
+    },
+    {
+      "source": "compare",
+      "output": "distance",
+      "target": "judgment",
+      "input": "value"
+    }
+  ]
+}

@@ -557,6 +557,10 @@ BINDINGS = {
     "cv.bilateral_texture": "ximgproc.bilateralTextureFilter",
     "inspect.mser": "MSER_create MSER.detectRegions",
     "cv.text_swt": "text.detectTextSWT",
+    "cv.recognize_text_hmm": (
+        "text.loadOCRHMMClassifierNM text.createOCRHMMTransitionsTable "
+        "text.OCRHMMDecoder_create text.OCRHMMDecoder.run"
+    ),
     "cv.text_extremal_regions": (
         "text.createERFilterNM1 text.createERFilterNM2 text.detectRegions text.erGrouping "
         "text.computeNMChannels"
@@ -579,6 +583,13 @@ BINDINGS = {
     "inspect.sift": "SIFT_create Feature2D.detectAndCompute",
     "inspect.teblid_descriptor": "xfeatures2d.TEBLID_create",
     "inspect.shape_context_distance": "createShapeContextDistanceExtractor",
+    "inspect.shape_context_appearance": (
+        "createShapeContextDistanceExtractor ShapeContextDistanceExtractor.setImages "
+        "ShapeContextDistanceExtractor.setImageAppearanceWeight ShapeContextDistanceExtractor.setStdDev"
+    ),
+    "inspect.search_image_hash_catalog": (
+        "norm img_hash.ColorMomentHash.compare img_hash.RadialVarianceHash.compare"
+    ),
     "inspect.fourier_contour": "ximgproc.contourSampling ximgproc.fourierDescriptor",
     "inspect.fit_fourier_contours": (
         "ximgproc.contourSampling ximgproc.fourierDescriptor ximgproc.createContourFitting "

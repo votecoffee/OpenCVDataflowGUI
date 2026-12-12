@@ -361,6 +361,11 @@ graph inspects, measures or demonstrates and what result to review.
 | [hough_polar_lines/hough_polar_lines.json](<hough_polar_lines/hough_polar_lines.json>) | Two edges with different strengths · Hough polar lines | The maximum line count caps the report after OpenCV ranks the peaks. |
 | [icp_registration/icp_registration.json](<icp_registration/icp_registration.json>) | Verify a local ICP registration | Recovers a known pose from 288 reciprocal pairs. A strict overlap limit and a geometrically ambiguous plane fail separately. |
 | [image_arithmetic/image_arithmetic.json](<image_arithmetic/image_arithmetic.json>) | Flat patch and checker texture · Image arithmetic | A Gaussian blur estimates the background. |
+| [image_hash_catalog/build_perceptual.json](<image_hash_catalog/build_perceptual.json>) | Saved image hash catalogs | Run All to build and save a perceptual hash catalog with filename IDs. |
+| [image_hash_catalog/reject_foreign.json](<image_hash_catalog/reject_foreign.json>) | Saved image hash catalogs | An unrelated image has no entry within the saved Hamming limit. |
+| [image_hash_catalog/search_color_moment.json](<image_hash_catalog/search_color_moment.json>) | Saved image hash catalogs | Locate the bracket by Color Moment distance. |
+| [image_hash_catalog/search_perceptual.json](<image_hash_catalog/search_perceptual.json>) | Saved image hash catalogs | Locate a JPEG of the bracket with a distance of zero bits. |
+| [image_hash_catalog/search_radial_variance.json](<image_hash_catalog/search_radial_variance.json>) | Saved image hash catalogs | Locate the bracket with the highest Radial Variance similarity. |
 | [image_mixtures/color_defect.json](<image_mixtures/color_defect.json>) | Color and texture Gaussian mixtures · color_defect | Find exactly 120 unfamiliar pixels. Expected fail. |
 | [image_mixtures/color_known.json](<image_mixtures/color_known.json>) | Color and texture Gaussian mixtures · color_known | Reuse the model on independent noise. Expected pass. |
 | [image_mixtures/color_rgb16.json](<image_mixtures/color_rgb16.json>) | Color and texture Gaussian mixtures · color_rgb16 | Reuse fixed normalized features on RGB uint16 input. |
@@ -656,6 +661,10 @@ graph inspects, measures or demonstrates and what result to review.
 | [native_embedding_index/train_disk.json](<native_embedding_index/train_disk.json>) | Native image embedding index · train disk | Report includes missing candidates, cache reuse and model revision. |
 | [native_embedding_index/train_memory.json](<native_embedding_index/train_memory.json>) | Native image embedding index · train memory | Report includes missing candidates, cache reuse and model revision. |
 | [native_embedding_index/wrong_contract.json](<native_embedding_index/wrong_contract.json>) | Native image embedding index · wrong contract | Expected run check. Query descriptor preprocessing differs from the gallery contract. |
+| [native_hmm_ocr/ambiguous_port.json](<native_hmm_ocr/ambiguous_port.json>) | Native HMM OCR | Use the lexicon to recover PORT from an ambiguous printed crop. |
+| [native_hmm_ocr/bright_lot.json](<native_hmm_ocr/bright_lot.json>) | Native HMM OCR | Read LOT5 as bright text on a dark background. |
+| [native_hmm_ocr/outside_lexicon.json](<native_hmm_ocr/outside_lexicon.json>) | Native HMM OCR | Inspect the native read and the failure when it falls outside the saved lexicon. |
+| [native_hmm_ocr/unconstrained_port.json](<native_hmm_ocr/unconstrained_port.json>) | Native HMM OCR | Run the same PORT crop with uniform transitions and inspect the raw poRT result. |
 | [native_lightglue/empty.json](<native_lightglue/empty.json>) | Native ALIKED and LightGlue ONNX controls · empty | The raw controlled feature output can be reused for downstream inspection, while actual model quality and application accuracy need separate representative validation. |
 | [native_lightglue/high_depth.json](<native_lightglue/high_depth.json>) | Native ALIKED and LightGlue ONNX controls · high depth | The raw controlled feature output can be reused for downstream inspection, while actual model quality and application accuracy need separate representative validation. |
 | [native_lightglue/pair_budget.json](<native_lightglue/pair_budget.json>) | Native ALIKED and LightGlue ONNX controls · pair budget | Expected run check. Feature pair exceeds attention work budget. |
@@ -917,6 +926,8 @@ graph inspects, measures or demonstrates and what result to review.
 | [semantic_segmentation/probabilities.json](<semantic_segmentation/probabilities.json>) | Semantic segmentation controls · probabilities | ONNX softmax output with probability-range/sum validation. |
 | [semantic_segmentation/selected_roi.json](<semantic_segmentation/selected_roi.json>) | Semantic segmentation controls · selected_roi | Source-grid rectangle gates decoder outputs. Inference remains full-image. |
 | [shape_context/shape_context.json](<shape_context/shape_context.json>) | Shape context contour comparison | Compare a reference silhouette, a mild deformation and a different shape against one limit. |
+| [shape_context_appearance/correct_markings.json](<shape_context_appearance/correct_markings.json>) | Appearance-assisted contour comparison | Accept matching markings after the contours align. |
+| [shape_context_appearance/lookalike_markings.json](<shape_context_appearance/lookalike_markings.json>) | Appearance-assisted contour comparison | Reject altered markings while the geometric distance stays the same. |
 | [sift_registration/sift_registration.json](<sift_registration/sift_registration.json>) | SIFT registration | It detects SIFT keypoints on both images, matches their descriptors, and estimates a homography from the original to the shifted image. |
 | [silhouette_tracking/silhouette_tracking.json](<silhouette_tracking/silhouette_tracking.json>) | Track a metric object silhouette | The report gives the fraction of search lines with a valid edge and the RMS reprojection error perpendicular to the silhouette. |
 | [soft_nms/agnostic.json](<soft_nms/agnostic.json>) | Soft-NMS on overlapping proposals · agnostic | Let the overlapping second class participate in the same decay group. |

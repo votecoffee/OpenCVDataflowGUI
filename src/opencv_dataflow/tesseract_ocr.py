@@ -19,13 +19,10 @@ from .core import Port, Result
 from .graphics_layers import GraphicDrawing, graphic_box, graphic_object
 from .images import format_image, opencv_image
 from .ml_common import local_path
-from .ocr import text_rectangle
+from .ocr import rectangular_ocr_crops
 from .parameter_validation import NumericRange, ValidationError
-from .payloads import ValuePacket, require_same_frame
 from .processing import ImageTool, image_value
-from .recipes import unique_ref
-from .selection import contains, selection_mask
-from .tickets import ticket_key
+from .selection import selection_mask
 
 _LAYOUTS = {
     "automatic": 3,
@@ -197,44 +194,6 @@ class TesseractOCR(ImageTool):
             hashes[code] = digest
         return folder, hashes
 
-    def _crops(self, inputs, selection):
-        h, w = inputs["image"].shape[:2]
-        regions = inputs.get("regions")
-        if regions is None:
-            rect = (0, 0, w, h) if selection is None else cv2.boundingRect(selection)
-            return [rect] if min(rect[2:]) > 0 else []
-        if (
-            not isinstance(regions, dict)
-            or regions.get("model") != "ocr_regions_v1"
-            or not isinstance(regions.get("items"), list)
-            or len(regions["items"]) > 32
-            or regions.get("image_size", [w, h]) != [w, h]
-        ):
-            raise ValidationError("Connect up to 32 OCR regions on the source image grid")
-        contexts = [
-            self.input_payloads["image"],
-            self.input_payloads["regions"],
-            regions.get("context", {}),
-        ]
-        packets = [ValuePacket(None, context) for context in contexts]
-        require_same_frame(packets)
-        unique_ref(packets)
-        if len({ticket_key(context["ticket"]) for context in contexts if "ticket" in context}) > 1:
-            raise ValidationError("OCR regions belong to another ticket")
-        crops = []
-        for row in regions["items"]:
-            if not isinstance(row, dict):
-                raise ValidationError("OCR region entries must contain corners")
-            corners = text_rectangle(row.get("corners"))
-            if not contains(selection, corners.mean(axis=0)):
-                continue
-            x, y, rw, rh = cv2.boundingRect(corners)
-            left, top = max(0, x), max(0, y)
-            right, bottom = min(w, x + rw), min(h, y + rh)
-            if right > left and bottom > top:
-                crops.append((left, top, right - left, bottom - top))
-        return crops
-
     def _recognize(self, gray, crops, command):
         p = self.parameters
         pad = int(p["padding"])
@@ -291,7 +250,8 @@ class TesseractOCR(ImageTool):
         if pixels.dtype == np.float32 and (pixels.min() < 0 or pixels.max() > 1):
             raise ValidationError("Float OCR images must use intensity values in [0, 1]")
         selection = selection_mask(inputs, source)
-        crops = self._crops(inputs, selection)
+        regions = rectangular_ocr_crops(inputs, selection, self.input_payloads, 32)
+        crops = [rect for rect, _ in regions]
         p = self.parameters
         pad = int(p["padding"])
         if sum((w + 2 * pad) * (h + 2 * pad) for _, _, w, h in crops) > 16_000_000:

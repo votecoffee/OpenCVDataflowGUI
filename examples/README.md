@@ -402,6 +402,9 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [PCT texture signatures and SQFD](<opencv tools/pct_texture_signatures/README.md>) | Build seeded position, color and texture signatures and judge a normal patch and a directional defect. |
 | [LOGOS visual-word matching](<opencv tools/logos_visual_words/README.md>) | Verify geometric support for a translated part and reject a look-alike with a shared visual vocabulary. |
 | [Stroke-width text detection](<opencv tools/stroke_width_text/README.md>) | Find grouped text boxes in both polarities and reject isolated strokes on the same synthetic plate. |
+| [Native HMM OCR](<opencv tools/native_hmm_ocr/README.md>) | Read pinned single-word crops with native path scores, source bounds and strict lexicon judgment. |
+| [Appearance-assisted contour comparison](<opencv tools/shape_context_appearance/README.md>) | Compare matching and altered markings on two panels with the same geometric deformation. |
+| [Saved image hash catalogs](<opencv tools/image_hash_catalog/README.md>) | Build a catalog with stable IDs and search it using method-specific scores and rejection limits. |
 | [PCAFlow and SimpleFlow](<opencv tools/pca_simple_flow/README.md>) | Compare pixel displacement and round-trip agreement on a known image translation. |
 | [Sparse-to-dense optical flow](<opencv tools/sparse_to_dense_flow/README.md>) | Compare grid spacing and smoothing at a known boundary between opposing motions. |
 | [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |

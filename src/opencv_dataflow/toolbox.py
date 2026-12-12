@@ -153,7 +153,7 @@ IMPLEMENTATION_MODULES = {
         "oil_painting percentile_white_balance learned_white_balance"
     ),
     "ml": "svm_blocks image_mixtures visual_words",
-    "text": "text_er text_swt",
+    "text": "text_er text_hmm text_swt",
     "stitching": "image_stitching scan_stitching tiled_mosaic mosaic_layout_io registered_replay "
     "rotating_panorama panorama_points",
     "stereo": (
@@ -163,7 +163,7 @@ IMPLEMENTATION_MODULES = {
     ),
     "ccm": "color_calibration color_profile_files",
     "quality": "image_quality",
-    "img_hash": "image_hash",
+    "img_hash": "image_hash image_hash_catalog",
     "rgbd": "ptcloud3d rgbd_registration color_tsdf hash_tsdf",
     "tracking": "native_trackers",
     "features": "native_lightglue native_index",
@@ -175,7 +175,7 @@ IMPLEMENTATION_MODULES = {
         "compact_descriptors daisy_descriptor grid_motion harris_laplace logos_match "
         "pct_signatures tbmr texture_descriptors"
     ),
-    "shape": "shape_context hausdorff_distance thin_plate_spline",
+    "shape": "shape_context shape_appearance hausdorff_distance thin_plate_spline",
     "saliency": "static_saliency motion_saliency",
     "bioinspired": "retina_preprocessing",
     "motempl": "motion_history",
@@ -445,6 +445,11 @@ _NATIVE_NAMES = {
     "inspect.lucid_descriptor": ("LUCID_create", "LUCID descriptor"),
     "cv.text_extremal_regions": ("detectRegions", "erGrouping", "ERFilter", "NM1", "NM2"),
     "cv.text_swt": ("detectTextSWT", "stroke width", "text grouping"),
+    "cv.recognize_text_hmm": ("OCRHMMDecoder", "Viterbi", "word lexicon"),
+    "inspect.shape_context_appearance": ("shape context", "setImages", "appearance distance"),
+    "inspect.search_image_hash_catalog": (
+        "image retrieval", "perceptual hash catalog", "near duplicates",
+    ),
     "cv.tesseract_ocr": ("Tesseract", "OCRTesseract", "word confidence"),
     "cv.percentile_white_balance": ("createSimpleWB", "histogram white balance"),
     "cv.learned_white_balance": ("createLearningBasedWB", "extractSimpleFeatures"),

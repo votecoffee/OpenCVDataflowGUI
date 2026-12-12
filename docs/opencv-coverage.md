@@ -349,6 +349,9 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 [PCT texture signatures and SQFD](<../examples/opencv tools/pct_texture_signatures/README.md>) Build seeded position, color and texture signatures and judge a normal patch and a directional defect.
 [LOGOS visual-word matching](<../examples/opencv tools/logos_visual_words/README.md>) Verify geometric support for a translated part and reject a look-alike with a shared visual vocabulary.
 [Stroke-width text detection](<../examples/opencv tools/stroke_width_text/README.md>) Find grouped text boxes in both polarities and reject isolated strokes on the same synthetic plate.
+[Native HMM OCR](<../examples/opencv tools/native_hmm_ocr/README.md>) Read pinned single-word crops with native path scores, source bounds and strict lexicon judgment.
+[Appearance-assisted contour comparison](<../examples/opencv tools/shape_context_appearance/README.md>) Compare matching and altered markings on two panels with the same geometric deformation.
+[Saved image hash catalogs](<../examples/opencv tools/image_hash_catalog/README.md>) Build a catalog with stable IDs and search it using method-specific scores and rejection limits.
 [Spatial texture covariance](<../examples/custom tools/spatial_texture_covariance/README.md>) Compare sliding patch covariance on normal and directionally defective textures.
 [Run-length binary morphology](<../examples/custom tools/run_length_morphology/README.md>) Compare sparse opening with dense OpenCV and check that the decoded result matches exactly.
 [Tesseract OCR on printed labels](<../examples/Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.

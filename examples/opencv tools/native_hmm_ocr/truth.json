@@ -1,0 +1,47 @@
+{
+  "ambiguous_port": {
+    "printed_text": "PORT",
+    "crop": [
+      24,
+      22,
+      310,
+      78
+    ],
+    "foreground_bounds": [
+      40,
+      39,
+      147,
+      42
+    ]
+  },
+  "bright_lot": {
+    "printed_text": "LOT5",
+    "crop": [
+      46,
+      123,
+      310,
+      78
+    ],
+    "foreground_bounds": [
+      62,
+      140,
+      139,
+      42
+    ]
+  },
+  "outside_lexicon": {
+    "printed_text": "ZEBRA",
+    "crop": [
+      30,
+      224,
+      310,
+      78
+    ],
+    "foreground_bounds": [
+      44,
+      242,
+      189,
+      40
+    ]
+  }
+}

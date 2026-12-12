@@ -796,6 +796,7 @@ def builtin_registry():
     from .image_colorize import ColorizeScalar
     from .image_correlation import CompareAlignedImages
     from .image_hash import CompareImageHashes, ComparePerceptualDescriptors, ComputeImageHash
+    from .image_hash_catalog import IMAGE_HASH_CATALOG_BLOCKS
     from .image_layout import JoinImages, PasteImagePatch, TileImage
     from .image_mixtures import IMAGE_EM_BLOCKS
     from .image_noise import AddImageNoise, RandomImage
@@ -879,6 +880,7 @@ def builtin_registry():
     from .ocr import OCR_BLOCKS
     from .tesseract_ocr import TesseractOCR
     from .text_er import TextExtremalRegions
+    from .text_hmm import RecognizeTextHMM
     from .text_swt import StrokeWidthText
     from .ocr_batch import RecognizeTextBatch
     from .ocr_constraints import RecognizeConstrainedText
@@ -988,6 +990,7 @@ def builtin_registry():
     from .hausdorff_distance import HausdorffContourDistance
     from .fourier_contours import DescribeFourierContour, FitFourierContours
     from .shape_context import ShapeContextDistance
+    from .shape_appearance import ContourAppearanceDistance
     from .peilin_normalization import PeiLinNormalization
     from .thin_plate_spline import RegisterThinPlateSpline
     from .static_saliency import StaticSaliencyMap
@@ -1295,6 +1298,7 @@ def builtin_registry():
         HarrisLaplaceInterestPoints,
         TreeMorseRegions,
         ShapeContextDistance,
+        ContourAppearanceDistance,
         HausdorffContourDistance,
         DescribeFourierContour,
         FitFourierContours,
@@ -1428,6 +1432,7 @@ def builtin_registry():
         ComputeImageHash,
         CompareImageHashes,
         ComparePerceptualDescriptors,
+        *IMAGE_HASH_CATALOG_BLOCKS,
         MeasureBRISQUE,
         CompareHistograms,
         *COLOR_MEASUREMENT_BLOCKS,
@@ -1542,6 +1547,7 @@ def builtin_registry():
         *IMAGE_EM_BLOCKS,
         *OCR_BLOCKS,
         TextExtremalRegions,
+        RecognizeTextHMM,
         StrokeWidthText,
         TesseractOCR,
         RecognizeTextBatch,

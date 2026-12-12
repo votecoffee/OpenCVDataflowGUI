@@ -98,6 +98,31 @@ def read_descriptor(record, field):
     return method, options, coefficients, uniform
 
 
+def perceptual_comparator(method, options):
+    if method == "color_moment":
+        return cv2.img_hash.ColorMomentHash_create()
+    return cv2.img_hash.RadialVarianceHash_create(
+        options["radial_sigma"], options["radial_angle_lines"]
+    )
+
+
+def radial_has_variation(coefficients, uniform):
+    return not uniform and bool(np.ptp(coefficients))
+
+
+def perceptual_comparison(algorithm, method, sample, reference):
+    native = algorithm.compare(sample, reference)
+    if method == "color_moment":
+        if not math.isfinite(native):
+            raise ValidationError("The Color Moment distance exceeds the native range")
+        return native, native
+    if not math.isfinite(native):
+        raise ValidationError("OpenCV returned a nonfinite Radial Variance correlation")
+    # Native FP accumulation can return slightly more or less than one.
+    value = 1.0 if np.array_equal(sample, reference) else min(1.0, max(0.0, native))
+    return value, native
+
+
 class ComputeImageHash(Block):
     type_id, title = "cv.image_hash", "Compute image hash"
     category, block_type, subtype = "Image processing", "Image processing", "Image hashes"
@@ -259,15 +284,13 @@ class ComparePerceptualDescriptors(Block):
         metrics = {"method": method, "options": options, "status": "ok"}
         output["measurements"] = metrics
         if method == "color_moment":
-            native = cv2.img_hash.ColorMomentHash_create().compare(sample, reference)
-            if not math.isfinite(native):
-                raise ValidationError("The Color Moment distance exceeds the native range")
             limit = float(p["maximum_color_distance"])
-            value, terminal = native, "distance"
-            label, direction = "Color Moment distance", "lower"
-            in_range = value <= limit
+            terminal, label, direction = "distance", "Color Moment distance", "lower"
         else:
-            if uniform or ref_uniform or not np.ptp(sample) or not np.ptp(reference):
+            if not (
+                radial_has_variation(sample, uniform)
+                and radial_has_variation(reference, ref_uniform)
+            ):
                 metrics["status"] = "insufficient_radial_variation"
                 reason = "Radial comparison needs two images and descriptors with variation"
                 return Result(
@@ -277,18 +300,11 @@ class ComparePerceptualDescriptors(Block):
                     fail_reasons=[{"code": "radial_hash_degenerate", "message": reason}],
                 )
             limit = float(p["minimum_radial_similarity"])
-            algorithm = cv2.img_hash.RadialVarianceHash_create(
-                options["radial_sigma"], options["radial_angle_lines"]
-            )
-            native = algorithm.compare(sample, reference)
-            if not math.isfinite(native):
-                raise ValidationError("OpenCV returned a nonfinite Radial Variance correlation")
-            # Native FP accumulation can return slightly more or less than one.
-            value = 1.0 if np.array_equal(sample, reference) else min(1.0, max(0.0, native))
-            terminal = "similarity"
-            label, direction = "Radial Variance similarity", "higher"
-            in_range = value >= limit
+            terminal, label, direction = "similarity", "Radial Variance similarity", "higher"
 
+        algorithm = perceptual_comparator(method, options)
+        value, native = perceptual_comparison(algorithm, method, sample, reference)
+        in_range = value <= limit if direction == "lower" else value >= limit
         output[terminal] = value
         passed = not p["check_threshold"] or in_range
         metrics.update(

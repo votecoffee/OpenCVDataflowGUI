@@ -6399,6 +6399,32 @@ Inputs: `image` (image).
 | `output_width` | `0` | 0 uses native sizing. Explicit dimensions apply to the final level. |
 | `output_height` | `0` |  |
 
+## Recognize text (native HMM) (`cv.recognize_text_hmm`)
+
+Inspection / Text inspection
+
+Inputs: `image` (image), `regions` (data, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `regions` — Up to 16 OCR regions, with one word per source-grid crop.
+
+Input `mask` — Exclude pixels during foreground binarization.
+
+Input `region` — Restrict the word crop or intersect it with the mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `classifier_path` | `""` | OpenCV text HMM KNN classifier XML or XML.GZ. |
+| `classifier_sha256` | `""` | Expected hash of the classifier file. Required for recognition. |
+| `lexicon` | `[]` | Case-sensitive expected words used to learn character-pair transitions. |
+| `transition_smoothing` | `0.4` | Value must be a finite number between 0.0001 and 1. Fraction of uniform prior mixed into observed transitions. |
+| `transition_sha256` | `""` | Optional hash of the generated transitions and classifier alphabet. |
+| `strict_lexicon` | `false` | Reject decoded words outside the configured lexicon. |
+| `polarity` | `"dark on light"` | `dark on light`, `light on dark` Foreground contrast used to create the binary character mask. |
+| `padding` | `8` | Value must be a whole number between 0 and 32. Background border added around the foreground before native recognition. |
+| `minimum_confidence` | `0.0` | Value must be a finite number between 0 and 1. Inclusive minimum native Viterbi path score for accepted reads. |
+| `minimum_reads` | `1` | Value must be a whole number between 0 and 16. Fewest accepted crops required to pass. Zero allows no accepted reads. |
+| `timeout_seconds` | `12.0` | Value must be a finite number between 0.2 and 60. Time limit for loading and recognizing all the crops. |
+
 ## Reconstruct Fourier image components (`cv.reconstruct_fourier_image`)
 
 Image processing / Spectral
@@ -9849,6 +9875,20 @@ Input `image` — An 8-bit grayscale or color image. Crop upstream to score a sm
 | `check_threshold` | `false` |  |
 | `maximum_score` | `50.0` | Value must be a finite number between 0 and 100. Pass at or below this score when threshold checking is enabled. |
 
+## Build image hash catalog (`inspect.build_image_hash_catalog`)
+
+Inspection / Image hashes
+
+Inputs: `hashes` (any), `image_ids` (data, optional).
+
+Input `hashes` — A hash, list of hashes, or a FlowGroup from Batch serial entries.
+
+Input `image_ids` — Optional explicit list of stable image IDs. Use one per entry.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `image_ids` | `[]` | One unique ID per hash, in input order. A wired list overrides this setting. |
+
 ## Monitor camera health (`inspect.camera_health`)
 
 Inspection / Camera monitoring
@@ -11395,6 +11435,14 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `density_threshold` | `0.7` |  |
 | `bins` | `1024` |  |
 
+## Load image hash catalog (`inspect.load_image_hash_catalog`)
+
+Input / Image hashes
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` |  |
+
 ## Local binary patterns (`inspect.local_binary_patterns`)
 
 Inspection / Texture
@@ -12360,6 +12408,23 @@ Input `reference_region` — Reference-grid region intersected with Reference ma
 | `minimum_vertical_jacobian` | `0.25` | Value must be a finite number between 0.001 and 1. Minimum 1 + vertical flow step; protects against row folds. |
 | `maximum_work` | `64000000` | Value must be a whole number between 1 and 5.12e+08. Preflight max_features * tracking_window squared * (pyramid level + 1) * 30. |
 
+## Search image hash catalog (`inspect.search_image_hash_catalog`)
+
+Inspection / Image hashes
+
+Inputs: `query` (data), `catalog` (data), `image` (image, optional).
+
+Input `image` — Optional review image from the same grid and ticket as the query.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `top_k` | `5` | Value must be a whole number between 1 and 128. Keep up to this many matches after applying any threshold. |
+| `minimum_results` | `1` | Value must be a whole number between 1 and 128. Require this many retained matches to pass. |
+| `check_threshold` | `false` |  |
+| `maximum_hamming_distance` | `8` | Value must be a whole number between 0 and 961. Inclusive limit in differing bits for binary hashes. |
+| `maximum_color_distance` | `1.0` | Value must be a finite number at least 0. Inclusive maximum native Color Moment distance. |
+| `minimum_radial_similarity` | `0.8` | Value must be a finite number between 0 and 1. Inclusive minimum Radial Variance correlation. |
+
 ## Select pick candidate (`inspect.select_pick`)
 
 Inspection / Pick selection
@@ -12401,6 +12466,45 @@ Input `region` — Keep proposals whose centers fall within this optional select
 | `working_side` | `320` | Value must be a whole number between 64 and 640. Downscale the longest side to this limit before generating proposals. |
 | `max_proposals` | `200` | Value must be a whole number between 1 and 5000. Maximum number of retained boxes after the selection filter. |
 | `preview_count` | `25` | Value must be a whole number between 0 and 250. Number of retained boxes to draw. Zero disables the overlay. |
+
+## Compare contours and appearance (`inspect.shape_context_appearance`)
+
+Inspection / Contour matching
+
+Inputs: `reference` (data), `sample` (data), `reference_image` (image), `sample_image` (image).
+
+Input `reference` — Closed reference silhouette as ordered [x,y] points or a contour collection.
+
+Input `sample` — Closed sample silhouette as ordered [x,y] points or a contour collection.
+
+Input `reference_image` — Image corresponding to the reference contour's pixel grid.
+
+Input `sample_image` — Image corresponding to the sample contour's pixel grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `reference_index` | `0` | Value must be a whole number at least 0. Zero-based collection item. Ignored for a point list. |
+| `sample_index` | `0` | Value must be a whole number at least 0. Zero-based collection item. Ignored for a point list. |
+| `samples` | `64` | Value must be a whole number between 16 and 128. Number of equally spaced perimeter samples on each closed contour. |
+| `angular_bins` | `12` | Value must be a whole number between 4 and 24. Angular sectors in the log-polar shape descriptor. |
+| `radial_bins` | `4` | Value must be a whole number between 2 and 8. Logarithmic radius bins in the shape descriptor. |
+| `inner_radius` | `0.2` | Value must be a finite number between 0.01 and 2. Smallest descriptor radius in mean point-separation units. |
+| `outer_radius` | `2.0` | Value must be a finite number between 0.1 and 8. Largest descriptor radius in mean point-separation units. |
+| `iterations` | `1` | Value must be a whole number between 1 and 6. Appearance uses one alignment round. |
+| `rotation_invariant` | `false` | Orient each descriptor relative to the contour centroid. |
+| `histogram_cost` | `"chi-square"` | `chi-square`, `norm`, `earth mover`, `earth mover L1` Distance used to compare each pair of local shape histograms. |
+| `histogram_norm` | `"L2"` | `L1`, `L2` Ground distance for the norm and earth mover histogram costs. |
+| `dummy_count` | `12` | Value must be a whole number between 1 and 32. Dummy assignments available for unmatched contour samples. |
+| `dummy_cost` | `0.2` | Value must be a finite number between 0.01 and 10. Cost of assigning a point to a dummy instead of a real match. |
+| `alignment` | `"thin-plate spline"` | `thin-plate spline`, `full affine`, `partial affine` Transform applied between rounds of correspondence matching. |
+| `shape_weight` | `1.0` | Value must be a finite number between 0 and 10. Weight of the final histogram matching cost. |
+| `bending_weight` | `0.3` | Value must be a finite number between 0 and 10. Weight of the accumulated deformation cost for thin-plate spline. |
+| `check_distance` | `false` | Fail an inspection if the measured distance exceeds the maximum. |
+| `maximum_distance` | `0.05` | Value must be a finite number at least 0. Inclusive limit for the chosen settings. Smaller means closer. |
+| `appearance_metric` | `"normalized squared error"` | `normalized squared error`, `OpenCV byte cost` Use symmetric squared intensity error or OpenCV's native 8-bit cost. |
+| `appearance_weight` | `1.0` | Value must be a finite number between 0 and 100. Combine the appearance cost with weighted shape and bending terms. |
+| `appearance_sigma` | `8.0` | Value must be a finite number between 0.5 and 48. Gaussian neighborhood width in comparison-image pixels. |
+| `minimum_coverage` | `0.75` | Value must be a finite number between 0 and 1. Minimum shared Gaussian support for normalized squared error. |
 
 ## Compare contours (shape context) (`inspect.shape_context_distance`)
 
@@ -15797,6 +15901,16 @@ Inputs: `data` (data).
 | --- | --- | --- |
 | `path` | `"results.csv"` |  |
 | `format` | `"csv"` | `csv`, `xml`, `sqlite` |
+
+## Save image hash catalog (`output.save_image_hash_catalog`)
+
+Output / Image hashes
+
+Inputs: `catalog` (data).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `"image-hashes.json"` |  |
 
 ## Write medical image (`output.simpleitk`)
 
