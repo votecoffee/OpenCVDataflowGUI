@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect the depth support for two simulated box poses after removing part of the second box's depth.",
+    "purpose": "Identify the missing returns behind the second pose hold and review them in Flyaround."
+  },
+  "blocks": [
+    {
+      "id": "before",
+      "type": "input.simple_jaw_example",
+      "name": "Before depth and part poses",
+      "parameters": {
+        "depth_path": "assets/depth.npy",
+        "records_path": "assets/records.json",
+        "locator_scene_path": "",
+        "locator_depth_path": "",
+        "labels_path": "assets/labels.npy"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "depth",
+        "part_instances",
+        "camera",
+        "capture_id",
+        "instances"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "jaw",
+      "type": "3d.simple_bin_picking_jaw",
+      "name": "Check current pose support",
+      "parameters": {
+        "recipe_path": "assets/trained.sbpj",
+        "sha256": "5b2e713b62a8fd9532a9e3597de5788334a5107b7b60e1e1e3c24f885209963b",
+        "render_graphics": true
+      },
+      "position": [
+        350,
+        0
+      ],
+      "exposed_inputs": [
+        "depth",
+        "part_instances",
+        "capture_id",
+        "camera",
+        "bin_pose",
+        "instances"
+      ],
+      "exposed_outputs": [
+        "count",
+        "report",
+        "graphics",
+        "pose_diagnostics",
+        "pose_diagnostics_image",
+        "pose_fit"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "before",
+      "output": "depth",
+      "target": "jaw",
+      "input": "depth"
+    },
+    {
+      "source": "before",
+      "output": "part_instances",
+      "target": "jaw",
+      "input": "part_instances"
+    },
+    {
+      "source": "before",
+      "output": "camera",
+      "target": "jaw",
+      "input": "camera"
+    },
+    {
+      "source": "before",
+      "output": "capture_id",
+      "target": "jaw",
+      "input": "capture_id"
+    },
+    {
+      "source": "before",
+      "output": "instances",
+      "target": "jaw",
+      "input": "instances"
+    }
+  ]
+}

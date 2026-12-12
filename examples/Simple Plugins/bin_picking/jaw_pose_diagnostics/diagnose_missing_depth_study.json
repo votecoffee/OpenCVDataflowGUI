@@ -1,0 +1,62 @@
+{
+  "model": "simple_bin_jaw_pose_diagnostics_v1",
+  "capture_id": "tote-before",
+  "thresholds": {
+    "minimum_samples": 12,
+    "minimum_support": 0.7,
+    "maximum_contradiction": 0.1,
+    "tolerance_m": 0.003
+  },
+  "counts": {
+    "supported": 2339,
+    "contradiction": 0,
+    "occluded": 0,
+    "unknown": 902,
+    "ambiguous": 524,
+    "label_mismatch": 301
+  },
+  "tested_samples": 4066,
+  "accepted_poses": 1,
+  "instances": [
+    {
+      "id": "box-1",
+      "status": "accepted",
+      "reason": "raw_depth_fit",
+      "coverage": 0.7766847024102311,
+      "contradiction": 0.0,
+      "samples": 2033,
+      "known_samples": 2033,
+      "supported_samples": 1579,
+      "state_counts": {
+        "supported": 1579,
+        "contradiction": 0,
+        "occluded": 0,
+        "unknown": 0,
+        "ambiguous": 262,
+        "label_mismatch": 192
+      },
+      "limiting_checks": []
+    },
+    {
+      "id": "box-2",
+      "status": "rejected",
+      "reason": "insufficient_current_pose_evidence",
+      "coverage": 0.37383177570093457,
+      "contradiction": 0.0,
+      "samples": 2033,
+      "known_samples": 1131,
+      "supported_samples": 760,
+      "state_counts": {
+        "supported": 760,
+        "contradiction": 0,
+        "occluded": 0,
+        "unknown": 902,
+        "ambiguous": 262,
+        "label_mismatch": 109
+      },
+      "limiting_checks": [
+        "support"
+      ]
+    }
+  ]
+}

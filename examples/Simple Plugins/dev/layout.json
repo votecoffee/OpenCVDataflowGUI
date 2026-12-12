@@ -339,6 +339,12 @@
         ]
       },
       {
+        "folder": "jaw_pose_diagnostics",
+        "projects": [
+          "diagnose_missing_depth.json"
+        ]
+      },
+      {
         "folder": "bin_view_check",
         "projects": [
           "recorded_final_pick.json",
