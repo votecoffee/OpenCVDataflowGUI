@@ -77,6 +77,10 @@ The [tracking-label example](../examples/applications/label_text_verification/RE
 uses the barcode corners to select the printed field and compares independent
 reads. It returns a report even when the target barcode or printed line is missing.
 
+The [PCB material color example](../examples/applications/pcb_color_inspection/README.md)
+promotes the zone recipe, difference metric and usable-pixel limits. It returns
+the per-zone report, a Boolean match and an annotated inspection image.
+
 ## Class structure
 
 ```text

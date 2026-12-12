@@ -695,6 +695,7 @@ def builtin_registry():
     from .color_verification import VerifyColorCorrection
     from .color_profile_files import LoadColorCorrection, SaveColorCorrection
     from .color_measurement import COLOR_MEASUREMENT_BLOCKS
+    from .color_zones import VerifyColorZones
     from .color_tracking import ColorDistributionTracker
     from .confidence_calibration import CONFIDENCE_BLOCKS
     from .connection_health import CONNECTION_HEALTH_BLOCKS
@@ -1451,6 +1452,7 @@ def builtin_registry():
         MeasureBRISQUE,
         CompareHistograms,
         *COLOR_MEASUREMENT_BLOCKS,
+        VerifyColorZones,
         ClassifyImage,
         HistogramBackProjection, JointHistogram,
         FitShape,

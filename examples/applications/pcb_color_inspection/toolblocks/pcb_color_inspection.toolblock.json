@@ -1,0 +1,233 @@
+{
+  "block_type": "ToolBlocks",
+  "subtype": "Reusable",
+  "toolblock_version": 2,
+  "name": "Verify PCB material colors",
+  "description": "Compare local Lab color and check coverage in taught PCB rectangles.",
+  "graph": {
+    "schema_version": 1,
+    "blocks": [
+      {
+        "id": "zones",
+        "type": "inspect.verify_color_zones",
+        "name": "Inspect three material zones",
+        "description": "Compare named image zones with individual taught Lab colors and tolerances.",
+        "parameters": {
+          "zones": [
+            {
+              "name": "Right solder mask",
+              "rectangle": [
+                339,
+                103,
+                20,
+                13
+              ],
+              "reference_lab": [
+                38.00025353064904,
+                -4.8574519230769235,
+                -29.33858173076923
+              ],
+              "maximum_delta_e": 7.0
+            },
+            {
+              "name": "Center package",
+              "rectangle": [
+                211,
+                153,
+                26,
+                16
+              ],
+              "reference_lab": [
+                37.628687345064606,
+                -0.6736403245192308,
+                1.726825420673077
+              ],
+              "maximum_delta_e": 8.0
+            },
+            {
+              "name": "Lower solder mask",
+              "rectangle": [
+                125,
+                204,
+                38,
+                13
+              ],
+              "reference_lab": [
+                40.64689358236336,
+                -4.076796558704453,
+                -33.9043838562753
+              ],
+              "maximum_delta_e": 7.0
+            }
+          ],
+          "metric": "ciede2000",
+          "minimum_pixels": 96,
+          "minimum_usable_fraction": 0.8,
+          "minimum_lightness": 5.0,
+          "maximum_lightness": 95.0
+        },
+        "position": [
+          0,
+          0
+        ],
+        "exposed_inputs": [
+          "image",
+          "mask",
+          "region"
+        ],
+        "exposed_outputs": [
+          "image",
+          "report",
+          "matched",
+          "result_graphics"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "overlay",
+        "type": "cv.overlay_result_graphics",
+        "name": "Compose zone outlines",
+        "parameters": {
+          "excluded_graphics": {}
+        },
+        "position": [
+          345,
+          0
+        ],
+        "exposed_inputs": [
+          "image",
+          "graphics_1",
+          "graphics_2"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      }
+    ],
+    "connections": [
+      {
+        "source": "zones",
+        "output": "image",
+        "target": "overlay",
+        "input": "image"
+      },
+      {
+        "source": "zones",
+        "output": "result_graphics",
+        "target": "overlay",
+        "input": "graphics_1"
+      }
+    ]
+  },
+  "inputs": {
+    "image": {
+      "block": "zones",
+      "port": "image"
+    },
+    "mask": {
+      "block": "zones",
+      "port": "mask"
+    },
+    "region": {
+      "block": "zones",
+      "port": "region"
+    }
+  },
+  "outputs": {
+    "report": {
+      "block": "zones",
+      "port": "report"
+    },
+    "matched": {
+      "block": "zones",
+      "port": "matched"
+    },
+    "overlay": {
+      "block": "overlay",
+      "port": "image"
+    }
+  },
+  "parameter_bindings": {
+    "zones": {
+      "block": "zones",
+      "parameter": "zones"
+    },
+    "metric": {
+      "block": "zones",
+      "parameter": "metric"
+    },
+    "minimum_pixels": {
+      "block": "zones",
+      "parameter": "minimum_pixels"
+    },
+    "minimum_usable_fraction": {
+      "block": "zones",
+      "parameter": "minimum_usable_fraction"
+    },
+    "minimum_lightness": {
+      "block": "zones",
+      "parameter": "minimum_lightness"
+    },
+    "maximum_lightness": {
+      "block": "zones",
+      "parameter": "maximum_lightness"
+    }
+  },
+  "parameters": {
+    "zones": [
+      {
+        "name": "Right solder mask",
+        "rectangle": [
+          339,
+          103,
+          20,
+          13
+        ],
+        "reference_lab": [
+          38.00025353064904,
+          -4.8574519230769235,
+          -29.33858173076923
+        ],
+        "maximum_delta_e": 7.0
+      },
+      {
+        "name": "Center package",
+        "rectangle": [
+          211,
+          153,
+          26,
+          16
+        ],
+        "reference_lab": [
+          37.628687345064606,
+          -0.6736403245192308,
+          1.726825420673077
+        ],
+        "maximum_delta_e": 8.0
+      },
+      {
+        "name": "Lower solder mask",
+        "rectangle": [
+          125,
+          204,
+          38,
+          13
+        ],
+        "reference_lab": [
+          40.64689358236336,
+          -4.076796558704453,
+          -33.9043838562753
+        ],
+        "maximum_delta_e": 7.0
+      }
+    ],
+    "metric": "ciede2000",
+    "minimum_pixels": 96,
+    "minimum_usable_fraction": 0.8,
+    "minimum_lightness": 5.0,
+    "maximum_lightness": 95.0
+  }
+}

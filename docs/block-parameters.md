@@ -13121,6 +13121,27 @@ Input `train_image` — Optional image from the train branch for green and red m
 | `min_inliers` | `3` | Value must be a whole number between 1 and 100000. Minimum number of inliers required to emit the transform. |
 | `min_inlier_ratio` | `0.5` | Value must be a finite number between 0 and 1. Minimum fraction of inliers required to emit the transform. |
 
+## Verify Lab color zones (`inspect.verify_color_zones`)
+
+Inspection / Color measurements
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Registered capture in the pixel grid used by the zone recipe.
+
+Input `mask` — Optional uint8 mask of usable pixels, in the same capture grid.
+
+Input `region` — Optional spatial selection applied to all taught rectangles.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `zones` | `[{"name": "Sample", "rectangle": [0, 0, 16, 16], "reference_lab": [50.0, 0.0, 0.0], "maximum_delta_e": 5.0}]` | JSON list of named [x,y,width,height] rectangles with reference_lab and maximum_delta_e. All zones must pass. |
+| `metric` | `"ciede2000"` | `ciede2000`, `cie76` Choose CIEDE2000 with standard weights or CIE76. |
+| `minimum_pixels` | `16` | Value must be a whole number between 1 and 1.67772e+07. Minimum number of usable pixels in every zone. |
+| `minimum_usable_fraction` | `0.75` | Value must be a finite number between 0 and 1. Minimum usable fraction of the full rectangle, before masking. |
+| `minimum_lightness` | `0.0` | Value must be a finite number between 0 and 100. Inclusive lower L* gate. Pixels below it are excluded. |
+| `maximum_lightness` | `100.0` | Value must be a finite number between 0 and 100. Inclusive upper L* gate. Pixels above it are excluded. |
+
 ## Verify fixture poses (`inspect.verify_fixture_poses`)
 
 Inspection / Poses

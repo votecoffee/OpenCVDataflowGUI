@@ -4815,8 +4815,14 @@ selects a decoded Code 128, rectifies the adjacent text field, and compares the
 independent OCR read with the barcode. Recorded label controls cover matching
 text, a changed digit, missing print and a missing tracking barcode. One
 original photograph retains a documented OCR false reject. Whitespace
-normalization preserves digit and letter differences. Color checks are
-the next listed application.
+normalization preserves digit and letter differences.
+
+The [PCB material color package](../examples/applications/pcb_color_inspection/README.md)
+checks multiple named Lab zones with individual tolerances and reports insufficient
+usable pixels separately from color mismatch. Two VisA board photographs and two
+attributed edits cover teaching, held-out replay, wrong color and glare. The
+ToolBlock and ticket validation cover fixed-view color checks. Robot-frame
+measurement is the next listed application.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

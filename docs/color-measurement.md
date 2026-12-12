@@ -35,6 +35,18 @@ Set a maximum distance and, when multiple references exist, a minimum gap
 to the second-closest reference. Rejected samples retain their ranking
 and swatches for review. [Classification example](../examples/applications/lab_color_classification/README.md)
 
+## Verify several zones in one ticket
+
+**Verify Lab color zones** compares up to 32 named pixel rectangles with
+their individual Lab references and inclusive ΔE tolerances. Each rectangle
+must fit the registered capture. An optional mask and region restrict sampling.
+The L* gate and minimum pixel count and fraction protect against inadequate
+coverage. The fraction uses the entire taught rectangle as its denominator.
+The report keeps each zone's sample count, mean, standard deviation and
+ΔE when measurable. Failed coverage and out-of-image zones have no ΔE.
+The original image and drawable zone outlines remain available for review.
+[PCB material color example](../examples/applications/pcb_color_inspection/README.md)
+
 ## Fit and apply a color-chart correction
 
 Open the [color-chart calibration example](<../examples/opencv tools/color_chart_calibration/color_chart_calibration.json>)

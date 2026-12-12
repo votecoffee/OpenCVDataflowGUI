@@ -11,6 +11,7 @@ its source/license and any setup requirements.
 | Depth-assisted bin picking | [Real WISDOM RGB-D tote](depth_bin_pick/README.md). |
 | PCB presence/outline | [VisA photographs](pcb_outline/README.md). |
 | Photographic color comparison | [Lab matching](lab_color_match/README.md) and [palette classification](lab_color_classification/README.md) on a real VisA PCB. |
+| PCB material color inspection | [VisA PCB zone checks](pcb_color_inspection/README.md) with separate color mismatch and coverage controls. |
 | Printed tracking-number verification | [Dynamsoft labels](label_text_verification/README.md) with OCR-to-barcode comparison and three edited controls. |
 | Code 128 quality preflight | [Dynamsoft label photographs and controls](code128_preflight/README.md), with scanline contrast, sampling and quiet-zone measurements. |
 | Shipping-label decoding | [Dynamsoft real label photographs](shipping_label_barcodes/README.md). |
