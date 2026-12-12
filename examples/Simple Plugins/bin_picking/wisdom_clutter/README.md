@@ -95,3 +95,26 @@ instance 4 eligible under the same mismatched teaching.
 
 Copy the entire WISDOM example folder for an independent portable replay.
 Save As copies the sealed recipe and keeps the source images linked.
+
+## Compare one visible floor patch with two
+
+[Open the floor witness project](check_floor_witness_spread.json) or
+[inspect the recorded comparison](assets/floor/frame140_witness_comparison.png).
+Each branch uses the same original frame 140 measurements and recipe.
+The two masks restrict the usable floor witnesses to known, projected
+patches, representing what the check sees when other patches are occluded.
+
+| Branch | Expected outcome |
+| --- | --- |
+| One patch, pooled check | 88.4% of 38,799 returns agree. The original contact on instance 1 ranks first. |
+| One patch, quadrant check | Enough returns overall, all from one quadrant. The picker holds before it evaluates a proposal. |
+| Two patches, quadrant check | Two quadrants agree and the other two have too few returns to evaluate. The exact original contact ranks first. |
+
+`floor_min_quadrants` enables the quadrant check. A quadrant counts as
+observed once it has a quarter of the global minimum return count,
+rounded up. Each observed quadrant must meet the agreement threshold.
+The overlay numbers the four quadrants. Teal numbers agree, red numbers
+disagree, and gray numbers have too few usable returns. Inspect
+`report.floor_check.quadrant_check` for the counts and agreement by
+quadrant.
+[Study receipt](floor-spread-study.json) · [File hashes](floor-spread-sha256.json)

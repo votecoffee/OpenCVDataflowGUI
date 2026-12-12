@@ -29,3 +29,5 @@ and the checked original member hashes.
 The floor-check projects also use test frame 104 and reuse frame 140.
 Their witness masks select background pixels from the publisher's visible
 instance annotations. Their floor evidence overlays are authored derivatives.
+The witness-spread comparison filters the frame 140 background mask to
+two projected floor patches and uses the original color and depth capture.

@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Same measured depth",
+      "parameters": {
+        "path": "assets/sampling/frame140_depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Recorded color",
+      "parameters": {
+        "path": "assets/sampling/frame140_color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        155
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "labels",
+      "type": "input.file",
+      "name": "Publisher instances",
+      "parameters": {
+        "path": "assets/sampling/frame140_labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        310
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "one",
+      "type": "input.file",
+      "name": "One witness patch",
+      "parameters": {
+        "path": "assets/floor/frame140_witness_one.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        350,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "two",
+      "type": "input.file",
+      "name": "Two witness patches",
+      "parameters": {
+        "path": "assets/floor/frame140_witness_two.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        700,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "comparison",
+      "type": "input.file",
+      "name": "Floor witness comparison",
+      "parameters": {
+        "path": "assets/floor/frame140_witness_comparison.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        350,
+        565
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "pooled",
+      "type": "3d.simple_bin_picking",
+      "name": "One patch, pooled check",
+      "documentation": "Compare the same part depth with pooled or spatially distributed floor evidence. Inspect the overlay, Flyaround and report.floor_check.",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+        "render_graphics": true,
+        "ranking": "height",
+        "sampling": "height_then_instances",
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 10000,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 0
+      },
+      "position": [
+        350,
+        285
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image",
+        "floor_mask"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "hold",
+      "type": "3d.simple_bin_picking",
+      "name": "One patch, quadrant check",
+      "documentation": "Compare the same part depth with pooled or spatially distributed floor evidence. Inspect the overlay, Flyaround and report.floor_check.",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+        "render_graphics": true,
+        "ranking": "height",
+        "sampling": "height_then_instances",
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 10000,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 2
+      },
+      "position": [
+        700,
+        285
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image",
+        "floor_mask"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "distributed",
+      "type": "3d.simple_bin_picking",
+      "name": "Two patches, quadrant check",
+      "documentation": "Compare the same part depth with pooled or spatially distributed floor evidence. Inspect the overlay, Flyaround and report.floor_check.",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+        "render_graphics": true,
+        "ranking": "height",
+        "sampling": "height_then_instances",
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 10000,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 2
+      },
+      "position": [
+        1050,
+        285
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image",
+        "floor_mask"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "pooled",
+      "input": "depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "pooled",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "pooled",
+      "input": "instances"
+    },
+    {
+      "source": "one",
+      "output": "image",
+      "target": "pooled",
+      "input": "floor_mask"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "hold",
+      "input": "depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "hold",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "hold",
+      "input": "instances"
+    },
+    {
+      "source": "one",
+      "output": "image",
+      "target": "hold",
+      "input": "floor_mask"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "distributed",
+      "input": "depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "distributed",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "distributed",
+      "input": "instances"
+    },
+    {
+      "source": "two",
+      "output": "image",
+      "target": "distributed",
+      "input": "floor_mask"
+    }
+  ]
+}

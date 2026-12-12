@@ -1,0 +1,11 @@
+{
+  "assets/floor/frame140_witness_comparison.png": "cb993b98ec8d1b78ad69271f883ad05601b6b6775052325d457dc665829b34e4",
+  "assets/floor/frame140_witness_one.png": "e4dad19175ec955ab250bd794fa6d0991270352f721b1e1ef221f7077692b6d7",
+  "assets/floor/frame140_witness_two.png": "f1a94831102ec1b72757179d05107a5134a9969fee6e1d5fe5b32bf24c44f2ed",
+  "assets/sampling/frame140_color.png": "f90b957d08a83ee84a0e6a6ef60ec81687f69cb264e7d509d61c8d383fec3fc4",
+  "assets/sampling/frame140_depth.png": "50c863ac0dd29ceddbfa21f0a1b955c7b08c6934c8e9e821d86d043864089a4e",
+  "assets/sampling/frame140_labels.png": "9fb042db76813f1118dc30637056bfb24cb402db2e55fa5506bc3edf6b6adcff",
+  "assets/sampling/sampling64.sbp": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "check_floor_witness_spread.json": "aeea916ea50acaa75f2f05f4652adcbb985321d1cbee11f1f408704d6917742c",
+  "floor-spread-study.json": "18121ecd373c309cdb391fe5c38c4d459022ac69ecac9332f5e97b050b41fa90"
+}
