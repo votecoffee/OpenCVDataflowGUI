@@ -1,0 +1,12 @@
+{
+  "assets/component_split/frame123_comparison.png": "5a80489b85bf41175e0e571cbc0407f9dfc131b510df46a3ec281e394d605c63",
+  "assets/component_split/frame274_comparison.png": "e110adc68a9cbcfab639ebf8b8f8f4b3701265931249fc7fe76e6d7141da272c",
+  "assets/sampling/frame123_color.png": "922ee5a8f969cf759da8f1cc36c81d5818ddcc08c6ebac08fad41e96c89c9ed8",
+  "assets/sampling/frame123_depth.png": "a693acebb3988c027a9965688414116604b1e46b72d9f578c635a66aa697e393",
+  "assets/sampling/frame274_color.png": "1987642ae8d162286aaef34988b256d628c5a13c8fd6159e2aa71014550997b5",
+  "assets/sampling/frame274_depth.png": "05e20b788908f2886f9d2efb2b417d3297f5d62f2290a04d444825eecd7732dd",
+  "assets/sampling/sampling64.sbp": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "split-holdout-study.json": "7f88bb06a2446ce1d76820496be981b4e9af75d97b0747ee21e0c2c36d845058",
+  "split_touching_frame123.json": "7d7c0c45a9e67af2e5eeeb4e8879d74d968e85f4a0c7d9da53fb69caaf2185a3",
+  "split_touching_frame274.json": "27fd01d2830e0ac82c2303c6348cc26ffa67b2f87a477664c4e0129f1c79a23d"
+}

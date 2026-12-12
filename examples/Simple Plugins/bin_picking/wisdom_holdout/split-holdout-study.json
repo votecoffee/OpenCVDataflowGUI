@@ -1,0 +1,217 @@
+{
+  "cohort": [
+    4,
+    41,
+    84,
+    123,
+    145,
+    166,
+    189,
+    210,
+    231,
+    253,
+    274,
+    295,
+    317,
+    338,
+    359
+  ],
+  "excluded": [
+    104,
+    140,
+    167,
+    180,
+    223,
+    252,
+    300
+  ],
+  "assessed": [
+    123,
+    274
+  ],
+  "recipe_sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+  "depth_step_mm": 5.0,
+  "core_radius_multiple": 1.5,
+  "minimum_iou": 0.5,
+  "captures": [
+    {
+      "frame": 123,
+      "floor_status": "consistent",
+      "split": {
+        "model": "simple_bin_component_split_v1",
+        "core_radius_pixels": 16.101658371009414,
+        "input_components": 3,
+        "output_components": 4,
+        "splits": [
+          {
+            "source": 3,
+            "children": [
+              {
+                "label": 3,
+                "core_pixels": 21013,
+                "pixels": 33603
+              },
+              {
+                "label": 4,
+                "core_pixels": 5494,
+                "pixels": 10735
+              }
+            ]
+          }
+        ]
+      },
+      "original": {
+        "reference_count": 3,
+        "component_count": 3,
+        "matched": [
+          {
+            "publisher": 1,
+            "component": 3,
+            "iou": 0.7533
+          },
+          {
+            "publisher": 2,
+            "component": 2,
+            "iou": 0.8559
+          }
+        ]
+      },
+      "with_split": {
+        "reference_count": 3,
+        "component_count": 4,
+        "matched": [
+          {
+            "publisher": 1,
+            "component": 3,
+            "iou": 0.9529
+          },
+          {
+            "publisher": 2,
+            "component": 2,
+            "iou": 0.8559
+          },
+          {
+            "publisher": 3,
+            "component": 4,
+            "iou": 0.7823
+          }
+        ]
+      },
+      "first_original": {
+        "component": 3,
+        "publisher": 3,
+        "pixel": [
+          321,
+          456
+        ],
+        "height_mm": 77.65916636115595
+      },
+      "first_after_split": {
+        "component": 4,
+        "publisher": 3,
+        "pixel": [
+          321,
+          456
+        ],
+        "height_mm": 77.65916636115595
+      },
+      "original_eligible": 6,
+      "split_eligible": 7,
+      "split_evaluated": 64
+    },
+    {
+      "frame": 274,
+      "floor_status": "consistent",
+      "split": {
+        "model": "simple_bin_component_split_v1",
+        "core_radius_pixels": 16.101658371009414,
+        "input_components": 2,
+        "output_components": 5,
+        "splits": [
+          {
+            "source": 2,
+            "children": [
+              {
+                "label": 2,
+                "core_pixels": 11304,
+                "pixels": 24962
+              },
+              {
+                "label": 3,
+                "core_pixels": 6316,
+                "pixels": 19030
+              },
+              {
+                "label": 4,
+                "core_pixels": 743,
+                "pixels": 5874
+              },
+              {
+                "label": 5,
+                "core_pixels": 11122,
+                "pixels": 21990
+              }
+            ]
+          }
+        ]
+      },
+      "original": {
+        "reference_count": 6,
+        "component_count": 2,
+        "matched": []
+      },
+      "with_split": {
+        "reference_count": 6,
+        "component_count": 5,
+        "matched": [
+          {
+            "publisher": 4,
+            "component": 3,
+            "iou": 0.5765
+          },
+          {
+            "publisher": 5,
+            "component": 5,
+            "iou": 0.6105
+          }
+        ]
+      },
+      "first_original": {
+        "component": 2,
+        "publisher": 5,
+        "pixel": [
+          691,
+          450
+        ],
+        "height_mm": 76.24947699586346
+      },
+      "first_after_split": {
+        "component": 5,
+        "publisher": 5,
+        "pixel": [
+          691,
+          450
+        ],
+        "height_mm": 76.24947699586346
+      },
+      "original_eligible": 6,
+      "split_eligible": 3,
+      "split_evaluated": 64
+    }
+  ],
+  "aggregate": {
+    "captures": 2,
+    "consistent": 2,
+    "floor_holds": 0,
+    "split_captures": 2,
+    "publisher_instances": 9,
+    "baseline_matches": 2,
+    "split_matches": 5,
+    "baseline_components": 5,
+    "split_components": 9,
+    "baseline_eligible": 12,
+    "split_eligible": 10,
+    "same_first_pixel": 2,
+    "changed_first_publisher": 0
+  }
+}
