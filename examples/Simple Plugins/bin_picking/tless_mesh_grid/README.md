@@ -82,6 +82,16 @@ original candidate remains visible as green support. Across the same 14
 recorded frames, dev56 recovered four additional matches and retained every
 standard candidate. [Qualification receipt](assets/shifted-height-band/qualification.json).
 
+Open [the recorded native run](shifted_height_band_review.json) to review the
+new six-cell attempt. The **Flyaround** opens on cell 6. Select **Cell 1–6**
+to inspect approaches, placements and the held pick. Five parts were
+placed and released, with a maximum final grid error of **1.130 mm**.
+The remaining part reached **96.4%** of its Cartesian approach preview.
+The app restored collision permissions and jaw opening and held with zero
+arm moves for that cell. The six fresh captures supplied standard candidates.
+The recovery comparison above uses the prior held frame.
+[Native receipt](shifted-height-band-acceptance.json).
+
 ### Six-cell run with ranked fallback
 
 Open [the six-cell review](shifted_alternate_grid_review.json) to inspect

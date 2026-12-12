@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "review",
+      "type": "input.sim_pick_review",
+      "name": "Recorded grid pick with split merged tops",
+      "documentation": "Inspect the observed height-band candidates and ranked approach checks in a stacked T-LESS bin. Choose Cell 1\u20136 to review each archived outcome. Cyan rings mark recovered tops in the before image.",
+      "parameters": {
+        "archive_directory": "assets/shifted-height-band-native/run",
+        "cell": 6
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "outcome",
+        "before",
+        "after",
+        "graphics",
+        "motion",
+        "motion_summary",
+        "approach_lift_review",
+        "approach_lift",
+        "motion_review",
+        "motion_review_image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "motion"
+    },
+    {
+      "id": "summary",
+      "type": "input.file",
+      "name": "Ranked decisions across six cells",
+      "parameters": {
+        "path": "assets/shifted-height-band-native/ranked-grid-summary.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        430,
+        10
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "camera",
+      "type": "input.file",
+      "name": "Independent final camera",
+      "parameters": {
+        "path": "assets/shifted-height-band-native/final-camera.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        430,
+        275
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "readiness",
+      "type": "input.file",
+      "name": "Simulator readiness over time",
+      "parameters": {
+        "path": "assets/shifted-height-band-native/readiness.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        860,
+        10
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": []
+}

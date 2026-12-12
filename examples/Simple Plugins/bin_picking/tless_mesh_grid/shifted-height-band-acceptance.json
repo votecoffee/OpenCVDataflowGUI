@@ -1,0 +1,306 @@
+{
+  "schema": "opencv.bin_picking.height_band_grid/v1",
+  "fixture": "shifted T-LESS part-13 stacks",
+  "package": "0.1.0.dev56",
+  "backend": "0.1.4",
+  "simulation_only": true,
+  "camera_targets_only": true,
+  "workcell_sha256": "26f641ecac7a1faa3a11eb767326ea80f16d318731252f38372205ca7a27f96c",
+  "placed": 5,
+  "complete": false,
+  "cells": [
+    {
+      "cell": 1,
+      "status": "placed",
+      "object_id": "part_04",
+      "capture_id": "a4ecfb2b-2ab6-415d-99f7-9a3622ba0214",
+      "trials": [
+        {
+          "rank": 1,
+          "component": 3,
+          "status": "selected",
+          "object_id": "part_04",
+          "route": "global_rrt"
+        }
+      ],
+      "arm_actions": 6,
+      "post_retiming_checks": 775,
+      "rejected_previews": [],
+      "executed_approaches": 1,
+      "selected_rank": 1,
+      "selected_id": "part_04",
+      "preview_sampled_checks": 44,
+      "grid_error_m": 0.00023071823452514346,
+      "height_band_recovery": {
+        "components": [],
+        "screened_alternates": [],
+        "selected_recovered": false,
+        "peaks_checked": 0
+      }
+    },
+    {
+      "cell": 2,
+      "status": "placed",
+      "object_id": "part_02",
+      "capture_id": "378e57f1-c61b-4e86-a280-ed36c39982fd",
+      "trials": [
+        {
+          "rank": 1,
+          "component": 1,
+          "status": "selected",
+          "object_id": "part_02",
+          "route": "direct_cartesian"
+        }
+      ],
+      "arm_actions": 6,
+      "post_retiming_checks": 569,
+      "rejected_previews": [],
+      "executed_approaches": 1,
+      "selected_rank": 1,
+      "selected_id": "part_02",
+      "preview_sampled_checks": 44,
+      "grid_error_m": 0.0004856648132215346,
+      "height_band_recovery": {
+        "components": [],
+        "screened_alternates": [],
+        "selected_recovered": false,
+        "peaks_checked": 0
+      }
+    },
+    {
+      "cell": 3,
+      "status": "placed",
+      "object_id": "part_06",
+      "capture_id": "9cadee83-f2d0-416e-ba3f-b06b46d4d763",
+      "trials": [
+        {
+          "rank": 1,
+          "component": 3,
+          "status": "selected",
+          "object_id": "part_06",
+          "route": "direct_cartesian"
+        }
+      ],
+      "arm_actions": 6,
+      "post_retiming_checks": 278,
+      "rejected_previews": [],
+      "executed_approaches": 1,
+      "selected_rank": 1,
+      "selected_id": "part_06",
+      "preview_sampled_checks": 44,
+      "grid_error_m": 0.0008679843546715565,
+      "height_band_recovery": {
+        "components": [],
+        "screened_alternates": [],
+        "selected_recovered": false,
+        "peaks_checked": 0
+      }
+    },
+    {
+      "cell": 4,
+      "status": "placed",
+      "object_id": "part_03",
+      "capture_id": "e0bccced-7de7-4972-8572-c13393fbc841",
+      "trials": [
+        {
+          "rank": 1,
+          "component": 4,
+          "status": "selected",
+          "object_id": "part_03",
+          "route": "direct_cartesian"
+        }
+      ],
+      "arm_actions": 6,
+      "post_retiming_checks": 507,
+      "rejected_previews": [],
+      "executed_approaches": 1,
+      "selected_rank": 1,
+      "selected_id": "part_03",
+      "preview_sampled_checks": 43,
+      "grid_error_m": 6.605959385187075e-05,
+      "height_band_recovery": {
+        "components": [],
+        "screened_alternates": [],
+        "selected_recovered": false,
+        "peaks_checked": 0
+      }
+    },
+    {
+      "cell": 5,
+      "status": "placed",
+      "object_id": "part_05",
+      "capture_id": "2a3b6aab-377d-435b-bbb6-7a7c69621f4d",
+      "trials": [
+        {
+          "rank": 1,
+          "component": 1,
+          "status": "rejected",
+          "object_id": "part_01",
+          "route": "direct_cartesian",
+          "code": "approach_incomplete",
+          "reason": "Incomplete Cartesian approach preview: 0.9642857142857143, code 1",
+          "collision_scope_restored": true
+        },
+        {
+          "rank": 2,
+          "component": 2,
+          "status": "selected",
+          "object_id": "part_05",
+          "route": "direct_cartesian"
+        }
+      ],
+      "arm_actions": 6,
+      "post_retiming_checks": 335,
+      "rejected_previews": [
+        {
+          "rank": 1,
+          "object_id": "part_01",
+          "fraction": 0.9642857142857143,
+          "restored_geometry_sha256": "6ab35cf9de9aee4dd45591e777a423edbd76527cb19c5e6fe20ed9022b4aa85a",
+          "observed_opening_m": 0.055942141805313796
+        }
+      ],
+      "executed_approaches": 1,
+      "selected_rank": 2,
+      "selected_id": "part_05",
+      "preview_sampled_checks": 43,
+      "grid_error_m": 0.001129589265417544,
+      "height_band_recovery": {
+        "components": [],
+        "screened_alternates": [],
+        "selected_recovered": false,
+        "peaks_checked": 0
+      }
+    },
+    {
+      "cell": 6,
+      "status": "held",
+      "object_id": null,
+      "capture_id": "bb0967b6-bc54-45c6-ba11-b2e431970d9d",
+      "trials": [
+        {
+          "rank": 1,
+          "component": 1,
+          "status": "rejected",
+          "object_id": "part_01",
+          "route": "direct_cartesian",
+          "code": "approach_incomplete",
+          "reason": "Incomplete Cartesian approach preview: 0.9642857142857143, code 1",
+          "collision_scope_restored": true
+        }
+      ],
+      "arm_actions": 0,
+      "post_retiming_checks": 0,
+      "rejected_previews": [
+        {
+          "rank": 1,
+          "object_id": "part_01",
+          "fraction": 0.9642857142857143,
+          "restored_geometry_sha256": "795ab6fbcdb3dd4b3eaddb8a210da99c18740c1cbe6d5d83929b0c2a9be8547a",
+          "observed_opening_m": 0.055957827135058265
+        }
+      ],
+      "executed_approaches": 0,
+      "reason": "No candidate passed the bounded pregrasp screen",
+      "height_band_recovery": {
+        "components": [],
+        "screened_alternates": [],
+        "selected_recovered": false,
+        "peaks_checked": 0
+      }
+    }
+  ],
+  "arm_actions": 30,
+  "remaining_object_ids": [
+    "part_01"
+  ],
+  "attachment_states": {
+    "part_01": "configured_detached_unobserved",
+    "part_02": "detached",
+    "part_03": "detached",
+    "part_04": "detached",
+    "part_05": "detached",
+    "part_06": "detached"
+  },
+  "moveit_attachments": [],
+  "stationary": true,
+  "natural_fallback_after_incomplete_preview": [
+    5
+  ],
+  "selected_recovered_cells": [],
+  "recovered_placements": [],
+  "execution_sampled_checks": 2464,
+  "preview_sampled_checks": 218,
+  "final_grid_positions": [
+    {
+      "cell": 1,
+      "object_id": "part_04",
+      "final_xyz_m": [
+        0.3498775218191744,
+        0.35980447460806536,
+        0.22299999700014475
+      ],
+      "distance_m": 0.00023071862447259476
+    },
+    {
+      "cell": 2,
+      "object_id": "part_02",
+      "final_xyz_m": [
+        0.4497088034296886,
+        0.36038868294326337,
+        0.22299999553887445
+      ],
+      "distance_m": 0.00048566436246123834
+    },
+    {
+      "cell": 3,
+      "object_id": "part_06",
+      "final_xyz_m": [
+        0.5500726971564358,
+        0.3591350757165919,
+        0.22299999553887423
+      ],
+      "distance_m": 0.0008679740160872908
+    },
+    {
+      "cell": 4,
+      "object_id": "part_03",
+      "final_xyz_m": [
+        0.34993401004781677,
+        0.5000028107892182,
+        0.22299999699829365
+      ],
+      "distance_m": 6.60497867837697e-05
+    },
+    {
+      "cell": 5,
+      "object_id": "part_05",
+      "final_xyz_m": [
+        0.44997428845818077,
+        0.49887070221358015,
+        0.22299999700035958
+      ],
+      "distance_m": 0.0011295904451634159
+    }
+  ],
+  "maximum_final_grid_error_m": 0.0011295904451634159,
+  "held_cell": 6,
+  "readiness": {
+    "status_messages": 12433,
+    "ready_messages": 7055,
+    "camera_ready_messages": 7093,
+    "max_heartbeat_gap_s": 0.11691849999988335,
+    "observed_wall_s": 622.5060295999992
+  },
+  "featured_cell": 6,
+  "source_outcome_sha256": {
+    "cell-01": "41357d132fca12970ed2d11a1fe3d055b9e144c1ab0e03a8d2fcdd735aeed497",
+    "cell-02": "98c6f5acc088f693fb65bd478490d1fa3ae68e0e511a5b01669e771645499b37",
+    "cell-03": "540cf00d885e9ed345963996c30cb19016055422e2f95902d645889acce940da",
+    "cell-04": "58fce3e01f17018fb5ae15b46462f5d919f2fb1700027843d901ab24a6ac72b0",
+    "cell-05": "88ef5d046de2d97bf4504eec83c0bb87c02a620b425549161216f9e8e715b0a5",
+    "cell-06": "1cefac4f27d02bf418bee5dbd3c46f148ecb37e1a346e7f70dd2a68e53c6b8f9"
+  },
+  "native_final_camera_sha256": "668b153dfb5ee521152d1dd73b4cd1ec9938da904912f179c60fea85bfe26cf7",
+  "native_input_graph_sha256": "76162b6e7a4e19c04f49df852cdb4cf7c2e14ec67c85c7b5895b87c1854c743a"
+}
