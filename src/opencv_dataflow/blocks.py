@@ -1073,9 +1073,12 @@ def builtin_registry():
     from .wide_pose import SolveWideAnglePose
     from .wide_stereo import CalibrateWideStereo
     from .white_balance import GrayWorldWhiteBalance
+    from .percentile_white_balance import PercentileWhiteBalance
+    from .learned_white_balance import LearnedWhiteBalance
     from .wechat_qr import ReadWeChatQR
     from .workplane import RectifyWorkplane
     from .xphoto_denoising import DctDenoise
+    from .oil_painting import OilPaintingFilter
     from .bm3d_denoising import Bm3dDenoise
     from .xphoto_inpainting import ExtendedInpaint
     from .yuv_formats import DecodePackedYuv, RawYuvFile
@@ -1168,6 +1171,8 @@ def builtin_registry():
         Undistort,
         ColorBalance,
         GrayWorldWhiteBalance,
+        PercentileWhiteBalance,
+        LearnedWhiteBalance,
         *COLOR_CALIBRATION_BLOCKS,
         LoadColorCorrection,
         SaveColorCorrection,
@@ -1262,6 +1267,7 @@ def builtin_registry():
         MotionHistory,
         DctDenoise,
         Bm3dDenoise,
+        OilPaintingFilter,
         ExtendedInpaint,
         *PHOTO_FILTER_BLOCKS,
         AlignExposures,

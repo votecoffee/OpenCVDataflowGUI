@@ -5597,6 +5597,26 @@ Input `image` — Gray/RGB/BGR/RGBA/BGRA uint8, uint16, int16 or float32/64. Con
 | `working_depth` | `"float64"` | `float64`, `float32` Floating coefficient depth; raw sample units are retained. Native detail always uses int16. |
 | `border` | `"reflect_101"` | `reflect_101`, `reflect_edge`, `replicate` Downsampling border. Upsampling uses OpenCV's required reflect_101. Native detail requires reflect_101 for both. |
 
+## Learned white balance (`cv.learned_white_balance`)
+
+Calibration / Color balance
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — 8- or 16-bit BGR/RGB. Straight alpha is preserved.
+
+Input `mask` — Restrict corrected pixels. The illuminant is estimated from the whole image.
+
+Input `region` — Restrict corrected pixels, intersected with the mask when connected.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `saturation_threshold` | `0.98` | Value must be a finite number between 0 and 1. Reject pixels at or above this fraction of the sensor range. |
+| `range_max` | `0` | Value must be a whole number between 0 and 65535. Largest sensor code. Zero uses 255 or 65535 based on image depth. |
+| `histogram_bins` | `64` | Value must be a whole number between 7 and 256. Number of bins per axis of the three-dimensional color histogram. |
+| `model_path` | `""` | Optional local OpenCV trained YAML model. Empty uses the embedded forest. |
+| `model_sha256` | `""` | Optional SHA-256 pin for the external model. The actual digest is reported. |
+
 ## Load feature covariance (`cv.load_feature_covariance`)
 
 ML / Image feature models
@@ -5953,6 +5973,24 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `outside_selection` | `"zero"` | `zero`, `preserve` Zero unselected samples or retain their raw values. |
 | `preserve_alpha` | `false` | Keep opacity separate and scale it for the output depth. |
 
+## Oil painting texture filter (`cv.oil_painting`)
+
+Image processing / Filters
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — 8-bit gray, RGB or BGR. Straight alpha, when present, is preserved.
+
+Input `mask` — Only nonzero pixels may change. Neighbors outside the mask still contribute.
+
+Input `region` — Limit writes to a region. With a mask, write only to their intersection.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `radius` | `4` | Value must be a whole number between 1 and 127. Neighborhood half-width in pixels. Radius 4 gives a 9 × 9 interior window. |
+| `dynamic_ratio` | `12` | Value must be a whole number between 1 and 127. OpenCV histogram bin divisor. Larger values group more intensities. |
+| `histogram_plane` | `"grayscale"` | `grayscale`, `lab_lightness`, `hsv_hue` Color grouping uses gray intensity, Lab lightness or linear HSV hue. Monochrome always uses intensity. |
+
 ## Overlay result graphics (`cv.overlay_result_graphics`)
 
 Image processing / Compositing
@@ -6071,6 +6109,28 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | `sigma_s` | `60.0` | Value must be a finite number between 0.0001 and 200. Spatial scale in pixels. Larger values smooth across wider neighborhoods. |
 | `sigma_r` | `0.07` | Value must be a finite number between 0.0001 and 1. Relative color tolerance. Larger values smooth across stronger edges. |
 | `shade_factor` | `0.02` | Value must be a finite number between 0 and 0.1. Sketch brightness scaling. |
+
+## Percentile white balance (`cv.percentile_white_balance`)
+
+Calibration / Color balance
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — uint8, uint16 or float32 RGB/BGR. Straight alpha is preserved.
+
+Input `mask` — Select pixels used to fit exact percentiles. The stretch applies to the whole image.
+
+Input `region` — Optional exact-percentile fit region, intersected with the mask if connected.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `method` | `"exact_percentiles"` | `exact_percentiles`, `opencv_histogram` Exact ranks with optional sample selection, or OpenCV SimpleWB histogram fitting on the whole uint8 or float32 image. |
+| `tail_percent` | `2.0` | Value must be a finite number between 0 and 49.99. Percent of samples trimmed independently from each end of each channel. |
+| `range_mode` | `"image_depth"` | `image_depth`, `explicit` Image depth uses 0–255, 0–65535 or 0–1. Choose explicit to use the limits below. |
+| `input_min` | `0.0` | Value must be a finite number between -1e+09 and 1e+09. Minimum sample value used in explicit mode. Lower samples are clipped. |
+| `input_max` | `255.0` | Value must be a finite number between -1e+09 and 1e+09. Maximum sample value used in explicit mode. Higher samples are clipped. |
+| `output_min` | `0.0` | Value must be a finite number between -1e+09 and 1e+09. Lower output limit in explicit mode, in source sample units. |
+| `output_max` | `255.0` | Value must be a finite number between -1e+09 and 1e+09. Upper output limit in explicit mode, in source sample units. |
 
 ## Polar to Cartesian fields (`cv.polar_to_cart`)
 

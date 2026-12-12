@@ -316,6 +316,10 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 [Retina contrast and motion](<../examples/opencv tools/retina_preprocessing/README.md>) Inspect native detail and motion responses to an exposure step and part movement.
 [BM3D denoising](<../examples/opencv tools/bm3d_denoising/README.md>) Compare a noisy step edge, the hard-threshold estimate and the Wiener result.
 [Durand HDR tone mapping](<../examples/opencv tools/durand_tonemap/README.md>) Compare local and global display mapping on three textured bands with known radiance.
+
+[Learned white balance](<../examples/opencv tools/learned_white_balance/README.md>) Compare a pinned embedded model with a neutral reference under three different casts.
+[Oil painting texture smoothing](<../examples/opencv tools/oil_painting/README.md>) Compare native gray-intensity grouping with Gaussian smoothing and verify selected writes on a textured two-color surface.
+[Percentile white balance](<../examples/opencv tools/percentile_white_balance/README.md>) Compare native histogram and exact percentile fits on a cast step chart with clipped tails.
 [PCAFlow and SimpleFlow](<../examples/opencv tools/pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<../examples/opencv tools/sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.
 [Motion saliency](<../examples/opencv tools/motion_saliency/README.md>) Compare native Bin Wang and Retina transient masks during warmup, part motion and exit.

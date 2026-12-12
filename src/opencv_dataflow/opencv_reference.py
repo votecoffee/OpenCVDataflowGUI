@@ -356,6 +356,7 @@ BINDINGS = {
     "cv.in_range": "inRange",
     "cv.dct_denoise": "xphoto.dctDenoising",
     "cv.bm3d_denoise": "xphoto.bm3dDenoising",
+    "cv.oil_painting": "xphoto.oilPainting",
     "cv.tonemap_durand": "xphoto.createTonemapDurand xphoto.TonemapDurand",
     "cv.extended_inpaint": "xphoto.inpaint",
     "cv.inpaint": "inpaint",
@@ -441,6 +442,16 @@ BINDINGS = {
     "inspect.aruco_markers": "aruco.ArucoDetector.detectMarkers",
     "calibration.create_aruco_dictionary": "aruco.extendDictionary aruco.Dictionary.getMarkerBits",
     "inspect.gmsd_quality": "quality.QualityGMSD_compute",
+    "cv.learned_white_balance": (
+        "xphoto.createLearningBasedWB xphoto.LearningBasedWB.setHistBinNum "
+        "xphoto.LearningBasedWB.setRangeMaxVal xphoto.LearningBasedWB.setSaturationThreshold "
+        "xphoto.LearningBasedWB.extractSimpleFeatures xphoto.WhiteBalancer.balanceWhite"
+    ),
+    "cv.percentile_white_balance": (
+        "xphoto.createSimpleWB xphoto.SimpleWB.setP xphoto.SimpleWB.setInputMin "
+        "xphoto.SimpleWB.setInputMax xphoto.SimpleWB.setOutputMin xphoto.SimpleWB.setOutputMax "
+        "xphoto.WhiteBalancer.balanceWhite"
+    ),
     "cv.gray_world_white_balance": (
         "xphoto.createGrayworldWB xphoto.GrayworldWB.setSaturationThreshold "
         "xphoto.WhiteBalancer.balanceWhite xphoto.applyChannelGains"
