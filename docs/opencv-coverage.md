@@ -336,6 +336,9 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 [Synthetic background sequences](<../examples/opencv tools/synthetic_background_sequence/README.md>) Replay 24 ticketed frames and compare thresholded foreground against exact native masks.
 [Robust correspondence interpolation](<../examples/opencv tools/ric_correspondences/README.md>) Recover a known motion seam from noisy correspondences and mask unsupported pixels before warping.
 [Variance-adaptive edge smoothing](<../examples/opencv tools/variance_smoothing/README.md>) Measure flat-area noise and step contrast against a clean reference and a Gaussian comparison.
+[Edge Drawing paths and primitives](<../examples/opencv tools/edge_drawing/README.md>) Trace ordered paths, filter lines by geometry and inspect circle and ellipse fits on a known plate.
+[Tree-based Morse region repeatability](<../examples/opencv tools/tbmr_repeatability/README.md>) Compare TBMR and MSER centers and size ratios on a nested region target resized by 1.5×.
+[Classical multi-frame super-resolution](<../examples/custom tools/multi_frame_super_resolution/README.md>) Reconstruct a 2× image from five shifted observations and measure error against bicubic and known truth.
 [Tesseract OCR on printed labels](<../examples/Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<../examples/opencv tools/pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<../examples/opencv tools/sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.

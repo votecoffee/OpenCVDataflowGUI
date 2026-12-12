@@ -86,6 +86,8 @@ BINDINGS = {
         "detail.Timelapser.initialize detail.Timelapser.process detail.Timelapser.getDst"
     ),
     "inspect.evaluate_features": "perspectiveTransform BFMatcher.knnMatch",
+    "inspect.evaluate_keypoints": "perspectiveTransform",
+    "sequence.multi_frame_super_resolution": "phaseCorrelate findTransformECC resize",
     "inspect.read_qr_append": (
         "QRCodeDetector QRCodeDetectorAruco GraphicalCodeDetector.detectMulti "
         "GraphicalCodeDetector.decodeBytes"
@@ -504,6 +506,7 @@ BINDINGS = {
     "inspect.homography": "findHomography",
     "inspect.filter_matches_gms": "xfeatures2d.matchGMS",
     "inspect.find_ellipses": "ximgproc.findEllipses",
+    "inspect.tbmr": "xfeatures2d.TBMR_create xfeatures2d.TBMR.detect",
     "inspect.edge_boxes": "ximgproc.createEdgeBoxes ximgproc.EdgeBoxes.getBoundingBoxes",
     "inspect.fast_hough_lines": "ximgproc.FastHoughTransform ximgproc.HoughPoint2Line",
     "inspect.harris_laplace": (
@@ -528,6 +531,12 @@ BINDINGS = {
         "line_descriptor.BinaryDescriptorMatcher.match line_descriptor.BinaryDescriptorMatcher.knnMatch"
     ),
     "inspect.line_segments": "createLineSegmentDetector LineSegmentDetector.detect",
+    "inspect.edge_drawing": (
+        "ximgproc.createEdgeDrawing ximgproc.EdgeDrawing.detectEdges "
+        "ximgproc.EdgeDrawing.getSegments ximgproc.EdgeDrawing.getSegmentIndicesOfLines "
+        "ximgproc.EdgeDrawing.getEdgeImage ximgproc.EdgeDrawing.getGradientImage "
+        "ximgproc.EdgeDrawing.detectLines ximgproc.EdgeDrawing.detectEllipses"
+    ),
     "inspect.match_descriptor_radius": "DescriptorMatcher.radiusMatch",
     "inspect.match_template": "matchTemplate",
     "inspect.mser": "MSER_create MSER.detectRegions",

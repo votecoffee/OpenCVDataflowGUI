@@ -745,6 +745,7 @@ def builtin_registry():
         SaveFeatureCovariance,
     )
     from .feature_evaluation import EvaluateImageFeatures
+    from .keypoint_evaluation import EvaluateKeypointRepeatability
     from .features import FEATURE_BLOCKS
     from .fiducial_targets import GenerateFiducialTarget
     from .fisheye_calibration import FisheyeCalibration
@@ -914,6 +915,7 @@ def builtin_registry():
         register_simple_providers,
     )
     from .fast_lines import FastLineSegments
+    from .edge_drawing import EdgeDrawingPrimitives
     from .point_set_lines import HoughPointSetLines
     from .polar_image import PolarImageWarp
     from .projection_matrix import InspectProjectionMatrix
@@ -975,6 +977,7 @@ def builtin_registry():
     from .line_descriptors import LineDescriptors, MatchLineDescriptors
     from .grid_motion import GridMotionFilter
     from .harris_laplace import HarrisLaplaceInterestPoints
+    from .tbmr import TreeMorseRegions
     from .hausdorff_distance import HausdorffContourDistance
     from .shape_context import ShapeContextDistance
     from .peilin_normalization import PeiLinNormalization
@@ -1046,6 +1049,7 @@ def builtin_registry():
     from .structure_tensor import StructureTensor
     from .subpixel_crop import CropSubpixel
     from .super_resolution import SuperResolution
+    from .multi_frame_super_resolution import MultiFrameSuperResolution
     from .superpixels import SuperpixelsLSC, SuperpixelsSEEDS, SuperpixelsSLIC
     from .superpoint_features import SuperPointONNXFeatures
     from .svm_blocks import SVM_BLOCKS
@@ -1275,6 +1279,7 @@ def builtin_registry():
         MatchLineDescriptors,
         GridMotionFilter,
         HarrisLaplaceInterestPoints,
+        TreeMorseRegions,
         ShapeContextDistance,
         HausdorffContourDistance,
         RegisterThinPlateSpline,
@@ -1338,6 +1343,7 @@ def builtin_registry():
         SimpleBlobDetection,
         HoughPointSetLines,
         FastLineSegments,
+        EdgeDrawingPrimitives,
         HoughPolarLines,
         *CONTOUR_ANALYSIS_BLOCKS,
         FindRectangles,
@@ -1483,6 +1489,7 @@ def builtin_registry():
         LoadFeatureCovariance,
         SaveFeatureCovariance,
         EvaluateImageFeatures,
+        EvaluateKeypointRepeatability,
         SolveLinearSystem,
         SolveLinearProgram,
         SolvePolynomialRoots,
@@ -1512,6 +1519,7 @@ def builtin_registry():
         RecognizeTextBatch,
         RecognizeConstrainedText,
         SuperResolution,
+        MultiFrameSuperResolution,
         MultiScaleSuperResolution,
         RestoreImage,
         MonocularDepth,

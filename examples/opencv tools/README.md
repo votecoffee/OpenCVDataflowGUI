@@ -110,6 +110,8 @@ and four passes on a textured plate with a cutout.
 [Synthetic background sequences](<synthetic_background_sequence/README.md>) Replay 24 ticketed frames and compare thresholded foreground against exact native masks.
 [Robust correspondence interpolation](<ric_correspondences/README.md>) Recover a known motion seam from noisy correspondences and mask unsupported pixels before warping.
 [Variance-adaptive edge smoothing](<variance_smoothing/README.md>) Measure flat-area noise and step contrast against a clean reference and a Gaussian comparison.
+[Edge Drawing paths and primitives](<edge_drawing/README.md>) Trace ordered paths, filter lines by geometry and inspect circle and ellipse fits on a known plate.
+[Tree-based Morse region repeatability](<tbmr_repeatability/README.md>) Compare TBMR and MSER centers and size ratios on a nested region target resized by 1.5×.
 [Tesseract OCR on printed labels](<../Optional packages/Tesseract/README.md>) Read six words from three detected labels and report confidence and source-image boxes.
 [PCAFlow and SimpleFlow](<pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
 [Sparse-to-dense optical flow](<sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.

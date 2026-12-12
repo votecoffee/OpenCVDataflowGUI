@@ -171,7 +171,9 @@ IMPLEMENTATION_MODULES = {
         "anisotropic_diffusion fast_bilateral_solver fast_lines peilin_normalization "
         "local_threshold region_proposals ridge_response superpixels weighted_median"
     ),
-    "xfeatures2d": "compact_descriptors daisy_descriptor grid_motion harris_laplace texture_descriptors",
+    "xfeatures2d": (
+        "compact_descriptors daisy_descriptor grid_motion harris_laplace tbmr texture_descriptors"
+    ),
     "shape": "shape_context hausdorff_distance thin_plate_spline",
     "saliency": "static_saliency motion_saliency",
     "bioinspired": "retina_preprocessing",
@@ -244,6 +246,7 @@ BLOCK_MODULES = {
         "cv.deriche_gradient inspect.find_ellipses inspect.fast_hough_lines "
         "cv.structured_edges inspect.edge_boxes cv.edge_aware_flow cv.ric_flow "
         "cv.variance_adaptive_smoothing "
+        "inspect.edge_drawing "
         "cv.joint_bilateral_filter cv.rolling_guidance_filter "
         "inspect.thin_mask 3d.smooth_depth"
     ),
@@ -377,6 +380,11 @@ _NATIVE_NAMES = {
     "input.chromatic_calibration": ("loadChromaticAberrationParams", "lens calibration"),
     "inspect.components": ("connectedComponents", "connectedComponentsWithStats"),
     "inspect.line_segments": ("HoughLinesP", "createLineSegmentDetector"),
+    "inspect.edge_drawing": ("createEdgeDrawing", "EDLines", "EDCircles", "EDPF", "ColorED"),
+    "inspect.tbmr": ("TBMR_create", "component tree", "Morse regions"),
+    "sequence.multi_frame_super_resolution": (
+        "burst reconstruction", "subpixel alignment", "classical super resolution",
+    ),
     "inspect.fit_shape": ("fitEllipse", "fitLine", "minEnclosingCircle"),
     "inspect.bounding_rotated_rectangle": ("minAreaRect",),
     "inspect.match_template": ("matchTemplate",),

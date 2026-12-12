@@ -390,6 +390,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Synthetic background sequences](<opencv tools/synthetic_background_sequence/README.md>) | Replay 24 ticketed frames and compare thresholded foreground against exact native masks. |
 | [Robust correspondence interpolation](<opencv tools/ric_correspondences/README.md>) | Recover a known motion seam from noisy correspondences and mask unsupported pixels before warping. |
 | [Variance-adaptive edge smoothing](<opencv tools/variance_smoothing/README.md>) | Measure flat-area noise and step contrast against a clean reference and a Gaussian comparison. |
+| [Edge Drawing paths and primitives](<opencv tools/edge_drawing/README.md>) | Trace ordered paths, filter lines by geometry and inspect circle and ellipse fits on a known plate. |
+| [Tree-based Morse region repeatability](<opencv tools/tbmr_repeatability/README.md>) | Compare TBMR and MSER centers and size ratios on a nested region target resized by 1.5×. |
 | [PCAFlow and SimpleFlow](<opencv tools/pca_simple_flow/README.md>) | Compare pixel displacement and round-trip agreement on a known image translation. |
 | [Sparse-to-dense optical flow](<opencv tools/sparse_to_dense_flow/README.md>) | Compare grid spacing and smoothing at a known boundary between opposing motions. |
 | [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |
@@ -662,6 +664,7 @@ Project-defined inspection algorithms, region/metrology tools and integrations w
 | [Trained patterns and oriented edges](<custom tools/trained_patterns/README.md>) | Train geometric and ORB references, match them in a synthetic scene, and measure oriented edges. |
 | [Wiener deblur](<custom tools/wiener_deblur/README.md>) | Recover detail after a known Gaussian blur and measure the change in RMSE. |
 | [Motion blur estimation](<custom tools/motion_blur_estimation/README.md>) | Infer a conditional line PSF, validate on separate tiles and restore only accepted cases. |
+| [Classical multi-frame super-resolution](<custom tools/multi_frame_super_resolution/README.md>) | Reconstruct a 2× image from five shifted observations and measure error against bicubic and known truth. |
 
 ## Control flow tools
 

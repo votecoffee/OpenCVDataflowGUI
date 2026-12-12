@@ -7740,6 +7740,7 @@ Inputs: `item_1` (any, optional), `item_2` (any, optional), `item_3` (any, optio
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `size` | `3` |  |
+| `stride` | `0` | Value must be a whole number between 0 and 64. Entries removed after emitting a batch. Zero removes the full batch. One produces a rolling window from a serial input. |
 | `distinct_sources` | `false` |  |
 | `max_pending` | `64` |  |
 | `max_bytes_mb` | `128.0` |  |
@@ -10187,6 +10188,38 @@ Input `region` — Keep only proposals centered inside this region and any wired
 | `angle_units` | `"auto"` | `auto`, `radians`, `degrees` Auto reads the orientation payload, or uses radians for an untagged map. |
 | `preview_count` | `12` | Value must be a whole number between 0 and 100. Draw only this many top-ranked proposals. Zero hides the boxes. |
 
+## Edge Drawing (`inspect.edge_drawing`)
+
+Inspection / Features
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Grayscale mode converts to 8-bit. Color mode accepts an 8-bit color image.
+
+Input `mask` — Restrict output maps by pixel, paths by overlap, lines by both endpoints and round fits by center.
+
+Input `region` — Intersect the output selection with the optional mask. Native fitting uses the full source.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `input_mode` | `"grayscale"` | `grayscale`, `color` Grayscale ED or native color ED. Color uses a Di Zenzo gradient on color channels. |
+| `gradient` | `"prewitt"` | `prewitt`, `sobel`, `scharr`, `lsd` Native derivative operator for grayscale ED. |
+| `gradient_threshold` | `20` | Value must be a whole number between 1 and 4095. Minimum gradient to follow when computing edge paths. |
+| `anchor_threshold` | `0` | Value must be a whole number between 0 and 4095. Required gradient difference between an anchor and nearby pixels. |
+| `scan_interval` | `1` | Value must be a whole number between 1 and 128. Spacing of candidate anchor scans in pixels. |
+| `minimum_path_length` | `10` | Value must be a whole number between 3 and 8192. Shortest candidate path admitted before native validation. |
+| `sigma` | `1.0` | Value must be a finite number between 0 and 12. Native smoothing sigma. In grayscale mode, values below 1 skip initial smoothing. |
+| `sum_gradient` | `true` | Grayscale gradient sums absolute derivatives when enabled. |
+| `parameter_free` | `false` | Run the grayscale native parameter-free segment validation stage. |
+| `validate_nfa` | `true` | Use native false-alarm validation for grayscale lines and fitted round shapes. |
+| `minimum_line_length` | `-1` | -1 uses native automatic length. Otherwise enter 9..8192 pixels. |
+| `line_join_distance` | `6.0` | Value must be a finite number between 0 and 128. Maximum endpoint gap when joining candidate straight lines. |
+| `line_fit_error` | `1.0` | Value must be a finite number between 0.0001 and 32. Maximum native error in an initial line fit in pixels. |
+| `maximum_line_error` | `1.3` | Value must be a finite number between 0.0001 and 32. Maximum error when merging collinear candidates in pixels. |
+| `fit_lines` | `true` | Fit lines and link them to native edge segment IDs. |
+| `fit_round` | `true` | Fit circles and ellipses using the native edge paths. |
+| `timeout_seconds` | `30.0` | Value must be a finite number between 0.1 and 120. Maximum wait for the isolated native worker. |
+
 ## Estimate linear motion blur (`inspect.estimate_motion_blur`)
 
 Image processing / Restoration
@@ -10258,6 +10291,25 @@ Input `matches` — Indexed paired match record; descriptor distance is used as 
 | `preview_width` | `1200` | Value must be a whole number between 128 and 2048. Maximum side-by-side diagnostic width; output has its own grid. |
 | `preview_height` | `600` | Value must be a whole number between 128 and 1024. Maximum diagnostic height; images scale together. |
 | `maximum_graphic_matches` | `200` | Value must be a whole number between 0 and 2000. Draw at most this many accepted candidates, best rank first. |
+
+## Evaluate keypoint repeatability (`inspect.evaluate_keypoints`)
+
+Inspection / Feature evaluation
+
+Inputs: `query_image` (image), `train_image` (image), `query` (data), `train` (data), `transform` (data, optional), `query_mask` (image, optional), `train_mask` (image, optional).
+
+Input `query` — Built-in keypoint list record or MSER region record for the query image.
+
+Input `train` — Corresponding detector record from the train image.
+
+Input `transform` — Independent query-to-train transform used as ground truth.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `reference_transform` | `[[1, 0, 0], [0, 1, 0], [0, 0, 1]]` | Known query-to-train homography. A wired transform overrides it. |
+| `tolerance` | `2.0` | Value must be a finite number between 1e-06 and 1024. Maximum center error in target pixels for one-to-one geometry matches. |
+| `minimum_pairs` | `1` | Value must be a whole number between 1 and 4096. Minimum one-to-one correspondence count to pass. |
+| `minimum_repeatability` | `0.0` | Value must be a finite number between 0 and 1. Minimum pairs divided by the smaller eligible population. |
 
 ## FAST corners (`inspect.fast`)
 
@@ -12261,6 +12313,27 @@ Input `region` — Optional circle, rectangle or polygon intersected with the ma
 | `glyph_step` | `16` | Value must be a whole number between 1 and 256. Spacing of direction marks in input pixels; graphics only. |
 | `glyph_length` | `12.0` | Value must be a finite number between 1 and 256. Full length of each unsigned direction mark in input pixels. |
 | `max_glyphs` | `1000` | Value must be a whole number between 1 and 2000. Bounded, evenly subsampled marks across the selected sampling grid. |
+
+## Tree-based Morse regions (TBMR) (`inspect.tbmr`)
+
+Inspection / Features
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Grayscale or color converted to 8-bit monochrome for detection.
+
+Input `mask` — Select mapped keypoint centers on the source pixel grid.
+
+Input `region` — Intersect the mask with this source-grid region.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `min_area` | `60` | Value must be a whole number between 0 and 1.04858e+06. Native component-tree minimum area in each detector raster's pixels. |
+| `max_area_relative` | `0.01` | Value must be a finite number between 1e-06 and 1. Native maximum area as a fraction of each detector raster. |
+| `scale_factor` | `1.25` | Value must be a finite number between 1.01 and 4. Factor between successive pyramid levels. |
+| `n_scales` | `-1` | -1 selects the native default of one level. Request 1–8 independent levels. |
+| `max_keypoints` | `2000` | Value must be a whole number between 1 and 4096. Retain up to this many selected keypoints, in level then native order. |
+| `preview_count` | `100` | Value must be a whole number between 0 and 512. Draw this many measured major-axis vectors. Zero hides drawings. |
 
 ## TEBLID descriptors (`inspect.teblid_descriptor`)
 
@@ -16433,6 +16506,38 @@ Input `stream` — Optional stream ID to maintain separate models for different 
 | `neighborhood_spatial` | `15.0` | Value must be a finite number between 1 and 256. Neighborhood spatial constant in Retina transient mode. |
 | `context_temporal` | `1.0` | Value must be a finite number between 0.01 and 32. Wide-area context temporal constant in Retina transient mode. |
 | `context_spatial` | `75.0` | Value must be a finite number between 1 and 256. Wide-area context spatial constant in Retina transient mode. |
+
+## Multi-frame super-resolution (`sequence.multi_frame_super_resolution`)
+
+Sequence / Temporal processing
+
+Inputs: `frames` (any), `mask` (image, optional), `region` (data, optional), `shifts` (data, optional).
+
+Input `frames` — Ordered batch of raw same-grid observations. Frame motion is modeled as translation.
+
+Input `mask` — Limit reconstructed writes in the anchor raster. Full observations supply the estimate.
+
+Input `region` — Intersect the write mask with a region on the anchor raster.
+
+Input `shifts` — Override configured offsets in Provided mode. One pair per batch item.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `scale` | `2` | Value must be a whole number between 2 and 4. Integer high-resolution samples per source pixel. |
+| `target_index` | `-1` | Value must be a whole number between -1 and 63. Zero-based reference frame. −1 selects the earlier middle. |
+| `temporal_window` | `5` | Value must be a positive odd integer between 3 and 15. Odd number of observations centered on the target. |
+| `alignment` | `"estimate"` | `estimate`, `provided` Estimate translations with phase correlation and ECC, or use known offsets. |
+| `shifts` | `[]` | For provided alignment, ordered [dx, dy] offsets from anchor to each raw frame, in source pixels. |
+| `maximum_shift` | `4.0` | Value must be a finite number between 0.01 and 64. Reject observations with a translation component above this limit in source pixels. |
+| `minimum_phase_response` | `0.2` | Value must be a finite number between 0 and 1. Reject weak phase correlation before refinement. |
+| `minimum_ecc` | `0.8` | Value must be a finite number between 0 and 1. Reject low correlation after translation refinement. |
+| `minimum_frames` | `3` | Value must be a whole number between 2 and 15. Required accepted frames overall and required per reconstructed pixel. |
+| `minimum_phase_bins` | `2` | Value must be a whole number between 2 and 16. Require distinct rounded subpixel phases on the output sampling grid. |
+| `iterations` | `90` | Value must be a whole number between 1 and 240. Number of projected backprojection steps. |
+| `residual_limit` | `0.12` | Value must be a finite number between 0.001 and 1. Huber transition for observation residuals, in normalized intensity units. |
+| `regularization` | `0.003` | Value must be a finite number between 0 and 0.1. Strength of the neighboring-pixel Huber penalty. Zero disables it. |
+| `edge_threshold` | `0.06` | Value must be a finite number between 0.001 and 1. Huber transition for neighboring-pixel differences. |
+| `baseline_interpolation` | `"cubic"` | `linear`, `cubic`, `lanczos4` Resize the anchor for initialization and pixels outside reconstruction support. |
 
 ## PCAFlow optical flow (`sequence.pcaflow`)
 
