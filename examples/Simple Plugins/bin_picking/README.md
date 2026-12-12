@@ -10,6 +10,9 @@ The [three-mode WISDOM comparisons](wisdom_clutter/README.md#find-a-high-contact
 show how the proposal budget affects the first pick and eligible alternatives.
 The [floor-check pair](wisdom_clutter/README.md#check-the-floor-before-proposing-a-pick)
 shows a normal pick and a hold on incompatible measured depth.
+The bundled dev63 planner accelerates suction proposal preparation.
+The existing WISDOM examples retain their reported contacts, floor holds,
+camera overlays and Flyaround point clouds.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the
