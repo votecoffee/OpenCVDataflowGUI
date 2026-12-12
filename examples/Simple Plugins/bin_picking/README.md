@@ -6,6 +6,8 @@ first-ranked cup, green the eligible alternatives, red the rejected contacts,
 amber unknown evidence and magenta observed sweep collisions. Use the
 packed-bin examples to see changes across recaptures, WISDOM to inspect an
 obstructed target and NIST to compare suction tooling on real metal parts.
+The [three-mode WISDOM comparisons](wisdom_clutter/README.md#find-a-high-contact-and-evaluate-more-parts)
+show how the proposal budget affects the first pick and eligible alternatives.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the

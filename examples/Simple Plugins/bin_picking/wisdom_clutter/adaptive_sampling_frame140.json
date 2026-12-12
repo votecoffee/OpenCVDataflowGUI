@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Original first-return depth",
+      "parameters": {
+        "path": "assets/sampling/frame140_depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        12
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Recorded color",
+      "parameters": {
+        "path": "assets/sampling/frame140_color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        238
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "labels",
+      "type": "input.file",
+      "name": "Publisher instance mask",
+      "parameters": {
+        "path": "assets/sampling/frame140_labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        464
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "height_cells",
+      "type": "3d.simple_bin_picking",
+      "name": "Highest XY cells",
+      "documentation": "Compare the evaluated and eligible instances under the shared 64-proposal budget. Inspect the camera overlay and Flyaround after Run once.",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+        "render_graphics": true,
+        "ranking": "height",
+        "sampling": "height_cells"
+      },
+      "position": [
+        402,
+        175
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "per_instance",
+      "type": "3d.simple_bin_picking",
+      "name": "Per-instance sampling",
+      "documentation": "Compare the evaluated and eligible instances under the shared 64-proposal budget. Inspect the camera overlay and Flyaround after Run once.",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+        "render_graphics": true,
+        "ranking": "height",
+        "sampling": "per_instance"
+      },
+      "position": [
+        782,
+        175
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "height_then_instances",
+      "type": "3d.simple_bin_picking",
+      "name": "Height then instances",
+      "documentation": "Compare the evaluated and eligible instances under the shared 64-proposal budget. Inspect the camera overlay and Flyaround after Run once.",
+      "parameters": {
+        "recipe_path": "assets/sampling/sampling64.sbp",
+        "sha256": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
+        "render_graphics": true,
+        "ranking": "height",
+        "sampling": "height_then_instances"
+      },
+      "position": [
+        1162,
+        175
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "instances",
+        "image"
+      ],
+      "exposed_outputs": [
+        "picks",
+        "candidates",
+        "report",
+        "count",
+        "tcp",
+        "pregrasp",
+        "graphics",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "comparison",
+      "type": "input.file",
+      "name": "Recorded per-part comparison",
+      "parameters": {
+        "path": "assets/sampling/frame140_adaptive_assessment.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        402,
+        525
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "height_cells",
+      "input": "depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "height_cells",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "height_cells",
+      "input": "instances"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "per_instance",
+      "input": "depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "per_instance",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "per_instance",
+      "input": "instances"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "height_then_instances",
+      "input": "depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "height_then_instances",
+      "input": "image"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "height_then_instances",
+      "input": "instances"
+    }
+  ]
+}

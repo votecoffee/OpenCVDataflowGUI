@@ -50,3 +50,24 @@ and **11**. A sixth test frame failed the fixed floor-calibration check.
 See the [study receipt](sampling-study.json) and the [publisher input hashes](sampling-source-identity.json).
 
 [Evidence and input hashes](evidence.json) · [Dataset attribution](ATTRIBUTION.md)
+
+## Find a high contact and evaluate more parts
+
+These live graphs run all three sampling modes on the same measurements.
+**Height then instances** probes the highest cells in batches of four.
+After finding an eligible contact, it uses the remaining proposals on the
+least-evaluated instance labels. Open **Recorded per-part comparison**
+for the labeled camera overlays, or inspect **graphics** on any picker
+for the native Flyaround.
+
+| Capture | Expected outcome |
+| --- | --- |
+| [Frame 140](adaptive_sampling_frame140.json) · [Comparison](assets/sampling/frame140_adaptive_assessment.png) | With 32 height probes and 32 per-instance probes, keep the first contact on instance 1 and find eligible contacts on instances 2 and 3. |
+| [Frame 300](adaptive_sampling_frame300.json) · [Comparison](assets/sampling/frame300_adaptive_assessment.png) | With four height probes and 60 per-instance probes, keep instance 5 ranked first and find eligible contacts on instances 1 and 3. |
+
+In five calibrated captures, the new mode kept the exact first contact
+from height-cell sampling at both measured budgets. At 64 proposals it
+found eligible contacts on 10 labeled parts in total. Per-instance sampling
+and height cells found contacts on 9 and 5, respectively. These are
+offline geometric and clearance results against recorded depth.
+[Study receipt](height-then-instances-study.json) · [File hashes](adaptive-sampling-sha256.json)

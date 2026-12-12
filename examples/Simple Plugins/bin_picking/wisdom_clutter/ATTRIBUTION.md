@@ -21,7 +21,7 @@ inputs. See `evidence.json` for the capture, member paths, original SHA-256
 values, and taught floor and bounds.
 
 The sampling comparison adds publisher test frames 140 and 300 with
-the same depth conversion. Both panels use the publisher's visible
+the same depth conversion. The two-mode and three-mode comparisons use the publisher's visible
 instance IDs. Candidate markers, instance outlines and assessment tables
 are derived. `sampling-source-identity.json` lists the benchmark cohort
 and the checked original member hashes.
