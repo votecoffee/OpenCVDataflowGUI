@@ -1,0 +1,17 @@
+{
+  "assets/frame113.sbp": "b773af5df9ef6183f15e198221780776e3d438b3c249071a07af8fe06e5797d8",
+  "assets/frame113_color.png": "d895a3489e3f6055c957a430794fe74fd82fad75d5285da67aaa1f4d06f016cf",
+  "assets/frame113_depth.png": "747689ce099b797752648b4df595cbd3e9a48adf2c318d7a5abcca73a37af60e",
+  "assets/frame113_labels.png": "c3cfa449c8a202853df6c1a48007a6e9bc509e6dc3f75a72cf70045a9dd4767a",
+  "assets/frame113_target8.png": "43360f467d3eb3641d28549703f5a6499b5e1e836677e09ab8f87df315626373",
+  "assets/stack.sbp": "3113b69466854220b10a7a4fea58635161be8c29fa8611438c8480113b7974c6",
+  "assets/stack_after.png": "23d3380b4512352dbfa378bafaa0010c24e2742a3b465e35e27aba8da8765c00",
+  "assets/stack_before.png": "d35c4e70864099f7648e2af9e7f2ea74887738b998e19342ef892912a808086e",
+  "assets/stack_comparison.png": "2f47558934e996654ae9eb819264e9a58742e820055cf61a2b2fc74e8453842e",
+  "assets/stack_labels.png": "aa7b1f510e459114f6f7258a1da49931d8c4c6873299d0c6208551b3532fc446",
+  "assets/wisdom_obstructed.png": "a6cb7179547e50d125110074933fdb82f6b9e000f3f287911349f53975b4538e",
+  "assets/wisdom_retained_height.png": "f43013b424e3b345a04b5ee3ccf87c98ad8902904db2d71191d96cb2f979ccb9",
+  "expose_lower_part.json": "4777ab9725b0562603a1545f0fa15918134ddd7df9e57691a3b149274e116b37",
+  "footprint-study.json": "a0501ec2ad1a705843b803ce3972a79bb7ac468bce3000e7217efdeb2499cad1",
+  "wisdom_selected_or_held.json": "15d0d50c28623114661bc70132eea6e9028ab8df9b265fa506f9366da99f2fed"
+}

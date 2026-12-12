@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect which measured footprint is selected in a real WISDOM tote when any instance or only instance 8 is allowed.",
+    "purpose": "See retained height on a repeated frame and verify that an obstructed instance produces no comparison target."
+  },
+  "blocks": [
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Measured depth reused for both reads",
+      "parameters": {
+        "path": "assets/frame113_depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Registered camera color",
+      "parameters": {
+        "path": "assets/frame113_color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        140
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "labels",
+      "type": "input.file",
+      "name": "All publisher instance labels",
+      "parameters": {
+        "path": "assets/frame113_labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        280
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "blocked",
+      "type": "input.file",
+      "name": "Allow only obstructed instance 8",
+      "parameters": {
+        "path": "assets/frame113_target8.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        420
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "unchanged_pick",
+      "type": "3d.simple_bin_picking",
+      "name": "Find eligible labeled contact",
+      "parameters": {
+        "recipe_path": "assets/frame113.sbp",
+        "sha256": "b773af5df9ef6183f15e198221780776e3d438b3c249071a07af8fe06e5797d8",
+        "render_graphics": true,
+        "review_instances": false,
+        "ranking": "height",
+        "sampling": "height_cells",
+        "instance_seed_order": "height",
+        "prefer_distinct_instances": false,
+        "first_pass_candidates": 0,
+        "first_pass_min_instances": 0,
+        "recheck_fallback": false,
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 100,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 0
+      },
+      "position": [
+        360,
+        0
+      ],
+      "exposed_inputs": [
+        "depth",
+        "instances",
+        "image"
+      ],
+      "exposed_outputs": [
+        "count",
+        "report",
+        "target_mask",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "unchanged",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Check the selected footprint",
+      "parameters": {
+        "recipe_path": "assets/frame113.sbp",
+        "sha256": "b773af5df9ef6183f15e198221780776e3d438b3c249071a07af8fe06e5797d8",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        730,
+        0
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "target_mask",
+        "pick_report",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "obstructed_pick",
+      "type": "3d.simple_bin_picking",
+      "name": "Find eligible labeled contact",
+      "parameters": {
+        "recipe_path": "assets/frame113.sbp",
+        "sha256": "b773af5df9ef6183f15e198221780776e3d438b3c249071a07af8fe06e5797d8",
+        "render_graphics": true,
+        "review_instances": false,
+        "ranking": "height",
+        "sampling": "height_cells",
+        "instance_seed_order": "height",
+        "prefer_distinct_instances": false,
+        "first_pass_candidates": 0,
+        "first_pass_min_instances": 0,
+        "recheck_fallback": false,
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 100,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 0
+      },
+      "position": [
+        360,
+        280
+      ],
+      "exposed_inputs": [
+        "depth",
+        "instances",
+        "image"
+      ],
+      "exposed_outputs": [
+        "count",
+        "report",
+        "target_mask",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "obstructed",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Check the selected footprint",
+      "parameters": {
+        "recipe_path": "assets/frame113.sbp",
+        "sha256": "b773af5df9ef6183f15e198221780776e3d438b3c249071a07af8fe06e5797d8",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        730,
+        280
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "target_mask",
+        "pick_report",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "unchanged_pick",
+      "input": "depth"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "unchanged_pick",
+      "input": "instances"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "unchanged",
+      "input": "before_depth"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "unchanged",
+      "input": "after_depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "unchanged_pick",
+      "input": "image"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "unchanged",
+      "input": "after_image"
+    },
+    {
+      "source": "unchanged_pick",
+      "output": "target_mask",
+      "target": "unchanged",
+      "input": "target_mask"
+    },
+    {
+      "source": "unchanged_pick",
+      "output": "report",
+      "target": "unchanged",
+      "input": "pick_report"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "obstructed_pick",
+      "input": "depth"
+    },
+    {
+      "source": "blocked",
+      "output": "image",
+      "target": "obstructed_pick",
+      "input": "instances"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "obstructed",
+      "input": "before_depth"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "obstructed",
+      "input": "after_depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "obstructed_pick",
+      "input": "image"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "obstructed",
+      "input": "after_image"
+    },
+    {
+      "source": "obstructed_pick",
+      "output": "target_mask",
+      "target": "obstructed",
+      "input": "target_mask"
+    },
+    {
+      "source": "obstructed_pick",
+      "output": "report",
+      "target": "obstructed",
+      "input": "pick_report"
+    }
+  ]
+}

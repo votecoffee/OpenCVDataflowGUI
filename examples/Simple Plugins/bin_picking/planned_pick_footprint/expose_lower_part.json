@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Inspect a generated overhead depth pair with a stacked part beside a stationary part.",
+    "purpose": "Use the first-ranked pick's measured footprint to verify a lower return while occupancy still sees parts."
+  },
+  "blocks": [
+    {
+      "id": "before",
+      "type": "input.file",
+      "name": "Depth of stacked and adjacent parts",
+      "parameters": {
+        "path": "assets/stack_before.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "after",
+      "type": "input.file",
+      "name": "Depth with the lower part exposed",
+      "parameters": {
+        "path": "assets/stack_after.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        280
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "labels",
+      "type": "input.file",
+      "name": "Visible before-capture part labels",
+      "parameters": {
+        "path": "assets/stack_labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": false,
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        140
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "selected_pick",
+      "type": "3d.simple_bin_picking",
+      "name": "Find eligible labeled contact",
+      "parameters": {
+        "recipe_path": "assets/stack.sbp",
+        "sha256": "3113b69466854220b10a7a4fea58635161be8c29fa8611438c8480113b7974c6",
+        "render_graphics": true,
+        "review_instances": false,
+        "ranking": "height",
+        "sampling": "height_cells",
+        "instance_seed_order": "height",
+        "prefer_distinct_instances": false,
+        "first_pass_candidates": 0,
+        "first_pass_min_instances": 0,
+        "recheck_fallback": false,
+        "floor_tolerance_mm": 2.0,
+        "floor_min_pixels": 100,
+        "floor_min_agreement": 0.5,
+        "floor_min_quadrants": 0
+      },
+      "position": [
+        360,
+        0
+      ],
+      "exposed_inputs": [
+        "depth",
+        "instances",
+        "image"
+      ],
+      "exposed_outputs": [
+        "count",
+        "report",
+        "target_mask",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "selected",
+      "type": "3d.simple_bin_capture_change",
+      "name": "Check the selected footprint",
+      "parameters": {
+        "recipe_path": "assets/stack.sbp",
+        "sha256": "3113b69466854220b10a7a4fea58635161be8c29fa8611438c8480113b7974c6",
+        "minimum_drop_mm": 5.0,
+        "minimum_target_fraction": 0.9,
+        "minimum_target_pixels": 40,
+        "floor_tolerance_mm": 2.0,
+        "maximum_floor_shift_mm": 1.0,
+        "minimum_shared_floor_pixels": 100
+      },
+      "position": [
+        730,
+        0
+      ],
+      "exposed_inputs": [
+        "before_depth",
+        "after_depth",
+        "target_mask",
+        "pick_report",
+        "after_image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "lower_surface",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    },
+    {
+      "id": "occupancy",
+      "type": "3d.simple_bin_occupancy",
+      "name": "Check whether any parts remain",
+      "parameters": {
+        "recipe_path": "assets/stack.sbp",
+        "sha256": "3113b69466854220b10a7a4fea58635161be8c29fa8611438c8480113b7974c6",
+        "floor_tolerance_mm": 2.0,
+        "minimum_floor_coverage": 1.0,
+        "minimum_floor_pixels": 100,
+        "minimum_foreground_pixels": 8
+      },
+      "position": [
+        730,
+        260
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "bin_pose",
+        "image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "empty",
+        "foreground_mask",
+        "verified_floor_mask",
+        "report",
+        "overlay",
+        "graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "graphics"
+    }
+  ],
+  "connections": [
+    {
+      "source": "before",
+      "output": "image",
+      "target": "selected_pick",
+      "input": "depth"
+    },
+    {
+      "source": "labels",
+      "output": "image",
+      "target": "selected_pick",
+      "input": "instances"
+    },
+    {
+      "source": "before",
+      "output": "image",
+      "target": "selected",
+      "input": "before_depth"
+    },
+    {
+      "source": "after",
+      "output": "image",
+      "target": "selected",
+      "input": "after_depth"
+    },
+    {
+      "source": "selected_pick",
+      "output": "target_mask",
+      "target": "selected",
+      "input": "target_mask"
+    },
+    {
+      "source": "selected_pick",
+      "output": "report",
+      "target": "selected",
+      "input": "pick_report"
+    },
+    {
+      "source": "after",
+      "output": "image",
+      "target": "occupancy",
+      "input": "depth"
+    }
+  ]
+}

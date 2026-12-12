@@ -31,6 +31,9 @@ lower, retained and unresolved depth on a previously observed part footprint.
 The [six-pick unloading replay](targeted_grid_replay/README.md) pairs that
 local comparison with whole-bin occupancy. Follow three two-high stacks
 through the last placement and inspect the two results side by side.
+The [planned footprint handoff](planned_pick_footprint/README.md) wires
+the planner's selected instance into the same depth comparison. It includes
+a real cluttered tote with an obstructed target and a generated stack.
 
 Jaw projects also show a depth-grid **Result / overlay**. Start with the
 [palm sweep collision](jaw_obstacle/README.md) or compare the

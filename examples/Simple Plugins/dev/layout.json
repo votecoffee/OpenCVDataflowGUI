@@ -317,6 +317,13 @@
           "unstack_top_parts.json",
           "finish_unloading.json"
         ]
+      },
+      {
+        "folder": "planned_pick_footprint",
+        "projects": [
+          "wisdom_selected_or_held.json",
+          "expose_lower_part.json"
+        ]
       }
     ],
     "deflectometry": [
