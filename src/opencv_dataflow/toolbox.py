@@ -159,7 +159,7 @@ IMPLEMENTATION_MODULES = {
     "motempl": "motion_history",
     "bgsegm": "adaptive_foreground",
     "line_descriptor": "line_descriptors",
-    "optflow": "deepflow dense_rlof dual_tvl1_flow",
+    "optflow": "deepflow dense_rlof dual_tvl1_flow sparse_to_dense_flow pca_simple_flow",
 }
 BLOCK_MODULES = {
     "core": (
@@ -223,7 +223,7 @@ BLOCK_MODULES = {
         "cv.guided_filter cv.domain_transform_filter cv.adaptive_manifold_filter "
         "cv.fast_global_smoother "
         "cv.deriche_gradient inspect.find_ellipses inspect.fast_hough_lines "
-        "cv.structured_edges inspect.edge_boxes "
+        "cv.structured_edges inspect.edge_boxes cv.edge_aware_flow "
         "cv.joint_bilateral_filter cv.rolling_guidance_filter "
         "inspect.thin_mask 3d.smooth_depth"
     ),
@@ -372,6 +372,10 @@ _NATIVE_NAMES = {
     "sequence.motion_saliency": ("MotionSaliencyBinWangApr2014", "TransientAreasSegmentation"),
     "sequence.motion_history": ("updateMotionHistory", "calcMotionGradient", "segmentMotion"),
     "sequence.farneback": ("calcOpticalFlowFarneback",),
+    "sequence.sparse_to_dense": ("calcOpticalFlowSparseToDense", "PyrLK interpolation"),
+    "sequence.pcaflow": ("createOptFlow_PCAFlow",),
+    "sequence.simpleflow": ("calcOpticalFlowSF", "createOptFlow_SimpleFlow"),
+    "cv.edge_aware_flow": ("createEdgeAwareInterpolator", "SparseMatchInterpolator"),
     "sequence.lk_grid_flow": ("calcOpticalFlowPyrLK",),
     "sequence.track_points": ("calcOpticalFlowPyrLK",),
     "calibration.lens": ("calibrateCamera", "calib3d"),

@@ -4577,6 +4577,40 @@ Input `guide` — Optional aligned guide. Otherwise the block guides with the so
 | `iterations` | `3` | Value must be a whole number between 1 and 16. Number of horizontal and vertical filtering passes. |
 | `output_depth` | `"unchanged"` | `unchanged`, `uint8`, `uint16`, `float32` |
 
+## Interpolate matched image motion (`cv.edge_aware_flow`)
+
+Image processing / Video processing
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `target` (image), `matches` (data, optional), `source_points` (data, optional), `target_points` (data, optional), `cost_map` (image, optional).
+
+Input `image` — Query/source image. Its edges guide interpolation onto its own pixel grid.
+
+Input `target` — Train/target image on an equal-size grid.
+
+Input `matches` — Descriptor match record with query and train points in corresponding order.
+
+Input `source_points` — An ordered list of source pixel coordinates.
+
+Input `target_points` — The matching list of target pixel coordinates.
+
+Input `cost_map` — Optional source-grid float32 edge costs in [0, 1].
+
+Input `mask` — Limit the published vectors and support on the source grid.
+
+Input `region` — Intersect this source-grid region with the optional mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `neighbors` | `128` | Value must be a whole number between 4 and 512. Number of distinct source seed pixels in each local affine fit. |
+| `sigma` | `0.05` | Value must be a finite number between 1e-06 and 1. Distance weight falloff for the local affine fits. |
+| `geodesic_lambda` | `999.0` | Value must be a finite number between 0 and 1000. Edge weight in geodesic distance. Zero ignores edges during fitting. |
+| `post_smoothing` | `true` | Apply the native fast global smoother after interpolation. |
+| `fgs_lambda` | `500.0` | Value must be a finite number between 0 and 100000. Regularization weight for post-smoothing. |
+| `fgs_sigma` | `1.5` | Value must be a finite number between 1e-06 and 255. Sensitivity to guide color or intensity during post-smoothing. |
+| `visual_max_motion` | `10.0` | Value must be a finite number at least 1e-06. Motion in pixels mapped to full brightness in the flow view. |
+| `source_points` | `[]` | Optional ordered [x,y] source coordinates for offline or fixed pairs. |
+| `target_points` | `[]` | Target coordinates in the same order as the configured source points. |
+
 ## Edge-preserving photo filter (`cv.edge_preserving_photo`)
 
 Image processing / Edge-aware rendering
@@ -15942,6 +15976,29 @@ Input `stream` — Optional stream ID to maintain separate models for different 
 | `context_temporal` | `1.0` | Value must be a finite number between 0.01 and 32. Wide-area context temporal constant in Retina transient mode. |
 | `context_spatial` | `75.0` | Value must be a finite number between 1 and 256. Wide-area context spatial constant in Retina transient mode. |
 
+## PCAFlow optical flow (`sequence.pcaflow`)
+
+Sequence / Temporal processing
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reset` (data, optional), `stream` (data, optional).
+
+Input `image` — Consecutive textured frames. Converted to 8-bit grayscale for the native solver.
+
+Input `mask` — Select published displacement on the previous image grid.
+
+Input `region` — Intersect an optional region with the output mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `warmup` | `2` | Minimum eligible activations before primary data outputs are emitted. |
+| `max_streams` | `4` |  |
+| `max_bytes_mb` | `128.0` | Stored array/metadata budget; intermediates and GUI copies use extra memory. |
+| `overflow` | `"error"` | `error`, `evict_oldest` |
+| `context_change` | `"reset"` | `reset`, `separate` Reset a source on recipe/grid/settings change, or cache separate contexts. |
+| `max_gap_ms` | `1000.0` | Value must be a finite number at least 0. Reset after this ingress gap; zero keeps state across pauses. |
+| `visual_max_motion` | `10.0` | Value must be a finite number at least 1e-06. Displacement in pixels mapped to full preview brightness. |
+| `consistency_tolerance` | `0.0` | Value must be a finite number at least 0. Maximum round-trip error in pixels. Zero disables the check. |
+
 ## Temporal pixel statistics (`sequence.pixel_moments`)
 
 Sequence / Temporal statistics
@@ -16030,6 +16087,71 @@ Input `region` — Optional target-grid region intersected with mask.
 | `mix` | `1.0` | Value must be a finite number between 0.001 and 1. Convex mix of restored detail and original target; one uses the accepted donor result. |
 | `minimum_restored_fraction` | `0.0` | Value must be a finite number between 0 and 1. Required restored fraction of selected, originally supported target pixels. |
 | `no_neighbor` | `"pass_through"` | `pass_through`, `fail` Pass through unchanged when no pixels qualify, or report an inspection failure. |
+
+## SimpleFlow optical flow (`sequence.simpleflow`)
+
+Sequence / Temporal processing
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reset` (data, optional), `stream` (data, optional).
+
+Input `image` — Consecutive textured images, converted to 8-bit BGR for SimpleFlow.
+
+Input `mask` — Select published displacement on the previous image grid.
+
+Input `region` — Intersect an optional region with the output mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `warmup` | `2` | Minimum eligible activations before primary data outputs are emitted. |
+| `max_streams` | `4` |  |
+| `max_bytes_mb` | `128.0` | Stored array/metadata budget; intermediates and GUI copies use extra memory. |
+| `overflow` | `"error"` | `error`, `evict_oldest` |
+| `context_change` | `"reset"` | `reset`, `separate` Reset a source on recipe/grid/settings change, or cache separate contexts. |
+| `max_gap_ms` | `1000.0` | Value must be a finite number at least 0. Reset after this ingress gap; zero keeps state across pauses. |
+| `visual_max_motion` | `10.0` | Value must be a finite number at least 1e-06. Displacement in pixels mapped to full preview brightness. |
+| `consistency_tolerance` | `0.0` | Value must be a finite number at least 0. Maximum round-trip error in pixels. Zero disables the check. |
+| `layers` | `3` | Value must be a whole number between 1 and 6. Number of levels in the image pyramid, including full resolution. |
+| `averaging_radius` | `2` | Value must be a whole number between 0 and 32. Radius of the local color-matching neighborhood, in level pixels. |
+| `search_radius` | `4` | Value must be a whole number between 1 and 32. Maximum candidate shift along each axis at each pyramid level. |
+| `spatial_sigma` | `4.1` | Value must be a finite number between 0.001 and 255. Spatial weighting sigma for the matching neighborhood. |
+| `color_sigma` | `25.5` | Value must be a finite number between 0.001 and 255. Color weighting sigma for the matching neighborhood. |
+| `postprocess_radius` | `18` | Value must be a whole number between 0 and 64. Final cross-bilateral radius. Zero derives it from spatial sigma. |
+| `postprocess_spatial_sigma` | `55.0` | Value must be a finite number between 0.001 and 255. Spatial sigma of the final cross-bilateral filter. |
+| `postprocess_color_sigma` | `25.5` | Value must be a finite number between 0.001 and 255. Color sigma of the final cross-bilateral filter. |
+| `occlusion_threshold` | `0.35` | Value must be a finite number between 0 and 100. Native occlusion threshold in squared level pixels. |
+| `upscale_radius` | `18` | Value must be a whole number between 0 and 64. Cross-bilateral radius during upscaling. Zero derives it from sigma. |
+| `upscale_spatial_sigma` | `55.0` | Value must be a finite number between 0.001 and 255. Spatial sigma of the upscaling filter. |
+| `upscale_color_sigma` | `25.5` | Value must be a finite number between 0.001 and 255. Color sigma of the upscaling filter. |
+| `speed_up_threshold` | `10.0` | Value must be a finite number between 0 and 100. Local flow variation below which finer levels reuse estimates. |
+
+## Sparse-to-dense optical flow (`sequence.sparse_to_dense`)
+
+Sequence / Temporal processing
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reset` (data, optional), `stream` (data, optional).
+
+Input `image` — Images converted to uint8. Color also guides the edge-aware interpolation.
+
+Input `mask` — Select published flow pixels on the previous image grid.
+
+Input `region` — Intersect this region with the optional output mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `warmup` | `2` | Minimum eligible activations before primary data outputs are emitted. |
+| `max_streams` | `4` |  |
+| `max_bytes_mb` | `128.0` | Stored array/metadata budget; intermediates and GUI copies use extra memory. |
+| `overflow` | `"error"` | `error`, `evict_oldest` |
+| `context_change` | `"reset"` | `reset`, `separate` Reset a source on recipe/grid/settings change, or cache separate contexts. |
+| `max_gap_ms` | `1000.0` | Value must be a finite number at least 0. Reset after this ingress gap; zero keeps state across pauses. |
+| `visual_max_motion` | `10.0` | Value must be a finite number at least 1e-06. Motion in pixels mapped to full preview brightness. |
+| `consistency_tolerance` | `0.0` | Value must be a finite number at least 0. Maximum round-trip error in pixels. Zero disables the check. |
+| `grid_step` | `8` | Value must be a whole number between 2 and 512. Pixel spacing of the candidate points along both axes. |
+| `neighbors` | `128` | Value must be a whole number between 4 and 512. Number of valid sparse matches in each local affine fit. |
+| `sigma` | `0.05` | Value must be a finite number between 0.000101 and 1. Distance weight falloff for the edge-aware affine fits. |
+| `post_smoothing` | `true` | Apply the native fast global smoother after interpolation. |
+| `fgs_lambda` | `500.0` | Value must be a finite number between 1 and 100000. Regularization weight for post-smoothing. |
+| `fgs_sigma` | `1.5` | Value must be a finite number between 0.010001 and 255. Sensitivity to guides' color or intensity changes during smoothing. |
 
 ## Stabilize recorded sequence (`sequence.stabilize_batch`)
 

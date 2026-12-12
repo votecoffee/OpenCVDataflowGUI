@@ -84,6 +84,10 @@ and four passes on a textured plate with a cutout.
 
 [Adaptive foreground models](<adaptive_foreground_models/README.md>) Compare MOG, GMG and CNT on the same empty-conveyor clip, including warmup and each model's recovery.
 [Motion history and direction](<motion_history/README.md>) Measure per-pixel age and timed decay while a part moves first rightward and then downward.
+
+[Edge-aware flow from image matches](<edge_aware_matches/README.md>) Interpolate sparse point pairs and verify opposing displacements across a known seam.
+[PCAFlow and SimpleFlow](<pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
+[Sparse-to-dense optical flow](<sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.
 [Motion saliency](<motion_saliency/README.md>) Compare native Bin Wang and Retina transient masks during warmup, part motion and exit.
 [Static saliency maps](<static_saliency/README.md>) Compare spectral residual and fine-grained maps and masks with a known part silhouette.
 

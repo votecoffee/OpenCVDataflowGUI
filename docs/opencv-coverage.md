@@ -309,6 +309,10 @@ local gradient histograms on a grid or at wired keypoints for L2 matching.
 
 [Adaptive foreground models](<../examples/opencv tools/adaptive_foreground_models/README.md>) Compare MOG, GMG and CNT on the same empty-conveyor clip, including warmup and each model's recovery.
 [Motion history and direction](<../examples/opencv tools/motion_history/README.md>) Measure per-pixel age and timed decay while a part moves first rightward and then downward.
+
+[Edge-aware flow from image matches](<../examples/opencv tools/edge_aware_matches/README.md>) Interpolate sparse point pairs and verify opposing displacements across a known seam.
+[PCAFlow and SimpleFlow](<../examples/opencv tools/pca_simple_flow/README.md>) Compare pixel displacement and round-trip agreement on a known image translation.
+[Sparse-to-dense optical flow](<../examples/opencv tools/sparse_to_dense_flow/README.md>) Compare grid spacing and smoothing at a known boundary between opposing motions.
 [Motion saliency](<../examples/opencv tools/motion_saliency/README.md>) Compare native Bin Wang and Retina transient masks during warmup, part motion and exit.
 [Static saliency maps](<../examples/opencv tools/static_saliency/README.md>) Compare spectral residual and fine-grained maps and masks with a known part silhouette.
 [Clip line segments](<../examples/custom tools/clip_line_segments/README.md>) trims measured
