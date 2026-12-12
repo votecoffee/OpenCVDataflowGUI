@@ -383,6 +383,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 | [Pei–Lin affine shape normalization](<opencv tools/peilin_normalization/README.md>) | Align independently rasterized affine-equivalent silhouettes and measure their overlap. |
 | [Fuzzy filtering and inpainting](<opencv tools/fuzzy_restoration/README.md>) | Compare smoothing and three bounded repair modes on a ramp with known noise and missing pixels. |
 | [Hierarchical feature-selection segmentation](<opencv tools/hfs_segmentation/README.md>) | Separate two textured panels and feed the integer label map into region measurements. |
+| [Multiscale mapper registration](<opencv tools/mapper_registration/README.md>) | Refine a coarse similarity estimate and check reference-grid residual and source-coordinate maps. |
+| [BIMEF low-light enhancement](<opencv tools/low_light_enhancement/README.md>) | Compare automatic and fixed exposure with gamma using shadow contrast, noise and saturation. |
 | [PCAFlow and SimpleFlow](<opencv tools/pca_simple_flow/README.md>) | Compare pixel displacement and round-trip agreement on a known image translation. |
 | [Sparse-to-dense optical flow](<opencv tools/sparse_to_dense_flow/README.md>) | Compare grid spacing and smoothing at a known boundary between opposing motions. |
 | [Motion saliency](<opencv tools/motion_saliency/README.md>) | Compare native Bin Wang and Retina transient masks during warmup, part motion and exit. |

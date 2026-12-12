@@ -3719,6 +3719,34 @@ Input `exposures` — Ordered batch of 2–16 uint8 gray, BGR or RGB exposures.
 | `exclude_range` | `4` | Value must be a whole number between 0 and 127. Ignore brightness values this close to the median when matching. |
 | `border_mode` | `"crop"` | `crop`, `zero_pad` Crop to the area shared by all exposures, or zero-pad the original canvas. |
 
+## Align images (multiscale mapper) (`cv.align_mapper`)
+
+Image processing / Registration
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reference` (image), `reference_mask` (image, optional), `reference_region` (data, optional), `initial_transform` (data, optional).
+
+Input `image` — Moving image. Use matching dimensions and sample depth for both images.
+
+Input `mask` — Optional moving-image donor mask for measuring quality and coverage.
+
+Input `region` — Optional moving-image donor region, intersected with mask.
+
+Input `reference` — Fixed reference image and output coordinate grid.
+
+Input `reference_mask` — Optional quality measurement selection in the reference grid.
+
+Input `reference_region` — Optional reference region, intersected with reference_mask.
+
+Input `initial_transform` — Optional moving-to-reference matrix or transform record.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `motion` | `"affine"` | `translation`, `euclidean`, `similarity`, `affine`, `projective` Select the least flexible motion model that fits the scene. |
+| `pyramid_levels` | `3` | Value must be a whole number between 1 and 8. Total levels including full resolution. One uses only full resolution. |
+| `iterations_per_level` | `6` | Value must be a whole number between 1 and 25. Native gradient refinements per level. |
+| `minimum_coverage` | `0.5` | Value must be a finite number between 0 and 1. Minimum fraction of selected reference pixels with valid donors. |
+| `maximum_normalized_rmse` | `0.12` | Value must be a finite number between 0 and 1. Gray RMSE limit relative to the reference intensity range. |
+
 ## Source-over alpha composition (`cv.alpha_over`)
 
 Image processing / Image math
@@ -3846,6 +3874,27 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | `sigma_color` | `50.0` | Value must be a finite number at least 0. |
 | `sigma_space` | `5.0` | Value must be a finite number at least 0. |
 | `border` | `"reflect"` | `constant`, `replicate`, `reflect`, `reflect_101`, `reflect_edge` |
+
+## Enhance low light (BIMEF) (`cv.bimef`)
+
+Image processing / Contrast
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — Gray, RGB or BGR. Use uint8, uint16 or float32 in [0, 1], with optional alpha.
+
+Input `mask` — Only selected pixels are updated. Exposure estimation uses the full input.
+
+Input `region` — Optional image-space write selection, intersected with mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `backend` | `"auto"` | `auto`, `opencv`, `scipy` Auto uses native OpenCV for uint8 with Eigen, or SciPy otherwise. |
+| `exposure_mode` | `"automatic"` | `automatic`, `explicit` Estimate exposure from shadows or use the specified exposure ratio. |
+| `exposure_ratio` | `4.0` | Value must be a finite number between 1 and 16. Simulated second exposure ratio. Used in explicit mode. |
+| `enhancement_ratio` | `0.5` | Value must be a finite number between 0 and 4. Illumination exponent mu. Zero keeps the input. |
+| `response_a` | `-0.3293` | Value must be a finite number between -1 and 0. Camera response exponent coefficient a. |
+| `response_b` | `1.1258` | Value must be a finite number between 0 and 4. Camera response gain coefficient b. |
 
 ## Bitwise image operation (`cv.bitwise`)
 

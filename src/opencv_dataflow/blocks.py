@@ -1086,6 +1086,8 @@ def builtin_registry():
     from .xphoto_inpainting import ExtendedInpaint
     from .fuzzy_restoration import FuzzyFilter, FuzzyInpaint
     from .hfs_segmentation import HfsSegments
+    from .mapper_registration import AlignMapper
+    from .low_light import EnhanceLowLight
     from .yuv_formats import DecodePackedYuv, RawYuvFile
     from .zxing_reader import ReadZXingBarcode
 
@@ -1353,6 +1355,8 @@ def builtin_registry():
         MaskFromLabelCollection,
         GraphSegments,
         HfsSegments,
+        AlignMapper,
+        EnhanceLowLight,
         RidgeResponse,
         StructureTensor,
         MultiscaleRidges,

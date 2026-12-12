@@ -62,6 +62,8 @@ OPENCV_MODULES = {
     "photo": "Computational Photography",
     "fuzzy": "Fuzzy Image Processing",
     "hfs": "Hierarchical Feature Selection",
+    "reg": "Image Registration",
+    "intensity_transform": "Intensity Transform",
     "xphoto": "Extended Computational Photography",
     "stitching": "Image Stitching",
     "stereo": "Stereo Correspondence",
@@ -144,6 +146,8 @@ IMPLEMENTATION_MODULES = {
     "photo": "chromatic_aberration exposure hdr hdr_motion photo_filters restoration",
     "fuzzy": "fuzzy_restoration",
     "hfs": "hfs_segmentation",
+    "reg": "mapper_registration",
+    "intensity_transform": "low_light",
     "xphoto": (
         "white_balance xphoto_denoising xphoto_inpainting bm3d_denoising durand_tonemap "
         "oil_painting percentile_white_balance learned_white_balance"
@@ -395,6 +399,8 @@ _NATIVE_NAMES = {
     "cv.fuzzy_filter": ("ft.filter", "F-transform"),
     "cv.fuzzy_inpaint": ("ft.inpaint", "FT02D_iteration"),
     "cv.hfs_segments": ("HfsSegment", "performSegmentCpu"),
+    "cv.align_mapper": ("MapperPyramid", "MapperGradAffine", "MapperGradProj"),
+    "cv.bimef": ("BIMEF", "BIMEF2", "multi-exposure fusion"),
     "cv.text_extremal_regions": ("detectRegions", "erGrouping", "ERFilter", "NM1", "NM2"),
     "cv.tesseract_ocr": ("Tesseract", "OCRTesseract", "word confidence"),
     "cv.percentile_white_balance": ("createSimpleWB", "histogram white balance"),
