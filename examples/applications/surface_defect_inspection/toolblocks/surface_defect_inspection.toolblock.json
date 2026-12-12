@@ -1,0 +1,478 @@
+{
+  "block_type": "ToolBlocks",
+  "subtype": "Reusable",
+  "toolblock_version": 2,
+  "name": "Inspect surface for dark marks",
+  "description": "Local dark contrast inside bright surfaces, with a surface-count check.",
+  "graph": {
+    "schema_version": 1,
+    "blocks": [
+      {
+        "id": "route",
+        "type": "flow.split",
+        "name": "Share ticketed color image",
+        "parameters": {
+          "branches": 2,
+          "workers": 2
+        },
+        "position": [
+          0,
+          170
+        ],
+        "exposed_inputs": [
+          "value"
+        ],
+        "exposed_outputs": [
+          "branch_1",
+          "branch_2"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "gray",
+        "type": "cv.gray",
+        "name": "Convert to grayscale",
+        "parameters": {
+          "algorithm_hint": "default"
+        },
+        "position": [
+          280,
+          0
+        ],
+        "exposed_inputs": [
+          "image"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "smooth",
+        "type": "cv.median_blur",
+        "name": "Suppress thin specks",
+        "parameters": {
+          "kernel": 5
+        },
+        "position": [
+          555,
+          0
+        ],
+        "exposed_inputs": [
+          "image"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "wax",
+        "type": "cv.threshold",
+        "name": "Select bright material",
+        "parameters": {
+          "value": 140.0,
+          "invert": false,
+          "max_value": 255.0,
+          "mode": "binary"
+        },
+        "position": [
+          830,
+          -230
+        ],
+        "exposed_inputs": [
+          "image"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "fill",
+        "type": "cv.morphology",
+        "name": "Fill small holes in the surface mask",
+        "parameters": {
+          "operation": "close",
+          "shape": "ellipse",
+          "kernel": 19,
+          "iterations": 1,
+          "kernel_y": 0,
+          "custom_kernel": [],
+          "anchor": [
+            -1,
+            -1
+          ],
+          "shape_anchor": [
+            -1,
+            -1
+          ],
+          "border": "constant",
+          "border_value": []
+        },
+        "position": [
+          1110,
+          -230
+        ],
+        "exposed_inputs": [
+          "image"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "interior",
+        "type": "cv.morphology",
+        "name": "Exclude silhouettes and rims",
+        "parameters": {
+          "operation": "erode",
+          "shape": "ellipse",
+          "kernel": 33,
+          "iterations": 1,
+          "kernel_y": 0,
+          "custom_kernel": [],
+          "anchor": [
+            -1,
+            -1
+          ],
+          "shape_anchor": [
+            -1,
+            -1
+          ],
+          "border": "constant",
+          "border_value": []
+        },
+        "position": [
+          1390,
+          -230
+        ],
+        "exposed_inputs": [
+          "image"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "coverage",
+        "type": "inspect.components",
+        "name": "Check the four observed surfaces",
+        "parameters": {
+          "connectivity": 8,
+          "min_area": 15000,
+          "max_area": 0,
+          "expected_count": 4,
+          "algorithm": "default",
+          "region_mode": "center"
+        },
+        "position": [
+          1670,
+          -230
+        ],
+        "exposed_inputs": [
+          "image"
+        ],
+        "exposed_outputs": [
+          "mask",
+          "count"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "contrast",
+        "type": "cv.morphology",
+        "name": "Find broad dark marks",
+        "parameters": {
+          "operation": "blackhat",
+          "shape": "ellipse",
+          "kernel": 45,
+          "iterations": 1,
+          "kernel_y": 0,
+          "custom_kernel": [],
+          "anchor": [
+            -1,
+            -1
+          ],
+          "shape_anchor": [
+            -1,
+            -1
+          ],
+          "border": "constant",
+          "border_value": []
+        },
+        "position": [
+          830,
+          110
+        ],
+        "exposed_inputs": [
+          "image"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "anomaly",
+        "type": "cv.threshold",
+        "name": "Threshold local dark contrast",
+        "parameters": {
+          "value": 16.0,
+          "invert": false,
+          "max_value": 255.0,
+          "mode": "binary"
+        },
+        "position": [
+          1950,
+          100
+        ],
+        "exposed_inputs": [
+          "image",
+          "mask"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "clean",
+        "type": "cv.morphology",
+        "name": "Reject very thin differences",
+        "parameters": {
+          "operation": "open",
+          "shape": "ellipse",
+          "kernel": 5,
+          "iterations": 1,
+          "kernel_y": 0,
+          "custom_kernel": [],
+          "anchor": [
+            -1,
+            -1
+          ],
+          "shape_anchor": [
+            -1,
+            -1
+          ],
+          "border": "constant",
+          "border_value": []
+        },
+        "position": [
+          2230,
+          75
+        ],
+        "exposed_inputs": [
+          "image"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "defects",
+        "type": "inspect.components",
+        "name": "Judge flagged patches",
+        "parameters": {
+          "connectivity": 8,
+          "min_area": 48,
+          "max_area": 0,
+          "expected_count": 0,
+          "algorithm": "default",
+          "region_mode": "center"
+        },
+        "position": [
+          2510,
+          75
+        ],
+        "exposed_inputs": [
+          "image"
+        ],
+        "exposed_outputs": [
+          "mask",
+          "data",
+          "result_graphics"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "overlay",
+        "type": "cv.overlay_result_graphics",
+        "name": "Mark detected patches",
+        "parameters": {
+          "excluded_graphics": {}
+        },
+        "position": [
+          2790,
+          260
+        ],
+        "exposed_inputs": [
+          "image",
+          "graphics_1"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      }
+    ],
+    "connections": [
+      {
+        "source": "route",
+        "output": "branch_1",
+        "target": "gray",
+        "input": "image"
+      },
+      {
+        "source": "gray",
+        "output": "image",
+        "target": "smooth",
+        "input": "image"
+      },
+      {
+        "source": "smooth",
+        "output": "image",
+        "target": "wax",
+        "input": "image"
+      },
+      {
+        "source": "wax",
+        "output": "image",
+        "target": "fill",
+        "input": "image"
+      },
+      {
+        "source": "fill",
+        "output": "image",
+        "target": "interior",
+        "input": "image"
+      },
+      {
+        "source": "interior",
+        "output": "image",
+        "target": "coverage",
+        "input": "image"
+      },
+      {
+        "source": "smooth",
+        "output": "image",
+        "target": "contrast",
+        "input": "image"
+      },
+      {
+        "source": "contrast",
+        "output": "image",
+        "target": "anomaly",
+        "input": "image"
+      },
+      {
+        "source": "coverage",
+        "output": "mask",
+        "target": "anomaly",
+        "input": "mask"
+      },
+      {
+        "source": "anomaly",
+        "output": "image",
+        "target": "clean",
+        "input": "image"
+      },
+      {
+        "source": "clean",
+        "output": "image",
+        "target": "defects",
+        "input": "image"
+      },
+      {
+        "source": "route",
+        "output": "branch_2",
+        "target": "overlay",
+        "input": "image"
+      },
+      {
+        "source": "defects",
+        "output": "result_graphics",
+        "target": "overlay",
+        "input": "graphics_1"
+      }
+    ]
+  },
+  "inputs": {
+    "image": {
+      "block": "route",
+      "port": "value"
+    }
+  },
+  "outputs": {
+    "report": {
+      "block": "defects",
+      "port": "data"
+    },
+    "defect_mask": {
+      "block": "defects",
+      "port": "mask"
+    },
+    "surface_count": {
+      "block": "coverage",
+      "port": "count"
+    },
+    "overlay": {
+      "block": "overlay",
+      "port": "image"
+    }
+  },
+  "parameter_bindings": {
+    "surface_threshold": {
+      "block": "wax",
+      "parameter": "value"
+    },
+    "surface_min_area": {
+      "block": "coverage",
+      "parameter": "min_area"
+    },
+    "expected_surfaces": {
+      "block": "coverage",
+      "parameter": "expected_count"
+    },
+    "edge_margin_kernel": {
+      "block": "interior",
+      "parameter": "kernel"
+    },
+    "dark_feature_kernel": {
+      "block": "contrast",
+      "parameter": "kernel"
+    },
+    "dark_contrast_threshold": {
+      "block": "anomaly",
+      "parameter": "value"
+    },
+    "defect_min_area": {
+      "block": "defects",
+      "parameter": "min_area"
+    }
+  },
+  "parameters": {
+    "surface_threshold": 140.0,
+    "surface_min_area": 15000,
+    "expected_surfaces": 4,
+    "edge_margin_kernel": 33,
+    "dark_feature_kernel": 45,
+    "dark_contrast_threshold": 16.0,
+    "defect_min_area": 48
+  }
+}

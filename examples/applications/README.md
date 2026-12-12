@@ -16,6 +16,7 @@ its source/license and any setup requirements.
 | Weld-bead inspection | [Real weld photographs](<../Simple Plugins/path_width/weld_bead/README.md>), using the optional SimplePathWidth integration. Pixel widths have no calibrated physical-width truth. |
 | PCB pose/localization | [Real VisA pattern example](<../Simple Plugins/pattern_matching/visa_pcb2/README.md>), using SimplePatternMatch. |
 | Clear/occupied tote | [Real ARMBench reference inspection](<../Simple Plugins/reference_inspect/armbench_tote/README.md>), with fixed-view assumptions. |
+| Dark surface defect inspection | [VisA wax-surface photographs](surface_defect_inspection/README.md), with one documented low-contrast miss. |
 | Photographic defect comparison | [VisA reference-inspection hard cases](<../Simple Plugins/reference_inspect/visa_pcb2/README.md>), retaining known false alarms and misses. |
 
 The [full applications index](../README.md#applications) also retains controlled

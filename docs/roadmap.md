@@ -4794,8 +4794,15 @@ ships a reusable workplane ToolBlock that measures widths in millimeters,
 groups defects on a closed path, and maps observations onto the filmstrip.
 Six controlled examples on a photographed metal background distinguish a
 permitted short constriction from excess width, a long constriction,
-a seam-spanning gap and unobserved material. General surface defect
-inspection is the next application in this milestone.
+a seam-spanning gap and unobserved material.
+
+The [surface defect package](../examples/applications/surface_defect_inspection/README.md)
+combines a surface-count check, rim exclusion, local dark-contrast measurement,
+and connected-region review. Six normal VisA setup photographs establish
+the threshold. The eight-image publisher holdout scores seven correct
+verdicts, with one documented low-contrast miss. The pixel masks support
+separate localization metrics and stay outside the inspection graph.
+OCR and code grading is the next listed application.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

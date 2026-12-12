@@ -65,6 +65,10 @@ The [curved-bead example](../examples/applications/curved_bead_inspection/README
 promotes the nominal path, threshold, width limits and per-kind defect limits.
 It accepts an independent planar calibration and observation mask.
 
+The [surface defect example](../examples/applications/surface_defect_inspection/README.md)
+promotes surface count, mask margin, local contrast threshold, and minimum
+defect area. Its test labels and masks are independent of the ToolBlock.
+
 ## Class structure
 
 ```text

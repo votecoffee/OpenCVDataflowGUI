@@ -1,0 +1,196 @@
+{
+  "split_csv": "https://raw.githubusercontent.com/amazon-science/spot-diff/2a692ab575001cbde74d402d897a7286086c6199/split_csv/1cls.csv",
+  "split_csv_sha256": "a48557e6033318cb90556f706196bc9d247a776a23ea51aecee5a80dd0332995",
+  "selection": [
+    {
+      "object": "candle",
+      "split": "train",
+      "label": "normal",
+      "image": "candle/Data/Images/Normal/0000.JPG",
+      "mask": ""
+    },
+    {
+      "object": "candle",
+      "split": "train",
+      "label": "normal",
+      "image": "candle/Data/Images/Normal/0001.JPG",
+      "mask": ""
+    },
+    {
+      "object": "candle",
+      "split": "train",
+      "label": "normal",
+      "image": "candle/Data/Images/Normal/0002.JPG",
+      "mask": ""
+    },
+    {
+      "object": "candle",
+      "split": "train",
+      "label": "normal",
+      "image": "candle/Data/Images/Normal/0003.JPG",
+      "mask": ""
+    },
+    {
+      "object": "candle",
+      "split": "train",
+      "label": "normal",
+      "image": "candle/Data/Images/Normal/0004.JPG",
+      "mask": ""
+    },
+    {
+      "object": "candle",
+      "split": "train",
+      "label": "normal",
+      "image": "candle/Data/Images/Normal/0005.JPG",
+      "mask": ""
+    },
+    {
+      "object": "candle",
+      "split": "test",
+      "label": "normal",
+      "image": "candle/Data/Images/Normal/0011.JPG",
+      "mask": ""
+    },
+    {
+      "object": "candle",
+      "split": "test",
+      "label": "normal",
+      "image": "candle/Data/Images/Normal/0013.JPG",
+      "mask": ""
+    },
+    {
+      "object": "candle",
+      "split": "test",
+      "label": "normal",
+      "image": "candle/Data/Images/Normal/0016.JPG",
+      "mask": ""
+    },
+    {
+      "object": "candle",
+      "split": "test",
+      "label": "normal",
+      "image": "candle/Data/Images/Normal/0024.JPG",
+      "mask": ""
+    },
+    {
+      "object": "candle",
+      "split": "test",
+      "label": "anomaly",
+      "image": "candle/Data/Images/Anomaly/000.JPG",
+      "mask": "candle/Data/Masks/Anomaly/000.png"
+    },
+    {
+      "object": "candle",
+      "split": "test",
+      "label": "anomaly",
+      "image": "candle/Data/Images/Anomaly/001.JPG",
+      "mask": "candle/Data/Masks/Anomaly/001.png"
+    },
+    {
+      "object": "candle",
+      "split": "test",
+      "label": "anomaly",
+      "image": "candle/Data/Images/Anomaly/002.JPG",
+      "mask": "candle/Data/Masks/Anomaly/002.png"
+    },
+    {
+      "object": "candle",
+      "split": "test",
+      "label": "anomaly",
+      "image": "candle/Data/Images/Anomaly/003.JPG",
+      "mask": "candle/Data/Masks/Anomaly/003.png"
+    }
+  ],
+  "original_files": {
+    "candle/Data/Images/Anomaly/000.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Anomaly/000.JPG",
+      "sha256": "c004dbc05698f01cf415e07d2a8cf8fef48aa19516eece6600e13f92f1f788b7",
+      "bytes": 119368
+    },
+    "candle/Data/Images/Anomaly/001.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Anomaly/001.JPG",
+      "sha256": "c697ce4e2176c0de5d9f3ba8f38cd5acf99c61be5f91656ebb49c86652875f9a",
+      "bytes": 110454
+    },
+    "candle/Data/Images/Anomaly/002.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Anomaly/002.JPG",
+      "sha256": "2f85fe439bcfe6cd120d84cc1fea37933d827a508549b0cf3f60ee595c87367a",
+      "bytes": 115417
+    },
+    "candle/Data/Images/Anomaly/003.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Anomaly/003.JPG",
+      "sha256": "5014dd3adb81c5d2a4d133233ad48ea67d28b0c624d7caeb4b34d30a117806ac",
+      "bytes": 117909
+    },
+    "candle/Data/Images/Normal/0000.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Normal/0000.JPG",
+      "sha256": "223a16caac5a91232f7c52552dea5c7c7f096ef882e626c5908b4539a43dc131",
+      "bytes": 113963
+    },
+    "candle/Data/Images/Normal/0001.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Normal/0001.JPG",
+      "sha256": "a66f78603f51039dfbedcdf8c77aa6011851c7f5d13c56f198c3ca6852b41e79",
+      "bytes": 117316
+    },
+    "candle/Data/Images/Normal/0002.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Normal/0002.JPG",
+      "sha256": "121d75c652405a05c55ae78231655d9648a7fa61aa464c78cc66e3bfcf74b36c",
+      "bytes": 124489
+    },
+    "candle/Data/Images/Normal/0003.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Normal/0003.JPG",
+      "sha256": "a554c2488d79de720fb0f809aaf03c24a448041ecf0b4f8a402ba5af3aa20671",
+      "bytes": 126521
+    },
+    "candle/Data/Images/Normal/0004.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Normal/0004.JPG",
+      "sha256": "414999c9dee850f869bb12e67ae563097c81f876c73cfce038818234a975936a",
+      "bytes": 119031
+    },
+    "candle/Data/Images/Normal/0005.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Normal/0005.JPG",
+      "sha256": "748e16e5dad13580306d4369c3e40077c224c97a38e8ca12eccf43fe3fac6e0f",
+      "bytes": 114530
+    },
+    "candle/Data/Images/Normal/0011.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Normal/0011.JPG",
+      "sha256": "26da76bd9dbc5212bb4ae59a394aeb51a624ee42a67a318671fe02cdcb52443f",
+      "bytes": 119611
+    },
+    "candle/Data/Images/Normal/0013.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Normal/0013.JPG",
+      "sha256": "3a94c3ff1a279dc3915aeba8a4a94a6831b6738a1107b4a579e6bcd9e417e512",
+      "bytes": 116564
+    },
+    "candle/Data/Images/Normal/0016.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Normal/0016.JPG",
+      "sha256": "96e15a3889e079d6a63a30930eb3da385f93a403bd981a8ed9b676eadfc49a75",
+      "bytes": 109344
+    },
+    "candle/Data/Images/Normal/0024.JPG": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Images/Normal/0024.JPG",
+      "sha256": "5afd75bb65a109e66f6c7eeaa3d1bb4f4bbe017a8f232f3b46a148e8872a7c2a",
+      "bytes": 112046
+    },
+    "candle/Data/Masks/Anomaly/000.png": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Masks/Anomaly/000.png",
+      "sha256": "fa8fcb5600dfc492fabf989aa7accfd9adc35a198df8bc70ba9d1d715e965004",
+      "bytes": 1918
+    },
+    "candle/Data/Masks/Anomaly/001.png": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Masks/Anomaly/001.png",
+      "sha256": "fa7b0e7bf50fdd004a4bb800f3b98c24ed11aacb2ed1a59c85c5cfb283b758f3",
+      "bytes": 1913
+    },
+    "candle/Data/Masks/Anomaly/002.png": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Masks/Anomaly/002.png",
+      "sha256": "7dfc14c64e2c0e4a21676626f728477f9ae7e8fb0df61e84fc52fb05e8b57285",
+      "bytes": 2054
+    },
+    "candle/Data/Masks/Anomaly/003.png": {
+      "url": "https://huggingface.co/datasets/imaadd05/visa-anomaly-detection/resolve/912ae1aa35ac0791e64524a42342850af1605363/candle/Data/Masks/Anomaly/003.png",
+      "sha256": "df69d27d16a7d6511874af86f41972ec417697ee50ef8f6bb409d760b26a64a2",
+      "bytes": 1929
+    }
+  }
+}
