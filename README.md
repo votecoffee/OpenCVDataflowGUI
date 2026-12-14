@@ -2,7 +2,7 @@
 
 ![PCB inspection in OpenCVDataflowGUI, showing the node graph, pass results and measurement overlay](docs/images/editor-pcb.png)
 
-[**Download for Windows x64**](https://github.com/votecoffee/OpenCVDataflowGUI/releases/download/v0.1.0-windows.1/OpenCVDataflowGUI-Windows-x64.zip)
+[**Download for Windows x64**](https://github.com/votecoffee/OpenCVDataflowGUI/releases/latest/download/OpenCVDataflowGUI-Windows-x64.zip)
 · [Watch the PCB inspection demo](#pipeline-demo)
 
 Build and run machine vision pipelines in a desktop node editor. Connect OpenCV
@@ -23,7 +23,7 @@ tools, inspect intermediate results, and extend the toolbox with Python plugins.
 
 ### Portable Windows download
 
-[Download the ZIP](https://github.com/votecoffee/OpenCVDataflowGUI/releases/tag/v0.1.0-windows.1),
+[Download the ZIP](https://github.com/votecoffee/OpenCVDataflowGUI/releases/latest),
 extract the entire archive, and open **OpenCVDataflowGUI.exe**. The package
 includes Python and OpenCV 5 contrib. See the [portable package guide](docs/windows-portable.md).
 
