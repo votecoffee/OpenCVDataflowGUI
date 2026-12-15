@@ -3,8 +3,10 @@
 import cv2
 import numpy as np
 
+from .conveyor_calibration import conveyor_motion_vector
 from .core import Block, Port, Result
 from .features import overlay_image
+from .outcomes import failed_input
 from .payloads import NO_VALUE, ValuePacket, require_same_frame
 from .poses import PoseFromFeature, local_offset, make_pose, pose_for_image
 from .processing import finite, integer
@@ -43,6 +45,7 @@ class TrackConveyorParts(SequenceBlock):
         *SequenceBlock.inputs,
         Port("detections", "data", required=False),
         Port("encoder", "any", required=False, visual_type="number"),
+        Port("motion_calibration", "data", required=False, required_when_connected=True),
     )
     data_outputs = (
         Port("tracks", "data"),
@@ -72,7 +75,7 @@ class TrackConveyorParts(SequenceBlock):
     }
     parameter_help = {
         **SEQUENCE_HELP,
-        "pixels_per_count": "Signed [dx, dy] displacement in image pixels per encoder count.",
+        "pixels_per_count": "Signed [dx, dy] pixels per count when calibration is unwired.",
         "encoder_modulus": "Counter rollover value. Zero means an unwrapped absolute position.",
         "maximum_step_pixels": "Reject encoder displacement above this size. Zero disables.",
         "association_distance": "Maximum predicted-to-detected center distance in image pixels.",
@@ -80,13 +83,19 @@ class TrackConveyorParts(SequenceBlock):
         "offscreen_margin": "Retain predictions up to this distance beyond the image edges.",
         "minimum_score": "Reject scored detections below this value. Unscored detections pass.",
     }
+    input_help = {
+        "motion_calibration": "Optional taught motion vector on the capture image grid.",
+    }
+
+    def extra_context(self, inputs):
+        return inputs.get("motion_calibration")
 
     def synchronized(self, port):
         image_ticket = self.input_payloads["image"].get("ticket")
         other = self.input_payloads.get(port, {}).get("ticket")
         return not (image_ticket and other and ticket_key(image_ticket) != ticket_key(other))
 
-    def encoder_motion(self, inputs, state):
+    def encoder_motion(self, inputs, state, vector):
         p = self.parameters
         if p["motion"] == "stationary":
             return None, np.zeros(2), None
@@ -95,7 +104,7 @@ class TrackConveyorParts(SequenceBlock):
         position = encoder_count(inputs.get("encoder", self.input_payloads["image"].get("encoder")))
         if position is None:
             return None, None, "encoder_position_missing_or_invalid"
-        vector = np.asarray(p["pixels_per_count"], dtype=np.float64)
+        vector = np.asarray(vector, dtype=np.float64)
         if vector.shape != (2,) or not np.isfinite(vector).all() or not np.any(vector):
             raise ValueError("Encoder displacement requires a finite nonzero [dx,dy] vector")
         modulus = integer(p["encoder_modulus"], "Encoder modulus", 0, 2**53)
@@ -160,7 +169,21 @@ class TrackConveyorParts(SequenceBlock):
 
     def step(self, inputs, state, mask):
         image, p = inputs["image"], self.parameters
-        position, shift, reason = self.encoder_motion(inputs, state)
+        calibration = inputs.get("motion_calibration", NO_VALUE)
+        vector, reason = p["pixels_per_count"], None
+        if calibration is not NO_VALUE:
+            vector = conveyor_motion_vector(calibration)
+            if failed_input(ValuePacket(calibration, self.input_payloads["motion_calibration"])):
+                reason = "conveyor_calibration_failed"
+            elif p["motion"] != "encoder":
+                reason = "conveyor_calibration_requires_encoder_motion"
+            elif calibration["image_size"] != list(image.shape[:2][::-1]) or (
+                "spatial" in calibration
+                and calibration["spatial"] != self.input_payloads["image"].get("spatial")
+            ):
+                reason = "conveyor_calibration_frame_mismatch"
+        if reason is None:
+            position, shift, reason = self.encoder_motion(inputs, state, vector)
         if not self.synchronized("detections"):
             reason = "detection_ticket_mismatch"
         if reason is None:
@@ -282,9 +305,11 @@ class TrackConveyorParts(SequenceBlock):
             collection["encoder_reference"] = {
                 "count": position,
                 "counter_modulus": int(p["encoder_modulus"]),
-                "pixels_per_count": list(p["pixels_per_count"]),
+                "pixels_per_count": [float(component) for component in vector],
                 "image_size": size,
             }
+            if calibration is not NO_VALUE:
+                collection["encoder_reference"]["calibration_run_id"] = calibration["run_id"]
         return SequenceStep(
             {
                 "tracks": collection,

@@ -1,0 +1,138 @@
+{
+  "schema": "conveyor_motion_observations_v1",
+  "run_id": "belt_teaching_two_lanes",
+  "image_size": [
+    140,
+    90
+  ],
+  "spatial": {
+    "root_id": "frames:image",
+    "root_size": [
+      140,
+      90
+    ],
+    "image_size": [
+      140,
+      90
+    ],
+    "to_root": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "observations": [
+    {
+      "id": "upper_0",
+      "pass_id": "upper",
+      "encoder_count": 9000000000000019,
+      "center": [
+        17.5,
+        26.5
+      ],
+      "role": "train"
+    },
+    {
+      "id": "upper_1",
+      "pass_id": "upper",
+      "encoder_count": 9000000000000029,
+      "center": [
+        27.5,
+        26.5
+      ],
+      "role": "held_out"
+    },
+    {
+      "id": "upper_2",
+      "pass_id": "upper",
+      "encoder_count": 9000000000000039,
+      "center": [
+        37.5,
+        26.5
+      ],
+      "role": "train"
+    },
+    {
+      "id": "upper_3",
+      "pass_id": "upper",
+      "encoder_count": 9000000000000049,
+      "center": [
+        47.5,
+        26.5
+      ],
+      "role": "held_out"
+    },
+    {
+      "id": "upper_4",
+      "pass_id": "upper",
+      "encoder_count": 9000000000000059,
+      "center": [
+        57.5,
+        26.5
+      ],
+      "role": "train"
+    },
+    {
+      "id": "lower_0",
+      "pass_id": "lower",
+      "encoder_count": 9000000000000019,
+      "center": [
+        54.5,
+        64.5
+      ],
+      "role": "train"
+    },
+    {
+      "id": "lower_1",
+      "pass_id": "lower",
+      "encoder_count": 9000000000000029,
+      "center": [
+        64.5,
+        64.5
+      ],
+      "role": "held_out"
+    },
+    {
+      "id": "lower_2",
+      "pass_id": "lower",
+      "encoder_count": 9000000000000039,
+      "center": [
+        74.5,
+        64.5
+      ],
+      "role": "train"
+    },
+    {
+      "id": "lower_3",
+      "pass_id": "lower",
+      "encoder_count": 9000000000000049,
+      "center": [
+        84.5,
+        64.5
+      ],
+      "role": "held_out"
+    },
+    {
+      "id": "lower_4",
+      "pass_id": "lower",
+      "encoder_count": 9000000000000059,
+      "center": [
+        94.5,
+        64.5
+      ],
+      "role": "train"
+    }
+  ]
+}

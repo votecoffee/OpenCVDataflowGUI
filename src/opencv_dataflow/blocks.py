@@ -738,6 +738,7 @@ def builtin_registry():
     from .control_flow import CONTROL_BLOCKS
     from .convex_overlap import ConvexPolygonOverlap
     from .conveyor_tracking import ConveyorDemo, TrackConveyorParts
+    from .conveyor_calibration import CalibrateConveyorMotion
     from .conveyor_crossing import ConveyorLineCrossings
     from .conveyor_projection import ProjectConveyorTracks
     from .coordination import CoordinateInputs, CounterInput
@@ -1559,6 +1560,7 @@ def builtin_registry():
         TrackConveyorParts,
         ProjectConveyorTracks,
         ConveyorLineCrossings,
+        CalibrateConveyorMotion,
         ConveyorDemo,
         FinalJudgment,
         *DNN_BLOCKS,

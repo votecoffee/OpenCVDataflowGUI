@@ -3525,6 +3525,18 @@ Input `heldout_target_poses` — Independent target-to-camera observations for v
 | `max_translation_rms_mm` | `2.0` | Value must be a finite number between 0 and 100000. Translation RMS limit on each supplied split. Zero disables it. |
 | `max_rotation_rms_degrees` | `1.0` | Value must be a finite number between 0 and 180. Rotation RMS limit on each supplied split. Zero disables it. |
 
+## Teach conveyor motion (`calibration.teach_conveyor_motion`)
+
+Input / Robot coordinates
+
+Inputs: `observations` (data, optional).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Optional project-relative conveyor_motion_observations_v1 JSON file. |
+| `min_training_travel_pixels` | `10.0` | Value must be a finite number between 0.001 and 100000. Minimum fitted travel in each target pass. |
+| `max_residual_pixels` | `0.75` | Value must be a finite number between 0.001 and 100000. Maximum Euclidean error at any training or held-out observation. |
+
 ## Undistort lens (`calibration.undistort`)
 
 Calibration / Lens distortion
@@ -17908,7 +17920,9 @@ No configurable algorithm parameters.
 
 Sequence / Object tracking
 
-Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reset` (data, optional), `stream` (data, optional), `detections` (data, optional), `encoder` (any, optional).
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `reset` (data, optional), `stream` (data, optional), `detections` (data, optional), `encoder` (any, optional), `motion_calibration` (data, optional).
+
+Input `motion_calibration` — Optional taught motion vector on the capture image grid.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
@@ -17919,7 +17933,7 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `r
 | `context_change` | `"reset"` | `reset`, `separate` Reset a source on recipe/grid/settings change, or cache separate contexts. |
 | `max_gap_ms` | `0.0` | Reset after this ingress gap; zero keeps state across pauses. |
 | `motion` | `"stationary"` | `stationary`, `encoder` |
-| `pixels_per_count` | `[1.0, 0.0]` | Signed [dx, dy] displacement in image pixels per encoder count. |
+| `pixels_per_count` | `[1.0, 0.0]` | Signed [dx, dy] pixels per count when calibration is unwired. |
 | `encoder_modulus` | `0` | Counter rollover value. Zero means an unwrapped absolute position. |
 | `maximum_step_pixels` | `2000.0` | Reject encoder displacement above this size. Zero disables. |
 | `association_distance` | `20.0` | Maximum predicted-to-detected center distance in image pixels. |

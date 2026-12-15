@@ -51,6 +51,35 @@ frame when feedback returns.
 The [recorded conveyor example](../examples/applications/conveyor_tracking/recorded_encoder/README.md)
 includes rollover, a missed detection, a feedback gap and an offscreen prediction.
 
+## Teach pixels per encoder count
+
+Use **Teach conveyor motion** (`calibration.teach_conveyor_motion`) to fit a
+signed image displacement from observed target centers. Record unwrapped
+encoder counts at exposure time. Keep each target in a fixed position on the
+belt during its pass and use different passes to cover the camera areas
+where the tracker will run.
+
+| Field | Value |
+| --- | --- |
+| `schema` | `conveyor_motion_observations_v1` |
+| `run_id` | Unique teaching run identifier |
+| `image_size` | `[width, height]` of the teaching grid |
+| `spatial` | Optional exact spatial payload for the taught image grid |
+| `observations` | Rows with unique `id`, `pass_id`, integer `encoder_count`, `center: [x,y]`, and `role` |
+
+Every pass needs at least three `train` observations and one `held_out`
+observation within its training encoder interval. The fit gives each pass
+its own origin and shares one translation vector across passes. It checks
+the fitted travel in every pass and the pixel error of each observation.
+The report includes the vector, travel and the original and predicted centers.
+
+Connect **Motion** to **Motion calibration** on **Track conveyor parts**, and
+select encoder motion. A wired calibration supplies the vector. The tracker
+checks the image size and the exact spatial grid when supplied. A different
+calibration starts a fresh tracking context. A withheld calibration keeps the
+tracker inactive. Use a separate teaching record for a differently cropped
+or rectified view. See the [two-pass example and slip control](../examples/applications/conveyor_tracking/recorded_encoder/README.md#teach-the-belt-motion).
+
 ## Project tracks at a later encoder reading
 
 Connect **Tracks** from **Track conveyor parts** to **Project conveyor tracks**

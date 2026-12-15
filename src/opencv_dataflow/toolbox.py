@@ -118,6 +118,7 @@ IMPLEMENTATION_MODULES = {
     ),
     "calib": (
         "calibration calibration_capture calibration_validation chessboard_quality clock_alignment "
+        "conveyor_calibration "
         "encoder_capture "
         "hand_eye "
         "hand_eye_observations hand_eye_time hand_eye_timing_file hand_eye_timing_verify "

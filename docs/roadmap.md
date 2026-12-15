@@ -4857,6 +4857,9 @@ updates camera tracks on independent encoder queries and bounds each projection
 by travel from the last actual detection.
 The [inspection-line replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#report-a-downstream-crossing)
 reports offscreen arrivals with a bounded encoder bracket and source tickets.
+The [taught-motion replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#teach-the-belt-motion)
+fits one signed conveyor vector across two passes, binds it to the image grid,
+and withholds tracking when an independent view exceeds its residual tolerance.
 Physical timing and accuracy remain open.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

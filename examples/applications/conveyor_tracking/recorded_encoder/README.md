@@ -55,3 +55,22 @@ includes the two encoder query tickets and source camera tickets. **Report**
 keeps the cumulative count and most recent crossing batch after the run.
 [build_crossing.py](build_crossing.py)
 adds this example to a fresh projection case.
+
+## Teach the belt motion
+
+Open [conveyor_taught_motion_replay.json](conveyor_taught_motion_replay.json)
+and choose **Run All**. **Teach conveyor motion** fits one signed motion
+vector from two target passes, each with its own starting position.
+The synthetic teaching file recovers **[1, 0] pixels per count** and the
+held-out views qualify the vector before tracking starts. The downstream
+crossing remains at encoder count **326**.
+
+To inspect a failed calibration, open a copy of the project and select
+[`teach_conveyor_slip.json`](assets/teach_conveyor_slip.json) in the teach
+block. One held-out point is displaced by **2.5 pixels**, so the block
+withholds the motion calibration and the tracker holds. The report identifies
+the affected pass and observation.
+
+[build_motion_teaching.py](build_motion_teaching.py) creates the teaching
+files and the taught-motion variant from a fresh crossing case. See the
+[teaching contract](../../../../docs/encoder-at-capture.md#teach-pixels-per-encoder-count).
