@@ -480,3 +480,19 @@ guarded branch. The hold suppresses the arrival stream. For a local result
 file, connect **Arrival** to **Write results** and choose the path.
 [build_conveyor_arrival_handoff.py](build_conveyor_arrival_handoff.py) builds
 the routing project from the encoder hold replay.
+
+## Map ticketed arrivals to belt coordinates
+
+Open [Arrival belt coordinates](conveyor_arrival_plane_replay.json) and choose
+**Run All**. Both mapping branches use the generated fixed-grid calibration
+with 0.5 mm per pixel and a physical origin at pixel `[20, 10]`.
+
+| Encoder query | Full-grid belt coordinates | Lower-lane branch |
+| --- | --- | --- |
+| 294 | `[42.5, 26.25]` mm | Maps the arrival |
+| 329 | `[42.5, 9.75]` mm | Reports `outside_qualified_bounds` |
+
+The lower-lane branch qualifies camera rows from 40 through 89. The **Mapped**
+record retains the same arrival and encoder tickets along with the original
+camera grid. [build_conveyor_arrival_plane.py](build_conveyor_arrival_plane.py)
+adds both branches to the handoff replay.

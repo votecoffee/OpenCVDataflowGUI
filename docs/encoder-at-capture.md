@@ -450,3 +450,19 @@ one row per arrival. The unpacker validates the whole batch before emitting
 records. A batch can carry up to 1,024 serial arrivals, the graph engine's
 per-run stream limit. See the
 [arrival handoff replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#route-individual-conveyor-arrivals).
+
+### Map a ticketed arrival to belt coordinates
+
+Connect **Arrival** from **Unpack conveyor arrivals** to **Crossings** on
+**Map conveyor crossings**. Connect the planar calibration to **Mapping**.
+The arrival record carries its original camera grid through the window.
+Keep **Registration** set to **Same frame** when the calibration provides
+that camera frame. Select **Fixed grid** for a saved mapping calibrated on the
+same pixel raster.
+
+**Mapped** emits one `conveyor_plane_arrival_v1` record containing
+`point_physical`, `plane_frame`, and `units`. The arrival and parent encoder
+tickets travel with that record. The mapper uses the crossing point and
+withholds arrivals outside **Qualified bounds** in camera pixels. The
+[belt-coordinate arrival replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#map-ticketed-arrivals-to-belt-coordinates)
+shows the full grid and a restricted lower-lane check.

@@ -4925,6 +4925,9 @@ The [arrival handoff replay](../examples/applications/conveyor_tracking/recorded
 turns due batches into individually ticketed records for routing or result
 storage. It preserves the encoder query, camera capture and qualified counts,
 and verifies that a held monitor produces no handoff events.
+The [belt-coordinate arrival replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#map-ticketed-arrivals-to-belt-coordinates)
+maps those individual arrivals to the calibrated plane and withholds a point
+outside the declared lane while preserving its ticket for diagnostics.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

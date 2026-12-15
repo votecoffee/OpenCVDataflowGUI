@@ -113,6 +113,55 @@ def test_incompatible_calibration_holds_crossings(parameters, profile_patch, pro
     assert result.outputs["report"]["withheld"] == [{**events[0], "reason": reason}]
 
 
+@pytest.mark.parametrize(
+    ("profile_frame", "same_ticket", "reason"),
+    [
+        ("camera:image", True, None),
+        ("another_camera:image", True, "conveyor_plane_grid_or_mapping"),
+        ("camera:image", False, "conveyor_plane_arrival_ticket_mismatch"),
+    ],
+)
+def test_due_arrival_maps_its_camera_grid_and_keeps_child_ticket(
+    profile_frame, same_ticket, reason
+):
+    clock = TicketClock()
+    ticket, parent, camera = clock.issue("arrival"), clock.issue("query"), clock.issue("camera")
+    row = {
+        "model": "conveyor_due_arrival_v1",
+        "track_id": "part",
+        "arrival_ticket": ticket,
+        "window_query_ticket": parent,
+        "source_capture_after": camera,
+        "camera_spatial": frame(SIZE, "camera:image"),
+        "point_pixels": [30, 24],
+        "arrival_encoder_count": 329,
+    }
+    incoming = ticket if same_ticket else clock.issue("arrival")
+    mapper = MapConveyorCrossings()
+    result = mapper.execute(
+        {
+            "crossings": ValuePacket(row, {"ticket": incoming, "parent_ticket": parent}),
+            "mapping": ValuePacket(PROFILE, {"spatial": frame(SIZE, profile_frame)}),
+        }
+    )
+    if reason is not None:
+        assert not result.passed
+        assert result.outputs["mapped"] is NO_VALUE
+        assert result.outputs["report"]["reason"] == reason
+        return
+    assert result.passed
+    assert result.outputs["mapped"] == {
+        **row,
+        "model": "conveyor_plane_arrival_v1",
+        "point_physical": [5, 7],
+        "plane_frame": "conveyor_belt",
+        "units": "mm",
+    }
+    assert result.payloads["mapped"]["ticket"] == ticket
+    assert result.payloads["mapped"]["parent_ticket"] == parent
+    assert "spatial" not in result.payloads["mapped"]
+
+
 def test_saved_belt_crossing_maps_only_the_new_event_and_holds_by_default(tmp_path):
     case = tmp_path / "relocated"
     copytree(CASE, case)
@@ -147,3 +196,25 @@ def test_saved_belt_crossing_maps_only_the_new_event_and_holds_by_default(tmp_pa
             else:
                 assert not emissions
                 assert reports[0].value["withheld"][0]["reason"] == "outside_qualified_bounds"
+
+
+def test_saved_arrival_plane_replay_keeps_tickets_and_withholds_outside_the_lane():
+    with ProjectSession.open(CASE / "conveyor_arrival_plane_replay.json") as session:
+        receipt = session.run(all_images=True)
+    assert receipt["complete"] and receipt["stop_reason"] == "sources_exhausted"
+    full, lower, withheld = [], [], []
+    for run in receipt["runs"]:
+        records = {row["id"]: row for row in run["blocks"]}
+        for name, values in [("map_both_lanes", full), ("map_lower_lane", lower)]:
+            block = records[name]
+            if block["emitted"].get("mapped"):
+                row = block["outputs"]["mapped"]
+                assert row["arrival_ticket"] == block["payloads"]["mapped"]["ticket"]
+                assert row["window_query_ticket"] == block["payloads"]["mapped"]["parent_ticket"]
+                values.append((row["window_query_count"], row["point_physical"]))
+            elif block["emitted"].get("report") and block["outputs"]["report"]["status"] == "held":
+                [row] = block["outputs"]["report"]["withheld"]
+                withheld.append((row["window_query_count"], row["reason"]))
+    assert full == [(294, [42.5, 26.25]), (329, [42.5, 9.75])]
+    assert lower == [(294, [42.5, 26.25])]
+    assert withheld == [(329, "outside_qualified_bounds")]

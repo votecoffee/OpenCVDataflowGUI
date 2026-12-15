@@ -6,8 +6,9 @@ import numpy as np
 
 from .calibration import PLANAR_REGISTRATION, map_points, require_planar_grid
 from .core import Block, Port, Result
+from .outcomes import failed_input
 from .parameter_validation import NumericRange, ValidationError
-from .payloads import NO_VALUE, check_spatial
+from .payloads import NO_VALUE, ValuePacket, check_spatial
 from .selection import region_size
 
 
@@ -35,7 +36,7 @@ class MapConveyorCrossings(Block):
     type_id, title = "calibration.map_conveyor_crossings", "Map conveyor crossings"
     category = block_type = "Calibration"
     subtype = "Grid and coordinates"
-    description = "Map estimated inspection-line crossings to calibrated belt coordinates."
+    description = "Map inspection-line crossings or individual due arrivals to belt coordinates."
     process_inputs_readonly = True
     inputs = (Port("crossings", "data"), Port("mapping", "data"))
     outputs = (Port("mapped", "data", required=False), Port("report", "data"))
@@ -58,11 +59,11 @@ class MapConveyorCrossings(Block):
         ),
     }
     input_help = {
-        "crossings": "Estimated crossings from Conveyor inspection line.",
+        "crossings": "Crossing batch or one Arrival record from Unpack conveyor arrivals.",
         "mapping": "Planar calibration for the same camera raster.",
     }
     output_help = {
-        "mapped": "Qualified crossing records in the named belt plane, with capture provenance.",
+        "mapped": "Qualified crossing batch or individual arrival in the named physical plane.",
         "report": "Qualification bounds and retained or withheld crossings for this batch.",
     }
 
@@ -74,23 +75,24 @@ class MapConveyorCrossings(Block):
             raise ValidationError("Enter a physical plane name", "plane_frame")
 
     @staticmethod
-    def _result(report, mapped, reason=None):
+    def _result(report, mapped, reason=None, *, arrival=False):
         report["mapped_count"] = len(mapped)
         report["withheld_count"] = report["input_count"] - len(mapped)
         report["status"] = (
             "held" if not mapped else "partial" if report["withheld_count"] else "mapped"
         )
-        value = (
-            {
-                "model": "conveyor_plane_crossings_v1",
-                "plane_frame": report["plane_frame"],
-                "units": report["units"],
-                "count": len(mapped),
-                "items": mapped,
-            }
-            if mapped
-            else NO_VALUE
-        )
+        value = NO_VALUE
+        if mapped:
+            plane = {"plane_frame": report["plane_frame"], "units": report["units"]}
+            if arrival:
+                value = {**mapped[0], **plane, "model": "conveyor_plane_arrival_v1"}
+            else:
+                value = {
+                    "model": "conveyor_plane_crossings_v1",
+                    **plane,
+                    "count": len(mapped),
+                    "items": mapped,
+                }
         return Result(
             {"mapped": value, "report": report},
             payloads={"mapped": {}},
@@ -103,21 +105,35 @@ class MapConveyorCrossings(Block):
         p = self.parameters
         crossings = inputs["crossings"]
         mapping = inputs["mapping"]
-        if not isinstance(crossings, dict) or crossings.get("model") != "conveyor_crossings_v1":
-            raise ValidationError("Connect a conveyor_crossings_v1 result", "crossings")
-        events = crossings.get("items")
-        if (
-            not isinstance(events, list)
-            or not 1 <= len(events) <= 128
-            or crossings.get("count") != len(events)
-            or any(not isinstance(event, dict) for event in events)
-        ):
-            raise ValidationError(
-                "Crossing batch must contain between 1 and 128 events", "crossings"
-            )
-        size = region_size({"model": "image_region_v1", "image_size": crossings.get("image_size")})
         source_payload = self.input_payloads["crossings"]
-        source_spatial = source_payload.get("spatial")
+        model = crossings.get("model") if isinstance(crossings, dict) else None
+        arrival = model == "conveyor_due_arrival_v1"
+        if arrival:
+            events = [crossings]
+            source_spatial = crossings.get("camera_spatial")
+            if not isinstance(source_spatial, dict) or not source_spatial.get("root_id"):
+                raise ValidationError(
+                    "The arrival needs its original named camera grid", "crossings"
+                )
+            image_size = source_spatial.get("image_size")
+        elif model == "conveyor_crossings_v1":
+            events = crossings.get("items")
+            if (
+                not isinstance(events, list)
+                or not 1 <= len(events) <= 128
+                or crossings.get("count") != len(events)
+                or any(not isinstance(event, dict) for event in events)
+            ):
+                raise ValidationError(
+                    "Crossing batch must contain between 1 and 128 events", "crossings"
+                )
+            source_spatial = source_payload.get("spatial")
+            image_size = crossings.get("image_size")
+        else:
+            raise ValidationError(
+                "Connect a conveyor crossing batch or due arrival record", "crossings"
+            )
+        size = region_size({"model": "image_region_v1", "image_size": image_size})
         bounds = _qualified_bounds(p["qualified_bounds"])
         if bounds is None:
             bounds = np.array([0, 0, size[0] - 1, size[1] - 1])
@@ -136,10 +152,16 @@ class MapConveyorCrossings(Block):
             report["reason"] = code
             report["detail"] = detail
             report["withheld"] = [{**deepcopy(event), "reason": code} for event in events]
-            return self._result(report, [], code)
+            return self._result(report, [], code, arrival=arrival)
 
+        if arrival:
+            if failed_input(ValuePacket(crossings, source_payload)):
+                return hold("conveyor_plane_failed_arrival", "The arrival input failed")
+            ticket = source_payload.get("ticket")
+            if ticket is None or crossings.get("arrival_ticket") != ticket:
+                return hold("conveyor_plane_arrival_ticket_mismatch", "The arrival ticket differs")
         try:
-            check_spatial(source_payload, size)
+            check_spatial({"spatial": source_spatial}, size)
             if p["registration"] == "same_frame" and not (
                 source_spatial and source_spatial.get("root_id")
             ):
@@ -186,4 +208,7 @@ class MapConveyorCrossings(Block):
             physical = map_points(mapping, pixels)
             for event, point in zip(mapped, physical, strict=True):
                 event["point_physical"] = point.tolist()
-        return self._result(report, mapped)
+        result = self._result(report, mapped, arrival=arrival)
+        if arrival and mapped and "parent_ticket" in source_payload:
+            result.payloads["mapped"]["parent_ticket"] = source_payload["parent_ticket"]
+        return result

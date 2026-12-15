@@ -240,6 +240,9 @@ class ConveyorArrivalWindow(Block):
             if incoming and "qualification" in batch
             else {}
         )
+        camera_spatial = self.input_payloads.get("arrivals", {}).get("spatial")
+        if camera_spatial is not None:
+            provenance["camera_spatial"] = deepcopy(camera_spatial)
         streams = {
             stream
             for stream in (

@@ -3380,7 +3380,7 @@ Calibration / Grid and coordinates
 
 Inputs: `crossings` (data), `mapping` (data).
 
-Input `crossings` — Estimated crossings from Conveyor inspection line.
+Input `crossings` — Crossing batch or one Arrival record from Unpack conveyor arrivals.
 
 Input `mapping` — Planar calibration for the same camera raster.
 

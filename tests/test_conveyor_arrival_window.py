@@ -11,7 +11,7 @@ from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.assistant_cli import main
 from opencv_dataflow.conveyor_arrival_window import ConveyorArrivalWindow
 from opencv_dataflow.conveyor_witness_audit import audit_conveyor_witnesses
-from opencv_dataflow.payloads import NO_VALUE, ValuePacket
+from opencv_dataflow.payloads import NO_VALUE, ValuePacket, frame
 from opencv_dataflow.tickets import TicketClock
 
 CASE = (
@@ -123,7 +123,8 @@ def test_arrival_waits_for_fresh_query_and_emits_once(direction, sign):
     before = query(clock, target - 2 * sign)
     block.execute({"encoder": before})
     incoming = arrivals(before, ("part", target))
-    queued = block.execute({"arrivals": incoming})
+    camera_spatial = frame([140, 90], "frames:image")
+    queued = block.execute({"arrivals": ValuePacket(incoming, {"spatial": camera_spatial})})
     assert queued.outputs["due"] is NO_VALUE
     assert queued.outputs["report"]["pending"] == [
         {"track_id": "part", "arrival_encoder_count": target}
@@ -136,6 +137,7 @@ def test_arrival_waits_for_fresh_query_and_emits_once(direction, sign):
     assert due["window_query_count"] == target - sign
     assert due["window_query_ticket"] == boundary.payload["ticket"]
     assert due["qualification"] == incoming["qualification"]
+    assert due["camera_spatial"] == camera_spatial
     assert result.payloads["due"]["ticket"] == boundary.payload["ticket"]
 
     repeated = block.execute({"encoder": query(clock, target), "arrivals": incoming})
