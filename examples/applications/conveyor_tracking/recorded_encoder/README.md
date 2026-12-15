@@ -123,3 +123,9 @@ but produced no prediction. Record **Run All** with the API's `run --all-images
 --report` command, then use `audit-conveyor-witnesses` on the receipt. The audit
 reports one verified pair and one missed prediction. See the
 [complete-replay commands](../../../../docs/encoder-at-capture.md#audit-the-complete-replay).
+
+For a known cause, return to the nominal witness file and set **Downstream
+inspection line → Maximum bracket counts** to **4**. The six-count bracket
+between **321** and **327** is discarded. The line's **Report** records
+`bracket_too_wide` during that query. The complete-replay audit attaches the
+record to the missed witness on `frame_12.png`.

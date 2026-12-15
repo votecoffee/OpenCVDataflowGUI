@@ -4867,7 +4867,9 @@ one offscreen event to [60.5, 26.25] mm. The [paired witness replay](../examples
 checks the prediction against an independent encoder latch and shows a generated
 seven-count late control. The [complete-run witness audit](encoder-at-capture.md#audit-the-complete-replay)
 separates labeled arrivals with no prediction from captures that never ran. The
-synthetic control demonstrates one verified pair and one missed prediction.
+synthetic controls show one verified pair, an unpredicted arrival, and a miss
+whose six-count encoder bracket exceeded a four-count limit. Line reports and
+the audit preserve the capture tickets and discarded bracket details.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

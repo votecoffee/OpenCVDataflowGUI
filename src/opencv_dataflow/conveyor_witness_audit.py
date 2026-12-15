@@ -47,6 +47,15 @@ def _crossing_signatures(record, cycle, issues):
     )
 
 
+def _line_diagnostics(record, cycle):
+    if record["emitted"].get("report") != 1:
+        return ()
+    report = record["outputs"].get("report", {})
+    if report.get("model") != "conveyor_crossing_report_v1":
+        return ()
+    return [{"cycle": cycle, **row} for row in report.get("diagnostics", ())]
+
+
 def _verifier_rows(record, digest, block_id, line_id, cycle, issues):
     if record.get("type") != VerifyConveyorCrossings.type_id:
         raise ValueError(f"{block_id!r} must identify a top-level Verify conveyor crossings block")
@@ -110,6 +119,7 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
     digest = witness_digest(witness)
     sources = {key[0] for key in index}
     captures, predictions = Counter(), defaultdict(list)
+    diagnostic_counts, capture_diagnostics = Counter(), defaultdict(list)
     issues, unpaired = [], []
     cycles = receipt["runs"]
     if cycles and line_id is None:
@@ -130,6 +140,11 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
         if len(line) != 1 or line[0].get("type") != ConveyorLineCrossings.type_id:
             raise ValueError(f"Expected one top-level {line_id!r} inspection line on cycle {cycle}")
         expected = _crossing_signatures(line[0], cycle, issues)
+        for note in _line_diagnostics(line[0], cycle):
+            diagnostic_counts[note["reason"]] += 1
+            key = _key_or_none(note.get("source_capture_after"))
+            if key in index:
+                capture_diagnostics[key].append(note)
         observed = set()
         for record in records:
             observed.update(_observe_captures(record, sources, cycle, issues))
@@ -154,7 +169,10 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
         and receipt.get("stop_reason") == "sources_exhausted"
     )
     results = [
-        _pair_result(key, row, predictions, captures, replay_complete and not issues)
+        {
+            **_pair_result(key, row, predictions, captures, replay_complete and not issues),
+            "line_diagnostics": capture_diagnostics[key],
+        }
         for key, row in index.items()
     ]
     counts = Counter(row["status"] for row in results)
@@ -173,6 +191,7 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
         "witness_sha256": digest,
         "counts": dict(sorted(counts.items())),
         "witnesses": results,
+        "line_diagnostic_counts": dict(sorted(diagnostic_counts.items())),
         "unpaired_predictions": unpaired,
         "issues": issues,
     }

@@ -155,14 +155,18 @@ def test_no_predictions_in_an_exhausted_replay_still_fails_the_witness():
     [
         ("nominal", {"verified": 1}),
         ("unpredicted", {"missed_prediction": 1, "verified": 1}),
+        ("wide_bracket", {"missed_prediction": 1}),
     ],
 )
 def test_replay_receipt_audits_all_witnesses_after_relocation(tmp_path, capsys, name, expected):
     case = tmp_path / "relocated"
     copytree(CASE, case)
-    witness_path = case / f"assets/downstream_witness_{name}.json"
+    recording = "nominal" if name == "wide_bracket" else name
+    witness_path = case / f"assets/downstream_witness_{recording}.json"
     with ProjectSession.open(case / "conveyor_verified_crossing_replay.json") as session:
         session.graph.blocks["witness"].parameters["path"] = f"assets/{witness_path.name}"
+        if name == "wide_bracket":
+            session.graph.blocks["crossing"].parameters["maximum_bracket_counts"] = 4
         save = tmp_path / "saved.json"
         session.save(save)
     with ProjectSession.open(save) as session:
@@ -186,7 +190,20 @@ def test_replay_receipt_audits_all_witnesses_after_relocation(tmp_path, capsys, 
     assert audit["replay_complete"]
     assert not audit["issues"]
     assert audit["counts"] == expected
-    assert audit["witnesses"][0]["predictions"][0]["witness_encoder_count"] == 326
+    if name == "wide_bracket":
+        assert audit["line_diagnostic_counts"]["bracket_too_wide"] == 1
+        witness = audit["witnesses"][0]
+        assert witness["predictions"] == []
+        [diagnostic] = [
+            row for row in witness["line_diagnostics"] if row["reason"] == "bracket_too_wide"
+        ]
+        assert diagnostic["encoder_before"] == 321
+        assert diagnostic["encoder_after"] == 327
+        assert diagnostic["bracket_counts"] == 6
+        assert diagnostic["maximum_bracket_counts"] == 4
+        assert diagnostic["source_capture_after"]["value"] == "frame_12.png"
+    else:
+        assert audit["witnesses"][0]["predictions"][0]["witness_encoder_count"] == 326
     if name == "unpredicted":
         assert audit["witnesses"][1]["capture"]["value"] == "frame_14.png"
         assert audit["witnesses"][1]["capture_cycles"] == 1

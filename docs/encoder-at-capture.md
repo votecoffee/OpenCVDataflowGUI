@@ -126,8 +126,11 @@ This remains a prediction derived from the latest qualified camera tracks.
 **Crossings** emits only when the current query has one or more new
 crossings. The report and chart retain the most recent crossing batch for
 review. Each track ID is counted once until **Reset**. A track missing
-from a projection loses its pending crossing bracket. If the bounded history
-fills, reset the block to start a new count. The
+from a projection loses its pending crossing bracket. **Report** shows discarded
+brackets on the current query, with the track ID, known camera and query tickets,
+and a reason. A wide bracket includes its actual and allowed encoder span. An
+intersection beyond the segment includes its pixel coordinates. If the bounded
+history fills, reset the block to start a new count. The
 [downstream crossing replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#report-a-downstream-crossing)
 shows this on one conveyor lane.
 
@@ -209,7 +212,10 @@ recorded arrival, report a prediction held by the block, flag duplicate
 pairings, or identify a witness that had no prediction. A completed run with
 the camera capture present and no matching prediction reports
 `missed_prediction`. A missing camera capture reports `capture_not_replayed`.
-Unresolved rows remain unresolved on incomplete or failed replays.
+Unresolved rows remain unresolved on incomplete or failed replays. The audit
+counts fresh line diagnostics by reason and links records whose later camera
+ticket exactly matches the witness. Several tracks may share that capture, so
+the attached records give context for the miss.
 
 A completed audit exits 0 when all witnesses verify and every prediction pairs
 with a witness. It exits 1 when the report contains a discrepancy or incomplete

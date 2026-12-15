@@ -78,13 +78,13 @@ def test_deadband_confirms_direction_and_preserves_large_count_and_query_provena
 
 
 @pytest.mark.parametrize(
-    ("direction", "start", "end"),
+    ("direction", "start", "end", "reason"),
     [
-        ("positive_to_negative", (8, 11), (12, 11)),
-        ("negative_to_positive", (8, 5), (12, 5)),
+        ("positive_to_negative", (8, 11), (12, 11), "intersection_outside_segment"),
+        ("negative_to_positive", (8, 5), (12, 5), "direction_filtered"),
     ],
 )
-def test_finite_segment_and_direction_filter(direction, start, end):
+def test_finite_segment_and_direction_filter(direction, start, end, reason):
     monitor = block(direction=direction)
     clock = TicketClock()
     monitor.execute(data(clock, 100, {"part": start}))
@@ -92,14 +92,24 @@ def test_finite_segment_and_direction_filter(direction, start, end):
     assert result and result.passed
     assert result.outputs["crossings"] is NO_VALUE
     assert result.outputs["report"]["total_crossings"] == 0
+    assert [row["reason"] for row in result.outputs["report"]["diagnostics"]] == [reason]
 
 
 def test_unqualified_brackets_and_missing_tracks_cannot_bridge_a_crossing():
     monitor = block(maximum_bracket_counts=5)
     clock = TicketClock()
     monitor.execute(data(clock, 100, {"part": (8, 5), "also": (8, 6)}))
-    result = monitor.execute(data(clock, 106, {"part": (12, 5)}))
-    assert result.outputs["report"]["skipped_encoder_brackets"] == 1
+    after = data(clock, 106, {"part": (12, 5)}, "after.png")
+    result = monitor.execute(after)
+    report = result.outputs["report"]
+    assert report["skipped_encoder_brackets"] == 1
+    missing, wide = report["diagnostics"]
+    assert (missing["reason"], missing["track_id"]) == ("track_missing", "also")
+    assert (wide["reason"], wide["track_id"]) == ("bracket_too_wide", "part")
+    assert wide["bracket_counts"] == 6
+    assert wide["maximum_bracket_counts"] == 5
+    assert wide["query_ticket_after"] == after["projection"].payload["ticket"]
+    assert wide["source_capture_after"]["value"] == "after.png"
     assert result.outputs["crossings"] is NO_VALUE
     # "also" reappears on the other side after a gap and only establishes a new baseline.
     result = monitor.execute(data(clock, 107, {"also": (12, 6)}))
@@ -113,7 +123,26 @@ def test_unqualified_brackets_and_missing_tracks_cannot_bridge_a_crossing():
     }
     held = monitor.execute({"projection_report": ValuePacket({}, {"outcome": failure})})
     assert not held.passed and held.outputs["report"]["status"] == "projection_failed"
-    assert monitor.execute(data(clock, 114, {"also": (12, 6)})).outputs["crossings"] is NO_VALUE
+    assert held.outputs["report"]["diagnostics"][0]["reason"] == "projection_unavailable"
+    resumed = monitor.execute(data(clock, 114, {"also": (12, 6)}))
+    assert resumed.outputs["crossings"] is NO_VALUE
+    assert resumed.outputs["report"]["diagnostics"] == []
+
+
+def test_repeated_encoder_count_and_changed_frame_cannot_bridge_a_crossing():
+    monitor = block()
+    clock = TicketClock()
+    monitor.execute(data(clock, 100, {"part": (8, 5)}))
+    unchanged = monitor.execute(data(clock, 100, {"part": (12, 5)}))
+    assert unchanged.outputs["crossings"] is NO_VALUE
+    assert [r["reason"] for r in unchanged.outputs["report"]["diagnostics"]] == [
+        "encoder_count_unchanged"
+    ]
+    changed = monitor.execute(data(clock, 101, {"part": (8, 5)}, root="second_camera"))
+    assert changed.outputs["crossings"] is NO_VALUE
+    assert [r["reason"] for r in changed.outputs["report"]["diagnostics"]] == [
+        "projection_grid_changed"
+    ]
 
 
 def test_history_capacity_holds_the_whole_batch_and_reset_restores_tracking():

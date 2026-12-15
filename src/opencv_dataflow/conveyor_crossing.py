@@ -67,6 +67,26 @@ def _items(value):
     return encoder, positions
 
 
+def _bracket_diagnostic(name, before, query, reason, **details):
+    return {
+        "track_id": name,
+        "reason": reason,
+        "encoder_before": before.encoder,
+        "query_ticket_before": before.query_ticket,
+        "source_capture_before": before.capture_ticket,
+        **query,
+        **details,
+    }
+
+
+def _query_details(value, payload):
+    return {
+        "encoder_after": encoder_count(value.get("query_encoder")),
+        "query_ticket_after": payload.get("ticket"),
+        "source_capture_after": value.get("source_capture_ticket"),
+    }
+
+
 class ConveyorLineCrossings(Block):
     type_id, title = "sequence.conveyor_line_crossings", "Conveyor inspection line"
     category = block_type = "Sequence"
@@ -107,7 +127,7 @@ class ConveyorLineCrossings(Block):
     }
     output_help = {
         "crossings": "Nonempty batch of crossing estimates. One event per track until reset.",
-        "report": "Current tracks, cumulative crossings, and skipped encoder brackets.",
+        "report": "Current tracks, last crossings, and discarded bracket diagnostics.",
     }
     payload_reference = "projection"
 
@@ -138,8 +158,24 @@ class ConveyorLineCrossings(Block):
         super().validate_parameters(parameters)
         _line(self.parameters if parameters is None else parameters)
 
+    def _discarded_tracks(self, query, reason, exclude=()):
+        return [
+            _bracket_diagnostic(name, before, query, reason)
+            for name, before in self._previous.items()
+            if name not in self._seen and name not in exclude
+        ]
+
     def _result(
-        self, status, message, events=(), *, active=0, skipped=0, chart=None, failure=False
+        self,
+        status,
+        message,
+        events=(),
+        *,
+        active=0,
+        skipped=0,
+        diagnostics=(),
+        chart=None,
+        failure=False,
     ):
         report = {
             "model": "conveyor_crossing_report_v1",
@@ -149,6 +185,7 @@ class ConveyorLineCrossings(Block):
             "total_crossings": len(self._seen),
             "skipped_encoder_brackets": skipped,
             "last_crossings": copy.deepcopy(self._last_crossings),
+            "diagnostics": copy.deepcopy(list(diagnostics)),
         }
         crossings = (
             {
@@ -179,31 +216,52 @@ class ConveyorLineCrossings(Block):
                 "capacity", "Crossing history is full. Reset before reuse", failure=True
             )
         if "projection" not in inputs:
+            diagnostics = []
             if "projection_report" in inputs:
-                self._previous.clear()
-                failed = failed_input(
-                    ValuePacket(
-                        inputs["projection_report"], self.input_payloads["projection_report"]
-                    )
+                report = inputs["projection_report"]
+                payload = self.input_payloads["projection_report"]
+                trusted_report = (
+                    isinstance(report, dict)
+                    and report.get("model") == "conveyor_projection_report_v1"
                 )
-                if failed:
+                query = _query_details(report if trusted_report else {}, payload)
+                if trusted_report:
+                    query["projection_status"] = report.get("status")
+                diagnostics = self._discarded_tracks(query, "projection_unavailable")
+                self._previous.clear()
+                if failed_input(ValuePacket(report, payload)):
                     return self._result(
-                        "projection_failed", "Conveyor projection failed", failure=True
+                        "projection_failed",
+                        "Conveyor projection failed",
+                        diagnostics=diagnostics,
+                        failure=True,
                     )
-            return self._result("waiting", "Waiting for conveyor projections")
+            return self._result(
+                "waiting", "Waiting for conveyor projections", diagnostics=diagnostics
+            )
         value = inputs["projection"]
         payload = self.input_payloads["projection"]
+        query = _query_details(value if isinstance(value, dict) else {}, payload)
         if failed_input(ValuePacket(value, payload)):
+            diagnostics = self._discarded_tracks(query, "projection_unavailable")
             self._previous.clear()
-            return self._result("projection_failed", "Conveyor projection failed", failure=True)
+            return self._result(
+                "projection_failed",
+                "Conveyor projection failed",
+                diagnostics=diagnostics,
+                failure=True,
+            )
         count, positions = _items(value)
         size = region_size({"image_size": value.get("image_size"), "model": "image_region_v1"})
         geometry = (size, payload.get("spatial"), payload.get("pyramid"))
+        diagnostics = []
         if geometry != self._geometry:
+            diagnostics.extend(self._discarded_tracks(query, "projection_grid_changed"))
             self._previous.clear()
             self._last_crossings.clear()
             self._geometry = copy.deepcopy(geometry)
 
+        diagnostics.extend(self._discarded_tracks(query, "track_missing", positions))
         endpoints, tangent, normal, length = _line(p)
         current, events = {}, []
         skipped = 0
@@ -226,16 +284,44 @@ class ConveyorLineCrossings(Block):
                 continue
             direction = "positive_to_negative" if previous.distance > 0 else "negative_to_positive"
             if p["direction"] not in ("either", direction):
+                diagnostics.append(
+                    _bracket_diagnostic(
+                        name, previous, query, "direction_filtered", direction=direction
+                    )
+                )
                 continue
             delta = Fraction(count) - Fraction(previous.encoder)
             if not delta or abs(delta) > p["maximum_bracket_counts"]:
                 skipped += 1
+                reason = "encoder_count_unchanged" if not delta else "bracket_too_wide"
+                span = abs(delta)
+                diagnostics.append(
+                    _bracket_diagnostic(
+                        name,
+                        previous,
+                        query,
+                        reason,
+                        bracket_counts=int(span) if span.denominator == 1 else float(span),
+                        maximum_bracket_counts=p["maximum_bracket_counts"],
+                        direction=direction,
+                    )
+                )
                 continue
             fraction = previous.distance / (previous.distance - distance)
             start = np.asarray(previous.point)
             crossing = start + fraction * (point - start)
             along = float((crossing - endpoints[0]) @ tangent)
             if not -1e-9 <= along <= length + 1e-9:
+                diagnostics.append(
+                    _bracket_diagnostic(
+                        name,
+                        previous,
+                        query,
+                        "intersection_outside_segment",
+                        point_pixels=crossing.tolist(),
+                        direction=direction,
+                    )
+                )
                 continue
             crossing_count = Fraction(previous.encoder) + Fraction(fraction) * delta
             events.append(
@@ -261,6 +347,7 @@ class ConveyorLineCrossings(Block):
                 "capacity",
                 "Crossing history is full. Reset before reuse",
                 active=len(positions),
+                diagnostics=diagnostics,
                 failure=True,
             )
         self._seen.update(event["track_id"] for event in events)
@@ -280,5 +367,6 @@ class ConveyorLineCrossings(Block):
             events,
             active=len(positions),
             skipped=skipped,
+            diagnostics=diagnostics,
             chart=chart,
         )
