@@ -283,3 +283,38 @@ On a saved copy, set **Lag counts** to **4** and record a new run. The first
 event then occurs at **291**, or **5 counts after** its latch. A trigger
 tolerance of **4** still rejects that event. A tolerance of **5** accepts both
 recorded events.
+
+## Compare an earlier window on two recordings
+
+Open [Conveyor arrival lead comparison](conveyor_arrival_lead_comparison.json)
+and choose **Run All**. The two monitors share the same estimates and encoder
+queries. **Baseline arrival window** opens one count early. **Earlier arrival
+window** opens two counts early. Both close one count after the estimate.
+
+Repeat with the [shifted-query recording](conveyor_arrival_lead_holdout.json).
+The generated parts start at new positions, and encoder queries start at
+257 instead of 255, with the same six-count spacing.
+
+| Recording | One lead count | Two lead counts |
+| --- | --- | --- |
+| Comparison | Skips the 287 window at query 291. Verifies the trigger at 327. | Verifies triggers at 285 and 327, each one count before its latch. |
+| Shifted query | Receives the 295 estimate late at query 299. Verifies the trigger at 329. | Still receives the first estimate at 299. Verifies the trigger at 329. |
+
+Save a detailed receipt and audit the earlier window with a one-count trigger
+tolerance. These commands use the shifted-query recording. The audit exits 1
+and reports `received_late` with `observed_encoder_count` 299. The count of
+293 was inside the earlier window, and the estimate only reached the monitor
+after that query.
+
+```text
+opencv-dataflow-api run conveyor_arrival_lead_holdout.json --all-images --report lead-holdout-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses lead-holdout-run.json --witnesses assets/arrival_lead_holdout_witnesses.json --block arrival_witness --offset arrival_offset --qualification assets/conveyor_arrival_qualification.json --window earlier_window --maximum-trigger-error-counts 1
+```
+
+Run the commands separately. The programmed feedback gap and the raw
+verifier can make the replay exit 1 even when it writes a complete receipt.
+Use `--window arrival_window` to audit the baseline monitor. For the first
+project, use its own receipt and `assets/offset_independent_witnesses.json`.
+The shifted-query frames and latch labels are synthetic. The
+[builder](build_early_arrival_replays.py) recreates both projects from the
+original arrival-window replay.

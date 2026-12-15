@@ -81,7 +81,9 @@ def _window_events(cycles, block_id):
             reason = row["reason"]
             if reason not in ("window_skipped", "received_late"):
                 raise ValueError(f"Unknown missed-window reason on cycle {cycle}")
-            terminal[_event_key(row)].append((cycle, reason, row))
+            terminal[_event_key(row)].append(
+                (cycle, reason, {"observed_encoder_count": report["encoder_count"]})
+            )
     return terminal, pending, issues
 
 
@@ -130,6 +132,8 @@ def audit_window_events(cycles, witnesses, block_id, max_error, *, complete):
                 trigger_error_counts=error,
                 status="verified" if abs(error) <= max_error else "trigger_error_exceeded",
             )
+        else:
+            result["observed_encoder_count"] = row["observed_encoder_count"]
     unpaired = [
         {"track_id": track, "arrival_count": count, "cycle": cycle, "status": status}
         for (track, count), matches in events.items()

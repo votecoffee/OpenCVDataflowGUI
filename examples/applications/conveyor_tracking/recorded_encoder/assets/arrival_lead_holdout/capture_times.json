@@ -1,0 +1,66 @@
+{
+  "schema": "image_capture_timestamps_v1",
+  "clock": "line_camera",
+  "frames": [
+    {
+      "filename": "lead_holdout_frame_00.png",
+      "timestamp_ns": 1660000000029986525
+    },
+    {
+      "filename": "lead_holdout_frame_01.png",
+      "timestamp_ns": 1660000000089959537
+    },
+    {
+      "filename": "lead_holdout_frame_02.png",
+      "timestamp_ns": 1660000000149932549
+    },
+    {
+      "filename": "lead_holdout_frame_03.png",
+      "timestamp_ns": 1660000000209905562
+    },
+    {
+      "filename": "lead_holdout_frame_04.png",
+      "timestamp_ns": 1660000000269878574
+    },
+    {
+      "filename": "lead_holdout_frame_05.png",
+      "timestamp_ns": 1660000000329851586
+    },
+    {
+      "filename": "lead_holdout_frame_06.png",
+      "timestamp_ns": 1660000000389824598
+    },
+    {
+      "filename": "lead_holdout_frame_07.png",
+      "timestamp_ns": 1660000000449797610
+    },
+    {
+      "filename": "lead_holdout_frame_08.png",
+      "timestamp_ns": 1660000000509770622
+    },
+    {
+      "filename": "lead_holdout_frame_09.png",
+      "timestamp_ns": 1660000000569743634
+    },
+    {
+      "filename": "lead_holdout_frame_10.png",
+      "timestamp_ns": 1660000000629716647
+    },
+    {
+      "filename": "lead_holdout_frame_11.png",
+      "timestamp_ns": 1660000000689689659
+    },
+    {
+      "filename": "lead_holdout_frame_12.png",
+      "timestamp_ns": 1660000000749662671
+    },
+    {
+      "filename": "lead_holdout_frame_13.png",
+      "timestamp_ns": 1660000000809635683
+    },
+    {
+      "filename": "lead_holdout_frame_14.png",
+      "timestamp_ns": 1660000000869608695
+    }
+  ]
+}

@@ -4892,6 +4892,10 @@ The offline witness audit also checks those fresh events against the
 independent latches. The narrow replay verifies both estimates and only one
 trigger. A wider window emits both and exposes a five-count trigger error
 on the first part.
+The [lead-count comparison](../examples/applications/conveyor_tracking/recorded_encoder/README.md#compare-an-earlier-window-on-two-recordings)
+recovers that first arrival by opening two counts early. On a separate generated
+recording with a shifted query phase, the first estimate reaches both monitors
+after the window closes. The audit reports the encoder count at the miss.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

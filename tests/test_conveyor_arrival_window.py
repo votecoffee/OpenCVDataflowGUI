@@ -231,3 +231,60 @@ def test_retained_results_cannot_prove_a_trigger(audit_inputs, change, code):
     assert result["prediction_passed"] and not result["passed"]
     assert result["window"]["counts"] == {"window_skipped": 1, "missing_window_event": 1}
     assert [item["code"] for item in result["window"]["issues"]] == [code]
+
+
+@pytest.mark.parametrize(
+    ("project", "witness_file", "miss", "miss_count", "first_trigger", "second_trigger"),
+    [
+        (
+            "comparison",
+            "offset_independent_witnesses.json",
+            "window_skipped",
+            291,
+            285,
+            327,
+        ),
+        (
+            "holdout",
+            "arrival_lead_holdout_witnesses.json",
+            "received_late",
+            299,
+            None,
+            329,
+        ),
+    ],
+)
+def test_lead_count_replays_distinguish_skipped_windows_from_late_estimates(
+    project, witness_file, miss, miss_count, first_trigger, second_trigger
+):
+    with ProjectSession.open(CASE / f"conveyor_arrival_lead_{project}.json") as session:
+        receipt = session.run(all_images=True)
+    witness = json.loads((CASE / "assets" / witness_file).read_bytes())
+    qualification = json.loads((CASE / "assets/conveyor_arrival_qualification.json").read_bytes())
+    for block, trigger in (("arrival_window", None), ("earlier_window", first_trigger)):
+        report = audit_conveyor_witnesses(
+            receipt,
+            witness,
+            "arrival_witness",
+            offset_id="arrival_offset",
+            qualification=qualification,
+            window_id=block,
+            maximum_trigger_error_counts=1,
+        )
+        assert report["prediction_passed"] and report["independence"]["independent_recording"]
+        assert report["passed"] is (trigger is not None)
+        first, second = report["window"]["witnesses"]
+        if trigger is None:
+            assert (first["status"], first["observed_encoder_count"]) == (miss, miss_count)
+            assert "trigger_error_counts" not in first
+        else:
+            assert (first["status"], first["query_count"], first["trigger_error_counts"]) == (
+                "verified",
+                trigger,
+                -1,
+            )
+        assert (second["status"], second["query_count"], second["trigger_error_counts"]) == (
+            "verified",
+            second_trigger,
+            -1,
+        )

@@ -351,3 +351,9 @@ For a verified pair it measures signed error as the emitted query count
 minus the independent latch count. The command exits 0 when both the
 prediction and the window pass. A discrepancy or incomplete replay exits 1.
 Invalid inputs exit 2.
+
+For a skipped window or late estimate, `observed_encoder_count` gives the
+monitor's encoder count when it reported the miss. The
+[lead-count replays](../examples/applications/conveyor_tracking/recorded_encoder/README.md#compare-an-earlier-window-on-two-recordings)
+show how an earlier opening can recover a skipped window and how a delayed
+estimate can still arrive after the window has closed.
