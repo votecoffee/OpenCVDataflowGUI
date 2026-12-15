@@ -81,6 +81,10 @@ The [PCB material color example](../examples/applications/pcb_color_inspection/R
 promotes the zone recipe, difference metric and usable-pixel limits. It returns
 the per-zone report, a Boolean match and an annotated inspection image.
 
+The [robot-frame measurement example](../examples/applications/robot_frame_measurement/README.md)
+accepts metric depth, intrinsics and a camera-to-flange and flange-to-base pose chain.
+It exposes measured base-frame XYZ and per-landmark comparison results.
+
 ## Class structure
 
 ```text

@@ -4821,8 +4821,13 @@ The [PCB material color package](../examples/applications/pcb_color_inspection/R
 checks multiple named Lab zones with individual tolerances and reports insufficient
 usable pixels separately from color mismatch. Two VisA board photographs and two
 attributed edits cover teaching, held-out replay, wrong color and glare. The
-ToolBlock and ticket validation cover fixed-view color checks. Robot-frame
-measurement is the next listed application.
+ToolBlock and ticket validation cover fixed-view color checks.
+
+The [robot-frame measurement package](../examples/applications/robot_frame_measurement/README.md)
+backprojects selected depth pixels, composes camera-to-flange and flange-to-base
+poses, and compares the result with nominal base-frame landmarks. The three
+analytic controls verify millimeter coordinates, displacement and missing depth.
+Moving-camera synchronization and physical accuracy remain separate acceptance.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with
