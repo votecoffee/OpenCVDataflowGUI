@@ -108,6 +108,18 @@ verification block and rerun. The witness count **333** is **7 counts later**
 than the prediction, beyond the configured **2-count** tolerance. **Report**
 shows `conveyor_witness_error_exceeded` and **Verified** emits no batch.
 
-[build_witness_replay.py](build_witness_replay.py) generates both witness files
+[build_witness_replay.py](build_witness_replay.py) generates the witness files
 from the fixture geometry and a known artificial delay. The files simulate
 paired downstream sensor readings. See [the witness recording contract](../../../../docs/encoder-at-capture.md#verify-predicted-arrivals-against-recorded-measurements).
+
+## Audit witness coverage after replay
+
+The nominal recording gives one verified pair. For a missed-arrival control,
+set **Verify conveyor crossings → Path** to
+[`assets/downstream_witness_unpredicted.json`](assets/downstream_witness_unpredicted.json)
+and save a project copy beside the original. This generated file adds a
+downstream sensor reading paired with `frame_14.png`. That capture was replayed
+but produced no prediction. Record **Run All** with the API's `run --all-images
+--report` command, then use `audit-conveyor-witnesses` on the receipt. The audit
+reports one verified pair and one missed prediction. See the
+[complete-replay commands](../../../../docs/encoder-at-capture.md#audit-the-complete-replay).

@@ -1,5 +1,7 @@
 """Check predicted conveyor arrivals against independently paired measurements."""
 
+import hashlib
+import json
 from collections import Counter
 from copy import deepcopy
 
@@ -61,6 +63,12 @@ def _witness_index(data):
         ids.add(identifier)
         indexed[key] = row
     return indexed
+
+
+def witness_digest(witness):
+    """Bind emitted reports to the exact witness data they evaluated."""
+    canonical = json.dumps(witness, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 class VerifyConveyorCrossings(Block):
@@ -163,11 +171,14 @@ class VerifyConveyorCrossings(Block):
             witness = recorded_json(p["path"], self.project_dir)
         index = _witness_index(witness)
         size = crossings.get("image_size")
-        spatial = self.input_payloads["crossings"].get("spatial")
+        payload = self.input_payloads["crossings"]
+        spatial = payload.get("spatial")
         maximum = p["maximum_error_counts"]
         report = {
             "model": "conveyor_crossing_verification_v1",
             "run_id": witness["run_id"],
+            "witness_sha256": witness_digest(witness),
+            "crossings_source": payload.get("outcome", {}).get("source", {}).get("id"),
             "image_size": size,
             "line": deepcopy(crossings.get("line")),
             "crossing_count": len(items),

@@ -4865,8 +4865,10 @@ reports an encoder-bracketed arrival in a named belt frame, with a separate
 report for crossings outside calibrated bounds. The synthetic fixture maps
 one offscreen event to [60.5, 26.25] mm. The [paired witness replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#check-the-arrival-against-a-downstream-witness)
 checks the prediction against an independent encoder latch and shows a generated
-seven-count late control. Physical timing, belt-plane accuracy, travel limits,
-and witness events without a prediction remain open for measured qualification.
+seven-count late control. The [complete-run witness audit](encoder-at-capture.md#audit-the-complete-replay)
+separates labeled arrivals with no prediction from captures that never ran. The
+synthetic control demonstrates one verified pair and one missed prediction.
+Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

@@ -11,6 +11,7 @@ from opencv_dataflow.payloads import frame
 HERE = Path(__file__).resolve().parent
 NOMINAL = "assets/downstream_witness_nominal.json"
 LATE = "assets/downstream_witness_late.json"
+MISSED = "assets/downstream_witness_unpredicted.json"
 PROJECT = "conveyor_verified_crossing_replay.json"
 
 
@@ -35,12 +36,26 @@ def record(delay):
     }
 
 
+def unpredicted_record():
+    result = record(0)
+    result["run_id"] = "generated_unpredicted_latch"
+    result["witnesses"].append(
+        {
+            "id": "downstream_line_002",
+            "capture": {"source": "frames", "kind": "string", "value": "frame_14.png"},
+            "direction": "positive_to_negative",
+            "encoder_count": 338,
+        }
+    )
+    return result
+
+
 def build(case):
-    for name in (NOMINAL, LATE, PROJECT):
+    for name in (NOMINAL, LATE, MISSED, PROJECT):
         if (case / name).exists():
             raise FileExistsError(f"Preserving existing {name}")
-    for name, delay in ((NOMINAL, 0), (LATE, 7)):
-        (case / name).write_text(json.dumps(record(delay), indent=2) + "\n", encoding="utf-8")
+    for name, data in ((NOMINAL, record(0)), (LATE, record(7)), (MISSED, unpredicted_record())):
+        (case / name).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
     with ProjectSession.open(case / "conveyor_belt_plane_replay.json") as session:
         graph = session.graph

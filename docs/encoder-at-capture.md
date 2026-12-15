@@ -188,3 +188,31 @@ qualification must also account for witness events with no prediction.
 
 The [saved witness replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#check-the-arrival-against-a-downstream-witness)
 shows both a matching reading and a late reading.
+
+## Audit the complete replay
+
+Save a detailed replay receipt and reconcile it with the same witness file
+that the project used. Here `witness` is the top-level verifier block ID in
+the example. Audit a top-level inspection line connected directly to the
+verifier. Use `--line <id>` if the project has multiple lines. Use top-level
+capture sources whose filename or external ticket names match the witness records.
+
+```text
+opencv-dataflow-api run conveyor_verified_crossing_replay.json --all-images --report conveyor-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses conveyor-run.json --witnesses assets/downstream_witness_nominal.json --block witness
+```
+
+The audit reads files only. It counts fresh camera and verifier emissions and
+checks that each line emission has a matching verifier row and uses the witness
+file digest to confirm which labels the verifier read. It can verify a
+recorded arrival, report a prediction held by the block, flag duplicate
+pairings, or identify a witness that had no prediction. A completed run with
+the camera capture present and no matching prediction reports
+`missed_prediction`. A missing camera capture reports `capture_not_replayed`.
+Unresolved rows remain unresolved on incomplete or failed replays.
+
+A completed audit exits 0 when all witnesses verify and every prediction pairs
+with a witness. It exits 1 when the report contains a discrepancy or incomplete
+evidence. A mismatched witness file or invalid receipt exits 2. The replay
+command itself can report a graph failure even when it writes a complete
+receipt, such as the encoder feedback gap in this example.

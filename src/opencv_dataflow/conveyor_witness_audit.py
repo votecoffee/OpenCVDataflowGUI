@@ -1,0 +1,178 @@
+"""Audit a completed conveyor replay without executing the saved project."""
+
+from collections import Counter, defaultdict
+
+from .conveyor_crossing import ConveyorLineCrossings
+from .conveyor_witness import VerifyConveyorCrossings, _capture_key, _witness_index, witness_digest
+
+
+def _key_or_none(ticket):
+    try:
+        return _capture_key(ticket)
+    except ValueError:
+        return None
+
+
+def _observe_captures(record, camera_sources, cycle, issues):
+    if record.get("id") not in camera_sources:
+        return set()
+    if record.get("state") == "error":
+        issues.append({"cycle": cycle, "block": record["id"], "code": "capture_source_error"})
+    captures = set()
+    for port, count in record["emitted"].items():
+        if count > 1:
+            issues.append({"cycle": cycle, "block": record["id"], "code": "multiple_emissions"})
+        if count:
+            ticket = record["payloads"].get(port, {}).get("ticket")
+            key = _key_or_none(ticket)
+            if key and key[0] == record["id"]:
+                captures.add(key)
+    return captures
+
+
+def _crossing_signatures(record, cycle, issues):
+    count = record["emitted"].get("crossings", 0)
+    if count > 1 or record.get("state") == "error":
+        issues.append({"cycle": cycle, "block": record["id"], "code": "unresolved_crossing_source"})
+        return Counter()
+    if not count:
+        return Counter()
+    return Counter(
+        (
+            row["track_id"],
+            _key_or_none(row.get("source_capture_after")),
+            row["crossing_encoder_count"],
+        )
+        for row in record["outputs"]["crossings"]["items"]
+    )
+
+
+def _verifier_rows(record, digest, block_id, line_id, cycle, issues):
+    if record.get("type") != VerifyConveyorCrossings.type_id:
+        raise ValueError(f"{block_id!r} must identify a top-level Verify conveyor crossings block")
+    if record.get("state") == "error":
+        issues.append({"cycle": cycle, "block": block_id, "code": "verification_error"})
+    count = record["emitted"].get("report", 0)
+    if count > 1:
+        issues.append({"cycle": cycle, "block": block_id, "code": "multiple_verifier_reports"})
+        return []
+    if not count:
+        return []
+    report = record["outputs"].get("report", {})
+    if "witness_sha256" not in report:
+        raise ValueError("Run the project again with a verifier that emits a witness digest")
+    if report["witness_sha256"] != digest:
+        raise ValueError(f"Witness recording does not match the verifier receipt on cycle {cycle}")
+    if report.get("crossings_source") not in (None, line_id):
+        raise ValueError(f"Verifier on cycle {cycle} received crossings from a different block")
+    rows = report["rows"]
+    if report["crossing_count"] != len(rows):
+        for code in report["failed_checks"] or ["unresolved_prediction_batch"]:
+            issues.append({"cycle": cycle, "block": block_id, "code": code})
+    return [{"cycle": cycle, **row} for row in rows]
+
+
+def _pair_result(key, witness, rows, camera_cycles, complete):
+    predictions = rows.get(key, [])
+    observations = camera_cycles[key]
+    if observations > 1:
+        status = "ambiguous_capture"
+    elif len(predictions) > 1:
+        status = "ambiguous_prediction"
+    elif not predictions:
+        if not complete:
+            status = "unresolved"
+        else:
+            status = "missed_prediction" if observations else "capture_not_replayed"
+    elif not observations:
+        status = "capture_not_replayed" if complete else "unresolved"
+    elif predictions[0]["reason"] is not None:
+        status = "rejected_prediction"
+    elif predictions[0].get("witness_id") != witness["id"]:
+        status = "unresolved"
+    else:
+        status = "verified"
+    return {
+        "witness_id": witness["id"],
+        "capture": witness["capture"],
+        "encoder_count": witness["encoder_count"],
+        "capture_cycles": observations,
+        "status": status,
+        "predictions": predictions,
+    }
+
+
+def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
+    """Reconcile every labeled witness with fresh outputs in a saved run receipt."""
+    if not isinstance(receipt, dict) or not isinstance(receipt.get("runs"), list):
+        raise ValueError("Use a detailed saved run receipt from run --all-images --report")
+    index = _witness_index(witness)
+    digest = witness_digest(witness)
+    sources = {key[0] for key in index}
+    captures, predictions = Counter(), defaultdict(list)
+    issues, unpaired = [], []
+    cycles = receipt["runs"]
+    if cycles and line_id is None:
+        lines = [
+            record["id"]
+            for record in cycles[0]["blocks"]
+            if record.get("type") == ConveyorLineCrossings.type_id
+        ]
+        if len(lines) != 1:
+            raise ValueError("Select the Conveyor inspection line block with --line")
+        line_id = lines[0]
+    for cycle, run in enumerate(cycles, 1):
+        records = run["blocks"]
+        verifier = [record for record in records if record["id"] == block_id]
+        if len(verifier) != 1:
+            raise ValueError(f"Expected one top-level {block_id!r} verifier on cycle {cycle}")
+        line = [record for record in records if record["id"] == line_id]
+        if len(line) != 1 or line[0].get("type") != ConveyorLineCrossings.type_id:
+            raise ValueError(f"Expected one top-level {line_id!r} inspection line on cycle {cycle}")
+        expected = _crossing_signatures(line[0], cycle, issues)
+        observed = set()
+        for record in records:
+            observed.update(_observe_captures(record, sources, cycle, issues))
+        captures.update(observed)
+        reported = Counter()
+        for row in _verifier_rows(verifier[0], digest, block_id, line_id, cycle, issues):
+            key = _key_or_none(row["capture"])
+            reported[row.get("track_id"), key, row["predicted_encoder_count"]] += 1
+            if key in index:
+                predictions[key].append(row)
+            else:
+                unpaired.append(row)
+        if expected != reported:
+            issues.append({"cycle": cycle, "block": block_id, "code": "crossing_report_mismatch"})
+    if not cycles:
+        issues.append({"code": "no_replay_cycles"})
+    if receipt.get("program", {}).get("error"):
+        issues.append({"code": "program_error", "message": receipt["program"]["error"]})
+    replay_complete = (
+        bool(cycles)
+        and receipt.get("complete") is True
+        and receipt.get("stop_reason") == "sources_exhausted"
+    )
+    results = [
+        _pair_result(key, row, predictions, captures, replay_complete and not issues)
+        for key, row in index.items()
+    ]
+    counts = Counter(row["status"] for row in results)
+    return {
+        "model": "conveyor_witness_audit_v1",
+        "passed": replay_complete
+        and not issues
+        and not unpaired
+        and counts["verified"] == len(results),
+        "replay_complete": replay_complete,
+        "project_revision": receipt.get("revision"),
+        "stop_reason": receipt.get("stop_reason"),
+        "verifier": block_id,
+        "inspection_line": line_id,
+        "run_id": witness["run_id"],
+        "witness_sha256": digest,
+        "counts": dict(sorted(counts.items())),
+        "witnesses": results,
+        "unpaired_predictions": unpaired,
+        "issues": issues,
+    }

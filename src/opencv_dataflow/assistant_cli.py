@@ -186,6 +186,13 @@ def _parser():
             p.add_argument(
                 "--preprocessing", type=Path, help="Optional expected per-input preprocessing JSON"
             )
+    p = sub.add_parser(
+        "audit-conveyor-witnesses", help="Account for every witness in a recorded conveyor run"
+    )
+    p.add_argument("receipt", type=Path, help="JSON from run --all-images --report")
+    p.add_argument("--witnesses", type=Path, required=True)
+    p.add_argument("--block", required=True, help="Top-level Verify conveyor crossings block ID")
+    p.add_argument("--line", help="Conveyor inspection line ID if the receipt has several")
     p = sub.add_parser("new", help="Build a new project from an operation list")
     p.add_argument("--operations", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
@@ -224,6 +231,7 @@ def _dispatch(args):
                 "apply",
                 "run",
                 "run-validation",
+                "audit-conveyor-witnesses",
                 "export",
                 "export-model",
                 "compatibility",
@@ -234,6 +242,13 @@ def _dispatch(args):
         return {"compatible": mode is not None, "conversion": mode}, 0
     if args.command == "examples":
         return {"examples": example_index(args.root, args.query)}, 0
+    if args.command == "audit-conveyor-witnesses":
+        from .conveyor_witness_audit import audit_conveyor_witnesses
+
+        data = audit_conveyor_witnesses(
+            _read(args.receipt), _read(args.witnesses), args.block, line_id=args.line
+        )
+        return data, 0 if data["passed"] else 1
     registry = make_registry(args.plugin)
     if args.command == "catalog":
         return {"blocks": catalog(registry, args.query)}, 0

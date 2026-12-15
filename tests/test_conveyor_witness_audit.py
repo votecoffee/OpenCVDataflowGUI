@@ -1,0 +1,192 @@
+"""Account for predictions and independently labeled witness arrivals."""
+
+import json
+from copy import deepcopy
+from pathlib import Path
+from shutil import copytree
+
+import pytest
+
+from opencv_dataflow.assistant_api import ProjectSession
+from opencv_dataflow.assistant_cli import main
+from opencv_dataflow.conveyor_witness import witness_digest
+from opencv_dataflow.conveyor_witness_audit import audit_conveyor_witnesses
+from opencv_dataflow.tickets import TicketClock
+
+CASE = (
+    Path(__file__).resolve().parents[1] / "examples/applications/conveyor_tracking/recorded_encoder"
+)
+
+
+def read_witness(name="unpredicted"):
+    return json.loads((CASE / f"assets/downstream_witness_{name}.json").read_text(encoding="utf-8"))
+
+
+def example_receipt(witness):
+    clock = TicketClock()
+    camera = [
+        clock.issue("frames", "external", row["capture"]["value"]) for row in witness["witnesses"]
+    ]
+    verified = witness["witnesses"][0]
+    report = {
+        "witness_sha256": witness_digest(witness),
+        "crossing_count": 1,
+        "rows": [
+            {
+                "witness_id": verified["id"],
+                "capture": camera[0],
+                "reason": None,
+                "error_counts": 0,
+                "track_id": "part_001",
+                "predicted_encoder_count": verified["encoder_count"],
+            }
+        ],
+    }
+    return {
+        "complete": True,
+        "stop_reason": "sources_exhausted",
+        "runs": [
+            {
+                "blocks": [
+                    {
+                        "id": "frames",
+                        "state": "pass",
+                        "emitted": {"image": 1, "ticket": 1},
+                        "payloads": {"image": {"ticket": ticket}, "ticket": {"ticket": ticket}},
+                    },
+                    {
+                        "id": "line",
+                        "type": "sequence.conveyor_line_crossings",
+                        "state": "pass",
+                        "emitted": {"crossings": 1} if cycle == 0 else {},
+                        "outputs": {
+                            "crossings": {
+                                "items": [
+                                    {
+                                        "track_id": "part_001",
+                                        "source_capture_after": ticket,
+                                        "crossing_encoder_count": verified["encoder_count"],
+                                    },
+                                ]
+                            }
+                        },
+                    },
+                    {
+                        "id": "witness",
+                        "type": "inspection.verify_conveyor_crossings",
+                        "state": "pass",
+                        "emitted": {"report": 1} if cycle == 0 else {},
+                        "outputs": {"report": report},
+                    },
+                ]
+            }
+            for cycle, ticket in enumerate(camera)
+        ],
+    }
+
+
+def test_audit_uses_fresh_outputs_and_distinguishes_missing_camera_from_miss():
+    witness = read_witness()
+    receipt = example_receipt(witness)
+    audit = audit_conveyor_witnesses(receipt, witness, "witness")
+    assert not audit["passed"]
+    assert audit["counts"] == {"missed_prediction": 1, "verified": 1}
+    assert audit["witnesses"][0]["capture_cycles"] == 1
+    assert audit["witnesses"][1]["predictions"] == []
+
+    receipt["runs"].pop()
+    audit = audit_conveyor_witnesses(receipt, witness, "witness")
+    assert audit["counts"] == {"capture_not_replayed": 1, "verified": 1}
+
+    receipt.update(complete=False, stop_reason="max_runs")
+    audit = audit_conveyor_witnesses(receipt, witness, "witness")
+    assert not audit["replay_complete"]
+    assert audit["counts"] == {"unresolved": 1, "verified": 1}
+
+
+def test_audit_refuses_revised_witness_and_reports_duplicate_and_unpaired_outputs():
+    witness = read_witness()
+    receipt = example_receipt(witness)
+    tampered = deepcopy(witness)
+    tampered["witnesses"][1]["encoder_count"] += 1
+    with pytest.raises(ValueError, match="does not match"):
+        audit_conveyor_witnesses(receipt, tampered, "witness")
+
+    verifier = receipt["runs"][1]["blocks"][2]
+    verifier["emitted"] = {"report": 1}
+    verifier["outputs"] = deepcopy(verifier["outputs"])
+    report = verifier["outputs"]["report"]
+    extra = deepcopy(report["rows"][0])
+    extra["capture"]["value"] = "some_other_capture.png"
+    report["crossing_count"] = 2
+    report["rows"].append(extra)
+    line = receipt["runs"][1]["blocks"][1]
+    line["emitted"] = {"crossings": 1}
+    line["outputs"]["crossings"]["items"] = [
+        {
+            "track_id": row["track_id"],
+            "source_capture_after": row["capture"],
+            "crossing_encoder_count": row["predicted_encoder_count"],
+        }
+        for row in report["rows"]
+    ]
+    audit = audit_conveyor_witnesses(receipt, witness, "witness")
+    assert audit["counts"] == {"ambiguous_prediction": 1, "missed_prediction": 1}
+    assert audit["unpaired_predictions"] == [{"cycle": 2, **extra}]
+    assert not audit["passed"]
+
+
+def test_no_predictions_in_an_exhausted_replay_still_fails_the_witness():
+    witness = read_witness("nominal")
+    receipt = example_receipt(witness)
+    receipt["runs"][0]["blocks"][2]["emitted"] = {}
+    audit = audit_conveyor_witnesses(receipt, witness, "witness")
+    assert audit["counts"] == {"unresolved": 1}
+    assert audit["issues"][0]["code"] == "crossing_report_mismatch"
+
+    receipt["runs"][0]["blocks"][1]["emitted"] = {}
+    audit = audit_conveyor_witnesses(receipt, witness, "witness")
+    assert audit["counts"] == {"missed_prediction": 1}
+    assert audit["replay_complete"] and not audit["passed"]
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("nominal", {"verified": 1}),
+        ("unpredicted", {"missed_prediction": 1, "verified": 1}),
+    ],
+)
+def test_replay_receipt_audits_all_witnesses_after_relocation(tmp_path, capsys, name, expected):
+    case = tmp_path / "relocated"
+    copytree(CASE, case)
+    witness_path = case / f"assets/downstream_witness_{name}.json"
+    with ProjectSession.open(case / "conveyor_verified_crossing_replay.json") as session:
+        session.graph.blocks["witness"].parameters["path"] = f"assets/{witness_path.name}"
+        save = tmp_path / "saved.json"
+        session.save(save)
+    with ProjectSession.open(save) as session:
+        receipt = session.run(all_images=True)
+    receipt_path = tmp_path / "receipt.json"
+    receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+
+    capsys.readouterr()
+    assert main(
+        [
+            "audit-conveyor-witnesses",
+            str(receipt_path),
+            "--witnesses",
+            str(witness_path),
+            "--block",
+            "witness",
+        ]
+    ) == (0 if name == "nominal" else 1)
+    response = json.loads(capsys.readouterr().out)
+    audit = response["data"]
+    assert audit["replay_complete"]
+    assert not audit["issues"]
+    assert audit["counts"] == expected
+    assert audit["witnesses"][0]["predictions"][0]["witness_encoder_count"] == 326
+    if name == "unpredicted":
+        assert audit["witnesses"][1]["capture"]["value"] == "frame_14.png"
+        assert audit["witnesses"][1]["capture_cycles"] == 1
