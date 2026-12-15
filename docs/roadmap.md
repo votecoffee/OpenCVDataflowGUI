@@ -4827,7 +4827,11 @@ The [robot-frame measurement package](../examples/applications/robot_frame_measu
 backprojects selected depth pixels, composes camera-to-flange and flange-to-base
 poses, and compares the result with nominal base-frame landmarks. The three
 analytic controls verify millimeter coordinates, displacement and missing depth.
-Moving-camera synchronization and physical accuracy remain separate acceptance.
+The [moving RGB-D replay](../examples/applications/moving_robot_frame/README.md)
+interpolates recorded flange poses at declared capture times. A +5 ms correction
+restores passing base-frame measurements in two synthetic captures. Both are 10 mm
+out of position without the correction. A 60 ms pose gap withholds the third
+capture and geometry verdict. Physical timing and accuracy remain open.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

@@ -3335,6 +3335,22 @@ Inputs: `mapping` (data), `points` (data, optional).
 | `pixel_points` | `[[0.0, 0.0]]` |  |
 | `max_mapping_error` | `1.0` |  |
 
+## Pose at capture time (`calibration.pose_at_capture_time`)
+
+Calibration / Robot coordinates
+
+Inputs: `capture` (any), `trajectory` (data, optional).
+
+Input `capture` — Recorded RGB-D image/depth, or data with clock and integer timestamp_ns.
+
+Input `trajectory` — Optional pose_track_v1 on the same declared clock as the capture.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `trajectory` | `{"model": "pose_track_v1", "clock": "capture_clock", "source_frame": "flange", "target_frame": "robot_base", "units": "mm", "samples": [{"timestamp_ns": 0, "source_to_target": [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}]}` | Saved pose_track_v1 record to use when the trajectory port is unwired. |
+| `offset_ms` | `0.0` | Value must be a finite number between -10000 and 10000. Add this offset to capture time before querying the pose samples. |
+| `maximum_gap_ms` | `50.0` | Value must be a finite number between 0 and 60000. Inclusive limit on the full bracket. Zero accepts exact timestamps. |
+
 ## Rectify workplane (`calibration.rectify_workplane`)
 
 Calibration / Grid and coordinates
