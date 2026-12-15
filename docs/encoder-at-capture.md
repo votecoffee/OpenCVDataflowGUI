@@ -75,3 +75,29 @@ available in the payload, an older capture on the same clock cannot replace
 the most recent snapshot. Use **Reset** before a counter reset or a change
 of conveyor stream. The [projection replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#update-tracks-between-camera-frames)
 demonstrates a camera gap, offscreen projection, and a track reaching its limit.
+
+## Report arrivals at a downstream line
+
+Feed **Projection** to **Conveyor inspection line**
+(`sequence.conveyor_line_crossings`). Also connect the projector's **Report**
+to **Projection report** to clear the pending bracket if a query yields no
+qualified projection. Define the finite line with **Line start** and **Line
+end** in camera-plane pixel coordinates. The directed cross product of the
+line vector and the point offset defines the positive side. For a vertical
+line drawn from top to bottom, a part moving right crosses from positive to
+negative.
+
+The line checks for confirmed positions on opposite sides of **Deadband
+pixels**. It interpolates the intersection only inside the defined line
+segment and within **Maximum bracket counts**. The crossing count is rounded
+to the nearest whole encoder count. The event includes the bracket counts,
+interpolation fraction, direction, point, and encoder and camera tickets.
+This remains a prediction derived from the latest qualified camera tracks.
+
+**Crossings** emits only when the current query has one or more new
+crossings. The report and chart retain the most recent crossing batch for
+review. Each track ID is counted once until **Reset**. A track missing
+from a projection loses its pending crossing bracket. If the bounded history
+fills, reset the block to start a new count. The
+[downstream crossing replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#report-a-downstream-crossing)
+shows this on one conveyor lane.

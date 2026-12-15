@@ -85,11 +85,11 @@ def _snapshot(value, payload):
     )
 
 
-def _plot(size, items):
+def projection_plot(size, items, line=(), crossings=()):
     image = np.full((300, 640, 3), 24, np.uint8)
     width, height = size
     origins = [item["pose"]["origin"] for item in items]
-    extent = np.array([[0, 0], [width - 1, height - 1], *origins], dtype=float)
+    extent = np.array([[0, 0], [width - 1, height - 1], *origins, *line], dtype=float)
     low, high = extent.min(axis=0), extent.max(axis=0)
     span = np.maximum(high - low, 1)
     factor = min(530 / span[0], 200 / span[1])
@@ -99,11 +99,18 @@ def _plot(size, items):
 
     cv2.rectangle(image, location((0, 0)), location((width - 1, height - 1)), (165, 165, 165), 1)
     cv2.putText(image, "Camera field", (42, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (210, 210, 210), 1)
+    if len(line):
+        cv2.line(image, location(line[0]), location(line[1]), (210, 105, 225), 2)
+        cv2.putText(
+            image, "Inspection line", (360, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (210, 105, 225), 1
+        )
     for index, (origin, item) in enumerate(zip(origins, items, strict=True), 1):
         x, y = location(origin)
         color = (50, 195, 255) if item["in_frame"] else (245, 180, 85)
         cv2.drawMarker(image, (x, y), color, cv2.MARKER_CROSS, 11, 1)
         cv2.putText(image, str(index), (x + 7, y - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1)
+    for point in crossings:
+        cv2.circle(image, location(point), 7, (70, 230, 125), 2)
     return image
 
 
@@ -252,11 +259,14 @@ class ProjectConveyorTracks(Block):
             "model": "conveyor_projection_v1",
             "items": items,
             "count": len(items),
+            "image_size": list(snapshot.size),
             "query_encoder": query,
             "source_capture_ticket": snapshot.ticket,
         }
         graphics = (
-            {"Conveyor projection": _plot(snapshot.size, items)} if self.capture_graphics else {}
+            {"Conveyor projection": projection_plot(snapshot.size, items)}
+            if self.capture_graphics
+            else {}
         )
         return self._result(
             "projected" if items else "no_tracks",

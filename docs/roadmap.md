@@ -4855,6 +4855,8 @@ through rollover and resumes after a skipped frame on a feedback gap.
 The [downstream projection variant](../examples/applications/conveyor_tracking/recorded_encoder/README.md#update-tracks-between-camera-frames)
 updates camera tracks on independent encoder queries and bounds each projection
 by travel from the last actual detection.
+The [inspection-line replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#report-a-downstream-crossing)
+reports offscreen arrivals with a bounded encoder bracket and source tickets.
 Physical timing and accuracy remain open.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

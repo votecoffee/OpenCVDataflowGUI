@@ -40,3 +40,18 @@ Select **Conveyor projection** to see the camera field and the projected
 positions beyond it. These camera-plane predictions use the retained snapshot.
 [build_projection.py](build_projection.py) adds this
 variant to a fresh recorded conveyor case.
+
+## Report a downstream crossing
+
+Open [conveyor_crossing_replay.json](conveyor_crossing_replay.json) and choose
+**Run All**. The finite inspection line at X = 141 spans the second conveyor
+lane beyond the 140-pixel camera field. On the query after `frame_12.png`, the second track crosses
+at **[141, 62.5] pixels** between encoder counts **321 and 327**. Its estimated
+crossing count is **326** after rounding to a whole count.
+
+Open **Inspection line** to see the camera boundary, the line, and the
+projected positions. **Crossings** emits a batch on the crossing query and
+includes the two encoder query tickets and source camera tickets. **Report**
+keeps the cumulative count and most recent crossing batch after the run.
+[build_crossing.py](build_crossing.py)
+adds this example to a fresh projection case.

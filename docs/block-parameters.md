@@ -16932,6 +16932,27 @@ Input `region` — Current work area; use a separate shape on Seed for the taugh
 | `pose_mode` | `"center_only"` | `center_only`, `principal_axis` Zero-angle center pose, or elongated CamShift principal axis. |
 | `minimum_axis_ratio` | `1.1` | Value must be a finite number between 1 and 100. Minimum axial pose ratio; orientation has 180° ambiguity. |
 
+## Conveyor inspection line (`sequence.conveyor_line_crossings`)
+
+Sequence / Object tracking
+
+Inputs: `projection` (data, optional), `projection_report` (data, optional), `reset` (boolean, optional).
+
+Input `projection` — Conveyor projection with encoder query and camera tickets.
+
+Input `projection_report` — Report to clear the bracket when projection is unavailable.
+
+Input `reset` — Clear the count and the remembered sides.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `line_start` | `[141.0, 48.0]` | Start of the finite inspection line in camera-plane pixels. |
+| `line_end` | `[141.0, 78.0]` | End of the line. Start-to-end defines the positive side by cross product. |
+| `direction` | `"positive_to_negative"` | `positive_to_negative`, `negative_to_positive`, `either` |
+| `deadband_pixels` | `0.5` | Value must be a finite number between 0 and 1000. Distance each side of the line before a new side is confirmed. |
+| `maximum_bracket_counts` | `1000.0` | Value must be a finite number between 0.001 and 2.14748e+09. Maximum encoder distance between confirmed opposite sides. |
+| `maximum_crossings` | `4096` | Value must be a whole number between 1 and 65536. Most unique track IDs to remember until Reset. |
+
 ## DeepFlow optical flow (`sequence.deepflow`)
 
 Sequence / Temporal processing

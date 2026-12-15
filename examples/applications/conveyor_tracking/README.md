@@ -12,6 +12,8 @@ hold tracking on a gap.
 
 The [projection variant](recorded_encoder/README.md#update-tracks-between-camera-frames)
 updates known parts from independent encoder readings between camera frames.
+The [inspection-line variant](recorded_encoder/README.md#report-a-downstream-crossing)
+reports a single crossing event at a downstream lane.
 
 [All examples](../../README.md)
 
