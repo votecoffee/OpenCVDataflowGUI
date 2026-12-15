@@ -1,0 +1,544 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "frames",
+      "type": "input.file",
+      "name": "Image file",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/arrival_lead_holdout/lead_holdout_frame_00.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_01.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_02.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_03.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_04.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_05.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_06.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_07.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_08.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_09.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_10.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_11.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_12.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_13.png",
+          "assets/arrival_lead_holdout/lead_holdout_frame_14.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 3,
+        "filename_ticket": true,
+        "timestamp_manifest": "assets/arrival_lead_holdout/capture_times.json",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "clocks",
+      "type": "calibration.align_clocks",
+      "name": "Align clocks from paired triggers",
+      "description": "Fit clock offset and rate from matched trigger events and check held-out pairs.",
+      "parameters": {
+        "path": "assets/trigger_pairs.json",
+        "min_span_ms": 1000.0,
+        "max_drift_ppm": 1000.0,
+        "max_error_us": 100.0
+      },
+      "position": [
+        0,
+        410
+      ],
+      "exposed_inputs": [
+        "pairs"
+      ],
+      "exposed_outputs": [
+        "alignment",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "encoder",
+      "type": "calibration.encoder_at_capture_time",
+      "name": "Encoder at capture time",
+      "description": "Resolve an unwrapped encoder position on the recorded exposure timestamp.",
+      "parameters": {
+        "path": "assets/encoder_track.json",
+        "maximum_gap_ms": 35.0,
+        "maximum_count_rate": 200.0
+      },
+      "position": [
+        300,
+        260
+      ],
+      "exposed_inputs": [
+        "capture",
+        "track",
+        "clock_alignment"
+      ],
+      "exposed_outputs": [
+        "encoder",
+        "accepted_capture",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "template",
+      "type": "input.file",
+      "name": "Image file",
+      "parameters": {
+        "path": "assets/template.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        300,
+        510
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "detect",
+      "type": "inspect.template_instances",
+      "name": "Find template instances",
+      "parameters": {
+        "method": "ccoeff_normed",
+        "min_score": 0.95,
+        "subpixel": false,
+        "maximum_matches": 4,
+        "minimum_matches": 0,
+        "maximum_iou": 0.25,
+        "draw_overlay": false,
+        "pose_offset_x": 0.0,
+        "pose_offset_y": 0.0,
+        "pose_offset_angle": 0.0
+      },
+      "position": [
+        620,
+        410
+      ],
+      "exposed_inputs": [
+        "image",
+        "template",
+        "mask",
+        "search_mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "matches"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "track",
+      "type": "sequence.track_conveyor",
+      "name": "Track conveyor parts",
+      "parameters": {
+        "warmup": 1,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0.0,
+        "motion": "encoder",
+        "pixels_per_count": [
+          0.4,
+          0.2
+        ],
+        "encoder_modulus": 0,
+        "maximum_step_pixels": 2000.0,
+        "association_distance": 9,
+        "maximum_missed_frames": 10,
+        "offscreen_margin": 1000.0,
+        "maximum_tracks": 64,
+        "minimum_score": 0.0,
+        "feature_angle": "fixed",
+        "draw_overlay": true
+      },
+      "position": [
+        940,
+        260
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "reset",
+        "stream",
+        "detections",
+        "encoder",
+        "motion_calibration"
+      ],
+      "exposed_outputs": [
+        "tracks",
+        "poses",
+        "overlay",
+        "status"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Replay irregular encoder queries",
+      "description": "Run All. The camera sequence and crossing settings match the interleaved replay. Compare the resulting arrival events with the other query manifest. At cycle 20, the irregular manifest reads 294 and the missing manifest leaves the same cycle empty.",
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "project",
+      "type": "sequence.project_conveyor_tracks",
+      "name": "Project conveyor tracks",
+      "description": "Update stored conveyor poses from a later unwrapped encoder reading.",
+      "parameters": {
+        "maximum_travel_pixels": 18.0
+      },
+      "position": [
+        1270,
+        310
+      ],
+      "exposed_inputs": [
+        "tracks",
+        "encoder",
+        "reset"
+      ],
+      "exposed_outputs": [
+        "projection",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "crossing",
+      "type": "sequence.conveyor_line_crossings",
+      "name": "Downstream inspection line",
+      "description": "Report where projected parts cross a directed camera-plane segment.",
+      "parameters": {
+        "line_start": [
+          105,
+          15
+        ],
+        "line_end": [
+          105,
+          82
+        ],
+        "direction": "positive_to_negative",
+        "deadband_pixels": 0.5,
+        "maximum_bracket_counts": 12,
+        "maximum_estimate_shift_counts": 2,
+        "maximum_crossings": 4096
+      },
+      "position": [
+        1620,
+        310
+      ],
+      "exposed_inputs": [
+        "projection",
+        "projection_report",
+        "reset"
+      ],
+      "exposed_outputs": [
+        "crossings",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "teach",
+      "type": "calibration.teach_conveyor_motion",
+      "name": "Teach conveyor motion",
+      "description": "Fit pixels per count from taught target positions and check held-out views.",
+      "parameters": {
+        "path": "assets/teach_conveyor_motion.json",
+        "min_training_travel_pixels": 10.0,
+        "max_residual_pixels": 0.75
+      },
+      "position": [
+        620,
+        0
+      ],
+      "exposed_inputs": [
+        "observations"
+      ],
+      "exposed_outputs": [
+        "motion",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "witness",
+      "type": "inspection.verify_conveyor_crossings",
+      "name": "Verify original crossings",
+      "description": "Compare predicted arrivals with paired, independently latched encoder counts.",
+      "parameters": {
+        "path": "assets/arrival_lead_holdout_witnesses.json",
+        "maximum_error_counts": 2
+      },
+      "position": [
+        1930,
+        310
+      ],
+      "exposed_inputs": [
+        "crossings",
+        "witnesses"
+      ],
+      "exposed_outputs": [
+        "verified",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "arrival_offset",
+      "type": "calibration.apply_conveyor_offset",
+      "name": "Apply conveyor offset",
+      "description": "Apply a qualified count correction to arrivals on one inspection line.",
+      "parameters": {
+        "path": "assets/conveyor_arrival_qualification.json"
+      },
+      "position": [
+        1930,
+        585
+      ],
+      "exposed_inputs": [
+        "crossings",
+        "qualification"
+      ],
+      "exposed_outputs": [
+        "arrivals",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "arrival_witness",
+      "type": "inspection.verify_conveyor_crossings",
+      "name": "Verify corrected arrivals",
+      "description": "Compare predicted arrivals with paired, independently latched encoder counts.",
+      "parameters": {
+        "path": "assets/arrival_lead_holdout_witnesses.json",
+        "maximum_error_counts": 2
+      },
+      "position": [
+        2240,
+        585
+      ],
+      "exposed_inputs": [
+        "crossings",
+        "witnesses"
+      ],
+      "exposed_outputs": [
+        "verified",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "earlier_window",
+      "type": "sequence.conveyor_arrival_window",
+      "name": "Earlier arrival window",
+      "description": "Track corrected arrivals against fresh readings from the conveyor encoder.",
+      "parameters": {
+        "encoder_direction": "increasing",
+        "lead_counts": 2,
+        "lag_counts": 1,
+        "maximum_arrivals": 4096
+      },
+      "position": [
+        2240,
+        1070
+      ],
+      "exposed_inputs": [
+        "arrivals",
+        "encoder",
+        "reset"
+      ],
+      "exposed_outputs": [
+        "due",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "query",
+      "type": "input.encoder_query_replay",
+      "name": "Recorded encoder queries",
+      "description": "Replay an ordered encoder query log, including cycles with no reading.",
+      "parameters": {
+        "path": "assets/encoder_queries_irregular.json",
+        "repeat": "stop"
+      },
+      "position": [
+        940,
+        530
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "value",
+        "report",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "frames",
+      "output": "image",
+      "target": "encoder",
+      "input": "capture"
+    },
+    {
+      "source": "clocks",
+      "output": "alignment",
+      "target": "encoder",
+      "input": "clock_alignment"
+    },
+    {
+      "source": "encoder",
+      "output": "accepted_capture",
+      "target": "detect",
+      "input": "image"
+    },
+    {
+      "source": "template",
+      "output": "image",
+      "target": "detect",
+      "input": "template"
+    },
+    {
+      "source": "encoder",
+      "output": "accepted_capture",
+      "target": "track",
+      "input": "image"
+    },
+    {
+      "source": "encoder",
+      "output": "encoder",
+      "target": "track",
+      "input": "encoder"
+    },
+    {
+      "source": "detect",
+      "output": "matches",
+      "target": "track",
+      "input": "detections"
+    },
+    {
+      "source": "track",
+      "output": "tracks",
+      "target": "project",
+      "input": "tracks"
+    },
+    {
+      "source": "project",
+      "output": "projection",
+      "target": "crossing",
+      "input": "projection"
+    },
+    {
+      "source": "project",
+      "output": "report",
+      "target": "crossing",
+      "input": "projection_report"
+    },
+    {
+      "source": "teach",
+      "output": "motion",
+      "target": "track",
+      "input": "motion_calibration"
+    },
+    {
+      "source": "crossing",
+      "output": "crossings",
+      "target": "witness",
+      "input": "crossings"
+    },
+    {
+      "source": "crossing",
+      "output": "crossings",
+      "target": "arrival_offset",
+      "input": "crossings"
+    },
+    {
+      "source": "arrival_offset",
+      "output": "arrivals",
+      "target": "arrival_witness",
+      "input": "crossings"
+    },
+    {
+      "source": "arrival_offset",
+      "output": "arrivals",
+      "target": "earlier_window",
+      "input": "arrivals"
+    },
+    {
+      "source": "query",
+      "output": "value",
+      "target": "project",
+      "input": "encoder"
+    },
+    {
+      "source": "query",
+      "output": "value",
+      "target": "earlier_window",
+      "input": "encoder"
+    }
+  ]
+}

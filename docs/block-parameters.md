@@ -9257,6 +9257,18 @@ Ticket mode and fixed value are common inspector controls.
 | `display_min` | `0.0` |  |
 | `display_max` | `5.0` |  |
 
+## Recorded encoder queries (`input.encoder_query_replay`)
+
+Input / Files
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Encoder query JSON. Each cycle is an unwrapped whole count or null for a gap. |
+| `repeat` | `"stop"` | `stop`, `loop` Stop at the final cycle or loop the log. |
+
 ## Image file (`input.file`)
 
 Input / Files

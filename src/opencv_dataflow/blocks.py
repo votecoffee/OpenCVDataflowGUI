@@ -838,6 +838,7 @@ def builtin_registry():
     from .hand_eye_timing_verify import VerifyHandEyeTiming
     from .clock_alignment import CalibrateClockAlignment
     from .encoder_capture import EncoderAtCaptureTime
+    from .encoder_query_replay import RecordedEncoderQueries
     from .pose_at_capture_time import PoseAtCaptureTime
     from .hdr import (
         CalibrateCameraResponse,
@@ -1266,6 +1267,7 @@ def builtin_registry():
         VerifyHandEyeTiming,
         CalibrateClockAlignment,
         EncoderAtCaptureTime,
+        RecordedEncoderQueries,
         LoadTimingCorrection,
         SaveTimingCorrection,
         PoseAtCaptureTime,

@@ -372,3 +372,30 @@ Run the commands separately. The feedback-gap control can make the replay
 exit 1 after it writes the complete receipt. The window audit verifies both
 triggers. [build_interleaved_encoder_replay.py](build_interleaved_encoder_replay.py)
 builds the project from the shifted-query replay.
+
+## Compare a recorded query with a missing reading
+
+Open [Irregular encoder queries](conveyor_encoder_queries_irregular.json) and
+[Missing encoder query](conveyor_encoder_queries_missing_sample.json). Both
+use the same camera cadence, half-pixel deadband, and arrival-window settings.
+**Recorded encoder queries** supplies one entry per cycle from a JSON file.
+
+| Replay | Cycle 20 | First arrival | Second arrival |
+| --- | --- | --- | --- |
+| Irregular | Emits count 294 | Trigger at 294, exactly at its latch | Trigger at 329, one count early |
+| Missing sample | Reports `missing_reading` | Estimate arrives at 298 after the window closed | Trigger at 329, one count early |
+
+Use **Run All** or save a detailed receipt and audit either project:
+
+```text
+opencv-dataflow-api run conveyor_encoder_queries_missing_sample.json --all-images --report missing-query-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses missing-query-run.json --witnesses assets/arrival_lead_holdout_witnesses.json --block arrival_witness --offset arrival_offset --qualification assets/conveyor_arrival_qualification.json --window earlier_window --maximum-trigger-error-counts 1
+```
+
+Run the commands separately. The programmed feedback-gap and original
+verifier can make the replay exit 1 after writing a complete receipt. The
+window audit also exits 1 for the missing-sample case. It verifies both
+corrected estimates and identifies the first arrival as `received_late`. Use
+the irregular project's receipt to see both events verify.
+[build_recorded_query_replays.py](build_recorded_query_replays.py) creates
+both projects and the paired synthetic query logs.

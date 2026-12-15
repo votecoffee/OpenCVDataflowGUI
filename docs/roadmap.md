@@ -4904,6 +4904,10 @@ The [interleaved encoder replay](../examples/applications/conveyor_tracking/reco
 passes both arrivals with the half-pixel deadband and unchanged camera frames.
 It adds more frequent encoder queries, including the capture-free query at
 295 that recovers the delayed arrival.
+The [recorded query comparison](../examples/applications/conveyor_tracking/recorded_encoder/README.md#compare-a-recorded-query-with-a-missing-reading)
+replays irregular counts and explicit gaps. Removing the reading at count
+294 makes the first estimate arrive after its window while the second
+arrival still verifies.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

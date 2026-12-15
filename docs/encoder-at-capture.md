@@ -377,3 +377,23 @@ delivers frames to its consumer graph on capture.
 The [interleaved replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#replay-encoder-queries-between-camera-frames)
 uses this setup to verify two arrival windows while keeping the half-pixel
 crossing deadband.
+
+### Replay recorded downstream queries
+
+Use **Recorded encoder queries** (`input.encoder_query_replay`) to replay
+irregular count spacing or a missing sample. Set **Path** to an
+`encoder_query_replay_v1` JSON file.
+
+```json
+{"schema": "encoder_query_replay_v1", "samples": [291, 293, null, 298]}
+```
+
+Each array entry occupies one graph cycle. Supply whole, already unwrapped
+counts. Repeated counts are valid readings with distinct source tickets.
+`null` emits a `missing_reading` report and leaves **Value** and **Ticket**
+empty for that cycle. Use **Stop** for finite replay. Keep the query log and
+the image source on the same cycle plan when replaying saved acquisitions.
+The lookup at camera exposure still uses its own encoder feedback recording.
+
+The [recorded query comparison](../examples/applications/conveyor_tracking/recorded_encoder/README.md#compare-a-recorded-query-with-a-missing-reading)
+replays identical camera frames with and without one downstream reading.
