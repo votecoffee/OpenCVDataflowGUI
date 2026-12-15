@@ -288,3 +288,34 @@ def test_lead_count_replays_distinguish_skipped_windows_from_late_estimates(
             second_trigger,
             -1,
         )
+
+
+def test_tighter_crossing_deadband_recovers_a_late_estimate():
+    with ProjectSession.open(CASE / "conveyor_crossing_deadband_replay.json") as session:
+        receipt = session.run(all_images=True)
+    witness = json.loads((CASE / "assets/arrival_lead_holdout_witnesses.json").read_bytes())
+    baseline, tighter = [
+        audit_conveyor_witnesses(
+            receipt,
+            witness,
+            verifier,
+            line_id=line,
+            offset_id=offset,
+            window_id=window,
+            maximum_trigger_error_counts=1,
+        )
+        for line, offset, verifier, window in (
+            ("crossing", "arrival_offset", "arrival_witness", "earlier_window"),
+            ("tighter_crossing", "tighter_offset", "tighter_witness", "tighter_window"),
+        )
+    ]
+    assert baseline["prediction_passed"] and tighter["passed"]
+    assert not baseline["passed"]
+    lower = baseline["window"]["witnesses"][0]
+    assert (lower["status"], lower["observed_encoder_count"]) == ("received_late", 299)
+    [deferred] = baseline["witnesses"][0]["line_diagnostics"]
+    assert deferred["reason"] == "crossing_waiting_in_deadband"
+    assert (deferred["encoder_after"], deferred["signed_distance_after_pixels"]) == (293, -0.5)
+    assert [
+        (row["query_count"], row["trigger_error_counts"]) for row in tighter["window"]["witnesses"]
+    ] == [(293, -1), (329, -1)]

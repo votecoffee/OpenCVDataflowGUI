@@ -4896,6 +4896,10 @@ The [lead-count comparison](../examples/applications/conveyor_tracking/recorded_
 recovers that first arrival by opening two counts early. On a separate generated
 recording with a shifted query phase, the first estimate reaches both monitors
 after the window closes. The audit reports the encoder count at the miss.
+The [deadband comparison](../examples/applications/conveyor_tracking/recorded_encoder/README.md#see-where-the-crossing-estimate-waited)
+traces that delay to a half-pixel projection inside the deadband. A
+quarter-pixel branch verifies both arrivals on the generated replay while the
+two-count agreement guard still holds the separate five-count camera update.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

@@ -164,7 +164,7 @@ class ConveyorLineCrossings(Block):
     }
     output_help = {
         "crossings": "One qualified crossing estimate per track until reset.",
-        "report": "Current tracks, last crossings, and discarded bracket diagnostics.",
+        "report": "Current tracks, last crossings, and bracket diagnostics.",
     }
     payload_reference = "projection"
 
@@ -307,9 +307,31 @@ class ConveyorLineCrossings(Block):
         for name, point in positions.items():
             previous = self._previous.get(name)
             distance = float((point - endpoints[0]) @ normal)
+            direction = (
+                "positive_to_negative"
+                if previous and previous.distance > 0
+                else "negative_to_positive"
+            )
             if abs(distance) <= p["deadband_pixels"]:
                 if previous:
                     current[name] = previous
+                    if (
+                        previous.distance * distance < 0
+                        and name not in self._seen
+                        and p["direction"] in ("either", direction)
+                    ):
+                        diagnostics.append(
+                            _bracket_diagnostic(
+                                name,
+                                previous,
+                                query,
+                                "crossing_waiting_in_deadband",
+                                direction=direction,
+                                signed_distance_before_pixels=previous.distance,
+                                signed_distance_after_pixels=distance,
+                                deadband_pixels=p["deadband_pixels"],
+                            )
+                        )
                 continue
             side = _Side(
                 tuple(point),
@@ -322,7 +344,6 @@ class ConveyorLineCrossings(Block):
             current[name] = side
             if not previous or previous.distance * distance > 0 or name in self._seen:
                 continue
-            direction = "positive_to_negative" if previous.distance > 0 else "negative_to_positive"
             if p["direction"] not in ("either", direction):
                 diagnostics.append(
                     _bracket_diagnostic(

@@ -56,10 +56,15 @@ def test_deadband_confirms_direction_and_preserves_large_count_and_query_provena
     clock = TicketClock()
     first = data(clock, 2**60, {"part": (8, 5)}, "before.png")
     assert monitor.execute(first).outputs["crossings"] is NO_VALUE
-    assert (
-        monitor.execute(data(clock, 2**60 + 2, {"part": (10.2, 5)})).outputs["crossings"]
-        is NO_VALUE
-    )
+    near = data(clock, 2**60 + 2, {"part": (10.2, 5)}, "near.png")
+    waiting = monitor.execute(near)
+    assert waiting.outputs["crossings"] is NO_VALUE
+    [diagnostic] = waiting.outputs["report"]["diagnostics"]
+    assert diagnostic["reason"] == "crossing_waiting_in_deadband"
+    assert diagnostic["encoder_after"] == 2**60 + 2
+    assert diagnostic["source_capture_after"]["value"] == "near.png"
+    assert diagnostic["query_ticket_after"] == near["projection"].payload["ticket"]
+    assert diagnostic["signed_distance_after_pixels"] == pytest.approx(-0.2)
     end = data(clock, 2**60 + 4, {"part": (12, 5)}, "after.png")
     result = monitor.execute(end)
     assert result and result.passed
@@ -295,11 +300,14 @@ def test_reanchored_camera_replay_controls_a_crossing_after_save_as(tmp_path, sh
             assert event["crossing_encoder_count"] == 286
 
 
-def test_saved_crossing_agreement_replays_both_policies(tmp_path):
+@pytest.mark.parametrize("deadband", [0.5, 0.25])
+def test_saved_crossing_agreement_replays_both_policies(tmp_path, deadband):
     case = tmp_path / "case"
     copytree(CASE, case)
     saved = tmp_path / "reopened.json"
     with ProjectSession.open(case / "conveyor_crossing_agreement_replay.json") as session:
+        for name in ("crossing", "agreement"):
+            session.graph.blocks[name].parameters["deadband_pixels"] = deadband
         session.save(saved)
 
     events, holds, strict_events = [], [], []

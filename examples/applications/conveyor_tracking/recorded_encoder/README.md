@@ -318,3 +318,33 @@ project, use its own receipt and `assets/offset_independent_witnesses.json`.
 The shifted-query frames and latch labels are synthetic. The
 [builder](build_early_arrival_replays.py) recreates both projects from the
 original arrival-window replay.
+
+## See where the crossing estimate waited
+
+Open [Conveyor crossing deadband](conveyor_crossing_deadband_replay.json) and
+choose **Run All**. Both branches use the shifted recording, the same directed
+line, a two-count agreement limit, and arrival windows set to two lead counts
+and one lag count. Compare **Inspection line · 0.50 px deadband** with the
+quarter-pixel branch.
+
+At encoder query **293**, the first part projects to **x = 105.5 px**, half a
+pixel beyond the line at **x = 105 px**. The half-pixel branch reports
+`crossing_waiting_in_deadband` and only emits its estimate at query **299**,
+after the window closed. The quarter-pixel branch qualifies the same crossing
+at **293**. Its two arrival events occur at **293** and **329**, each one count
+before its recorded latch.
+
+```text
+opencv-dataflow-api run conveyor_crossing_deadband_replay.json --all-images --report deadband-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses deadband-run.json --witnesses assets/arrival_lead_holdout_witnesses.json --line crossing --offset arrival_offset --block arrival_witness --window earlier_window --maximum-trigger-error-counts 1
+opencv-dataflow-api audit-conveyor-witnesses deadband-run.json --witnesses assets/arrival_lead_holdout_witnesses.json --line tighter_crossing --offset tighter_offset --block tighter_witness --window tighter_window --maximum-trigger-error-counts 1
+```
+
+Run the commands separately. The baseline audit exits 1 and attaches the
+deferred query to the first latch. The quarter-pixel audit exits 0. The
+[camera-update agreement replay](#compare-arrival-estimates-before-and-after-a-camera-update)
+provides the companion control. Set both line deadbands there to 0.25 px to
+see the two-count agreement guard still hold a five-count estimate shift.
+
+[build_crossing_deadband_replay.py](build_crossing_deadband_replay.py) builds
+the comparison from the shifted-query replay.

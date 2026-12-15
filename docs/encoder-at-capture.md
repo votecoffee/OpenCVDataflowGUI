@@ -121,6 +121,12 @@ pixels**. It interpolates the intersection only inside the defined line
 segment and within **Maximum bracket counts**. The crossing count is rounded
 to the nearest whole encoder count. The event includes the bracket counts,
 interpolation fraction, direction, point, and encoder and camera tickets.
+An opposite-side sample inside the deadband can appear in **Report** as
+`crossing_waiting_in_deadband`. That diagnostic records the signed pixel
+distances, encoder query, capture ticket, and configured threshold. The
+[deadband replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#see-where-the-crossing-estimate-waited)
+shows how this wait can make an otherwise accurate crossing estimate arrive
+after its window has closed.
 The line uses the pixels-per-count vector from **Project conveyor tracks** to
 rewind the current projection to the earlier encoder count. The rewound point
 must still bracket the line with the later point. A new detection can move the
@@ -144,9 +150,10 @@ This remains a prediction derived from the latest qualified camera tracks.
 **Crossings** emits only when the current query has one or more new
 crossings. The report and chart retain the most recent crossing batch for
 review. Each track ID is counted once until **Reset**. A track missing
-from a projection loses its pending crossing bracket. **Report** shows discarded
-brackets on the current query, with the track ID, known camera and query tickets,
-and a reason. A wide bracket includes its actual and allowed encoder span. An
+from a projection loses its pending crossing bracket. **Report** shows deferred
+and discarded brackets on the current query, with the track ID, known camera
+and query tickets, and a reason. A wide bracket includes its actual and allowed
+encoder span. An
 intersection beyond the segment includes its pixel coordinates. If the bounded
 history fills, reset the block to start a new count. The
 [downstream crossing replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#report-a-downstream-crossing)
