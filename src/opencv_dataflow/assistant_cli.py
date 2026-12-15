@@ -195,6 +195,8 @@ def _parser():
     p.add_argument("--line", help="Conveyor inspection line ID if the receipt has several")
     p.add_argument("--offset", help="Apply conveyor offset block feeding a corrected verifier")
     p.add_argument("--qualification", type=Path, help="Check for independent witnesses")
+    p.add_argument("--window", help="Conveyor arrival window to audit against the witness latches")
+    p.add_argument("--maximum-trigger-error-counts", type=int, help="Accepted absolute latch error")
     p = sub.add_parser(
         "qualify-conveyor-offset", help="Fit a conveyor count offset and check a separate audit"
     )
@@ -265,6 +267,8 @@ def _dispatch(args):
             line_id=args.line,
             offset_id=args.offset,
             qualification=qualification,
+            window_id=args.window,
+            maximum_trigger_error_counts=args.maximum_trigger_error_counts,
         )
         return data, 0 if data["passed"] else 1
     if args.command == "qualify-conveyor-offset":

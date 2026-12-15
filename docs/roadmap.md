@@ -4888,6 +4888,10 @@ line through the offset to the verifier. The [third-recording replay](../example
 confirms the frozen offset with new capture identities and checks for witness
 reuse and mismatched qualification files. The [arrival-window replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#watch-corrected-arrivals-on-the-encoder)
 shows a missed window and an arrival reported on a fresh encoder query.
+The offline witness audit also checks those fresh events against the
+independent latches. The narrow replay verifies both estimates and only one
+trigger. A wider window emits both and exposes a five-count trigger error
+on the first part.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

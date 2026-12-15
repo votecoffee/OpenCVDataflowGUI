@@ -334,3 +334,20 @@ A change in encoder source or a reversal holds the monitor until **Reset**.
 Reset clears queued arrivals and the duplicate history. The
 [arrival-window replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#watch-corrected-arrivals-on-the-encoder)
 shows both a skipped window and a due arrival.
+
+### Audit actual arrival events against downstream latches
+
+Add `--window <block-id>` and `--maximum-trigger-error-counts <counts>` to a
+corrected witness audit. Use a detailed receipt from `run --all-images --report`
+and select the verifier and its offset block. The encoder source must publish
+a ticketed whole count in the same cycle as each **Due** emission. The audit
+matches that count and ticket to the source output and checks the event's
+original crossing and capture against the paired witness.
+
+`prediction_passed` keeps the corrected estimate's verdict. The `window`
+section reports whether the actual event was verified, skipped, received
+late, still pending, missing, ambiguous, or outside the trigger tolerance.
+For a verified pair it measures signed error as the emitted query count
+minus the independent latch count. The command exits 0 when both the
+prediction and the window pass. A discrepancy or incomplete replay exits 1.
+Invalid inputs exit 2.

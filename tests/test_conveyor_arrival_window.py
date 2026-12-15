@@ -1,12 +1,16 @@
-"""Check repeated, late, skipped and due arrivals on encoder replay."""
+"""Check arrival-window behavior and evidence on recorded encoder replays."""
 
+import json
+from copy import deepcopy
 from pathlib import Path
 from shutil import copytree
 
 import pytest
 
 from opencv_dataflow.assistant_api import ProjectSession, validate_graph
+from opencv_dataflow.assistant_cli import main
 from opencv_dataflow.conveyor_arrival_window import ConveyorArrivalWindow
+from opencv_dataflow.conveyor_witness_audit import audit_conveyor_witnesses
 from opencv_dataflow.payloads import NO_VALUE, ValuePacket
 from opencv_dataflow.tickets import TicketClock
 
@@ -131,3 +135,99 @@ def test_saved_window_replay_preserves_the_due_and_skipped_arrivals(tmp_path):
     [skip] = missed
     assert hit["arrival_encoder_count"] == hit["window_query_count"] == 327
     assert skip["arrival_encoder_count"] == 287 and skip["reason"] == "window_skipped"
+
+
+@pytest.fixture(scope="module")
+def audit_inputs():
+    with ProjectSession.open(CASE / "conveyor_arrival_window_replay.json") as session:
+        first = session.run(all_images=True)
+    with ProjectSession.open(CASE / "conveyor_arrival_window_replay.json") as session:
+        session.graph.blocks["arrival_window"].parameters["lag_counts"] = 4
+        wider = session.run(all_images=True)
+    witness = json.loads((CASE / "assets/offset_independent_witnesses.json").read_bytes())
+    return first, wider, witness
+
+
+def audit(receipt, witness, tolerance):
+    return audit_conveyor_witnesses(
+        receipt,
+        witness,
+        "arrival_witness",
+        offset_id="arrival_offset",
+        window_id="arrival_window",
+        maximum_trigger_error_counts=tolerance,
+    )
+
+
+def test_saved_receipt_distinguishes_prediction_and_trigger(audit_inputs, tmp_path, capsys):
+    first, _, _ = audit_inputs
+    path = tmp_path / "receipt.json"
+    path.write_text(json.dumps(first), encoding="utf-8")
+    status = main(
+        [
+            "audit-conveyor-witnesses",
+            str(path),
+            "--witnesses",
+            str(CASE / "assets/offset_independent_witnesses.json"),
+            "--block",
+            "arrival_witness",
+            "--offset",
+            "arrival_offset",
+            "--qualification",
+            str(CASE / "assets/conveyor_arrival_qualification.json"),
+            "--window",
+            "arrival_window",
+            "--maximum-trigger-error-counts",
+            "1",
+        ]
+    )
+    assert status == 1
+    result = json.loads(capsys.readouterr().out)["data"]
+    assert result["prediction_passed"] and not result["passed"]
+    assert result["independence"]["independent_recording"]
+    window = result["window"]
+    assert window["counts"] == {"window_skipped": 1, "verified": 1}
+    assert window["unpaired_events"] == window["issues"] == []
+    assert {row["arrival_count"]: row["status"] for row in window["witnesses"]} == {
+        287: "window_skipped",
+        327: "verified",
+    }
+
+
+def test_trigger_tolerance_uses_emitted_query_count(audit_inputs):
+    _, wider, witness = audit_inputs
+    audit_pass = audit(wider, witness, 5)
+    assert audit_pass["passed"]
+    evidence = audit_pass["window"]["witnesses"]
+    assert [(row["query_count"], row["trigger_error_counts"]) for row in evidence] == [
+        (291, 5),
+        (327, -1),
+    ]
+    audit_fail = audit(wider, witness, 4)
+    assert not audit_fail["passed"]
+    assert audit_fail["window"]["counts"] == {"trigger_error_exceeded": 1, "verified": 1}
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ("remove_due_emission", "due_emission_mismatch"),
+        ("remove_query_emission", "due_query_mismatch"),
+    ],
+)
+def test_retained_results_cannot_prove_a_trigger(audit_inputs, change, code):
+    first, _, witness = audit_inputs
+    receipt = deepcopy(first)
+    records = next(
+        {row["id"]: row for row in run["blocks"]}
+        for run in receipt["runs"]
+        if any(row["id"] == "arrival_window" and row["emitted"].get("due") for row in run["blocks"])
+    )
+    if change == "remove_due_emission":
+        records["arrival_window"]["emitted"].pop("due")
+    else:
+        records["query"]["emitted"].pop("value")
+    result = audit(receipt, witness, 1)
+    assert result["prediction_passed"] and not result["passed"]
+    assert result["window"]["counts"] == {"window_skipped": 1, "missing_window_event": 1}
+    assert [item["code"] for item in result["window"]["issues"]] == [code]

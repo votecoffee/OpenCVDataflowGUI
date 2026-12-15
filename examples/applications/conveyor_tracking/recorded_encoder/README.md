@@ -269,3 +269,17 @@ Use **Report** for the final totals. Step through frames 06 and 12 to review
 the respective missed and due events.
 [build_arrival_window_replay.py](build_arrival_window_replay.py) builds the example
 from the independent offset-check recording.
+
+### Compare events to downstream latches
+
+```text
+opencv-dataflow-api run conveyor_arrival_window_replay.json --all-images --report window-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses window-run.json --witnesses assets/offset_independent_witnesses.json --block arrival_witness --offset arrival_offset --qualification assets/conveyor_arrival_qualification.json --window arrival_window --maximum-trigger-error-counts 1
+```
+
+The audit exits 1. Both corrected estimates pass, but the first window is
+skipped. The emitted query at **327** is **1 count before** the second latch.
+On a saved copy, set **Lag counts** to **4** and record a new run. The first
+event then occurs at **291**, or **5 counts after** its latch. A trigger
+tolerance of **4** still rejects that event. A tolerance of **5** accepts both
+recorded events.

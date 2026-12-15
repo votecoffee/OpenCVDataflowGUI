@@ -237,11 +237,27 @@ def _independence_check(qualification, witness, index, digest, issues):
 
 
 def audit_conveyor_witnesses(
-    receipt, witness, block_id, *, line_id=None, offset_id=None, qualification=None
+    receipt,
+    witness,
+    block_id,
+    *,
+    line_id=None,
+    offset_id=None,
+    qualification=None,
+    window_id=None,
+    maximum_trigger_error_counts=None,
 ):
     """Reconcile every labeled witness with fresh outputs in a saved run receipt."""
     if not isinstance(receipt, dict) or not isinstance(receipt.get("runs"), list):
         raise ValueError("Use a detailed saved run receipt from run --all-images --report")
+    if window_id is not None:
+        if offset_id is None or maximum_trigger_error_counts is None:
+            raise ValueError("Select --offset and --maximum-trigger-error-counts for --window")
+        NumericRange(0, whole=True).check(
+            maximum_trigger_error_counts, "Maximum trigger error counts"
+        )
+    elif maximum_trigger_error_counts is not None:
+        raise ValueError("Select --window to check a trigger error limit")
     index = _witness_index(witness)
     digest = witness_digest(witness)
     sources = {key[0] for key in index}
@@ -327,7 +343,7 @@ def audit_conveyor_witnesses(
         for key, row in index.items()
     ]
     counts = Counter(row["status"] for row in results)
-    return {
+    report = {
         "model": "conveyor_witness_audit_v1",
         "passed": replay_complete
         and not issues
@@ -353,3 +369,16 @@ def audit_conveyor_witnesses(
         "unpaired_predictions": unpaired,
         "issues": issues,
     }
+    if window_id is not None:
+        from .conveyor_window_audit import audit_window_events
+
+        window = audit_window_events(
+            cycles,
+            results,
+            window_id,
+            maximum_trigger_error_counts,
+            complete=replay_complete and not issues,
+        )
+        report.update(prediction_passed=report["passed"], window=window)
+        report["passed"] = report["passed"] and window["passed"]
+    return report
