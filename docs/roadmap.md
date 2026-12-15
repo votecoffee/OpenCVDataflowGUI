@@ -4921,6 +4921,10 @@ audit, and verifies the next due arrival.
 A [queued-arrival reset control](../examples/applications/conveyor_tracking/recorded_encoder/README.md#trace-a-queued-arrival-discarded-by-reset)
 identifies the pending track discarded at reset and verifies the later
 arrival.
+The [arrival handoff replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#route-individual-conveyor-arrivals)
+turns due batches into individually ticketed records for routing or result
+storage. It preserves the encoder query, camera capture and qualified counts,
+and verifies that a held monitor produces no handoff events.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

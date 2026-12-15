@@ -464,3 +464,19 @@ as `discarded_on_reset` and verifies the second. Use `--window earlier_window`
 to audit the observe-only branch, which reports the first arrival as
 `window_skipped`. [build_reset_discard_replay.py](build_reset_discard_replay.py)
 builds this project from the recovery replay.
+
+## Route individual conveyor arrivals
+
+Open [Arrival handoff](conveyor_arrival_handoff_replay.json) and choose **Run
+All**. **Unpack conveyor arrivals** issues a distinct ticket per due track.
+Inspect the **Arrival** record for the parent encoder query, source capture,
+crossing count, corrected arrival count, and qualification. **Case select**
+routes the event at count **294** through **Default** and the event at **329**
+through **Case 1**.
+
+Set **Recorded encoder queries** to
+`assets/encoder_queries_missing_sample.json` and restart to exercise the
+guarded branch. The hold suppresses the arrival stream. For a local result
+file, connect **Arrival** to **Write results** and choose the path.
+[build_conveyor_arrival_handoff.py](build_conveyor_arrival_handoff.py) builds
+the routing project from the encoder hold replay.

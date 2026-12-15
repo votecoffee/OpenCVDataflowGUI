@@ -434,3 +434,19 @@ reconciles those identities with the preceding fresh pending list and records
 a matching witness as `discarded_on_reset`. A discrepancy produces
 `reset_pending_mismatch`. See the
 [queued-arrival reset replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#trace-a-queued-arrival-discarded-by-reset).
+
+### Hand off one record per due arrival
+
+Connect **Due** to **Unpack conveyor arrivals**
+(`sequence.unpack_conveyor_arrivals`). Its **Arrival** output emits one
+`conveyor_due_arrival_v1` data record per track, in the batch's original order.
+Each record gets a distinct `arrival_ticket` for downstream routing. It
+retains the parent `window_query_ticket`, the source capture, the original
+crossing and corrected arrival counts, and the offset qualification. The wire
+payload also carries the encoder query as `parent_ticket`.
+
+Use **Case select** to route a record field or **Write results** to store
+one row per arrival. The unpacker validates the whole batch before emitting
+records. A batch can carry up to 1,024 serial arrivals, the graph engine's
+per-run stream limit. See the
+[arrival handoff replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#route-individual-conveyor-arrivals).

@@ -18472,6 +18472,16 @@ Input `region` — Current-grid rectangle/circle/polygon, intersected with Mask.
 | `maximum_source_pixels` | `2100000` | Value must be a whole number between 1 and 2.1e+06. |
 | `maximum_patch_side` | `2048` | Value must be a whole number between 32 and 8192. Bound 4*sqrt(box area) search crop before native calls. |
 
+## Unpack conveyor arrivals (`sequence.unpack_conveyor_arrivals`)
+
+Sequence / Object tracking
+
+Inputs: `due` (data).
+
+Input `due` — Ticketed Due batch from Conveyor arrival window.
+
+No configurable algorithm parameters.
+
 ## Video timing monitor (`sequence.video_timing`)
 
 Sequence / Video diagnostics
