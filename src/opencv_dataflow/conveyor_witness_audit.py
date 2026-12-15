@@ -1,6 +1,8 @@
 """Audit a completed conveyor replay without executing the saved project."""
 
 from collections import Counter, defaultdict
+from math import sqrt
+from statistics import mean, median, stdev
 
 from .conveyor_crossing import ConveyorLineCrossings
 from .conveyor_witness import VerifyConveyorCrossings, _capture_key, _witness_index, witness_digest
@@ -111,6 +113,53 @@ def _pair_result(key, witness, rows, camera_cycles, complete):
     }
 
 
+def _timing_error(result):
+    if result["status"] not in ("verified", "rejected_prediction"):
+        return None
+    [prediction] = result["predictions"]
+    if prediction["reason"] not in (None, "conveyor_witness_error_exceeded"):
+        return None
+    estimate = prediction["predicted_encoder_count"]
+    measured = result["encoder_count"]
+    if (
+        type(estimate) is not int
+        or prediction.get("witness_id") != result["witness_id"]
+        or type(prediction.get("witness_encoder_count")) is not int
+        or prediction["witness_encoder_count"] != measured
+        or type(prediction.get("error_counts")) is not int
+        or prediction["error_counts"] != measured - estimate
+    ):
+        raise ValueError(f"Inconsistent encoder evidence for witness {result['witness_id']!r}")
+    return measured - estimate
+
+
+def _timing_summary(results):
+    paired = []
+    for result in results:
+        error = _timing_error(result)
+        if error is not None:
+            paired.append((result, error))
+    errors = [error for _, error in paired]
+    absolute = [abs(error) for error in errors]
+    within = sum(result["status"] == "verified" for result, _ in paired)
+    worst = max(absolute, default=None)
+    return {
+        "measurement_count": len(errors),
+        "within_tolerance_count": within,
+        "outside_tolerance_count": len(errors) - within,
+        "unmeasured_witness_count": len(results) - len(errors),
+        "mean_signed_error_counts": mean(errors) if errors else None,
+        "median_signed_error_counts": median(errors) if errors else None,
+        "mean_absolute_error_counts": mean(absolute) if absolute else None,
+        "rms_error_counts": sqrt(mean(error * error for error in errors)) if errors else None,
+        "repeatability_stdev_counts": stdev(errors) if len(errors) > 1 else None,
+        "max_absolute_error_counts": worst,
+        "worst_witness_ids": [
+            result["witness_id"] for result, error in paired if abs(error) == worst
+        ],
+    }
+
+
 def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
     """Reconcile every labeled witness with fresh outputs in a saved run receipt."""
     if not isinstance(receipt, dict) or not isinstance(receipt.get("runs"), list):
@@ -190,6 +239,7 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
         "run_id": witness["run_id"],
         "witness_sha256": digest,
         "counts": dict(sorted(counts.items())),
+        "timing": _timing_summary(results),
         "witnesses": results,
         "line_diagnostic_counts": dict(sorted(diagnostic_counts.items())),
         "unpaired_predictions": unpaired,

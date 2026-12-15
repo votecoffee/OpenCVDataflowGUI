@@ -235,6 +235,14 @@ counts fresh line diagnostics by reason and links records whose later camera
 ticket exactly matches the witness. Several tracks may share that capture, so
 the attached records give context for the miss.
 
+The `timing` summary uses uniquely paired arrivals with matching direction,
+including readings outside the configured count tolerance. It reports signed
+mean and median error, mean absolute and RMS error, sample standard deviation,
+and the witness IDs with the largest absolute error. Missing or ambiguous
+pairs count toward unmeasured witnesses. The standard deviation is null with
+fewer than two usable measurements. Use the replay-complete flag and witness
+coverage to judge how much evidence the summary represents.
+
 A completed audit exits 0 when all witnesses verify and every prediction pairs
 with a witness. It exits 1 when the report contains a discrepancy or incomplete
 evidence. A mismatched witness file or invalid receipt exits 2. The replay

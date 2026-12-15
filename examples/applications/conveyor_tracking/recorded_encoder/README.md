@@ -158,3 +158,24 @@ shift and emits the rounded arrival count 286. The lower line has
 The two line blocks receive the same projection and use the same shifted
 image as the camera-update guard example.
 [build_crossing_agreement.py](build_crossing_agreement.py) builds the comparison.
+
+## Summarize timing across arrivals
+
+Open [conveyor_witness_repeatability_replay.json](conveyor_witness_repeatability_replay.json).
+Its inspection line spans both lanes of the nominal replay. The generated
+witness file records the lower lane one encoder count late and the upper lane
+five counts late. The two-count threshold passes the lower lane and holds the
+upper one.
+
+Generate a complete receipt and audit it to see both readings in `timing`.
+The mean signed error is **+3 counts**, the sample standard deviation is
+**2.83 counts**, and `upper_lane_latch` has the largest error.
+
+```text
+opencv-dataflow-api run conveyor_witness_repeatability_replay.json --all-images --report repeatability-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses repeatability-run.json --witnesses assets/downstream_witness_repeatability.json --block witness
+```
+
+Both commands report a negative result for this deliberate tolerance failure.
+[build_witness_repeatability.py](build_witness_repeatability.py) builds the
+project and its witness file from the existing generated conveyor case.

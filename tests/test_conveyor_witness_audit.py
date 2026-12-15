@@ -34,6 +34,7 @@ def example_receipt(witness):
         "rows": [
             {
                 "witness_id": verified["id"],
+                "witness_encoder_count": verified["encoder_count"],
                 "capture": camera[0],
                 "reason": None,
                 "error_counts": 0,
@@ -93,6 +94,9 @@ def test_audit_uses_fresh_outputs_and_distinguishes_missing_camera_from_miss():
     assert audit["counts"] == {"missed_prediction": 1, "verified": 1}
     assert audit["witnesses"][0]["capture_cycles"] == 1
     assert audit["witnesses"][1]["predictions"] == []
+    assert audit["timing"]["measurement_count"] == 1
+    assert audit["timing"]["unmeasured_witness_count"] == 1
+    assert audit["timing"]["repeatability_stdev_counts"] is None
 
     receipt["runs"].pop()
     audit = audit_conveyor_witnesses(receipt, witness, "witness")
@@ -132,8 +136,33 @@ def test_audit_refuses_revised_witness_and_reports_duplicate_and_unpaired_output
     ]
     audit = audit_conveyor_witnesses(receipt, witness, "witness")
     assert audit["counts"] == {"ambiguous_prediction": 1, "missed_prediction": 1}
+    assert audit["timing"]["measurement_count"] == 0
+    assert audit["timing"]["mean_signed_error_counts"] is None
     assert audit["unpaired_predictions"] == [{"cycle": 2, **extra}]
     assert not audit["passed"]
+
+
+def test_audit_checks_signed_error_with_exact_counts_and_excludes_wrong_direction():
+    witness = read_witness("nominal")
+    measured = 2**60 + 3
+    witness["witnesses"][0]["encoder_count"] = measured
+    receipt = example_receipt(witness)
+    line, verifier = receipt["runs"][0]["blocks"][1:]
+    line["outputs"]["crossings"]["items"][0]["crossing_encoder_count"] = measured - 1
+    prediction = verifier["outputs"]["report"]["rows"][0]
+    prediction["predicted_encoder_count"] = measured - 1
+    prediction["error_counts"] = 0
+    with pytest.raises(ValueError, match="Inconsistent encoder evidence"):
+        audit_conveyor_witnesses(receipt, witness, "witness")
+    prediction["error_counts"] = 1
+    timing = audit_conveyor_witnesses(receipt, witness, "witness")["timing"]
+    assert timing["mean_signed_error_counts"] == 1
+
+    prediction["reason"] = "conveyor_witness_direction_mismatch"
+    audit = audit_conveyor_witnesses(receipt, witness, "witness")
+    assert audit["counts"] == {"rejected_prediction": 1}
+    assert audit["timing"]["measurement_count"] == 0
+    assert audit["timing"]["unmeasured_witness_count"] == 1
 
 
 def test_no_predictions_in_an_exhausted_replay_still_fails_the_witness():
@@ -156,6 +185,7 @@ def test_no_predictions_in_an_exhausted_replay_still_fails_the_witness():
         ("nominal", {"verified": 1}),
         ("unpredicted", {"missed_prediction": 1, "verified": 1}),
         ("wide_bracket", {"missed_prediction": 1}),
+        ("repeatability", {"rejected_prediction": 1, "verified": 1}),
     ],
 )
 def test_replay_receipt_audits_all_witnesses_after_relocation(tmp_path, capsys, name, expected):
@@ -163,7 +193,12 @@ def test_replay_receipt_audits_all_witnesses_after_relocation(tmp_path, capsys, 
     copytree(CASE, case)
     recording = "nominal" if name == "wide_bracket" else name
     witness_path = case / f"assets/downstream_witness_{recording}.json"
-    with ProjectSession.open(case / "conveyor_verified_crossing_replay.json") as session:
+    project = (
+        "conveyor_witness_repeatability_replay.json"
+        if name == "repeatability"
+        else "conveyor_verified_crossing_replay.json"
+    )
+    with ProjectSession.open(case / project) as session:
         session.graph.blocks["witness"].parameters["path"] = f"assets/{witness_path.name}"
         if name == "wide_bracket":
             session.graph.blocks["crossing"].parameters["maximum_bracket_counts"] = 4
@@ -190,7 +225,18 @@ def test_replay_receipt_audits_all_witnesses_after_relocation(tmp_path, capsys, 
     assert audit["replay_complete"]
     assert not audit["issues"]
     assert audit["counts"] == expected
-    if name == "wide_bracket":
+    if name == "repeatability":
+        timing = audit["timing"]
+        assert timing["measurement_count"] == 2
+        assert timing["within_tolerance_count"] == timing["outside_tolerance_count"] == 1
+        assert timing["unmeasured_witness_count"] == 0
+        assert timing["mean_signed_error_counts"] == timing["median_signed_error_counts"] == 3
+        assert timing["mean_absolute_error_counts"] == 3
+        assert timing["rms_error_counts"] == pytest.approx(13**0.5)
+        assert timing["repeatability_stdev_counts"] == pytest.approx(8**0.5)
+        assert timing["worst_witness_ids"] == ["upper_lane_latch"]
+        assert [row["predictions"][0]["error_counts"] for row in audit["witnesses"]] == [1, 5]
+    elif name == "wide_bracket":
         assert audit["line_diagnostic_counts"]["bracket_too_wide"] == 1
         witness = audit["witnesses"][0]
         assert witness["predictions"] == []
