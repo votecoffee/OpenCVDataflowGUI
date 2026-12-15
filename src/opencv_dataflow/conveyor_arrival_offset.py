@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 
+from .calibration_revisions import digest as qualification_digest
 from .capture_timing import recorded_json
 from .conveyor_tracking import encoder_count
 from .conveyor_witness import _capture_key
@@ -94,7 +95,8 @@ def _approved_qualification(document):
         provenance[f"{name}_witness_sha256"] = digest
     if len(sources) != 1:
         raise ValidationError("The qualification needs one camera source")
-    return document, offset, next(iter(sources)), provenance
+    provenance["qualification_sha256"] = qualification_digest(document)
+    return document, offset, next(iter(sources)), provenance, seen
 
 
 class ApplyConveyorOffset(Block):
@@ -172,7 +174,7 @@ class ApplyConveyorOffset(Block):
                 ValuePacket(qualification, self.input_payloads.get("qualification", {}))
             ):
                 raise ValidationError("The qualification input failed")
-            profile, offset, camera, provenance = _approved_qualification(qualification)
+            profile, offset, camera, provenance, _ = _approved_qualification(qualification)
         except (KeyError, OSError, TypeError, ValueError, OverflowError) as exc:
             return self._hold("conveyor_offset_qualification_unavailable", str(exc))
 

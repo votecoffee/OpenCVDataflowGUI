@@ -4884,7 +4884,9 @@ correction, held-out residuals, and evidence on both sides. The
 applies the approved count offset to a matching line and keeps the original
 crossing in each arrival record. The corrected witness audit checks both
 estimates against the same sensor latches, preserving evidence from the original
-line through the offset to the verifier.
+line through the offset to the verifier. The [third-recording replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#check-the-offset-on-a-third-recording)
+confirms the frozen offset with new capture identities and checks for witness
+reuse and mismatched qualification files.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

@@ -297,3 +297,19 @@ The audit checks that original crossing, corrected arrival, and verification
 rows match in each cycle. `timing` describes the corrected errors.
 `uncorrected_timing` uses the same matched witnesses and original counts.
 Use the original verifier's audit when fitting an offset.
+
+
+### Check an offset on a third recording
+
+Add `--qualification <qualification.json>` to the corrected witness audit
+to check the frozen offset with new evidence. Use the same file that fed
+**Apply conveyor offset**. The audit matches the applied qualification's
+digest and counts, checks its line, camera frame, source and direction, and
+rejects a witness recording that shares a run ID, recording digest, or capture
+identity with the fit or holdout evidence.
+
+The audit reports overlapping witness IDs in `independence`. A replay of the
+original holdout is still available for before-and-after comparison without
+this option. The
+[third-recording example](../examples/applications/conveyor_tracking/recorded_encoder/README.md#check-the-offset-on-a-third-recording)
+uses newly generated frames and the existing saved offset.

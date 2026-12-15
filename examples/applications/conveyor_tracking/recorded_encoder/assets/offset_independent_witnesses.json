@@ -1,0 +1,64 @@
+{
+  "schema": "conveyor_crossing_witness_v1",
+  "run_id": "generated_offset_independent",
+  "spatial": {
+    "root_id": "frames:image",
+    "root_size": [
+      140,
+      90
+    ],
+    "image_size": [
+      140,
+      90
+    ],
+    "to_root": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "line": [
+    [
+      105,
+      15
+    ],
+    [
+      105,
+      82
+    ]
+  ],
+  "witnesses": [
+    {
+      "id": "lower_latch",
+      "capture": {
+        "source": "frames",
+        "kind": "string",
+        "value": "check_frame_05.png"
+      },
+      "direction": "positive_to_negative",
+      "encoder_count": 286
+    },
+    {
+      "id": "upper_latch",
+      "capture": {
+        "source": "frames",
+        "kind": "string",
+        "value": "check_frame_12.png"
+      },
+      "direction": "positive_to_negative",
+      "encoder_count": 328
+    }
+  ]
+}

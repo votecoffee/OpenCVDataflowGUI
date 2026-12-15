@@ -163,6 +163,20 @@ def test_corrected_replay_audits_both_estimates_and_checks_provenance(tmp_path, 
     assert (first["crossing_encoder_count"], first["predicted_encoder_count"]) == (288, 291)
     assert (first["uncorrected_error_counts"], first["error_counts"]) == (4, 1)
     assert (second["uncorrected_error_counts"], second["error_counts"]) == (3, 0)
+    qualification = json.loads(
+        (case / "assets/conveyor_arrival_qualification.json").read_text(encoding="utf-8")
+    )
+    reused = audit_conveyor_witnesses(
+        receipt,
+        witness,
+        "arrival_witness",
+        offset_id="arrival_offset",
+        qualification=qualification,
+    )
+    assert not reused["passed"]
+    assert not reused["independence"]["independent_recording"]
+    assert reused["independence"]["overlapping_witness_ids"] == ["lower_latch", "upper_latch"]
+    assert reused["issues"] == [{"code": "qualification_witness_reuse"}]
 
     with pytest.raises(ValueError, match="original crossing counts"):
         qualify_conveyor_offset(corrected, raw, maximum_residual_counts=1)
@@ -182,3 +196,51 @@ def test_corrected_replay_audits_both_estimates_and_checks_provenance(tmp_path, 
         "arrival_crossing_mismatch",
         "crossing_report_mismatch",
     }
+
+
+def test_independent_replay_binds_the_frozen_qualification(tmp_path, capsys):
+    case = tmp_path / "case"
+    copytree(CASE, case)
+    saved = tmp_path / "independent.json"
+    with ProjectSession.open(case / "conveyor_offset_independent_replay.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        receipt = session.run(all_images=True)
+    receipt_path = tmp_path / "receipt.json"
+    receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+    witness_path = case / "assets/offset_independent_witnesses.json"
+    qualification_path = case / "assets/conveyor_arrival_qualification.json"
+    capsys.readouterr()
+    assert (
+        main(
+            [
+                "audit-conveyor-witnesses",
+                str(receipt_path),
+                "--witnesses",
+                str(witness_path),
+                "--block",
+                "arrival_witness",
+                "--offset",
+                "arrival_offset",
+                "--qualification",
+                str(qualification_path),
+            ]
+        )
+        == 0
+    )
+    audit = json.loads(capsys.readouterr().out)["data"]
+    assert audit["independence"]["independent_recording"]
+    assert audit["independence"]["overlapping_witness_ids"] == []
+    assert audit["counts"] == {"verified": 2}
+    assert audit["uncorrected_timing"]["max_absolute_error_counts"] == 4
+    assert audit["timing"]["max_absolute_error_counts"] == 1
+    assert [row["predictions"][0]["error_counts"] for row in audit["witnesses"]] == [-1, 1]
+
+    witness = json.loads(witness_path.read_text(encoding="utf-8"))
+    different = json.loads(qualification_path.read_text(encoding="utf-8"))
+    different["maximum_residual_counts"] = 2
+    rejected = audit_conveyor_witnesses(
+        receipt, witness, "arrival_witness", offset_id="arrival_offset", qualification=different
+    )
+    assert not rejected["passed"]
+    assert {issue["code"] for issue in rejected["issues"]} == {"applied_qualification_mismatch"}

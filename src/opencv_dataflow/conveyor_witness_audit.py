@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from math import sqrt
 from statistics import mean, median, stdev
 
-from .conveyor_arrival_offset import ApplyConveyorOffset
+from .conveyor_arrival_offset import ApplyConveyorOffset, _approved_qualification
 from .conveyor_crossing import ConveyorLineCrossings
 from .conveyor_witness import VerifyConveyorCrossings, _capture_key, _witness_index, witness_digest
 from .parameter_validation import NumericRange
@@ -55,12 +55,28 @@ def _prediction_signatures(record, cycle, issues, *, corrected=False):
     )
 
 
-def _corrected_signatures(record, line_id, cycle, issues):
+def _corrected_signatures(record, line_id, cycle, issues, qualification):
     signatures = _prediction_signatures(record, cycle, issues, corrected=True)
     if signatures:
+        if record["emitted"].get("report") != 1:
+            issues.append({"cycle": cycle, "block": record["id"], "code": "offset_report_missing"})
+            return signatures
         report = record["outputs"].get("report", {})
         if report.get("crossings_source") != line_id:
             raise ValueError(f"Offset on cycle {cycle} received crossings from a different block")
+        if qualification is not None:
+            provenance = report.get("qualification", {})
+            if any(provenance.get(key) != value for key, value in qualification.items()) or any(
+                arrival - crossing != qualification["offset_counts"]
+                for _, _, crossing, arrival in signatures
+            ):
+                issues.append(
+                    {
+                        "cycle": cycle,
+                        "block": record["id"],
+                        "code": "applied_qualification_mismatch",
+                    }
+                )
     return signatures
 
 
@@ -197,7 +213,32 @@ def _timing_summary(results, *, uncorrected=False):
     }
 
 
-def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None, offset_id=None):
+def _independence_check(qualification, witness, index, digest, issues):
+    document, _, camera, provenance, prior_captures = _approved_qualification(qualification)
+    overlapping_ids = [row["id"] for key, row in index.items() if key in prior_captures]
+    reused_recording = witness["run_id"] in (
+        provenance["fit_run_id"],
+        provenance["holdout_run_id"],
+    ) or digest in (provenance["fit_witness_sha256"], provenance["holdout_witness_sha256"])
+    if reused_recording or overlapping_ids:
+        issues.append({"code": "qualification_witness_reuse"})
+    if (
+        document.get("line") != witness.get("line")
+        or document.get("spatial") != witness.get("spatial")
+        or {key[0] for key in index} != {camera}
+        or {row["direction"] for row in index.values()} != {document["direction"]}
+    ):
+        issues.append({"code": "qualification_witness_scope_mismatch"})
+    return provenance, {
+        "qualification_sha256": provenance["qualification_sha256"],
+        "independent_recording": not issues,
+        "overlapping_witness_ids": overlapping_ids,
+    }
+
+
+def audit_conveyor_witnesses(
+    receipt, witness, block_id, *, line_id=None, offset_id=None, qualification=None
+):
     """Reconcile every labeled witness with fresh outputs in a saved run receipt."""
     if not isinstance(receipt, dict) or not isinstance(receipt.get("runs"), list):
         raise ValueError("Use a detailed saved run receipt from run --all-images --report")
@@ -208,6 +249,13 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None, offset
     diagnostic_counts, capture_diagnostics = Counter(), defaultdict(list)
     issues, unpaired = [], []
     cycles = receipt["runs"]
+    provenance = independence = None
+    if qualification is not None:
+        if offset_id is None:
+            raise ValueError("Select the applied offset block for an independent witness audit")
+        provenance, independence = _independence_check(
+            qualification, witness, index, digest, issues
+        )
     if cycles and line_id is None:
         lines = [
             record["id"]
@@ -233,7 +281,7 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None, offset
                 raise ValueError(
                     f"Expected one top-level {offset_id!r} offset block on cycle {cycle}"
                 )
-            adjusted = _corrected_signatures(offset[0], line_id, cycle, issues)
+            adjusted = _corrected_signatures(offset[0], line_id, cycle, issues, provenance)
             if expected != Counter(
                 (track, key, raw, raw) for track, key, raw, _ in adjusted.elements()
             ):
@@ -292,6 +340,7 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None, offset
         "inspection_line": line_id,
         "estimate_basis": basis,
         "offset_block": offset_id,
+        "independence": independence,
         "run_id": witness["run_id"],
         "witness_sha256": digest,
         "line": witness.get("line"),

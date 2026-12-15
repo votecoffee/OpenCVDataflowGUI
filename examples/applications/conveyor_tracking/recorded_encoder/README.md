@@ -234,3 +234,22 @@ The corrected verifier passes both. The audit reports the largest original
 error of **4 counts** and the largest corrected error of **1 count** for the
 same two witnesses. The replay can exit 1 because the graph also runs the
 original verifier. It still writes the completed receipt.
+
+
+## Check the offset on a third recording
+
+Open [conveyor_offset_independent_replay.json](conveyor_offset_independent_replay.json).
+The two generated parts start in different positions from the fit and holdout
+recordings. They use the same camera geometry, inspection line, and three-count
+qualification.
+
+```text
+opencv-dataflow-api run conveyor_offset_independent_replay.json --all-images --report independent-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses independent-run.json --witnesses assets/offset_independent_witnesses.json --block arrival_witness --offset arrival_offset --qualification assets/conveyor_arrival_qualification.json
+```
+
+The two original errors are **2 and 4 counts** late. The corrected errors
+are **−1 and +1 count**. Both corrected arrivals pass and the audit confirms
+the new recording shares no capture identities with the qualification. Use
+[build_independent_offset_replay.py](build_independent_offset_replay.py) to
+rebuild the generated control.

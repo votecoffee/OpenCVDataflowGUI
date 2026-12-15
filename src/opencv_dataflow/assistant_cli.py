@@ -194,6 +194,7 @@ def _parser():
     p.add_argument("--block", required=True, help="Top-level Verify conveyor crossings block ID")
     p.add_argument("--line", help="Conveyor inspection line ID if the receipt has several")
     p.add_argument("--offset", help="Apply conveyor offset block feeding a corrected verifier")
+    p.add_argument("--qualification", type=Path, help="Check for independent witnesses")
     p = sub.add_parser(
         "qualify-conveyor-offset", help="Fit a conveyor count offset and check a separate audit"
     )
@@ -254,12 +255,16 @@ def _dispatch(args):
     if args.command == "audit-conveyor-witnesses":
         from .conveyor_witness_audit import audit_conveyor_witnesses
 
+        qualification = _read(args.qualification) if args.qualification else None
+        if args.qualification and not isinstance(qualification, dict):
+            raise ValueError("Use an approved offset qualification JSON object")
         data = audit_conveyor_witnesses(
             _read(args.receipt),
             _read(args.witnesses),
             args.block,
             line_id=args.line,
             offset_id=args.offset,
+            qualification=qualification,
         )
         return data, 0 if data["passed"] else 1
     if args.command == "qualify-conveyor-offset":

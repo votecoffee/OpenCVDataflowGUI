@@ -47,25 +47,25 @@ def witness_record(run_id, targets):
     }
 
 
-def holdout_frames(case):
+def recording_frames(case, folder, prefix, initial_positions, background):
     captures = json.loads((case / "assets/capture_times.json").read_text(encoding="utf-8"))
     template = cv2.imread(str(case / "assets/template.png"), cv2.IMREAD_GRAYSCALE)
     if template is None or template.shape != (16, 20):
         raise ValueError("Expected a 16 by 20 generated part template")
     paths = []
-    (case / HOLD_FRAMES).mkdir()
+    (case / folder).mkdir()
     for index, capture in enumerate(captures["frames"]):
-        image = np.full((90, 140), 24, dtype=np.uint8)
-        for left, y in ((22, 22), (60, 55)):
+        image = np.full((90, 140), background, dtype=np.uint8)
+        for left, y in zip(initial_positions, (22, 55), strict=True):
             x = left + 6 * index
             if x + 20 <= image.shape[1]:
                 image[y : y + 16, x : x + 20] = template
-        capture["filename"] = f"offset_{capture['filename']}"
-        path = HOLD_FRAMES / capture["filename"]
+        capture["filename"] = f"{prefix}_{capture['filename']}"
+        path = folder / capture["filename"]
         if not cv2.imwrite(str(case / path), image):
             raise OSError(f"Could not save {path}")
         paths.append(path.as_posix())
-    write_json(case / HOLD_TIMES, captures)
+    write_json(case / folder / "capture_times.json", captures)
     return paths
 
 
@@ -101,7 +101,7 @@ def build(case):
     )
     write_json(case / FIT_WITNESSES, fit)
     write_json(case / HOLD_WITNESSES, holdout)
-    paths = holdout_frames(case)
+    paths = recording_frames(case, HOLD_FRAMES, "offset", (22, 60), 24)
     saved_project(case, FIT_PROJECT, FIT_WITNESSES)
     saved_project(case, HOLD_PROJECT, HOLD_WITNESSES, paths)
 
