@@ -313,3 +313,24 @@ original holdout is still available for before-and-after comparison without
 this option. The
 [third-recording example](../examples/applications/conveyor_tracking/recorded_encoder/README.md#check-the-offset-on-a-third-recording)
 uses newly generated frames and the existing saved offset.
+
+## Monitor corrected arrivals against the encoder
+
+Connect **Arrivals** from **Apply conveyor offset** to **Conveyor arrival
+window** (`sequence.conveyor_arrival_window`). Connect the same unwrapped
+encoder source used by **Project conveyor tracks** to **Encoder**. Set
+**Encoder direction** to match the count direction. **Lead counts** and
+**Lag counts** set the inclusive window around the corrected arrival in the
+direction of travel.
+
+**Due** emits once per track when a fresh query falls inside its window. Its
+records include the original crossing, corrected count, qualification
+provenance, and the encoder query count and ticket used for the decision.
+**Report** shows pending arrivals, arrivals due on the current query, and
+misses. A query that jumps past a queued window records `window_skipped`.
+An estimate first received after its window closes records `received_late`.
+
+A change in encoder source or a reversal holds the monitor until **Reset**.
+Reset clears queued arrivals and the duplicate history. The
+[arrival-window replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#watch-corrected-arrivals-on-the-encoder)
+shows both a skipped window and a due arrival.

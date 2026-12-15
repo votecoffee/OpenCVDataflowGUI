@@ -16990,6 +16990,25 @@ Input `region` — Current work area; use a separate shape on Seed for the taugh
 | `pose_mode` | `"center_only"` | `center_only`, `principal_axis` Zero-angle center pose, or elongated CamShift principal axis. |
 | `minimum_axis_ratio` | `1.1` | Value must be a finite number between 1 and 100. Minimum axial pose ratio; orientation has 180° ambiguity. |
 
+## Conveyor arrival window (`sequence.conveyor_arrival_window`)
+
+Sequence / Object tracking
+
+Inputs: `arrivals` (data, optional), `encoder` (number, optional), `reset` (boolean, optional).
+
+Input `arrivals` — Corrected estimates from Apply conveyor offset.
+
+Input `encoder` — Fresh whole count from the same unwrapped encoder as the crossing estimate.
+
+Input `reset` — Clear pending arrivals, history, and encoder faults.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `encoder_direction` | `"increasing"` | `increasing`, `decreasing` Expected encoder count direction during conveyor travel. |
+| `lead_counts` | `1` | Value must be a whole number between 0 and 2.14748e+09. Counts ahead of each estimated arrival that open its window. |
+| `lag_counts` | `1` | Value must be a whole number between 0 and 2.14748e+09. Counts after each estimated arrival that close its window. |
+| `maximum_arrivals` | `4096` | Value must be a whole number between 1 and 65536. Most unique arrivals remembered until Reset. |
+
 ## Conveyor inspection line (`sequence.conveyor_line_crossings`)
 
 Sequence / Object tracking

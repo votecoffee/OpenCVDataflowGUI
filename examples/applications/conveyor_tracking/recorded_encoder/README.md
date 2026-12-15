@@ -253,3 +253,19 @@ are **−1 and +1 count**. Both corrected arrivals pass and the audit confirms
 the new recording shares no capture identities with the qualification. Use
 [build_independent_offset_replay.py](build_independent_offset_replay.py) to
 rebuild the generated control.
+
+## Watch corrected arrivals on the encoder
+
+Open [conveyor_arrival_window_replay.json](conveyor_arrival_window_replay.json)
+and choose **Run All**. **Conveyor arrival window** uses an inclusive window of
+one count before through one count after each arrival.
+
+- The first estimate is due at **287**. The encoder advances from **285** to
+  **291**, skipping the entire window from **286** through **288**.
+- The second estimate is due at **327**. The query at **327** is inside its
+  window, so **Due** emits the arrival once.
+
+Use **Report** for the final totals. Step through frames 06 and 12 to review
+the respective missed and due events.
+[build_arrival_window_replay.py](build_arrival_window_replay.py) builds the example
+from the independent offset-check recording.
