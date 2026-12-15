@@ -248,3 +248,24 @@ with a witness. It exits 1 when the report contains a discrepancy or incomplete
 evidence. A mismatched witness file or invalid receipt exits 2. The replay
 command itself can report a graph failure even when it writes a complete
 receipt, such as the encoder feedback gap in this example.
+
+## Qualify a whole-count correction
+
+Use `qualify-conveyor-offset` with saved JSON audits from different recordings
+and a chosen maximum residual in whole counts. Use independent paired
+captures from the same camera geometry and directed inspection line, with
+the same belt direction, encoder count scale, and arrival datum. The evidence
+applies to the recorded speed range and acquisition setup.
+
+The fit uses the median of signed witness-minus-prediction errors rounded to
+the nearest whole count. The audit checks that same offset on the held-out
+pairs and reports the original error and corrected residual for each witness.
+Timing-only failures in the raw audit still supply measured pairs. Both
+recordings require complete, unambiguous evidence and at least two pairs by
+default. Their run IDs, witness digests, and capture identities must be
+distinct. Increase the pair minimum with `--minimum-pairs` for a larger study.
+
+An approved offset is a value to review alongside the two recordings.
+Qualification reads audit files and does not edit a graph. The
+[two-recording example](../examples/applications/conveyor_tracking/recorded_encoder/README.md#qualify-an-offset-on-a-separate-recording)
+includes a stricter residual limit that withholds approval.

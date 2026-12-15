@@ -70,6 +70,7 @@ history:
 ```text
 run-validation <project.json> --set <id-or-unique-name> --report <new-report.json> --summary
 audit-conveyor-witnesses <receipt.json> --witnesses <witness.json> --block <verifier-id>
+qualify-conveyor-offset <fit-audit.json> <holdout-audit.json> --maximum-residual-counts <count>
 ```
 
 This uses the existing validation runner, including optional image classifier

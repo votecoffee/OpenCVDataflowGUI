@@ -106,6 +106,7 @@ def _pair_result(key, witness, rows, camera_cycles, complete):
     return {
         "witness_id": witness["id"],
         "capture": witness["capture"],
+        "direction": witness["direction"],
         "encoder_count": witness["encoder_count"],
         "capture_cycles": observations,
         "status": status,
@@ -238,6 +239,8 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
         "inspection_line": line_id,
         "run_id": witness["run_id"],
         "witness_sha256": digest,
+        "line": witness.get("line"),
+        "spatial": witness.get("spatial"),
         "counts": dict(sorted(counts.items())),
         "timing": _timing_summary(results),
         "witnesses": results,

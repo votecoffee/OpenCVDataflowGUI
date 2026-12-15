@@ -179,3 +179,28 @@ opencv-dataflow-api audit-conveyor-witnesses repeatability-run.json --witnesses 
 Both commands report a negative result for this deliberate tolerance failure.
 [build_witness_repeatability.py](build_witness_repeatability.py) builds the
 project and its witness file from the existing generated conveyor case.
+
+## Qualify an offset on a separate recording
+
+Use [the fit project](conveyor_offset_fit_replay.json) and
+[the held-out project](conveyor_offset_holdout_replay.json). The fit recording
+has two witnesses three counts late. The holdout uses newly generated images
+with different starting positions and latched errors of four and three counts.
+
+```text
+opencv-dataflow-api run conveyor_offset_fit_replay.json --all-images --report fit-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses fit-run.json --witnesses assets/offset_fit_witnesses.json --block witness > fit-audit.json
+opencv-dataflow-api run conveyor_offset_holdout_replay.json --all-images --report holdout-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses holdout-run.json --witnesses assets/offset_holdout_witnesses.json --block witness > holdout-audit.json
+opencv-dataflow-api qualify-conveyor-offset fit-audit.json holdout-audit.json --maximum-residual-counts 1
+```
+
+The raw verification commands exit 1 for the deliberately late arrivals and
+still write evidence. Run the commands separately so those exit codes do not
+stop the sequence. The qualification estimates **+3 counts** from the fit
+audit and applies it to the holdout predictions for comparison. The largest
+held-out residual drops from **4 to 1 count**. Change the residual limit to
+**0** to see the candidate withheld.
+
+[build_witness_offset.py](build_witness_offset.py) generates the held-out image
+sequence, both witness files, and the two projects.

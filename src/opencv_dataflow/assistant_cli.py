@@ -193,6 +193,13 @@ def _parser():
     p.add_argument("--witnesses", type=Path, required=True)
     p.add_argument("--block", required=True, help="Top-level Verify conveyor crossings block ID")
     p.add_argument("--line", help="Conveyor inspection line ID if the receipt has several")
+    p = sub.add_parser(
+        "qualify-conveyor-offset", help="Fit a conveyor count offset and check a separate audit"
+    )
+    p.add_argument("fit_audit", type=Path)
+    p.add_argument("holdout_audit", type=Path)
+    p.add_argument("--maximum-residual-counts", type=int, required=True)
+    p.add_argument("--minimum-pairs", type=int, default=2)
     p = sub.add_parser("new", help="Build a new project from an operation list")
     p.add_argument("--operations", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
@@ -232,6 +239,7 @@ def _dispatch(args):
                 "run",
                 "run-validation",
                 "audit-conveyor-witnesses",
+                "qualify-conveyor-offset",
                 "export",
                 "export-model",
                 "compatibility",
@@ -247,6 +255,16 @@ def _dispatch(args):
 
         data = audit_conveyor_witnesses(
             _read(args.receipt), _read(args.witnesses), args.block, line_id=args.line
+        )
+        return data, 0 if data["passed"] else 1
+    if args.command == "qualify-conveyor-offset":
+        from .conveyor_witness_offset import qualify_conveyor_offset
+
+        data = qualify_conveyor_offset(
+            _read(args.fit_audit),
+            _read(args.holdout_audit),
+            maximum_residual_counts=args.maximum_residual_counts,
+            minimum_pairs=args.minimum_pairs,
         )
         return data, 0 if data["passed"] else 1
     registry = make_registry(args.plugin)
