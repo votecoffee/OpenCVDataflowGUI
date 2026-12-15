@@ -28,6 +28,22 @@ This example establishes software behavior for a constant offset. Physical
 latency, clock agreement, and camera-to-robot measurement accuracy require
 separate qualification. [Timing data contract](../../../docs/hand-eye-motion-timing.md)
 
-Run `build_example.py` to regenerate the graph and data. The motion fixture
+## Review timing search rejections
+
+Open [timing_search_review.json](timing_search_review.json), choose **Debug**,
+and run once. Select **Timing search** in each block's Results tab. All
+three fits use the same recorded wrist motion.
+
+| Search | Expected result |
+| --- | --- |
+| Fit with a bracketed offset | Approves an offset of about +5.005 ms. |
+| Search ends before the true offset | Withholds correction because the best sampled point is at 0 ms, the upper search bound. |
+| Require a 1 mm cost rise | Withholds correction because the fitted minimum separates from alternatives by about 0.682 mm of weighted cost. |
+
+Both rejected blocks retain the offset profile and the reason in `report`.
+An offset shown as a candidate has no effect on the measurement graph
+unless the block emits an approved `correction`.
+
+Run `build_example.py` to regenerate the graphs and data. The motion fixture
 and depth assets are original examples under the project
 [MIT license](../../../LICENSE).

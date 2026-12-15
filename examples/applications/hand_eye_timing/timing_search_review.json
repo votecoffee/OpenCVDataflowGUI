@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "accepted",
+      "type": "calibration.hand_eye_time_offset",
+      "name": "Fit with a bracketed offset",
+      "parameters": {
+        "path": "assets/calibration_motion.json",
+        "arrangement": "robot_mounted_camera",
+        "gripper_frame": "tool0",
+        "base_frame": "base_link",
+        "target_frame": "charuco_board",
+        "camera_frame": "camera_optical_frame",
+        "min_offset_ms": -25.0,
+        "max_offset_ms": 25.0,
+        "max_robot_gap_ms": 25.0,
+        "grid_samples": 11,
+        "minimum_unused_views": 3,
+        "min_profile_separation_mm": 0.05,
+        "rotation_weight_mm": 100.0,
+        "maximum_evaluations": 100,
+        "max_translation_rms_mm": 2.0,
+        "max_rotation_rms_degrees": 1.0
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "motion"
+      ],
+      "exposed_outputs": [
+        "offset_ms",
+        "report",
+        "correction"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "boundary",
+      "type": "calibration.hand_eye_time_offset",
+      "name": "Search ends before the true offset",
+      "parameters": {
+        "path": "assets/calibration_motion.json",
+        "arrangement": "robot_mounted_camera",
+        "gripper_frame": "tool0",
+        "base_frame": "base_link",
+        "target_frame": "charuco_board",
+        "camera_frame": "camera_optical_frame",
+        "min_offset_ms": -25.0,
+        "max_offset_ms": 0.0,
+        "max_robot_gap_ms": 25.0,
+        "grid_samples": 11,
+        "minimum_unused_views": 3,
+        "min_profile_separation_mm": 0.05,
+        "rotation_weight_mm": 100.0,
+        "maximum_evaluations": 100,
+        "max_translation_rms_mm": 2.0,
+        "max_rotation_rms_degrees": 1.0
+      },
+      "position": [
+        330,
+        0
+      ],
+      "exposed_inputs": [
+        "motion"
+      ],
+      "exposed_outputs": [
+        "offset_ms",
+        "report",
+        "correction"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ambiguous",
+      "type": "calibration.hand_eye_time_offset",
+      "name": "Require a 1 mm cost rise",
+      "parameters": {
+        "path": "assets/calibration_motion.json",
+        "arrangement": "robot_mounted_camera",
+        "gripper_frame": "tool0",
+        "base_frame": "base_link",
+        "target_frame": "charuco_board",
+        "camera_frame": "camera_optical_frame",
+        "min_offset_ms": -25.0,
+        "max_offset_ms": 25.0,
+        "max_robot_gap_ms": 25.0,
+        "grid_samples": 11,
+        "minimum_unused_views": 3,
+        "min_profile_separation_mm": 1.0,
+        "rotation_weight_mm": 100.0,
+        "maximum_evaluations": 100,
+        "max_translation_rms_mm": 2.0,
+        "max_rotation_rms_degrees": 1.0
+      },
+      "position": [
+        660,
+        0
+      ],
+      "exposed_inputs": [
+        "motion"
+      ],
+      "exposed_outputs": [
+        "offset_ms",
+        "report",
+        "correction"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "notes",
+      "type": "layout.comment",
+      "name": "Compare the same motion with three search settings",
+      "description": "Run once in Debug and open Timing search. The latter two retain their sampled curve and reason while withholding the correction.",
+      "parameters": {},
+      "position": [
+        0,
+        275
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": []
+}

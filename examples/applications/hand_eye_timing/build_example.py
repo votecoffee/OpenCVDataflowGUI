@@ -7,7 +7,8 @@ from shutil import copy2
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from opencv_dataflow.assistant_api import ProjectSession
+from opencv_dataflow.assistant_api import ProjectSession, make_registry
+from opencv_dataflow.core import Graph
 from opencv_dataflow.geometry3d_common import pose_matrix, pose_record
 
 HERE = Path(__file__).resolve().parent
@@ -90,28 +91,33 @@ def write_assets():
     (destination / "calibration_motion.json").write_text(text + "\n}\n", encoding="utf-8")
 
 
-def main():
-    write_assets()
+def timing_block(registry, block_id, name, position, **overrides):
+    parameters = {
+        "arrangement": "robot_mounted_camera",
+        "path": "assets/calibration_motion.json",
+        "min_offset_ms": -25.0,
+        "max_offset_ms": 25.0,
+        "grid_samples": 11,
+        **overrides,
+    }
+    block = registry.create(
+        "calibration.hand_eye_time_offset", block_id=block_id, parameters=parameters
+    )
+    block.name, block.position = name, list(position)
+    block.exposed_outputs = ["offset_ms", "report", "correction"]
+    return block
+
+
+def calibrated_replay():
     with ProjectSession.open(MOVING / "moving_robot_frame.json") as session:
         graph = session.graph
         graph.bind_project_dir(HERE)
         sync = graph.blocks["sync"]
         sync.parameters["offset_ms"] = 0.0
         sync.exposed_inputs = ["capture", "correction"]
-        solve = session.registry.create(
-            "calibration.hand_eye_time_offset",
-            block_id="timing_fit",
-            parameters={
-                "arrangement": "robot_mounted_camera",
-                "path": "assets/calibration_motion.json",
-                "min_offset_ms": -25.0,
-                "max_offset_ms": 25.0,
-                "grid_samples": 11,
-            },
+        solve = timing_block(
+            session.registry, "timing_fit", "Estimate timing on independent motion", (0, 250)
         )
-        solve.name = "Estimate timing on independent motion"
-        solve.position = [0, 250]
-        solve.exposed_outputs = ["offset_ms", "report", "correction"]
         graph.add(solve)
         graph.connect(solve.id, "correction", sync.id, "correction")
         note = graph.blocks["note"]
@@ -123,5 +129,35 @@ def main():
         graph.save(HERE / "calibrated_timing_replay.json")
 
 
+def search_review():
+    registry, graph = make_registry(), Graph()
+    graph.bind_project_dir(HERE)
+    for block in (
+        timing_block(registry, "accepted", "Fit with a bracketed offset", (0, 0)),
+        timing_block(
+            registry, "boundary", "Search ends before the true offset", (330, 0), max_offset_ms=0.0
+        ),
+        timing_block(
+            registry,
+            "ambiguous",
+            "Require a 1 mm cost rise",
+            (660, 0),
+            min_profile_separation_mm=1.0,
+        ),
+    ):
+        graph.add(block)
+    note = registry.create("layout.comment", block_id="notes")
+    note.name = "Compare the same motion with three search settings"
+    note.description = (
+        "Run once in Debug and open Timing search. The latter two retain their sampled curve "
+        "and reason while withholding the correction."
+    )
+    note.position = [0, 275]
+    graph.add(note)
+    graph.save(HERE / "timing_search_review.json")
+
+
 if __name__ == "__main__":
-    main()
+    write_assets()
+    calibrated_replay()
+    search_review()

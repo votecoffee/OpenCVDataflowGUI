@@ -57,6 +57,15 @@ measurement. It carries `model: pose_time_correction_v1`, the declared
 for the same acquisition timing path. A clock-label match checks the
 declaration. The held-out decision controls whether a correction is emitted.
 
+The [timing-search review](../examples/applications/hand_eye_timing/README.md#review-timing-search-rejections)
+uses the same recording to demonstrate an accepted fit, a search that ends on
+a boundary, and a minimum with insufficient cost separation. Select **Timing
+search** in the tool's results to see the sampled weighted training cost.
+The report keeps the candidate and stable rejection reason. When spatial fit
+cannot be evaluated, unavailable profile entries are null. Search-rejected
+reports have no held-out closure because the solver has no approved candidate
+to evaluate. Lean runs keep the numeric report with graphics disabled.
+
 The report retains the training cost profile, sample IDs, original image stamps,
 corrected lookup stamps, and closure errors. Training and held-out RMS thresholds
 gate emission of the offset and both transforms. For the fixed-camera case,

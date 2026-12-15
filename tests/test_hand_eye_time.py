@@ -97,9 +97,11 @@ def test_recovers_fractional_offset_with_correct_sign_and_frame_direction(arrang
         result.outputs["station_to_base"]["source_to_target"], station, atol=0.001
     )
     report = result.outputs["report"]
+    assert report["status"] == "accepted"
     assert (
         report["held_out_views_used_in_fit"] == 0 and report["heldout"]["translation_rms_mm"] < 0.1
     )
+    assert result.graphics["Timing search"].shape == (300, 640, 3)
 
 
 def test_rejects_bad_heldout_without_changing_training_fit():
@@ -113,6 +115,7 @@ def test_rejects_bad_heldout_without_changing_training_fit():
     assert not after.passed and after.outputs["offset_ms"] is NO_VALUE
     assert after.outputs["correction"] is NO_VALUE
     assert after.outputs["station_to_base"] is NO_VALUE
+    assert after.outputs["report"]["status"] == "closure_rejected"
     assert before.outputs["report"]["offset_ms"] == after.outputs["report"]["offset_ms"]
     assert before.outputs["report"]["fit"] == after.outputs["report"]["fit"]
 
@@ -125,11 +128,9 @@ def test_rejects_bad_heldout_without_changing_training_fit():
         "extrapolation",
         "mixed_generation",
         "repeat_id",
-        "constant_pose",
-        "outside_bound",
     ],
 )
-def test_rejects_unusable_time_or_motion(problem):
+def test_rejects_invalid_observation_timeline(problem):
     data, *_ = fixture("fixed_camera", 31.7)
     if problem == "gap":
         del data["robot_track"][22:36]
@@ -141,9 +142,39 @@ def test_rejects_unusable_time_or_motion(problem):
         data["observations"][4]["run_id"] = "before_reset"
     elif problem == "repeat_id":
         data["observations"][4]["id"] = data["observations"][0]["id"]
-    elif problem == "constant_pose":
+    with pytest.raises(ValidationError):
+        HandEyeTimeCalibration().process({"motion": data})
+
+
+@pytest.mark.parametrize(
+    ("parameters", "constant_pose", "reason"),
+    [
+        ({"min_offset_ms": -20.0, "max_offset_ms": 20.0}, False, "hand_eye_timing_search_boundary"),
+        ({"min_profile_separation_mm": 100.0}, False, "hand_eye_timing_search_ambiguous"),
+        ({}, True, "hand_eye_timing_spatial_fit_unavailable"),
+    ],
+)
+def test_rejected_search_retains_diagnostics_but_has_no_calibration(
+    parameters, constant_pose, reason
+):
+    data, *_ = fixture("fixed_camera", 31.7)
+    if constant_pose:
         for row in data["robot_track"]:
             row["pose"] = deepcopy(data["robot_track"][0]["pose"])
-    parameters = dict(min_offset_ms=-20.0, max_offset_ms=20.0) if problem == "outside_bound" else {}
-    with pytest.raises(ValidationError):
-        HandEyeTimeCalibration(parameters=parameters).process({"motion": data})
+    block = HandEyeTimeCalibration(parameters=parameters)
+    result = block.execute({"motion": data})
+    assert result is not None and not result.passed, block.error
+    report = result.outputs["report"]
+    assert block.state == "fail"
+    assert report["status"] == "search_rejected" and report["failed_gates"] == [reason]
+    for key in ("offset_ms", "mount_to_gripper", "station_to_base", "correction"):
+        assert result.outputs[key] is NO_VALUE
+        assert not block.current_emissions.get(key)
+    costs = [row["weighted_closure_rms_mm"] for row in report["profile"]]
+    assert len(costs) == block.parameters["grid_samples"]
+    assert all((cost is None) == constant_pose for cost in costs)
+    assert result.graphics["Timing search"].shape == (300, 640, 3)
+    if reason == "hand_eye_timing_search_boundary":
+        assert report["offset_ms"] == parameters["max_offset_ms"]
+    elif reason == "hand_eye_timing_search_ambiguous":
+        assert report["profile_separation_mm"] < report["minimum_profile_separation_mm"]

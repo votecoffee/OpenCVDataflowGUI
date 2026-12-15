@@ -4834,7 +4834,10 @@ out of position without the correction. A 60 ms pose gap withholds the third
 capture and geometry verdict. The [calibrated timing replay](../examples/applications/hand_eye_timing/README.md)
 estimates the injected offset from separate wrist motion and sends the approved
 correction into the flange pose lookup. A held-out control with 30 mm target-pose
-error withholds correction and downstream geometry. Physical timing and accuracy remain open.
+error withholds correction and downstream geometry. The
+[timing-search review](../examples/applications/hand_eye_timing/README.md#review-timing-search-rejections)
+retains diagnostics for a boundary and insufficient cost separation without
+emitting a correction. Physical timing and accuracy remain open.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

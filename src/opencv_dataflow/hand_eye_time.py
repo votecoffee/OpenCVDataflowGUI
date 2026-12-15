@@ -1,6 +1,7 @@
 """Estimate a constant image-to-robot timestamp correction from moving captures."""
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -12,7 +13,51 @@ from .geometry3d_common import pose_record
 from .hand_eye import _transforms
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
+from .projection import profile_plot
+from .result_graphics import ACCEPTED, REJECTED, review_label
 from .robot_world import ARRANGEMENTS, closure, fit_joint, split_report
+
+
+@dataclass(frozen=True)
+class _TimingSearch:
+    grid: np.ndarray
+    costs: np.ndarray
+    offset_ms: float | None = None
+    mount: np.ndarray | None = None
+    station: np.ndarray | None = None
+    separation_mm: float | None = None
+    reason: str = ""
+    message: str = ""
+
+    def profile(self):
+        return [
+            {
+                "offset_ms": float(offset),
+                "weighted_closure_rms_mm": float(cost) if np.isfinite(cost) else None,
+            }
+            for offset, cost in zip(self.grid, self.costs, strict=True)
+        ]
+
+    def graphic(self, accepted):
+        finite = np.isfinite(self.costs)
+        if finite.any():
+            image = profile_plot(
+                self.costs[:, None],
+                finite,
+                ("Training",),
+                "offset",
+                "weighted closure RMS (mm)",
+                distances=self.grid,
+                distance_units="ms",
+            )
+        else:
+            image = np.full((300, 640, 3), 25, np.uint8)
+            review_label(image, "No usable offset samples", (18, 28), REJECTED)
+        status = "Accepted" if accepted else "Withheld"
+        if self.offset_ms is not None:
+            status = f"{status}: {self.offset_ms:+.3f} ms"
+        review_label(image, status, (330, 289), ACCEPTED if accepted else REJECTED)
+        return image
 
 
 def _stamps(records, label):
@@ -82,6 +127,7 @@ def _fit_offset(interpolate, timestamps, boards, p):
     """Profile the training cost over time, refitting the two rigid transforms each time."""
     weight = p["rotation_weight_mm"]
     grid = np.linspace(p["min_offset_ms"], p["max_offset_ms"], int(p["grid_samples"]))
+    costs = np.full(grid.shape, np.nan)
     results = {}
 
     def objective(offset):
@@ -101,38 +147,69 @@ def _fit_offset(interpolate, timestamps, boards, p):
                     )
                 )
             )
+            if not np.isfinite(cost):
+                raise ValidationError("Spatial fit produced a nonfinite timing cost")
             results[offset] = (cost, mount, station)
         return results[offset][0]
 
-    costs = np.array([objective(float(offset)) for offset in grid])
-    best = int(np.argmin(costs))
-    if best in (0, len(grid) - 1):
-        raise ValidationError(
-            "Best timestamp correction is at the search limit; check timing and motion"
+    try:
+        for index, offset in enumerate(grid):
+            costs[index] = objective(float(offset))
+        best = int(np.argmin(costs))
+        grid_offset = float(grid[best])
+        if best in (0, len(grid) - 1):
+            return _TimingSearch(
+                grid,
+                costs,
+                offset_ms=grid_offset,
+                reason="hand_eye_timing_search_boundary",
+                message="Best timing candidate is at the search boundary",
+            )
+        lower, upper = float(grid[best - 1]), float(grid[best + 1])
+        optimized = minimize_scalar(
+            objective,
+            bounds=(lower, upper),
+            method="bounded",
+            options={"xatol": 0.001, "maxiter": 32},
         )
-    lower, upper = float(grid[best - 1]), float(grid[best + 1])
-    optimized = minimize_scalar(
-        objective, bounds=(lower, upper), method="bounded", options={"xatol": 0.001, "maxiter": 32}
-    )
-    if not optimized.success:
-        raise ValidationError("Timestamp correction did not converge")
-    offset = min((float(optimized.x), float(grid[best])), key=objective)
-    score, mount, station = results[offset]
-    # Require an isolated minimum in the sampled profile and a cost increase one grid step away.
-    # This also rejects motion whose time shift can be absorbed into the extrinsics.
-    candidates = costs[np.abs(np.arange(len(grid)) - best) > 1]
-    step = float(grid[1] - grid[0])
-    separation = (
-        min(
-            float(candidates.min()),
-            objective(max(float(grid[0]), offset - step)),
-            objective(min(float(grid[-1]), offset + step)),
+        if not optimized.success:
+            return _TimingSearch(
+                grid,
+                costs,
+                offset_ms=grid_offset,
+                reason="hand_eye_timing_search_nonconvergent",
+                message="Local timing search did not converge",
+            )
+        offset = min((float(optimized.x), grid_offset), key=objective)
+        score, mount, station = results[offset]
+        # Require an isolated minimum and a cost increase one grid step away.
+        candidates = costs[np.abs(np.arange(len(grid)) - best) > 1]
+        step = float(grid[1] - grid[0])
+        separation = (
+            min(
+                float(candidates.min()),
+                objective(max(float(grid[0]), offset - step)),
+                objective(min(float(grid[-1]), offset + step)),
+            )
+            - score
         )
-        - score
-    )
+    except ValidationError as exc:
+        return _TimingSearch(
+            grid,
+            costs,
+            reason="hand_eye_timing_spatial_fit_unavailable",
+            message=str(exc),
+        )
     if separation < p["min_profile_separation_mm"]:
-        raise ValidationError("Timestamp correction is ambiguous with this motion and search range")
-    return offset, mount, station, grid, costs, separation
+        return _TimingSearch(
+            grid,
+            costs,
+            offset_ms=offset,
+            separation_mm=separation,
+            reason="hand_eye_timing_search_ambiguous",
+            message="Timing search did not meet the minimum cost separation",
+        )
+    return _TimingSearch(grid, costs, offset, mount, station, separation)
 
 
 class HandEyeTimeCalibration(Block):
@@ -207,6 +284,15 @@ class HandEyeTimeCalibration(Block):
         ):
             raise ValidationError("Use four distinct named frames")
 
+    def _result(self, search, report, failures, message, **approved):
+        outputs = dict.fromkeys((port.name for port in self.outputs), NO_VALUE)
+        outputs.update(approved, report=report)
+        passed = not failures
+        graphics = {"Timing search": search.graphic(passed)} if self.capture_graphics else {}
+        return Result(
+            outputs, passed=passed, fail_reasons=failures, message=message, graphics=graphics
+        )
+
     def process(self, inputs):
         p = self.parameters
         data = inputs.get("motion")
@@ -232,9 +318,29 @@ class HandEyeTimeCalibration(Block):
         moving_camera = p["arrangement"] == "robot_mounted_camera"
         if moving_camera:
             boards = np.linalg.inv(boards)
-        offset, mount, station, grid, costs, separation = _fit_offset(
-            interpolate, times[train], boards[train], p
+        search = _fit_offset(interpolate, times[train], boards[train], p)
+        report = dict(
+            model="hand_eye_time_offset_report_v1",
+            arrangement=p["arrangement"],
+            run_id=data["run_id"],
+            clock_domain=data["clock_domain"],
+            offset_ms=search.offset_ms,
+            convention="robot_query_time=image_acquisition_time+offset",
+            profile_separation_mm=search.separation_mm,
+            minimum_profile_separation_mm=p["min_profile_separation_mm"],
+            profile=search.profile(),
+            held_out_views_used_in_fit=0,
         )
+        if search.reason:
+            report.update(
+                status="search_rejected",
+                failed_gates=[search.reason],
+                search_message=search.message,
+            )
+            return self._result(
+                search, report, [{"code": search.reason, "message": search.message}], search.message
+            )
+        offset, mount, station = search.offset_ms, search.mount, search.station
         robots = interpolate(times + offset)
         reports = {
             name: split_report((robots[mask], boards[mask], None), mount, station)
@@ -260,44 +366,28 @@ class HandEyeTimeCalibration(Block):
         mount_source, station_source = (camera, target) if moving_camera else (target, camera)
         mount[:3, 3] /= 1000
         station[:3, 3] /= 1000
-        report = dict(
-            model="hand_eye_time_offset_report_v1",
-            arrangement=p["arrangement"],
-            run_id=data["run_id"],
-            clock_domain=data["clock_domain"],
-            offset_ms=offset,
-            convention="robot_query_time=image_acquisition_time+offset",
-            profile_separation_mm=separation,
-            profile=[
-                dict(offset_ms=float(x), weighted_closure_rms_mm=float(y))
-                for x, y in zip(grid, costs, strict=True)
-            ],
-            held_out_views_used_in_fit=0,
-            failed_gates=failed,
-            **reports,
+        report.update(
+            status="closure_rejected" if failed else "accepted", failed_gates=failed, **reports
         )
+        message = (
+            f"Offset {offset:+.3f} ms, held-out closure "
+            f"{reports['heldout']['translation_rms_mm']:.4g} mm"
+        )
+        if failed:
+            return self._result(search, report, failed, message)
         correction = {
             "model": "pose_time_correction_v1",
             "clock": data["clock_domain"],
             "run_id": data["run_id"],
             "offset_ms": offset,
         }
-        return Result(
-            dict(
-                offset_ms=offset if not failed else NO_VALUE,
-                mount_to_gripper=pose_record(mount, mount_source, gripper, "m")
-                if not failed
-                else NO_VALUE,
-                station_to_base=pose_record(station, station_source, base, "m")
-                if not failed
-                else NO_VALUE,
-                report=report,
-                correction=correction if not failed else NO_VALUE,
-            ),
-            passed=not failed,
-            fail_reasons=failed,
-            message=(
-                f"Offset {offset:+.3f} ms, held-out closure "
-                f"{reports['heldout']['translation_rms_mm']:.4g} mm"
-            ),
+        return self._result(
+            search,
+            report,
+            [],
+            message,
+            offset_ms=offset,
+            mount_to_gripper=pose_record(mount, mount_source, gripper, "m"),
+            station_to_base=pose_record(station, station_source, base, "m"),
+            correction=correction,
         )
