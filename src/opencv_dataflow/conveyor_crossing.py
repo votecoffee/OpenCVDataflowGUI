@@ -64,7 +64,14 @@ def _items(value):
         if origin.shape != (2,) or not np.isfinite(origin).all() or np.max(np.abs(origin)) > 1e7:
             raise ValidationError("Projected track origin is invalid", "projection")
         positions[name] = origin
-    return encoder, positions
+    vector = None
+    if "pixels_per_count" in value:
+        vector = np.asarray(value["pixels_per_count"], dtype=float)
+        if vector.shape != (2,) or not np.isfinite(vector).all():
+            raise ValidationError(
+                "Projection motion must be a finite [dx, dy] per count", "projection"
+            )
+    return encoder, positions, vector
 
 
 def _bracket_diagnostic(name, before, query, reason, **details):
@@ -126,7 +133,7 @@ class ConveyorLineCrossings(Block):
         "reset": "Clear the count and the remembered sides.",
     }
     output_help = {
-        "crossings": "Nonempty batch of crossing estimates. One event per track until reset.",
+        "crossings": "One qualified crossing estimate per track until reset.",
         "report": "Current tracks, last crossings, and discarded bracket diagnostics.",
     }
     payload_reference = "projection"
@@ -251,7 +258,7 @@ class ConveyorLineCrossings(Block):
                 diagnostics=diagnostics,
                 failure=True,
             )
-        count, positions = _items(value)
+        count, positions, vector = _items(value)
         size = region_size({"image_size": value.get("image_size"), "model": "image_region_v1"})
         geometry = (size, payload.get("spatial"), payload.get("pyramid"))
         diagnostics = []
@@ -307,8 +314,37 @@ class ConveyorLineCrossings(Block):
                     )
                 )
                 continue
-            fraction = previous.distance / (previous.distance - distance)
             start = np.asarray(previous.point)
+            start_distance = previous.distance
+            basis = "projected_samples"
+            if vector is not None:
+                # Rewind the current estimate along the belt. A camera correction can
+                # move the estimate across the line without crossing during this bracket.
+                with np.errstate(over="ignore", invalid="ignore"):
+                    start = point - vector * float(delta)
+                    start_distance = float((start - endpoints[0]) @ normal)
+                if not np.isfinite(start_distance) or (
+                    np.sign(previous.distance) * start_distance < -1e-9
+                ):
+                    diagnostics.append(
+                        _bracket_diagnostic(
+                            name,
+                            previous,
+                            query,
+                            "encoder_motion_does_not_bracket",
+                            projected_before_pixels=np.asarray(previous.point).tolist(),
+                            projected_after_pixels=point.tolist(),
+                            rewound_start_pixels=start.tolist()
+                            if np.isfinite(start).all()
+                            else None,
+                            direction=direction,
+                        )
+                    )
+                    continue
+                basis = "encoder_motion"
+                if abs(start_distance) <= 1e-9:
+                    start_distance = 0.0
+            fraction = start_distance / (start_distance - distance)
             crossing = start + fraction * (point - start)
             along = float((crossing - endpoints[0]) @ tangent)
             if not -1e-9 <= along <= length + 1e-9:
@@ -330,6 +366,8 @@ class ConveyorLineCrossings(Block):
                     "direction": direction,
                     "point_pixels": crossing.tolist(),
                     "crossing_encoder_count": round(crossing_count),
+                    "bracket_basis": basis,
+                    "bracket_start_pixels": start.tolist(),
                     "encoder_before": previous.encoder,
                     "encoder_after": count,
                     "fraction": fraction,

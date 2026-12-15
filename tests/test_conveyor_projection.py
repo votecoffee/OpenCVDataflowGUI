@@ -60,6 +60,7 @@ def test_queries_use_their_own_ticket_and_precise_count_difference():
     assert point["pose"]["predicted"] and not point["observed"] and not point["in_frame"]
     assert point["pose"]["target_payload"]["spatial"]["root_id"] == "conveyor_camera"
     assert result.payloads["projection"]["ticket"] == query
+    assert result.outputs["projection"]["pixels_per_count"] == [2, 0]
     assert result.outputs["report"]["source_capture_ticket"] == camera
     assert "Conveyor projection" in result.graphics
 

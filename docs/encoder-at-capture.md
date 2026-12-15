@@ -121,6 +121,15 @@ pixels**. It interpolates the intersection only inside the defined line
 segment and within **Maximum bracket counts**. The crossing count is rounded
 to the nearest whole encoder count. The event includes the bracket counts,
 interpolation fraction, direction, point, and encoder and camera tickets.
+The line uses the pixels-per-count vector from **Project conveyor tracks** to
+rewind the current projection to the earlier encoder count. The rewound point
+must still bracket the line with the later point. A new detection can move the
+estimated center across the line while both points on its encoder trajectory
+are already downstream. The line reports `encoder_motion_does_not_bracket` in
+that case. A crossing that passes uses the rewound point for interpolation and
+records `encoder_motion` in `bracket_basis`. Projection packets without a motion
+vector use the two sampled projections and report `projected_samples`.
+
 This remains a prediction derived from the latest qualified camera tracks.
 
 **Crossings** emits only when the current query has one or more new

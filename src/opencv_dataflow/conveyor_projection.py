@@ -261,6 +261,7 @@ class ProjectConveyorTracks(Block):
             "count": len(items),
             "image_size": list(snapshot.size),
             "query_encoder": query,
+            "pixels_per_count": list(snapshot.vector),
             "source_capture_ticket": snapshot.ticket,
         }
         graphics = (

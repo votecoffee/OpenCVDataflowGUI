@@ -22,7 +22,7 @@ def block(**parameters):
     )
 
 
-def data(clock, count, points, camera="frame.png", root="camera"):
+def data(clock, count, points, camera="frame.png", root="camera", vector=None):
     size = [48, 40]
     ticket = clock.issue("encoder")
     capture = clock.issue("camera", "external", camera)
@@ -44,6 +44,7 @@ def data(clock, count, points, camera="frame.png", root="camera"):
                 "items": items,
                 "query_encoder": count,
                 "source_capture_ticket": capture,
+                **({"pixels_per_count": vector} if vector is not None else {}),
             },
             {"ticket": ticket, "spatial": spatial},
         )
@@ -64,6 +65,7 @@ def test_deadband_confirms_direction_and_preserves_large_count_and_query_provena
     assert result and result.passed
     event = result.outputs["crossings"]["items"][0]
     assert event["point_pixels"] == [10, 5]
+    assert event["bracket_basis"] == "projected_samples"
     assert event["crossing_encoder_count"] == 2**60 + 2
     assert event["direction"] == "positive_to_negative"
     assert event["source_capture_before"]["value"] == "before.png"
@@ -129,6 +131,40 @@ def test_unqualified_brackets_and_missing_tracks_cannot_bridge_a_crossing():
     assert resumed.outputs["report"]["diagnostics"] == []
 
 
+def test_camera_update_alone_does_not_confirm_a_crossing():
+    monitor = block()
+    clock = TicketClock()
+    monitor.execute(data(clock, 100, {"part": (8, 5)}, "before.png", vector=[1, 0]))
+    updated = monitor.execute(data(clock, 104, {"part": (15, 5)}, "after.png", vector=[1, 0]))
+    assert updated.outputs["crossings"] is NO_VALUE
+    [diagnostic] = updated.outputs["report"]["diagnostics"]
+    assert diagnostic["reason"] == "encoder_motion_does_not_bracket"
+    assert diagnostic["source_capture_after"]["value"] == "after.png"
+    assert diagnostic["rewound_start_pixels"] == [11, 5]
+    assert (
+        monitor.execute(data(clock, 108, {"part": (19, 5)}, "after.png", vector=[1, 0])).outputs[
+            "crossings"
+        ]
+        is NO_VALUE
+    )
+
+
+@pytest.mark.parametrize(("start_count", "end_count"), [(2**60, 2**60 + 4), (2**60, 2**60 - 4)])
+def test_crossing_interpolates_along_the_current_motion_bracket(start_count, end_count):
+    monitor = block()
+    clock = TicketClock()
+    step = 1 if end_count > start_count else -1
+    monitor.execute(data(clock, start_count, {"part": (8, 5)}, "before.png", vector=[step, 0]))
+    result = monitor.execute(
+        data(clock, end_count, {"part": (13, 5)}, "after.png", vector=[step, 0])
+    )
+    [event] = result.outputs["crossings"]["items"]
+    assert event["bracket_basis"] == "encoder_motion"
+    assert event["bracket_start_pixels"] == [9, 5]
+    assert event["point_pixels"] == [10, 5]
+    assert event["crossing_encoder_count"] == start_count + step
+
+
 def test_repeated_encoder_count_and_changed_frame_cannot_bridge_a_crossing():
     monitor = block()
     clock = TicketClock()
@@ -186,5 +222,47 @@ def test_saved_conveyor_projection_emits_one_offscreen_crossing_after_save_as(tm
     cycle, event = seen[0]
     assert cycle == 12
     assert event["point_pixels"] == [141, 62.5]
+    assert event["bracket_basis"] == "encoder_motion"
     assert event["crossing_encoder_count"] == 326
     assert event["source_capture_after"]["value"] == "frame_12.png"
+
+
+@pytest.mark.parametrize("shifted", [True, False])
+def test_reanchored_camera_replay_controls_a_crossing_after_save_as(tmp_path, shifted):
+    case = tmp_path / "case"
+    copytree(CASE, case)
+    saved = tmp_path / "reopened.json"
+    with ProjectSession.open(case / "conveyor_reanchored_crossing_replay.json") as session:
+        if not shifted:
+            session.graph.blocks["frames"].parameters["paths"][6] = "assets/frame_06.png"
+        session.save(saved)
+
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        monitor = graph.blocks["crossing"]
+        events, reanchored = [], []
+        for _ in range(15):
+            graph.run()
+            assert monitor.last_result and monitor.last_result.passed, monitor.error
+            for packet in monitor.current_emissions.get("crossings", ()):
+                events.extend(packet.value["items"])
+            for packet in monitor.current_emissions.get("report", ()):
+                reanchored.extend(
+                    row
+                    for row in packet.value["diagnostics"]
+                    if row["reason"] == "encoder_motion_does_not_bracket"
+                )
+        assert graph.sources_exhausted()
+        if shifted:
+            assert not events
+            [diagnostic] = reanchored
+            assert diagnostic["encoder_before"] == 285
+            assert diagnostic["encoder_after"] == 291
+            assert diagnostic["source_capture_after"]["value"] == "frame_06.png"
+            assert diagnostic["rewound_start_pixels"] == [105.5, 62.5]
+        else:
+            assert not reanchored
+            [event] = events
+            assert event["point_pixels"] == [102, 62.5]
+            assert event["crossing_encoder_count"] == 286

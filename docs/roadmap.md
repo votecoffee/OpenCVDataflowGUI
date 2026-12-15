@@ -4869,7 +4869,10 @@ seven-count late control. The [complete-run witness audit](encoder-at-capture.md
 separates labeled arrivals with no prediction from captures that never ran. The
 synthetic controls show one verified pair, an unpredicted arrival, and a miss
 whose six-count encoder bracket exceeded a four-count limit. Line reports and
-the audit preserve the capture tickets and discarded bracket details.
+the audit preserve the capture tickets and discarded bracket details. A
+[shifted-frame replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#hold-a-crossing-caused-by-a-camera-update)
+checks the current encoder trajectory before using a crossing bracket that spans
+a camera estimate update.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

@@ -129,3 +129,18 @@ inspection line → Maximum bracket counts** to **4**. The six-count bracket
 between **321** and **327** is discarded. The line's **Report** records
 `bracket_too_wide` during that query. The complete-replay audit attaches the
 record to the missed witness on `frame_12.png`.
+
+## Hold a crossing caused by a camera update
+
+Open [conveyor_reanchored_crossing_replay.json](conveyor_reanchored_crossing_replay.json).
+This control shifts one generated detection five pixels downstream in
+`frame_06.png`. Step through that frame and open **Downstream inspection line
+→ Report**. The two sampled centers lie on opposite sides of X = 102. After
+rewinding the newer center using the encoder motion, the bracket begins on the
+same side as the newer center. The line reports
+`encoder_motion_does_not_bracket` and emits no crossing for that track.
+
+The [builder](build_reanchored_crossing.py) creates the shifted frame and
+project using the original recording. To see a valid arrival at the same line,
+replace `assets/reanchored/frame_06.png` with `assets/frame_06.png` in a saved
+copy and replay.
