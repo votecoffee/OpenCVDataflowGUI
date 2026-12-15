@@ -17575,6 +17575,22 @@ Input `region` — Rectangle/circle/polygon intersection with Mask in Image coor
 | `preview_min` | `0.0` | Value must be a finite number between -1e+100 and 1e+100. Heatmap lower bound. Correlation always uses -1..1. |
 | `preview_max` | `10.0` | Value must be a finite number between -1e+100 and 1e+100. Heatmap upper bound; does not alter numerical maps. |
 
+## Project conveyor tracks (`sequence.project_conveyor_tracks`)
+
+Sequence / Object tracking
+
+Inputs: `tracks` (data, optional), `encoder` (number, optional), `reset` (boolean, optional).
+
+Input `tracks` — Optional fresh snapshot from Track conveyor parts in unwrapped encoder mode.
+
+Input `encoder` — Query count from the same continuous unwrapped encoder.
+
+Input `reset` — Clear the stored snapshot, for example after an encoder reset.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `maximum_travel_pixels` | `1000.0` | Value must be a finite number between 0.001 and 100000. Maximum net travel after the last actual detection of each track. |
+
 ## Replay motion trajectory (`sequence.replay_trajectory`)
 
 Sequence / Recorded motion

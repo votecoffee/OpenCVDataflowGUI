@@ -738,6 +738,7 @@ def builtin_registry():
     from .control_flow import CONTROL_BLOCKS
     from .convex_overlap import ConvexPolygonOverlap
     from .conveyor_tracking import ConveyorDemo, TrackConveyorParts
+    from .conveyor_projection import ProjectConveyorTracks
     from .coordination import CoordinateInputs, CounterInput
     from .depth import RGBD, DepthFile, DepthSample, FillDepthHoles
     from .depth_components import MeasureDepthComponents
@@ -1555,6 +1556,7 @@ def builtin_registry():
         ColorDistributionTracker,
         PixelMoments,
         TrackConveyorParts,
+        ProjectConveyorTracks,
         ConveyorDemo,
         FinalJudgment,
         *DNN_BLOCKS,

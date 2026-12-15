@@ -10,6 +10,9 @@ Use the [recorded encoder replay](recorded_encoder/README.md) to match exposure
 stamps to encoder feedback across clocks, interpolate through rollover, and
 hold tracking on a gap.
 
+The [projection variant](recorded_encoder/README.md#update-tracks-between-camera-frames)
+updates known parts from independent encoder readings between camera frames.
+
 [All examples](../../README.md)
 
 

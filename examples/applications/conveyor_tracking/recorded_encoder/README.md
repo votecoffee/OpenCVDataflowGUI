@@ -22,3 +22,21 @@ the overlay and the `tracks` output. Only observed in-frame poses appear on
 [build_example.py](build_example.py) regenerates the MIT synthetic images and
 recordings. See the [recorded conveyor guide](../../../../docs/encoder-at-capture.md)
 for the input formats, rollover limits and wiring.
+
+## Update tracks between camera frames
+
+Open [conveyor_projection_replay.json](conveyor_projection_replay.json) and
+choose **Run All**. A separate encoder query arrives three counts after each
+recorded exposure. **Project conveyor tracks** uses the latest camera snapshot
+and reports the original capture ticket alongside each query result.
+
+- During the feedback gap on frame 7, the query projects the snapshot from
+  `frame_06.png` forward by 9 pixels.
+- On frame 12, the second part is projected outside the camera field.
+- From frame 13, that part is withheld because it has traveled more than
+  18 pixels since its last actual detection.
+
+Select **Conveyor projection** to see the camera field and the projected
+positions beyond it. These camera-plane predictions use the retained snapshot.
+[build_projection.py](build_projection.py) adds this
+variant to a fresh recorded conveyor case.

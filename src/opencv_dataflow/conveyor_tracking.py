@@ -29,6 +29,14 @@ def associate_positions(predicted, detected, gate):
     return associate_costs(np.minimum(distances, gate) / gate, distances <= gate)
 
 
+def encoder_count(value):
+    if isinstance(value, (np.integer, np.floating)):
+        value = value.item()
+    if type(value) in (int, float) and abs(value) <= 2**63 - 1 and np.isfinite(float(value)):
+        return value
+    return None
+
+
 class TrackConveyorParts(SequenceBlock):
     type_id, title, subtype = "sequence.track_conveyor", "Track conveyor parts", "Object tracking"
     inputs = (
@@ -84,14 +92,8 @@ class TrackConveyorParts(SequenceBlock):
             return None, np.zeros(2), None
         if not self.synchronized("encoder"):
             return None, None, "encoder_ticket_mismatch"
-        position = inputs.get("encoder", self.input_payloads["image"].get("encoder"))
-        if isinstance(position, (np.integer, np.floating)):
-            position = position.item()
-        if (
-            type(position) not in (int, float)
-            or abs(position) > 2**63 - 1
-            or not np.isfinite(float(position))
-        ):
+        position = encoder_count(inputs.get("encoder", self.input_payloads["image"].get("encoder")))
+        if position is None:
             return None, None, "encoder_position_missing_or_invalid"
         vector = np.asarray(p["pixels_per_count"], dtype=np.float64)
         if vector.shape != (2,) or not np.isfinite(vector).all() or not np.any(vector):
@@ -202,6 +204,7 @@ class TrackConveyorParts(SequenceBlock):
                         "center": pose["origin"],
                         "score": score,
                         "misses": 0,
+                        "last_observed_encoder": position,
                     }
                 )
             elif track["misses"] < max_misses:
@@ -232,6 +235,7 @@ class TrackConveyorParts(SequenceBlock):
                     "center": pose["origin"],
                     "score": score,
                     "misses": 0,
+                    "last_observed_encoder": position,
                 }
             )
             next_id += 1
@@ -262,6 +266,8 @@ class TrackConveyorParts(SequenceBlock):
                     "last_score": track["score"],
                 }
             )
+            if position is not None:
+                items[-1]["last_observed_encoder"] = track.get("last_observed_encoder")
             if observed and visible:
                 poses.append(pose)
             if visible and overlay is not NO_VALUE:
@@ -271,9 +277,17 @@ class TrackConveyorParts(SequenceBlock):
                 cv2.putText(
                     overlay, str(track["id"]), point, cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1
                 )
+        collection = {"model": "conveyor_tracks_v1", "items": items, "count": len(items)}
+        if position is not None:
+            collection["encoder_reference"] = {
+                "count": position,
+                "counter_modulus": int(p["encoder_modulus"]),
+                "pixels_per_count": list(p["pixels_per_count"]),
+                "image_size": size,
+            }
         return SequenceStep(
             {
-                "tracks": {"model": "conveyor_tracks_v1", "items": items, "count": len(items)},
+                "tracks": collection,
                 "poses": poses,
                 "count": len(items),
                 "overlay": overlay,

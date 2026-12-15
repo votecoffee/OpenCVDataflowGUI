@@ -50,3 +50,28 @@ frame when feedback returns.
 
 The [recorded conveyor example](../examples/applications/conveyor_tracking/recorded_encoder/README.md)
 includes rollover, a missed detection, a feedback gap and an offscreen prediction.
+
+## Project tracks at a later encoder reading
+
+Connect **Tracks** from **Track conveyor parts** to **Project conveyor tracks**
+(`sequence.project_conveyor_tracks`). Use an unwrapped encoder in the tracker
+with **Encoder modulus** set to zero. Wire later readings from that same
+continuous counter into **Encoder** on the projector. The tracker includes
+the snapshot encoder count and the last observed count for each part. The
+projector stores the most recent snapshot during a run and accepts a query
+even when there is no new camera result in that cycle.
+
+**Projection** contains camera-plane poses in the snapshot coordinate frame.
+Each record is marked predicted and indicates whether its projected center is
+inside the original image. The query ticket belongs to the projection output.
+The report includes the source camera ticket and both encoder readings.
+**Conveyor projection** plots these positions against the camera field.
+
+Set **Maximum travel pixels** to bound both the query displacement from the
+snapshot and each part's net displacement since it was last detected. Tracks
+that are merely predicted by a subsequent camera update still use their
+original observation for the distance limit. When the camera clock is
+available in the payload, an older capture on the same clock cannot replace
+the most recent snapshot. Use **Reset** before a counter reset or a change
+of conveyor stream. The [projection replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#update-tracks-between-camera-frames)
+demonstrates a camera gap, offscreen projection, and a track reaching its limit.
