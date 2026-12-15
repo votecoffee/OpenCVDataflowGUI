@@ -17,6 +17,7 @@ its source/license and any setup requirements.
 | Fixed timing verification | [Check the original offset and transforms on new motion](charuco_timing/README.md#verify-fixed-timing-against-new-motion), including a changing delay and insufficient motion. |
 | Moving robot-frame measurement | [Timing and landmark replay](moving_robot_frame/README.md) with known clock offset and a pose-gap hold. |
 | Clock-aligned RGB-D measurement | [Align two clocks from shared trigger events](clock_aligned_rgbd/README.md) and inspect the replay holds. |
+| Conveyor tracking with recorded encoder | [Match camera exposure timestamps to encoder feedback](conveyor_tracking/recorded_encoder/README.md) and track through rollover. |
 | Robot-frame landmark measurement | [Depth-to-base inspection](robot_frame_measurement/README.md) with nominal, displaced, and missing-depth controls. |
 | PCB material color inspection | [VisA PCB zone checks](pcb_color_inspection/README.md) with separate color mismatch and coverage controls. |
 | Printed tracking-number verification | [Dynamsoft labels](label_text_verification/README.md) with OCR-to-barcode comparison and three edited controls. |

@@ -3018,6 +3018,24 @@ Input `region` — Optional region restricting SIFT keypoint centers in the obse
 | `minimum_inlier_fraction` | `0.6` | Value must be a finite number between 0 and 1. Minimum fraction of matches that support the homography. |
 | `minimum_target_coverage` | `0.02` | Value must be a finite number between 0.001 and 1. Minimum inlier hull area as a fraction of the target area. |
 
+## Encoder at capture time (`calibration.encoder_at_capture_time`)
+
+Input / Robot coordinates
+
+Inputs: `capture` (any), `track` (data, optional), `clock_alignment` (data, optional).
+
+Input `capture` — Timestamped image/depth, or data with clock and integer timestamp_ns.
+
+Input `track` — Recorded encoder counts and their sample timestamps.
+
+Input `clock_alignment` — Optional conversion from the capture clock to the encoder clock.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Optional project-relative encoder_track_v1 JSON file instead of a track input. |
+| `maximum_gap_ms` | `50.0` | Value must be a finite number between 0 and 60000. Inclusive bracket limit. Zero accepts exact samples only. |
+| `maximum_count_rate` | `100000.0` | Value must be a finite number between 0.001 and 1e+12. Physical bound in counts per second, used to qualify rollover. |
+
 ## Fit color correction model (`calibration.fit_ccm`)
 
 Calibration / Color
@@ -3402,7 +3420,7 @@ Calibration / Robot coordinates
 
 Inputs: `capture` (any), `trajectory` (data, optional), `correction` (data, optional), `clock_alignment` (data, optional).
 
-Input `capture` — Recorded RGB-D image/depth, or data with clock and integer timestamp_ns.
+Input `capture` — Timestamped image/depth, or data with clock and integer timestamp_ns.
 
 Input `trajectory` — Optional pose_track_v1 on the lookup clock.
 
@@ -9212,6 +9230,7 @@ Ticket mode and fixed value are common inspector controls.
 | `recursive` | `false` |  |
 | `repeat` | `"stop"` | `stop`, `loop` Stop at end, or loop. Reset flow state to restart. |
 | `filename_ticket` | `true` | Use filename tickets unless an explicit ticket mode is selected. |
+| `timestamp_manifest` | `""` | Optional project-relative capture timestamps keyed by filename. |
 | `metadata_mode` | `"off"` | `off`, `read`, `apply_orientation` Report metadata, or also apply EXIF orientation to JPEG/PNG images. |
 | `color_format` | `"bgr"` | `unchanged`, `bgr`, `rgb`, `bgra`, `rgba`, `gray`, `hsv`, `lab` |
 | `pixel_depth` | `"uint8"` | `unchanged`, `uint8`, `uint16`, `float32` |

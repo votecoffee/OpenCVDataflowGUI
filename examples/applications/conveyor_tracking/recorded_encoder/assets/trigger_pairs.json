@@ -1,0 +1,44 @@
+{
+  "schema": "clock_trigger_pairs_v1",
+  "run_id": "conveyor_trigger_log",
+  "source_clock": "line_camera",
+  "target_clock": "encoder_controller",
+  "pairs": [
+    {
+      "id": "trigger_0000",
+      "role": "train",
+      "source_ns": 1660000000000000019,
+      "target_ns": 1760000000000000017
+    },
+    {
+      "id": "trigger_0200",
+      "role": "held_out",
+      "source_ns": 1660000000200000019,
+      "target_ns": 1760000000200090017
+    },
+    {
+      "id": "trigger_0400",
+      "role": "train",
+      "source_ns": 1660000000400000019,
+      "target_ns": 1760000000400180017
+    },
+    {
+      "id": "trigger_0600",
+      "role": "train",
+      "source_ns": 1660000000600000019,
+      "target_ns": 1760000000600270017
+    },
+    {
+      "id": "trigger_0800",
+      "role": "held_out",
+      "source_ns": 1660000000800000019,
+      "target_ns": 1760000000800360017
+    },
+    {
+      "id": "trigger_1000",
+      "role": "train",
+      "source_ns": 1660000001000000019,
+      "target_ns": 1760000001000450017
+    }
+  ]
+}

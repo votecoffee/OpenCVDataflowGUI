@@ -24,6 +24,7 @@ graph inspects, measures or demonstrates and what result to review.
 | [conveyor_pick/conveyor_pick.json](<conveyor_pick/conveyor_pick.json>) | 25 synthetic parts · Conveyor pick selection | The simulated obstacle mask demonstrates a clearance constraint. |
 | [Conveyor pick replay](conveyor_pick/conveyor_pick_replay.json) | Shape matches and clearance on a composited belt | Six tickets test downstream priority, obstacle, angle, neighbors and no-pick behavior. |
 | [conveyor_tracking/conveyor_tracking.json](<conveyor_tracking/conveyor_tracking.json>) | Conveyor demo frames · Conveyor tracking | Inspect the tracks and projected positions after several frames. |
+| [Recorded conveyor encoder](conveyor_tracking/recorded_encoder/conveyor_encoder_replay.json) | Exposure-time interpolation and conveyor track continuity | Run All to see rollover, a missed detection, a withheld frame on a feedback gap, and an offscreen part prediction. |
 | [datamatrix_reading/datamatrix_reading.json](<datamatrix_reading/datamatrix_reading.json>) | Data Matrix reading | Read the bundled synthetic Data Matrix and verify the decoded text. |
 | [Calibrated curved-bead inspection](curved_bead_inspection/curved_bead_inspection.json) | Closed-path width, missing material and unmeasurable sections | Replay six calibrated controls and inspect the mapped defect lengths. |
 | [Depth-assisted bin picking](depth_bin_pick/depth_bin_pick.json) | Ticket-coordinated RGB-D suction plan | Replay one eligible tote, an obstructed target and an empty target map. |

@@ -4849,6 +4849,9 @@ delay fails closure, and a stationary recording holds for insufficient motion.
 The [paired-trigger clock replay](../examples/applications/clock_aligned_rgbd/README.md)
 estimates a distinct camera clock's rate and epoch against robot feedback,
 then checks the calibrated interval before resolving capture poses.
+The [recorded conveyor encoder replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md)
+uses the same clock conversion for encoder interpolation. It preserves tracks
+through rollover and resumes after a skipped frame on a feedback gap.
 Physical timing and accuracy remain open.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

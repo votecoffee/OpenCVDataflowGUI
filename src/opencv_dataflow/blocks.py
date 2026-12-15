@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 
 from .capture_settings import Camera, RecordedCapture
+from .capture_timing import image_capture_times, recorded_json
 from .codec_metadata import write_metadata_file
 from .core import Block, Graph, Port, Registry, Result
 from .graphics_layers import GraphicDrawing, graphic_object
@@ -31,7 +32,7 @@ from .images import COLOR_FORMATS, PIXEL_DEPTHS, format_image, image_format, ope
 from .objects import collection, contour_item
 from .parameter_validation import NumericRange, ValidationError
 from .parameters import BORDERS, CONTOUR_APPROXIMATIONS, THRESHOLD_MODES, scalar_value
-from .payloads import NO_VALUE, ValuePacket, moved_payload, require_same_frame
+from .payloads import NO_VALUE, ValuePacket, frame, moved_payload, require_same_frame
 from .replay import ReplaySource
 from .selection import SELECTION_INPUTS, RegionalOperation, contains, selection_mask
 
@@ -69,6 +70,7 @@ class ImageFile(ReplaySource):
         "recursive": False,
         "repeat": "stop",
         "filename_ticket": True,
+        "timestamp_manifest": "",
         "metadata_mode": "off",
         "color_format": "bgr",
         "pixel_depth": "uint8",
@@ -87,8 +89,10 @@ class ImageFile(ReplaySource):
         "directory": "Snapshot supported image filenames in sorted order.",
         "repeat": "Stop at end, or loop. Reset flow state to restart.",
         "filename_ticket": "Use filename tickets unless an explicit ticket mode is selected.",
+        "timestamp_manifest": "Optional project-relative capture timestamps keyed by filename.",
         "metadata_mode": "Report metadata, or also apply EXIF orientation to JPEG/PNG images.",
     }
+    project_path_parameters = ("timestamp_manifest",)
     extensions = {
         ".png",
         ".jpg",
@@ -118,6 +122,7 @@ class ImageFile(ReplaySource):
             "cursor": 0,
             "finished": False,
             "selected": None,
+            "capture_times": {},
         }
 
     def snapshot_runtime(self):
@@ -128,6 +133,12 @@ class ImageFile(ReplaySource):
 
     def copy_runtime_from(self, other):
         self.restore_runtime(other.snapshot_runtime())
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        if not isinstance(p["timestamp_manifest"], str):
+            raise ValidationError("Enter a capture timestamp JSON path", "timestamp_manifest")
 
     @property
     def replayable(self):
@@ -184,6 +195,13 @@ class ImageFile(ReplaySource):
             state["files"] = [str(p) for p in files]
             if not files:
                 raise ValueError("No images selected or found")
+            timestamp_manifest = self.parameters["timestamp_manifest"]
+            if timestamp_manifest:
+                # A bad declaration must continue to fail on manual reruns, including single mode.
+                state["signature"] = None
+                data = recorded_json(timestamp_manifest, self.project_dir)
+                state["capture_times"] = image_capture_times(data, files)
+                state["signature"] = signature
             state["finished"] = False
         if state["finished"] and mode != "single":
             state["selected"] = None
@@ -237,8 +255,19 @@ class ImageFile(ReplaySource):
         }
         if metadata is not None:
             info["metadata"] = metadata
+        capture_time = self._sequence["capture_times"].get(path.name)
+        payload = {}
+        if capture_time is not None:
+            info["capture_time"] = capture_time
+            payload = {
+                "image": {
+                    "spatial": frame(output.shape[:2][::-1], f"{self.id}:image"),
+                    "capture_time": capture_time,
+                }
+            }
         return Result(
             {"image": output, "info": info, "metadata": chunks if chunks is not None else NO_VALUE},
+            payloads=payload,
             graphics={"decoded source": image},
             message=f"{path.name} · {info['color_format']} / {output.dtype}",
         )
@@ -784,6 +813,7 @@ def builtin_registry():
     from .hand_eye_timing_file import LoadTimingCorrection, SaveTimingCorrection
     from .hand_eye_timing_verify import VerifyHandEyeTiming
     from .clock_alignment import CalibrateClockAlignment
+    from .encoder_capture import EncoderAtCaptureTime
     from .pose_at_capture_time import PoseAtCaptureTime
     from .hdr import (
         CalibrateCameraResponse,
@@ -1211,6 +1241,7 @@ def builtin_registry():
         HandEyeTimeCalibration,
         VerifyHandEyeTiming,
         CalibrateClockAlignment,
+        EncoderAtCaptureTime,
         LoadTimingCorrection,
         SaveTimingCorrection,
         PoseAtCaptureTime,

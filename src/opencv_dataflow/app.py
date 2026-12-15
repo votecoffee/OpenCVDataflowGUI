@@ -593,7 +593,7 @@ class Inspector(QWidget):
                 self.form.addRow("Graphic layers", button)
             elif not isinstance(block, ToolBlock) and key in (
                 "path", "model_path", "range_path", "weights_path", "vocabulary_path",
-                "background_path", "object_path",
+                "background_path", "object_path", "timestamp_manifest",
             ):
                 row = QWidget()
                 row_layout = QHBoxLayout(row)

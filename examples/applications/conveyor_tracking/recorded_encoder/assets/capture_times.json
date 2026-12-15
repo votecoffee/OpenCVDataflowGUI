@@ -1,0 +1,66 @@
+{
+  "schema": "image_capture_timestamps_v1",
+  "clock": "line_camera",
+  "frames": [
+    {
+      "filename": "frame_00.png",
+      "timestamp_ns": 1660000000029986525
+    },
+    {
+      "filename": "frame_01.png",
+      "timestamp_ns": 1660000000089959537
+    },
+    {
+      "filename": "frame_02.png",
+      "timestamp_ns": 1660000000149932549
+    },
+    {
+      "filename": "frame_03.png",
+      "timestamp_ns": 1660000000209905562
+    },
+    {
+      "filename": "frame_04.png",
+      "timestamp_ns": 1660000000269878574
+    },
+    {
+      "filename": "frame_05.png",
+      "timestamp_ns": 1660000000329851586
+    },
+    {
+      "filename": "frame_06.png",
+      "timestamp_ns": 1660000000389824598
+    },
+    {
+      "filename": "frame_07.png",
+      "timestamp_ns": 1660000000449797610
+    },
+    {
+      "filename": "frame_08.png",
+      "timestamp_ns": 1660000000509770622
+    },
+    {
+      "filename": "frame_09.png",
+      "timestamp_ns": 1660000000569743634
+    },
+    {
+      "filename": "frame_10.png",
+      "timestamp_ns": 1660000000629716647
+    },
+    {
+      "filename": "frame_11.png",
+      "timestamp_ns": 1660000000689689659
+    },
+    {
+      "filename": "frame_12.png",
+      "timestamp_ns": 1660000000749662671
+    },
+    {
+      "filename": "frame_13.png",
+      "timestamp_ns": 1660000000809635683
+    },
+    {
+      "filename": "frame_14.png",
+      "timestamp_ns": 1660000000869608695
+    }
+  ]
+}

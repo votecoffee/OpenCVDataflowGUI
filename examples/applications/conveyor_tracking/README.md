@@ -6,6 +6,10 @@ Find repeated parts in a synthetic moving sequence and track them using encoder 
 
 Open [`conveyor_tracking.json`](conveyor_tracking.json) with **File → Open…**. Run continuously or use `--repeat 15` with the headless runner. Inspect the tracks and projected positions after several frames.
 
+Use the [recorded encoder replay](recorded_encoder/README.md) to match exposure
+stamps to encoder feedback across clocks, interpolate through rollover, and
+hold tracking on a gap.
+
 [All examples](../../README.md)
 
 

@@ -1,0 +1,179 @@
+{
+  "model": "encoder_track_v1",
+  "clock": "encoder_controller",
+  "counter_modulus": 256,
+  "samples": [
+    {
+      "timestamp_ns": 1760000000000000017,
+      "count": 249
+    },
+    {
+      "timestamp_ns": 1760000000020000017,
+      "count": 251
+    },
+    {
+      "timestamp_ns": 1760000000040000017,
+      "count": 253
+    },
+    {
+      "timestamp_ns": 1760000000060000017,
+      "count": 255
+    },
+    {
+      "timestamp_ns": 1760000000080000017,
+      "count": 1
+    },
+    {
+      "timestamp_ns": 1760000000100000017,
+      "count": 3
+    },
+    {
+      "timestamp_ns": 1760000000120000017,
+      "count": 5
+    },
+    {
+      "timestamp_ns": 1760000000140000017,
+      "count": 7
+    },
+    {
+      "timestamp_ns": 1760000000160000017,
+      "count": 9
+    },
+    {
+      "timestamp_ns": 1760000000180000017,
+      "count": 11
+    },
+    {
+      "timestamp_ns": 1760000000200000017,
+      "count": 13
+    },
+    {
+      "timestamp_ns": 1760000000220000017,
+      "count": 15
+    },
+    {
+      "timestamp_ns": 1760000000240000017,
+      "count": 17
+    },
+    {
+      "timestamp_ns": 1760000000260000017,
+      "count": 19
+    },
+    {
+      "timestamp_ns": 1760000000280000017,
+      "count": 21
+    },
+    {
+      "timestamp_ns": 1760000000300000017,
+      "count": 23
+    },
+    {
+      "timestamp_ns": 1760000000320000017,
+      "count": 25
+    },
+    {
+      "timestamp_ns": 1760000000340000017,
+      "count": 27
+    },
+    {
+      "timestamp_ns": 1760000000360000017,
+      "count": 29
+    },
+    {
+      "timestamp_ns": 1760000000380000017,
+      "count": 31
+    },
+    {
+      "timestamp_ns": 1760000000400000017,
+      "count": 33
+    },
+    {
+      "timestamp_ns": 1760000000500000017,
+      "count": 43
+    },
+    {
+      "timestamp_ns": 1760000000520000017,
+      "count": 45
+    },
+    {
+      "timestamp_ns": 1760000000540000017,
+      "count": 47
+    },
+    {
+      "timestamp_ns": 1760000000560000017,
+      "count": 49
+    },
+    {
+      "timestamp_ns": 1760000000580000017,
+      "count": 51
+    },
+    {
+      "timestamp_ns": 1760000000600000017,
+      "count": 53
+    },
+    {
+      "timestamp_ns": 1760000000620000017,
+      "count": 55
+    },
+    {
+      "timestamp_ns": 1760000000640000017,
+      "count": 57
+    },
+    {
+      "timestamp_ns": 1760000000660000017,
+      "count": 59
+    },
+    {
+      "timestamp_ns": 1760000000680000017,
+      "count": 61
+    },
+    {
+      "timestamp_ns": 1760000000700000017,
+      "count": 63
+    },
+    {
+      "timestamp_ns": 1760000000720000017,
+      "count": 65
+    },
+    {
+      "timestamp_ns": 1760000000740000017,
+      "count": 67
+    },
+    {
+      "timestamp_ns": 1760000000760000017,
+      "count": 69
+    },
+    {
+      "timestamp_ns": 1760000000780000017,
+      "count": 71
+    },
+    {
+      "timestamp_ns": 1760000000800000017,
+      "count": 73
+    },
+    {
+      "timestamp_ns": 1760000000820000017,
+      "count": 75
+    },
+    {
+      "timestamp_ns": 1760000000840000017,
+      "count": 77
+    },
+    {
+      "timestamp_ns": 1760000000860000017,
+      "count": 79
+    },
+    {
+      "timestamp_ns": 1760000000880000017,
+      "count": 81
+    },
+    {
+      "timestamp_ns": 1760000000900000017,
+      "count": 83
+    },
+    {
+      "timestamp_ns": 1760000000920000017,
+      "count": 85
+    }
+  ]
+}

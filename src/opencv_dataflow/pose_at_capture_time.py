@@ -4,7 +4,8 @@ from bisect import bisect_left
 
 import numpy as np
 
-from .clock_alignment import map_clock_stamp, valid_clock_stamp, validate_clock_alignment
+from .capture_timing import capture_clock_query
+from .clock_alignment import valid_clock_stamp
 from .core import Block, Port, Result
 from .geometry3d_common import pose_record, rigid
 from .hand_eye_timing_file import OFFSET_RANGE, timing_offset, valid_timing_label
@@ -100,7 +101,7 @@ class PoseAtCaptureTime(Block):
         "maximum_gap_ms": "Inclusive limit on the full bracket. Zero accepts exact timestamps.",
     }
     input_help = {
-        "capture": "Recorded RGB-D image/depth, or data with clock and integer timestamp_ns.",
+        "capture": "Timestamped image/depth, or data with clock and integer timestamp_ns.",
         "trajectory": "Optional pose_track_v1 on the lookup clock.",
         "correction": "Optional approved pose_time_correction_v1 from hand–eye timing.",
         "clock_alignment": "Optional calibrated conversion from capture clock to trajectory clock.",
@@ -123,37 +124,16 @@ class PoseAtCaptureTime(Block):
         clock, source, target, units, stamps, poses = _track(
             inputs.get("trajectory", p["trajectory"])
         )
-        capture = self.input_payloads["capture"].get("recorded_rgbd", inputs["capture"])
-        capture = capture if isinstance(capture, dict) else {}
-        capture_clock, timestamp = capture.get("clock"), capture.get("timestamp_ns")
-        report = {"model": "pose_at_capture_time_v1", "trajectory_clock": clock}
-        if not valid_timing_label(capture_clock) or not valid_clock_stamp(timestamp):
-            return _hold(
-                report, "pose_timestamp_missing", "Capture lacks a clock and integer timestamp"
-            )
-        report.update(capture_clock=capture_clock, capture_timestamp_ns=timestamp)
-        if "clock_alignment" in inputs:
-            alignment = inputs["clock_alignment"]
-            validate_clock_alignment(alignment)
-            report["clock_alignment_run_id"] = alignment["run_id"]
-            if capture_clock != alignment["source_clock"] or clock != alignment["target_clock"]:
-                return _hold(
-                    report,
-                    "pose_clock_alignment_mismatch",
-                    "Alignment must map the capture clock to the trajectory clock",
-                )
-            if not alignment["first_source_ns"] <= timestamp <= alignment["last_source_ns"]:
-                return _hold(
-                    report,
-                    "pose_clock_alignment_outside_interval",
-                    "Capture stamp is outside the calibrated clock interval",
-                )
-            timestamp = map_clock_stamp(alignment, timestamp)
-            report["aligned_timestamp_ns"] = timestamp
-        elif capture_clock != clock:
-            return _hold(
-                report, "pose_clock_mismatch", "Capture and pose samples declare different clocks"
-            )
+        timestamp, timing, problem = capture_clock_query(
+            inputs["capture"],
+            self.input_payloads["capture"],
+            clock,
+            inputs.get("clock_alignment", NO_VALUE),
+        )
+        report = {"model": "pose_at_capture_time_v1", "trajectory_clock": clock, **timing}
+        if problem:
+            code, message = problem
+            return _hold(report, f"pose_{code}", message)
         offset = p["offset_ms"]
         if "correction" in inputs:
             correction = inputs["correction"]
