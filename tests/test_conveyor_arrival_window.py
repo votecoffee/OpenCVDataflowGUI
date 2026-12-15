@@ -319,3 +319,34 @@ def test_tighter_crossing_deadband_recovers_a_late_estimate():
     assert [
         (row["query_count"], row["trigger_error_counts"]) for row in tighter["window"]["witnesses"]
     ] == [(293, -1), (329, -1)]
+
+
+def test_finer_encoder_queries_use_a_retained_camera_ticket():
+    with ProjectSession.open(CASE / "conveyor_interleaved_encoder_replay.json") as session:
+        receipt = session.run(all_images=True)
+    assert receipt["stop_reason"] == "sources_exhausted"
+    assert len(receipt["runs"]) == 43
+    for cycle in receipt["runs"]:
+        records = {row["id"]: row for row in cycle["blocks"]}
+        new_camera_frame = (cycle["run"] - 1) % 3 == 0
+        assert bool(records["frames"]["emitted"].get("image")) is new_camera_frame
+        assert bool(records["frames"]["emitted"].get("ticket")) is new_camera_frame
+        assert records["query"]["emitted"]["value"] == 1
+        assert records["project"]["emitted"]["projection"] == 1
+
+    witness = json.loads((CASE / "assets/arrival_lead_holdout_witnesses.json").read_bytes())
+    result = audit_conveyor_witnesses(
+        receipt,
+        witness,
+        "arrival_witness",
+        offset_id="arrival_offset",
+        window_id="earlier_window",
+        maximum_trigger_error_counts=1,
+    )
+    assert result["passed"]
+    first, second = result["window"]["witnesses"]
+    assert (first["cycle"], first["query_count"], first["trigger_error_counts"]) == (20, 295, 1)
+    assert (second["query_count"], second["trigger_error_counts"]) == (329, -1)
+    assert (
+        result["witnesses"][0]["predictions"][0]["capture"]["value"] == "lead_holdout_frame_06.png"
+    )

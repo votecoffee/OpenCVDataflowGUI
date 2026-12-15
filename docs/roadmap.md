@@ -4900,6 +4900,10 @@ The [deadband comparison](../examples/applications/conveyor_tracking/recorded_en
 traces that delay to a half-pixel projection inside the deadband. A
 quarter-pixel branch verifies both arrivals on the generated replay while the
 two-count agreement guard still holds the separate five-count camera update.
+The [interleaved encoder replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#replay-encoder-queries-between-camera-frames)
+passes both arrivals with the half-pixel deadband and unchanged camera frames.
+It adds more frequent encoder queries, including the capture-free query at
+295 that recovers the delayed arrival.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

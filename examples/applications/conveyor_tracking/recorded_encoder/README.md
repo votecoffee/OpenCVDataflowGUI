@@ -348,3 +348,27 @@ see the two-count agreement guard still hold a five-count estimate shift.
 
 [build_crossing_deadband_replay.py](build_crossing_deadband_replay.py) builds
 the comparison from the shifted-query replay.
+
+## Replay encoder queries between camera frames
+
+Open [Interleaved conveyor encoder replay](conveyor_interleaved_encoder_replay.json)
+and choose **Run All**. **Image file** emits the first frame immediately and
+then one frame every three cycles. The encoder advances by two counts each
+cycle. The original camera images and timestamps are reused, so the 15 frames
+keep their six-count spacing while the graph receives 43 encoder queries.
+
+The crossing still waits inside the half-pixel deadband at query **293**.
+The next query at **295** uses the retained `lead_holdout_frame_06.png` camera
+ticket. It confirms the crossing and emits the arrival one count after its
+latch. The second arrival emits at **329**, one count before its latch. The
+two-count estimate agreement limit stays enabled.
+
+```text
+opencv-dataflow-api run conveyor_interleaved_encoder_replay.json --all-images --report interleaved-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses interleaved-run.json --witnesses assets/arrival_lead_holdout_witnesses.json --block arrival_witness --offset arrival_offset --qualification assets/conveyor_arrival_qualification.json --window earlier_window --maximum-trigger-error-counts 1
+```
+
+Run the commands separately. The feedback-gap control can make the replay
+exit 1 after it writes the complete receipt. The window audit verifies both
+triggers. [build_interleaved_encoder_replay.py](build_interleaved_encoder_replay.py)
+builds the project from the shifted-query replay.

@@ -364,3 +364,16 @@ monitor's encoder count when it reported the miss. The
 [lead-count replays](../examples/applications/conveyor_tracking/recorded_encoder/README.md#compare-an-earlier-window-on-two-recordings)
 show how an earlier opening can recover a skipped window and how a delayed
 estimate can still arrive after the window has closed.
+
+For an offline sequence, set **Cycles per frame** on **Image file** and
+advance the encoder source on every cycle. With a value of three, the image
+source emits immediately and waits for two cycles between frames. The last
+frame ends a finite replay immediately. Intermediate cycles carry no camera
+ticket and let **Project conveyor tracks** use its retained snapshot with
+each fresh encoder count. This setting measures graph cycles. Absolute replay
+timing depends on how the graph is driven. A background acquisition queue
+delivers frames to its consumer graph on capture.
+
+The [interleaved replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#replay-encoder-queries-between-camera-frames)
+uses this setup to verify two arrival windows while keeping the half-pixel
+crossing deadband.

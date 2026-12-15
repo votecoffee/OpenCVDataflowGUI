@@ -345,6 +345,29 @@ def test_file_selection_order_filename_tickets_cursor_and_reset(tmp_path):
     assert source.last_result.outputs["info"]["filename"] == "z.png"
 
 
+@pytest.mark.parametrize(
+    ("repeat", "captures"),
+    [
+        ("stop", ["z.png", None, None, "a.png"]),
+        ("loop", ["z.png", None, None, "a.png", None, None, "z.png"]),
+    ],
+)
+def test_image_replay_spaces_frames_without_extra_tickets(tmp_path, repeat, captures):
+    graph, source = file_graph(images(tmp_path)[:2], cycles_per_frame=3, repeat=repeat)
+    for index, filename in enumerate(captures, 1):
+        graph.run()
+        assert graph.sources_exhausted() == (repeat == "stop" and index == len(captures))
+        if filename is None:
+            assert source.state == "waiting"
+            assert not any(source.current_emissions.values())
+        else:
+            [packet] = source.current_emissions["image"]
+            assert packet.payload["ticket"]["value"] == filename
+    graph.invalidate()
+    graph.run()
+    assert source.last_result.outputs["info"]["filename"] == "z.png"
+
+
 def test_directory_snapshot_recursion_and_project_relative_paths(tmp_path):
     images(tmp_path)
     (tmp_path / "readme.txt").write_text("ignore")
@@ -422,9 +445,10 @@ def test_source_runtime_copy_resumes_instead_of_replaying(tmp_path):
     assert source.last_result.outputs["info"]["filename"] == "b.png"
 
 
-def test_background_queue_drains_finite_source_without_hanging(tmp_path):
+@pytest.mark.parametrize("spacing", [1, 3])
+def test_background_queue_drains_finite_source_without_hanging(tmp_path, spacing):
     paths = images(tmp_path)
-    graph, source = file_graph(paths)
+    graph, source = file_graph(paths, cycles_per_frame=spacing)
     registry = builtin_registry()
     queue = graph.add(
         registry.create(

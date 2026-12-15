@@ -9272,6 +9272,7 @@ Ticket mode and fixed value are common inspector controls.
 | `directory` | `""` | Snapshot supported image filenames in sorted order. |
 | `recursive` | `false` |  |
 | `repeat` | `"stop"` | `stop`, `loop` Stop at end, or loop. Reset flow state to restart. |
+| `cycles_per_frame` | `1` | Value must be a whole number at least 1. Run cycles between frames in files or directory mode. The first frame emits immediately. Intervening cycles have no image or ticket. |
 | `filename_ticket` | `true` | Use filename tickets unless an explicit ticket mode is selected. |
 | `timestamp_manifest` | `""` | Optional project-relative capture timestamps keyed by filename. |
 | `metadata_mode` | `"off"` | `off`, `read`, `apply_orientation` Report metadata, or also apply EXIF orientation to JPEG/PNG images. |

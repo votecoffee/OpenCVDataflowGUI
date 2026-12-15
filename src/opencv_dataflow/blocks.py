@@ -69,6 +69,7 @@ class ImageFile(ReplaySource):
         "directory": "",
         "recursive": False,
         "repeat": "stop",
+        "cycles_per_frame": 1,
         "filename_ticket": True,
         "timestamp_manifest": "",
         "metadata_mode": "off",
@@ -84,10 +85,15 @@ class ImageFile(ReplaySource):
         "pixel_depth": PIXEL_DEPTHS,
         "path_base": ("working_directory", "project"),
     }
+    parameter_ranges = {"cycles_per_frame": NumericRange(1, whole=True)}
     parameter_help = {
         "paths": "Ordered image paths; one image per activation in files mode.",
         "directory": "Snapshot supported image filenames in sorted order.",
         "repeat": "Stop at end, or loop. Reset flow state to restart.",
+        "cycles_per_frame": (
+            "Run cycles between frames in files or directory mode. The first frame emits "
+            "immediately. Intervening cycles have no image or ticket."
+        ),
         "filename_ticket": "Use filename tickets unless an explicit ticket mode is selected.",
         "timestamp_manifest": "Optional project-relative capture timestamps keyed by filename.",
         "metadata_mode": "Report metadata, or also apply EXIF orientation to JPEG/PNG images.",
@@ -120,6 +126,7 @@ class ImageFile(ReplaySource):
             "signature": None,
             "files": [],
             "cursor": 0,
+            "cycles_until_frame": 0,
             "finished": False,
             "selected": None,
             "capture_times": {},
@@ -206,12 +213,18 @@ class ImageFile(ReplaySource):
         if state["finished"] and mode != "single":
             state["selected"] = None
             return None
+        if state["cycles_until_frame"]:
+            state["cycles_until_frame"] -= 1
+            state["selected"] = None
+            return None
         index = state["cursor"] % len(state["files"])
         state["selected"] = state["files"][index]
         state["cursor"] += 1
         state["finished"] = self.finite_source and state["cursor"] >= len(state["files"])
-        if self.replayable and not self.finite_source:
-            state["cursor"] %= len(state["files"])
+        if self.replayable:
+            state["cycles_until_frame"] = int(self.parameters["cycles_per_frame"]) - 1
+            if not self.finite_source:
+                state["cursor"] %= len(state["files"])
         ticket = super().issue_source_ticket()
         if self.parameters["filename_ticket"] and self.ticket_settings["mode"] == "auto_number":
             ticket.update(
@@ -226,7 +239,11 @@ class ImageFile(ReplaySource):
         if selected is None:
             return Result(
                 {"image": NO_VALUE, "info": NO_VALUE, "metadata": NO_VALUE},
-                message="Image sequence complete",
+                message=(
+                    "Image sequence complete"
+                    if self._sequence["finished"]
+                    else "Waiting for the next recorded frame"
+                ),
             )
         path = Path(selected)
         buffer = self.read_bytes(path)
