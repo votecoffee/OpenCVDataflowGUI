@@ -82,6 +82,12 @@ def test_missing_encoder_hold_counts_consecutive_reports_and_requires_reset():
     reset = block.execute({**packet, "reset": True})
     assert reset.passed and reset.outputs["report"]["pending"] == []
     assert reset.outputs["due"] is NO_VALUE
+    replay_reset = {
+        "previous_hold_reason": "missing_encoder_query_limit",
+        "previous_encoder_count": 21,
+        "discarded_pending_arrivals": 1,
+    }
+    assert reset.outputs["report"]["reset"] == reset.event_data["reset"] == replay_reset
 
     next_query = query(clock, 26)
     due = block.execute(
@@ -444,3 +450,44 @@ def test_saved_encoder_hold_replay_latches_only_on_missing_queries(recording):
     else:
         assert holds == []
         assert guarded_due == baseline_due == [294, 329]
+
+
+def test_saved_encoder_recovery_records_acknowledgment_and_resumes_arrival():
+    with ProjectSession.open(CASE / "conveyor_encoder_query_recovery_replay.json") as session:
+        receipt = session.run(all_images=True)
+    assert receipt["complete"] and receipt["stop_reason"] == "sources_exhausted"
+    acknowledgments = [
+        (run["run"], row["outputs"]["value"])
+        for run in receipt["runs"]
+        for row in run["blocks"]
+        if row["id"] == "reset_ack" and row["emitted"].get("value")
+    ]
+    assert acknowledgments == [(24, True)]
+    witness = json.loads((CASE / "assets/arrival_lead_holdout_witnesses.json").read_bytes())
+    audit = audit_conveyor_witnesses(
+        receipt,
+        witness,
+        "arrival_witness",
+        offset_id="arrival_offset",
+        window_id="guarded_window",
+        maximum_trigger_error_counts=1,
+    )
+    assert audit["prediction_passed"] and not audit["passed"]
+    result = audit["window"]
+    assert result["counts"] == {"window_held": 1, "verified": 1}
+    assert [issue["cycle"] for issue in result["issues"] if issue["code"] == "window_held"] == [
+        20,
+        21,
+        22,
+        23,
+    ]
+    assert result["resets"] == [
+        {
+            "cycle": 24,
+            "previous_hold_reason": "missing_encoder_query_limit",
+            "previous_encoder_count": 293,
+            "discarded_pending_arrivals": 0,
+        }
+    ]
+    assert result["witnesses"][0]["hold_reason"] == "missing_encoder_query_limit"
+    assert result["witnesses"][1]["query_count"] == 329

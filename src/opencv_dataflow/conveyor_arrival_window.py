@@ -196,8 +196,20 @@ class ConveyorArrivalWindow(Block):
         return None
 
     def process(self, inputs):
-        if inputs.get("reset"):
-            self.reset_runtime()
+        if not inputs.get("reset"):
+            return self._process_inputs(inputs)
+        reset = {
+            "previous_hold_reason": self._fault,
+            "previous_encoder_count": self._encoder,
+            "discarded_pending_arrivals": len(self._pending),
+        }
+        self.reset_runtime()
+        result = self._process_inputs(inputs)
+        result.outputs["report"]["reset"] = reset
+        result.event_data["reset"] = reset
+        return result
+
+    def _process_inputs(self, inputs):
         if self._fault:
             return self._result("held", reason=self._fault)
         for port in ("arrivals", "encoder"):

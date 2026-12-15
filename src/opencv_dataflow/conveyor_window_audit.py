@@ -36,7 +36,7 @@ def _fresh_query(records, block, row):
 def _window_events(cycles, block_id):
     terminal = defaultdict(list)
     pending = set()
-    issues = []
+    issues, resets = [], []
     for cycle, run in enumerate(cycles, 1):
         records = run["blocks"]
         monitors = [record for record in records if record["id"] == block_id]
@@ -55,6 +55,8 @@ def _window_events(cycles, block_id):
         report = block["outputs"]["report"]
         if report.get("model") != "conveyor_arrival_window_report_v1":
             raise ValueError(f"Invalid arrival window report on cycle {cycle}")
+        if "reset" in report:
+            resets.append({**report["reset"], "cycle": cycle})
         if report.get("status") == "held":
             issues.append({"cycle": cycle, "code": "window_held", "reason": report.get("reason")})
         pending = {_event_key(row) for row in report["pending"]}
@@ -85,12 +87,15 @@ def _window_events(cycles, block_id):
             terminal[_event_key(row)].append(
                 (cycle, reason, {"observed_encoder_count": report["encoder_count"]})
             )
-    return terminal, pending, issues
+    return terminal, pending, issues, resets
 
 
 def audit_window_events(cycles, witnesses, block_id, max_error, *, complete, query_id=None):
     """Audit one monitor's terminal events using already reconciled witness pairs."""
-    events, pending, issues = _window_events(cycles, block_id)
+    events, pending, issues, resets = _window_events(cycles, block_id)
+    holds = {
+        issue["cycle"]: issue.get("reason") for issue in issues if issue["code"] == "window_held"
+    }
     predictions = Counter(
         (row["track_id"], row["predicted_encoder_count"])
         for witness in witnesses
@@ -112,7 +117,10 @@ def audit_window_events(cycles, witnesses, block_id, max_error, *, complete, que
             result["status"] = "ambiguous_window_event"
             continue
         if not matches:
-            result["status"] = "pending" if key in pending else "missing_window_event"
+            if prediction["cycle"] in holds:
+                result.update(status="window_held", hold_reason=holds[prediction["cycle"]])
+            else:
+                result["status"] = "pending" if key in pending else "missing_window_event"
             continue
         cycle, status, row = matches[0]
         result.update(status=status, cycle=cycle)
@@ -151,6 +159,8 @@ def audit_window_events(cycles, witnesses, block_id, max_error, *, complete, que
         "unpaired_events": unpaired,
         "issues": issues,
     }
+    if resets:
+        report["resets"] = resets
     if query_id is not None:
         queries = audit_recorded_queries(cycles, block_id, query_id)
         report["encoder_queries"] = queries

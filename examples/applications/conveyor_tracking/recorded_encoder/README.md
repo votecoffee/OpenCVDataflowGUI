@@ -421,3 +421,27 @@ encoder counts. The hold monitor also receives query reports, and its
 
 [build_encoder_query_hold_replay.py](build_encoder_query_hold_replay.py) builds
 this project from the missing-query control.
+
+## Replay an explicit reset after an encoder hold
+
+Open [Encoder query recovery](conveyor_encoder_query_recovery_replay.json)
+and choose **Run All**. The guarded window holds at cycle 20 and stays held
+through cycle 23, even though encoder readings resume at cycle 21. The
+**Replay operator reset** case block selects cycle 24. **Recorded reset
+acknowledgment** reads the saved boolean acknowledgment and pulses **Reset**
+once.
+
+At cycle 24 the window report records the previous hold reason, last encoder
+count (**293**), and number of discarded pending arrivals. The first estimate
+reached the window during the hold. The next valid arrival emits at count
+**329**, one count before its latch.
+
+```text
+opencv-dataflow-api run conveyor_encoder_query_recovery_replay.json --all-images --report recovery-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses recovery-run.json --witnesses assets/arrival_lead_holdout_witnesses.json --block arrival_witness --offset arrival_offset --qualification assets/conveyor_arrival_qualification.json --window guarded_window --maximum-trigger-error-counts 1
+```
+
+Run the commands separately. The audit records the first arrival as
+`window_held`, the reset in `window.resets`, and the subsequent event as
+verified. [build_encoder_query_recovery_replay.py](build_encoder_query_recovery_replay.py)
+builds the control from the encoder query hold project.

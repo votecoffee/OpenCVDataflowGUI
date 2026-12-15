@@ -419,3 +419,11 @@ clear the hold and discard the old pending arrivals. A reading and report
 with mismatched counts, source, or tickets also hold the monitor.
 The [encoder hold replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#hold-arrival-output-on-a-missing-query)
 demonstrates the setting with one explicitly missing query.
+
+On the reset cycle, **Report** includes the previous hold reason, last
+accepted encoder count, and number of pending arrivals discarded. A detailed
+receipt lets the window audit show those events in `window.resets`. When a
+verified estimate arrives while the monitor is held and has no terminal
+event, the audit marks that witness `window_held`. The
+[recovery replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#replay-an-explicit-reset-after-an-encoder-hold)
+uses a single recorded acknowledgment and shows a later arrival passing.
