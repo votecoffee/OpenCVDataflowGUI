@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 
 from .conveyor_arrival_window import ConveyorArrivalWindow
+from .conveyor_query_audit import audit_recorded_queries
 from .tickets import validate_ticket
 
 
@@ -87,7 +88,7 @@ def _window_events(cycles, block_id):
     return terminal, pending, issues
 
 
-def audit_window_events(cycles, witnesses, block_id, max_error, *, complete):
+def audit_window_events(cycles, witnesses, block_id, max_error, *, complete, query_id=None):
     """Audit one monitor's terminal events using already reconciled witness pairs."""
     events, pending, issues = _window_events(cycles, block_id)
     predictions = Counter(
@@ -141,7 +142,7 @@ def audit_window_events(cycles, witnesses, block_id, max_error, *, complete):
         for cycle, status, _ in matches
     ]
     counts = Counter(row["status"] for row in results)
-    return {
+    report = {
         "block": block_id,
         "passed": complete and not issues and not unpaired and counts["verified"] == len(results),
         "maximum_trigger_error_counts": max_error,
@@ -150,3 +151,15 @@ def audit_window_events(cycles, witnesses, block_id, max_error, *, complete):
         "unpaired_events": unpaired,
         "issues": issues,
     }
+    if query_id is not None:
+        queries = audit_recorded_queries(cycles, block_id, query_id)
+        report["encoder_queries"] = queries
+        report["passed"] = report["passed"] and not queries["issues"]
+        resumed = {
+            gap["after"]["cycle"]: gap for gap in queries["gaps"] if gap["before"] and gap["after"]
+        }
+        for row in results:
+            gap = resumed.get(row.get("cycle"))
+            if gap and row.get("observed_encoder_count") == gap["after"]["encoder_count"]:
+                row["preceding_query_gap"] = gap
+    return report

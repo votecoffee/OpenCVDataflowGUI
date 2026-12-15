@@ -246,6 +246,7 @@ def audit_conveyor_witnesses(
     qualification=None,
     window_id=None,
     maximum_trigger_error_counts=None,
+    query_id=None,
 ):
     """Reconcile every labeled witness with fresh outputs in a saved run receipt."""
     if not isinstance(receipt, dict) or not isinstance(receipt.get("runs"), list):
@@ -258,6 +259,8 @@ def audit_conveyor_witnesses(
         )
     elif maximum_trigger_error_counts is not None:
         raise ValueError("Select --window to check a trigger error limit")
+    if query_id is not None and window_id is None:
+        raise ValueError("Select --window to audit recorded encoder queries")
     index = _witness_index(witness)
     digest = witness_digest(witness)
     sources = {key[0] for key in index}
@@ -378,6 +381,7 @@ def audit_conveyor_witnesses(
             window_id,
             maximum_trigger_error_counts,
             complete=replay_complete and not issues,
+            query_id=query_id,
         )
         report.update(prediction_passed=report["passed"], window=window)
         report["passed"] = report["passed"] and window["passed"]

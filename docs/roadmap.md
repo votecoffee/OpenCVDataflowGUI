@@ -4908,6 +4908,9 @@ The [recorded query comparison](../examples/applications/conveyor_tracking/recor
 replays irregular counts and explicit gaps. Removing the reading at count
 294 makes the first estimate arrive after its window while the second
 arrival still verifies.
+The same audit can reconcile the recorded stream with the monitor's encoder
+tickets and attach the missing cycle and its neighboring readings to the
+late-arrival row.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

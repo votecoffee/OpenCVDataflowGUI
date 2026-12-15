@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from opencv_dataflow.assistant_api import ProjectSession
+from opencv_dataflow.conveyor_query_audit import _missing_ranges
 from opencv_dataflow.conveyor_witness_audit import audit_conveyor_witnesses
 
 CASE = (
@@ -81,15 +82,61 @@ def test_recorded_gap_changes_the_arrival_outcome(case):
         offset_id="arrival_offset",
         window_id="earlier_window",
         maximum_trigger_error_counts=1,
+        query_id="query",
     )
     assert audit["prediction_passed"]
+    reported = audit["window"]["encoder_queries"]
+    assert reported["issues"] == []
     first, second = audit["window"]["witnesses"]
     assert second["status"] == "verified" and second["query_count"] == 329
+    assert "preceding_query_gap" not in second
     if case == "irregular":
         assert audit["passed"] and first["trigger_error_counts"] == 0
         assert query["emitted"]["value"] == 1 and query["outputs"]["value"] == 294
+        assert reported["matched_readings"] == 43 and reported["gaps"] == []
     else:
         assert not audit["passed"] and first["status"] == "received_late"
         assert first["observed_encoder_count"] == 298
         assert query["outputs"]["report"]["status"] == "missing_reading"
         assert query["emitted"]["value"] == query["emitted"]["ticket"] == 0
+        assert reported["matched_readings"] == 42
+        [gap] = reported["gaps"]
+        assert first["preceding_query_gap"] == gap
+        assert (gap["first_cycle"], gap["last_cycle"], gap["missing_cycles"]) == (20, 20, 1)
+        assert (gap["before"]["cycle"], gap["before"]["encoder_count"]) == (19, 293)
+        assert (gap["after"]["cycle"], gap["after"]["encoder_count"]) == (21, 298)
+
+
+def test_query_gap_requires_fresh_evidence_on_the_window():
+    with ProjectSession.open(CASE / "conveyor_encoder_queries_missing_sample.json") as session:
+        receipt = session.run(all_images=True)
+    window = next(row for row in receipt["runs"][18]["blocks"] if row["id"] == "earlier_window")
+    window["emitted"]["report"] = 0
+    witness = json.loads((CASE / "assets/arrival_lead_holdout_witnesses.json").read_bytes())
+    audit = audit_conveyor_witnesses(
+        receipt,
+        witness,
+        "arrival_witness",
+        offset_id="arrival_offset",
+        window_id="earlier_window",
+        maximum_trigger_error_counts=1,
+        query_id="query",
+    )
+    trace = audit["window"]["encoder_queries"]
+    assert trace["issues"] == [{"cycle": 19, "code": "encoder_query_not_observed"}]
+    [gap] = trace["gaps"]
+    assert gap["before"] is None
+    assert gap["after"]["encoder_count"] == 298
+    assert "preceding_query_gap" not in audit["window"]["witnesses"][0]
+
+
+def test_consecutive_and_edge_query_gaps_keep_their_known_bounds():
+    left = {"cycle": 2, "encoder_count": 24}
+    right = {"cycle": 5, "encoder_count": 31}
+    gaps = _missing_ranges(["missing", left, "missing", "missing", right, "missing"])
+    assert [(g["first_cycle"], g["last_cycle"], g["missing_cycles"]) for g in gaps] == [
+        (1, 1, 1),
+        (3, 4, 2),
+        (6, 6, 1),
+    ]
+    assert [(g["before"], g["after"]) for g in gaps] == [(None, left), (left, right), (right, None)]

@@ -397,3 +397,10 @@ The lookup at camera exposure still uses its own encoder feedback recording.
 
 The [recorded query comparison](../examples/applications/conveyor_tracking/recorded_encoder/README.md#compare-a-recorded-query-with-a-missing-reading)
 replays identical camera frames with and without one downstream reading.
+
+Add `--encoder-queries <block-id>` to the window audit to include recorded
+reading gaps. The audit matches each populated encoder reading to the fresh
+monitor report by count and ticket. It lists consecutive missing cycles and
+their known neighboring readings in `window.encoder_queries.gaps`. When a miss
+is reported on the first verified query after a bounded gap, the witness row
+also carries `preceding_query_gap`.

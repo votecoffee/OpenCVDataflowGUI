@@ -69,7 +69,7 @@ history:
 
 ```text
 run-validation <project.json> --set <id-or-unique-name> --report <new-report.json> --summary
-audit-conveyor-witnesses <receipt.json> --witnesses <witness.json> --block <verifier-id> [--offset <offset-block-id>] [--qualification <qualification.json>] [--window <window-block-id> --maximum-trigger-error-counts <counts>]
+audit-conveyor-witnesses <receipt.json> --witnesses <witness.json> --block <verifier-id> [--offset <offset-block-id>] [--qualification <qualification.json>] [--window <window-block-id> --maximum-trigger-error-counts <counts> [--encoder-queries <query-block-id>]]
 qualify-conveyor-offset <fit-audit.json> <holdout-audit.json> --maximum-residual-counts <count>
 ```
 

@@ -197,6 +197,7 @@ def _parser():
     p.add_argument("--qualification", type=Path, help="Check for independent witnesses")
     p.add_argument("--window", help="Conveyor arrival window to audit against the witness latches")
     p.add_argument("--maximum-trigger-error-counts", type=int, help="Accepted absolute latch error")
+    p.add_argument("--encoder-queries", help="Recorded encoder query block to check for reading gaps")
     p = sub.add_parser(
         "qualify-conveyor-offset", help="Fit a conveyor count offset and check a separate audit"
     )
@@ -269,6 +270,7 @@ def _dispatch(args):
             qualification=qualification,
             window_id=args.window,
             maximum_trigger_error_counts=args.maximum_trigger_error_counts,
+            query_id=args.encoder_queries,
         )
         return data, 0 if data["passed"] else 1
     if args.command == "qualify-conveyor-offset":

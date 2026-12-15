@@ -389,13 +389,15 @@ Use **Run All** or save a detailed receipt and audit either project:
 
 ```text
 opencv-dataflow-api run conveyor_encoder_queries_missing_sample.json --all-images --report missing-query-run.json --summary
-opencv-dataflow-api audit-conveyor-witnesses missing-query-run.json --witnesses assets/arrival_lead_holdout_witnesses.json --block arrival_witness --offset arrival_offset --qualification assets/conveyor_arrival_qualification.json --window earlier_window --maximum-trigger-error-counts 1
+opencv-dataflow-api audit-conveyor-witnesses missing-query-run.json --witnesses assets/arrival_lead_holdout_witnesses.json --block arrival_witness --offset arrival_offset --qualification assets/conveyor_arrival_qualification.json --window earlier_window --maximum-trigger-error-counts 1 --encoder-queries query
 ```
 
 Run the commands separately. The programmed feedback-gap and original
 verifier can make the replay exit 1 after writing a complete receipt. The
 window audit also exits 1 for the missing-sample case. It verifies both
-corrected estimates and identifies the first arrival as `received_late`. Use
-the irregular project's receipt to see both events verify.
+corrected estimates and identifies the first arrival as `received_late`. Its
+`preceding_query_gap` shows the missing cycle 20 between observed counts
+293 and 298. Use the irregular project's receipt to see both events verify
+with an empty gap list.
 [build_recorded_query_replays.py](build_recorded_query_replays.py) creates
 both projects and the paired synthetic query logs.
