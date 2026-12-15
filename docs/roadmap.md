@@ -4860,7 +4860,11 @@ reports offscreen arrivals with a bounded encoder bracket and source tickets.
 The [taught-motion replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#teach-the-belt-motion)
 fits one signed conveyor vector across two passes, binds it to the image grid,
 and withholds tracking when an independent view exceeds its residual tolerance.
-Physical timing and accuracy remain open.
+The [calibrated crossing replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#map-a-crossing-to-the-belt-plane)
+reports an encoder-bracketed arrival in a named belt frame, with a separate
+report for crossings outside calibrated bounds. The synthetic fixture maps
+one offscreen event to [60.5, 26.25] mm. Physical timing, belt-plane accuracy,
+and projected travel limits still need measured conveyor qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

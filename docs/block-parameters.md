@@ -3360,6 +3360,23 @@ Input / Robot coordinates
 | `path` | `""` | Timing correction JSON relative to the project. |
 | `expected_sha256` | `""` | Optional exact digest from the save block to pin the approved file. |
 
+## Map conveyor crossings (`calibration.map_conveyor_crossings`)
+
+Calibration / Grid and coordinates
+
+Inputs: `crossings` (data), `mapping` (data).
+
+Input `crossings` — Estimated crossings from Conveyor inspection line.
+
+Input `mapping` — Planar calibration for the same camera raster.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `registration` | `"same_frame"` | `same_frame`, `fixed_grid` Require matching spatial frames or explicitly use a saved fixed grid. |
+| `plane_frame` | `"conveyor_belt"` | Name of the physical plane in the mapping, such as conveyor_belt. |
+| `maximum_rms` | `1.0` | Value must be a finite number at least 0. Largest accepted fit RMS in the mapping's physical units. |
+| `qualified_bounds` | `[]` | Leave empty for the image raster. Enter independently verified camera-plane bounds as [left, top, right, bottom] to narrow the domain or include offscreen points. |
+
 ## Detect marked checkerboard (`calibration.marked_checkerboard`)
 
 Calibration / Grid and coordinates

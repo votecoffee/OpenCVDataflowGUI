@@ -741,6 +741,7 @@ def builtin_registry():
     from .conveyor_calibration import CalibrateConveyorMotion
     from .conveyor_crossing import ConveyorLineCrossings
     from .conveyor_projection import ProjectConveyorTracks
+    from .conveyor_workplane import MapConveyorCrossings
     from .coordination import CoordinateInputs, CounterInput
     from .depth import RGBD, DepthFile, DepthSample, FillDepthHoles
     from .depth_components import MeasureDepthComponents
@@ -1560,6 +1561,7 @@ def builtin_registry():
         TrackConveyorParts,
         ProjectConveyorTracks,
         ConveyorLineCrossings,
+        MapConveyorCrossings,
         CalibrateConveyorMotion,
         ConveyorDemo,
         FinalJudgment,

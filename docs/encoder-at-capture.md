@@ -130,3 +130,28 @@ from a projection loses its pending crossing bracket. If the bounded history
 fills, reset the block to start a new count. The
 [downstream crossing replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#report-a-downstream-crossing)
 shows this on one conveyor lane.
+
+## Map arrivals into belt coordinates
+
+Connect **Crossings** to **Map conveyor crossings**
+(`calibration.map_conveyor_crossings`) and connect the belt's planar calibration
+to **Mapping**. Use the calibration for the same camera raster and workplane as
+the tracked points. **Same frame** requires matching spatial metadata.
+**Fixed grid** is an explicit choice for a saved calibration tied to an unchanged
+camera, crop, and rectification. Set **Plane frame** to the physical frame name
+and set **Maximum RMS** in the mapping's units.
+
+By default the qualified area is the source raster, from [0, 0] through
+[width − 1, height − 1]. Set **Qualified bounds** to
+`[left, top, right, bottom]` only for a rectangle whose conversion has been
+independently checked. Fit RMS alone does not establish accuracy beyond measured
+support. The block holds a batch if its area crosses the calibration horizon.
+For an oblique belt view, qualify the track projection in the same camera
+geometry or first rectify to a belt view.
+
+**Mapped** carries the original crossing records plus `point_physical`, with
+the plane frame and units on the batch. Each record retains its pixel point,
+encoder bracket and camera/query tickets. **Report** lists withheld events and
+their reasons. When every event is withheld, only **Report** emits. The
+[belt-coordinate replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#map-a-crossing-to-the-belt-plane)
+includes an offscreen control.

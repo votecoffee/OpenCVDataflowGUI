@@ -151,7 +151,12 @@ class ConveyorLineCrossings(Block):
             "last_crossings": copy.deepcopy(self._last_crossings),
         }
         crossings = (
-            {"model": "conveyor_crossings_v1", "count": len(events), "items": list(events)}
+            {
+                "model": "conveyor_crossings_v1",
+                "image_size": list(self._geometry[0]),
+                "count": len(events),
+                "items": list(events),
+            }
             if events
             else NO_VALUE
         )

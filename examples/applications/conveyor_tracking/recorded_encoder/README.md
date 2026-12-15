@@ -74,3 +74,21 @@ the affected pass and observation.
 [build_motion_teaching.py](build_motion_teaching.py) creates the teaching
 files and the taught-motion variant from a fresh crossing case. See the
 [teaching contract](../../../../docs/encoder-at-capture.md#teach-pixels-per-encoder-count).
+
+## Map a crossing to the belt plane
+
+Open [conveyor_belt_plane_replay.json](conveyor_belt_plane_replay.json) and
+choose **Run All**. Select **Map conveyor crossings** and inspect **Mapped**.
+The generated belt calibration maps the same **[141, 62.5] px** crossing to
+**[60.5, 26.25] mm** in `conveyor_belt`. The record retains the estimated
+encoder count **326**, both encoder query tickets, and the source camera tickets.
+
+The fixture uses a known affine mapping with a declared rectangle that extends
+to X = 150. To see the default guard, clear **Qualified bounds** to `[]`,
+apply the edit and run the project again. **Report** shows
+`outside_qualified_bounds` and **Mapped** emits no ticket. The example's custom
+rectangle represents known synthetic geometry. A real conveyor needs measured
+support for the region where arrivals will be reported.
+
+[build_plane_crossings.py](build_plane_crossings.py) generates the project and
+its small calibration profile from the taught-motion replay.
