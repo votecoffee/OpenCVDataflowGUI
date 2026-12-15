@@ -204,3 +204,16 @@ held-out residual drops from **4 to 1 count**. Change the residual limit to
 
 [build_witness_offset.py](build_witness_offset.py) generates the held-out image
 sequence, both witness files, and the two projects.
+
+## Apply the qualified offset in a graph
+
+Open [conveyor_offset_application_replay.json](conveyor_offset_application_replay.json)
+and choose **Run All**. **Downstream inspection line** reports raw crossings
+at **288** and **326**. **Apply conveyor offset** reads the saved qualification
+and emits arrival estimates at **291** and **329**. Its report shows both
+counts and the fit and holdout IDs. Select `offset_frame_06.png` or
+`offset_frame_12.png` during replay to inspect each result.
+
+This project replays the same held-out images used to qualify the supplied
+offset. [build_arrival_offset_replay.py](build_arrival_offset_replay.py)
+builds the qualification file and project from the two recorded runs.

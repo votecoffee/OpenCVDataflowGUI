@@ -4879,7 +4879,10 @@ reports signed bias and repeatability across the paired readings, including
 an arrival held by the tolerance. The [offset qualification replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#qualify-an-offset-on-a-separate-recording)
 fits a three-count correction on one generated recording and checks it on a
 separately generated recording. The qualification report preserves the fitted
-correction, held-out residuals, and evidence on both sides.
+correction, held-out residuals, and evidence on both sides. The
+[application replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#apply-the-qualified-offset-in-a-graph)
+applies the approved count offset to a matching line and keeps the original
+crossing in each arrival record.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

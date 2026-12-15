@@ -269,3 +269,20 @@ An approved offset is a value to review alongside the two recordings.
 Qualification reads audit files and does not edit a graph. The
 [two-recording example](../examples/applications/conveyor_tracking/recorded_encoder/README.md#qualify-an-offset-on-a-separate-recording)
 includes a stricter residual limit that withholds approval.
+
+## Apply the qualified offset in a graph
+
+Connect **Crossings** from **Conveyor inspection line** to **Apply conveyor
+offset** (`calibration.apply_conveyor_offset`). Set **Path** to the passing
+qualification JSON or connect the report to **Qualification**. The block
+checks the directed line, camera frame, acquisition source, and crossing
+direction against the qualification.
+
+**Arrivals** contains `conveyor_arrivals_v1` records with the original
+`crossing_encoder_count`, the adjusted `arrival_encoder_count`, and the
+source and query tickets. The report provides the fit and holdout provenance
+and lists the original and corrected counts for each track. It records a hold
+if the qualification or crossing context fails the checks. Use the qualified
+encoder scale, speed range, and acquisition setup when applying the offset.
+
+See the [graph replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#apply-the-qualified-offset-in-a-graph).

@@ -2823,6 +2823,20 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | --- | --- | --- |
 | `model` | `{}` | Stored color correction JSON. A wired model takes precedence. |
 
+## Apply conveyor offset (`calibration.apply_conveyor_offset`)
+
+Calibration / Grid and coordinates
+
+Inputs: `crossings` (data), `qualification` (data, optional).
+
+Input `crossings` — Original arrivals from Conveyor inspection line.
+
+Input `qualification` — Passing report from qualify-conveyor-offset.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Project-relative qualification JSON file. Leave empty for the input. |
+
 ## Assemble timed hand–eye observations (`calibration.assemble_hand_eye_motion`)
 
 Calibration / Robot coordinates

@@ -1,0 +1,110 @@
+{
+  "model": "conveyor_offset_qualification_v1",
+  "passed": true,
+  "candidate_offset_counts": 3,
+  "approved_offset_counts": 3,
+  "maximum_residual_counts": 1,
+  "minimum_pairs": 2,
+  "direction": "positive_to_negative",
+  "line": [
+    [
+      105,
+      15
+    ],
+    [
+      105,
+      82
+    ]
+  ],
+  "spatial": {
+    "root_id": "frames:image",
+    "root_size": [
+      140,
+      90
+    ],
+    "image_size": [
+      140,
+      90
+    ],
+    "to_root": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "fit": {
+    "run_id": "generated_offset_fit",
+    "witness_sha256": "fa3492204b0572b84f17b1e4b565dd2d0d89ae3019f2782c53becfbf717c45a3",
+    "project_revision": "1b27ba3a571f4c9fb2a2110fd0ab0214df7f5562db390d4c8943b8bd23a9aded",
+    "witness_count": 2,
+    "measurement_count": 2,
+    "max_absolute_error_counts": 3,
+    "max_absolute_residual_counts": 0,
+    "pairs": [
+      {
+        "witness_id": "lower_latch",
+        "capture": [
+          "frames",
+          "string",
+          "frame_06.png"
+        ],
+        "error_counts": 3,
+        "residual_counts": 0
+      },
+      {
+        "witness_id": "upper_latch",
+        "capture": [
+          "frames",
+          "string",
+          "frame_13.png"
+        ],
+        "error_counts": 3,
+        "residual_counts": 0
+      }
+    ]
+  },
+  "holdout": {
+    "run_id": "generated_offset_holdout",
+    "witness_sha256": "3a73cc693fa13be93669a1bd476ed63d3a217cf8b8d0f6e21c82baa992f3b021",
+    "project_revision": "1ce85393168b6e759eda48ae21820f68ebd74121219f0e61dc852f3f21c27d81",
+    "witness_count": 2,
+    "measurement_count": 2,
+    "max_absolute_error_counts": 4,
+    "max_absolute_residual_counts": 1,
+    "pairs": [
+      {
+        "witness_id": "lower_latch",
+        "capture": [
+          "frames",
+          "string",
+          "offset_frame_06.png"
+        ],
+        "error_counts": 4,
+        "residual_counts": 1
+      },
+      {
+        "witness_id": "upper_latch",
+        "capture": [
+          "frames",
+          "string",
+          "offset_frame_12.png"
+        ],
+        "error_counts": 3,
+        "residual_counts": 0
+      }
+    ]
+  },
+  "reasons": []
+}
