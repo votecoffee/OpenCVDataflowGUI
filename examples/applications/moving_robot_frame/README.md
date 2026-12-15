@@ -37,6 +37,9 @@ directly, holds across oversized brackets, and withholds poses outside the
 track or with mismatched clock labels. Wire `accepted_capture` and `pose`
 together into downstream measurement.
 
+The [calibrated timing replay](../hand_eye_timing/README.md) wires an approved
+correction into this same measurement workflow.
+
 The fixture uses a declared common acquisition clock and a supplied offset.
 The synthetic replay verifies association and reconstruction. Physical
 latency, exposure timing and accuracy require separate measurements.

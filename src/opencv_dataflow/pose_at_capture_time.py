@@ -74,6 +74,7 @@ class PoseAtCaptureTime(Block):
     inputs = (
         Port("capture", "any"),
         Port("trajectory", "data", required=False, required_when_connected=True),
+        Port("correction", "data", required=False, required_when_connected=True),
     )
     outputs = (
         Port("pose", "data", required=False, visual_type="pose"),
@@ -98,12 +99,13 @@ class PoseAtCaptureTime(Block):
     }
     parameter_help = {
         "trajectory": "Saved pose_track_v1 record to use when the trajectory port is unwired.",
-        "offset_ms": "Add this offset to capture time before querying the pose samples.",
+        "offset_ms": "Offset added to capture time when the correction port is unwired.",
         "maximum_gap_ms": "Inclusive limit on the full bracket. Zero accepts exact timestamps.",
     }
     input_help = {
         "capture": "Recorded RGB-D image/depth, or data with clock and integer timestamp_ns.",
         "trajectory": "Optional pose_track_v1 on the same declared clock as the capture.",
+        "correction": "Optional approved pose_time_correction_v1 from hand–eye timing.",
     }
     output_help = {
         "pose": "Interpolated rigid transform. Withheld when timing evidence is insufficient.",
@@ -131,14 +133,34 @@ class PoseAtCaptureTime(Block):
             return _hold(
                 report, "pose_timestamp_missing", "Capture lacks a clock and integer timestamp"
             )
-        query = timestamp + round(p["offset_ms"] * _NS_PER_MS)
-        report.update(
-            capture_clock=capture_clock, capture_timestamp_ns=timestamp, query_timestamp_ns=query
-        )
+        report.update(capture_clock=capture_clock, capture_timestamp_ns=timestamp)
         if capture_clock != clock:
             return _hold(
                 report, "pose_clock_mismatch", "Capture and pose samples declare different clocks"
             )
+        offset = p["offset_ms"]
+        if "correction" in inputs:
+            correction = inputs["correction"]
+            if (
+                not isinstance(correction, dict)
+                or correction.get("model") != "pose_time_correction_v1"
+                or not _label(correction.get("clock"))
+                or not _label(correction.get("run_id"))
+                or type(correction.get("offset_ms")) not in (int, float)
+            ):
+                raise ValidationError("Supply an approved pose_time_correction_v1", "correction")
+            offset = self.parameter_ranges["offset_ms"].check(
+                correction.get("offset_ms"), "Timing correction", "correction"
+            )
+            report["correction_run_id"] = correction["run_id"]
+            if correction["clock"] != clock:
+                return _hold(
+                    report,
+                    "pose_correction_clock_mismatch",
+                    "Timing correction belongs to a different declared clock",
+                )
+        query = timestamp + round(offset * _NS_PER_MS)
+        report.update(query_timestamp_ns=query, offset_ms=offset)
         index = bisect_left(stamps, query)
         if index < len(stamps) and stamps[index] == query:
             matrix, before, after, fraction = poses[index], query, query, 0.0

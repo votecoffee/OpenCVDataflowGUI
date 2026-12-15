@@ -108,3 +108,31 @@ def test_wired_track_must_have_ordered_rigid_samples():
     )
     assert result is None
     assert "must increase" in block.error
+
+
+@pytest.mark.parametrize("clock", ["depth_clock", "other_clock"])
+def test_fitted_offset_overrides_manual_setting_only_for_same_clock(clock):
+    block = tool(offset_ms=500)
+    result = block.execute(
+        {
+            "capture": {"clock": "depth_clock", "timestamp_ns": EPOCH},
+            "correction": {
+                "model": "pose_time_correction_v1",
+                "clock": clock,
+                "run_id": "fit",
+                "offset_ms": 10,
+            },
+        }
+    )
+    assert result is not None, block.error
+    report = result.outputs["report"]
+    assert report["correction_run_id"] == "fit"
+    if clock == "depth_clock":
+        assert result.passed
+        assert report["query_timestamp_ns"] == EPOCH + 10_000_000
+        assert report["fraction"] == 0.5
+    else:
+        assert not result.passed
+        assert report["status"] == "pose_correction_clock_mismatch"
+        assert result.outputs["pose"] is NO_VALUE
+        assert result.outputs["accepted_capture"] is NO_VALUE

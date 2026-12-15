@@ -117,6 +117,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | [Depth-assisted bin picking](applications/depth_bin_pick/README.md) | Replay a real RGB-D tote and compare available contacts, an obstructed target and no target. |
 | [Curved-bead inspection](applications/curved_bead_inspection/README.md) | Measure bead widths and grouped defects in millimeters, with a six-image validation set. |
 | [Data Matrix reading](applications/datamatrix_reading/README.md) | Read the bundled synthetic Data Matrix and verify the decoded text. |
+| [Calibrated hand–eye timing replay](applications/hand_eye_timing/README.md) | Fit a capture offset from wrist motion and apply the approved correction to RGB-D replay. |
 | [Moving robot-frame measurement](applications/moving_robot_frame/README.md) | Compare corrected capture times and stale-pose errors, with a hold on missing pose coverage. |
 | [Robot-frame landmark measurement](applications/robot_frame_measurement/README.md) | Backproject depth and check measured XYZ in the robot base frame. |
 | [PCB material color inspection](applications/pcb_color_inspection/README.md) | Compare several taught Lab zones with separate color and coverage verdicts on VisA PCB photographs. |

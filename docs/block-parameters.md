@@ -3164,6 +3164,31 @@ Inputs: `gripper_poses` (any, optional), `target_poses` (any, optional).
 | `max_translation_rms_mm` | `2.0` | Value must be a finite number at least 0. Maximum RMS spread of target positions in base. Zero skips it. |
 | `max_rotation_rms_degrees` | `1.0` | Value must be a finite number between 0 and 180. Maximum RMS spread of target orientations. Zero skips it. |
 
+## Calibrate hand–eye timing from motion (`calibration.hand_eye_time_offset`)
+
+Calibration / Robot coordinates
+
+Inputs: `motion` (data, optional).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Optional project-relative hand_eye_motion_v1 JSON file instead of a motion input. |
+| `arrangement` | `"fixed_camera"` | `fixed_camera`, `robot_mounted_camera` |
+| `gripper_frame` | `"tool0"` |  |
+| `base_frame` | `"base_link"` |  |
+| `target_frame` | `"charuco_board"` |  |
+| `camera_frame` | `"camera_optical_frame"` |  |
+| `min_offset_ms` | `-80.0` | Value must be a finite number between -1000 and 1000. Robot lookup time = camera header stamp + estimated offset. |
+| `max_offset_ms` | `80.0` | Value must be a finite number between -1000 and 1000. |
+| `max_robot_gap_ms` | `25.0` | Value must be a finite number between 0.1 and 1000. Largest robot feedback gap permitted across any search interval. |
+| `grid_samples` | `17` | Value must be a whole number between 7 and 33. |
+| `minimum_unused_views` | `3` | Value must be a whole number between 1 and 64. |
+| `min_profile_separation_mm` | `0.05` | Value must be a finite number between 0.001 and 100. Minimum training cost rise away from the best offset. |
+| `rotation_weight_mm` | `100.0` | Value must be a finite number between 1 and 1000. |
+| `maximum_evaluations` | `100` | Value must be a whole number between 10 and 300. |
+| `max_translation_rms_mm` | `2.0` | Value must be a finite number between 0.001 and 100. |
+| `max_rotation_rms_degrees` | `1.0` | Value must be a finite number between 0.001 and 30. |
+
 ## Inspect planar point spacing (`calibration.inspect_planar_distance`)
 
 Calibration / Grid and coordinates
@@ -3339,16 +3364,18 @@ Inputs: `mapping` (data), `points` (data, optional).
 
 Calibration / Robot coordinates
 
-Inputs: `capture` (any), `trajectory` (data, optional).
+Inputs: `capture` (any), `trajectory` (data, optional), `correction` (data, optional).
 
 Input `capture` — Recorded RGB-D image/depth, or data with clock and integer timestamp_ns.
 
 Input `trajectory` — Optional pose_track_v1 on the same declared clock as the capture.
 
+Input `correction` — Optional approved pose_time_correction_v1 from hand–eye timing.
+
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `trajectory` | `{"model": "pose_track_v1", "clock": "capture_clock", "source_frame": "flange", "target_frame": "robot_base", "units": "mm", "samples": [{"timestamp_ns": 0, "source_to_target": [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}]}` | Saved pose_track_v1 record to use when the trajectory port is unwired. |
-| `offset_ms` | `0.0` | Value must be a finite number between -10000 and 10000. Add this offset to capture time before querying the pose samples. |
+| `offset_ms` | `0.0` | Value must be a finite number between -10000 and 10000. Offset added to capture time when the correction port is unwired. |
 | `maximum_gap_ms` | `50.0` | Value must be a finite number between 0 and 60000. Inclusive limit on the full bracket. Zero accepts exact timestamps. |
 
 ## Rectify workplane (`calibration.rectify_workplane`)

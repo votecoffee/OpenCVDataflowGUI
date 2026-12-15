@@ -96,6 +96,7 @@ appear in the catalog before their packages are loaded.
 | ROS, MQTT, PLC and robot connection status | [Connection health monitors](connection-health.md) |
 | Judgments, reasons and ticket histories | [Ticket results](ticket-results.md) |
 | 3D/depth/point clouds | [3D vision](vision-3d.md) |
+| Camera-to-robot timing | [Hand-eye timing from recorded motion](hand-eye-motion-timing.md) |
 | ML/DNN and optional dependencies | [ML](ml.md) |
 | Native ALIKED/LightGlue ONNX, scores and CPU qualification | [Native matching](native-lightglue.md) |
 | Native image-embedding galleries, stable IDs and checked persistence | [Native retrieval](native-embedding-index.md) |

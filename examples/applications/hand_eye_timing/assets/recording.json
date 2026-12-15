@@ -1,0 +1,35 @@
+{
+  "format": "opencv_dataflow_rgbd_v1",
+  "clock": "synthetic_acquisition",
+  "color_frame": "camera_optical",
+  "depth_frame": "camera_optical",
+  "depth_m_per_sample": 0.001,
+  "color": [
+    {
+      "timestamp_ns": 1760000000005000017,
+      "path": "color_1.png"
+    },
+    {
+      "timestamp_ns": 1760000000025000017,
+      "path": "color_2.png"
+    },
+    {
+      "timestamp_ns": 1760000000055000017,
+      "path": "color_3.png"
+    }
+  ],
+  "depth": [
+    {
+      "timestamp_ns": 1760000000005000017,
+      "path": "depth_1.png"
+    },
+    {
+      "timestamp_ns": 1760000000025000017,
+      "path": "depth_2.png"
+    },
+    {
+      "timestamp_ns": 1760000000055000017,
+      "path": "depth_3.png"
+    }
+  ]
+}

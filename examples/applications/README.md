@@ -11,6 +11,7 @@ its source/license and any setup requirements.
 | Depth-assisted bin picking | [Real WISDOM RGB-D tote](depth_bin_pick/README.md). |
 | PCB presence/outline | [VisA photographs](pcb_outline/README.md). |
 | Photographic color comparison | [Lab matching](lab_color_match/README.md) and [palette classification](lab_color_classification/README.md) on a real VisA PCB. |
+| Calibrated hand–eye timing replay | [Fit and apply a capture correction](hand_eye_timing/README.md) with held-out closure checks. |
 | Moving robot-frame measurement | [Timing and landmark replay](moving_robot_frame/README.md) with known clock offset and a pose-gap hold. |
 | Robot-frame landmark measurement | [Depth-to-base inspection](robot_frame_measurement/README.md) with nominal, displaced, and missing-depth controls. |
 | PCB material color inspection | [VisA PCB zone checks](pcb_color_inspection/README.md) with separate color mismatch and coverage controls. |

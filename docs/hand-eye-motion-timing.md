@@ -1,0 +1,85 @@
+# Hand-eye timing from recorded motion
+
+**Calibrate hand–eye timing from motion** (`calibration.hand_eye_time_offset`)
+fits one constant timestamp correction alongside the camera and target mounts.
+It works with a fixed camera watching a target on the gripper, or a camera on
+the gripper watching a stationary target. Feed target poses from a calibrated
+camera and time-stamped robot feedback from one run. The block runs offline.
+
+For settled fixed-camera captures with known synchronization, use the
+[fixed-camera robot-world project](<../examples/opencv tools/robot_world/README.md>).
+That project fits the target-to-tool and camera-to-base transforms and checks
+them on independent poses. Settled captures have little information about a time
+offset. Use varying speeds and rotation about multiple axes for a timing fit.
+
+## Record the inputs
+
+The timing block accepts a `hand_eye_motion_v1` JSON file in **Path** or the
+same object on **Motion**. These are the required fields:
+
+| Field | Value |
+| --- | --- |
+| `schema` | `hand_eye_motion_v1` |
+| `run_id`, `clock_domain` | Nonempty names for one acquisition run and its declared timeline |
+| `robot_track` | Ordered list of `{stamp_ns, run_id, pose}` from measured or simulated feedback |
+| `observations` | Ordered list of `{id, role, stamp_ns, run_id, pose}` from target detection and PnP |
+
+Every pose is a `pose_3d_v1` record with named frames, `units: "m"` and a
+4×4 `source_to_target` matrix. Robot feedback must be gripper-to-base. Image
+observations must be target-to-camera in the matching optical frame. Preserve
+the original integer nanosecond header stamps and use one run from start to
+finish. Translate clock epochs upstream if needed. All lookup times across the
+configured offset range must have bracketing feedback within **Max robot gap ms**.
+Keep enough feedback before the first view and after the last view.
+
+Assign each image a unique ID and role `train` or `held_out` before fitting.
+Use 4–64 training views and at least three held-out views by default. Prefer a
+different motion segment for the held-out views. Keep the camera and target mounts
+rigid. Use calibrated camera intrinsics at the recorded image size and a metric
+board definition. For rolling shutter or long exposures, record shutter behavior
+and exposure timing independently.
+
+## Fit and read the decision
+
+The sign convention is **robot query time = image header time + offset**.
+An image stamp 35 ms earlier than the matching robot pose needs a +35 ms correction.
+The block searches the configured interval, recomputing the spatial fit on the
+training pairs at each candidate offset. It interpolates reported positions
+linearly and rotations with SciPy spherical interpolation. A bounded local
+search refines the best interior solution. The training cost must rise away
+from that solution by the configured profile separation.
+
+Open the [calibrated timing replay](../examples/applications/hand_eye_timing/README.md)
+for a synthetic +5 ms fit connected to an independent RGB-D sequence. Wire the
+approved `correction` to **Pose at capture time** to use it in recorded
+measurement. It carries `model: pose_time_correction_v1`, the declared
+`clock`, the calibration `run_id`, and `offset_ms`. Use a correction derived
+for the same acquisition timing path. A clock-label match checks the
+declaration. The held-out decision controls whether a correction is emitted.
+
+The report retains the training cost profile, sample IDs, original image stamps,
+corrected lookup stamps, and closure errors. Training and held-out RMS thresholds
+gate emission of the offset and both transforms. For the fixed-camera case,
+`mount_to_gripper` is target-to-tool and `station_to_base` is camera-to-base.
+For the wrist-camera case they are camera-to-tool and target-to-base, respectively.
+
+The offset is an estimate of effective alignment over the recorded interval.
+Its model uses one constant correction. Clock drift, rolling shutter and
+transport variation require separate measurement. A boundary or ambiguous
+result calls for a better-excited motion segment or a justified search interval.
+
+## Qualify against a physical reference
+
+Keep an independent surveyed target pose or metrology points in the robot base
+frame. Establish frame direction, length units and reference uncertainty before
+collecting data. Log camera exposure stamps, encoder-backed robot feedback,
+intrinsics and target identifications with an immutable run identity. Fit on a
+training motion, then report the fixed solution's errors against separate
+positions and a separate moving sequence at the intended speed. Record repeat runs
+with an independent trigger or pulse measurement to assess timing stability.
+Choose application tolerances from the required task accuracy and reference
+uncertainty. The recorded simulation tests establish software behavior.
+
+Background on joint temporal and spatial calibration is available in the
+[Furgale, Rehder and Siegwart paper](https://www.research-collection.ethz.ch/items/487b06bb-dcbe-411d-ab46-8580147273ac).
+The interpolation convention follows the [SciPy Slerp reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Slerp.html).
