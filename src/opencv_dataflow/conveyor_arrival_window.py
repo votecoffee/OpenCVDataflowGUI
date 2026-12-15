@@ -116,15 +116,18 @@ class ConveyorArrivalWindow(Block):
         self._report_source = other._report_source
         self._missing_queries = other._missing_queries
 
+    def _pending_arrivals(self):
+        return [
+            {"track_id": row["track_id"], "arrival_encoder_count": row["arrival_encoder_count"]}
+            for row in self._pending.values()
+        ]
+
     def _result(self, status, *, due=(), missed=(), reason=None):
         report = {
             "model": "conveyor_arrival_window_report_v1",
             "status": status,
             "encoder_count": self._encoder,
-            "pending": [
-                {"track_id": row["track_id"], "arrival_encoder_count": row["arrival_encoder_count"]}
-                for row in self._pending.values()
-            ],
+            "pending": self._pending_arrivals(),
             "due": [row["track_id"] for row in due],
             "missed": list(missed),
             "due_total": self._due_total,
@@ -198,14 +201,17 @@ class ConveyorArrivalWindow(Block):
     def process(self, inputs):
         if not inputs.get("reset"):
             return self._process_inputs(inputs)
+        discarded = self._pending_arrivals()
         reset = {
             "previous_hold_reason": self._fault,
             "previous_encoder_count": self._encoder,
-            "discarded_pending_arrivals": len(self._pending),
+            "discarded_pending_arrivals": len(discarded),
         }
         self.reset_runtime()
         result = self._process_inputs(inputs)
-        result.outputs["report"]["reset"] = reset
+        result.outputs["report"]["reset"] = (
+            {**reset, "discarded_arrivals": discarded} if discarded else reset
+        )
         result.event_data["reset"] = reset
         return result
 

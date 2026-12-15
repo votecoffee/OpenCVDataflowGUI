@@ -87,7 +87,11 @@ def test_missing_encoder_hold_counts_consecutive_reports_and_requires_reset():
         "previous_encoder_count": 21,
         "discarded_pending_arrivals": 1,
     }
-    assert reset.outputs["report"]["reset"] == reset.event_data["reset"] == replay_reset
+    assert reset.event_data["reset"] == replay_reset
+    assert reset.outputs["report"]["reset"] == {
+        **replay_reset,
+        "discarded_arrivals": [{"track_id": "old", "arrival_encoder_count": 25}],
+    }
 
     next_query = query(clock, 26)
     due = block.execute(
@@ -491,3 +495,47 @@ def test_saved_encoder_recovery_records_acknowledgment_and_resumes_arrival():
     ]
     assert result["witnesses"][0]["hold_reason"] == "missing_encoder_query_limit"
     assert result["witnesses"][1]["query_count"] == 329
+
+
+@pytest.mark.parametrize("change", [None, "previous_pending", "legacy_count"])
+def test_saved_reset_accounts_for_discarded_pending_arrival(change):
+    with ProjectSession.open(CASE / "conveyor_encoder_reset_discard_replay.json") as session:
+        receipt = session.run(all_images=True)
+    assert receipt["complete"] and receipt["stop_reason"] == "sources_exhausted"
+    reset_report = next(
+        block["outputs"]["report"]
+        for block in receipt["runs"][23]["blocks"]
+        if block["id"] == "guarded_window"
+    )
+    [discarded] = reset_report["reset"]["discarded_arrivals"]
+    assert discarded["arrival_encoder_count"] == 295
+    if change == "previous_pending":
+        previous = next(
+            block["outputs"]["report"]
+            for block in receipt["runs"][22]["blocks"]
+            if block["id"] == "guarded_window"
+        )
+        previous["pending"] = []
+    elif change == "legacy_count":
+        reset_report["reset"].pop("discarded_arrivals")
+
+    witness = json.loads((CASE / "assets/arrival_lead_holdout_witnesses.json").read_bytes())
+    audit = audit_conveyor_witnesses(
+        receipt,
+        witness,
+        "arrival_witness",
+        offset_id="arrival_offset",
+        window_id="guarded_window",
+        maximum_trigger_error_counts=1,
+    )
+    assert audit["prediction_passed"] and not audit["passed"]
+    window = audit["window"]
+    first, second = window["witnesses"]
+    assert first["track_id"] == discarded["track_id"]
+    assert second["status"] == "verified" and second["query_count"] == 329
+    if change is None:
+        assert first["status"] == "discarded_on_reset" and first["cycle"] == 24
+    else:
+        assert first["status"] == "missing_window_event"
+    mismatch = {"cycle": 24, "code": "reset_pending_mismatch"}
+    assert (mismatch in window["issues"]) == (change == "previous_pending")

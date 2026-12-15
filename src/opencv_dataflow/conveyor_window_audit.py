@@ -56,7 +56,19 @@ def _window_events(cycles, block_id):
         if report.get("model") != "conveyor_arrival_window_report_v1":
             raise ValueError(f"Invalid arrival window report on cycle {cycle}")
         if "reset" in report:
-            resets.append({**report["reset"], "cycle": cycle})
+            reset = report["reset"]
+            resets.append({**reset, "cycle": cycle})
+            if "discarded_arrivals" in reset:
+                discarded = reset["discarded_arrivals"]
+                count = reset.get("discarded_pending_arrivals")
+                if not isinstance(discarded, list) or type(count) is not int:
+                    raise ValueError(f"Invalid discarded arrivals on cycle {cycle}")
+                keys = {_event_key(row) for row in discarded}
+                if len(keys) != len(discarded) or len(keys) != count or keys != pending:
+                    issues.append({"cycle": cycle, "code": "reset_pending_mismatch"})
+                else:
+                    for row in discarded:
+                        terminal[_event_key(row)].append((cycle, "discarded_on_reset", row))
         if report.get("status") == "held":
             issues.append({"cycle": cycle, "code": "window_held", "reason": report.get("reason")})
         pending = {_event_key(row) for row in report["pending"]}
@@ -141,7 +153,7 @@ def audit_window_events(cycles, witnesses, block_id, max_error, *, complete, que
                 trigger_error_counts=error,
                 status="verified" if abs(error) <= max_error else "trigger_error_exceeded",
             )
-        else:
+        elif status in ("window_skipped", "received_late"):
             result["observed_encoder_count"] = row["observed_encoder_count"]
     unpaired = [
         {"track_id": track, "arrival_count": count, "cycle": cycle, "status": status}

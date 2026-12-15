@@ -427,3 +427,10 @@ verified estimate arrives while the monitor is held and has no terminal
 event, the audit marks that witness `window_held`. The
 [recovery replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#replay-an-explicit-reset-after-an-encoder-hold)
 uses a single recorded acknowledgment and shows a later arrival passing.
+
+When Reset clears a nonempty queue, the report lists each discarded track
+and its corrected arrival count in `reset.discarded_arrivals`. The audit
+reconciles those identities with the preceding fresh pending list and records
+a matching witness as `discarded_on_reset`. A discrepancy produces
+`reset_pending_mismatch`. See the
+[queued-arrival reset replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#trace-a-queued-arrival-discarded-by-reset).

@@ -4918,6 +4918,9 @@ settings on the complete recording emit both arrivals.
 The [recovery replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#replay-an-explicit-reset-after-an-encoder-hold)
 records an explicit reset at cycle 24, keeps the earlier hold visible in the
 audit, and verifies the next due arrival.
+A [queued-arrival reset control](../examples/applications/conveyor_tracking/recorded_encoder/README.md#trace-a-queued-arrival-discarded-by-reset)
+identifies the pending track discarded at reset and verifies the later
+arrival.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

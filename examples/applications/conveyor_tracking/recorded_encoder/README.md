@@ -445,3 +445,22 @@ Run the commands separately. The audit records the first arrival as
 `window_held`, the reset in `window.resets`, and the subsequent event as
 verified. [build_encoder_query_recovery_replay.py](build_encoder_query_recovery_replay.py)
 builds the control from the encoder query hold project.
+
+## Trace a queued arrival discarded by Reset
+
+Open [Conveyor reset discards a queued arrival](conveyor_encoder_reset_discard_replay.json)
+and choose **Run All**. Both windows open at the corrected arrival count.
+Cycle 20 reads **294** and queues the first estimate for **295**. The query
+log omits cycle 21. On cycle 24, the reset report names the queued track and
+its arrival count. The guarded window emits the second arrival at **329**.
+
+```text
+opencv-dataflow-api run conveyor_encoder_reset_discard_replay.json --all-images --report reset-discard-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses reset-discard-run.json --witnesses assets/arrival_lead_holdout_witnesses.json --block arrival_witness --offset arrival_offset --qualification assets/conveyor_arrival_qualification.json --window guarded_window --maximum-trigger-error-counts 1
+```
+
+Run the commands separately. The window audit classifies the first arrival
+as `discarded_on_reset` and verifies the second. Use `--window earlier_window`
+to audit the observe-only branch, which reports the first arrival as
+`window_skipped`. [build_reset_discard_replay.py](build_reset_discard_replay.py)
+builds this project from the recovery replay.
