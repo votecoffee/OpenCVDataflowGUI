@@ -4843,6 +4843,9 @@ feeds measured PnP poses into this fit by capture ticket and checks the recovere
 The [timing transfer](../examples/applications/charuco_timing/README.md#reuse-the-correction-in-a-separate-inspection)
 publishes the approved offset with its held-out summary and checks the pinned
 file in a separate RGB-D replay.
+The [fixed timing verification](../examples/applications/charuco_timing/README.md#verify-fixed-timing-against-new-motion)
+checks new motion with both poses and the offset held fixed. A growing clock
+delay fails closure, and a stationary recording holds for insufficient motion.
 Physical timing and accuracy remain open.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

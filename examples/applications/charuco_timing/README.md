@@ -46,6 +46,26 @@ the pinned correction by running the export graph. The measurement assets
 come from the original synthetic [moving RGB-D replay](../moving_robot_frame/README.md)
 with the timestamps shifted to the +35 ms case.
 
+## Verify fixed timing against new motion
+
+Open [verify_fixed_timing.json](verify_fixed_timing.json) and choose **Run All**.
+The image calibration supplies its approved offset and both fitted transforms
+to three separate synthetic recordings. Each verification checks 14 new
+target poses with that same correction and those same transforms.
+
+| Verification block | Expected result |
+| --- | --- |
+| **Independent motion** | Maximum translation error is about 0.87 mm. The correction is emitted. |
+| **Clock delay changes** | An additional header delay grows from 0 to 12 ms. Maximum translation error reaches about 6.40 mm and the correction is withheld. |
+| **Stationary check** | Closure stays within tolerance. The time probe measures zero pose response and the correction is withheld. |
+
+Open **Fixed timing closure** to see the translation and rotation errors as
+fractions of their limits, ordered by capture. The report gives the original and
+corrected timestamps, individual errors and motion response in both probe
+directions. The verification recordings use analytically generated board poses.
+[build_verification.py](build_verification.py) regenerates the graph and those
+recordings in a fresh ChArUco case.
+
 ## Missing-board control
 
 For a missing-board control, copy the whole case folder and replace one PNG

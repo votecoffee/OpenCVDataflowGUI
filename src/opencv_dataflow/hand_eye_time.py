@@ -18,6 +18,43 @@ from .projection import profile_plot
 from .result_graphics import ACCEPTED, REJECTED, review_label
 from .robot_world import ARRANGEMENTS, closure, fit_joint, split_report
 
+TIMING_FRAMES = {
+    "gripper_frame": "tool0",
+    "base_frame": "base_link",
+    "target_frame": "charuco_board",
+    "camera_frame": "camera_optical_frame",
+}
+
+
+def motion_frames(parameters):
+    frames = tuple(parameters[key] for key in TIMING_FRAMES)
+    if (
+        any(not isinstance(frame, str) or not frame.strip() for frame in frames)
+        or len(set(frames)) != 4
+    ):
+        raise ValidationError("Use four distinct named frames")
+    return frames
+
+
+def read_motion(block, inputs):
+    data = inputs.get("motion")
+    if block.parameters["path"]:
+        if data is not None:
+            raise ValidationError("Supply one motion input or one observations file")
+        path = Path(block.parameters["path"])
+        if not path.is_absolute():
+            if block.project_dir is None:
+                raise ValidationError("Save the project before using a relative motion path")
+            path = block.project_dir / path
+        with path.open("rb") as stream:
+            raw = stream.read(8 * 1024 * 1024 + 1)
+        if len(raw) > 8 * 1024 * 1024:
+            raise ValidationError("Motion observations file exceeds 8 MiB")
+        data = json.loads(raw)
+    if not isinstance(data, dict) or data.get("schema") != "hand_eye_motion_v1":
+        raise ValidationError("Expected a hand_eye_motion_v1 observation set")
+    return data
+
 
 @dataclass(frozen=True)
 class _TimingSearch:
@@ -72,7 +109,7 @@ def _stamps(records, label):
     return stamps
 
 
-def _prepare(data, frames, bounds, max_gap_ms):
+def _prepare(data, frames, bounds, max_gap_ms, *, verification=False):
     if not isinstance(data, dict) or data.get("schema") != "hand_eye_motion_v1":
         raise ValidationError("Expected a hand_eye_motion_v1 observation set")
     for key in ("run_id", "clock_domain"):
@@ -93,7 +130,10 @@ def _prepare(data, frames, bounds, max_gap_ms):
     if any(role not in ("train", "held_out") for role in roles):
         raise ValidationError("Assign every view to train or held_out")
     train = np.asarray([role == "train" for role in roles])
-    if not 4 <= train.sum() <= 64 or not 1 <= (~train).sum() <= 64:
+    if verification:
+        if train.any():
+            raise ValidationError("Mark every independent verification view as held_out")
+    elif not 4 <= train.sum() <= 64 or not 1 <= (~train).sum() <= 64:
         raise ValidationError("Require 4–64 training and 1–64 held-out views")
     gripper, base, target, camera = frames
     robots = _transforms([row.get("pose") for row in track], gripper, base, "m")
@@ -229,10 +269,7 @@ class HandEyeTimeCalibration(Block):
     defaults = dict(
         path="",
         arrangement="fixed_camera",
-        gripper_frame="tool0",
-        base_frame="base_link",
-        target_frame="charuco_board",
-        camera_frame="camera_optical_frame",
+        **TIMING_FRAMES,
         min_offset_ms=-80.0,
         max_offset_ms=80.0,
         max_robot_gap_ms=25.0,
@@ -278,12 +315,7 @@ class HandEyeTimeCalibration(Block):
             raise ValidationError("Enter a JSON path or leave it empty", "path")
         if not p["min_offset_ms"] < p["max_offset_ms"]:
             raise ValidationError("Offset search minimum must precede the maximum")
-        frames = [p[f"{name}_frame"] for name in ("gripper", "base", "target", "camera")]
-        if (
-            any(not isinstance(frame, str) or not frame.strip() for frame in frames)
-            or len(set(frames)) != 4
-        ):
-            raise ValidationError("Use four distinct named frames")
+        motion_frames(p)
 
     def _result(self, search, report, failures, message, **approved):
         outputs = dict.fromkeys((port.name for port in self.outputs), NO_VALUE)
@@ -296,21 +328,8 @@ class HandEyeTimeCalibration(Block):
 
     def process(self, inputs):
         p = self.parameters
-        data = inputs.get("motion")
-        if p["path"]:
-            if data is not None:
-                raise ValidationError("Supply one motion input or one observations file")
-            path = Path(p["path"])
-            if not path.is_absolute():
-                if self.project_dir is None:
-                    raise ValidationError("Save the project before using a relative motion path")
-                path = self.project_dir / path
-            with path.open("rb") as stream:
-                raw = stream.read(8 * 1024 * 1024 + 1)
-            if len(raw) > 8 * 1024 * 1024:
-                raise ValidationError("Motion observations file exceeds 8 MiB")
-            data = json.loads(raw)
-        frames = tuple(p[f"{name}_frame"] for name in ("gripper", "base", "target", "camera"))
+        data = read_motion(self, inputs)
+        frames = motion_frames(p)
         interpolate, times, boards, train = _prepare(
             data, frames, (p["min_offset_ms"], p["max_offset_ms"]), p["max_robot_gap_ms"]
         )

@@ -112,6 +112,30 @@ the same declared clock. The label and digest check the selected input.
 Requalify the offset if the acquisition timing path changes. See
 [the two-project replay](../examples/applications/charuco_timing/README.md#reuse-the-correction-in-a-separate-inspection).
 
+## Verify the fixed correction on a new motion recording
+
+Use **Verify hand–eye timing on new motion** (`calibration.verify_hand_eye_timing`)
+to apply the approved **Correction** and its fixed **Mount to gripper** and
+**Station to base** poses to a separate recording. Set the arrangement and
+frame names to match the calibration. Provide 5–128 target observations in the
+same `hand_eye_motion_v1` format and mark every view `held_out`. Use a new
+`run_id` and the same declared clock. The tool holds the offset and poses fixed
+while checking the configured translation and rotation limits for every view.
+
+**Probe ms** samples robot feedback before and after each corrected timestamp.
+The report gives the weighted RMS change in the moving pose in each direction,
+including the rotational displacement at **Rotation weight mm**. Both sides
+must meet **Min pose response mm**. Use enough feedback to bracket the full
+probe within **Max robot gap ms**. If motion is insufficient or the fixed
+calibration fails closure, the report remains available and the correction is
+withheld. A passing check emits the supplied correction.
+
+The [fixed timing verification example](../examples/applications/charuco_timing/README.md#verify-fixed-timing-against-new-motion)
+compares a matching recording, a growing clock delay and a stationary
+recording. Its per-capture chart shows which views exceed the closure limits.
+Closure checks the combination of timing, geometry and target detection.
+Independent measurements are needed to isolate the cause of a failure.
+
 ## Qualify against a physical reference
 
 Keep an independent surveyed target pose or metrology points in the robot base

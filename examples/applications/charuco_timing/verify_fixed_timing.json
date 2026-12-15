@@ -1,0 +1,530 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "captures",
+      "type": "input.file",
+      "name": "Image file",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/frame_00.png",
+          "assets/frame_01.png",
+          "assets/frame_02.png",
+          "assets/frame_03.png",
+          "assets/frame_04.png",
+          "assets/frame_05.png",
+          "assets/frame_06.png",
+          "assets/frame_07.png",
+          "assets/frame_08.png",
+          "assets/frame_09.png",
+          "assets/frame_10.png",
+          "assets/frame_11.png",
+          "assets/frame_12.png",
+          "assets/frame_13.png",
+          "assets/frame_14.png",
+          "assets/frame_15.png",
+          "assets/frame_16.png",
+          "assets/frame_17.png",
+          "assets/frame_18.png",
+          "assets/frame_19.png",
+          "assets/frame_20.png",
+          "assets/frame_21.png",
+          "assets/frame_22.png",
+          "assets/frame_23.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        225
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "camera",
+      "type": "3d.camera",
+      "name": "Camera intrinsic model",
+      "parameters": {
+        "fx": 1050.0,
+        "fy": 1040.0,
+        "cx": 400.0,
+        "cy": 300.0,
+        "width": 800,
+        "height": 600,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "camera_optical_frame"
+      },
+      "position": [
+        0,
+        455
+      ],
+      "exposed_inputs": [
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "board",
+      "type": "calibration.charuco",
+      "name": "Detect ChArUco board",
+      "parameters": {
+        "columns": 7,
+        "rows": 5,
+        "square_length": 0.03,
+        "marker_length": 0.022,
+        "units": "m",
+        "dictionary": "4x4_50",
+        "marker_ids": [],
+        "legacy_pattern": false,
+        "minimum_corners": 16,
+        "min_adjacent_markers": 2,
+        "check_markers": true,
+        "try_refine_markers": false,
+        "refine_max_distance": 10.0,
+        "refine_error_correction": 3.0,
+        "refine_check_all_orders": true,
+        "corner_refinement": "none",
+        "adaptive_min": 3,
+        "adaptive_max": 23,
+        "adaptive_step": 10,
+        "adaptive_constant": 7.0,
+        "min_perimeter_rate": 0.03,
+        "max_perimeter_rate": 4.0,
+        "min_border_distance": 3,
+        "border_bits": 1,
+        "error_correction_rate": 0.6
+      },
+      "position": [
+        280,
+        315
+      ],
+      "exposed_inputs": [
+        "image",
+        "camera",
+        "dictionary"
+      ],
+      "exposed_outputs": [
+        "image_points",
+        "object_points",
+        "corner_count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "refine",
+      "type": "inspect.refine_corners",
+      "name": "Refine corners to subpixel",
+      "parameters": {
+        "window_x": 4,
+        "window_y": 4,
+        "zero_zone": [
+          -1,
+          -1
+        ],
+        "termination": "both",
+        "max_iterations": 32,
+        "epsilon": 0.001
+      },
+      "position": [
+        560,
+        195
+      ],
+      "exposed_inputs": [
+        "image",
+        "points"
+      ],
+      "exposed_outputs": [
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "pose",
+      "type": "3d.pnp",
+      "name": "3D object pose (PnP)",
+      "parameters": {
+        "method": "iterative",
+        "ransac": false,
+        "iterations": 100,
+        "reprojection_error": 3.0,
+        "confidence": 0.99,
+        "refinement": "lm",
+        "refine_iterations": 20,
+        "refine_epsilon": 1e-06,
+        "source_frame": "charuco_board",
+        "minimum_inliers": 4,
+        "max_rms": 0.5
+      },
+      "position": [
+        840,
+        315
+      ],
+      "exposed_inputs": [
+        "object_points",
+        "image_points",
+        "camera",
+        "initial_pose"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "rms"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "batch",
+      "type": "flow.batch",
+      "name": "Batch serial entries",
+      "parameters": {
+        "size": 24,
+        "stride": 0,
+        "distinct_sources": false,
+        "max_pending": 64,
+        "max_bytes_mb": 128.0
+      },
+      "position": [
+        1120,
+        315
+      ],
+      "exposed_inputs": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "exposed_outputs": [
+        "group",
+        "queued"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "assemble",
+      "type": "calibration.assemble_hand_eye_motion",
+      "name": "Assemble timed hand\u2013eye observations",
+      "parameters": {
+        "path": "assets/motion_manifest.json"
+      },
+      "position": [
+        1400,
+        315
+      ],
+      "exposed_inputs": [
+        "poses",
+        "manifest"
+      ],
+      "exposed_outputs": [
+        "motion",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fit",
+      "type": "calibration.hand_eye_time_offset",
+      "name": "Calibrate hand\u2013eye timing from motion",
+      "parameters": {
+        "path": "",
+        "arrangement": "robot_mounted_camera",
+        "gripper_frame": "tool0",
+        "base_frame": "base_link",
+        "target_frame": "charuco_board",
+        "camera_frame": "camera_optical_frame",
+        "min_offset_ms": -65.0,
+        "max_offset_ms": 65.0,
+        "max_robot_gap_ms": 25.0,
+        "grid_samples": 17,
+        "minimum_unused_views": 3,
+        "min_profile_separation_mm": 0.05,
+        "rotation_weight_mm": 100.0,
+        "maximum_evaluations": 100,
+        "max_translation_rms_mm": 2.0,
+        "max_rotation_rms_degrees": 0.4
+      },
+      "position": [
+        1680,
+        315
+      ],
+      "exposed_inputs": [
+        "motion"
+      ],
+      "exposed_outputs": [
+        "offset_ms",
+        "report",
+        "correction",
+        "mount_to_gripper",
+        "station_to_base"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "notes",
+      "type": "layout.comment",
+      "name": "Replay a 35 ms camera clock delay",
+      "description": "Run All to measure 24 ChArUco board views. Filename tickets pair each measured pose with its recorded timestamp. Six views check the fit independently. Original synthetic images and trajectory by OpenCVDataflowGUI contributors (MIT). The three branches check new synthetic motion without fitting a new offset or pose.",
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "stable",
+      "type": "calibration.verify_hand_eye_timing",
+      "name": "Independent motion",
+      "description": "Check an approved correction on independent captures with both poses fixed.",
+      "parameters": {
+        "path": "assets/verification/stable.json",
+        "arrangement": "robot_mounted_camera",
+        "gripper_frame": "tool0",
+        "base_frame": "base_link",
+        "target_frame": "charuco_board",
+        "camera_frame": "camera_optical_frame",
+        "max_robot_gap_ms": 25.0,
+        "probe_ms": 5.0,
+        "min_pose_response_mm": 0.5,
+        "rotation_weight_mm": 100.0,
+        "max_translation_error_mm": 2.0,
+        "max_rotation_error_degrees": 0.4
+      },
+      "position": [
+        2020,
+        70
+      ],
+      "exposed_inputs": [
+        "correction",
+        "mount_to_gripper",
+        "station_to_base",
+        "motion"
+      ],
+      "exposed_outputs": [
+        "correction",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "drift",
+      "type": "calibration.verify_hand_eye_timing",
+      "name": "Clock delay changes",
+      "description": "Check an approved correction on independent captures with both poses fixed.",
+      "parameters": {
+        "path": "assets/verification/drift.json",
+        "arrangement": "robot_mounted_camera",
+        "gripper_frame": "tool0",
+        "base_frame": "base_link",
+        "target_frame": "charuco_board",
+        "camera_frame": "camera_optical_frame",
+        "max_robot_gap_ms": 25.0,
+        "probe_ms": 5.0,
+        "min_pose_response_mm": 0.5,
+        "rotation_weight_mm": 100.0,
+        "max_translation_error_mm": 2.0,
+        "max_rotation_error_degrees": 0.4
+      },
+      "position": [
+        2020,
+        315
+      ],
+      "exposed_inputs": [
+        "correction",
+        "mount_to_gripper",
+        "station_to_base",
+        "motion"
+      ],
+      "exposed_outputs": [
+        "correction",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "stationary",
+      "type": "calibration.verify_hand_eye_timing",
+      "name": "Stationary check",
+      "description": "Check an approved correction on independent captures with both poses fixed.",
+      "parameters": {
+        "path": "assets/verification/stationary.json",
+        "arrangement": "robot_mounted_camera",
+        "gripper_frame": "tool0",
+        "base_frame": "base_link",
+        "target_frame": "charuco_board",
+        "camera_frame": "camera_optical_frame",
+        "max_robot_gap_ms": 25.0,
+        "probe_ms": 5.0,
+        "min_pose_response_mm": 0.5,
+        "rotation_weight_mm": 100.0,
+        "max_translation_error_mm": 2.0,
+        "max_rotation_error_degrees": 0.4
+      },
+      "position": [
+        2020,
+        560
+      ],
+      "exposed_inputs": [
+        "correction",
+        "mount_to_gripper",
+        "station_to_base",
+        "motion"
+      ],
+      "exposed_outputs": [
+        "correction",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "captures",
+      "output": "image",
+      "target": "board",
+      "input": "image"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "board",
+      "input": "camera"
+    },
+    {
+      "source": "captures",
+      "output": "image",
+      "target": "refine",
+      "input": "image"
+    },
+    {
+      "source": "board",
+      "output": "image_points",
+      "target": "refine",
+      "input": "points"
+    },
+    {
+      "source": "board",
+      "output": "object_points",
+      "target": "pose",
+      "input": "object_points"
+    },
+    {
+      "source": "refine",
+      "output": "points",
+      "target": "pose",
+      "input": "image_points"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "pose",
+      "input": "camera"
+    },
+    {
+      "source": "pose",
+      "output": "pose",
+      "target": "batch",
+      "input": "item_1"
+    },
+    {
+      "source": "batch",
+      "output": "group",
+      "target": "assemble",
+      "input": "poses"
+    },
+    {
+      "source": "assemble",
+      "output": "motion",
+      "target": "fit",
+      "input": "motion"
+    },
+    {
+      "source": "fit",
+      "output": "correction",
+      "target": "stable",
+      "input": "correction"
+    },
+    {
+      "source": "fit",
+      "output": "mount_to_gripper",
+      "target": "stable",
+      "input": "mount_to_gripper"
+    },
+    {
+      "source": "fit",
+      "output": "station_to_base",
+      "target": "stable",
+      "input": "station_to_base"
+    },
+    {
+      "source": "fit",
+      "output": "correction",
+      "target": "drift",
+      "input": "correction"
+    },
+    {
+      "source": "fit",
+      "output": "mount_to_gripper",
+      "target": "drift",
+      "input": "mount_to_gripper"
+    },
+    {
+      "source": "fit",
+      "output": "station_to_base",
+      "target": "drift",
+      "input": "station_to_base"
+    },
+    {
+      "source": "fit",
+      "output": "correction",
+      "target": "stationary",
+      "input": "correction"
+    },
+    {
+      "source": "fit",
+      "output": "mount_to_gripper",
+      "target": "stationary",
+      "input": "mount_to_gripper"
+    },
+    {
+      "source": "fit",
+      "output": "station_to_base",
+      "target": "stationary",
+      "input": "station_to_base"
+    }
+  ]
+}

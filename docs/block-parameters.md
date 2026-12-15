@@ -3612,6 +3612,35 @@ Input `reference` — Measured reference with exactly the chart's numbered patch
 | `maximum_patch_delta_e00` | `4.0` | Value must be a finite number between 0 and 200. Inclusive limit for every included corrected patch. |
 | `minimum_mean_improvement` | `0.0` | Value must be a finite number between -200 and 200. Inclusive minimum mean before-minus-after error. |
 
+## Verify hand–eye timing on new motion (`calibration.verify_hand_eye_timing`)
+
+Calibration / Robot coordinates
+
+Inputs: `correction` (data), `mount_to_gripper` (data), `station_to_base` (data), `motion` (data, optional).
+
+Input `motion` — Independent recording with every view marked held_out.
+
+Input `correction` — Approved time correction with calibration run ID and clock.
+
+Input `mount_to_gripper` — Target-to-tool for fixed camera, camera-to-tool for wrist camera.
+
+Input `station_to_base` — Camera-to-base for fixed camera, target-to-base for wrist camera.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Project-relative hand_eye_motion_v1 JSON file instead of a motion input. |
+| `arrangement` | `"fixed_camera"` | `fixed_camera`, `robot_mounted_camera` |
+| `gripper_frame` | `"tool0"` |  |
+| `base_frame` | `"base_link"` |  |
+| `target_frame` | `"charuco_board"` |  |
+| `camera_frame` | `"camera_optical_frame"` |  |
+| `max_robot_gap_ms` | `25.0` | Value must be a finite number between 0.1 and 1000. |
+| `probe_ms` | `5.0` | Value must be a finite number between 0.01 and 250. Sample robot poses this far before and after the corrected capture times. |
+| `min_pose_response_mm` | `0.5` | Value must be a finite number between 0.001 and 100. Minimum weighted RMS pose change in each probe direction. |
+| `rotation_weight_mm` | `100.0` | Value must be a finite number between 1 and 1000. Convert probe rotation in radians to a displacement in millimeters. |
+| `max_translation_error_mm` | `2.0` | Value must be a finite number between 0.001 and 100. Maximum allowed translation closure error at any view. |
+| `max_rotation_error_degrees` | `0.4` | Value must be a finite number between 0.001 and 30. Maximum allowed rotation closure error at any view. |
+
 ## Clip line segments (`collection.clip_lines`)
 
 Inspection / Collections
