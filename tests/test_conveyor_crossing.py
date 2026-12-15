@@ -163,6 +163,33 @@ def test_crossing_interpolates_along_the_current_motion_bracket(start_count, end
     assert event["bracket_start_pixels"] == [9, 5]
     assert event["point_pixels"] == [10, 5]
     assert event["crossing_encoder_count"] == start_count + step
+    assert event["estimate_agreement"] == {
+        "earlier_offset_counts": 2 * step,
+        "current_offset_counts": step,
+        "shift_counts": -step,
+    }
+
+
+@pytest.mark.parametrize(
+    ("before_vector", "maximum_shift", "reason"),
+    [
+        ([1, 0], 0.5, "crossing_estimate_shift_exceeded"),
+        ([0.25, 0], 2, "earlier_estimate_does_not_bracket"),
+        (None, 2, "motion_estimate_unavailable"),
+    ],
+)
+def test_optional_estimate_agreement_holds_unsupported_crossings(
+    before_vector, maximum_shift, reason
+):
+    monitor = block(maximum_estimate_shift_counts=maximum_shift)
+    clock = TicketClock()
+    monitor.execute(data(clock, 100, {"part": (8, 5)}, "before.png", vector=before_vector))
+    result = monitor.execute(data(clock, 104, {"part": (13, 5)}, "after.png", vector=[1, 0]))
+    assert result.outputs["crossings"] is NO_VALUE
+    [diagnostic] = result.outputs["report"]["diagnostics"]
+    assert diagnostic["reason"] == reason
+    assert diagnostic["estimate_agreement"]["current_offset_counts"] == 1
+    assert diagnostic["maximum_estimate_shift_counts"] == maximum_shift
 
 
 def test_repeated_encoder_count_and_changed_frame_cannot_bridge_a_crossing():
@@ -266,3 +293,42 @@ def test_reanchored_camera_replay_controls_a_crossing_after_save_as(tmp_path, sh
             [event] = events
             assert event["point_pixels"] == [102, 62.5]
             assert event["crossing_encoder_count"] == 286
+
+
+def test_saved_crossing_agreement_replays_both_policies(tmp_path):
+    case = tmp_path / "case"
+    copytree(CASE, case)
+    saved = tmp_path / "reopened.json"
+    with ProjectSession.open(case / "conveyor_crossing_agreement_replay.json") as session:
+        session.save(saved)
+
+    events, holds, strict_events = [], [], []
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        for _ in range(15):
+            graph.run()
+            open_line = graph.blocks["crossing"]
+            strict = graph.blocks["agreement"]
+            assert open_line.last_result and open_line.last_result.passed, open_line.error
+            assert strict.last_result and strict.last_result.passed, strict.error
+            for packet in open_line.current_emissions.get("crossings", ()):
+                events.extend(packet.value["items"])
+            strict_events.extend(strict.current_emissions.get("crossings", ()))
+            for packet in strict.current_emissions.get("report", ()):
+                holds.extend(
+                    row
+                    for row in packet.value["diagnostics"]
+                    if row["reason"] == "crossing_estimate_shift_exceeded"
+                )
+        assert graph.sources_exhausted()
+    assert not strict_events
+    [event] = events
+    [hold] = holds
+    expected = {"earlier_offset_counts": 5.5, "current_offset_counts": 0.5, "shift_counts": -5}
+    assert event["point_pixels"] == [106, 62.5]
+    assert event["crossing_encoder_count"] == 286
+    assert event["estimate_agreement"] == pytest.approx(expected)
+    assert hold["estimate_agreement"] == pytest.approx(expected)
+    assert hold["maximum_estimate_shift_counts"] == 2
+    assert hold["source_capture_after"]["value"] == "frame_06.png"

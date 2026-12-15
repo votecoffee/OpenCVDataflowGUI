@@ -24,6 +24,7 @@ class _Side:
     encoder: int | float
     query_ticket: dict | None
     capture_ticket: dict | None
+    vector: np.ndarray | None
 
 
 def _line(parameters):
@@ -38,6 +39,29 @@ def _line(parameters):
         )
     unit = tangent / length
     return points, unit, np.array([-unit[1], unit[0]]), length
+
+
+def _within_segment(point, origin, tangent, length):
+    along = float((point - origin) @ tangent)
+    return -1e-9 <= along <= length + 1e-9
+
+
+def _earlier_crossing_offset(before, delta, line):
+    """Estimate the earlier model's crossing offset from the bracket start."""
+    if before.vector is None:
+        return None
+    endpoints, tangent, normal, length = line
+    with np.errstate(over="ignore", invalid="ignore"):
+        normal_motion = float(before.vector @ normal)
+    if not np.isfinite(normal_motion) or abs(normal_motion) <= 1e-12:
+        return None
+    offset = -Fraction(before.distance) / Fraction(normal_motion)
+    if not 0 <= offset / delta <= 1:
+        return None
+    with np.errstate(over="ignore", invalid="ignore"):
+        point = np.asarray(before.point) + before.vector * float(offset)
+        supported = _within_segment(point, endpoints[0], tangent, length)
+    return offset if supported else None
 
 
 def _items(value):
@@ -112,12 +136,14 @@ class ConveyorLineCrossings(Block):
         "direction": "positive_to_negative",
         "deadband_pixels": 0.5,
         "maximum_bracket_counts": 1000.0,
+        "maximum_estimate_shift_counts": 0.0,
         "maximum_crossings": 4096,
     }
     parameter_choices = {"direction": _DIRECTIONS}
     parameter_ranges = {
         "deadband_pixels": NumericRange(0, 1000),
         "maximum_bracket_counts": NumericRange(0.001, 2**31),
+        "maximum_estimate_shift_counts": NumericRange(0, 2**31),
         "maximum_crossings": NumericRange(1, 65_536, whole=True),
     }
     parameter_help = {
@@ -125,6 +151,10 @@ class ConveyorLineCrossings(Block):
         "line_end": "End of the line. Start-to-end defines the positive side by cross product.",
         "deadband_pixels": "Distance each side of the line before a new side is confirmed.",
         "maximum_bracket_counts": "Maximum encoder distance between confirmed opposite sides.",
+        "maximum_estimate_shift_counts": (
+            "Positive limits require both estimates to cross within the bracket and this many "
+            "counts of each other. Zero reports the comparison without gating."
+        ),
         "maximum_crossings": "Most unique track IDs to remember until Reset.",
     }
     input_help = {
@@ -269,7 +299,9 @@ class ConveyorLineCrossings(Block):
             self._geometry = copy.deepcopy(geometry)
 
         diagnostics.extend(self._discarded_tracks(query, "track_missing", positions))
-        endpoints, tangent, normal, length = _line(p)
+        line = _line(p)
+        endpoints, tangent, normal, length = line
+        maximum_shift = float(p["maximum_estimate_shift_counts"])
         current, events = {}, []
         skipped = 0
         for name, point in positions.items():
@@ -285,6 +317,7 @@ class ConveyorLineCrossings(Block):
                 count,
                 payload.get("ticket"),
                 value.get("source_capture_ticket"),
+                vector,
             )
             current[name] = side
             if not previous or previous.distance * distance > 0 or name in self._seen:
@@ -344,10 +377,10 @@ class ConveyorLineCrossings(Block):
                 basis = "encoder_motion"
                 if abs(start_distance) <= 1e-9:
                     start_distance = 0.0
-            fraction = start_distance / (start_distance - distance)
-            crossing = start + fraction * (point - start)
-            along = float((crossing - endpoints[0]) @ tangent)
-            if not -1e-9 <= along <= length + 1e-9:
+            start_exact = Fraction(start_distance)
+            fraction = start_exact / (start_exact - Fraction(distance))
+            crossing = start + float(fraction) * (point - start)
+            if not _within_segment(crossing, endpoints[0], tangent, length):
                 diagnostics.append(
                     _bracket_diagnostic(
                         name,
@@ -359,7 +392,40 @@ class ConveyorLineCrossings(Block):
                     )
                 )
                 continue
-            crossing_count = Fraction(previous.encoder) + Fraction(fraction) * delta
+            current_offset = fraction * delta
+            earlier_offset = (
+                _earlier_crossing_offset(previous, delta, line) if vector is not None else None
+            )
+            shift = float(current_offset - earlier_offset) if earlier_offset is not None else None
+            agreement = {
+                "earlier_offset_counts": float(earlier_offset)
+                if earlier_offset is not None
+                else None,
+                "current_offset_counts": float(current_offset),
+                "shift_counts": shift,
+            }
+            reason = None
+            if maximum_shift:
+                if vector is None or previous.vector is None:
+                    reason = "motion_estimate_unavailable"
+                elif shift is None:
+                    reason = "earlier_estimate_does_not_bracket"
+                elif abs(shift) > maximum_shift:
+                    reason = "crossing_estimate_shift_exceeded"
+            if reason:
+                diagnostics.append(
+                    _bracket_diagnostic(
+                        name,
+                        previous,
+                        query,
+                        reason,
+                        estimate_agreement=agreement,
+                        maximum_estimate_shift_counts=maximum_shift,
+                        direction=direction,
+                    )
+                )
+                continue
+            crossing_count = Fraction(previous.encoder) + current_offset
             events.append(
                 {
                     "track_id": name,
@@ -368,9 +434,10 @@ class ConveyorLineCrossings(Block):
                     "crossing_encoder_count": round(crossing_count),
                     "bracket_basis": basis,
                     "bracket_start_pixels": start.tolist(),
+                    "estimate_agreement": agreement,
                     "encoder_before": previous.encoder,
                     "encoder_after": count,
-                    "fraction": fraction,
+                    "fraction": float(fraction),
                     "query_ticket_before": previous.query_ticket,
                     "query_ticket_after": side.query_ticket,
                     "source_capture_before": previous.capture_ticket,

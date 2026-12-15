@@ -4872,7 +4872,9 @@ whose six-count encoder bracket exceeded a four-count limit. Line reports and
 the audit preserve the capture tickets and discarded bracket details. A
 [shifted-frame replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#hold-a-crossing-caused-by-a-camera-update)
 checks the current encoder trajectory before using a crossing bracket that spans
-a camera estimate update.
+a camera estimate update. A [paired agreement replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#compare-arrival-estimates-before-and-after-a-camera-update)
+measures a five-count shift between two valid brackets and shows an optional
+two-count limit holding the arrival.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "frames",
+      "type": "input.file",
+      "name": "Image file",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/frame_00.png",
+          "assets/frame_01.png",
+          "assets/frame_02.png",
+          "assets/frame_03.png",
+          "assets/frame_04.png",
+          "assets/frame_05.png",
+          "assets/reanchored/frame_06.png",
+          "assets/frame_07.png",
+          "assets/frame_08.png",
+          "assets/frame_09.png",
+          "assets/frame_10.png",
+          "assets/frame_11.png",
+          "assets/frame_12.png",
+          "assets/frame_13.png",
+          "assets/frame_14.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "timestamp_manifest": "assets/capture_times.json",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "clocks",
+      "type": "calibration.align_clocks",
+      "name": "Align clocks from paired triggers",
+      "description": "Fit clock offset and rate from matched trigger events and check held-out pairs.",
+      "parameters": {
+        "path": "assets/trigger_pairs.json",
+        "min_span_ms": 1000.0,
+        "max_drift_ppm": 1000.0,
+        "max_error_us": 100.0
+      },
+      "position": [
+        0,
+        410
+      ],
+      "exposed_inputs": [
+        "pairs"
+      ],
+      "exposed_outputs": [
+        "alignment",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "encoder",
+      "type": "calibration.encoder_at_capture_time",
+      "name": "Encoder at capture time",
+      "description": "Resolve an unwrapped encoder position on the recorded exposure timestamp.",
+      "parameters": {
+        "path": "assets/encoder_track.json",
+        "maximum_gap_ms": 35.0,
+        "maximum_count_rate": 200.0
+      },
+      "position": [
+        300,
+        260
+      ],
+      "exposed_inputs": [
+        "capture",
+        "track",
+        "clock_alignment"
+      ],
+      "exposed_outputs": [
+        "encoder",
+        "accepted_capture",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "template",
+      "type": "input.file",
+      "name": "Image file",
+      "parameters": {
+        "path": "assets/template.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        300,
+        510
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "detect",
+      "type": "inspect.template_instances",
+      "name": "Find template instances",
+      "parameters": {
+        "method": "ccoeff_normed",
+        "min_score": 0.95,
+        "subpixel": false,
+        "maximum_matches": 4,
+        "minimum_matches": 0,
+        "maximum_iou": 0.25,
+        "draw_overlay": false,
+        "pose_offset_x": 0.0,
+        "pose_offset_y": 0.0,
+        "pose_offset_angle": 0.0
+      },
+      "position": [
+        620,
+        410
+      ],
+      "exposed_inputs": [
+        "image",
+        "template",
+        "mask",
+        "search_mask",
+        "region"
+      ],
+      "exposed_outputs": [
+        "matches"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "track",
+      "type": "sequence.track_conveyor",
+      "name": "Track conveyor parts",
+      "parameters": {
+        "warmup": 1,
+        "max_streams": 4,
+        "max_bytes_mb": 128.0,
+        "overflow": "error",
+        "context_change": "reset",
+        "max_gap_ms": 0.0,
+        "motion": "encoder",
+        "pixels_per_count": [
+          1.0,
+          0.0
+        ],
+        "encoder_modulus": 0,
+        "maximum_step_pixels": 2000.0,
+        "association_distance": 9,
+        "maximum_missed_frames": 10,
+        "offscreen_margin": 1000.0,
+        "maximum_tracks": 64,
+        "minimum_score": 0.0,
+        "feature_angle": "fixed",
+        "draw_overlay": true
+      },
+      "position": [
+        940,
+        260
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "reset",
+        "stream",
+        "detections",
+        "encoder"
+      ],
+      "exposed_outputs": [
+        "tracks",
+        "poses",
+        "overlay",
+        "status"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Compare two trajectory estimates for the same arrival",
+      "description": "Step to frame_06.png. The shifted camera observation moves the predicted X=106 arrival five encoder counts earlier. The upper block reports it. The lower block holds it because its limit is two counts.",
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "query",
+      "type": "input.counter",
+      "name": "Downstream encoder queries",
+      "parameters": {
+        "start": 255,
+        "step": 6
+      },
+      "position": [
+        940,
+        530
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "value"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "project",
+      "type": "sequence.project_conveyor_tracks",
+      "name": "Project conveyor tracks",
+      "description": "Update stored conveyor poses from a later unwrapped encoder reading.",
+      "parameters": {
+        "maximum_travel_pixels": 18.0
+      },
+      "position": [
+        1270,
+        310
+      ],
+      "exposed_inputs": [
+        "tracks",
+        "encoder",
+        "reset"
+      ],
+      "exposed_outputs": [
+        "projection",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "crossing",
+      "type": "sequence.conveyor_line_crossings",
+      "name": "Report arrival estimate and shift",
+      "description": "Report where projected parts cross a directed camera-plane segment.",
+      "parameters": {
+        "line_start": [
+          106.0,
+          48.0
+        ],
+        "line_end": [
+          106.0,
+          78.0
+        ],
+        "direction": "positive_to_negative",
+        "deadband_pixels": 0.5,
+        "maximum_bracket_counts": 12,
+        "maximum_estimate_shift_counts": 0.0,
+        "maximum_crossings": 4096
+      },
+      "position": [
+        1620,
+        310
+      ],
+      "exposed_inputs": [
+        "projection",
+        "projection_report",
+        "reset"
+      ],
+      "exposed_outputs": [
+        "crossings",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "agreement",
+      "type": "sequence.conveyor_line_crossings",
+      "name": "Require agreement within two counts",
+      "description": "Report where projected parts cross a directed camera-plane segment.",
+      "parameters": {
+        "line_start": [
+          106.0,
+          48.0
+        ],
+        "line_end": [
+          106.0,
+          78.0
+        ],
+        "direction": "positive_to_negative",
+        "deadband_pixels": 0.5,
+        "maximum_bracket_counts": 12,
+        "maximum_estimate_shift_counts": 2,
+        "maximum_crossings": 4096
+      },
+      "position": [
+        1620,
+        570
+      ],
+      "exposed_inputs": [
+        "projection",
+        "projection_report",
+        "reset"
+      ],
+      "exposed_outputs": [
+        "crossings",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "frames",
+      "output": "image",
+      "target": "encoder",
+      "input": "capture"
+    },
+    {
+      "source": "clocks",
+      "output": "alignment",
+      "target": "encoder",
+      "input": "clock_alignment"
+    },
+    {
+      "source": "encoder",
+      "output": "accepted_capture",
+      "target": "detect",
+      "input": "image"
+    },
+    {
+      "source": "template",
+      "output": "image",
+      "target": "detect",
+      "input": "template"
+    },
+    {
+      "source": "encoder",
+      "output": "accepted_capture",
+      "target": "track",
+      "input": "image"
+    },
+    {
+      "source": "encoder",
+      "output": "encoder",
+      "target": "track",
+      "input": "encoder"
+    },
+    {
+      "source": "detect",
+      "output": "matches",
+      "target": "track",
+      "input": "detections"
+    },
+    {
+      "source": "track",
+      "output": "tracks",
+      "target": "project",
+      "input": "tracks"
+    },
+    {
+      "source": "query",
+      "output": "value",
+      "target": "project",
+      "input": "encoder"
+    },
+    {
+      "source": "project",
+      "output": "projection",
+      "target": "crossing",
+      "input": "projection"
+    },
+    {
+      "source": "project",
+      "output": "report",
+      "target": "crossing",
+      "input": "projection_report"
+    },
+    {
+      "source": "project",
+      "output": "projection",
+      "target": "agreement",
+      "input": "projection"
+    },
+    {
+      "source": "project",
+      "output": "report",
+      "target": "agreement",
+      "input": "projection_report"
+    }
+  ]
+}

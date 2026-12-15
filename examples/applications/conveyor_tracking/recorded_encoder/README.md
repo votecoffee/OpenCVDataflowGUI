@@ -144,3 +144,17 @@ The [builder](build_reanchored_crossing.py) creates the shifted frame and
 project using the original recording. To see a valid arrival at the same line,
 replace `assets/reanchored/frame_06.png` with `assets/frame_06.png` in a saved
 copy and replay.
+
+## Compare arrival estimates before and after a camera update
+
+Open [conveyor_crossing_agreement_replay.json](conveyor_crossing_agreement_replay.json)
+and step through `frame_06.png`. Both trajectories reach the line at X = 106
+between counts 285 and 291. The earlier prediction crosses at 290.5, and the
+updated prediction crosses at 285.5. The upper line reports the five-count
+shift and emits the rounded arrival count 286. The lower line has
+**Maximum estimate shift counts** set to **2** and reports
+`crossing_estimate_shift_exceeded` without emitting a crossing.
+
+The two line blocks receive the same projection and use the same shifted
+image as the camera-update guard example.
+[build_crossing_agreement.py](build_crossing_agreement.py) builds the comparison.

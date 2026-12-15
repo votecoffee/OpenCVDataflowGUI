@@ -130,6 +130,15 @@ that case. A crossing that passes uses the rewound point for interpolation and
 records `encoder_motion` in `bracket_basis`. Projection packets without a motion
 vector use the two sampled projections and report `projected_samples`.
 
+**Maximum estimate shift counts** is an optional agreement limit. Set a
+positive value to require both motion estimates to cross the finite line in
+the same bracket and within that many counts of each other. With the default
+of zero, the latest qualified estimate still emits. When both trajectories
+intersect within the bracket, `estimate_agreement` records their offsets from
+`encoder_before` and the signed shift, calculated as the current offset minus
+the earlier one. The comparison retains fractional counts before rounding the
+emitted arrival count.
+
 This remains a prediction derived from the latest qualified camera tracks.
 
 **Crossings** emits only when the current query has one or more new

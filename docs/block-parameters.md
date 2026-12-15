@@ -16995,6 +16995,7 @@ Input `reset` — Clear the count and the remembered sides.
 | `direction` | `"positive_to_negative"` | `positive_to_negative`, `negative_to_positive`, `either` |
 | `deadband_pixels` | `0.5` | Value must be a finite number between 0 and 1000. Distance each side of the line before a new side is confirmed. |
 | `maximum_bracket_counts` | `1000.0` | Value must be a finite number between 0.001 and 2.14748e+09. Maximum encoder distance between confirmed opposite sides. |
+| `maximum_estimate_shift_counts` | `0.0` | Value must be a finite number between 0 and 2.14748e+09. Positive limits require both estimates to cross within the bracket and this many counts of each other. Zero reports the comparison without gating. |
 | `maximum_crossings` | `4096` | Value must be a whole number between 1 and 65536. Most unique track IDs to remember until Reset. |
 
 ## DeepFlow optical flow (`sequence.deepflow`)
