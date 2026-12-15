@@ -779,6 +779,7 @@ def builtin_registry():
     from .gram_matrix import GramMatrix
     from .gray_level_cooccurrence import GrayLevelCooccurrence
     from .hand_eye import HandEyeCalibration
+    from .hand_eye_observations import AssembleHandEyeMotion
     from .hand_eye_time import HandEyeTimeCalibration
     from .pose_at_capture_time import PoseAtCaptureTime
     from .hdr import (
@@ -1203,6 +1204,7 @@ def builtin_registry():
         ValidateLensCalibration,
         CheckChessboardQuality,
         HandEyeCalibration,
+        AssembleHandEyeMotion,
         HandEyeTimeCalibration,
         PoseAtCaptureTime,
         RobotWorldHandEye,

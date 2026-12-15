@@ -2810,6 +2810,20 @@ Neighborhood operations retain full-image context. See [regions](regions.md).
 | --- | --- | --- |
 | `model` | `{}` | Stored color correction JSON. A wired model takes precedence. |
 
+## Assemble timed hand–eye observations (`calibration.assemble_hand_eye_motion`)
+
+Calibration / Robot coordinates
+
+Inputs: `poses` (any), `manifest` (data, optional).
+
+Input `poses` — Batch of board poses carrying string capture tickets from one source.
+
+Input `manifest` — Robot track, recorded image stamps and train/held-out assignments.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Optional project-relative hand_eye_motion_manifest_v1 JSON file. |
+
 ## Audit calibration capture set (`calibration.audit_capture`)
 
 Calibration / Lens distortion

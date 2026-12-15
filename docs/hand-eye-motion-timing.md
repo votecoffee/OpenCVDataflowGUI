@@ -39,6 +39,24 @@ rigid. Use calibrated camera intrinsics at the recorded image size and a metric
 board definition. For rolling shutter or long exposures, record shutter behavior
 and exposure timing independently.
 
+## Build the pose list from recorded images
+
+The [ChArUco timing example](../examples/applications/charuco_timing/README.md)
+detects the board, refines the corners, and runs PnP on the original camera
+images. Batch the emitted poses using **Batch serial entries** with one entry
+per declared capture. Connect **Group** to **Assemble timed hand–eye observations**
+(`calibration.assemble_hand_eye_motion`), then send **Motion** to the timing fit.
+
+Supply `hand_eye_motion_manifest_v1` on **Manifest** or in the project's **Path**
+field for this block. It uses the same `run_id`, `clock_domain`, and `robot_track`
+fields as the fit. Its 5–64 ordered image records contain `id`, `role`, and
+`stamp_ns`. Use a unique string capture ticket for every pose, matching the
+manifest ID exactly. Filename tickets work for a single recording with unique
+filenames. The assembler withholds motion if IDs are unreadable, duplicated,
+unknown, missing, or rejected upstream, or if the group mixes ticket sources.
+It emits the associated observations in timestamp order even if the poses
+arrive out of order. Keep each replay scoped to a single recorded run.
+
 ## Fit and read the decision
 
 The sign convention is **robot query time = image header time + offset**.

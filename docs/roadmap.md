@@ -4837,7 +4837,10 @@ correction into the flange pose lookup. A held-out control with 30 mm target-pos
 error withholds correction and downstream geometry. The
 [timing-search review](../examples/applications/hand_eye_timing/README.md#review-timing-search-rejections)
 retains diagnostics for a boundary and insufficient cost separation without
-emitting a correction. Physical timing and accuracy remain open.
+emitting a correction. The [ChArUco image replay](../examples/applications/charuco_timing/README.md)
+feeds measured PnP poses into this fit by capture ticket and checks the recovered
++35 ms offset on six held-out images. A missed board prevents correction.
+Physical timing and accuracy remain open.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with
