@@ -13,6 +13,7 @@ its source/license and any setup requirements.
 | Photographic color comparison | [Lab matching](lab_color_match/README.md) and [palette classification](lab_color_classification/README.md) on a real VisA PCB. |
 | Calibrated hand–eye timing replay | [Fit a capture correction](hand_eye_timing/README.md) with held-out checks and a comparison of rejected searches. |
 | ChArUco images to hand–eye timing | [Measure target poses from 24 images](charuco_timing/README.md), join by filename ticket, and recover a known camera offset. |
+| Approved timing transfer | [Publish a timing correction and pin it in a separate inspection](charuco_timing/README.md#reuse-the-correction-in-a-separate-inspection). |
 | Moving robot-frame measurement | [Timing and landmark replay](moving_robot_frame/README.md) with known clock offset and a pose-gap hold. |
 | Robot-frame landmark measurement | [Depth-to-base inspection](robot_frame_measurement/README.md) with nominal, displaced, and missing-depth controls. |
 | PCB material color inspection | [VisA PCB zone checks](pcb_color_inspection/README.md) with separate color mismatch and coverage controls. |

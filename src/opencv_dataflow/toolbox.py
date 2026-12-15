@@ -118,7 +118,7 @@ IMPLEMENTATION_MODULES = {
     ),
     "calib": (
         "calibration calibration_capture calibration_validation chessboard_quality hand_eye "
-        "hand_eye_observations hand_eye_time multicamera_calibration "
+        "hand_eye_observations hand_eye_time hand_eye_timing_file multicamera_calibration "
         "measurement_uncertainty random_pattern remap_maps wide_pose "
         "robot_world workplane"
     ),

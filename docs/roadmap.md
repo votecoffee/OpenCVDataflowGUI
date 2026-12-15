@@ -4840,6 +4840,9 @@ retains diagnostics for a boundary and insufficient cost separation without
 emitting a correction. The [ChArUco image replay](../examples/applications/charuco_timing/README.md)
 feeds measured PnP poses into this fit by capture ticket and checks the recovered
 +35 ms offset on six held-out images. A missed board prevents correction.
+The [timing transfer](../examples/applications/charuco_timing/README.md#reuse-the-correction-in-a-separate-inspection)
+publishes the approved offset with its held-out summary and checks the pinned
+file in a separate RGB-D replay.
 Physical timing and accuracy remain open.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

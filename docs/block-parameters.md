@@ -3320,6 +3320,15 @@ Calibration / Color
 | --- | --- | --- |
 | `path` | `""` | JSON record with the encoding, patch IDs, and measured triplets. |
 
+## Load approved hand–eye timing (`calibration.load_hand_eye_timing`)
+
+Input / Robot coordinates
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Timing correction JSON relative to the project. |
+| `expected_sha256` | `""` | Optional exact digest from the save block to pin the approved file. |
+
 ## Detect marked checkerboard (`calibration.marked_checkerboard`)
 
 Calibration / Grid and coordinates
@@ -16262,6 +16271,20 @@ Inputs: `flow` (any), `source` (image, optional), `target` (image, optional).
 | `unique_name` | `false` | Append a fresh UUID to avoid overwriting files on repeated runs. |
 | `create_directories` | `false` | Create output directories only after input/config validation. |
 | `visual_max_motion` | `10.0` | Value must be a finite number between 0.001 and 1e+09. Local-pixel magnitude at full brightness; invalid vectors are black. |
+
+## Save approved hand–eye timing (`output.hand_eye_timing`)
+
+Output / Robot coordinates
+
+Inputs: `correction` (data), `report` (data).
+
+Input `correction` — Approved correction output from Calibrate hand–eye timing from motion.
+
+Input `report` — Matching report output from the same timing fit.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `"hand_eye_timing.json"` | New file relative to the project. Existing files are preserved. |
 
 ## Save image (`output.image`)
 

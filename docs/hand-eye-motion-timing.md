@@ -95,6 +95,23 @@ Its model uses one constant correction. Clock drift, rolling shutter and
 transport variation require separate measurement. A boundary or ambiguous
 result calls for a better-excited motion segment or a justified search interval.
 
+## Publish a correction for another project
+
+Connect both **Correction** and **Report** from the same fit to **Save approved
+hand–eye timing** (`output.hand_eye_timing`). It publishes a new JSON file
+containing the offset, declared clock, calibration run ID and held-out summary.
+Rejected fits withhold the correction. The writer preserves any existing file
+at the chosen path, so choose a fresh name for a new revision. Its **Info** output
+reports the file's SHA-256.
+
+In the inspection project, select the file in **Load approved hand–eye timing**
+(`calibration.load_hand_eye_timing`). Enter the saved SHA-256 in **Expected sha256** to
+require the exact selected bytes. Wire **Correction** to **Pose at capture
+time**. The lookup checks that the capture, saved correction and trajectory use
+the same declared clock. The label and digest check the selected input.
+Requalify the offset if the acquisition timing path changes. See
+[the two-project replay](../examples/applications/charuco_timing/README.md#reuse-the-correction-in-a-separate-inspection).
+
 ## Qualify against a physical reference
 
 Keep an independent surveyed target pose or metrology points in the robot base

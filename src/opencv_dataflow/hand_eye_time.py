@@ -11,6 +11,7 @@ from scipy.spatial.transform import Rotation, Slerp
 from .core import Block, Port, Result
 from .geometry3d_common import pose_record
 from .hand_eye import _transforms
+from .hand_eye_timing_file import TIMING_CONVENTION
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
 from .projection import profile_plot
@@ -325,7 +326,7 @@ class HandEyeTimeCalibration(Block):
             run_id=data["run_id"],
             clock_domain=data["clock_domain"],
             offset_ms=search.offset_ms,
-            convention="robot_query_time=image_acquisition_time+offset",
+            convention=TIMING_CONVENTION,
             profile_separation_mm=search.separation_mm,
             minimum_profile_separation_mm=p["min_profile_separation_mm"],
             profile=search.profile(),

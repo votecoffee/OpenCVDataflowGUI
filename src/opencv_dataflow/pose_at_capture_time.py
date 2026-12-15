@@ -6,16 +6,13 @@ import numpy as np
 
 from .core import Block, Port, Result
 from .geometry3d_common import pose_record, rigid
+from .hand_eye_timing_file import OFFSET_RANGE, timing_offset, valid_timing_label
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
 
 _MAX_SAMPLES = 4096
 _NS_PER_MS = 1_000_000
 _MAX_STAMP = (1 << 63) - 1
-
-
-def _label(value):
-    return isinstance(value, str) and 0 < len(value) <= 128 and value.strip() == value
 
 
 def _stamp(value):
@@ -27,7 +24,10 @@ def _track(value):
         raise ValidationError("Supply a pose_track_v1 record", "trajectory")
     clock, source, target = (value.get(key) for key in ("clock", "source_frame", "target_frame"))
     units, samples = value.get("units"), value.get("samples")
-    if not all(_label(item) for item in (clock, source, target)) or units not in ("m", "mm"):
+    if not all(valid_timing_label(item) for item in (clock, source, target)) or units not in (
+        "m",
+        "mm",
+    ):
         raise ValidationError("Name the clock and frames and use m or mm", "trajectory")
     if not isinstance(samples, list) or not 1 <= len(samples) <= _MAX_SAMPLES:
         raise ValidationError(f"Provide 1–{_MAX_SAMPLES} timestamped poses", "trajectory")
@@ -94,7 +94,7 @@ class PoseAtCaptureTime(Block):
         "maximum_gap_ms": 50.0,
     }
     parameter_ranges = {
-        "offset_ms": NumericRange(-10_000, 10_000),
+        "offset_ms": OFFSET_RANGE,
         "maximum_gap_ms": NumericRange(0, 60_000),
     }
     parameter_help = {
@@ -129,7 +129,7 @@ class PoseAtCaptureTime(Block):
         capture = capture if isinstance(capture, dict) else {}
         capture_clock, timestamp = capture.get("clock"), capture.get("timestamp_ns")
         report = {"model": "pose_at_capture_time_v1", "trajectory_clock": clock}
-        if not _label(capture_clock) or not _stamp(timestamp):
+        if not valid_timing_label(capture_clock) or not _stamp(timestamp):
             return _hold(
                 report, "pose_timestamp_missing", "Capture lacks a clock and integer timestamp"
             )
@@ -141,17 +141,7 @@ class PoseAtCaptureTime(Block):
         offset = p["offset_ms"]
         if "correction" in inputs:
             correction = inputs["correction"]
-            if (
-                not isinstance(correction, dict)
-                or correction.get("model") != "pose_time_correction_v1"
-                or not _label(correction.get("clock"))
-                or not _label(correction.get("run_id"))
-                or type(correction.get("offset_ms")) not in (int, float)
-            ):
-                raise ValidationError("Supply an approved pose_time_correction_v1", "correction")
-            offset = self.parameter_ranges["offset_ms"].check(
-                correction.get("offset_ms"), "Timing correction", "correction"
-            )
+            offset = timing_offset(correction)
             report["correction_run_id"] = correction["run_id"]
             if correction["clock"] != clock:
                 return _hold(

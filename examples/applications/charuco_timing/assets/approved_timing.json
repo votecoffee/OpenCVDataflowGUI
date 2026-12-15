@@ -1,0 +1,15 @@
+{
+  "model": "saved_hand_eye_timing_v1",
+  "convention": "robot_query_time=image_acquisition_time+offset",
+  "correction": {
+    "model": "pose_time_correction_v1",
+    "clock": "synthetic_acquisition",
+    "run_id": "charuco_wrist_timing",
+    "offset_ms": 34.97979440676003
+  },
+  "heldout": {
+    "sample_count": 6,
+    "translation_rms_mm": 0.35391845283666157,
+    "rotation_rms_degrees": 0.036089532211958916
+  }
+}

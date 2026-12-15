@@ -781,6 +781,7 @@ def builtin_registry():
     from .hand_eye import HandEyeCalibration
     from .hand_eye_observations import AssembleHandEyeMotion
     from .hand_eye_time import HandEyeTimeCalibration
+    from .hand_eye_timing_file import LoadTimingCorrection, SaveTimingCorrection
     from .pose_at_capture_time import PoseAtCaptureTime
     from .hdr import (
         CalibrateCameraResponse,
@@ -1206,6 +1207,8 @@ def builtin_registry():
         HandEyeCalibration,
         AssembleHandEyeMotion,
         HandEyeTimeCalibration,
+        LoadTimingCorrection,
+        SaveTimingCorrection,
         PoseAtCaptureTime,
         RobotWorldHandEye,
         BuildLensMaps,
