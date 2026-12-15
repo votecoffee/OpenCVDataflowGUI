@@ -8,7 +8,10 @@ from shutil import copytree
 import pytest
 
 from opencv_dataflow.assistant_api import ProjectSession, validate_graph
+from opencv_dataflow.assistant_cli import main
 from opencv_dataflow.conveyor_arrival_offset import ApplyConveyorOffset
+from opencv_dataflow.conveyor_witness_audit import audit_conveyor_witnesses
+from opencv_dataflow.conveyor_witness_offset import qualify_conveyor_offset
 from opencv_dataflow.payloads import NO_VALUE, ValuePacket
 from opencv_dataflow.tickets import TicketClock
 
@@ -116,3 +119,66 @@ def test_saved_project_applies_the_qualification_after_relocation_and_save_as(tm
         assert corrected.payload["ticket"] == raw.payload["ticket"]
         assert (original["crossing_encoder_count"], arrival["arrival_encoder_count"]) == expected
         assert arrival == {**original, "arrival_encoder_count": expected[1]}
+
+
+def test_corrected_replay_audits_both_estimates_and_checks_provenance(tmp_path, capsys):
+    case = tmp_path / "case"
+    copytree(CASE, case)
+    saved = tmp_path / "corrected.json"
+    with ProjectSession.open(case / "conveyor_offset_application_replay.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        receipt = session.run(all_images=True)
+    witness_path = case / "assets/offset_holdout_witnesses.json"
+    witness = json.loads(witness_path.read_text(encoding="utf-8"))
+    receipt_path = tmp_path / "receipt.json"
+    receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+
+    capsys.readouterr()
+    assert (
+        main(
+            [
+                "audit-conveyor-witnesses",
+                str(receipt_path),
+                "--witnesses",
+                str(witness_path),
+                "--block",
+                "arrival_witness",
+                "--offset",
+                "arrival_offset",
+            ]
+        )
+        == 0
+    )
+    corrected = json.loads(capsys.readouterr().out)["data"]
+    raw = audit_conveyor_witnesses(receipt, witness, "witness")
+    assert corrected["estimate_basis"] == "corrected_arrival"
+    assert corrected["counts"] == {"verified": 2}
+    assert raw["estimate_basis"] == "crossing"
+    assert raw["counts"] == {"rejected_prediction": 2}
+    assert corrected["uncorrected_timing"] == raw["timing"]
+    assert corrected["uncorrected_timing"]["max_absolute_error_counts"] == 4
+    assert corrected["timing"]["max_absolute_error_counts"] == 1
+    first, second = [row["predictions"][0] for row in corrected["witnesses"]]
+    assert (first["crossing_encoder_count"], first["predicted_encoder_count"]) == (288, 291)
+    assert (first["uncorrected_error_counts"], first["error_counts"]) == (4, 1)
+    assert (second["uncorrected_error_counts"], second["error_counts"]) == (3, 0)
+
+    with pytest.raises(ValueError, match="original crossing counts"):
+        qualify_conveyor_offset(corrected, raw, maximum_residual_counts=1)
+
+    offset = next(
+        record
+        for run in receipt["runs"]
+        for record in run["blocks"]
+        if record["id"] == "arrival_offset" and record["emitted"].get("arrivals")
+    )
+    offset["emitted"].pop("arrivals")
+    incomplete = audit_conveyor_witnesses(
+        receipt, witness, "arrival_witness", offset_id="arrival_offset"
+    )
+    assert not incomplete["passed"]
+    assert {issue["code"] for issue in incomplete["issues"]} == {
+        "arrival_crossing_mismatch",
+        "crossing_report_mismatch",
+    }

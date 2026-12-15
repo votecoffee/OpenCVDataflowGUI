@@ -193,6 +193,7 @@ def _parser():
     p.add_argument("--witnesses", type=Path, required=True)
     p.add_argument("--block", required=True, help="Top-level Verify conveyor crossings block ID")
     p.add_argument("--line", help="Conveyor inspection line ID if the receipt has several")
+    p.add_argument("--offset", help="Apply conveyor offset block feeding a corrected verifier")
     p = sub.add_parser(
         "qualify-conveyor-offset", help="Fit a conveyor count offset and check a separate audit"
     )
@@ -254,7 +255,11 @@ def _dispatch(args):
         from .conveyor_witness_audit import audit_conveyor_witnesses
 
         data = audit_conveyor_witnesses(
-            _read(args.receipt), _read(args.witnesses), args.block, line_id=args.line
+            _read(args.receipt),
+            _read(args.witnesses),
+            args.block,
+            line_id=args.line,
+            offset_id=args.offset,
         )
         return data, 0 if data["passed"] else 1
     if args.command == "qualify-conveyor-offset":

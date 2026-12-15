@@ -31,6 +31,10 @@ def build(case):
         raise ValueError(qualified["reasons"])
     (case / QUALIFICATION).write_text(json.dumps(qualified, indent=2) + "\n", encoding="utf-8")
 
+    save_project(case)
+
+
+def save_project(case, *, expected_revision=None):
     with ProjectSession.open(case / "conveyor_offset_holdout_replay.json") as session:
         graph = session.graph
         apply_offset = graph.add(
@@ -42,16 +46,28 @@ def build(case):
         )
         apply_offset.position = [1930, 585]
         graph.connect("crossing", "crossings", apply_offset.id, "crossings")
+        raw_verifier = graph.blocks["witness"]
+        raw_verifier.name = "Verify original crossings"
+        corrected = graph.add(
+            session.registry.create(
+                raw_verifier.type_id,
+                block_id="arrival_witness",
+                parameters=dict(raw_verifier.parameters),
+            )
+        )
+        corrected.name = "Verify corrected arrivals"
+        corrected.position = [2240, 585]
+        graph.connect(apply_offset.id, "arrivals", corrected.id, "crossings")
         note = graph.blocks["note"]
         note.name = "Apply a qualified encoder correction"
         note.description = (
-            "Run All. Apply conveyor offset adds three encoder counts to each arrival. "
-            "Report shows the original and corrected counts and identifies the qualification."
+            "Run All. The original witness check holds both arrivals. Apply conveyor offset "
+            "adds three counts to each estimate and the corrected witness check passes both."
         )
         status = validate_graph(graph)
         if not status["valid"]:
             raise ValueError(status["issues"])
-        session.save(case / PROJECT)
+        session.save(case / PROJECT, expected_revision=expected_revision)
 
 
 if __name__ == "__main__":

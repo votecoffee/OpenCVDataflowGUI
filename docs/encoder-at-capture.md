@@ -286,3 +286,14 @@ if the qualification or crossing context fails the checks. Use the qualified
 encoder scale, speed range, and acquisition setup when applying the offset.
 
 See the [graph replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#apply-the-qualified-offset-in-a-graph).
+
+
+To verify corrected arrivals, connect **Arrivals** to a second **Verify
+conveyor crossings** block and give it the same witness recording. The
+report uses the corrected arrival count for its verdict and records the
+original error beside the corrected error. For the completed CLI receipt,
+select that verifier with `--block` and its offset producer with `--offset`.
+The audit checks that original crossing, corrected arrival, and verification
+rows match in each cycle. `timing` describes the corrected errors.
+`uncorrected_timing` uses the same matched witnesses and original counts.
+Use the original verifier's audit when fitting an offset.

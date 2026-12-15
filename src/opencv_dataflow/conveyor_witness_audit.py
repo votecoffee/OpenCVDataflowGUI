@@ -4,8 +4,10 @@ from collections import Counter, defaultdict
 from math import sqrt
 from statistics import mean, median, stdev
 
+from .conveyor_arrival_offset import ApplyConveyorOffset
 from .conveyor_crossing import ConveyorLineCrossings
 from .conveyor_witness import VerifyConveyorCrossings, _capture_key, _witness_index, witness_digest
+from .parameter_validation import NumericRange
 
 
 def _key_or_none(ticket):
@@ -32,21 +34,34 @@ def _observe_captures(record, camera_sources, cycle, issues):
     return captures
 
 
-def _crossing_signatures(record, cycle, issues):
-    count = record["emitted"].get("crossings", 0)
+def _prediction_signatures(record, cycle, issues, *, corrected=False):
+    port = "arrivals" if corrected else "crossings"
+    count = record["emitted"].get(port, 0)
     if count > 1 or record.get("state") == "error":
-        issues.append({"cycle": cycle, "block": record["id"], "code": "unresolved_crossing_source"})
+        code = "unresolved_arrival_source" if corrected else "unresolved_crossing_source"
+        issues.append({"cycle": cycle, "block": record["id"], "code": code})
         return Counter()
     if not count:
         return Counter()
+    count_field = "arrival_encoder_count" if corrected else "crossing_encoder_count"
     return Counter(
         (
             row["track_id"],
             _key_or_none(row.get("source_capture_after")),
             row["crossing_encoder_count"],
+            row[count_field],
         )
-        for row in record["outputs"]["crossings"]["items"]
+        for row in record["outputs"][port]["items"]
     )
+
+
+def _corrected_signatures(record, line_id, cycle, issues):
+    signatures = _prediction_signatures(record, cycle, issues, corrected=True)
+    if signatures:
+        report = record["outputs"].get("report", {})
+        if report.get("crossings_source") != line_id:
+            raise ValueError(f"Offset on cycle {cycle} received crossings from a different block")
+    return signatures
 
 
 def _line_diagnostics(record, cycle):
@@ -58,7 +73,8 @@ def _line_diagnostics(record, cycle):
     return [{"cycle": cycle, **row} for row in report.get("diagnostics", ())]
 
 
-def _verifier_rows(record, digest, block_id, line_id, cycle, issues):
+def _verifier_rows(record, digest, source_id, basis, cycle, issues):
+    block_id = record["id"]
     if record.get("type") != VerifyConveyorCrossings.type_id:
         raise ValueError(f"{block_id!r} must identify a top-level Verify conveyor crossings block")
     if record.get("state") == "error":
@@ -74,12 +90,20 @@ def _verifier_rows(record, digest, block_id, line_id, cycle, issues):
         raise ValueError("Run the project again with a verifier that emits a witness digest")
     if report["witness_sha256"] != digest:
         raise ValueError(f"Witness recording does not match the verifier receipt on cycle {cycle}")
-    if report.get("crossings_source") not in (None, line_id):
-        raise ValueError(f"Verifier on cycle {cycle} received crossings from a different block")
+    allowed_sources = (source_id,) if basis == "corrected_arrival" else (None, source_id)
+    if report.get("crossings_source") not in allowed_sources:
+        raise ValueError(f"Verifier on cycle {cycle} received predictions from a different block")
+    if report.get("estimate_basis", "crossing") != basis:
+        raise ValueError(f"Verifier on cycle {cycle} used a different encoder count basis")
     rows = report["rows"]
     if report["crossing_count"] != len(rows):
         for code in report["failed_checks"] or ["unresolved_prediction_batch"]:
             issues.append({"cycle": cycle, "block": block_id, "code": code})
+    if basis == "corrected_arrival":
+        maximum = NumericRange(0, whole=True).check(
+            report.get("maximum_error_counts"), "Maximum error counts"
+        )
+        return [{**row, "cycle": cycle, "maximum_error_counts": maximum} for row in rows]
     return [{"cycle": cycle, **row} for row in rows]
 
 
@@ -134,15 +158,29 @@ def _timing_error(result):
     return measured - estimate
 
 
-def _timing_summary(results):
+def _timing_summary(results, *, uncorrected=False):
     paired = []
     for result in results:
         error = _timing_error(result)
-        if error is not None:
-            paired.append((result, error))
-    errors = [error for _, error in paired]
+        if error is None:
+            continue
+        within_tolerance = result["status"] == "verified"
+        if uncorrected:
+            [prediction] = result["predictions"]
+            base = prediction.get("crossing_encoder_count")
+            if (
+                type(base) is not int
+                or prediction.get("uncorrected_error_counts") != result["encoder_count"] - base
+            ):
+                raise ValueError(
+                    f"Inconsistent original encoder count for witness {result['witness_id']!r}"
+                )
+            error = result["encoder_count"] - base
+            within_tolerance = abs(error) <= prediction["maximum_error_counts"]
+        paired.append((result["witness_id"], error, within_tolerance))
+    errors = [error for _, error, _ in paired]
     absolute = [abs(error) for error in errors]
-    within = sum(result["status"] == "verified" for result, _ in paired)
+    within = sum(passes for _, _, passes in paired)
     worst = max(absolute, default=None)
     return {
         "measurement_count": len(errors),
@@ -155,13 +193,11 @@ def _timing_summary(results):
         "rms_error_counts": sqrt(mean(error * error for error in errors)) if errors else None,
         "repeatability_stdev_counts": stdev(errors) if len(errors) > 1 else None,
         "max_absolute_error_counts": worst,
-        "worst_witness_ids": [
-            result["witness_id"] for result, error in paired if abs(error) == worst
-        ],
+        "worst_witness_ids": [identifier for identifier, error, _ in paired if abs(error) == worst],
     }
 
 
-def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
+def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None, offset_id=None):
     """Reconcile every labeled witness with fresh outputs in a saved run receipt."""
     if not isinstance(receipt, dict) or not isinstance(receipt.get("runs"), list):
         raise ValueError("Use a detailed saved run receipt from run --all-images --report")
@@ -181,6 +217,7 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
         if len(lines) != 1:
             raise ValueError("Select the Conveyor inspection line block with --line")
         line_id = lines[0]
+    basis = "corrected_arrival" if offset_id is not None else "crossing"
     for cycle, run in enumerate(cycles, 1):
         records = run["blocks"]
         verifier = [record for record in records if record["id"] == block_id]
@@ -189,7 +226,21 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
         line = [record for record in records if record["id"] == line_id]
         if len(line) != 1 or line[0].get("type") != ConveyorLineCrossings.type_id:
             raise ValueError(f"Expected one top-level {line_id!r} inspection line on cycle {cycle}")
-        expected = _crossing_signatures(line[0], cycle, issues)
+        expected = _prediction_signatures(line[0], cycle, issues)
+        if offset_id is not None:
+            offset = [record for record in records if record["id"] == offset_id]
+            if len(offset) != 1 or offset[0].get("type") != ApplyConveyorOffset.type_id:
+                raise ValueError(
+                    f"Expected one top-level {offset_id!r} offset block on cycle {cycle}"
+                )
+            adjusted = _corrected_signatures(offset[0], line_id, cycle, issues)
+            if expected != Counter(
+                (track, key, raw, raw) for track, key, raw, _ in adjusted.elements()
+            ):
+                issues.append(
+                    {"cycle": cycle, "block": offset_id, "code": "arrival_crossing_mismatch"}
+                )
+            expected = adjusted
         for note in _line_diagnostics(line[0], cycle):
             diagnostic_counts[note["reason"]] += 1
             key = _key_or_none(note.get("source_capture_after"))
@@ -200,9 +251,11 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
             observed.update(_observe_captures(record, sources, cycle, issues))
         captures.update(observed)
         reported = Counter()
-        for row in _verifier_rows(verifier[0], digest, block_id, line_id, cycle, issues):
+        for row in _verifier_rows(verifier[0], digest, offset_id or line_id, basis, cycle, issues):
             key = _key_or_none(row["capture"])
-            reported[row.get("track_id"), key, row["predicted_encoder_count"]] += 1
+            estimate = row["predicted_encoder_count"]
+            original = row.get("crossing_encoder_count") if offset_id is not None else estimate
+            reported[row.get("track_id"), key, original, estimate] += 1
             if key in index:
                 predictions[key].append(row)
             else:
@@ -237,12 +290,15 @@ def audit_conveyor_witnesses(receipt, witness, block_id, *, line_id=None):
         "stop_reason": receipt.get("stop_reason"),
         "verifier": block_id,
         "inspection_line": line_id,
+        "estimate_basis": basis,
+        "offset_block": offset_id,
         "run_id": witness["run_id"],
         "witness_sha256": digest,
         "line": witness.get("line"),
         "spatial": witness.get("spatial"),
         "counts": dict(sorted(counts.items())),
         "timing": _timing_summary(results),
+        "uncorrected_timing": _timing_summary(results, uncorrected=True) if offset_id else None,
         "witnesses": results,
         "line_diagnostic_counts": dict(sorted(diagnostic_counts.items())),
         "unpaired_predictions": unpaired,

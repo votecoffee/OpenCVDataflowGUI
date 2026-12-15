@@ -12,6 +12,8 @@ def _measurements(audit):
         audit = audit.get("data")
     if not isinstance(audit, dict) or audit.get("model") != "conveyor_witness_audit_v1":
         raise ValueError("Use JSON from audit-conveyor-witnesses")
+    if audit.get("estimate_basis", "crossing") != "crossing":
+        raise ValueError("Fit the offset with audits of original crossing counts")
     if (
         not isinstance(audit.get("line"), list)
         or not isinstance(audit.get("spatial"), dict)

@@ -4882,7 +4882,9 @@ separately generated recording. The qualification report preserves the fitted
 correction, held-out residuals, and evidence on both sides. The
 [application replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#apply-the-qualified-offset-in-a-graph)
 applies the approved count offset to a matching line and keeps the original
-crossing in each arrival record.
+crossing in each arrival record. The corrected witness audit checks both
+estimates against the same sensor latches, preserving evidence from the original
+line through the offset to the verifier.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

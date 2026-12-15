@@ -221,6 +221,7 @@ class ApplyConveyorOffset(Block):
                 "report": {
                     "model": "conveyor_arrival_offset_report_v1",
                     "status": "applied",
+                    "crossings_source": payload.get("outcome", {}).get("source", {}).get("id"),
                     "qualification": provenance,
                     "counts": counts,
                 },

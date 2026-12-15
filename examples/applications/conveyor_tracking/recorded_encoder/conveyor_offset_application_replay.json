@@ -217,7 +217,7 @@
       "id": "note",
       "type": "layout.comment",
       "name": "Apply a qualified encoder correction",
-      "description": "Run All. Apply conveyor offset adds three encoder counts to each arrival. Report shows the original and corrected counts and identifies the qualification.",
+      "description": "Run All. The original witness check holds both arrivals. Apply conveyor offset adds three counts to each estimate and the corrected witness check passes both.",
       "parameters": {},
       "position": [
         0,
@@ -336,7 +336,7 @@
     {
       "id": "witness",
       "type": "inspection.verify_conveyor_crossings",
-      "name": "Verify conveyor crossings",
+      "name": "Verify original crossings",
       "description": "Compare predicted arrivals with paired, independently latched encoder counts.",
       "parameters": {
         "path": "assets/offset_holdout_witnesses.json",
@@ -375,6 +375,30 @@
       ],
       "exposed_outputs": [
         "arrivals",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "arrival_witness",
+      "type": "inspection.verify_conveyor_crossings",
+      "name": "Verify corrected arrivals",
+      "description": "Compare predicted arrivals with paired, independently latched encoder counts.",
+      "parameters": {
+        "path": "assets/offset_holdout_witnesses.json",
+        "maximum_error_counts": 2
+      },
+      "position": [
+        2240,
+        585
+      ],
+      "exposed_inputs": [
+        "crossings",
+        "witnesses"
+      ],
+      "exposed_outputs": [
+        "verified",
         "report"
       ],
       "thumbnail": true,
@@ -464,6 +488,12 @@
       "source": "crossing",
       "output": "crossings",
       "target": "arrival_offset",
+      "input": "crossings"
+    },
+    {
+      "source": "arrival_offset",
+      "output": "arrivals",
+      "target": "arrival_witness",
       "input": "crossings"
     }
   ]

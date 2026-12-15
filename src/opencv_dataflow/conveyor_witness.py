@@ -9,8 +9,9 @@ from .capture_timing import recorded_json
 from .conveyor_tracking import encoder_count
 from .core import Block, Port, Result
 from .hand_eye_timing_file import valid_timing_label
+from .outcomes import failed_input
 from .parameter_validation import NumericRange, ValidationError
-from .payloads import NO_VALUE, check_spatial
+from .payloads import NO_VALUE, ValuePacket, check_spatial
 from .tickets import ticket_key
 
 
@@ -88,7 +89,7 @@ class VerifyConveyorCrossings(Block):
         "maximum_error_counts": "Largest allowed absolute error in unwrapped encoder counts.",
     }
     input_help = {
-        "crossings": "Estimated arrivals from one Conveyor inspection line block.",
+        "crossings": "Estimated crossings or corrected arrivals from Apply conveyor offset.",
         "witnesses": "Independent sensor readings paired to filename or external camera tickets.",
     }
     output_help = {
@@ -154,8 +155,20 @@ class VerifyConveyorCrossings(Block):
     def process(self, inputs):
         p = self.parameters
         crossings = inputs["crossings"]
-        if not isinstance(crossings, dict) or crossings.get("model") != "conveyor_crossings_v1":
-            raise ValidationError("Connect a conveyor_crossings_v1 result", "crossings")
+        if not isinstance(crossings, dict) or crossings.get("model") not in (
+            "conveyor_crossings_v1",
+            "conveyor_arrivals_v1",
+        ):
+            raise ValidationError(
+                "Connect Conveyor inspection line or Apply conveyor offset", "crossings"
+            )
+        corrected = crossings["model"] == "conveyor_arrivals_v1"
+        qualification = crossings.get("qualification")
+        offset = (
+            encoder_count(qualification.get("offset_counts"))
+            if isinstance(qualification, dict)
+            else None
+        )
         items = crossings.get("items")
         if (
             not isinstance(items, list)
@@ -179,6 +192,7 @@ class VerifyConveyorCrossings(Block):
             "run_id": witness["run_id"],
             "witness_sha256": witness_digest(witness),
             "crossings_source": payload.get("outcome", {}).get("source", {}).get("id"),
+            "estimate_basis": "corrected_arrival" if corrected else "crossing",
             "image_size": size,
             "line": deepcopy(crossings.get("line")),
             "crossing_count": len(items),
@@ -194,6 +208,8 @@ class VerifyConveyorCrossings(Block):
         ):
             return self._result(crossings, report, "conveyor_witness_line_or_frame_mismatch")
         check_spatial({"spatial": spatial}, size)
+        if corrected and (type(offset) is not int or failed_input(ValuePacket(crossings, payload))):
+            return self._result(crossings, report, "conveyor_witness_invalid_arrival_correction")
 
         keys = []
         for event in items:
@@ -210,21 +226,26 @@ class VerifyConveyorCrossings(Block):
             return self._result(crossings, report, "conveyor_witness_history_full")
         for event, key in zip(items, keys, strict=True):
             reading = index.get(key)
-            estimate = encoder_count(event.get("crossing_encoder_count"))
+            original = encoder_count(event.get("crossing_encoder_count"))
+            estimate = encoder_count(event.get("arrival_encoder_count")) if corrected else original
             row = {
                 "track_id": event.get("track_id"),
                 "capture": deepcopy(event.get("source_capture_after")),
                 "predicted_encoder_count": estimate,
                 "reason": None,
             }
+            if corrected:
+                row["crossing_encoder_count"] = original
             if key is None or reading is None:
                 row["reason"] = "conveyor_witness_missing_pair"
             elif occurrences[key] > 1:
                 row["reason"] = "conveyor_witness_ambiguous_pair"
             elif key in self._used:
                 row["reason"] = "conveyor_witness_pair_already_used"
-            elif type(estimate) is not int:
+            elif type(estimate) is not int or type(original) is not int:
                 row["reason"] = "conveyor_witness_invalid_estimate"
+            elif corrected and estimate - original != offset:
+                row["reason"] = "conveyor_witness_invalid_arrival_correction"
             else:
                 error = reading["encoder_count"] - estimate
                 row.update(
@@ -232,6 +253,8 @@ class VerifyConveyorCrossings(Block):
                     witness_encoder_count=reading["encoder_count"],
                     error_counts=error,
                 )
+                if corrected:
+                    row["uncorrected_error_counts"] = reading["encoder_count"] - original
                 if reading["direction"] != event.get("direction"):
                     row["reason"] = "conveyor_witness_direction_mismatch"
                 elif abs(error) > maximum:

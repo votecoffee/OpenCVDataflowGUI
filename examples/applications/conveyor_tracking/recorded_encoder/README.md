@@ -217,3 +217,20 @@ counts and the fit and holdout IDs. Select `offset_frame_06.png` or
 This project replays the same held-out images used to qualify the supplied
 offset. [build_arrival_offset_replay.py](build_arrival_offset_replay.py)
 builds the qualification file and project from the two recorded runs.
+
+
+### Compare the original and corrected errors
+
+Run the application project with a new detailed receipt and audit the corrected
+verifier.
+
+```text
+opencv-dataflow-api run conveyor_offset_application_replay.json --all-images --report arrival-run.json --summary
+opencv-dataflow-api audit-conveyor-witnesses arrival-run.json --witnesses assets/offset_holdout_witnesses.json --block arrival_witness --offset arrival_offset
+```
+
+The original verifier holds both arrivals against the two-count tolerance.
+The corrected verifier passes both. The audit reports the largest original
+error of **4 counts** and the largest corrected error of **1 count** for the
+same two witnesses. The replay can exit 1 because the graph also runs the
+original verifier. It still writes the completed receipt.

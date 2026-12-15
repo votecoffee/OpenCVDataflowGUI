@@ -13531,7 +13531,7 @@ Inspection / Conveyor
 
 Inputs: `crossings` (data), `witnesses` (data, optional).
 
-Input `crossings` — Estimated arrivals from one Conveyor inspection line block.
+Input `crossings` — Estimated crossings or corrected arrivals from Apply conveyor offset.
 
 Input `witnesses` — Independent sensor readings paired to filename or external camera tickets.
 
