@@ -4,6 +4,7 @@ from bisect import bisect_left
 
 import numpy as np
 
+from .clock_alignment import map_clock_stamp, valid_clock_stamp, validate_clock_alignment
 from .core import Block, Port, Result
 from .geometry3d_common import pose_record, rigid
 from .hand_eye_timing_file import OFFSET_RANGE, timing_offset, valid_timing_label
@@ -12,11 +13,6 @@ from .payloads import NO_VALUE
 
 _MAX_SAMPLES = 4096
 _NS_PER_MS = 1_000_000
-_MAX_STAMP = (1 << 63) - 1
-
-
-def _stamp(value):
-    return type(value) is int and 0 <= value <= _MAX_STAMP
 
 
 def _track(value):
@@ -34,7 +30,7 @@ def _track(value):
     stamps, poses = [], []
     for sample in samples:
         ts = sample.get("timestamp_ns") if isinstance(sample, dict) else None
-        if not _stamp(ts) or (stamps and ts <= stamps[-1]):
+        if not valid_clock_stamp(ts) or (stamps and ts <= stamps[-1]):
             raise ValidationError(
                 "Pose sample timestamps must increase in integer ns", "trajectory"
             )
@@ -75,6 +71,7 @@ class PoseAtCaptureTime(Block):
         Port("capture", "any"),
         Port("trajectory", "data", required=False, required_when_connected=True),
         Port("correction", "data", required=False, required_when_connected=True),
+        Port("clock_alignment", "data", required=False, required_when_connected=True),
     )
     outputs = (
         Port("pose", "data", required=False, visual_type="pose"),
@@ -104,8 +101,9 @@ class PoseAtCaptureTime(Block):
     }
     input_help = {
         "capture": "Recorded RGB-D image/depth, or data with clock and integer timestamp_ns.",
-        "trajectory": "Optional pose_track_v1 on the same declared clock as the capture.",
+        "trajectory": "Optional pose_track_v1 on the lookup clock.",
         "correction": "Optional approved pose_time_correction_v1 from hand–eye timing.",
+        "clock_alignment": "Optional calibrated conversion from capture clock to trajectory clock.",
     }
     output_help = {
         "pose": "Interpolated rigid transform. Withheld when timing evidence is insufficient.",
@@ -129,12 +127,30 @@ class PoseAtCaptureTime(Block):
         capture = capture if isinstance(capture, dict) else {}
         capture_clock, timestamp = capture.get("clock"), capture.get("timestamp_ns")
         report = {"model": "pose_at_capture_time_v1", "trajectory_clock": clock}
-        if not valid_timing_label(capture_clock) or not _stamp(timestamp):
+        if not valid_timing_label(capture_clock) or not valid_clock_stamp(timestamp):
             return _hold(
                 report, "pose_timestamp_missing", "Capture lacks a clock and integer timestamp"
             )
         report.update(capture_clock=capture_clock, capture_timestamp_ns=timestamp)
-        if capture_clock != clock:
+        if "clock_alignment" in inputs:
+            alignment = inputs["clock_alignment"]
+            validate_clock_alignment(alignment)
+            report["clock_alignment_run_id"] = alignment["run_id"]
+            if capture_clock != alignment["source_clock"] or clock != alignment["target_clock"]:
+                return _hold(
+                    report,
+                    "pose_clock_alignment_mismatch",
+                    "Alignment must map the capture clock to the trajectory clock",
+                )
+            if not alignment["first_source_ns"] <= timestamp <= alignment["last_source_ns"]:
+                return _hold(
+                    report,
+                    "pose_clock_alignment_outside_interval",
+                    "Capture stamp is outside the calibrated clock interval",
+                )
+            timestamp = map_clock_stamp(alignment, timestamp)
+            report["aligned_timestamp_ns"] = timestamp
+        elif capture_clock != clock:
             return _hold(
                 report, "pose_clock_mismatch", "Capture and pose samples declare different clocks"
             )

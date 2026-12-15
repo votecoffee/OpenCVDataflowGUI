@@ -2797,6 +2797,19 @@ Input `right_views` — Right distorted pixel arrays in the same target point or
 | `max_rms` | `1.0` | Value must be a finite number at least 1e-09. Overall OpenCV reprojection RMS limit, in pixels. |
 | `max_view_rms` | `0.0` | Value must be a finite number at least 0. Worst single-camera view RMS limit, in pixels. Zero disables this check. |
 
+## Align clocks from paired triggers (`calibration.align_clocks`)
+
+Calibration / Robot coordinates
+
+Inputs: `pairs` (data, optional).
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Optional project-relative clock_trigger_pairs_v1 JSON instead of a wired input. |
+| `min_span_ms` | `1000.0` | Value must be a finite number between 0.001 and 3.6e+06. Minimum source-clock span from the first to last training event. |
+| `max_drift_ppm` | `1000.0` | Value must be a finite number between 0.001 and 10000. Maximum absolute difference in clock rates, in parts per million. |
+| `max_error_us` | `100.0` | Value must be a finite number between 0.001 and 1e+06. Maximum absolute residual allowed for any paired event, in microseconds. |
+
 ## Apply color correction model (`calibration.apply_ccm`)
 
 Calibration / Color
@@ -3387,13 +3400,15 @@ Inputs: `mapping` (data), `points` (data, optional).
 
 Calibration / Robot coordinates
 
-Inputs: `capture` (any), `trajectory` (data, optional), `correction` (data, optional).
+Inputs: `capture` (any), `trajectory` (data, optional), `correction` (data, optional), `clock_alignment` (data, optional).
 
 Input `capture` — Recorded RGB-D image/depth, or data with clock and integer timestamp_ns.
 
-Input `trajectory` — Optional pose_track_v1 on the same declared clock as the capture.
+Input `trajectory` — Optional pose_track_v1 on the lookup clock.
 
 Input `correction` — Optional approved pose_time_correction_v1 from hand–eye timing.
+
+Input `clock_alignment` — Optional calibrated conversion from capture clock to trajectory clock.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |

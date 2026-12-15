@@ -120,6 +120,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | [Calibrated hand–eye timing replay](applications/hand_eye_timing/README.md) | Fit a capture offset from wrist motion and apply the approved correction to RGB-D replay. |
 | [ChArUco images to hand–eye timing](applications/charuco_timing/README.md) | Fit a clock offset from ticketed board images, check six held-out views, and transfer the approved correction to an independent depth inspection. |
 | [Moving robot-frame measurement](applications/moving_robot_frame/README.md) | Compare corrected capture times and stale-pose errors, with a hold on missing pose coverage. |
+| [Clock-aligned RGB-D measurement](applications/clock_aligned_rgbd/README.md) | Fit different clock epochs and rates from paired events, then replay poses with bounded capture timestamps. |
 | [Robot-frame landmark measurement](applications/robot_frame_measurement/README.md) | Backproject depth and check measured XYZ in the robot base frame. |
 | [PCB material color inspection](applications/pcb_color_inspection/README.md) | Compare several taught Lab zones with separate color and coverage verdicts on VisA PCB photographs. |
 | [Lab color classification](applications/lab_color_classification/README.md) | Classify a measured image patch against a named Lab palette. |

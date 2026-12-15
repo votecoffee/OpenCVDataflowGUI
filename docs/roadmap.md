@@ -4846,6 +4846,9 @@ file in a separate RGB-D replay.
 The [fixed timing verification](../examples/applications/charuco_timing/README.md#verify-fixed-timing-against-new-motion)
 checks new motion with both poses and the offset held fixed. A growing clock
 delay fails closure, and a stationary recording holds for insufficient motion.
+The [paired-trigger clock replay](../examples/applications/clock_aligned_rgbd/README.md)
+estimates a distinct camera clock's rate and epoch against robot feedback,
+then checks the calibrated interval before resolving capture poses.
 Physical timing and accuracy remain open.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

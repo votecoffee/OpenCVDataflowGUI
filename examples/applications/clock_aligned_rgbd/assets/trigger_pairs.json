@@ -1,0 +1,74 @@
+{
+  "schema": "clock_trigger_pairs_v1",
+  "run_id": "shared_trigger_recording",
+  "source_clock": "rgbd_oscillator",
+  "target_clock": "robot_controller",
+  "pairs": [
+    {
+      "id": "trigger_00",
+      "role": "train",
+      "source_ns": 1660000000000000019,
+      "target_ns": 1760000000000000017
+    },
+    {
+      "id": "trigger_01",
+      "role": "train",
+      "source_ns": 1660000001000000019,
+      "target_ns": 1760000001000450017
+    },
+    {
+      "id": "trigger_02",
+      "role": "held_out",
+      "source_ns": 1660000002000000019,
+      "target_ns": 1760000002000900017
+    },
+    {
+      "id": "trigger_03",
+      "role": "train",
+      "source_ns": 1660000003000000019,
+      "target_ns": 1760000003001350017
+    },
+    {
+      "id": "trigger_04",
+      "role": "train",
+      "source_ns": 1660000004000000019,
+      "target_ns": 1760000004001800017
+    },
+    {
+      "id": "trigger_05",
+      "role": "held_out",
+      "source_ns": 1660000005000000019,
+      "target_ns": 1760000005002250017
+    },
+    {
+      "id": "trigger_06",
+      "role": "train",
+      "source_ns": 1660000006000000019,
+      "target_ns": 1760000006002700017
+    },
+    {
+      "id": "trigger_07",
+      "role": "train",
+      "source_ns": 1660000007000000019,
+      "target_ns": 1760000007003150017
+    },
+    {
+      "id": "trigger_08",
+      "role": "held_out",
+      "source_ns": 1660000008000000019,
+      "target_ns": 1760000008003600017
+    },
+    {
+      "id": "trigger_09",
+      "role": "train",
+      "source_ns": 1660000009000000019,
+      "target_ns": 1760000009004050017
+    },
+    {
+      "id": "trigger_10",
+      "role": "train",
+      "source_ns": 1660000010000000019,
+      "target_ns": 1760000010004500017
+    }
+  ]
+}

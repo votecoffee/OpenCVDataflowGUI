@@ -1,0 +1,657 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "replay",
+      "type": "input.rgbd_recording",
+      "name": "Replay timestamped RGB-D",
+      "parameters": {
+        "path": "assets/recording.json",
+        "repeat": "stop",
+        "maximum_skew_ms": 0,
+        "display_max_m": 0.75
+      },
+      "position": [
+        0,
+        50
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "depth"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sync",
+      "type": "calibration.pose_at_capture_time",
+      "name": "Resolve flange pose",
+      "description": "Resolve a timestamped capture against bracketing recorded rigid poses.",
+      "parameters": {
+        "trajectory": {
+          "model": "pose_track_v1",
+          "clock": "robot_controller",
+          "source_frame": "flange",
+          "target_frame": "robot_base",
+          "units": "mm",
+          "samples": [
+            {
+              "timestamp_ns": 1760000008000000017,
+              "source_to_target": [
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  100.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0,
+                  200.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  300.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ]
+            },
+            {
+              "timestamp_ns": 1760000008020000017,
+              "source_to_target": [
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  100.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0,
+                  200.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  340.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ]
+            },
+            {
+              "timestamp_ns": 1760000008040000017,
+              "source_to_target": [
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  100.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0,
+                  200.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  380.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ]
+            },
+            {
+              "timestamp_ns": 1760000008100000017,
+              "source_to_target": [
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  100.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0,
+                  200.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  500.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ]
+            },
+            {
+              "timestamp_ns": 1760000008120000017,
+              "source_to_target": [
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  100.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0,
+                  200.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  540.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ]
+            }
+          ]
+        },
+        "offset_ms": 0.0,
+        "maximum_gap_ms": 25.0
+      },
+      "position": [
+        335,
+        195
+      ],
+      "exposed_inputs": [
+        "capture",
+        "clock_alignment"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "accepted_capture",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "camera",
+      "type": "3d.camera",
+      "name": "Calibrated depth camera",
+      "parameters": {
+        "fx": 300,
+        "fy": 300,
+        "cx": 80,
+        "cy": 60,
+        "width": 160,
+        "height": 120,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "mm",
+        "frame": "camera_optical"
+      },
+      "position": [
+        335,
+        -15
+      ],
+      "exposed_inputs": [
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mount",
+      "type": "3d.pose",
+      "name": "Taught camera-to-flange pose",
+      "parameters": {
+        "rvec": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "translation": [
+          30,
+          0,
+          0
+        ],
+        "source_frame": "camera_optical",
+        "target_frame": "flange",
+        "units": "mm"
+      },
+      "position": [
+        335,
+        405
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "nominal",
+      "type": "3d.points",
+      "name": "Robot-base nominal landmark",
+      "parameters": {
+        "points": [
+          [
+            130,
+            200,
+            920
+          ]
+        ],
+        "units": "mm",
+        "frame": "robot_base"
+      },
+      "position": [
+        335,
+        600
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "measurement",
+      "type": "core.toolblock",
+      "name": "Measure in robot base",
+      "description": "Check the landmark using the pose selected for this depth frame.",
+      "parameters": {
+        "landmark_pixels": [
+          [
+            80,
+            60
+          ]
+        ],
+        "tolerance_m": 0.002,
+        "search_radius_m": 0.025
+      },
+      "position": [
+        700,
+        50
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "camera_to_flange",
+        "flange_to_base",
+        "nominal"
+      ],
+      "exposed_outputs": [
+        "base_cloud",
+        "sample_report",
+        "comparison",
+        "pairs"
+      ],
+      "thumbnail": true,
+      "preview_output": "base_cloud",
+      "toolblock": {
+        "block_type": "ToolBlocks",
+        "subtype": "Reusable",
+        "toolblock_version": 2,
+        "name": "Measure in robot base",
+        "description": "Check the landmark using the pose selected for this depth frame.",
+        "graph": {
+          "schema_version": 1,
+          "blocks": [
+            {
+              "id": "sample",
+              "type": "3d.backproject_depth_pixels",
+              "name": "Sample landmarks in camera",
+              "description": "Recover metric XYZ for selected pixels in an undistorted depth image.",
+              "parameters": {
+                "pixel_points": [
+                  [
+                    40,
+                    40
+                  ],
+                  [
+                    120,
+                    44
+                  ],
+                  [
+                    80,
+                    100
+                  ]
+                ],
+                "pixel_sampling": "integer",
+                "input_units": "m",
+                "units_per_sample": 0.001,
+                "output_units": "mm",
+                "minimum_valid_fraction": 1.0,
+                "max_points": 10000
+              },
+              "position": [
+                0,
+                0
+              ],
+              "exposed_inputs": [
+                "depth",
+                "camera"
+              ],
+              "exposed_outputs": [
+                "cloud",
+                "report",
+                "result_graphics"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "pose",
+              "type": "3d.compose",
+              "name": "Camera to flange to robot base",
+              "parameters": {
+                "operation": "compose"
+              },
+              "position": [
+                0,
+                255
+              ],
+              "exposed_inputs": [
+                "first",
+                "second"
+              ],
+              "exposed_outputs": [
+                "transform"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "align",
+              "type": "3d.cloud_transform",
+              "name": "Express measured XYZ in robot base",
+              "parameters": {},
+              "position": [
+                335,
+                0
+              ],
+              "exposed_inputs": [
+                "cloud",
+                "transform"
+              ],
+              "exposed_outputs": [
+                "cloud"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            },
+            {
+              "id": "compare",
+              "type": "3d.cloud_compare",
+              "name": "Compare with taught base landmarks",
+              "description": "Measure bidirectional overlap and deviations between aligned scans.",
+              "parameters": {
+                "comparison": "distance",
+                "correspondence_radius_m": 0.025,
+                "distance_tolerance_m": 0.002,
+                "negative_tolerance_m": 0.002,
+                "positive_tolerance_m": 0.002,
+                "minimum_measured_overlap": 1.0,
+                "minimum_reference_overlap": 1.0,
+                "minimum_in_tolerance_fraction": 1.0,
+                "minimum_signed_fraction": 0.95,
+                "maximum_normal_angle_deg": 60.0,
+                "tie_tolerance_m": 1e-09,
+                "max_points_per_cloud": 250000
+              },
+              "position": [
+                680,
+                0
+              ],
+              "exposed_inputs": [
+                "measured",
+                "reference"
+              ],
+              "exposed_outputs": [
+                "report",
+                "measured_pairs",
+                "missing_reference"
+              ],
+              "thumbnail": true,
+              "preview_output": ""
+            }
+          ],
+          "connections": [
+            {
+              "source": "sample",
+              "output": "cloud",
+              "target": "align",
+              "input": "cloud"
+            },
+            {
+              "source": "pose",
+              "output": "transform",
+              "target": "align",
+              "input": "transform"
+            },
+            {
+              "source": "align",
+              "output": "cloud",
+              "target": "compare",
+              "input": "measured"
+            }
+          ]
+        },
+        "inputs": {
+          "depth": {
+            "block": "sample",
+            "port": "depth"
+          },
+          "camera": {
+            "block": "sample",
+            "port": "camera"
+          },
+          "camera_to_flange": {
+            "block": "pose",
+            "port": "first"
+          },
+          "flange_to_base": {
+            "block": "pose",
+            "port": "second"
+          },
+          "nominal": {
+            "block": "compare",
+            "port": "reference"
+          }
+        },
+        "outputs": {
+          "base_cloud": {
+            "block": "align",
+            "port": "cloud"
+          },
+          "camera_to_base": {
+            "block": "pose",
+            "port": "transform"
+          },
+          "sample_report": {
+            "block": "sample",
+            "port": "report"
+          },
+          "comparison": {
+            "block": "compare",
+            "port": "report"
+          },
+          "pairs": {
+            "block": "compare",
+            "port": "measured_pairs"
+          },
+          "sample_graphics": {
+            "block": "sample",
+            "port": "result_graphics"
+          }
+        },
+        "parameter_bindings": {
+          "landmark_pixels": {
+            "block": "sample",
+            "parameter": "pixel_points"
+          },
+          "tolerance_m": {
+            "block": "compare",
+            "parameter": "distance_tolerance_m"
+          },
+          "search_radius_m": {
+            "block": "compare",
+            "parameter": "correspondence_radius_m"
+          }
+        }
+      }
+    },
+    {
+      "id": "verdict",
+      "type": "inspect.final_judgment",
+      "name": "Final geometry judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1070,
+        50
+      ],
+      "exposed_inputs": [
+        "value",
+        "passed",
+        "reasons"
+      ],
+      "exposed_outputs": [
+        "value",
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Match the depth clock to the robot clock",
+      "description": "Run All. Paired trigger events estimate a 450 ppm rate difference. The first two landmarks pass. Capture 3 has a wide robot feedback gap. Capture 4 falls beyond the calibrated interval. Original generated fixtures (MIT).",
+      "parameters": {},
+      "position": [
+        0,
+        530
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "align",
+      "type": "calibration.align_clocks",
+      "name": "Align clocks from paired triggers",
+      "description": "Fit clock offset and rate from matched trigger events and check held-out pairs.",
+      "parameters": {
+        "path": "assets/trigger_pairs.json",
+        "min_span_ms": 1000.0,
+        "max_drift_ppm": 1000.0,
+        "max_error_us": 100.0
+      },
+      "position": [
+        0,
+        280
+      ],
+      "exposed_inputs": [
+        "pairs"
+      ],
+      "exposed_outputs": [
+        "alignment",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "replay",
+      "output": "depth",
+      "target": "sync",
+      "input": "capture"
+    },
+    {
+      "source": "sync",
+      "output": "accepted_capture",
+      "target": "measurement",
+      "input": "depth"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "measurement",
+      "input": "camera"
+    },
+    {
+      "source": "mount",
+      "output": "transform",
+      "target": "measurement",
+      "input": "camera_to_flange"
+    },
+    {
+      "source": "sync",
+      "output": "pose",
+      "target": "measurement",
+      "input": "flange_to_base"
+    },
+    {
+      "source": "nominal",
+      "output": "cloud",
+      "target": "measurement",
+      "input": "nominal"
+    },
+    {
+      "source": "measurement",
+      "output": "comparison",
+      "target": "verdict",
+      "input": "value"
+    },
+    {
+      "source": "align",
+      "output": "alignment",
+      "target": "sync",
+      "input": "clock_alignment"
+    }
+  ]
+}

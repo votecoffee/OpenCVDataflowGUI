@@ -32,6 +32,11 @@ finish. Translate clock epochs upstream if needed. All lookup times across the
 configured offset range must have bracketing feedback within **Max robot gap ms**.
 Keep enough feedback before the first view and after the last view.
 
+When a separate camera clock and robot clock can both record a shared trigger,
+see [clock alignment](clock-alignment.md) for fitting that conversion and applying
+it at pose lookup. Fit any residual capture delay against the same converted
+clock used by the inspection.
+
 Assign each image a unique ID and role `train` or `held_out` before fitting.
 Use 4–64 training views and at least three held-out views by default. Prefer a
 different motion segment for the held-out views. Keep the camera and target mounts
