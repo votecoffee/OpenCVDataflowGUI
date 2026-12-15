@@ -4863,8 +4863,10 @@ and withholds tracking when an independent view exceeds its residual tolerance.
 The [calibrated crossing replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#map-a-crossing-to-the-belt-plane)
 reports an encoder-bracketed arrival in a named belt frame, with a separate
 report for crossings outside calibrated bounds. The synthetic fixture maps
-one offscreen event to [60.5, 26.25] mm. Physical timing, belt-plane accuracy,
-and projected travel limits still need measured conveyor qualification.
+one offscreen event to [60.5, 26.25] mm. The [paired witness replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#check-the-arrival-against-a-downstream-witness)
+checks the prediction against an independent encoder latch and shows a generated
+seven-count late control. Physical timing, belt-plane accuracy, travel limits,
+and witness events without a prediction remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
 angle, separation, probe distance and span measurements, with

@@ -154,6 +154,7 @@ class ConveyorLineCrossings(Block):
             {
                 "model": "conveyor_crossings_v1",
                 "image_size": list(self._geometry[0]),
+                "line": copy.deepcopy([self.parameters["line_start"], self.parameters["line_end"]]),
                 "count": len(events),
                 "items": list(events),
             }

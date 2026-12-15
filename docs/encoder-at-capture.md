@@ -155,3 +155,36 @@ encoder bracket and camera/query tickets. **Report** lists withheld events and
 their reasons. When every event is withheld, only **Report** emits. The
 [belt-coordinate replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#map-a-crossing-to-the-belt-plane)
 includes an offscreen control.
+
+## Verify predicted arrivals against recorded measurements
+
+Connect **Crossings** from one **Conveyor inspection line** to
+**Verify conveyor crossings** (`inspection.verify_conveyor_crossings`). Supply
+the independently recorded witness as project-relative JSON or on **Witnesses**.
+Latch the count in the same unwrapped encoder domain and at the same physical
+part datum used by the prediction. Compensate any known sensor edge offset
+before recording the reference count.
+
+| Field | Meaning |
+| --- | --- |
+| `schema` | `conveyor_crossing_witness_v1` |
+| `run_id` | Identifier of the witness recording |
+| `spatial` | Exact crossing camera frame, including the root and raster transform |
+| `line` | Directed inspection segment `[[start_x, start_y], [end_x, end_y]]` |
+| `witnesses` | One labeled reading per paired camera capture |
+| `witnesses[].id` | Unique ID of the downstream reading |
+| `witnesses[].capture` | `source`, `kind`, and `value` of the crossing's later source camera ticket |
+| `witnesses[].encoder_count` | Independently measured whole count |
+| `witnesses[].direction` | `positive_to_negative` or `negative_to_positive` |
+
+Pair the capture and downstream reading using independent labels. Use a file
+source with filename tickets or an externally assigned ticket. The checker pairs
+by source, kind, and value across replays. It refuses ambiguous pairings and
+repeated use of a witness in the same run. **Report** records signed error as
+witnessed minus predicted counts.
+**Verified** emits only when every event in the batch passes. Review restarts
+with a new run. This check starts when a prediction emits, so a full
+qualification must also account for witness events with no prediction.
+
+The [saved witness replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#check-the-arrival-against-a-downstream-witness)
+shows both a matching reading and a late reading.

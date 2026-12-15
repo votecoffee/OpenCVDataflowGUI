@@ -92,3 +92,22 @@ support for the region where arrivals will be reported.
 
 [build_plane_crossings.py](build_plane_crossings.py) generates the project and
 its small calibration profile from the taught-motion replay.
+
+## Check the arrival against a downstream witness
+
+Open [conveyor_verified_crossing_replay.json](conveyor_verified_crossing_replay.json)
+and choose **Run All**. **Verify conveyor crossings** compares the predicted
+arrival at encoder count **326** with a separately generated witness at **326**.
+The **Verified** output retains the prediction ticket and includes the witness
+ID, count, and signed error. The belt-plane branch still shows the predicted
+position.
+
+To replay a late sensor reading, select
+[`downstream_witness_late.json`](assets/downstream_witness_late.json) in the
+verification block and rerun. The witness count **333** is **7 counts later**
+than the prediction, beyond the configured **2-count** tolerance. **Report**
+shows `conveyor_witness_error_exceeded` and **Verified** emits no batch.
+
+[build_witness_replay.py](build_witness_replay.py) generates both witness files
+from the fixture geometry and a known artificial delay. The files simulate
+paired downstream sensor readings. See [the witness recording contract](../../../../docs/encoder-at-capture.md#verify-predicted-arrivals-against-recorded-measurements).

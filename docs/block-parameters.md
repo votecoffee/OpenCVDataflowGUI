@@ -13511,6 +13511,21 @@ Input `valid_mask` — Rectify workplane validity mask. The footprint needs comp
 | `angle_tolerance` | `5.0` | Value must be a finite number between 0 and 90. Maximum unsigned difference from the target long-axis angle. |
 | `minimum_orientation_aspect` | `1.05` | Value must be a finite number between 1 and 1000. Angle is unavailable at or below this length/width ratio. |
 
+## Verify conveyor crossings (`inspection.verify_conveyor_crossings`)
+
+Inspection / Conveyor
+
+Inputs: `crossings` (data), `witnesses` (data, optional).
+
+Input `crossings` — Estimated arrivals from one Conveyor inspection line block.
+
+Input `witnesses` — Independent sensor readings paired to filename or external camera tickets.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Project-relative witness JSON file. Leave empty when wiring Witnesses. |
+| `maximum_error_counts` | `2` | Value must be a whole number at least 0. Largest allowed absolute error in unwrapped encoder counts. |
+
 ## Comment (`layout.comment`)
 
 Annotations / Layout
