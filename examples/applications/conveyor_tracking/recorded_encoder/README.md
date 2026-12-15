@@ -401,3 +401,23 @@ corrected estimates and identifies the first arrival as `received_late`. Its
 with an empty gap list.
 [build_recorded_query_replays.py](build_recorded_query_replays.py) creates
 both projects and the paired synthetic query logs.
+
+## Hold arrival output on a missing query
+
+Open [Encoder query hold](conveyor_encoder_query_hold_replay.json) and choose
+**Run All**. Both arrival monitors receive the same corrected estimates and
+encoder counts. The hold monitor also receives query reports, and its
+**Missing query hold count** is set to one.
+
+- At cycle **20**, the recorded query is missing. **Arrival window · hold on
+  gap** reports `missing_encoder_query_limit` immediately.
+- When readings resume at count **298**, the hold stays latched. The observe
+  monitor records the first arrival as late and still emits the second at
+  **329**. The held monitor emits no due arrivals.
+- Set **Recorded encoder queries** to
+  `assets/encoder_queries_irregular.json` and restart the replay to see both
+  monitors emit at **294** and **329**. In a running graph, a **Reset** pulse
+  also clears the hold and discards old pending arrivals.
+
+[build_encoder_query_hold_replay.py](build_encoder_query_hold_replay.py) builds
+this project from the missing-query control.

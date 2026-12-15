@@ -118,6 +118,7 @@ class RecordedEncoderQueries(ReplaySource):
         cycle, value = current
         report = {
             "model": "encoder_query_replay_report_v1",
+            "encoder_source": self.id,
             "cycle": cycle,
             "status": "missing_reading" if value is None else "reading",
             "encoder_count": value,

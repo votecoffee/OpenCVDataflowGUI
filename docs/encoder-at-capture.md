@@ -404,3 +404,18 @@ monitor report by count and ticket. It lists consecutive missing cycles and
 their known neighboring readings in `window.encoder_queries.gaps`. When a miss
 is reported on the first verified query after a bounded gap, the witness row
 also carries `preceding_query_gap`.
+
+### Hold arrival output on consecutive missing queries
+
+Connect **Value** and **Report** from the same **Recorded encoder queries**
+block to **Encoder** and **Encoder report** on **Conveyor arrival window**.
+Set **Missing query hold count** to the number of consecutive explicit
+missing reports that should hold the monitor. Zero leaves the hold disabled.
+A matching fresh reading clears the streak before the limit is reached.
+
+At the limit, **Report** gives `missing_encoder_query_limit` and the missing
+count. **Due** stays suppressed after readings resume. Pulse **Reset** to
+clear the hold and discard the old pending arrivals. A reading and report
+with mismatched counts, source, or tickets also hold the monitor.
+The [encoder hold replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#hold-arrival-output-on-a-missing-query)
+demonstrates the setting with one explicitly missing query.

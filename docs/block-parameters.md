@@ -17007,11 +17007,13 @@ Input `region` — Current work area; use a separate shape on Seed for the taugh
 
 Sequence / Object tracking
 
-Inputs: `arrivals` (data, optional), `encoder` (number, optional), `reset` (boolean, optional).
+Inputs: `arrivals` (data, optional), `encoder` (number, optional), `encoder_report` (data, optional), `reset` (boolean, optional).
 
 Input `arrivals` — Corrected estimates from Apply conveyor offset.
 
 Input `encoder` — Fresh whole count from the same unwrapped encoder as the crossing estimate.
+
+Input `encoder_report` — Report from the same Recorded encoder queries source as Encoder.
 
 Input `reset` — Clear pending arrivals, history, and encoder faults.
 
@@ -17021,6 +17023,7 @@ Input `reset` — Clear pending arrivals, history, and encoder faults.
 | `lead_counts` | `1` | Value must be a whole number between 0 and 2.14748e+09. Counts ahead of each estimated arrival that open its window. |
 | `lag_counts` | `1` | Value must be a whole number between 0 and 2.14748e+09. Counts after each estimated arrival that close its window. |
 | `maximum_arrivals` | `4096` | Value must be a whole number between 1 and 65536. Most unique arrivals remembered until Reset. |
+| `missing_query_hold_count` | `0` | Value must be a whole number at least 0. Hold at this many consecutive missing-query reports until Reset. Zero disables. |
 
 ## Conveyor inspection line (`sequence.conveyor_line_crossings`)
 

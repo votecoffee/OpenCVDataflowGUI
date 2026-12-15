@@ -40,6 +40,71 @@ def arrivals(reading, *pairs):
     }
 
 
+def encoder_report(reading=None, source="encoder"):
+    return ValuePacket(
+        {
+            "model": "encoder_query_replay_report_v1",
+            "encoder_source": source,
+            "status": "missing_reading" if reading is None else "reading",
+            "encoder_count": None if reading is None else reading.value,
+        },
+        {} if reading is None else reading.payload,
+    )
+
+
+def test_missing_encoder_hold_counts_consecutive_reports_and_requires_reset():
+    clock = TicketClock()
+    block = ConveyorArrivalWindow(parameters={"missing_query_hold_count": 2})
+    before = query(clock, 20)
+    block.execute(
+        {
+            "encoder": before,
+            "encoder_report": encoder_report(before),
+            "arrivals": arrivals(before, ("old", 25)),
+        }
+    )
+    missing = {"encoder_report": encoder_report()}
+    assert block.execute(missing).outputs["report"]["consecutive_missing_queries"] == 1
+    recovered = query(clock, 21)
+    fresh = block.execute({"encoder": recovered, "encoder_report": encoder_report(recovered)})
+    assert fresh.passed and fresh.outputs["report"]["consecutive_missing_queries"] == 0
+    assert block.execute(missing).passed
+    held = block.execute(missing)
+    assert not held.passed and held.outputs["report"]["reason"] == "missing_encoder_query_limit"
+    assert held.outputs["report"]["consecutive_missing_queries"] == 2
+
+    after = query(clock, 25)
+    packet = {"encoder": after, "encoder_report": encoder_report(after)}
+    frozen = block.execute(packet)
+    assert frozen.outputs["due"] is NO_VALUE
+    assert frozen.outputs["report"]["encoder_count"] == 21
+    assert frozen.outputs["report"]["pending"][0]["track_id"] == "old"
+    reset = block.execute({**packet, "reset": True})
+    assert reset.passed and reset.outputs["report"]["pending"] == []
+    assert reset.outputs["due"] is NO_VALUE
+
+    next_query = query(clock, 26)
+    due = block.execute(
+        {
+            "encoder": next_query,
+            "encoder_report": encoder_report(next_query),
+            "arrivals": arrivals(next_query, ("new", 26)),
+        }
+    )
+    assert due.passed and due.outputs["due"]["items"][0]["track_id"] == "new"
+
+
+def test_enabled_encoder_hold_checks_matching_report_provenance():
+    block = ConveyorArrivalWindow(parameters={"missing_query_hold_count": 1})
+    clock = TicketClock()
+    reading = query(clock, 25)
+    mismatch = block.execute(
+        {"encoder": reading, "encoder_report": encoder_report(reading, source="other")}
+    )
+    assert mismatch.outputs["report"]["reason"] == "encoder_report_mismatch"
+    assert mismatch.outputs["due"] is NO_VALUE
+
+
 @pytest.mark.parametrize(("direction", "sign"), [("increasing", 1), ("decreasing", -1)])
 def test_arrival_waits_for_fresh_query_and_emits_once(direction, sign):
     clock = TicketClock()
@@ -350,3 +415,32 @@ def test_finer_encoder_queries_use_a_retained_camera_ticket():
     assert (
         result["witnesses"][0]["predictions"][0]["capture"]["value"] == "lead_holdout_frame_06.png"
     )
+
+
+@pytest.mark.parametrize("recording", ["missing_sample", "irregular"])
+def test_saved_encoder_hold_replay_latches_only_on_missing_queries(recording):
+    with ProjectSession.open(CASE / "conveyor_encoder_query_hold_replay.json") as session:
+        session.graph.blocks["query"].parameters["path"] = (
+            f"assets/encoder_queries_{recording}.json"
+        )
+        receipt = session.run(all_images=True)
+    assert receipt["complete"] and receipt["stop_reason"] == "sources_exhausted"
+    assert len(receipt["runs"]) == 43
+    holds, guarded_due, baseline_due = [], [], []
+    for run in receipt["runs"]:
+        blocks = {block["id"]: block for block in run["blocks"]}
+        guarded, baseline = blocks["guarded_window"], blocks["earlier_window"]
+        report = guarded["outputs"]["report"]
+        if report["status"] == "held":
+            assert report["reason"] == "missing_encoder_query_limit"
+            assert report["consecutive_missing_queries"] == 1
+            holds.append(run["run"])
+        for block, counts in [(guarded, guarded_due), (baseline, baseline_due)]:
+            if block["emitted"].get("due"):
+                counts.extend(row["window_query_count"] for row in block["outputs"]["due"]["items"])
+    if recording == "missing_sample":
+        assert holds == list(range(20, 44))
+        assert guarded_due == [] and baseline_due == [329]
+    else:
+        assert holds == []
+        assert guarded_due == baseline_due == [294, 329]

@@ -50,6 +50,7 @@ class ConveyorArrivalWindow(Block):
     inputs = (
         Port("arrivals", "data", required=False),
         Port("encoder", "number", required=False),
+        Port("encoder_report", "data", required=False),
         Port("reset", "boolean", required=False),
     )
     outputs = (Port("due", "data", required=False), Port("report", "data"))
@@ -60,22 +61,28 @@ class ConveyorArrivalWindow(Block):
         "lead_counts": 1,
         "lag_counts": 1,
         "maximum_arrivals": 4096,
+        "missing_query_hold_count": 0,
     }
     parameter_choices = {"encoder_direction": ("increasing", "decreasing")}
     parameter_ranges = {
         "lead_counts": NumericRange(0, 2**31, whole=True),
         "lag_counts": NumericRange(0, 2**31, whole=True),
         "maximum_arrivals": NumericRange(1, 65_536, whole=True),
+        "missing_query_hold_count": NumericRange(0, whole=True),
     }
     parameter_help = {
         "encoder_direction": "Expected encoder count direction during conveyor travel.",
         "lead_counts": "Counts ahead of each estimated arrival that open its window.",
         "lag_counts": "Counts after each estimated arrival that close its window.",
         "maximum_arrivals": "Most unique arrivals remembered until Reset.",
+        "missing_query_hold_count": (
+            "Hold at this many consecutive missing-query reports until Reset. Zero disables."
+        ),
     }
     input_help = {
         "arrivals": "Corrected estimates from Apply conveyor offset.",
         "encoder": "Fresh whole count from the same unwrapped encoder as the crossing estimate.",
+        "encoder_report": "Report from the same Recorded encoder queries source as Encoder.",
         "reset": "Clear pending arrivals, history, and encoder faults.",
     }
     output_help = {
@@ -95,6 +102,8 @@ class ConveyorArrivalWindow(Block):
         self._fault = None
         self._due_total = 0
         self._missed_total = 0
+        self._report_source = None
+        self._missing_queries = 0
 
     def copy_runtime_from(self, other):
         self._pending = deepcopy(other._pending)
@@ -104,6 +113,8 @@ class ConveyorArrivalWindow(Block):
         self._fault = other._fault
         self._due_total = other._due_total
         self._missed_total = other._missed_total
+        self._report_source = other._report_source
+        self._missing_queries = other._missing_queries
 
     def _result(self, status, *, due=(), missed=(), reason=None):
         report = {
@@ -121,6 +132,8 @@ class ConveyorArrivalWindow(Block):
         }
         if reason:
             report["reason"] = reason
+        if self.parameters["missing_query_hold_count"]:
+            report["consecutive_missing_queries"] = self._missing_queries
         value = (
             {
                 "model": "conveyor_due_arrivals_v1",
@@ -142,6 +155,46 @@ class ConveyorArrivalWindow(Block):
             ),
         )
 
+    def _check_query_report(self, inputs, count, ticket):
+        if "encoder_report" not in inputs:
+            return "encoder_report_missing" if count is not None else None
+        report = inputs["encoder_report"]
+        payload = self.input_payloads["encoder_report"]
+        if failed_input(ValuePacket(report, payload)):
+            return "encoder_report_failed"
+        if not isinstance(report, dict) or report.get("model") != "encoder_query_replay_report_v1":
+            return "encoder_report_invalid"
+        source = report.get("encoder_source")
+        if not isinstance(source, str) or not source:
+            return "encoder_report_invalid"
+        if self._report_source is not None and source != self._report_source:
+            return "encoder_report_source_changed"
+
+        reported_count = report.get("encoder_count")
+        reported_ticket = payload.get("ticket")
+        status = report.get("status")
+        if status == "reading":
+            if (
+                count is None
+                or type(reported_count) is not int
+                or reported_count != count
+                or ticket is None
+                or ticket != reported_ticket
+                or _stream(ticket)[0] != source
+            ):
+                return "encoder_report_mismatch"
+            self._missing_queries = 0
+        elif status == "missing_reading":
+            if reported_count is not None or count is not None or reported_ticket is not None:
+                return "encoder_report_mismatch"
+            self._missing_queries += 1
+        else:
+            return "encoder_report_invalid"
+        self._report_source = source
+        if self._missing_queries >= self.parameters["missing_query_hold_count"]:
+            return "missing_encoder_query_limit"
+        return None
+
     def process(self, inputs):
         if inputs.get("reset"):
             self.reset_runtime()
@@ -158,6 +211,10 @@ class ConveyorArrivalWindow(Block):
             raise ValidationError("Enter a whole unwrapped encoder count", "encoder")
         encoder_input = self.input_payloads.get("encoder", {})
         ticket = encoder_input.get("ticket")
+        if self.parameters["missing_query_hold_count"]:
+            self._fault = self._check_query_report(inputs, count, ticket)
+            if self._fault:
+                return self._result("held", reason=self._fault)
         batch = inputs.get("arrivals")
         incoming = _arrival_records(batch) if "arrivals" in inputs else []
         provenance = (

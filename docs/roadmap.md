@@ -4911,6 +4911,10 @@ arrival still verifies.
 The same audit can reconcile the recorded stream with the monitor's encoder
 tickets and attach the missing cycle and its neighboring readings to the
 late-arrival row.
+The [encoder hold replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#hold-arrival-output-on-a-missing-query)
+demonstrates an optional runtime latch on consecutive missing encoder
+reports. Its guarded branch stays held after queries resume, while the same
+settings on the complete recording emit both arrivals.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
