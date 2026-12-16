@@ -13538,6 +13538,21 @@ Input `valid_mask` — Rectify workplane validity mask. The footprint needs comp
 | `angle_tolerance` | `5.0` | Value must be a finite number between 0 and 90. Maximum unsigned difference from the target long-axis angle. |
 | `minimum_orientation_aspect` | `1.05` | Value must be a finite number between 1 and 1000. Angle is unavailable at or below this length/width ratio. |
 
+## Assign conveyor zone (`inspection.assign_conveyor_zone`)
+
+Inspection / Conveyor
+
+Inputs: `arrival` (data).
+
+Input `arrival` — Individual calibrated arrival from Map conveyor crossings.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `plane_frame` | `"conveyor_belt"` | Match the physical plane name emitted by Map conveyor crossings. |
+| `units` | `"mm"` | Match the mapping's units exactly. Bounds and clearance use those units. |
+| `zones` | `[]` | Named rectangles: [{"name": "lane_1", "bounds": [min_x, min_y, max_x, max_y]}]. |
+| `minimum_clearance` | `0.0` | Value must be a finite number between 0 and 1e+07. Minimum distance inside the selected zone to its nearest edge. |
+
 ## Verify conveyor crossings (`inspection.verify_conveyor_crossings`)
 
 Inspection / Conveyor

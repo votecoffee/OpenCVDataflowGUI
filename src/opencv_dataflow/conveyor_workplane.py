@@ -1,6 +1,7 @@
 """Map estimated conveyor crossings into a calibrated belt plane."""
 
 from copy import deepcopy
+from math import inf
 
 import numpy as np
 
@@ -10,6 +11,7 @@ from .outcomes import failed_input
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, ValuePacket, check_spatial
 from .selection import region_size
+from .tickets import validate_ticket
 
 
 def _qualified_bounds(value):
@@ -212,3 +214,143 @@ class MapConveyorCrossings(Block):
         if arrival and mapped and "parent_ticket" in source_payload:
             result.payloads["mapped"]["parent_ticket"] = source_payload["parent_ticket"]
         return result
+
+
+def _coordinates(values, length):
+    return (
+        isinstance(values, list)
+        and len(values) == length
+        and all(type(value) in (int, float) and -inf < value < inf for value in values)
+    )
+
+
+def _validate_zones(zones, clearance):
+    if not isinstance(zones, list) or not 1 <= len(zones) <= 32:
+        raise ValidationError("Define 1–32 rectangular zones", "zones")
+    names = set()
+    for row in zones:
+        name = row.get("name") if isinstance(row, dict) else None
+        if not isinstance(name, str) or not name.strip() or name != name.strip() or name in names:
+            raise ValidationError("Zone names must be unique and have no outer spaces", "zones")
+        names.add(name)
+        bounds = row.get("bounds")
+        if not _coordinates(bounds, 4) or any(abs(value) > 1e7 for value in bounds):
+            raise ValidationError(f"Enter four finite bounds for zone {name}", "zones")
+        left, top, right, bottom = bounds
+        if min(right - left, bottom - top) <= 0:
+            raise ValidationError(f"Zone {name} bounds must increase on both axes", "zones")
+        if min(right - left, bottom - top) <= 2 * clearance:
+            raise ValidationError(
+                f"Edge clearance leaves no interior in zone {name}", "minimum_clearance"
+            )
+
+
+class AssignConveyorZone(Block):
+    type_id, title = "inspection.assign_conveyor_zone", "Assign conveyor zone"
+    category = block_type = "Inspection"
+    subtype = "Conveyor"
+    description = "Assign a calibrated arrival to one named belt zone for ticketed routing."
+    process_inputs_readonly = True
+    inputs = (Port("arrival", "data"),)
+    outputs = (Port("assigned", "data", required=False), Port("report", "data"))
+    payload_reference = "arrival"
+    defaults = {
+        "plane_frame": "conveyor_belt",
+        "units": "mm",
+        "zones": [],
+        "minimum_clearance": 0.0,
+    }
+    parameter_ranges = {"minimum_clearance": NumericRange(0.0, 1e7)}
+    parameter_help = {
+        "plane_frame": "Match the physical plane name emitted by Map conveyor crossings.",
+        "units": "Match the mapping's units exactly. Bounds and clearance use those units.",
+        "zones": 'Named rectangles: [{"name": "lane_1", "bounds": [min_x, min_y, max_x, max_y]}].',
+        "minimum_clearance": "Minimum distance inside the selected zone to its nearest edge.",
+    }
+    input_help = {"arrival": "Individual calibrated arrival from Map conveyor crossings."}
+    output_help = {
+        "assigned": "Arrival with a zone field, for Case select using the path value.zone.",
+        "report": "Original point, candidate zones, nearest edge clearance and any hold reason.",
+    }
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        for field in ("plane_frame", "units"):
+            if (
+                not isinstance(p[field], str)
+                or not p[field].strip()
+                or p[field] != p[field].strip()
+            ):
+                raise ValidationError("Enter a nonempty name with no outer spaces", field)
+        _validate_zones(p["zones"], float(p["minimum_clearance"]))
+
+    def process(self, inputs):
+        arrival, context = inputs["arrival"], self.input_payloads["arrival"]
+        if not isinstance(arrival, dict) or arrival.get("model") != "conveyor_plane_arrival_v1":
+            raise ValidationError("Connect an individual calibrated conveyor arrival", "arrival")
+        point = arrival.get("point_physical")
+        if not _coordinates(point, 2):
+            raise ValidationError("The arrival needs a finite physical point", "arrival")
+        p = self.parameters
+        report = {
+            "model": "conveyor_zone_report_v1",
+            "status": "held",
+            "track_id": arrival.get("track_id"),
+            "plane_frame": arrival.get("plane_frame"),
+            "units": arrival.get("units"),
+            "point_physical": list(point),
+            "matches": [],
+            "edge_clearance": None,
+            "minimum_clearance": float(p["minimum_clearance"]),
+        }
+        parent_context = (
+            {"parent_ticket": context["parent_ticket"]} if "parent_ticket" in context else {}
+        )
+
+        def hold(reason, message):
+            report["reason"] = reason
+            return Result(
+                {"assigned": NO_VALUE, "report": report},
+                payloads={"report": parent_context},
+                passed=False,
+                fail_reasons=[reason],
+                message=message,
+            )
+
+        if failed_input(ValuePacket(arrival, context)):
+            return hold("conveyor_zone_failed_arrival", "The mapped arrival failed")
+        try:
+            ticket = validate_ticket(context.get("ticket"))
+            parent = validate_ticket(context.get("parent_ticket"))
+        except ValueError, OverflowError:
+            return hold("conveyor_zone_ticket_mismatch", "The arrival needs both wire tickets")
+        if ticket != arrival.get("arrival_ticket") or parent != arrival.get("window_query_ticket"):
+            return hold(
+                "conveyor_zone_ticket_mismatch", "The arrival and encoder tickets must agree"
+            )
+        if report["plane_frame"] != p["plane_frame"] or report["units"] != p["units"]:
+            return hold("conveyor_zone_coordinate_mismatch", "The zone frame and units must agree")
+
+        x, y = point
+        matches = []
+        for zone in p["zones"]:
+            left, top, right, bottom = zone["bounds"]
+            if left <= x <= right and top <= y <= bottom:
+                clearance = min(x - left, right - x, y - top, bottom - y)
+                matches.append((zone["name"], clearance))
+        report["matches"] = [name for name, _ in matches]
+        if not matches:
+            return hold("conveyor_zone_outside", "The arrival falls outside all zones")
+        if len(matches) > 1:
+            return hold("conveyor_zone_ambiguous", "The arrival belongs to more than one zone")
+        name, clearance = matches[0]
+        report["edge_clearance"] = clearance
+        if clearance < report["minimum_clearance"]:
+            return hold("conveyor_zone_edge_clearance", "The arrival is too close to a zone edge")
+        report["status"] = "assigned"
+        return Result(
+            {"assigned": {**deepcopy(arrival), "zone": name}, "report": report},
+            payloads={"assigned": parent_context, "report": parent_context},
+            message=f"Assigned to {name}",
+        )

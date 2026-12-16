@@ -4928,6 +4928,9 @@ and verifies that a held monitor produces no handoff events.
 The [belt-coordinate arrival replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#map-ticketed-arrivals-to-belt-coordinates)
 maps those individual arrivals to the calibrated plane and withholds a point
 outside the declared lane while preserving its ticket for diagnostics.
+The [physical belt-zone replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#route-arrivals-by-physical-belt-zone)
+uses those points for station routing and records why a point with 1.25 mm
+edge clearance was withheld by a 2 mm setting.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

@@ -496,3 +496,21 @@ The lower-lane branch qualifies camera rows from 40 through 89. The **Mapped**
 record retains the same arrival and encoder tickets along with the original
 camera grid. [build_conveyor_arrival_plane.py](build_conveyor_arrival_plane.py)
 adds both branches to the handoff replay.
+
+## Route arrivals by physical belt zone
+
+Open [Arrival belt zones](conveyor_arrival_zones_replay.json) and choose **Run
+All**. Both branches use the same calibrated points and two rectangular zones
+in millimeters. Compare **Assign belt zone · 0 mm clearance** with
+**Assign belt zone · 2 mm clearance**.
+
+| Encoder query | Matching zone | Nearest edge | With 2 mm required |
+| --- | --- | --- | --- |
+| 294 | `lower_lane` | 2.50 mm | Routes to **Case 1** |
+| 329 | `upper_lane` | 1.25 mm | Held with `conveyor_zone_edge_clearance` |
+
+**Case select** reads `value.zone` from the assigned arrival. The held arrival
+emits a report with its original ticket and does not activate Case select.
+The replay uses generated geometry and routes only to data connectors.
+[build_conveyor_arrival_zones.py](build_conveyor_arrival_zones.py) adds the
+assignment and routing branches to the belt-coordinate project.

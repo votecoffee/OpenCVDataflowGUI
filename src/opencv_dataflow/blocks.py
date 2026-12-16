@@ -761,7 +761,7 @@ def builtin_registry():
     from .conveyor_arrival_offset import ApplyConveyorOffset
     from .conveyor_arrival_handoff import UnpackConveyorArrivals
     from .conveyor_arrival_window import ConveyorArrivalWindow
-    from .conveyor_workplane import MapConveyorCrossings
+    from .conveyor_workplane import AssignConveyorZone, MapConveyorCrossings
     from .conveyor_witness import VerifyConveyorCrossings
     from .coordination import CoordinateInputs, CounterInput
     from .depth import RGBD, DepthFile, DepthSample, FillDepthHoles
@@ -1585,6 +1585,7 @@ def builtin_registry():
         ProjectConveyorTracks,
         ConveyorLineCrossings,
         MapConveyorCrossings,
+        AssignConveyorZone,
         ApplyConveyorOffset,
         ConveyorArrivalWindow,
         UnpackConveyorArrivals,

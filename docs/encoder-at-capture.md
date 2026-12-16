@@ -466,3 +466,22 @@ tickets travel with that record. The mapper uses the crossing point and
 withholds arrivals outside **Qualified bounds** in camera pixels. The
 [belt-coordinate arrival replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#map-ticketed-arrivals-to-belt-coordinates)
 shows the full grid and a restricted lower-lane check.
+
+### Route an arrival by physical belt zone
+
+Connect **Mapped** to **Arrival** on **Assign conveyor zone**
+(`inspection.assign_conveyor_zone`). Match **Plane frame** and **Units** to the
+mapper. Enter up to 32 named rectangles in **Zones**. Each rectangle is
+`{"name": "lane_1", "bounds": [min_x, min_y, max_x, max_y]}` in belt coordinates.
+
+The block requires one matching rectangle and verifies both wire tickets
+against the arrival record. Points on an edge count as inside. A point shared
+by two zones, including their common edge, is held. **Minimum clearance**
+specifies the minimum distance to the nearest edge inside the matching
+rectangle. Set it using the tolerance established for that station.
+
+Connect **Assigned** to **Case select**, using `value.zone` as the selector
+path and the zone names as case values. A held arrival emits only **Report**,
+with the reason, matching names and measured clearance when available. The
+[belt-zone replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#route-arrivals-by-physical-belt-zone)
+shows the difference between zero and two millimeters of required clearance.
