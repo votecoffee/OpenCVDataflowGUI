@@ -46,6 +46,204 @@ def pump_until(app, predicate, seconds=8):
     raise AssertionError("Qt condition timed out")
 
 
+def test_editor_autosaves_and_recovers_as_an_unsaved_project(app, tmp_path, monkeypatch):
+    directory = tmp_path / "recovery"
+    original = tmp_path / "original.json"
+    writer = MainWindow(recovery_directory=directory)
+    reader = MainWindow(recovery_directory=directory)
+    writer.root_graph.save(original)
+    writer.open_path(original)
+    original_bytes = original.read_bytes()
+    node_id = next(iter(writer.graph.blocks))
+    writer.graph.blocks[node_id].name = "Pending inspection edit"
+    writer.graph.blocks[node_id].position = [287, 142]
+    writer.recovery_timer.setInterval(5)
+    writer.mark_dirty()
+    pump_until(app, lambda: bool(list(directory.glob("*.recovery.json"))))
+    snapshot, = tuple(directory.glob("*.recovery.json"))
+    assert writer.dirty and original.read_bytes() == original_bytes
+
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (str(snapshot), ""))
+    reader.recover_autosave()
+    assert reader.dirty and reader.path is None
+    assert reader.root_graph.project_dir == original.parent
+    assert reader.graph.blocks[node_id].name == "Pending inspection edit"
+    assert reader.graph.blocks[node_id].position == [287, 142]
+    assert snapshot.exists() and original.read_bytes() == original_bytes
+
+    saved = tmp_path / "recovered.json"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_, **__: (str(saved), ""))
+    reader.write_autosave()
+    assert len(list(directory.glob("*.recovery.json"))) == 2
+    assert reader.save_project()
+    assert set(directory.glob("*.recovery.json")) == {snapshot}
+    assert original.read_bytes() == original_bytes
+    restored = Graph.load(saved, reader.registry)
+    try:
+        assert restored.blocks[node_id].position == [287, 142]
+        assert restored.blocks[node_id].name == "Pending inspection edit"
+    finally:
+        restored.close()
+        monkeypatch.setattr(
+            QMessageBox, "question", lambda *_, **__: QMessageBox.StandardButton.Discard
+        )
+        assert writer.close() and reader.close()
+    assert not snapshot.exists()
+
+
+def test_editor_quit_flushes_pending_autosave(app, tmp_path):
+    window = MainWindow(recovery_directory=tmp_path / "recovery")
+    block = next(iter(window.graph.blocks.values()))
+    block.name = "Pending at quit"
+    window.mark_dirty()
+    assert window.recovery_timer.isActive()
+    window.shutdown_application()
+    assert not window.recovery_timer.isActive()
+    snapshot, = tuple(window.recovery.directory.glob("*.recovery.json"))
+    from opencv_dataflow.project_recovery import recover_project
+
+    recovered = recover_project(snapshot, window.registry)
+    try:
+        assert recovered.source is None
+        assert recovered.graph.blocks[block.id].name == "Pending at quit"
+    finally:
+        recovered.graph.close()
+
+
+def test_undo_applied_parameters_preserves_native_text_undo_and_save_point(app, tmp_path):
+    window = MainWindow(recovery_directory=tmp_path / "recovery")
+    window.show()
+    app.processEvents()
+    block = next(item for item in window.graph.blocks.values() if item.type_id == "cv.threshold")
+    key = block.id
+    original = block.parameters["value"]
+    window.scene.nodes[key].setSelected(True)
+    window.inspector.fields["value"].setText("125")
+    assert window.inspector.apply() and window.undo_action.isEnabled()
+
+    field = window.inspector.name_field
+    field.setFocus()
+    field.end(False)
+    QTest.keyClicks(field, " draft")
+    assert field.text() == block.name + " draft"
+    QTest.keyClick(field, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+    assert field.text() == block.name and block.parameters["value"] == 125
+
+    window.path = tmp_path / "inspection.json"
+    assert window.save_project()
+    assert not window.dirty and window.undo_action.isEnabled()
+    window.view.setFocus()
+    QTest.keyClick(window.view, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+    assert window.inspector.block is window.graph.blocks[key]
+    assert window.inspector.block.parameters["value"] == original
+    assert window.dirty and window.redo_action.isEnabled()
+    window.write_autosave()
+    assert list(window.recovery.directory.glob("*.recovery.json"))
+
+    window.redo_action.trigger()
+    assert window.graph.blocks[key].parameters["value"] == 125
+    assert not window.dirty
+    assert not list(window.recovery.directory.glob("*.recovery.json"))
+    window.undo_action.trigger()
+    window.inspector.fields["value"].setText("140")
+    assert window.inspector.apply()
+    assert not window.redo_action.isEnabled()
+    window.dirty = False
+    window.close()
+
+
+def test_undo_coalesces_canvas_drag_and_preserves_live_results_and_view(app, tmp_path):
+    window = MainWindow(recovery_directory=tmp_path)
+    window.show()
+    app.processEvents()
+    window.start_run(False)
+    pump_until(app, lambda: window.runner is None)
+    assert not window.undo_action.isEnabled() and not window.redo_action.isEnabled()
+    graph = window.graph
+    block = next(iter(graph.blocks.values()))
+    original = block.position[:]
+    last_result = block.last_result
+    assert last_result is not None
+
+    view = window.view
+    start = view.mapFromScene(window.scene.nodes[block.id].pos() + QPointF(70, 18))
+    end = start + QPoint(40, 70)
+    QTest.mousePress(view.viewport(), Qt.MouseButton.LeftButton, pos=start)
+    QTest.mouseMove(view.viewport(), start + QPoint(20, 35))
+    QTest.mouseMove(view.viewport(), end)
+    QTest.mouseRelease(view.viewport(), Qt.MouseButton.LeftButton, pos=end)
+    moved = block.position[:]
+    assert moved != original and window.undo_action.isEnabled()
+    QTest.mousePress(view.viewport(), Qt.MouseButton.MiddleButton, pos=end)
+    QTest.mouseMove(view.viewport(), end + QPoint(30, 10))
+    QTest.mouseRelease(view.viewport(), Qt.MouseButton.MiddleButton, pos=end + QPoint(30, 10))
+    viewport = graph.viewport.copy()
+    assert viewport
+
+    window.undo_action.trigger()
+    assert window.graph is graph and block.last_result is last_result
+    assert block.position == original and graph.viewport == viewport
+    assert not window.undo_action.isEnabled()
+    window.redo_action.trigger()
+    assert block.position == moved and graph.viewport == viewport
+
+    window.scene.nodes[block.id].setSelected(True)
+    group = window.scene.group_selected("Preprocessing")
+    window.undo_action.trigger()
+    assert not graph.groups
+    window.redo_action.trigger()
+    assert graph.groups == [group] and block.last_result is last_result
+    window.dirty = False
+    window.close()
+
+
+def test_undo_nested_connection_changes_and_failed_restore(app, tmp_path, monkeypatch):
+    window = MainWindow(recovery_directory=tmp_path)
+    root = window.graph
+    keys = list(root.blocks)[1:4]
+    tool = encapsulate(root, keys, "Preprocess", window.registry)
+    window.scene.rebuild(tool.id)
+    window.mark_dirty()
+    window.enter_toolblock(tool)
+    nested_view = {"center": [300, 160], "zoom": 0.75}
+    window.graph.viewport = nested_view
+    window.mark_view_dirty()
+    window.scene.wires[0].setSelected(True)
+    original_wires = window.graph.connections[:]
+    window.scene.delete_selected()
+    assert len(window.graph.connections) == len(original_wires) - 1
+    edited = window.root_graph
+
+    warnings = []
+    monkeypatch.setattr(window, "warn", warnings.append)
+    with monkeypatch.context() as patch:
+        def rejected(*args, **kwargs):
+            raise ValueError("Broken plugin definition")
+
+        patch.setattr(Graph, "from_dict", rejected)
+        window.undo_action.trigger()
+    assert "Broken plugin definition" in warnings[0]
+    assert window.root_graph is edited and window.undo_action.isEnabled()
+    assert not window.redo_action.isEnabled()
+
+    window.undo_action.trigger()
+    restored = window.root_graph.blocks[tool.id]
+    assert window.graph is restored.graph and window.graph.connections == original_wires
+    assert window.breadcrumb.text() == "Job / Preprocess"
+    window.redo_action.trigger()
+    assert len(window.graph.connections) == len(original_wires) - 1
+    window.undo_action.trigger()
+    window.undo_action.trigger()
+    assert window.graph is window.root_graph and tool.id not in window.graph.blocks
+    assert all(key in window.graph.blocks for key in keys)
+    assert window.breadcrumb.text() == "Job"
+    assert not window.dirty
+    window.redo_action.trigger()
+    assert window.graph.blocks[tool.id].graph.viewport == nested_view
+    window.dirty = False
+    window.close()
+
+
 def test_pending_view_restore_is_cancelled_when_the_window_is_deleted(app, monkeypatch):
     calls = []
     monkeypatch.setattr(CanvasView, "restore_view", lambda view: calls.append(view))

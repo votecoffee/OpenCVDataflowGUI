@@ -188,6 +188,17 @@ ports, positions, and graph topology before replacing the current project. Write
 use a neighboring temporary file and replace the destination on success. Treat
 project paths and parameters as configuration that may point to input/output files.
 
+The current project format is version 1, revision 1. A missing
+`schema_revision` in a version 1 file denotes revision 0. The loader applies
+ordered upgrades to every nested project before constructing blocks, including
+the inspection graph inside a parallel block. The revision 0 upgrade exposes
+`reasons` on Final Judgment blocks with the original pair of exposed inputs.
+Revision 1 preserves the selected ports across saves. Standalone ToolBlock
+envelopes remain version 1, and block XML presets record their project revision
+in an optional attribute. Unsupported versions or revisions report the affected
+scope. Opening and inspecting a legacy file leaves its bytes intact.
+[Migration workflow](workflow-guide.md#open-older-projects)
+
 Save As rebases project-relative asset references, including nested graphs and
 validation-set images, before serialization; a failed save restores the original
 parameters. Built-ins using `path_base="project"` preserve input fields `path`,

@@ -13,6 +13,7 @@ from opencv_dataflow.project_xml import export_project_xml, read_project_xml
 
 def test_builtin_catalog_metadata_configured_defaults_and_persistence(tmp_path, catalog_block):
     registry = builtin_registry()
+    empty_definition = Graph().to_dict()
     catalog = []
     for kind, cls in registry.types.items():
         block = catalog_block(registry, kind, block_id=kind)
@@ -33,10 +34,10 @@ def test_builtin_catalog_metadata_configured_defaults_and_persistence(tmp_path, 
             assert "ticket" in input_names and "ticket" in output_names, kind
         item = block.to_project_item()
         catalog.append(item)
-        definition = {"schema_version": 1, "blocks": [item], "connections": []}
+        definition = {**empty_definition, "blocks": [item]}
         restored = Graph.from_dict(json.loads(json.dumps(definition)), registry)
         assert restored.to_dict() == definition, kind
-    expected = {"schema_version": 1, "blocks": catalog, "connections": []}
+    expected = {**empty_definition, "blocks": catalog}
     xml_path = tmp_path / "catalog.xml"
     export_project_xml(expected, xml_path)
     assert read_project_xml(xml_path) == expected

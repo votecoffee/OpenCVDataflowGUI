@@ -75,6 +75,34 @@ def test_close_during_continuous_waits_for_worker_then_shuts_program(app, tmp_pa
         app.processEvents()
 
 
+def test_undo_graph_change_keeps_program_service_and_ticket_history(app, tmp_path):
+    window, graph = loaded_window(tmp_path)
+    try:
+        window.start_run(False)
+        pump_until(app, lambda: window.runner is None)
+        pid = graph.program_status()["services"]["demo"]["pid"]
+        pids = json.loads((tmp_path / "pids.json").read_bytes())
+        window.add_tool("cv.gray")
+        window.undo_action.trigger()
+        restored = window.root_graph
+        assert restored is not graph
+        assert restored.program_status()["services"]["demo"]["pid"] == pid
+        assert restored.ticket_results is graph.ticket_results
+        assert all(alive(process) for process in pids)
+        window.start_run(False)
+        assert not window.undo_action.isEnabled() and not window.redo_action.isEnabled()
+        pump_until(app, lambda: window.runner is None)
+        assert restored.program_status()["run_index"] == 2
+        assert window.redo_action.isEnabled()
+        window.replace_graph(Graph())
+        assert restored.program_status()["closed"]
+        wait_for(lambda: not any(alive(process) for process in pids))
+    finally:
+        window.dirty = False
+        window.close()
+        app.processEvents()
+
+
 def test_program_dialog_drafts_validation_services_and_runtime(app, tmp_path):
     graph = Graph()
     graph.bind_project_dir(tmp_path)

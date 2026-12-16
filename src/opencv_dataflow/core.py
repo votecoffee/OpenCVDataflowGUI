@@ -38,6 +38,8 @@ from .payloads import (
     validate_payload,
 )
 from .port_types import SCALAR_KINDS, validate_scalar
+from .project_io import write_project_text
+from .project_schema import PROJECT_SCHEMA_REVISION, PROJECT_SCHEMA_VERSION, migrate_project
 from .recipes import RecipeCatalog, apply_recipe, validate_bindings
 from .run_profiles import PROFILES, captures, graphics_mode, profile
 from .scheduling import MAX_BRANCH_WORKERS, DependencyPlan, automatic_workers
@@ -851,6 +853,7 @@ class Graph:
         self.blocks: dict[str, Block] = {}
         self.connections: list[Connection] = []
         self.project_dir = None
+        self.project_migrations = ()
         self.clock = TicketClock()
         self.ticket_results = TicketResults()
         self.activity = ActivityLog()
@@ -916,6 +919,18 @@ class Graph:
     def borrow_program_runtime(self, owner):
         self._program_runtime = owner._ensure_program_runtime()
         self._owns_program_runtime = False
+
+    def adopt_program_runtime(self, previous):
+        """Preserve owned services when rebuilding an unchanged program."""
+        if (
+            previous is not self and previous._owns_program_runtime and self._owns_program_runtime
+            and self._program_runtime is None and self.program == previous.program
+            and self.project_dir == previous.project_dir
+        ):
+            self._program_runtime = previous._program_runtime
+            self._program_last_status = previous._program_last_status
+            previous._program_runtime = None
+            previous._program_last_status = None
 
     def stop_program(self):
         if self._program_runtime is not None and self._owns_program_runtime:
@@ -1727,7 +1742,8 @@ class Graph:
 
         catalog = self.recipes.definition() if include_recipes else None
         return {
-            "schema_version": 1,
+            "schema_version": PROJECT_SCHEMA_VERSION,
+            "schema_revision": PROJECT_SCHEMA_REVISION,
             **({"program": copy.deepcopy(self.program)} if self.program != DEFAULT_PROGRAM else {}),
             **({"groups": copy.deepcopy(self.groups)} if self.groups else {}),
             **({"viewport": copy.deepcopy(self.viewport)} if self.viewport else {}),
@@ -1751,9 +1767,7 @@ class Graph:
         path = Path(path)
         with rebase_project_paths(self, path.resolve().parent, path.resolve()):
             content = json.dumps(self.to_dict(), indent=2, allow_nan=False) + "\n"
-            temporary = path.with_suffix(path.suffix + ".tmp")
-            temporary.write_text(content, encoding="utf-8")
-            temporary.replace(path)
+            write_project_text(path, content)
             self.bind_project_dir(path.resolve().parent)
 
     @classmethod
@@ -1763,11 +1777,9 @@ class Graph:
 
     @classmethod
     def from_dict(cls, data, registry, _depth=0, project_dir=None):
-        if _depth > 16:
-            raise ValueError("ToolBlock nesting exceeds 16 levels")
-        if data.get("schema_version") != 1:
-            raise ValueError("Unsupported project schema version")
+        data, migrations = migrate_project(data, depth=_depth)
         graph = cls()
+        graph.project_migrations = migrations
         graph.example_note = ExampleNote.from_project(data.get("example_note"))
         graph.set_program(data.get("program", {}))
         graph._program_hooks = _depth == 0
@@ -1830,12 +1842,6 @@ class Graph:
             block.node_size = size
             for direction in ("inputs", "outputs"):
                 exposed = item[f"exposed_{direction}"]
-                if (
-                    block.type_id == "inspect.final_judgment"
-                    and direction == "inputs"
-                    and exposed == ["value", "passed"]
-                ):
-                    exposed = [*exposed, "reasons"]
                 ports = block.inputs if direction == "inputs" else block.output_ports
                 allowed = {p.name for p in ports}
                 if len(set(exposed)) != len(exposed) or not set(exposed) <= allowed:

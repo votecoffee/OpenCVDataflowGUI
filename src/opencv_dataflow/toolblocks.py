@@ -14,22 +14,7 @@ from .outcomes import rejected_inputs
 from .parameter_validation import ValidationError
 from .payloads import NO_VALUE, ValuePacket, compatible
 from .project_paths import STANDARD_FIELDS
-
-TOOLBLOCK_VERSION = 1
-PROMOTED_TOOLBLOCK_VERSION = 2
-
-
-def _require_toolblock_version(data):
-    version = data.get("toolblock_version") if isinstance(data, dict) else None
-    supported = (TOOLBLOCK_VERSION, PROMOTED_TOOLBLOCK_VERSION)
-    if type(version) is not int or version not in supported:
-        raise ValueError(f"Unsupported ToolBlock definition version {version!r}")
-    if version == TOOLBLOCK_VERSION and "parameter_bindings" in data:
-        raise ValueError("Promoted parameters require ToolBlock version 2")
-    if version == PROMOTED_TOOLBLOCK_VERSION and (
-        not isinstance(data.get("parameter_bindings"), dict) or not data["parameter_bindings"]
-    ):
-        raise ValueError("ToolBlock version 2 requires public parameter bindings")
+from .project_schema import PROMOTED_TOOLBLOCK_VERSION, TOOLBLOCK_VERSION, require_toolblock_version
 
 
 @dataclass(frozen=True)
@@ -506,7 +491,7 @@ class ToolBlock(Block):
 
     @classmethod
     def from_definition(cls, data, registry, depth=0, *, project_dir=None, **kwargs):
-        _require_toolblock_version(data)
+        require_toolblock_version(data)
         graph = Graph.from_dict(
             copy.deepcopy(data["graph"]), registry, depth, project_dir=project_dir
         )
@@ -561,6 +546,7 @@ def encapsulate(graph, selected, name, registry, owner=None):
     data = graph.to_dict()
     inner_data = {
         "schema_version": data["schema_version"],
+        "schema_revision": data["schema_revision"],
         "blocks": [b for b in data["blocks"] if b["id"] in selected],
         "connections": [
             c for c in data["connections"] if c["source"] in selected and c["target"] in selected

@@ -105,6 +105,56 @@ exposed graphics to a separate public terminal.
 
 ## Project exports and workspace
 
+### Open older projects
+
+The editor opens version 1 projects and upgrades older revisions in memory.
+Nested ToolBlocks, layout, project-relative paths, and validation sets stay
+with the project. Use **Save As** to keep a separate upgraded copy.
+
+The assistant CLI reports upgrades without writing a file. Add
+`--output` to save an upgraded copy at a new destination.
+
+```text
+python -m opencv_dataflow.assistant_cli migrate old-job.json
+python -m opencv_dataflow.assistant_cli migrate old-job.json --output upgraded-job.json
+```
+
+### Undo and redo project edits
+
+Use **Edit → Undo** and **Edit → Redo** to step through applied block
+configurations, connections, node moves, grouping, and edits inside
+ToolBlocks. A canvas drag counts as one edit. Pan and zoom stay where you
+left them. In an inspector text field, the keyboard shortcuts edit the
+draft text until you leave the field or apply the configuration.
+
+On Windows, use **Ctrl+Z** to undo and **Ctrl+Y** to redo with canvas focus.
+Undo and redo pause while the job runs. Moving, resizing, and grouping nodes
+preserve block results. After undoing a processing edit, run the job to
+refresh its results. The ticket and filmstrip history remain available
+during the session.
+
+The editor keeps up to 50 undo steps in memory and prunes older steps when
+snapshots exceed 32 MiB. Saving in the same folder keeps your undo history.
+Opening another job, recovering a job, or saving a previously located job
+to another folder starts a new history.
+
+### Recover unsaved edits
+
+The editor writes an autosave about 15 seconds after an applied configuration
+or layout change. Apply a block's configuration to include it in that snapshot.
+Each editor document keeps two rotating snapshots in the local application
+data directory under `OpenCVDataflowGUI/recovery`. Normal saves publish a
+complete project from a temporary file beside the destination.
+
+After an interrupted session, choose **File → Recover autosaved project…**
+and select a snapshot by project name and modification time. If that
+snapshot is damaged, the editor opens its paired generation when readable.
+The recovered graph opens as an unsaved copy and retains the original
+project-relative asset base. **Save** brings up a destination picker with a
+recovered filename. The original recovery files remain available while you
+review the copy. A normal save or discard clears the current editor document's
+own autosaves.
+
 **Save As** preserves references to existing project-relative input images,
 point clouds, calibration files, and validation sets when you choose another
 folder. Those inputs remain in their original locations. Sealed plugin recipes
