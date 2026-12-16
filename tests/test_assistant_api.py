@@ -490,3 +490,37 @@ def test_compact_run_keeps_full_report_in_file(session, tmp_path, capsys):
     assert data["run_count"] == 1 and not data["failures"]
     assert "activity" not in data
     assert json.loads(report.read_text())["activity"]["events"]
+
+
+def test_cli_captures_only_selected_output_packets_in_the_detailed_report(
+    session, tmp_path, capsys
+):
+    path = tmp_path / "project.json"
+    session.save(path)
+    report = tmp_path / "report.json"
+    args = [
+        "run",
+        str(path),
+        "--summary",
+        "--capture-emissions",
+        "parts:count",
+        "--capture-emissions",
+        "source:image",
+    ]
+    assert main(args) == 2
+    assert "requires --report" in json.loads(capsys.readouterr().out)["error"]["message"]
+    assert main([*args, "--report", str(report), "--capture-emissions", "parts:no_such_port"]) == 2
+    assert "Unknown top-level output" in json.loads(capsys.readouterr().out)["error"]["message"]
+    assert not report.exists()
+
+    assert main([*args, "--report", str(report)]) == 0
+    result = json.loads(capsys.readouterr().out)["data"]
+    assert "runs" not in result
+    blocks = {block["id"]: block for block in json.loads(report.read_text())["runs"][0]["blocks"]}
+    count = blocks["parts"]["emission_packets"]["count"]
+    assert count[0]["value"] == 2
+    assert count[0]["payload"]["ticket"] == blocks["parts"]["payloads"]["count"]["ticket"]
+    assert len(count) == blocks["parts"]["emitted"]["count"]
+    [image] = blocks["source"]["emission_packets"]["image"]
+    assert image["value"]["dtype"] == "uint8" and image["value"]["image_shape"]
+    assert "emission_packets" not in blocks["gray"]

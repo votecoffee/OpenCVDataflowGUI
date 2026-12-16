@@ -168,6 +168,13 @@ def _parser():
             p.add_argument("--result-graphics", choices=("inherit", "on", "off"))
             p.add_argument("--branch-workers", type=str)
             p.add_argument("--report", type=Path)
+            p.add_argument(
+                "--capture-emissions",
+                action="append",
+                default=[],
+                metavar="BLOCK:PORT",
+                help="Include fresh packets from a top-level output in the report (repeatable)",
+            )
             p.add_argument("--summary", action="store_true", help="Return a compact run response")
             p.add_argument("--artifacts", type=Path, help="New directory for final review previews")
         if name == "run-validation":
@@ -197,7 +204,9 @@ def _parser():
     p.add_argument("--qualification", type=Path, help="Check for independent witnesses")
     p.add_argument("--window", help="Conveyor arrival window to audit against the witness latches")
     p.add_argument("--maximum-trigger-error-counts", type=int, help="Accepted absolute latch error")
-    p.add_argument("--encoder-queries", help="Recorded encoder query block to check for reading gaps")
+    p.add_argument(
+        "--encoder-queries", help="Recorded encoder query block to check for reading gaps"
+    )
     p = sub.add_parser(
         "qualify-conveyor-offset", help="Fit a conveyor count offset and check a separate audit"
     )
@@ -351,6 +360,8 @@ def _dispatch(args):
             )
             return {**saved, "validation": data["validation"], "saved": True}, 0
         if args.command == "run":
+            if args.capture_emissions and args.summary and not args.report:
+                raise ValueError("--capture-emissions with --summary requires --report")
             if args.report and args.report.exists():
                 raise FileExistsError(f"Report already exists: {args.report}")
             if args.artifacts and args.artifacts.exists():
@@ -364,7 +375,10 @@ def _dispatch(args):
                     "auto" if args.branch_workers == "auto" else int(args.branch_workers)
                 )
             data = session.run(
-                repeat=args.repeat, all_images=args.all_images, max_runs=args.max_runs
+                repeat=args.repeat,
+                all_images=args.all_images,
+                max_runs=args.max_runs,
+                capture_emissions=args.capture_emissions,
             )
             if args.artifacts:
                 from .assistant_artifacts import export_previews

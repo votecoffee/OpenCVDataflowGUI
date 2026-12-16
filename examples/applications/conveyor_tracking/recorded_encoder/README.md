@@ -514,3 +514,19 @@ emits a report with its original ticket and does not activate Case select.
 The replay uses generated geometry and routes only to data connectors.
 [build_conveyor_arrival_zones.py](build_conveyor_arrival_zones.py) adds the
 assignment and routing branches to the belt-coordinate project.
+
+### Review each arrival and its route in a saved receipt
+
+```text
+opencv-dataflow-api run conveyor_arrival_zones_replay.json --all-images --capture-emissions map_both_lanes:mapped --capture-emissions guarded_zones:report --capture-emissions lane_route:case_1 --capture-emissions lane_route:case_2 --report belt-zones-run.json --summary
+```
+
+The command writes the complete receipt and exits 1 because the replay includes
+expected failures, including the guarded hold. Match `emission_packets` by
+`payload.ticket` within each cycle. The packet from `map_both_lanes:mapped`
+identifies the encoder count and calibrated point. The packet from
+`guarded_zones:report` records the zone candidates and
+clearance. Count 294 has the same arrival and parent encoder tickets on
+`lane_route:case_1`. Count 329 still has a report packet, with both route lists
+empty. If two arrivals share an encoder query in another run, their child
+tickets distinguish them even within a single cycle.

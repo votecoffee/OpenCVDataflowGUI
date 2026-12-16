@@ -8,6 +8,7 @@ import pytest
 
 from opencv_dataflow.assistant_api import ProjectSession
 from opencv_dataflow.payloads import ValuePacket
+from opencv_dataflow.runner import describe, select_emission_ports
 from opencv_dataflow.tickets import ticket_key
 
 CASE = (
@@ -62,6 +63,17 @@ def test_two_arrivals_share_the_query_but_get_distinct_records(tmp_path, mixed_q
             assert packet.payload["parent_ticket"] == query
             assert packet.value["arrival_ticket"] == packet.payload["ticket"]
             assert {key: packet.value[key] for key in source} == source
+        capture = select_emission_ports(graph, [f"{unpack.id}:arrival"])
+        record = describe(graph, capture=capture)[0]
+        captured = record["emission_packets"]["arrival"]
+        assert [packet["value"] for packet in captured] == [packet.value for packet in packets]
+        assert [packet["payload"]["parent_ticket"] for packet in captured] == [query, query]
+        assert [packet["payload"]["ticket"] for packet in captured] == [
+            packet.payload["ticket"] for packet in packets
+        ]
+        assert len(captured) == record["emitted"]["arrival"] == 2
+        graph.run()
+        assert describe(graph, capture=capture)[0]["emission_packets"]["arrival"] == []
     with output.open(encoding="utf-8", newline="") as stream:
         assert [json.loads(row["payload"]) for row in csv.DictReader(stream)] == [
             packet.value for packet in packets

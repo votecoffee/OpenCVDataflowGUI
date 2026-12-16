@@ -173,6 +173,7 @@ do not share the lock; use separate working copies for concurrent GUI edits.
 ```text
 run <project.json> --repeat 2 --report <new-receipt.json> --artifacts <new-directory> --summary
 run <project.json> --all-images --max-runs 1000 --profile debug
+run <project.json> --all-images --capture-emissions sorter:report --report <new-receipt.json> --summary
 export <project.json> --format html --output <new-guide.html>
 export <project.json> --format xml --output <new-snapshot.xml>
 ```
@@ -197,6 +198,19 @@ the JSON sample values. A valid negative inspection is `fail`; exceptions are
 `error` with diagnostic traceback information. Waiting/inactive are normal stream
 states; check actual counts/judgments against application requirements rather
 than treating the runner's success as an inspection acceptance specification.
+
+Repeat `--capture-emissions BLOCK:PORT` to preserve every fresh packet on
+selected top-level outputs. Python callers pass the same references as
+`ProjectSession.run(capture_emissions=["sorter:report"])`. Each selected
+block record gets `emission_packets`, keyed by port. Each list stores packets
+in emission order with their `value` and `payload`, including wire tickets.
+An empty list means the selected output emitted nothing in that cycle.
+Image values are described by shape and dtype. Use a ToolBlock's published
+output to capture events from a nested graph.
+
+Selected packets appear in the detailed receipt. Pair the option with
+`--report` when using `--summary`. The human-readable `opencv-dataflow-run`
+command also supports selected capture to a report file.
 
 An artifacts directory contains up to 128 PNGs from the **last available** output
 images and diagnostic plots (including nested graphs), plus `manifest.json` with

@@ -25,7 +25,7 @@ from .plugins import load_plugin
 from .port_types import connection_mode
 from .project_paths import rebase_project_paths
 from .queued_execution import QueuedExecution, background_queue
-from .runner import describe
+from .runner import describe, select_emission_ports
 from .toolblocks import ToolBlock
 from .visual_style import NODE_SIZES
 
@@ -457,16 +457,26 @@ class ProjectSession:
         self.revision = hashlib.sha256(raw).hexdigest()
         return {"path": str(path), "revision": self.revision}
 
-    def run(self, *, repeat=1, all_images=False, max_runs=1000, cancelled=lambda: False):
+    def run(
+        self,
+        *,
+        repeat=1,
+        all_images=False,
+        max_runs=1000,
+        cancelled=lambda: False,
+        capture_emissions=(),
+    ):
         """Explicitly execute this session and collect the runtime's normal receipts.
 
         Execution can perform configured file/device side effects. Cancellation is
         cooperative; it cannot interrupt a native call or arbitrary plugin code.
+        Select top-level BLOCK:PORT outputs to include their fresh packets in the receipt.
         """
         if type(repeat) is not int or type(max_runs) is not int or not 1 <= repeat <= max_runs:
             raise ValueError("Require 1 <= repeat <= max_runs, with whole numbers")
         if all_images and not self.graph.has_finite_sources():
             raise ValueError("all_images requires a finite image/video source with repeat=stop")
+        capture = select_emission_ports(self.graph, capture_emissions)
         validation = validate_graph(self.graph)
         if not validation["valid"]:
             raise ProjectValidationError(validation["issues"])
@@ -498,7 +508,7 @@ class ProjectSession:
                         "run": index + 1,
                         "passed": all(b.state in ("pass", "waiting", "inactive") for b in blocks),
                         "elapsed_ms": (time.perf_counter() - started) * 1000,
-                        "blocks": describe(self.graph),
+                        "blocks": describe(self.graph, capture=capture),
                     }
                 )
             if all_images and len(runs) == limit:

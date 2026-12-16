@@ -5,6 +5,7 @@ import itertools
 import json
 import sys
 import time
+from copy import deepcopy
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +23,27 @@ from .scheduling import MAX_BRANCH_WORKERS
 from .toolblocks import ToolBlock
 
 
-def describe(graph):
+def select_emission_ports(graph, references):
+    """Validate requested top-level output ports before the graph starts."""
+    selected = {}
+    for reference in references:
+        if not isinstance(reference, str):
+            raise ValueError("Use BLOCK:PORT to select an output")
+        block_id, separator, name = reference.rpartition(":")
+        if not separator or not block_id or not name:
+            raise ValueError(f"Use BLOCK:PORT to select an output, got {reference!r}")
+        block = graph.blocks.get(block_id)
+        if (
+            block is None
+            or block.layout_only
+            or name not in {port.name for port in block.execution_outputs}
+        ):
+            raise ValueError(f"Unknown top-level output {reference!r}")
+        selected.setdefault(block_id, set()).add(name)
+    return selected
+
+
+def describe(graph, *, capture=None):
     records = []
     for block in graph.processing_blocks():
         result = block.last_result
@@ -49,6 +70,15 @@ def describe(graph):
             "payloads": result.payloads if result else {},
             "emitted": {name: len(packets) for name, packets in block.current_emissions.items()},
         }
+        names = capture.get(block.id) if capture else None
+        if names:
+            record["emission_packets"] = {
+                name: [
+                    deepcopy({"value": describe_value(packet.value), "payload": packet.payload})
+                    for packet in block.current_emissions.get(name, ())
+                ]
+                for name in sorted(names)
+            }
         if isinstance(block, ToolBlock):
             record["children"] = describe(block.graph)
         elif isinstance(block, ParallelInspect):
@@ -88,9 +118,18 @@ def main(argv=None):
     parser.add_argument(
         "--report", type=Path, help="Create a JSON receipt; existing files are preserved"
     )
+    parser.add_argument(
+        "--capture-emissions",
+        action="append",
+        default=[],
+        metavar="BLOCK:PORT",
+        help="Include fresh packets from a top-level output in the report (repeatable)",
+    )
     args = parser.parse_args(argv)
     if args.repeat < 1:
         parser.error("--repeat must be positive")
+    if args.capture_emissions and not args.report:
+        parser.error("--capture-emissions requires --report")
     graph = None
     queued = None
     try:
@@ -100,6 +139,7 @@ def main(argv=None):
         for plugin in args.plugin:
             load_plugin(plugin, registry)
         graph = Graph.load(args.project, registry)
+        capture = select_emission_ports(graph, args.capture_emissions)
         if args.profile:
             graph.set_run_profile(args.profile)
         if args.result_graphics is not None:
@@ -124,7 +164,7 @@ def main(argv=None):
                     break
             else:
                 graph.run()
-            records = describe(graph) if args.report else []
+            records = describe(graph, capture=capture) if args.report else []
             blocks = list(graph.processing_blocks())
             ok = all(b.state in ("pass", "waiting", "inactive") for b in blocks)
             passed = passed and ok

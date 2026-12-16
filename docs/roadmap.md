@@ -4931,6 +4931,9 @@ outside the declared lane while preserving its ticket for diagnostics.
 The [physical belt-zone replay](../examples/applications/conveyor_tracking/recorded_encoder/README.md#route-arrivals-by-physical-belt-zone)
 uses those points for station routing and records why a point with 1.25 mm
 edge clearance was withheld by a 2 mm setting.
+[Selected output packet capture](../examples/applications/conveyor_tracking/recorded_encoder/README.md#review-each-arrival-and-its-route-in-a-saved-receipt)
+records each mapped arrival, zone report and route independently, preserving
+the per-part tickets when multiple records are emitted in one cycle.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,
