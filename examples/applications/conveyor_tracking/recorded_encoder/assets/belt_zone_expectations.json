@@ -1,0 +1,30 @@
+{
+  "schema": "conveyor_zone_expectations_v1",
+  "plane_frame": "conveyor_belt",
+  "units": "mm",
+  "maximum_position_error": 0.25,
+  "arrivals": [
+    {
+      "id": "lower_lane_route",
+      "capture": {
+        "source": "frames",
+        "kind": "string",
+        "value": "lead_holdout_frame_06.png"
+      },
+      "query_count": 294,
+      "point_physical": [42.5, 26.25],
+      "outcome": {"status": "assigned", "zone": "lower_lane"}
+    },
+    {
+      "id": "upper_lane_clearance_hold",
+      "capture": {
+        "source": "frames",
+        "kind": "string",
+        "value": "lead_holdout_frame_12.png"
+      },
+      "query_count": 329,
+      "point_physical": [42.5, 9.75],
+      "outcome": {"status": "held", "reason": "conveyor_zone_edge_clearance"}
+    }
+  ]
+}

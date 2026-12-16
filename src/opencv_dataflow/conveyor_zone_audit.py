@@ -62,6 +62,9 @@ def _check_arrival(packet, decisions, routes, cases, cycle, issue):
         "arrival_ticket": payload["ticket"],
         "parent_ticket": payload["parent_ticket"],
         "track_id": arrival.get("track_id"),
+        "capture": arrival.get("source_capture_after"),
+        "plane_frame": arrival.get("plane_frame"),
+        "units": arrival.get("units"),
         "query_count": arrival.get("window_query_count"),
         "point_physical": arrival.get("point_physical"),
         "status": "unresolved",
@@ -124,7 +127,7 @@ def _check_arrival(packet, decisions, routes, cases, cycle, issue):
     return row
 
 
-def audit_conveyor_zones(receipt, mapper, zone, route, cases):
+def audit_conveyor_zones(receipt, mapper, zone, route, cases, *, expectations=None):
     """Account for every fresh mapped packet using separately supplied zone-to-port expectations."""
     if not isinstance(receipt, dict) or not isinstance(receipt.get("runs"), list):
         raise ValueError("Use a detailed run receipt with captured emission packets")
@@ -179,9 +182,8 @@ def audit_conveyor_zones(receipt, mapper, zone, route, cases):
         raise ValueError("Invalid program state in detailed run receipt")
     if program.get("error"):
         issues.append({"code": "program_error"})
-    return {
+    audit = {
         "model": "conveyor_zone_audit_v1",
-        "passed": not issues,
         "replay_complete": complete,
         "project_revision": receipt.get("revision"),
         "mapper": mapper,
@@ -192,3 +194,11 @@ def audit_conveyor_zones(receipt, mapper, zone, route, cases):
         "arrivals": results,
         "issues": issues,
     }
+    if expectations is not None:
+        from .conveyor_zone_expectations import compare_zone_expectations
+
+        comparison = compare_zone_expectations(expectations, results)
+        audit["expectations"] = comparison
+        issues.extend(comparison["issues"])
+    audit["passed"] = not issues
+    return audit

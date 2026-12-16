@@ -4937,6 +4937,9 @@ the per-part tickets when multiple records are emitted in one cycle.
 The same replay now ships a command to audit those packets against an
 independent zone-to-case map. The audit accounts for assigned and held tickets
 and detects a swapped Case select configuration.
+The [labeled arrival audit](../examples/applications/conveyor_tracking/recorded_encoder/README.md#verify-the-replay-against-labeled-arrivals)
+checks coverage, belt position and expected holds across runs. The controls
+detect a relaxed clearance and a narrowed mapping that drops an expected part.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

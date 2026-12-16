@@ -217,6 +217,7 @@ def _parser():
     p.add_argument(
         "--case", action="append", required=True, metavar="ZONE=PORT", help="Expected case output"
     )
+    p.add_argument("--expectations", type=Path, help="Labeled conveyor arrivals and outcomes")
     p = sub.add_parser(
         "qualify-conveyor-offset", help="Fit a conveyor count offset and check a separate audit"
     )
@@ -302,8 +303,16 @@ def _dispatch(args):
             if not separator or name in cases:
                 raise ValueError("Supply one --case ZONE=PORT per expected zone")
             cases[name] = port
+        expectations = _read(args.expectations) if args.expectations else None
+        if args.expectations and not isinstance(expectations, dict):
+            raise ValueError("Use a conveyor zone expectations JSON object")
         data = audit_conveyor_zones(
-            _read(args.receipt), args.mapper, args.zone_block, args.route, cases
+            _read(args.receipt),
+            args.mapper,
+            args.zone_block,
+            args.route,
+            cases,
+            expectations=expectations,
         )
         return data, 0 if data["passed"] else 1
     if args.command == "qualify-conveyor-offset":

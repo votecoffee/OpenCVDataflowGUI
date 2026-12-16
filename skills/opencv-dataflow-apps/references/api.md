@@ -70,7 +70,7 @@ history:
 ```text
 run-validation <project.json> --set <id-or-unique-name> --report <new-report.json> --summary
 audit-conveyor-witnesses <receipt.json> --witnesses <witness.json> --block <verifier-id> [--offset <offset-block-id>] [--qualification <qualification.json>] [--window <window-block-id> --maximum-trigger-error-counts <counts> [--encoder-queries <query-block-id>]]
-audit-conveyor-zones <receipt.json> --mapper <mapper-id> --zone-block <zone-id> --route <case-id> --case lower_lane=case_1 --case upper_lane=case_2
+audit-conveyor-zones <receipt.json> --mapper <mapper-id> --zone-block <zone-id> --route <case-id> --case lower_lane=case_1 --case upper_lane=case_2 [--expectations <labels.json>]
 qualify-conveyor-offset <fit-audit.json> <holdout-audit.json> --maximum-residual-counts <count>
 ```
 
@@ -221,6 +221,16 @@ mapped child ticket with encoder count, zone status, observed route ports and
 any hold reason. Exit 0 means the captured routing agrees with the supplied
 map and each held ticket stopped. The conveyor replay can still have valid
 inspection failures.
+
+Supply `--expectations` to check which arrivals should occur and which should
+route or hold. The JSON object uses schema `conveyor_zone_expectations_v1`,
+`plane_frame`, `units`, `maximum_position_error`, and an `arrivals` list. Each
+label names an `id`, stable `capture` with `source`, `kind` and `value`, a
+whole `query_count`, and `point_physical` as `[x, y]`. Declare an `outcome`
+with `status` of `assigned` and a `zone`, or `held` and a `reason`.
+The audit matches only mutually unique points within the configured tolerance.
+Use filename or external capture tickets. See the
+[example expectation file](../../../examples/applications/conveyor_tracking/recorded_encoder/assets/belt_zone_expectations.json).
 
 An artifacts directory contains up to 128 PNGs from the **last available** output
 images and diagnostic plots (including nested graphs), plus `manifest.json` with

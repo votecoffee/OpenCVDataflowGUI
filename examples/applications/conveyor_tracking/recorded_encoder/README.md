@@ -539,3 +539,24 @@ differs from the supplied case map. To exercise a routing error, swap the two
 **Cases** values in a copy of the graph and rerun both commands with a fresh
 receipt path. The audit flags count 294 on `case_2`, where the supplied map
 expects `case_1`.
+
+### Verify the replay against labeled arrivals
+
+```text
+opencv-dataflow-api audit-conveyor-zones belt-zones-run.json --mapper map_both_lanes --zone-block guarded_zones --route lane_route --case lower_lane=case_1 --case upper_lane=case_2 --expectations assets/belt_zone_expectations.json
+```
+
+The [synthetic expectation file](assets/belt_zone_expectations.json) calls
+for count 294 to be assigned to `lower_lane` and count 329 to be held for
+edge clearance. Labels match the camera source and capture value, encoder
+query count, and calibrated point within 0.25 mm. This allows comparison
+across runs that issue new arrival tickets. The result reports missing or
+unexpected arrivals, ambiguous matches, position drift, and changed outcomes.
+
+| Change to a saved copy | Expected finding |
+| --- | --- |
+| Set **Minimum clearance** on **Assign belt zone · 2 mm clearance** to 0 mm | Both arrivals route correctly, but count 329 no longer meets its expected hold. |
+| Set **Qualified bounds** on **Map arrival · full grid** to `[0, 40, 139, 89]` | Count 294 still routes. The expected arrival at count 329 is missing. |
+
+Rerun the capture command for each control using a new receipt path. Auditing
+with `--expectations` returns exit 1 for both controls.
