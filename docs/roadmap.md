@@ -5,6 +5,38 @@ reliability, acquisition and production runtime have their own milestones and ca
 advance alongside the tool work. GitHub issues track acceptance criteria and
 completion evidence.
 
+## Current status and next milestones
+
+The [OpenCV 5.0.0 contrib inspection checklist](vision-coverage-checklist.md)
+is complete at **470/470**. It covers 175 core and baseline 2D capabilities,
+62 ML/DNN capabilities, 131 3D and point-cloud capabilities, and 102 selected
+contrib capabilities. Use that checklist for current totals. The dated
+implementation checkpoints below retain the totals recorded at each step.
+
+The next releases should bring verified editor recovery, project migration,
+and optional-library work from the shared development checkout into public
+`main` in focused changes. Verify each release against the published
+baseline and use an offline package check before marking a development-only
+feature as released.
+
+| Track | Remaining work |
+| --- | --- |
+| [Editor and reusable jobs](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/4) | Undo/redo, rotating recovery snapshots, schema migration, and typed parameter promotion have implementation evidence in the shared development checkout. Complete the public integration and compatibility checks for [#7](https://github.com/votecoffee/OpenCVDataflowGUI/issues/7). Continue explicit ToolBlock boundaries, dynamic bindings, versioned libraries, and plugin review qualification in [#8](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8). |
+| [Acquisition and synchronized replay](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/3) | Independent bounded camera workers, deadline service during a stalled read, trigger and clock qualification, portable multi-source recordings, and replay validation across run profiles. |
+| [Operator deployment and result delivery](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/5) | The Windows operator package, process deadlines, and SQLite history are available. Finish execution-instance preparation, portable job manifests and rollback, result mapping and retry rules, and an unattended pilot with restart and sink-failure checks. |
+| [Inspection and robot qualification](#vision-tool-priorities) | Extend measured station evidence for tray, bead, surface, barcode, and color jobs. Conveyor routing has ticketed and labeled replay controls. Qualify timing, belt-plane accuracy, and travel limits with paired captures. ROS 2 and robot work continues on calibrated acquisition, replay, and read-only controller qualification. |
+| [Samples and documentation](#opencv-python-sample-projects) | Resolve the six pending source entries, preserve source and fixture licenses, and maintain the [tool and example index](README.md#find-a-tool-by-task-block-id-or-native-api). |
+
+The [SimpleITK track](simpleitk-roadmap.md) has completed its four scoped
+milestones. DICOM export and de-identification need a separate design.
+The shared development checklist for scikit-image records **100/101**
+contracts, with explicit phase-unwrapping seed control awaiting a compatible
+released backend. Optional adapters are qualified per backend. Remaining
+work includes camera and RGB-D acquisition, Rasterio target-grid reprojection,
+and InsightFace alignment and pairwise comparison. The compiled ToolBlock and
+browser/WebAssembly studies remain subject to their
+[benchmark criteria](opencv-backend.md#compiled-toolblocks-future).
+
 Prioritize reusable inspection workflows, especially image acquisition,
 processing, registration, and measurement. Add built-in blocks when their
 inputs, parameters, and results fit a graph and recur across jobs. Numeric and
@@ -21,7 +53,9 @@ pose, calibration or encoder evidence. See the [example data policy](../examples
 ## OpenCV Python sample projects
 
 The [sample collection](<../examples/OpenCV Python Samples/README.md>) includes
-107 runnable projects and an inventory of all 117 pinned source files.
+107 runnable projects and an inventory of all 117 pinned source files. Six
+[inventory rows](<../examples/OpenCV Python Samples/inventory.md>) still need
+review and a project or a documented scope disposition.
 
 Track the [OpenCV Python Samples collection](https://github.com/votecoffee/OpenCVDataflowGUI/issues/22)
 under Inspection and ML expansion. Expand `examples/OpenCV Python Samples/`
@@ -5150,18 +5184,20 @@ the viewer. [Completed milestone](https://github.com/votecoffee/OpenCVDataflowGU
 
 | Milestone | Work | Exit criteria and dependencies |
 | --- | --- | --- |
-| [SimpleITK medical imaging](simpleitk-roadmap.md) | M1 foundation shipped in `dcc8c5a`: twelve blocks and nine labeled MRI examples. Continue DICOM/metadata persistence, volumetric processing/review and registration in [#19](https://github.com/votecoffee/OpenCVDataflowGUI/issues/19). | Physical geometry, tags and ticket provenance remain explicit; public ground truth and native/independent checks qualify each path. Separate from OpenCV coverage. |
+| [SimpleITK medical imaging](simpleitk-roadmap.md) | M1–M4 are complete under [#19](https://github.com/votecoffee/OpenCVDataflowGUI/issues/19). Classic DICOM acquisition, verified sidecars, finite/tiled/4D replay, volume review, segmentation, and registration have recorded qualification. DICOM export and de-identification are separate follow-up scope. | Physical geometry, tags and ticket provenance remain explicit. Public ground truth and native or independent checks qualify each path. |
 | [Reliable acquisition and replay](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/3) | Independent camera workers, bounded queues, timestamp-window matching, backend enumeration and triggers, multi-source recordings and validation bundles. [#5](https://github.com/votecoffee/OpenCVDataflowGUI/issues/5), [#6](https://github.com/votecoffee/OpenCVDataflowGUI/issues/6) | A stalled source cannot stall another source or coordination deadlines. Replay reproduces ticket outcomes and failure reasons. Physical synchronization needs separate backend and trigger evidence. |
-| [Editor and reusable jobs](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/4) | Undo/redo, autosave recovery, schema migrations, promoted parameters, dynamic bindings and versioned ToolBlock/plugin contracts. [#7](https://github.com/votecoffee/OpenCVDataflowGUI/issues/7), [#8](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8). | Existing and nested jobs round-trip with their layout and interfaces. Interrupted saves can be recovered. Start alongside acquisition. |
+| [Editor and reusable jobs](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/4) | Integrate the verified development implementations of undo/redo, autosave recovery, schema migrations, and promoted parameters into the public release. Continue dynamic bindings and versioned ToolBlock/plugin contracts. [#7](https://github.com/votecoffee/OpenCVDataflowGUI/issues/7), [#8](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8). | Existing and nested jobs round-trip with their layout and interfaces. Interrupted saves can be recovered. Start alongside acquisition. |
 | [Production runtime and validation](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/5) | Program lifecycle scripts and owned services now provide first-run startup and program/application-close cleanup. The [Windows operator runtime](operator-runtime.md) adds an offline installer, operator/CLI parity, process-tree deadlines and durable SQLite ticket history with retention. Continue portable job/asset manifests, richer routing and hardware pilot acceptance. [#9](https://github.com/votecoffee/OpenCVDataflowGUI/issues/9), [#10](https://github.com/votecoffee/OpenCVDataflowGUI/issues/10), [#11](https://github.com/votecoffee/OpenCVDataflowGUI/issues/11) | Operator and headless runs agree on the same package. An unattended replay pilot survives restart and sink failures, preserves decision provenance, and reports latency, throughput and memory. Depends on replay and compatible job files. |
 | [Measured execution and browser feasibility](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/8) | Opt-in compiled ToolBlocks and a scoped OpenCV.js/WebAssembly viewer study. [#4](https://github.com/votecoffee/OpenCVDataflowGUI/issues/4), [#16](https://github.com/votecoffee/OpenCVDataflowGUI/issues/16) | Compilation preserves output semantics and selected diagnostics and shows a repeatable end-to-end benefit after amortization. The browser study ends in a go/no-go decision based on module coverage, transport, latency and memory. [Benchmark criteria](opencv-backend.md#compiled-toolblocks-future). |
 
-Start with editor undo/recovery ([#7](https://github.com/votecoffee/OpenCVDataflowGUI/issues/7))
-and the shared acquisition/replay contract ([#5](https://github.com/votecoffee/OpenCVDataflowGUI/issues/5)
-and [#6](https://github.com/votecoffee/OpenCVDataflowGUI/issues/6)). Current
-graph save/load, per-ticket diagnostics, local replay and the headless runner
-provide the baseline for these milestones. Operator packaging and durable
-ticket history follow the compatible project and replay contracts.
+Finish public integration of editor undo/recovery
+([#7](https://github.com/votecoffee/OpenCVDataflowGUI/issues/7)) alongside the
+shared acquisition/replay contract
+([#5](https://github.com/votecoffee/OpenCVDataflowGUI/issues/5) and
+[#6](https://github.com/votecoffee/OpenCVDataflowGUI/issues/6)). The current
+operator package and durable ticket history support offline deployment.
+Portable job packages and the unattended pilot depend on compatible project
+and replay contracts.
 
 Plugin review follow-up: integrate and qualify each plugin's completed-model/fit
 review factory through the delivered Results action and paired snapshot API.
