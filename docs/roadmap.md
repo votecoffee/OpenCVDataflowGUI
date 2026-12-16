@@ -4934,6 +4934,9 @@ edge clearance was withheld by a 2 mm setting.
 [Selected output packet capture](../examples/applications/conveyor_tracking/recorded_encoder/README.md#review-each-arrival-and-its-route-in-a-saved-receipt)
 records each mapped arrival, zone report and route independently, preserving
 the per-part tickets when multiple records are emitted in one cycle.
+The same replay now ships a command to audit those packets against an
+independent zone-to-case map. The audit accounts for assigned and held tickets
+and detects a swapped Case select configuration.
 Physical timing, belt-plane accuracy, and travel limits remain open for measured qualification.
 
 The optional Simple3DMeasure 0.1.0.dev2 plugin supplies observed line fitting,

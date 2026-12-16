@@ -208,6 +208,16 @@ def _parser():
         "--encoder-queries", help="Recorded encoder query block to check for reading gaps"
     )
     p = sub.add_parser(
+        "audit-conveyor-zones", help="Check ticketed conveyor zone decisions and case routes"
+    )
+    p.add_argument("receipt", type=Path, help="Detailed JSON receipt with selected packet capture")
+    p.add_argument("--mapper", required=True, help="Top-level Map conveyor crossings block ID")
+    p.add_argument("--zone-block", required=True, help="Top-level Assign conveyor zone block ID")
+    p.add_argument("--route", required=True, help="Top-level Case select block ID")
+    p.add_argument(
+        "--case", action="append", required=True, metavar="ZONE=PORT", help="Expected case output"
+    )
+    p = sub.add_parser(
         "qualify-conveyor-offset", help="Fit a conveyor count offset and check a separate audit"
     )
     p.add_argument("fit_audit", type=Path)
@@ -253,6 +263,7 @@ def _dispatch(args):
                 "run",
                 "run-validation",
                 "audit-conveyor-witnesses",
+                "audit-conveyor-zones",
                 "qualify-conveyor-offset",
                 "export",
                 "export-model",
@@ -280,6 +291,19 @@ def _dispatch(args):
             window_id=args.window,
             maximum_trigger_error_counts=args.maximum_trigger_error_counts,
             query_id=args.encoder_queries,
+        )
+        return data, 0 if data["passed"] else 1
+    if args.command == "audit-conveyor-zones":
+        from .conveyor_zone_audit import audit_conveyor_zones
+
+        cases = {}
+        for item in args.case:
+            name, separator, port = item.rpartition("=")
+            if not separator or name in cases:
+                raise ValueError("Supply one --case ZONE=PORT per expected zone")
+            cases[name] = port
+        data = audit_conveyor_zones(
+            _read(args.receipt), args.mapper, args.zone_block, args.route, cases
         )
         return data, 0 if data["passed"] else 1
     if args.command == "qualify-conveyor-offset":

@@ -518,7 +518,8 @@ assignment and routing branches to the belt-coordinate project.
 ### Review each arrival and its route in a saved receipt
 
 ```text
-opencv-dataflow-api run conveyor_arrival_zones_replay.json --all-images --capture-emissions map_both_lanes:mapped --capture-emissions guarded_zones:report --capture-emissions lane_route:case_1 --capture-emissions lane_route:case_2 --report belt-zones-run.json --summary
+opencv-dataflow-api run conveyor_arrival_zones_replay.json --all-images --capture-emissions map_both_lanes:mapped --capture-emissions guarded_zones:report --capture-emissions guarded_zones:assigned --capture-emissions lane_route:case_1 --capture-emissions lane_route:case_2 --report belt-zones-run.json --summary
+opencv-dataflow-api audit-conveyor-zones belt-zones-run.json --mapper map_both_lanes --zone-block guarded_zones --route lane_route --case lower_lane=case_1 --case upper_lane=case_2
 ```
 
 The command writes the complete receipt and exits 1 because the replay includes
@@ -530,3 +531,11 @@ clearance. Count 294 has the same arrival and parent encoder tickets on
 `lane_route:case_1`. Count 329 still has a report packet, with both route lists
 empty. If two arrivals share an encoder query in another run, their child
 tickets distinguish them even within a single cycle.
+
+Run the audit separately. It exits 0 when the complete receipt accounts for
+both mapped arrivals, including the hold. Exit 1 identifies incomplete
+capture, duplicate tickets, missing or inconsistent reports, or a route that
+differs from the supplied case map. To exercise a routing error, swap the two
+**Cases** values in a copy of the graph and rerun both commands with a fresh
+receipt path. The audit flags count 294 on `case_2`, where the supplied map
+expects `case_1`.

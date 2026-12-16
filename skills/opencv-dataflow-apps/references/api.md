@@ -70,6 +70,7 @@ history:
 ```text
 run-validation <project.json> --set <id-or-unique-name> --report <new-report.json> --summary
 audit-conveyor-witnesses <receipt.json> --witnesses <witness.json> --block <verifier-id> [--offset <offset-block-id>] [--qualification <qualification.json>] [--window <window-block-id> --maximum-trigger-error-counts <counts> [--encoder-queries <query-block-id>]]
+audit-conveyor-zones <receipt.json> --mapper <mapper-id> --zone-block <zone-id> --route <case-id> --case lower_lane=case_1 --case upper_lane=case_2
 qualify-conveyor-offset <fit-audit.json> <holdout-audit.json> --maximum-residual-counts <count>
 ```
 
@@ -211,6 +212,15 @@ output to capture events from a nested graph.
 Selected packets appear in the detailed receipt. Pair the option with
 `--report` when using `--summary`. The human-readable `opencv-dataflow-run`
 command also supports selected capture to a report file.
+
+For `audit-conveyor-zones`, capture the mapper's `mapped` output, zone block's
+`report` and `assigned` outputs, and each expected or emitted Case select
+output. Supply the expected case map independently with repeatable `--case`
+options. The audit reads the completed receipt offline. It returns a row per
+mapped child ticket with encoder count, zone status, observed route ports and
+any hold reason. Exit 0 means the captured routing agrees with the supplied
+map and each held ticket stopped. The conveyor replay can still have valid
+inspection failures.
 
 An artifacts directory contains up to 128 PNGs from the **last available** output
 images and diagnostic plots (including nested graphs), plus `manifest.json` with
