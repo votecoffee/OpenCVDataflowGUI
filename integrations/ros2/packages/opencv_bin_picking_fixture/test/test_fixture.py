@@ -124,6 +124,15 @@ class PreparationTests(unittest.TestCase):
             (runtime / "config").mkdir()
             for name in ("ur_sim_control_windows.launch.py", "ur_moveit_windows.launch.py", "gripper_description.py"):
                 (runtime / "launch" / name).write_text(f"project = {runtime.as_posix()!r}\n", encoding="utf-8")
+            control_launch = "launch/ur_sim_control_windows.launch.py"
+            moveit_launch = "launch/ur_moveit_windows.launch.py"
+            spawn_args = (
+                'spawn_args = ["-name", "ur", "-allow_renaming",\n'
+                '    "true", "-unrelated", "true"]\n'
+            )
+            for launch in (control_launch, moveit_launch):
+                with (runtime / launch).open("a", encoding="utf-8") as stream:
+                    stream.write(spawn_args)
             (runtime / "config/test.yaml").write_bytes(b"untouched: true\r\n")
             dll = runtime / ".pixi/envs/default/Library/bin/gz-sim-detachable-joint-system.dll"
             dll.parent.mkdir(parents=True); dll.write_bytes(b"synthetic plugin marker: initial_attach")
@@ -135,6 +144,9 @@ class PreparationTests(unittest.TestCase):
             for name, data in before.items(): self.assertEqual((runtime/name).read_bytes(), data)
             for name, digest in receipt["copied_original_sha256"].items():
                 self.assertEqual(hashlib.sha256(before[name]).hexdigest(), digest)
+            fixed_name = spawn_args.replace('"true"', '"false"', 1)
+            self.assertIn(fixed_name, (output / control_launch).read_text(encoding="utf-8"))
+            self.assertIn(spawn_args, (output / moveit_launch).read_text(encoding="utf-8"))
             self.assertIn(output.as_posix(), (output / "launch/ur_moveit_windows.launch.py").read_text(encoding="utf-8"))
             with self.assertRaises(ValueError): prepare(runtime, output)
             with self.assertRaises(ValueError): prepare(runtime, runtime / "nested_output")

@@ -2,9 +2,14 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from .scene import bridge_config, default_scene, digest, load, world_xml
+
+_SPAWN_ALLOW_RENAMING = re.compile(
+    r"""(?P<option>(?P<flag>['"])-allow_renaming(?P=flag)\s*,\s*)(?P<value>['"])true(?P=value)""",
+)
 
 
 def prepare(runtime_root, output, scene=None, asset_root=None):
@@ -56,6 +61,10 @@ def prepare(runtime_root, output, scene=None, asset_root=None):
         if name.startswith("launch/"):
             text = data.decode("utf-8")
             text = text.replace(runtime_root.as_posix(), output.as_posix()).replace(str(runtime_root), output.as_posix())
+            if name == "launch/ur_sim_control_windows.launch.py":
+                # Gazebo can insert a robot even when the create client times out.
+                # Keep its name fixed so a retry cannot add another controller manager.
+                text = _SPAWN_ALLOW_RENAMING.sub(r"\g<option>\g<value>false\g<value>", text)
             if name.endswith("gripper_description.py"):
                 text += "\n# Additive fixture hook; this copy is private to one simulation run.\n"
                 text += "from opencv_bin_picking_fixture.scene import add_assistance as _fixture_add, load as _fixture_load\n"

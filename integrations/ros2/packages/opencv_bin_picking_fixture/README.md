@@ -30,6 +30,10 @@ The configurable initial example contains six original 40 mm, 50 g boxes in thre
 
 The package path is reserved for IO-Link Workbench's environment work. OpenCVSimpleTools owns the app/planning adapters. Runtime root/ROS-domain/Gazebo-partition allocation belongs to the ROS installer owner. Do not launch until that allocation is confirmed.
 
+The copied robot launch disables automatic model renaming in Gazebo. A create
+request can insert the UR5e before the client receives a response. A fixed model
+name prevents a retry from inserting a second robot and controller manager.
+
 ## Prepare and launch
 
 Use the allocated native RoboStack environment. From this package directory, offline preparation needs only Python:
