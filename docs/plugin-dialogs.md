@@ -56,6 +56,11 @@ zero accepted fits. The offscreen checks cover a saved PCB recipe, a wired
 recipe, and learned parallax through the Results action, including ticketed
 exports and the exact consumed pixels.
 
+The bundled [SimpleGDRNPP review](<../examples/Simple Plugins/gdrnpp/README.md#review-each-completed-proposal>)
+copies retained worker evidence for accepted and rejected poses. The native
+dialog browses original verification samples and exports the captured model,
+source arrays and graphics after the inference worker has stopped.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the
