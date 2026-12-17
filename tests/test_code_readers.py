@@ -139,6 +139,34 @@ def test_zxing_decodes_mixed_symbols_and_respects_region():
     np.testing.assert_allclose(code["center"], [20 + w / 2, 20 + h / 2], atol=1)
 
 
+def test_zxing_tiles_keep_separate_symbols_with_the_same_payload():
+    zxing = pytest.importorskip("zxingcpp")
+    symbol = zxing.create_barcode("REPEATED-LOT", zxing.BarcodeFormat.DataMatrix)
+    matrix = np.asarray(zxing.write_barcode_to_image(symbol, scale=6))
+    height, width = matrix.shape
+    x_offsets = (30, width + 109)
+    image = np.full((height + 90, 2 * width + 150), 255, np.uint8)
+    for left in x_offsets:
+        image[30:30 + height, left:left + width] = matrix
+    block = builtin_registry().create(
+        "inspect.read_zxing", parameters={"tile_columns": 3, "tile_margin": 72}
+    )
+
+    result = block.execute({"image": image})
+    assert result is not None, block.error
+    assert [code["text"] for code in result.outputs["codes"]] == ["REPEATED-LOT"] * 2
+    centers = sorted(code["center"] for code in result.outputs["codes"])
+    np.testing.assert_allclose(
+        centers, [[left + width / 2, 30 + height / 2] for left in x_offsets], atol=1,
+    )
+
+    mask = np.zeros_like(image)
+    mask[:, x_offsets[1]:] = 255
+    selected = block.execute({"image": image, "mask": mask})
+    assert selected.outputs["count"] == 1
+    np.testing.assert_allclose(selected.outputs["codes"][0]["center"], centers[1], atol=1)
+
+
 def test_zxing_reads_gs1_and_keeps_checksum_errors_out_of_codes():
     zxing = pytest.importorskip("zxingcpp")
     text = "(01)09506000134352(10)LOT0042"
@@ -226,7 +254,10 @@ def test_photographed_datamatrix_resolution_and_guided_recovery(tmp_path):
             photo = case / "assets" / name
             assert hashlib.sha256(photo.read_bytes()).hexdigest() == row["sha256"]
             graph.run()
-            for key, scale in [("full", 1), ("reduced", 7 / 12)]:
+            full_codes = graph.blocks["full"].last_result.outputs["codes"]
+            tiled_codes = graph.blocks["tiled"].last_result.outputs["codes"]
+            assert tiled_codes[:len(full_codes)] == full_codes
+            for key, scale in [("full", 1), ("reduced", 7 / 12), ("tiled", 1)]:
                 tool = graph.blocks[key]
                 assert tool.state == "pass", tool.error
                 output = tool.last_result
@@ -239,8 +270,8 @@ def test_photographed_datamatrix_resolution_and_guided_recovery(tmp_path):
                 if same_decoder:
                     assert actual == row["replay"][key]
             assert np.any(
-                graph.blocks["full"].last_result.outputs["overlay"]
-                != graph.blocks["full"].last_inputs["image"]
+                graph.blocks["tiled"].last_result.outputs["overlay"]
+                != graph.blocks["tiled"].last_inputs["image"]
             )
         assert graph.sources_exhausted()
         assert [item["ticket"]["value"] for item in graph.filmstrip.snapshot()] == [

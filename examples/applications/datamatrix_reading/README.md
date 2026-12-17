@@ -2,9 +2,10 @@
 
 Install the optional `barcodes` extra, open [project.json](project.json), and
 choose **Run all**. The same four photos go through the ZXing-C++ **Data Matrix**
-reader at two image sizes. Select either reader in **Results** to compare
-decoded text, symbol outlines, and pose arrows. The filmstrip shows the larger
-branch's overlays and keeps the original filenames as tickets.
+reader at two image sizes and through a follow-up tile search. Select a reader
+in **Results** to compare decoded text, symbol outlines, and pose arrows. The
+filmstrip shows the combined full-resolution reads in the source image and
+keeps the original filenames as tickets.
 
 ```powershell
 python -m pip install -e ".[barcodes]"
@@ -13,20 +14,28 @@ opencv-dataflow-run examples/applications/datamatrix_reading/project.json --all-
 
 ## Review reads against the publisher's annotations
 
-| Photograph (filename suffix) | Annotated symbols | Matched at 2400 px | Matched at 1400 px |
-| --- | ---: | ---: | ---: |
-| `081831.jpg` | 15 | 11 | 7 |
-| `082054.jpg` | 30 | 22 | 10 |
-| `082339.jpg` | 56 | 24 | 2 |
-| `082513.jpg` | 23 | 15 | 14 |
-| Total | 124 | 72 | 33 |
+| Photograph (filename suffix) | Annotated | 1400 px frame | 2400 px frame | 2400 px + tiles |
+| --- | ---: | ---: | ---: | ---: |
+| `081831.jpg` | 15 | 7 | 11 | 11 |
+| `082054.jpg` | 30 | 10 | 22 | 23 |
+| `082339.jpg` | 56 | 2 | 24 | 31 |
+| `082513.jpg` | 23 | 14 | 15 | 18 |
+| Total | 124 | 33 | 72 | 83 |
 
 A match requires the same payload and polygon intersection over union of at
-least 0.50, with each symbol paired at most once. The larger branch emitted one
-additional read on `082339.jpg` without a matching publisher entry under this
+least 0.50, with each symbol paired at most once. Both full-resolution branches
+emitted one read on `082339.jpg` without a matching publisher entry under this
 rule. The table describes this four-image replay with ZXing-C++ 3.1.1. A green
 reader status means it met the saved minimum of one read. Check the comparison
 table when evaluating coverage.
+
+The combined reader first scans the whole image, then scans a 4×4 grid with
+128 px of context beyond each tile's edges. It maps every tile outline back
+to the source pixels. A repeat with the same format and payload bytes is
+suppressed when its outline overlaps a retained outline by at least 0.50 IoU.
+Separate symbols with identical payloads remain readable. Set **Tile rows**
+and **Tile columns** to 1 for one full-frame search. Extra scans increase
+processing time. Tune the grid and margin using representative captures.
 
 ## Recover a particular symbol
 

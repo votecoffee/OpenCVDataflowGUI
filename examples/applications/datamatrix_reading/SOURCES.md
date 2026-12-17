@@ -20,4 +20,9 @@ conversion is `(coordinate + 0.5) × 1800 / 3072 − 0.5`. The guided graph
 uses the recorded corners for `case-224` in sorted contour order. It maps them
 to a 256 × 256 symbol square inside a 320 × 320 crop.
 
+The tiled branch reads windows of the same 1800 × 2400 pixels at runtime.
+The publisher annotations are used for offline scoring through
+`tests/test_code_readers.py`. Tile positions and decoded results come from the
+image and reader settings.
+
 The separate `datamatrix_lot.png` is an original generated control.

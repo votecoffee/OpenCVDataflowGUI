@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "example_note": {
-    "subject": "Photographed multi-code Data Matrix sheets across two image sizes",
-    "purpose": "Run All and compare decoded counts, text, position and pose. The larger image recovers additional annotated symbols on all four selected captures."
+    "subject": "Data Matrix recovery on four photographed multi-code sheets",
+    "purpose": "Compare whole-frame reads at two sizes with a full-resolution pass followed by overlapping tiles. Inspect the recovered symbols, decoded text and source-frame poses."
   },
   "blocks": [
     {
@@ -18,7 +18,7 @@
       "exposed_outputs": [],
       "thumbnail": true,
       "preview_output": "",
-      "description": "Photographed test sheets by Dynamsoft Corporation, 2026, CC BY 4.0. https://github.com/Dynamsoft/datasets-from-dynamsoft/tree/12ab5aa7cc0f9070242c5c9f707d1b54f618bc80/skewed-datamatrix. Compare decoding from a 2400-pixel long edge and a 1400-pixel long edge.",
+      "description": "Photographed test sheets by Dynamsoft Corporation, 2026, CC BY 4.0. https://github.com/Dynamsoft/datasets-from-dynamsoft/tree/12ab5aa7cc0f9070242c5c9f707d1b54f618bc80/skewed-datamatrix. Compare 1400 px and 2400 px whole-frame reads with a second pass using overlapping tiles at the original 2400 px size.",
       "node_size": "large"
     },
     {
@@ -127,12 +127,41 @@
       "description": ""
     },
     {
+      "id": "tiled",
+      "type": "inspect.read_zxing",
+      "name": "Recover extra reads with overlapping tiles",
+      "position": [
+        720,
+        -300
+      ],
+      "parameters": {
+        "format": "DataMatrix",
+        "minimum_reads": 1,
+        "draw_overlay": true,
+        "text_mode": "Plain",
+        "tile_rows": 4,
+        "tile_columns": 4,
+        "tile_margin": 128
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "codes",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay",
+      "description": "Keep the full-frame results, then read a 4×4 grid with 128 px of context per edge."
+    },
+    {
       "id": "filmstrip",
       "type": "output.filmstrip_image",
-      "name": "Show the annotated result in the filmstrip",
+      "name": "Show the combined reads in the filmstrip",
       "position": [
         1110,
-        0
+        -300
       ],
       "parameters": {},
       "exposed_inputs": [
@@ -166,9 +195,15 @@
       "input": "image"
     },
     {
-      "source": "full",
+      "source": "tiled",
       "output": "overlay",
       "target": "filmstrip",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "tiled",
       "input": "image"
     }
   ]

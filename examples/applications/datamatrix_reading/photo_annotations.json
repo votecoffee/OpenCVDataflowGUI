@@ -333,6 +333,12 @@
         }
       ],
       "replay": {
+        "tiled": {
+          "reads": 11,
+          "matched": 11,
+          "missing": 4,
+          "unpaired": 0
+        },
         "full": {
           "reads": 11,
           "matched": 11,
@@ -992,6 +998,12 @@
         }
       ],
       "replay": {
+        "tiled": {
+          "reads": 23,
+          "matched": 23,
+          "missing": 7,
+          "unpaired": 0
+        },
         "full": {
           "reads": 22,
           "matched": 22,
@@ -2197,6 +2209,12 @@
         }
       ],
       "replay": {
+        "tiled": {
+          "reads": 32,
+          "matched": 31,
+          "missing": 25,
+          "unpaired": 1
+        },
         "full": {
           "reads": 25,
           "matched": 24,
@@ -2709,6 +2727,12 @@
         }
       ],
       "replay": {
+        "tiled": {
+          "reads": 18,
+          "matched": 18,
+          "missing": 5,
+          "unpaired": 0
+        },
         "full": {
           "reads": 15,
           "matched": 15,

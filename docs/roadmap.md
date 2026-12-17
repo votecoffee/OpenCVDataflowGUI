@@ -80,6 +80,9 @@ determines whether a complete volume is available.
 The [VisA wax-defect localization review](../examples/applications/surface_defect_inspection/README.md#review-localization-on-the-four-annotated-photos)
 compares measured defect regions with publisher pixel annotations while
 preserving the inspection's original ticket verdicts.
+The [photographed Data Matrix replay](../examples/applications/datamatrix_reading/README.md)
+compares two full-frame sizes with overlapping tile recovery on four annotated
+sheets. The second pass preserves the original reads and adds 11 matches.
 Keep source/creator/license/hash/change records and on-canvas attribution.
 Use controlled synthetic inputs for focused tool examples and exact regression
 fixtures. Image-dependent robot or conveyor claims need the corresponding
