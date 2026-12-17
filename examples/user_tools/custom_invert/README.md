@@ -30,6 +30,9 @@ the same rules.
 
 To practice manual plugin loading, select [`custom_invert.py`](custom_invert.py)
 with **File → Load Python plugin…**. It registers the same bundled example block.
+The plugin declares API 1 and block contract 1. Saving the project records the
+block contract, which the loader verifies on reopen.
+[Plugin compatibility](../../../docs/plugin-compatibility.md)
 
 From the repository root, the example also runs headlessly.
 

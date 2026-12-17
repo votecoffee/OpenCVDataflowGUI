@@ -13,7 +13,7 @@ from opencv_dataflow import assistant_cli
 from opencv_dataflow.block_xml import load_block_xml, save_block_xml
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
-from opencv_dataflow.project_schema import migrate_project
+from opencv_dataflow.project_schema import PROJECT_SCHEMA_REVISION, migrate_project
 from opencv_dataflow.toolblocks import ToolBlock, encapsulate
 
 FIXTURES = Path(__file__).parent / "fixtures" / "project_schema"
@@ -173,7 +173,7 @@ def test_migrate_copies_nested_project_preserving_layout_assets_and_validation(
     assert output.read_bytes() == output_bytes
 
 
-@pytest.mark.parametrize("bad_revision", [2, "1", True])
+@pytest.mark.parametrize("bad_revision", [PROJECT_SCHEMA_REVISION + 1, "1", True])
 def test_future_or_invalid_nested_revision_fails_before_block_construction(bad_revision):
     registry = builtin_registry()
     graph = Graph()

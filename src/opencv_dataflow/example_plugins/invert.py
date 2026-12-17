@@ -5,9 +5,12 @@ import cv2
 from opencv_dataflow.core import Block, Port, Result
 from opencv_dataflow.parameter_validation import NumericRange, ValidationError
 
+DATAFLOW_PLUGIN_API = 1
+
 
 class Invert(Block):
     type_id = "example.invert"
+    plugin_contract_version = 1
     title = "Invert"
     category = "Custom"
     preview_safe = True

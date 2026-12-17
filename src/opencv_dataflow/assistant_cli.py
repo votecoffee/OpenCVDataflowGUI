@@ -24,6 +24,7 @@ from .assistant_api import (
 )
 from .diagnostics import exception_message
 from .example_notes import example_note, example_query_terms, matches_example
+from .plugin_contracts import PLUGIN_API_VERSION
 from .port_types import connection_mode
 from .project_schema import PROJECT_SCHEMA_REVISION, PROJECT_SCHEMA_VERSION, project_revision
 
@@ -244,6 +245,7 @@ def _dispatch(args):
         checkout = checkout if (checkout / "docs" / "architecture.md").is_file() else None
         return {
             "api_version": API_VERSION,
+            "plugin_api_version": PLUGIN_API_VERSION,
             "python": sys.version.split()[0],
             "opencv": cv2.__version__,
             "application": version("opencv-dataflow-gui"),
@@ -350,7 +352,7 @@ def _dispatch(args):
                 "source": str(session.source_path),
                 "source_sha256": session.revision,
                 "schema_version": PROJECT_SCHEMA_VERSION,
-                "schema_revision": PROJECT_SCHEMA_REVISION,
+                "schema_revision": session.graph.to_dict(include_recipes=False)["schema_revision"],
                 "migrations": [asdict(step) for step in session.graph.project_migrations],
                 "output": None,
             }

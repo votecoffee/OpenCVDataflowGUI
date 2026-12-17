@@ -47,6 +47,14 @@ exception for unexpected algorithm failures. The executor records state, timing,
 traceback and per-block logger diagnostics and gates downstream work. Do not catch
 an error and silently return a passing result.
 
+## Version the saved interface
+
+Declare DATAFLOW_PLUGIN_API in the plugin's module and plugin_contract_version
+on each block class that needs persisted compatibility checks. Start both at
+1. Increase the block contract for changes that break older settings, wired
+payloads or trained assets. See the checkout's docs/plugin-compatibility.md
+for file compatibility and the CLI inspection commands.
+
 ## Images, payloads and graphics
 
 The executor supplies private input snapshots and manages ticket/outcome/spatial

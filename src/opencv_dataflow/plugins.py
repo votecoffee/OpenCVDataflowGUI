@@ -7,6 +7,7 @@ import uuid
 
 from .core import Registry
 from .diagnostics import exception_message
+from .plugin_contracts import require_host_plugin_api
 from .simple_plugin_bundles import prepare_bundle
 
 GEOMETRIC_MATCHER_TYPES = (
@@ -128,6 +129,7 @@ def load_simple_integration(registry, type_id):
 
 
 def _register_blocks(register, registry):
+    require_host_plugin_api(sys.modules.get(getattr(register, "__module__", "")))
     staged = Registry()
     staged.types.update(registry.types)
     register(staged)
@@ -250,6 +252,7 @@ def load_plugin(path, registry):
     sys.modules[spec.name] = module
     try:
         spec.loader.exec_module(module)
+        require_host_plugin_api(module)
         _register_blocks(module.register, registry)
     except BaseException as exc:
         sys.modules.pop(spec.name, None)

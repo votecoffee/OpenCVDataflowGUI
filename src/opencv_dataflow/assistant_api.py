@@ -97,6 +97,10 @@ def block_schema(type_id, registry=None):
     try:
         return {
             "type": type_id,
+            **(
+                {"plugin_contract": type(block).plugin_contract_version}
+                if type(block).plugin_contract_version is not None else {}
+            ),
             "title": block_display_title(block),
             "category": block.category,
             "block_type": block.block_type,

@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from xml.etree import ElementTree as ET
 
-from .project_schema import PROJECT_SCHEMA_REVISION
+from .project_schema import required_project_revision
 
 ROOT = "opencv-dataflow-project"
 BLOCK_ROOT = "opencv-dataflow-block"
@@ -36,9 +36,8 @@ def export_project_xml(project, path):
 
 
 def export_block_xml(block, path):
-    _write_xml(
-        BLOCK_ROOT, block.to_project_item(), path, project_revision=str(PROJECT_SCHEMA_REVISION)
-    )
+    item = block.to_project_item()
+    _write_xml(BLOCK_ROOT, item, path, project_revision=str(required_project_revision([item])))
 
 
 def _write_xml(root_name, data, path, **attributes):

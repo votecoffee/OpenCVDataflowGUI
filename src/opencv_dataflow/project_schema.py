@@ -3,8 +3,12 @@
 import re
 from dataclasses import dataclass
 
+from .plugin_contracts import validate_contract_version
+
 PROJECT_SCHEMA_VERSION = 1
-PROJECT_SCHEMA_REVISION = 1
+BASE_PROJECT_SCHEMA_REVISION = 1
+PLUGIN_CONTRACT_REVISION = 2
+PROJECT_SCHEMA_REVISION = PLUGIN_CONTRACT_REVISION
 TOOLBLOCK_VERSION = 1
 PROMOTED_TOOLBLOCK_VERSION = 2
 WIRED_TOOLBLOCK_VERSION = 3
@@ -82,6 +86,31 @@ def validate_toolblock_origin(data):
     return dict(data)
 
 
+def required_project_revision(blocks):
+    for item in blocks:
+        if "plugin_contract" in item:
+            return PLUGIN_CONTRACT_REVISION
+        key = _NESTED_GRAPHS.get(item.get("type"))
+        if key is not None and item[key]["graph"]["schema_revision"] >= PLUGIN_CONTRACT_REVISION:
+            return PLUGIN_CONTRACT_REVISION
+    return BASE_PROJECT_SCHEMA_REVISION
+
+
+def required_plugin_contracts(data, scope=("Job",)):
+    if data["schema_revision"] < PLUGIN_CONTRACT_REVISION:
+        return
+    for item in data["blocks"]:
+        location = (*scope, str(item["id"]))
+        if "plugin_contract" in item:
+            label = " / ".join(location)
+            yield label, item["type"], validate_contract_version(
+                item["plugin_contract"], f"{label}: Saved plugin contract",
+            )
+        key = _NESTED_GRAPHS.get(item.get("type"))
+        if key is not None:
+            yield from required_plugin_contracts(item[key]["graph"], location)
+
+
 def _upgrade_revision_zero(project):
     restored = []
     blocks = []
@@ -114,7 +143,7 @@ def migrate_project(project, *, depth=0):
             or not isinstance(data.get("connections"), list)
         ):
             raise ValueError(f"{location}: expected a block list and a connection list")
-        for current in range(revision, PROJECT_SCHEMA_REVISION):
+        for current in range(revision, BASE_PROJECT_SCHEMA_REVISION):
             data, restored = _REVISION_UPGRADES[current](data)
             migrations.append(ProjectMigration(scope, current, current + 1, restored))
 
@@ -133,7 +162,12 @@ def migrate_project(project, *, depth=0):
                     blocks = blocks.copy()
                 blocks[index] = {**item, key: {**definition, "graph": migrated}}
         if blocks is not data["blocks"]:
-            return {**data, "blocks": blocks}
+            data = {**data, "blocks": blocks}
+        current = data["schema_revision"]
+        required = required_project_revision(blocks)
+        if current < required:
+            migrations.append(ProjectMigration(scope, current, required, ()))
+            return {**data, "schema_revision": required}
         return data
 
     return visit(project, (), depth), tuple(migrations)

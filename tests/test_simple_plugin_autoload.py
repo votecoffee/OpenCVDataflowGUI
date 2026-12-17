@@ -305,8 +305,11 @@ import sys
 from pathlib import Path
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
-data={'schema_version':1,'plugins':['plugin.py'],
-      'blocks':[{'type':'unknown.external','id':'unknown','parameters':{}}]}
+data={
+    'schema_version':1,'schema_revision':2,'plugins':['plugin.py'],
+    'blocks':[{'type':'unknown.external','id':'unknown','plugin_contract':1,'parameters':{}}],
+    'connections':[],
+}
 try:Graph.from_dict(data,builtin_registry(),project_dir=Path(sys.argv[1]))
 except ValueError as error:assert 'Load its plugin first' in str(error)
 else:raise AssertionError('Unknown code must remain unavailable')

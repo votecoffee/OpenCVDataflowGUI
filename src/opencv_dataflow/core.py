@@ -37,9 +37,15 @@ from .payloads import (
     prepare_inputs,
     validate_payload,
 )
+from .plugin_contracts import validate_contract_version
 from .port_types import SCALAR_KINDS, validate_scalar
 from .project_io import write_project_text
-from .project_schema import PROJECT_SCHEMA_REVISION, PROJECT_SCHEMA_VERSION, migrate_project
+from .project_schema import (
+    PROJECT_SCHEMA_VERSION,
+    migrate_project,
+    required_plugin_contracts,
+    required_project_revision,
+)
 from .recipes import RecipeCatalog, apply_recipe, validate_bindings
 from .run_profiles import PROFILES, captures, graphics_mode, profile
 from .scheduling import MAX_BRANCH_WORKERS, DependencyPlan, automatic_workers
@@ -172,6 +178,7 @@ class Block:
     project_asset_parameters: ClassVar[tuple[str, ...]] = ("recipe_path",)
     preview_safe: ClassVar[bool | None] = None
     parameter_ranges: ClassVar[dict[str, NumericRange]] = {}
+    plugin_contract_version: ClassVar[int | None] = None
     plugin_dialog_label: ClassVar[str] = ""
     plugin_dialog_modeless: ClassVar[bool] = False
     plugin_review_dialog_label: ClassVar[str] = ""
@@ -645,6 +652,7 @@ class Block:
         return {}
 
     def to_project_item(self):
+        contract = type(self).plugin_contract_version
         return {
             "id": self.id,
             "type": self.type_id,
@@ -673,6 +681,10 @@ class Block:
                 else {}
             ),
             **self.serialize_extra(),
+            **(
+                {"plugin_contract": validate_contract_version(contract, "Plugin contract")}
+                if contract is not None else {}
+            ),
         }
 
     def restore_extra(self, data):
@@ -823,15 +835,38 @@ class Registry:
     def register(self, block_type):
         if not issubclass(block_type, Block) or block_type.type_id in self.types:
             raise ValueError("Block must be a subclass with a unique type_id")
+        contract = block_type.plugin_contract_version
+        if contract is not None:
+            validate_contract_version(contract, f"{block_type.type_id}: Plugin contract")
         self.types[block_type.type_id] = block_type
 
-    def create(self, type_id, **kwargs):
+    def resolve_type(self, type_id):
         try:
             if type_id not in self.types and type_id in self._providers:
                 self._providers[type_id](self)
-            if type_id not in self.types:
-                raise ValueError(f"Unavailable block type: {type_id}. Load its plugin first.")
-            block = self.types[type_id](**kwargs)
+        except SystemExit as exc:
+            raise RuntimeError(f"Could not load {type_id}: {exception_message(exc)}") from exc
+        if type_id not in self.types:
+            raise ValueError(f"Unavailable block type: {type_id}. Load its plugin first.")
+        return self.types[type_id]
+
+    def require_plugin_contract(self, type_id, expected):
+        block_type = self.resolve_type(type_id)
+        actual = block_type.plugin_contract_version
+        if actual is not None:
+            validate_contract_version(actual, f"{type_id}: Plugin contract")
+        if actual != expected:
+            provided = (
+                f"provides contract {actual}" if actual is not None else "declares no contract"
+            )
+            raise ValueError(
+                f"Incompatible plugin contract for {type_id}: the project requires "
+                f"contract {expected}; the loaded block {provided}."
+            )
+
+    def create(self, type_id, **kwargs):
+        try:
+            block = self.resolve_type(type_id)(**kwargs)
             if hasattr(block, "bind_registry"):
                 block.bind_registry(self)
         except SystemExit as exc:
@@ -1741,9 +1776,10 @@ class Graph:
         from .program_config import DEFAULT_PROGRAM
 
         catalog = self.recipes.definition() if include_recipes else None
+        blocks = [b.to_project_item() for b in self.blocks.values()]
         return {
             "schema_version": PROJECT_SCHEMA_VERSION,
-            "schema_revision": PROJECT_SCHEMA_REVISION,
+            "schema_revision": required_project_revision(blocks),
             **({"program": copy.deepcopy(self.program)} if self.program != DEFAULT_PROGRAM else {}),
             **({"groups": copy.deepcopy(self.groups)} if self.groups else {}),
             **({"viewport": copy.deepcopy(self.viewport)} if self.viewport else {}),
@@ -1757,7 +1793,7 @@ class Graph:
                 else {}
             ),
             **({"recipes": catalog} if catalog and catalog["recipes"] else {}),
-            "blocks": [b.to_project_item() for b in self.blocks.values()],
+            "blocks": blocks,
             "connections": [asdict(c) for c in self.connections],
         }
 
@@ -1778,6 +1814,11 @@ class Graph:
     @classmethod
     def from_dict(cls, data, registry, _depth=0, project_dir=None):
         data, migrations = migrate_project(data, depth=_depth)
+        for location, type_id, expected in required_plugin_contracts(data):
+            try:
+                registry.require_plugin_contract(type_id, expected)
+            except Exception as exc:
+                raise ValueError(f"{location}: {exc}") from exc
         graph = cls()
         graph.project_migrations = migrations
         graph.example_note = ExampleNote.from_project(data.get("example_note"))
