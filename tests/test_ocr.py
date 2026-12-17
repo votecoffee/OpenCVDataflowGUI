@@ -6,6 +6,8 @@ import pytest
 
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
+from opencv_dataflow.payloads import ValuePacket
+from opencv_dataflow.tickets import TicketClock
 
 
 def make_model(path, input_shape, output_shape, nodes, initializers=()):
@@ -148,6 +150,25 @@ def test_verify_text_reads_qr_output_and_rejects_unexpected_serial():
                 assert result.outputs["checks"][0]["reasons"] == ["text_expectation_mismatch"]
     finally:
         graph.close()
+
+
+def test_verify_text_accepts_a_wired_reference_for_the_same_ticket():
+    block = builtin_registry().create(
+        "inspect.verify_text", parameters={"comparison": "exact", "expected": "stored"}
+    )
+    clock = TicketClock()
+    ticket = clock.issue("camera")
+    payload = {"ticket": ticket}
+    sample = ValuePacket("current", payload)
+    result = block.execute({"text": sample, "expected": ValuePacket("current", payload)})
+    assert result is not None and result.passed
+    assert result.outputs["matches"] == ["current"]
+    assert result.payloads["matches"]["ticket"] == ticket
+
+    wrong_ticket = {"ticket": clock.issue("camera")}
+    stale = block.execute({"text": sample, "expected": ValuePacket("current", wrong_ticket)})
+    assert stale is None and "matching sample and reference tickets" in block.error
+    assert not block.execute({"text": sample}).passed
 
 
 def test_verify_text_character_rules_and_aggregate_policy():

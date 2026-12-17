@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Route real steel defect crops when two trained classifiers agree",
+    "purpose": "Compare fixed Surface texture and Color and layout models. Hold disagreements for review and audit agreed routes against the publisher labels."
+  },
+  "blocks": [
+    {
+      "id": "steel_crops",
+      "type": "input.file",
+      "name": "Cold-rolled steel inspection crops",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "images/test/inclusion/01.jpg",
+          "images/test/inclusion/02.jpg",
+          "images/test/inclusion/03.jpg",
+          "images/test/inclusion/04.jpg",
+          "images/test/inclusion/05.jpg",
+          "images/test/inclusion/06.jpg",
+          "images/test/dent/01.jpg",
+          "images/test/dent/02.jpg",
+          "images/test/dent/03.jpg",
+          "images/test/dent/04.jpg",
+          "images/test/dent/05.jpg",
+          "images/test/dent/06.jpg",
+          "images/test/oil_spot/01.jpg",
+          "images/test/oil_spot/02.jpg",
+          "images/test/oil_spot/03.jpg",
+          "images/test/oil_spot/04.jpg",
+          "images/test/oil_spot/05.jpg",
+          "images/test/oil_spot/06.jpg",
+          "images/test/pit/01.jpg",
+          "images/test/pit/02.jpg",
+          "images/test/pit/03.jpg",
+          "images/test/pit/04.jpg",
+          "images/test/pit/05.jpg",
+          "images/test/pit/06.jpg",
+          "images/test/punching/01.jpg",
+          "images/test/punching/02.jpg",
+          "images/test/punching/03.jpg",
+          "images/test/punching/04.jpg",
+          "images/test/punching/05.jpg",
+          "images/test/punching/06.jpg",
+          "images/test/linear_scratch/01.jpg",
+          "images/test/linear_scratch/02.jpg",
+          "images/test/linear_scratch/03.jpg",
+          "images/test/linear_scratch/04.jpg",
+          "images/test/linear_scratch/05.jpg",
+          "images/test/linear_scratch/06.jpg",
+          "images/test/macular_discoloration/01.jpg",
+          "images/test/macular_discoloration/02.jpg",
+          "images/test/macular_discoloration/03.jpg",
+          "images/test/macular_discoloration/04.jpg",
+          "images/test/macular_discoloration/05.jpg",
+          "images/test/macular_discoloration/06.jpg"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        85
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "info",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "classifier",
+      "type": "inspect.simple_classify_image",
+      "name": "Predict from surface texture",
+      "parameters": {
+        "model": "assets/image_classification/cr7-surface_texture/manifest.json",
+        "render_overlay": true,
+        "minimum_winner_score_pct": 0.0,
+        "maximum_confusion_pct": 100.0
+      },
+      "position": [
+        345,
+        -60
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "label",
+        "score",
+        "confusion",
+        "probabilities",
+        "overlay",
+        "meets_score_limits"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "inspect.simple_classify_image",
+      "name": "Predict from color and layout",
+      "parameters": {
+        "model": "assets/image_classification/cr7-color_and_layout/manifest.json",
+        "render_overlay": true,
+        "minimum_winner_score_pct": 0.0,
+        "maximum_confusion_pct": 100.0
+      },
+      "position": [
+        345,
+        285
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "label",
+        "score",
+        "confusion",
+        "probabilities",
+        "overlay",
+        "meets_score_limits"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "agreement",
+      "type": "inspect.verify_text",
+      "name": "Require the same defect label",
+      "parameters": {
+        "comparison": "exact",
+        "expected": "",
+        "case_sensitive": true,
+        "trim": false,
+        "minimum_length": 1,
+        "maximum_length": 0,
+        "character_set": "any",
+        "custom_characters": "",
+        "aggregate": "all"
+      },
+      "position": [
+        735,
+        75
+      ],
+      "exposed_inputs": [
+        "text",
+        "expected"
+      ],
+      "exposed_outputs": [
+        "checks",
+        "matches",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "input_failure_policies": {
+        "text": "reject_failed",
+        "expected": "reject_failed"
+      }
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Record agreement or review",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "classifier_disagreement",
+        "reason_message": "Winning labels disagree. Review the defect crop."
+      },
+      "position": [
+        1090,
+        -170
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "route",
+      "type": "flow.case",
+      "name": "Send agreed crops or send to review",
+      "parameters": {
+        "path": "ticket.value",
+        "cases": [
+          1
+        ],
+        "comparison": "equals",
+        "modulo": 0
+      },
+      "position": [
+        1090,
+        75
+      ],
+      "exposed_inputs": [
+        "value",
+        "selector"
+      ],
+      "exposed_outputs": [
+        "case_1",
+        "default"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review_size",
+      "type": "cv.resize",
+      "name": "Prepare compact crop previews",
+      "parameters": {
+        "width": 192,
+        "height": 192,
+        "interpolation": "area",
+        "size_mode": "absolute",
+        "scale_x": 1.0,
+        "scale_y": 1.0,
+        "padding_value": 0.0
+      },
+      "position": [
+        735,
+        430
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry",
+        "valid_mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show ticketed steel crops",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1090,
+        430
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Agreed defect labels and review queue",
+      "description": "CR7-DET v1, Shengquan Jiang and Xiaoyu Wang, 2024 (CC BY 4.0). https://doi.org/10.5281/zenodo.14264153. Two frozen profiles inspect the same crop. Case 1 routes agreed crops to the automatic branch; Default routes disagreements for review. Publisher labels are used for evaluation.",
+      "parameters": {},
+      "position": [
+        0,
+        -290
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "steel_crops",
+      "output": "image",
+      "target": "classifier",
+      "input": "image"
+    },
+    {
+      "source": "steel_crops",
+      "output": "image",
+      "target": "color",
+      "input": "image"
+    },
+    {
+      "source": "classifier",
+      "output": "label",
+      "target": "agreement",
+      "input": "text"
+    },
+    {
+      "source": "color",
+      "output": "label",
+      "target": "agreement",
+      "input": "expected"
+    },
+    {
+      "source": "agreement",
+      "output": "checks",
+      "target": "judgment",
+      "input": "value"
+    },
+    {
+      "source": "agreement",
+      "output": "count",
+      "target": "route",
+      "input": "selector"
+    },
+    {
+      "source": "steel_crops",
+      "output": "image",
+      "target": "route",
+      "input": "value"
+    },
+    {
+      "source": "steel_crops",
+      "output": "image",
+      "target": "review_size",
+      "input": "image"
+    },
+    {
+      "source": "review_size",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

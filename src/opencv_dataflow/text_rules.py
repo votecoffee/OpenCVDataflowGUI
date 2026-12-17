@@ -3,7 +3,9 @@
 import string
 
 from .core import Block, Port, Result
+from .parameter_validation import ValidationError
 from .processing import integer
+from .tickets import ticket_key
 
 CHARACTERS = {
     "ascii_digits": string.digits,
@@ -15,7 +17,11 @@ CHARACTERS = {
 class VerifyText(Block):
     type_id, title = "inspect.verify_text", "Verify decoded text"
     category, block_type, subtype = "Inspection", "Inspection", "Code reading"
-    inputs = (Port("text", "data"),)
+    inputs = (
+        Port("text", "data"),
+        Port("expected", "text", required=False, required_when_connected=True),
+    )
+    payload_reference = "text"
     outputs = (
         Port("checks", "data"),
         Port("matches", "data"),
@@ -37,12 +43,20 @@ class VerifyText(Block):
         "character_set": ("any", *CHARACTERS, "custom"),
         "aggregate": ("all", "any"),
     }
+    input_help = {
+        "expected": "Reference text from another block. Ticketed inputs must match.",
+    }
     parameter_help = {
+        "expected": "Default reference text. A wired Expected input takes precedence.",
         "trim": "Remove leading and trailing whitespace before checking.",
         "maximum_length": "Zero disables the maximum. Length counts Unicode code points.",
         "custom_characters": "Literal allowed characters for the custom character set.",
         "aggregate": "Require every input string or at least one. An empty list always fails.",
     }
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.exposed_inputs.remove("expected")
 
     def process(self, inputs):
         data, p = inputs["text"], self.parameters
@@ -66,7 +80,14 @@ class VerifyText(Block):
                     "Allowed characters must be a nonempty string up to 4096 characters"
                 )
             allowed = set(characters)
-        expected = p["expected"]
+        expected = inputs.get("expected", p["expected"])
+        sample_ticket = self.input_payloads["text"].get("ticket")
+        reference_ticket = self.input_payloads.get("expected", {}).get("ticket")
+        if (
+            sample_ticket and reference_ticket
+            and ticket_key(sample_ticket) != ticket_key(reference_ticket)
+        ):
+            raise ValidationError("Verify text requires matching sample and reference tickets")
         if not isinstance(expected, str) or len(expected) > 65_536:
             raise ValueError("Expected value must be a string up to 65536 characters")
         if p["trim"]:

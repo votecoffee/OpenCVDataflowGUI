@@ -39,6 +39,32 @@ six test images. Groups of ten consecutive source numbers stay in one split.
 The publisher does not identify physical strips or production runs. This example
 classifies flagged defects and has no good-surface class.
 
+## Send disagreements for review
+
+Open [agreement_routing.json](agreement_routing.json) and choose **Run all**.
+Both saved models evaluate each real crop. **Require the same defect label**
+compares their winning labels on the same ticket. **Case 1** emits the crop
+when they agree, and **Default** emits the crop for manual review when they
+disagree. The verifier's **Matches** output contains the agreed label.
+The filmstrip border shows the routing decision.
+
+| Route | Crops | Correct label among automatic routes |
+| --- | ---: | ---: |
+| Automatic, both profiles agree | 27 of 42 | 25 of 27 |
+| Manual review, profiles disagree | 15 of 42 | — |
+
+Run once to inspect an individual crop. The two model results retain their
+ranked scores. Publisher labels are used for retrospective scoring and are
+never wired into the replay. The two incorrect automatic routes are
+`images/test/pit/06.jpg` (both predict macular discoloration) and
+`images/test/linear_scratch/06.jpg` (both predict inclusion). The pair sends
+four of the six pits to review and correctly routes one. The green border
+indicates an agreement decision; a correct classification still needs
+independent validation.
+
+[Rebuild the agreement graph](build_agreement_routing.py) from the two saved
+projects. This reuses their trained models and does not teach on the test set.
+
 ## Attribution
 
 **CR7-DET v1**, Shengquan Jiang and Xiaoyu Wang, Zenodo, 2024.

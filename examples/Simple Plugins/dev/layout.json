@@ -492,7 +492,8 @@
         "folder": "steel_defect_routing",
         "projects": [
           "project.json",
-          "color_and_layout.json"
+          "color_and_layout.json",
+          "agreement_routing.json"
         ]
       },
       {

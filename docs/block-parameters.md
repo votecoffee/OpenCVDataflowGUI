@@ -13380,12 +13380,14 @@ Input `codes` — Exactly one decoded barcode record for the same ticket.
 
 Inspection / Code reading
 
-Inputs: `text` (data).
+Inputs: `text` (data), `expected` (text, optional).
+
+Input `expected` — Reference text from another block. Ticketed inputs must match.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `comparison` | `"none"` | `none`, `exact`, `prefix`, `suffix`, `contains` |
-| `expected` | `""` |  |
+| `expected` | `""` | Default reference text. A wired Expected input takes precedence. |
 | `case_sensitive` | `true` |  |
 | `trim` | `true` | Remove leading and trailing whitespace before checking. |
 | `minimum_length` | `1` |  |
