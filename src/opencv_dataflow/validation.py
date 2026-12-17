@@ -154,6 +154,8 @@ def prepare_graph(definition, manifest, registry, project_dir):
             raise ValueError(
                 "Validation cannot open other cameras; remove or replace those sources"
             )
+        if block.type_id == "input.matrox_gtx" and block.parameters["mode"] == "live":
+            raise ValueError("Validation cannot trigger Matrox cameras. Use replay mode.")
         if block.type_id == "flow.image_queue":
             block.parameters["mode"] = "buffer_only"
         if not manifest.get("allow_outputs", False) and (

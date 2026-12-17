@@ -16,3 +16,6 @@ src/opencv_dataflow/models/text_er/LICENSE-APACHE-2.0.txt -text
 src/opencv_dataflow/models/bing/LICENSE-APACHE-2.0.txt -text
 "examples/Optional packages/Tesseract/assets/tessdata/LICENSE-APACHE-2.0.txt" -text
 "examples/Optional packages/Tesseract/assets/tessdata/*.traineddata" binary
+# The Matrox replay receipt and report are hashed byte-for-byte.
+"examples/industrial integration/matrox_gtx/capture/frame.txt" text eol=lf
+"examples/industrial integration/matrox_gtx/capture/shot.json" text eol=lf

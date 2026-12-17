@@ -1,6 +1,6 @@
 # Industrial integration
 
-The toolbox groups **ControlLogix**, **FANUC**, **MQTT**, and **ROS 2** tools under
+The toolbox groups **ControlLogix**, **FANUC**, **Matrox**, **MQTT**, and **ROS 2** tools under
 **Industrial integration**. Online blocks start disabled and are unavailable in live preview.
 Enable and configure them for the cell's intended endpoint before running a graph.
 
@@ -12,6 +12,13 @@ support application supervision without requiring image inputs.
 The [industrial integration examples](<../examples/industrial integration/README.md>)
 include a runnable synthetic FANUC calibration and disabled wiring templates
 for FANUC registers and frames and for ControlLogix trigger and writeback.
+
+## Matrox Iris GTX
+
+Replay a completed capture and feed its raw grayscale frame to calibration or
+inspection. The block verifies image and result association and exposes the
+camera program's judgment as a separate output. Optional live capture uses the
+host's approved one-shot bridge. See the [Matrox capture guide](matrox-gtx.md).
 
 ## ROS 2 Lyrical / Fast DDS
 

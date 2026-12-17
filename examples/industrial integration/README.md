@@ -2,6 +2,7 @@
 
 | Project | What it shows |
 | --- | --- |
+| [Matrox Iris GTX capture replay](matrox_gtx/README.md) | Verify a simulated camera receipt and run independent grid calibration on its raw grayscale frame. |
 | [FANUC hand–eye calibration](fanuc_hand_eye_calibration/README.md) | Run a calibration from synthetic FANUC XYZ/WPR captures and matching target poses. |
 | [ROS 2 robot hand–eye calibration](ros2_hand_eye_calibration/README.md) | Rendered UR5e wrist-camera captures, exact-time robot TF, 20/5 training/held-out split, camera-mount fitting/refinement and native flyaround review. |
 | [FANUC registers and frames](fanuc_registers_and_frames/README.md) | Inspect the wiring for R and PR reads, indexed UFRAME and UTOOL reads, flange pose composition, and a reviewed register write. |

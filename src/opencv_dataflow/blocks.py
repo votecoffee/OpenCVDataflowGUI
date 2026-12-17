@@ -942,6 +942,7 @@ def builtin_registry():
     from .native_trackers import NATIVE_TRACKER_BLOCKS
     from .nearest_rows import FindNearestRows
     from .neighbor_restoration import RestoreFromNeighbors
+    from .matrox_gtx import MatroxGtxCapture
     from .network_video import NetworkVideo
     from .ocr import OCR_BLOCKS
     from .tesseract_ocr import TesseractOCR
@@ -1207,6 +1208,7 @@ def builtin_registry():
         RecordedCapture,
         PacedVideoFile,
         NetworkVideo,
+        MatroxGtxCapture,
         VideoAtTime,
         VideoTiming,
         RemapSelection,

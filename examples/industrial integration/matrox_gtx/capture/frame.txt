@@ -1,0 +1,7 @@
+PLC Trigger: True
+Overall Pass or Fail: Fail
+Recipe: Demo grid
+Recipe ID: 7
+Image Time Stamp: 2000/01/01 12:00:05:000
+Focus: 11.25
+Model Finder 1 Score: 42.5

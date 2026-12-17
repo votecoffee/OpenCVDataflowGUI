@@ -9356,6 +9356,27 @@ Ticket mode and fixed value are common inspector controls.
 | `ticket_tag` | `""` | Optional numeric or text sequence tag to use as the acquisition ticket. |
 | `value_tag` | `""` | Optional tag to expose as an individual value port. |
 
+## Matrox Iris GTX capture (`input.matrox_gtx`)
+
+Industrial integration / Matrox
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+Inputs: `enable` (boolean, optional), `trigger` (boolean, optional).
+
+Input `enable` — A true level is required at a live trigger edge.
+
+Input `trigger` — Live capture uses a rising edge. A replay runs on each activation.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `mode` | `"replay"` | `replay`, `live` Replay a saved receipt or invoke the local approved one-shot bridge. |
+| `receipt_path` | `""` | Replay receipt with its raw PNG and camera report in the same folder. |
+| `include_annotated` | `false` | Decode the optional archived JPG for display. |
+| `live_enabled` | `false` | Permit live mode when the local bridge, Enable and rising Trigger agree. |
+| `timeout_seconds` | `85.0` | Value must be a finite number between 1 and 180. Maximum time waiting for a live bridge response. |
+
 ## Load triangle mesh (OBJ / PLY) (`input.mesh`)
 
 Input / 3D geometry

@@ -1,0 +1,49 @@
+{
+  "request_utc": "2000-01-01T12:00:01+00:00",
+  "recipe_before": 7,
+  "close_confirmed": true,
+  "exit": 0,
+  "result_hex": "89000000000000000000000000000000000000000000000000000000000000000003070078002200000000000000000015000000000000000000000000000000",
+  "overall_pass": false,
+  "overall_fail": true,
+  "flags33": 3,
+  "words_34_48": [
+    7,
+    120,
+    34,
+    0,
+    0,
+    0,
+    0,
+    21
+  ],
+  "image": "frame.png",
+  "outputs_released": true,
+  "ok": true,
+  "files": [
+    {
+      "name": "frame.png",
+      "remote": "demo/simulated-shot.png",
+      "sha256": "d64a8043dc1be8a2d7cb0b1cf6c846094a90a65ee2c289e2b8c887df2db213e8",
+      "shape": [
+        300,
+        420
+      ]
+    },
+    {
+      "name": "frame.jpg",
+      "remote": "demo/simulated-shot.jpg",
+      "sha256": "d97fbc12474c0015c3352de8dbfc9bcca59e0eea5bf075e1a6fe1ed8a8cb8f3c",
+      "shape": [
+        300,
+        420,
+        3
+      ]
+    },
+    {
+      "name": "frame.txt",
+      "remote": "demo/simulated-shot.txt",
+      "sha256": "a4de51f180392790135cd2d8544424a2a9ef0d259426019e67e4e942e684ba09"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "purpose",
+      "type": "layout.comment",
+      "name": "Replay a camera capture for calibration",
+      "description": "Generated grid and simulated capture receipt. The camera reports FAIL. The raw grayscale frame still reaches independent circle-grid calibration.",
+      "parameters": {},
+      "position": [
+        0,
+        -140
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "capture",
+      "type": "input.matrox_gtx",
+      "name": "Verify recorded Matrox shot",
+      "description": "Replay or acquire one verified, ticketed Matrox Iris GTX capture.",
+      "documentation": "<p>Replay a completed shot from the local bridge. Native image pixels go to the next inspection even if the camera inspection fails. Live mode needs local setup, Enable and a rising Trigger. See docs/matrox-gtx.md.</p>",
+      "parameters": {
+        "mode": "replay",
+        "receipt_path": "capture/shot.json",
+        "include_annotated": true,
+        "live_enabled": false,
+        "timeout_seconds": 85.0
+      },
+      "position": [
+        0,
+        80
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "capture_ok",
+        "inspection_passed",
+        "measurements",
+        "info",
+        "ticket",
+        "annotated"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "grid",
+      "type": "calibration.grid",
+      "name": "Map the calibration plane",
+      "parameters": {
+        "detector": "circles_symmetric",
+        "normalize": true,
+        "exhaustive": true,
+        "accuracy": false,
+        "adaptive_threshold": true,
+        "fast_check": false,
+        "subpixel_window": 11,
+        "subpixel_iterations": 30,
+        "subpixel_epsilon": 0.001,
+        "circle_polarity": "dark",
+        "circle_clustering": false,
+        "circle_max_rectified_distance": 0.5,
+        "circle_min_area": 25.0,
+        "circle_max_area": 5000.0,
+        "circle_min_distance": 10.0,
+        "circle_min_threshold": 50.0,
+        "circle_max_threshold": 220.0,
+        "circle_threshold_step": 10.0,
+        "circle_min_repeatability": 2,
+        "circle_min_circularity": 0.0,
+        "circle_min_convexity": 0.95,
+        "circle_min_inertia_ratio": 0.1,
+        "columns": 6,
+        "rows": 4,
+        "spacing": 12.5,
+        "units": "mm",
+        "origin_column": 0,
+        "origin_row": 0,
+        "reverse_order": false,
+        "max_error": 1.0
+      },
+      "position": [
+        380,
+        80
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mapping",
+        "corners",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "capture",
+      "output": "image",
+      "target": "grid",
+      "input": "image"
+    }
+  ]
+}
