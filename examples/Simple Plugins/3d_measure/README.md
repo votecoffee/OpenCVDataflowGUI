@@ -9,7 +9,7 @@ project JSON files directly; testing and development material is in `dev`.
 | [circle_diameter](<circle_diameter/README.md>) | [tilted_rim.json](<circle_diameter/tilted_rim.json>) |
 | [circle_spacing](<circle_spacing/README.md>) | [tilted rims](<circle_spacing/tilted_rims.json>) · [NIST pair](<circle_spacing/project.json>) |
 | [generated_good](<generated_good/README.md>) | [project.json](<generated_good/project.json>) |
-| [height_map_raster](<height_map_raster/README.md>) | [complete.json](<height_map_raster/complete.json>) · [T-LESS capture](<height_map_raster/project.json>) |
+| [height_map_raster](<height_map_raster/README.md>) | [complete.json](<height_map_raster/complete.json>) · [T-LESS scan and fitted datum](<height_map_raster/project.json>) |
 | [height_map_volume](<height_map_volume/README.md>) | [complete.json](<height_map_volume/project.json>) |
 | [inspection](<inspection/README.md>) | [good.json](<inspection/good.json>) |
 | [missing_line_target](<missing_line_target/README.md>) | [project.json](<missing_line_target/project.json>) |

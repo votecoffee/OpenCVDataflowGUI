@@ -1,0 +1,56 @@
+{
+  "source": "assets/tless13.ply",
+  "grid": {
+    "shape": [
+      110,
+      126
+    ],
+    "origin_mm": [
+      -108.0,
+      -140.0
+    ],
+    "pitch_mm": 1.25
+  },
+  "pixel_bounds": "Half-open [column start, column end, row start, row end]",
+  "table_patches": [
+    [
+      8,
+      24,
+      18,
+      68
+    ],
+    [
+      90,
+      110,
+      18,
+      68
+    ]
+  ],
+  "table_fit_points": 4656,
+  "table_camera_z_mm": {
+    "x_coeff": -0.016946743748003142,
+    "y_coeff": -0.3062573601629133,
+    "intercept_mm": 795.1738335547084,
+    "residual_rms_mm": 1.0928771665468784
+  },
+  "footprints": {
+    "tless_supported": [
+      46,
+      71,
+      26,
+      42
+    ],
+    "tless_extended": [
+      46,
+      71,
+      26,
+      65
+    ]
+  },
+  "files_sha256": {
+    "assets/tless13.ply": "6b7b3a36f219c47602a52aeeb40797eee21d968ac7165ab088b943e1825f02ef",
+    "assets/tless_table_datum.ply": "c5418b13abfe8e493b0d6814a6f428938ad4dbcfbfc58fb4988c8cdf05588363",
+    "assets/tless_supported.png": "4121e3f74749d5b5c2bb1ec14728435409f0678ccb785c373dd475d5ef0ba9fe",
+    "assets/tless_extended.png": "48059d60249a4603500ef30cd51ffb75463d246f3a576c018fe1799797ccb1e7"
+  }
+}

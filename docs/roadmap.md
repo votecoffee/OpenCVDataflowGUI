@@ -74,6 +74,9 @@ quarter-period X shift from lost coverage without measuring physical shape.
 The [Martine sphere relief comparison](<../examples/Simple Plugins/surface_enhance/anchored_relief/README.md>)
 shows how a deliberate gap in real lighting observations disconnects otherwise
 measurable normals from the height datum.
+The [T-LESS height-map volume comparison](<../examples/Simple Plugins/3d_measure/height_map_raster/README.md>)
+uses measured depth and a fitted table datum to show how footprint coverage
+determines whether a complete volume is available.
 Keep source/creator/license/hash/change records and on-canvas attribution.
 Use controlled synthetic inputs for focused tool examples and exact regression
 fixtures. Image-dependent robot or conveyor claims need the corresponding

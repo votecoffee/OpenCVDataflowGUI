@@ -1,10 +1,31 @@
 {
   "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Measure visible surface volume from a real T-LESS RGB-D scan",
+    "purpose": "Compare a fully measured patch with a larger footprint that crosses missing depth, using the same fitted table reference."
+  },
   "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "T-LESS · Visible volume above the table",
+      "description": "T-LESS PrimeSense scene 2, frame 13 (Hodaň et al., CC BY 4.0). Both estimates use the same measured first returns and a plane fitted to visible table patches. The extended footprint crosses missing depth. Compare the coverage, overlay and Flyaround. See SOURCES.md. https://cmp.felk.cvut.cz/~hodanto2/darwinset/",
+      "parameters": {},
+      "position": [
+        0,
+        -340
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
     {
       "id": "T-LESS_cloud",
       "type": "input.cloud",
-      "name": "Load T-LESS cloud",
+      "name": "Load measured T-LESS scan",
       "position": [
         0,
         0
@@ -24,9 +45,9 @@
     {
       "id": "T-LESS",
       "type": "3d.simple_cloud_height_map",
-      "name": "Rasterize T-LESS",
+      "name": "Rasterize measured depth",
       "position": [
-        280,
+        350,
         0
       ],
       "parameters": {
@@ -52,6 +73,154 @@
       ],
       "thumbnail": true,
       "preview_output": "surface"
+    },
+    {
+      "id": "table_cloud",
+      "type": "input.cloud",
+      "name": "Load fitted table datum",
+      "position": [
+        0,
+        310
+      ],
+      "parameters": {
+        "path": "assets/tless_table_datum.ply",
+        "units": "mm",
+        "frame": "camera"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    },
+    {
+      "id": "reference",
+      "type": "3d.simple_cloud_height_map",
+      "name": "Rasterize fitted table",
+      "position": [
+        350,
+        310
+      ],
+      "parameters": {
+        "rows": 110,
+        "columns": 126,
+        "pitch_x": 1.25,
+        "pitch_y": 1.25,
+        "origin_x": -108.0,
+        "origin_y": -140.0,
+        "max_height_span": 5.0,
+        "view_from": "negative_z"
+      },
+      "exposed_inputs": [
+        "cloud"
+      ],
+      "exposed_outputs": [
+        "height",
+        "grid",
+        "valid",
+        "report",
+        "overlay",
+        "surface"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface"
+    },
+    {
+      "id": "supported_mask",
+      "type": "input.file",
+      "name": "Fully observed footprint",
+      "position": [
+        350,
+        -245
+      ],
+      "parameters": {
+        "path": "assets/tless_supported.png",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project",
+        "filename_ticket": false
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "supported",
+      "type": "3d.simple_height_volume",
+      "name": "Volume · Fully observed patch",
+      "position": [
+        775,
+        -122
+      ],
+      "parameters": {},
+      "exposed_inputs": [
+        "scene",
+        "reference",
+        "scene_grid",
+        "reference_grid",
+        "footprint"
+      ],
+      "exposed_outputs": [
+        "removed",
+        "net",
+        "report",
+        "overlay",
+        "surface"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface"
+    },
+    {
+      "id": "extended_mask",
+      "type": "input.file",
+      "name": "Footprint across the gap",
+      "position": [
+        350,
+        595
+      ],
+      "parameters": {
+        "path": "assets/tless_extended.png",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project",
+        "filename_ticket": false
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "extended",
+      "type": "3d.simple_height_volume",
+      "name": "Volume · Extended patch",
+      "position": [
+        775,
+        718
+      ],
+      "parameters": {},
+      "exposed_inputs": [
+        "scene",
+        "reference",
+        "scene_grid",
+        "reference_grid",
+        "footprint"
+      ],
+      "exposed_outputs": [
+        "removed",
+        "net",
+        "report",
+        "overlay",
+        "surface"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface"
     }
   ],
   "connections": [
@@ -60,6 +229,72 @@
       "output": "cloud",
       "target": "T-LESS",
       "input": "cloud"
+    },
+    {
+      "source": "table_cloud",
+      "output": "cloud",
+      "target": "reference",
+      "input": "cloud"
+    },
+    {
+      "source": "T-LESS",
+      "output": "height",
+      "target": "supported",
+      "input": "scene"
+    },
+    {
+      "source": "T-LESS",
+      "output": "grid",
+      "target": "supported",
+      "input": "scene_grid"
+    },
+    {
+      "source": "reference",
+      "output": "height",
+      "target": "supported",
+      "input": "reference"
+    },
+    {
+      "source": "reference",
+      "output": "grid",
+      "target": "supported",
+      "input": "reference_grid"
+    },
+    {
+      "source": "supported_mask",
+      "output": "image",
+      "target": "supported",
+      "input": "footprint"
+    },
+    {
+      "source": "T-LESS",
+      "output": "height",
+      "target": "extended",
+      "input": "scene"
+    },
+    {
+      "source": "T-LESS",
+      "output": "grid",
+      "target": "extended",
+      "input": "scene_grid"
+    },
+    {
+      "source": "reference",
+      "output": "height",
+      "target": "extended",
+      "input": "reference"
+    },
+    {
+      "source": "reference",
+      "output": "grid",
+      "target": "extended",
+      "input": "reference_grid"
+    },
+    {
+      "source": "extended_mask",
+      "output": "image",
+      "target": "extended",
+      "input": "footprint"
     }
   ]
 }
