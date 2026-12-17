@@ -24,6 +24,29 @@ intersection-over-union are in [evaluation.json](evaluation.json).
 
 ![VisA wax surfaces with a real dark surface mark](assets/test-anomaly-001.png)
 
+## Review localization on the four annotated photos
+
+Open [localization_review.json](localization_review.json) and choose **Run all**.
+Double-click a filmstrip thumbnail to inspect the overlay on the original
+photograph. Red marks annotated pixels the inspection missed. Magenta marks
+detections outside the annotation. The green lines trace the predicted boundary
+where it overlaps the label.
+
+| Frame | Inspection verdict | Overlap | Missed label pixels | Extra detected pixels | IoU |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Anomaly 000 | Pass (missed defect) | 0 | 353 | 0 | 0.000 |
+| Anomaly 001 | Fail | 599 | 210 | 69 | 0.682 |
+| Anomaly 002 | Fail | 434 | 381 | 1 | 0.532 |
+| Anomaly 003 | Fail | 278 | 182 | 159 | 0.449 |
+
+The filmstrip border follows the inspection verdict, so the missed defect
+shows a green border around its red annotation. **Compare detected pixels
+with annotation → measurements** reports the overlap independently.
+Anomaly 000 has no detected boundary, so its boundary distance is unavailable.
+The review routes the original color channels to the same inspection ToolBlock
+and routes the annotation to the comparison branch. Rebuild these paired inputs
+and the review project with `build_localization_review.py`.
+
 ## Use the ToolBlock
 
 1. Import [surface_defect_inspection.toolblock.json](toolblocks/surface_defect_inspection.toolblock.json)

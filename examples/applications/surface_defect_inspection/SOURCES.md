@@ -18,3 +18,9 @@ photographs to 642×584 using area interpolation, converting the publisher
 labels to binary masks and resizing them with nearest-neighbor interpolation,
 and saving the derived assets as PNGs. The masks are used only to assess
 localization. The resized images and masks retain CC BY 4.0.
+
+The localization replay packages each of the four prepared anomalous test
+photos with its binary label in the PNG alpha channel. It uses lossless
+packing. The color channels and annotation pixels match their prepared
+source files exactly. The annotation branch is used for comparison in this
+review project, and the primary inspection still reads the separate photos.

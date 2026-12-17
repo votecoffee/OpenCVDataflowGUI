@@ -77,6 +77,9 @@ measurable normals from the height datum.
 The [T-LESS height-map volume comparison](<../examples/Simple Plugins/3d_measure/height_map_raster/README.md>)
 uses measured depth and a fitted table datum to show how footprint coverage
 determines whether a complete volume is available.
+The [VisA wax-defect localization review](../examples/applications/surface_defect_inspection/README.md#review-localization-on-the-four-annotated-photos)
+compares measured defect regions with publisher pixel annotations while
+preserving the inspection's original ticket verdicts.
 Keep source/creator/license/hash/change records and on-canvas attribution.
 Use controlled synthetic inputs for focused tool examples and exact regression
 fixtures. Image-dependent robot or conveyor claims need the corresponding
