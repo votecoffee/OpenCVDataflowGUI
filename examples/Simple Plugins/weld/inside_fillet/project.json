@@ -1,5 +1,9 @@
 {
   "schema_version": 1,
+  "example_note": {
+    "subject": "Torch approach and work angle on a modeled inside fillet",
+    "purpose": "Inspect the nominal torch path, standoff and gas and arc timing in a square joint."
+  },
   "blocks": [
     {
       "id": "weld",

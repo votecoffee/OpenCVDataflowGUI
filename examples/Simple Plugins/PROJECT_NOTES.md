@@ -499,4 +499,4 @@ graph inspects, measures or demonstrates and what result to review.
 | [surface_enhance/training/missing.json](<surface_enhance/training/missing.json>) | A SurfaceEnhance inspection with all lighting samples missing | Review the lighting and reference setup before staging the recipe. Expect zero valid normal or albedo pixels and a coverage failure. |
 | [surface_enhance/training/missing_trained.json](<surface_enhance/training/missing_trained.json>) | Recorded lighting capture · A workpiece surface imaged under multiple light directions · missing trained | missing trained. |
 | [weld/inside_fillet/project.json](<weld/inside_fillet/project.json>) | Inside fillet | Inspect the torch path and work angle for a modeled inside fillet joint. |
-| [weld/lap_seam/project.json](<weld/lap_seam/project.json>) | Lap seam | Inspect torch orientation, approach and retract, and the modeled gas and arc timeline. |
+| [weld/lap_seam/project.json](<weld/lap_seam/project.json>) | Lap seam | Compare a complete schedule and a blocked torch path using the supplied plan-review files. |

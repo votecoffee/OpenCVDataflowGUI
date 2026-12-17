@@ -1,5 +1,9 @@
 {
   "schema_version": 1,
+  "example_note": {
+    "subject": "A modeled lap seam and saved torch-plan review",
+    "purpose": "Compare a complete plan and a blocked weld in Flyaround. Identify the partial trajectory and see which gas and arc timing is available."
+  },
   "blocks": [
     {
       "id": "weld",

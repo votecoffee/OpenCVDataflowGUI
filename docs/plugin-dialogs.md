@@ -103,6 +103,12 @@ pairs completed station profiles on the same taught path in three real photograp
 The difficult weld has 13 unavailable width changes. The review keeps these separate
 from measured widths outside tolerance, including in previews and published-mask comparisons.
 
+The bundled [SimpleWeld lap review](<../examples/Simple Plugins/weld/lap_seam/README.md#compare-saved-plans>)
+matches a saved plan receipt and recipe to the completed nominal weld. The
+review isolates checked phases or the rejected request, shows the partial TCP
+endpoint, and withholds the gas and arc chart when the receipt lacks a complete
+schedule.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the

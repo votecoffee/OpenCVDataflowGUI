@@ -5213,5 +5213,8 @@ Qualify each plugin's completed-model or fit review through the Results action
 and paired snapshot API. Keep the evidence tied to the completed execution.
 The [SimplePathWidth weld replay](<../examples/Simple Plugins/path_width/weld_bead/README.md#compare-completed-welds>)
 qualifies station comparison, a width preview and published-mask review on
-three real photographs with the bundled plugin. SimpleWeld remains open for the
-current per-plugin review checklist in [#8](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8).
+three real photographs with the bundled plugin. The
+[SimpleWeld lap review](<../examples/Simple Plugins/weld/lap_seam/README.md#compare-saved-plans>)
+qualifies checked and partial-plan review, frozen completions and exact export.
+The [#8 checklist](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8)
+records the individual bundled-plugin replays.
