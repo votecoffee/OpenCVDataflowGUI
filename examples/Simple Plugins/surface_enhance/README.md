@@ -8,7 +8,7 @@ For a load or version message, see
 
 | Example folder | Start here |
 | --- | --- |
-| [anchored_relief](<anchored_relief/README.md>) | [complete.json](<anchored_relief/complete.json>) · [Martine sphere](<anchored_relief/project.json>) |
+| [anchored_relief](<anchored_relief/README.md>) | [complete.json](<anchored_relief/complete.json>) · [Martine sphere and missing observations](<anchored_relief/project.json>) |
 | [light_sensitivity](<light_sensitivity/README.md>) | [local_bias.json](<light_sensitivity/local_bias.json>) · [Martine sphere](<light_sensitivity/project.json>) |
 | [point_sensitivity](<point_sensitivity/README.md>) | [local_bias.json](<point_sensitivity/local_bias.json>) · [Martine sphere](<point_sensitivity/project.json>) |
 | [inspection](<inspection/README.md>) | [analytic_clean.json](<inspection/analytic_clean.json>) |

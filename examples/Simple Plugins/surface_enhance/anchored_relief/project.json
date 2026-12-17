@@ -2,9 +2,25 @@
   "schema_version": 1,
   "blocks": [
     {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Martine sphere · One datum, two replays",
+      "description": "Top: reconstruct from 12 measured light views. Bottom: withhold columns 34–36 in all 12 views. Compare the estimated surface and overlay. Gray marks unavailable observations, and amber marks disconnected cells. Both replays use the same 0.6 mm grid and fitted-sphere datum. Martine (Bruneau et al.), CC BY 4.0. https://doi.org/10.7910/DVN/2BEPEH",
+      "parameters": {},
+      "position": [
+        0,
+        -290
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
       "id": "fit",
       "type": "image.simple_surface_enhance",
-      "name": "Fit normals from lighting",
+      "name": "Original capture · Fit normals",
       "position": [
         0,
         0
@@ -26,10 +42,69 @@
     {
       "id": "relief",
       "type": "3d.simple_surface_relief",
-      "name": "Integrate anchored height",
+      "name": "Original capture · Anchored height",
       "position": [
-        355,
+        410,
         0
+      ],
+      "exposed_inputs": [
+        "maps"
+      ],
+      "exposed_outputs": [
+        "height",
+        "grid",
+        "valid",
+        "report",
+        "gradient_error",
+        "surface",
+        "overlay",
+        "gradient_overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "surface",
+      "parameters": {
+        "pitch_x": 0.6,
+        "pitch_y": 0.6,
+        "origin_x": -15.123476074308607,
+        "origin_y": -221.61062659540235,
+        "frame": "camera",
+        "datum_pixel": [
+          28,
+          28
+        ],
+        "datum_height": 816.6438221049385,
+        "minimum_coverage": 0.9
+      }
+    },
+    {
+      "id": "fit_band",
+      "type": "image.simple_surface_enhance",
+      "name": "Withheld band · Fit normals",
+      "position": [
+        0,
+        345
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "maps",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "overview",
+      "parameters": {
+        "source": "capture manifest",
+        "capture_manifest": "assets/martine_withheld_band_capture.json",
+        "recipe_path": "assets/martine_rectified_reference.sse",
+        "sha256": "0ce1b451e85fd78a69b64ce5d036e6fe7567d77bedda53f197517f17938b5cd1"
+      }
+    },
+    {
+      "id": "relief_band",
+      "type": "3d.simple_surface_relief",
+      "name": "Withheld band · Anchored height",
+      "position": [
+        410,
+        345
       ],
       "exposed_inputs": [
         "maps"
@@ -67,6 +142,17 @@
       "output": "maps",
       "target": "relief",
       "input": "maps"
+    },
+    {
+      "source": "fit_band",
+      "output": "maps",
+      "target": "relief_band",
+      "input": "maps"
     }
-  ]
+  ],
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Anchored relief from the Martine calibration sphere",
+    "purpose": "Compare 12 measured light views with a replay that withholds a narrow band. See which heights can still be estimated from the single datum."
+  }
 }

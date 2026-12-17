@@ -24,4 +24,12 @@ grid placement, the center datum, and comparison heights. Retain those
 shared dependencies when interpreting the error. The example provides
 no independent physical gauge evidence.
 
+The lower row of the project is a deterministic replay control on the
+acquired data. It replaces columns 34–36 (zero-based) of each prepared
+float image with NaN. The mask, light calibration, surviving codes,
+0.6 mm grid, and fitted-sphere datum are shared with the original row.
+The strip represents deliberately unavailable observations. To rebuild
+the variant assets, run [build_relief_support_gap.py](../dev/build_relief_support_gap.py)
+with the application Python environment.
+
 See [the source checksums and fitted-sphere geometry](martine_provenance.json).
