@@ -10,6 +10,7 @@ import pytest
 
 from opencv_dataflow.assistant_api import validate_graph
 from opencv_dataflow.blocks import builtin_registry
+from opencv_dataflow.camera_health import load_reference
 from opencv_dataflow.core import Graph
 
 CASE = Path(__file__).resolve().parents[1] / "examples/applications/camera_health"
@@ -73,5 +74,70 @@ def test_tote_station_health_replay_preserves_measurements_and_ticket_graphics(t
         tickets = graph.ticket_results.snapshot()["tickets"]
         assert [row["status"] for row in tickets] == ["final_pass"] * 4 + ["final_fail"] * 2
         assert pinned.read_bytes() == reference
+    finally:
+        graph.close()
+
+
+@pytest.mark.local_examples
+def test_tote_fiducials_distinguish_missing_evidence_from_measured_shift(tmp_path):
+    moved = tmp_path / "station"
+    shutil.copytree(CASE, moved)
+    target = tmp_path / "reopened position comparison.json"
+    registry = builtin_registry()
+    graph = Graph.load(moved / "fiducial_placement.json", registry)
+    try:
+        graph.save(target)
+    finally:
+        graph.close()
+    graph = Graph.load(target, registry)
+    graph.filmstrip_enabled = True
+    try:
+        assert validate_graph(graph)["valid"]
+        fixture, floor = (graph.blocks[name] for name in ("fixture", "floor"))
+        models = [
+            load_reference(target.parent / block.parameters["reference_path"],
+                           block.parameters["reference_sha256"], include_history=True)
+            for block in (fixture, floor)
+        ]
+        assert models[0].info["settings"] == models[1].info["settings"]
+        assert models[0].info["training_image_sha256"] == models[1].info["training_image_sha256"]
+        np.testing.assert_array_equal(models[0].history, models[1].history)
+        for ticket, expected in [
+            ("EZ5895NGB8.jpg", ("healthy", "healthy")),
+            ("P2S0835EOA.jpg", ("healthy", "alarm")),
+            ("OAR1KXNIME.jpg", ("healthy", "alarm")),
+            ("shifted.png", ("alarm", "alarm")),
+        ]:
+            graph.run()
+            for block, state in zip((fixture, floor), expected, strict=True):
+                assert not block.error
+                result = block.last_result
+                assert result.outputs["state"] == state
+                assert result.payloads["report"]["ticket"]["value"] == ticket
+                report = result.outputs["report"]
+                assert report["reference_is_frozen"] and report["capture_count"] == 1
+                position = report["position"]
+                assert len(position["fiducials"]) == 2
+                if block is floor and ticket in ("P2S0835EOA.jpg", "OAR1KXNIME.jpg"):
+                    assert position["state"] == "unavailable"
+                    assert not any(row["found"] for row in position["fiducials"])
+                    assert result.outputs["transform"] is None
+                    assert result.fail_reasons[0]["code"] == (
+                        "camera_position_fiducial_missing_or_ambiguous"
+                    )
+                else:
+                    assert position["state"] == "measured"
+                    assert all(row["found"] for row in position["fiducials"])
+                    assert position["displacement_px"] == pytest.approx(
+                        5 if ticket == "shifted.png" else 0, abs=0.75,
+                    )
+                if ticket == "shifted.png":
+                    assert result.fail_reasons[0]["code"] == "camera_position_alarm"
+            assert graph.blocks["judgment"].last_result.outputs["judgment"]["passed"] == (
+                expected[0] != "alarm"
+            )
+        filmstrip = graph.filmstrip.snapshot()
+        assert [row["state"] for row in filmstrip] == ["pass", "pass", "pass", "fail"]
+        assert all(row["override"] for row in filmstrip)
     finally:
         graph.close()

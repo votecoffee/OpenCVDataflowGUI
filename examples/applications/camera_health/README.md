@@ -34,6 +34,32 @@ their preferred failure reason.
 opencv-dataflow-api run-validation "examples/applications/camera_health/project.json" --set station_health --report station-health.json --summary
 ```
 
+## Compare where to teach fiducials
+
+Open [fiducial_placement.json](fiducial_placement.json) and choose **Run all**.
+Both branches teach two landmarks on the same empty-tote reference. One uses
+the exterior fasteners; the other uses holes in the tote floor. The fixture
+branch reports the ticket verdict and supplies the filmstrip image.
+
+| Replay | Exterior fasteners | Tote-floor landmarks |
+| --- | --- | --- |
+| `EZ5895NGB8.jpg`, empty | Healthy, 0.11 px | Healthy, 0.08 px |
+| `P2S0835EOA.jpg`, loaded | Healthy, 0.57 px | Position unavailable, both landmarks lost |
+| `OAR1KXNIME.jpg`, loaded | Healthy, 0.01 px | Position unavailable, both landmarks lost |
+| `shifted.png`, 5 px software shift | Measured position alarm, 4.90 px | Measured position alarm, 5.00 px |
+
+Use **Run once** to step through the cases. Open either landmark overlay or
+inspect `report.position.fiducials` for the match scores and competing-peak
+margins. The floor branch alarms when the current image cannot support a
+position measurement. Its shift estimate is unavailable on the loaded cases.
+The exterior check has visible evidence and remains healthy in both.
+
+Run **Exterior fiducial controls** from **Results → Validation image sets…**
+to verify the three passing photographs and the known shift alarm. This
+comparison isolates position; focus and lighting are covered by the primary
+project. Landmark placement was selected on this image set. Numerical
+displacement on the separate real photos has no independent physical truth.
+
 The photographs provide a fixed-view replay. Thresholds and exclusion regions
 were chosen for this station, and the sharpness score is an image-based
 indicator. The three edited controls isolate particular software changes.

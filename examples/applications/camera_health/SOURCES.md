@@ -19,6 +19,13 @@ produce controlled tests. The fixture regions and health expectations were
 authored for this example. Published photography, edited controls and
 normalized training history retain CC BY 4.0. Code is MIT.
 
+The fiducial placement replay uses the same prepared photographs, teaching
+capture and 5 px control. Both reference archives store the same normalized
+training pixels and record the teaching JPEG's SHA-256. The only training
+difference is which two rectangles are taught. The saved project pins both
+archive hashes. Rebuild that comparison with
+[build_fiducial_comparison.py](build_fiducial_comparison.py).
+
 [provenance.json](provenance.json) lists source and output hashes,
 transforms and the exclusion rectangle. Rebuild from the already
 distributed photos with the app's Python.

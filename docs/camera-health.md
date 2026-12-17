@@ -13,7 +13,10 @@ controlled software changes. They include healthy/warning/alarm outcomes,
 background tracking, two-fiducial matching and deliberately unavailable evidence.
 The [tote-station application](../examples/applications/camera_health/README.md)
 shows a fixed exclusion for moving inventory and checks independent ARMBench
-captures alongside known lighting, position and focus changes.
+captures alongside known lighting, position and focus changes. Its
+[fiducial placement comparison](../examples/applications/camera_health/README.md#compare-where-to-teach-fiducials)
+shows how inventory can hide floor landmarks while exterior fasteners still
+provide a usable position measurement.
 
 ## Train and run
 

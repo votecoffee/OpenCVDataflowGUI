@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Compare exterior and tote-floor fiducials on real ARMBench photographs",
+    "purpose": "See floor landmarks lose support under incoming inventory while fixed fasteners stay visible. Verify that both positions register a known camera shift."
+  },
+  "validation_sets": [
+    {
+      "id": "fixture_fiducials",
+      "name": "Exterior fiducial controls",
+      "source": "source",
+      "judgment": "judgment",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "EZ5895NGB8",
+          "path": "assets/EZ5895NGB8.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "P2S0835EOA",
+          "path": "assets/P2S0835EOA.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "OAR1KXNIME",
+          "path": "assets/OAR1KXNIME.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "shifted",
+          "path": "assets/shifted.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "camera_position_alarm"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Choose where to teach fiducials",
+      "description": "ARMBench Sparrow Object Segmentation, photographs by Amazon.com, Inc. (CC BY 4.0). Both position monitors use the same reference photo and thresholds. One places its landmarks outside the inventory area. The other places them on the tote floor. The final ticket verdict and filmstrip are from the exterior fixture branch.",
+      "parameters": {},
+      "position": [
+        0,
+        -300
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Replay empty, loaded and shifted totes",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/EZ5895NGB8.jpg",
+          "assets/P2S0835EOA.jpg",
+          "assets/OAR1KXNIME.jpg",
+          "assets/shifted.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        80
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fixture",
+      "type": "inspect.camera_health",
+      "name": "Track exterior fixture fasteners",
+      "parameters": {
+        "reference_path": "assets/fiducials-fixture.npz",
+        "reference_sha256": "5aa3c99d4e24e150833326ef2f09bb7208fe02f8833f8d3098894d0b7f21365b",
+        "check_position": true,
+        "check_lighting": false,
+        "check_focus": false,
+        "position_method": "fiducials",
+        "position_warning": 1.0,
+        "position_alarm": 3.0,
+        "rotation_warning": 0.25,
+        "rotation_alarm": 1.0,
+        "scale_warning": 0.5,
+        "scale_alarm": 2.0,
+        "lighting_warning": 10.0,
+        "lighting_alarm": 20.0,
+        "focus_warning": 20.0,
+        "focus_alarm": 40.0,
+        "auto_foreground": false,
+        "foreground_threshold": 0.12,
+        "foreground_min_area": 32,
+        "foreground_dilation": 2,
+        "minimum_region_coverage": 0.6,
+        "lighting_floor": 0.02,
+        "max_features": 600,
+        "feature_quality": 0.01,
+        "minimum_tracks": 12,
+        "tracking_window": 21,
+        "pyramid_levels": 3,
+        "forward_backward_error": 1.0,
+        "ransac_error": 1.5,
+        "minimum_inlier_fraction": 0.5,
+        "minimum_track_coverage": 0.03,
+        "fiducial_search_margin": 18,
+        "fiducial_min_score": 0.85,
+        "fiducial_peak_margin": 0.02,
+        "focus_method": "tenengrad",
+        "focus_aperture": "3",
+        "normalize_focus": true,
+        "float_min": 0.0,
+        "float_max": 1.0,
+        "stability_threshold": 0.08
+      },
+      "position": [
+        355,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "report",
+        "transform",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fixture_view",
+      "type": "cv.overlay_result_graphics",
+      "name": "Fixture landmarks \u00b7 Overlay",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        725,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "floor",
+      "type": "inspect.camera_health",
+      "name": "Track landmarks inside the tote",
+      "parameters": {
+        "reference_path": "assets/fiducials-floor.npz",
+        "reference_sha256": "5ccc2ebb28ffb3997eaa9aa536b195961a995122ff121566e7cbc7eb2000324d",
+        "check_position": true,
+        "check_lighting": false,
+        "check_focus": false,
+        "position_method": "fiducials",
+        "position_warning": 1.0,
+        "position_alarm": 3.0,
+        "rotation_warning": 0.25,
+        "rotation_alarm": 1.0,
+        "scale_warning": 0.5,
+        "scale_alarm": 2.0,
+        "lighting_warning": 10.0,
+        "lighting_alarm": 20.0,
+        "focus_warning": 20.0,
+        "focus_alarm": 40.0,
+        "auto_foreground": false,
+        "foreground_threshold": 0.12,
+        "foreground_min_area": 32,
+        "foreground_dilation": 2,
+        "minimum_region_coverage": 0.6,
+        "lighting_floor": 0.02,
+        "max_features": 600,
+        "feature_quality": 0.01,
+        "minimum_tracks": 12,
+        "tracking_window": 21,
+        "pyramid_levels": 3,
+        "forward_backward_error": 1.0,
+        "ransac_error": 1.5,
+        "minimum_inlier_fraction": 0.5,
+        "minimum_track_coverage": 0.03,
+        "fiducial_search_margin": 18,
+        "fiducial_min_score": 0.85,
+        "fiducial_peak_margin": 0.02,
+        "focus_method": "tenengrad",
+        "focus_aperture": "3",
+        "normalize_focus": true,
+        "float_min": 0.0,
+        "float_max": 1.0,
+        "stability_threshold": 0.08
+      },
+      "position": [
+        355,
+        345
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "state",
+        "report",
+        "transform",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "floor_view",
+      "type": "cv.overlay_result_graphics",
+      "name": "Floor landmarks \u00b7 Overlay",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        725,
+        345
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Record the exterior fixture verdict",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        725,
+        -270
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show exterior fiducials in filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1100,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "fixture",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "fixture_view",
+      "input": "image"
+    },
+    {
+      "source": "fixture",
+      "output": "result_graphics",
+      "target": "fixture_view",
+      "input": "graphics_1"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "floor",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "floor_view",
+      "input": "image"
+    },
+    {
+      "source": "floor",
+      "output": "result_graphics",
+      "target": "floor_view",
+      "input": "graphics_1"
+    },
+    {
+      "source": "fixture",
+      "output": "report",
+      "target": "judgment",
+      "input": "value"
+    },
+    {
+      "source": "fixture_view",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

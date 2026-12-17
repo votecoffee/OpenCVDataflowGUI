@@ -59,6 +59,9 @@ The [tote camera-health application](../examples/applications/camera_health/READ
 uses separate ARMBench captures and a fixed inventory exclusion to monitor
 the fixture. Its validation set pairs the original photographs with controlled
 gain, position and blur changes and records separate alarm reasons.
+Its [fiducial placement replay](../examples/applications/camera_health/README.md#compare-where-to-teach-fiducials)
+shows why exterior fixture marks can retain position evidence when real
+inventory covers the tote floor.
 The [T-LESS scan-to-CAD application](../examples/applications/tless_cad_surface/README.md)
 uses two measured RGB-D views with publisher intrinsics, poses, masks and CAD.
 It separates surface-distance errors from insufficient support using the same
