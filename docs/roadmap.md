@@ -83,6 +83,9 @@ preserving the inspection's original ticket verdicts.
 The [photographed Data Matrix replay](../examples/applications/datamatrix_reading/README.md)
 compares two full-frame sizes with overlapping tile recovery on four annotated
 sheets. The second pass preserves the original reads and adds 11 matches.
+The [weld contour registration replay](../examples/applications/contour_profile/README.md#separate-a-camera-shift-from-a-contour-error)
+uses real plate texture to correct a controlled shift, then repeats the
+same tolerance check on the aligned publisher outline.
 Keep source/creator/license/hash/change records and on-canvas attribution.
 Use controlled synthetic inputs for focused tool examples and exact regression
 fixtures. Image-dependent robot or conveyor claims need the corresponding

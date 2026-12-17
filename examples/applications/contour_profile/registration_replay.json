@@ -1,0 +1,605 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Contour tolerance before and after registration of a real weld photograph",
+    "purpose": "Use the surrounding plate texture to recover a known camera-plane shift, then compare the weld outlines with the same 3 px tolerance."
+  },
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Weld profile \u00b7 Before and after ECC",
+      "description": "Weld bead images and masks, Hyun Soo Kim (2024), MIT. https://doi.org/10.6084/m9.figshare.25904014.v1. We shift one unchanged photograph and its label by (\u221218, +12) pixels. Only the plate background teaches ECC the correction.",
+      "parameters": {},
+      "position": [
+        0,
+        -300
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Read the weld and its annotation",
+      "parameters": {
+        "path": "assets/weld_registration.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgra",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        130
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "photo",
+      "type": "cv.convert",
+      "name": "Extract the weld photograph",
+      "parameters": {
+        "color_format": "bgr",
+        "pixel_depth": "unchanged"
+      },
+      "position": [
+        300,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mask",
+      "type": "cv.extract_channel",
+      "name": "Read the publisher outline",
+      "parameters": {
+        "channel": "3"
+      },
+      "position": [
+        300,
+        390
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "plate",
+      "type": "region.shape",
+      "name": "Select textured plate below the weld",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          32,
+          274,
+          360,
+          126
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        620,
+        -230
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shifted_photo",
+      "type": "cv.warp_affine",
+      "name": "Translate the photograph",
+      "parameters": {
+        "matrix": [
+          [
+            1,
+            0,
+            -18
+          ],
+          [
+            0,
+            1,
+            12
+          ]
+        ],
+        "width": 0,
+        "height": 0,
+        "interpolation": "nearest",
+        "border": "constant",
+        "border_value": 0.0,
+        "inverse_map": false
+      },
+      "position": [
+        620,
+        110
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "shifted_mask",
+      "type": "cv.warp_affine",
+      "name": "Translate the annotation",
+      "parameters": {
+        "matrix": [
+          [
+            1,
+            0,
+            -18
+          ],
+          [
+            0,
+            1,
+            12
+          ]
+        ],
+        "width": 0,
+        "height": 0,
+        "interpolation": "nearest",
+        "border": "constant",
+        "border_value": 0.0,
+        "inverse_map": false
+      },
+      "position": [
+        620,
+        580
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "ecc",
+      "type": "inspect.align_ecc",
+      "name": "Estimate translation from plate texture",
+      "parameters": {
+        "motion": "translation",
+        "pyramid_levels": 1,
+        "max_iterations": 75,
+        "iterations_per_level": [],
+        "epsilon": 1e-06,
+        "gaussian_size": 5,
+        "min_coefficient": 0.98,
+        "interpolation": "linear",
+        "border": "constant",
+        "border_value": 0.0
+      },
+      "position": [
+        950,
+        -75
+      ],
+      "exposed_inputs": [
+        "image",
+        "reference",
+        "reference_mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "transform",
+        "coefficient"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "corrected",
+      "type": "cv.warp_affine",
+      "name": "Apply the measured shift to the annotation",
+      "parameters": {
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "width": 0,
+        "height": 0,
+        "interpolation": "nearest",
+        "border": "constant",
+        "border_value": 0.0,
+        "inverse_map": false
+      },
+      "position": [
+        1260,
+        160
+      ],
+      "exposed_inputs": [
+        "image",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "input_failure_policies": {
+        "transform": "reject_failed"
+      }
+    },
+    {
+      "id": "reference_outline",
+      "type": "inspect.contours",
+      "name": "Trace the reference outline",
+      "parameters": {
+        "min_area": 100.0,
+        "expected_count": 1,
+        "retrieval": "external",
+        "approximation": "simple",
+        "offset": [
+          0,
+          0
+        ],
+        "region_mode": "center"
+      },
+      "position": [
+        950,
+        355
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "raw_outline",
+      "type": "inspect.contours",
+      "name": "Trace the shifted outline",
+      "parameters": {
+        "min_area": 100.0,
+        "expected_count": 1,
+        "retrieval": "external",
+        "approximation": "simple",
+        "offset": [
+          0,
+          0
+        ],
+        "region_mode": "center"
+      },
+      "position": [
+        950,
+        650
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "aligned_outline",
+      "type": "inspect.contours",
+      "name": "Trace the realigned outline",
+      "parameters": {
+        "min_area": 100.0,
+        "expected_count": 1,
+        "retrieval": "external",
+        "approximation": "simple",
+        "offset": [
+          0,
+          0
+        ],
+        "region_mode": "center"
+      },
+      "position": [
+        1570,
+        160
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "raw",
+      "type": "inspect.contour_profile",
+      "name": "Before registration \u00b7 Test the 3 px limit",
+      "parameters": {
+        "reference_index": 0,
+        "sample_index": 0,
+        "alignment": "pixel_grid",
+        "sample_spacing": 2.0,
+        "tolerance": 3.0
+      },
+      "position": [
+        1890,
+        630
+      ],
+      "exposed_inputs": [
+        "reference",
+        "sample"
+      ],
+      "exposed_outputs": [
+        "maximum_deviation",
+        "rms_deviation",
+        "violation_count",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "raw_view",
+      "type": "cv.overlay_result_graphics",
+      "name": "Before registration \u00b7 Show the outlines",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        2210,
+        630
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "aligned",
+      "type": "inspect.contour_profile",
+      "name": "After ECC \u00b7 Test the 3 px limit",
+      "parameters": {
+        "reference_index": 0,
+        "sample_index": 0,
+        "alignment": "pixel_grid",
+        "sample_spacing": 2.0,
+        "tolerance": 3.0
+      },
+      "position": [
+        1890,
+        190
+      ],
+      "exposed_inputs": [
+        "reference",
+        "sample"
+      ],
+      "exposed_outputs": [
+        "maximum_deviation",
+        "rms_deviation",
+        "violation_count",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "aligned_view",
+      "type": "cv.overlay_result_graphics",
+      "name": "After ECC \u00b7 Show the outlines",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        2210,
+        190
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "input_failure_policies": {
+        "image": "reject_failed"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "photo",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "mask",
+      "input": "image"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "plate",
+      "input": "image"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "shifted_photo",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "shifted_mask",
+      "input": "image"
+    },
+    {
+      "source": "shifted_photo",
+      "output": "image",
+      "target": "ecc",
+      "input": "image"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "ecc",
+      "input": "reference"
+    },
+    {
+      "source": "plate",
+      "output": "mask",
+      "target": "ecc",
+      "input": "reference_mask"
+    },
+    {
+      "source": "ecc",
+      "output": "transform",
+      "target": "corrected",
+      "input": "transform"
+    },
+    {
+      "source": "shifted_mask",
+      "output": "image",
+      "target": "corrected",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "reference_outline",
+      "input": "image"
+    },
+    {
+      "source": "shifted_mask",
+      "output": "image",
+      "target": "raw_outline",
+      "input": "image"
+    },
+    {
+      "source": "corrected",
+      "output": "image",
+      "target": "aligned_outline",
+      "input": "image"
+    },
+    {
+      "source": "reference_outline",
+      "output": "collection",
+      "target": "raw",
+      "input": "reference"
+    },
+    {
+      "source": "raw_outline",
+      "output": "collection",
+      "target": "raw",
+      "input": "sample"
+    },
+    {
+      "source": "reference_outline",
+      "output": "collection",
+      "target": "aligned",
+      "input": "reference"
+    },
+    {
+      "source": "aligned_outline",
+      "output": "collection",
+      "target": "aligned",
+      "input": "sample"
+    },
+    {
+      "source": "shifted_photo",
+      "output": "image",
+      "target": "raw_view",
+      "input": "image"
+    },
+    {
+      "source": "raw",
+      "output": "result_graphics",
+      "target": "raw_view",
+      "input": "graphics_1"
+    },
+    {
+      "source": "ecc",
+      "output": "image",
+      "target": "aligned_view",
+      "input": "image"
+    },
+    {
+      "source": "aligned",
+      "output": "result_graphics",
+      "target": "aligned_view",
+      "input": "graphics_1"
+    }
+  ]
+}
