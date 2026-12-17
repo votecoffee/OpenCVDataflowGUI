@@ -1,6 +1,6 @@
 # Inspect structured object collections
 
-Open [object_collections.json](object_collections.json) and run once. This tour
+Open [project.json](project.json) and run once. This tour
 shows that graph connections can carry structured results as well as images.
 
 1. Select **Find all blobs** and inspect its collection, count and measurements.

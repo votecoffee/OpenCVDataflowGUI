@@ -11,7 +11,7 @@ project JSON files directly; testing and development material is in `dev`.
 | [fixture_capture](<fixture_capture/README.md>) | [project.json](<fixture_capture/project.json>) |
 | [generated_bead](<generated_bead/README.md>) | [project.json](<generated_bead/project.json>) |
 | [section_limits](<section_limits/README.md>) | [narrow.json](<section_limits/narrow.json>) · [physical.json](<section_limits/physical.json>) |
-| [waypoint_trace](<waypoint_trace/README.md>) | [loop routes](<waypoint_trace/loop_routes.json>) · [weld section](<waypoint_trace/weld_section.json>) |
+| [waypoint_trace](<waypoint_trace/README.md>) | [loop routes](<waypoint_trace/loop_routes.json>) · [weld section](<waypoint_trace/project.json>) |
 | [weld_bead](<weld_bead/README.md>) | [project.json](<weld_bead/project.json>) |
 
 Use the block's Configuration popup to inspect or edit retained training. In

@@ -9,7 +9,7 @@ height offset from the datum rim.
 | --- | --- |
 | [Tilted rims](tilted_rims.json) | 40 mm in-plane spacing, 3 mm height offset, 40.112 mm direct distance and 8° between the planes. |
 | [Angle limit](angle_exceeded.json) | The same measured values with a failed 7° angle limit. |
-| [NIST practice pair](nist_pair.json) | 220 mm in-plane spacing and 6 mm height offset within the comparison limits. |
+| [NIST practice pair](project.json) | 220 mm in-plane spacing and 6 mm height offset within the comparison limits. |
 | [NIST short arc](nist_short_arc.json) | The second edge has about 86.3° of support. The fit and pair dimensions are withheld. |
 
 For another part, isolate the two rim point clouds upstream and put them

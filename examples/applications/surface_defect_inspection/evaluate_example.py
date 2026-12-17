@@ -98,7 +98,7 @@ def evaluate(project, test):
 
 
 def main():
-    project = HERE / "surface_defect_inspection.json"
+    project = HERE / "project.json"
     rows = json.loads((HERE / "source_manifest.json").read_bytes())["selection"]
     setup = [row for row in rows if row["split"] == "train"]
     test = [row for row in rows if row["split"] == "test"]

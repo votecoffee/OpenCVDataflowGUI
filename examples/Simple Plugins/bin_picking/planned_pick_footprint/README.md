@@ -4,7 +4,7 @@ The examples inspect the selected part's measured foreground on the before-depth
 
 | Project | What to inspect |
 | --- | --- |
-| [Real tote with an eligible and an obstructed target](wisdom_selected_or_held.json) | Permitting all labeled parts selects instance 6. Replaying the same WISDOM frame gives retained height on all **7,724** target pixels. Restricting the plan to obstructed instance 8 leaves the comparison inactive. [Retained height](assets/wisdom_retained_height.png) · [Obstructed target](assets/wisdom_obstructed.png) |
+| [Real tote with an eligible and an obstructed target](project.json) | Permitting all labeled parts selects instance 6. Replaying the same WISDOM frame gives retained height on all **7,724** target pixels. Restricting the plan to obstructed instance 8 leaves the comparison inactive. [Retained height](assets/wisdom_retained_height.png) · [Obstructed target](assets/wisdom_obstructed.png) |
 | [Generated stacked-part comparison](expose_lower_part.json) | The top of instance 1 is replaced by the lower part's measured surface. All **7,920** target pixels show lower depth. The adjacent part and the exposed lower part keep the bin occupied. [Camera results](assets/stack_comparison.png) |
 
 Run once. Inspect the planner's **target_mask** and open the comparison's **overlay** or **graphics** in Flyaround. Teal marks lower returns and blue marks retained height. The planner version is **SimpleBinPicking dev75**. The examples run from local files. The WISDOM image is a real recorded camera frame. The after-pick change is demonstrated with generated depth.

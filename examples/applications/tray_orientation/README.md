@@ -1,6 +1,6 @@
 # Tray orientation inspection
 
-Open [tray_orientation.json](tray_orientation.json) and choose **Run All**. Four
+Open [project.json](project.json) and choose **Run All**. Four
 file tickets replay a 2×2 tray. The filmstrip shows the inspection graphics and
 the verdict for each image. Select **Inspect tray orientation** and open
 the **Fixture poses** graphic in **Results** to review the pocket
@@ -21,7 +21,7 @@ and the three preferred failure codes. You can also run it headlessly from the
 repository root.
 
 ```powershell
-.venv\Scripts\python.exe -m opencv_dataflow.assistant_cli run-validation examples/applications/tray_orientation/tray_orientation.json --set tray_controls --report tray-validation.json --summary
+.venv\Scripts\python.exe -m opencv_dataflow.assistant_cli run-validation examples/applications/tray_orientation/project.json --set tray_controls --report tray-validation.json --summary
 ```
 
 ![Four housings in the composited tray](assets/01_pass.png)

@@ -19,7 +19,7 @@ Open these projects with **File → Open…**.
 | --- | --- |
 | [wide-angle stereo](<../examples/opencv tools/wide_angle_stereo/README.md>) | Fit fisheye and omnidirectional rigs, then validate held-out rectification and depth scale. |
 | [stereo cloud](<../examples/opencv tools/stereo_cloud/stereo_cloud.json>) | Rectified 8 px disparity from a known baseline reconstructs a 3 m plane. |
-| [RGB-D cloud](<../examples/demos/rgbd_cloud/rgbd_cloud.json>) | Metric depth, RGB color, pixel correspondence, XYZ filtering, voxel sampling and normals. |
+| [RGB-D cloud](<../examples/demos/rgbd_cloud/project.json>) | Metric depth, RGB color, pixel correspondence, XYZ filtering, voxel sampling and normals. |
 | [fisheye calibration](<../examples/opencv tools/fisheye_calibration/README.md>) | Fit eight image views, validate a separate view and rectify with the fitted intrinsics. |
 | [omnidirectional calibration](<../examples/opencv tools/omnidir_calibration/README.md>) | Fit the Mei lens and mirror parameter, check a held-out edge target, and rectify to a perspective view. |
 | [3D pose](<../examples/opencv tools/pose_3d/pose_3d.json>) | Project known XYZ, recover a camera-relative pose, and triangulate the points. |

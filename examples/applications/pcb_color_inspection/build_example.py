@@ -200,7 +200,7 @@ def main():
             ],
         }
     ]
-    graph.save(HERE / "pcb_color_inspection.json")
+    graph.save(HERE / "project.json")
     (HERE / "toolblocks").mkdir(exist_ok=True)
     check.export(HERE / "toolblocks" / "pcb_color_inspection.toolblock.json")
 

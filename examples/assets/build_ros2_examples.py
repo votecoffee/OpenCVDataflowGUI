@@ -158,7 +158,7 @@ def build():
 
 
 def real_depth_graph():
-    source = Graph.load(ROOT.parents[1] / "demos/rgbd_cloud/rgbd_cloud.json", REGISTRY)
+    source = Graph.load(ROOT.parents[1] / "demos/rgbd_cloud/project.json", REGISTRY)
     graph = Graph()
     for key in ("rgb", "depth", "camera", "project", "showcase_source"):
         graph.add(source.blocks[key])

@@ -14,7 +14,7 @@ native cloud teaching, connected captures and independent Results review is requ
 
 Finished staged projects also retain the completed training references:
 [suction control](../../training/suction_good_trained.json),
-[real suction](../../training/suction_real13_trained.json),
+[real suction](../../training/project.json),
 [jaw control](../../training/jaw_clear_trained.json), and
 [real jaw](../../training/jaw_real13_trained.json). Their exact recipe archives are
 included. The newly trained jaw projects can preview the saved explicit

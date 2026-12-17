@@ -1,6 +1,6 @@
 # PCB material color inspection
 
-Open [pcb_color_inspection.json](pcb_color_inspection.json) and choose **Run All**.
+Open [project.json](project.json) and choose **Run All**.
 The project checks two solder-mask areas and one molded package against Lab
 references taught on a VisA PCB photograph. The filmstrip shows green and red
 zone outlines. Double-click a filmstrip image to inspect the individual zones.

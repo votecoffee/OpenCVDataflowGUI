@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QApplication, QSplitter
 from opencv_dataflow.app import STYLE, MainWindow
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECT = ROOT / "examples/demos/starter_inspection/starter_inspection.json"
+PROJECT = ROOT / "examples/demos/starter_inspection/project.json"
 CAPTION = (220, 233, 244)
 INK = (19, 30, 45)
 

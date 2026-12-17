@@ -1,6 +1,6 @@
 # Depth-assisted bin picking
 
-Open [depth_bin_pick.json](depth_bin_pick.json) and choose **Run All**. The
+Open [project.json](project.json) and choose **Run All**. The
 project replays one WISDOM-Real tote with three target maps. Each run joins the
 original axial depth, registered color, and target labels by ticket before
 passing the capture to the bundled SimpleBinPicking planner.

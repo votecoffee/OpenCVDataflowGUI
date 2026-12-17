@@ -190,7 +190,7 @@ projected floor region for checking the taught calibration.
 
 | Capture | What to inspect |
 | --- | --- |
-| [Frame 252 · Touching parts](depth_derived_frame252.json) · [Comparison](assets/depth_derived/frame252_assessment.png) | Four of five publisher parts match a depth component. The selected first contact remains on the same part as the annotation-fed replay. |
+| [Frame 252 · Touching parts](project.json) · [Comparison](assets/depth_derived/frame252_assessment.png) | Four of five publisher parts match a depth component. The selected first contact remains on the same part as the annotation-fed replay. |
 | [Frame 300 · Five visible parts](depth_derived_frame300.json) · [Comparison](assets/depth_derived/frame300_assessment.png) | Every publisher part matches, with two additional depth components. The picker returns four eligible contacts. |
 | [Frame 104 · Shifted floor](depth_derived_frame104.json) · [Comparison](assets/depth_derived/frame104_assessment.png) | Foreground segmentation runs. The downstream floor check holds before it evaluates suction proposals. |
 

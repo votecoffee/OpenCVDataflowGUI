@@ -9,5 +9,5 @@
   "assets/sampling/sampling64.sbp": "ba6df716bd90d47763d4050853f4c0a05dd02c6d52c8db6d8b1423e85ce90349",
   "empty_vs_missing_floor.json": "869346bf7a8c45c995d9f46ca8793cc30d0cf4c48da5f20c254618c84ecf2235",
   "occupancy-study.json": "49cbbe101210fc48eb655fec37d379f8b753b038e1346803586cf359d305fcf6",
-  "occupied_no_pick.json": "1a4d41b5c79c7699beaae0c81cf27af1eb8cb4059da6d18d2cb0c6c091bcb958"
+  "project.json": "1a4d41b5c79c7699beaae0c81cf27af1eb8cb4059da6d18d2cb0c6c091bcb958"
 }

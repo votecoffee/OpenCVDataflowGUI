@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source_credit",
+      "type": "layout.comment",
+      "name": "Weld photo sources and scope",
+      "description": "Hyun Soo Kim (2024), Weld bead images and masks, Figshare v1 (MIT). https://doi.org/10.6084/m9.figshare.25904014.v1. Uses the unchanged publisher annotation masks. Frame sizes match. No pose registration or calibrated physical tolerance is supplied.",
+      "parameters": {},
+      "position": [
+        0,
+        -280
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "input.file",
+      "name": "Reference annotator outline",
+      "parameters": {
+        "path": "../../Simple Plugins/path_width/weld_bead/assets/20230930_21h03m42s_B11_1_mask.png",
+        "path_base": "project",
+        "color_format": "gray",
+        "filename_ticket": false
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference_boundary",
+      "type": "inspect.contours",
+      "name": "Trace reference annotator outline",
+      "parameters": {
+        "expected_count": 1
+      },
+      "position": [
+        320,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample",
+      "type": "input.file",
+      "name": "Second annotator outline",
+      "parameters": {
+        "path": "../../Simple Plugins/path_width/weld_bead/assets/20231113_19h46m30s_B13_3_mask.png",
+        "path_base": "project",
+        "color_format": "gray",
+        "filename_ticket": false
+      },
+      "position": [
+        0,
+        230
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample_boundary",
+      "type": "inspect.contours",
+      "name": "Trace second annotator outline",
+      "parameters": {
+        "expected_count": 1
+      },
+      "position": [
+        320,
+        230
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "profile",
+      "type": "inspect.contour_profile",
+      "name": "Compare outlines in camera pixels",
+      "parameters": {
+        "alignment": "pixel_grid",
+        "tolerance": 25.0,
+        "sample_spacing": 2.0
+      },
+      "position": [
+        640,
+        0
+      ],
+      "exposed_inputs": [
+        "reference",
+        "sample"
+      ],
+      "exposed_outputs": [
+        "maximum_deviation",
+        "rms_deviation",
+        "violation_count",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Overlay both outlines",
+      "parameters": {},
+      "position": [
+        980,
+        230
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    }
+  ],
+  "connections": [
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "reference_boundary",
+      "input": "image"
+    },
+    {
+      "source": "sample",
+      "output": "image",
+      "target": "sample_boundary",
+      "input": "image"
+    },
+    {
+      "source": "reference_boundary",
+      "output": "collection",
+      "target": "profile",
+      "input": "reference"
+    },
+    {
+      "source": "sample_boundary",
+      "output": "collection",
+      "target": "profile",
+      "input": "sample"
+    },
+    {
+      "source": "sample",
+      "output": "image",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "profile",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    }
+  ],
+  "example_note": {
+    "subject": "Pixel-grid outline comparison on two real weld photographs\u2019 reference masks",
+    "purpose": "Inspect both directions of deviation and see how a positional shift can raise a contour limit even on intact welds."
+  }
+}

@@ -162,7 +162,7 @@ def test_zxing_example_verifies_ticketed_lot_code():
     pytest.importorskip("zxingcpp")
     project = (
         Path(__file__).resolve().parents[1]
-        / "examples/applications/datamatrix_reading/datamatrix_reading.json"
+        / "examples/applications/datamatrix_reading/project.json"
     )
     graph = Graph.load(project, builtin_registry())
     try:
@@ -187,7 +187,7 @@ def test_shipping_label_examples_match_dynamsoft_annotations(isolated, tmp_path,
         crop = expected["maxicode_crop"]
         cases = [(crop["file"], [crop["text"]])]
     else:
-        project = "shipping_label_barcodes.json"
+        project = "project.json"
         symbology = "Code128"
         cases = [(row["file"], row["code128"]) for row in expected["code128_replay"]]
     monkeypatch.chdir(tmp_path)

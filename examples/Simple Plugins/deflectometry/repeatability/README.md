@@ -6,7 +6,7 @@ Each project compares a separate captured sequence against those references.
 
 | Project | Expected result |
 | --- | --- |
-| [Held-out good](heldout_good.json) | 3,072 comparable pixels and no exceedances. Normal variation on the right is higher than on the left. |
+| [Held-out good](project.json) | 3,072 comparable pixels and no exceedances. Normal variation on the right is higher than on the left. |
 | [Local phase change](local_change.json) | 168 exceedances in the changed 12 × 14 pixel rectangle. |
 | [Missing coverage](missing_coverage.json) | 2,208 comparable pixels. The observed 168 exceedances remain reviewable. The evaluated count is unavailable at 71.9% coverage. |
 

@@ -198,7 +198,7 @@ def build_project(registry):
             ],
         }
     ]
-    graph.save(HERE / "depth_bin_pick.json")
+    graph.save(HERE / "project.json")
 
 
 def main():

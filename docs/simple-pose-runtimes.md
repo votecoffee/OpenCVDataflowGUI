@@ -59,7 +59,7 @@ Model weights remain external and are verified before inference.
 The [GDRNPP dev3 source](https://github.com/votecoffee/OpenCVSimpleTools/tree/5bb7d36/GDRNPP)
 contains the adapter and model-folder setting.
 
-Use `review_project.json` for file-only results without a model or worker.
+Use `project.json` for file-only results without a model or worker.
 It displays recorded results and does not rerun inference. Runtime/model choices
 are local setup changes; project training edits still need **Stage** and **Apply**.
 Restart the app after updating bundled adapters so existing Python imports and

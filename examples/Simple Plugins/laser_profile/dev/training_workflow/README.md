@@ -14,7 +14,7 @@ image/cloud viewers, connected input snapshots and independent Results review.
 Finished staged versions are also included:
 [calibrated step](../../training/calibrated_step_trained.json),
 [unavailable bins](../../training/calibrated_unavailable_trained.json), and
-[real WLI](../../training/real_wli1_trained.json). These retain the newly taught model
+[real WLI](../../training/project.json). These retain the newly taught model
 and calibration evidence in exact checksummed archives.
 
 Open **Train laser profile…** in Configuration. The saved reference/ROI,

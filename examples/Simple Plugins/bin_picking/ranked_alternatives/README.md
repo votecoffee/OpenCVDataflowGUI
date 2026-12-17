@@ -4,7 +4,7 @@ Run either saved graph to compare the **SimpleBinPicking** shortlist on measured
 
 | Project | What the result shows |
 | --- | --- |
-| [Frame 231](ranked_alternatives_frame231.json) · [Camera comparison](assets/ranked_alternatives_frame231.png) | Both branches have eight eligible contacts. Height and fit offer three contacts on the same object first. Distinct-first offers contacts on three different objects in the first three slots. |
+| [Frame 231](project.json) · [Camera comparison](assets/ranked_alternatives_frame231.png) | Both branches have eight eligible contacts. Height and fit offer three contacts on the same object first. Distinct-first offers contacts on three different objects in the first three slots. |
 | [Frame 274](ranked_alternatives_frame274.json) · [Camera comparison](assets/ranked_alternatives_frame274.png) | All three eligible contacts lie on one part, so both branches return the same order. |
 
 Open each picker's **overlay** to see the numbered contacts and **graphics** to inspect the measured points, grip pose and swept envelope in Flyaround. The **picks** output provides the exact order. Review the result before attempting another contact, and reacquire depth after a successful pick.

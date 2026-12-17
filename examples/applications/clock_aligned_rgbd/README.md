@@ -1,6 +1,6 @@
 # Measure RGB-D captures across separate clocks
 
-Open [clock_aligned_robot_frame.json](clock_aligned_robot_frame.json) and choose
+Open [project.json](project.json) and choose
 **Run All**. The depth recording uses a camera clock with a different epoch
 and rate from the clock on the robot feedback. **Align clocks from paired
 triggers** fits the conversion from eight training events and checks three

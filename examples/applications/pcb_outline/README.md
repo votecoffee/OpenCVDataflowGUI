@@ -1,6 +1,6 @@
 # PCB outline
 
-Open [pcb_outline.json](pcb_outline.json). Press **Run once** for the first
+Open [project.json](project.json). Press **Run once** for the first
 photo and again for the second. Select **Draw outline on photo** to see the
 contour on the original color image. Use **Reset flow state** to replay the
 two-photo sequence.
@@ -14,5 +14,5 @@ Measurements are in pixels. Both photos are normal samples from VisA. See
 To run both photos headlessly from the repository root:
 
 ```powershell
-opencv-dataflow-run examples/applications/pcb_outline/pcb_outline.json --all-images
+opencv-dataflow-run examples/applications/pcb_outline/project.json --all-images
 ```

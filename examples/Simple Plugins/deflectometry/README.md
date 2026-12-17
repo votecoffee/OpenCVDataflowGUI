@@ -7,8 +7,8 @@ project JSON files directly; testing and development material is in `dev`.
 | Example folder | Start here |
 | --- | --- |
 | [inspection](<inspection/README.md>) | [analytic_clean.json](<inspection/analytic_clean.json>) |
-| [portable_phase](<portable_phase/README.md>) | [sofast_self_review.json](<portable_phase/sofast_self_review.json>) |
-| [repeatability](<repeatability/README.md>) | [heldout_good.json](<repeatability/heldout_good.json>) |
+| [portable_phase](<portable_phase/README.md>) | [sofast_self_review.json](<portable_phase/project.json>) |
+| [repeatability](<repeatability/README.md>) | [project.json](<repeatability/project.json>) |
 
 [Training walkthrough and checks](dev/training_workflow/README.md) show how to audit X/Y
 observations, review phase settings and stage a reference with dev4.

@@ -88,7 +88,7 @@ def test_encoder_rollover_mismatch_and_offscreen_prediction_preserve_track_id():
 def test_conveyor_example_keeps_ids_after_missing_detection_and_leaving_view():
     path = (
         Path(__file__).resolve().parents[1]
-        / "examples/applications/conveyor_tracking/conveyor_tracking.json"
+        / "examples/applications/conveyor_tracking/project.json"
     )
     graph = Graph.load(path, builtin_registry())
     try:

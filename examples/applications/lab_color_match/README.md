@@ -1,6 +1,6 @@
 # Lab color matching on a real PCB photograph
 
-Open [lab_color_match.json](lab_color_match.json) and run once. The input is a real VisA PCB2
+Open [project.json](project.json) and run once. The input is a real VisA PCB2
 photograph, with reference and inspected substrate regions on the board.
 The measured CIEDE2000 difference is approximately **5.353**, below the illustrative
 maximum of 15. The match graph exposes the two measured Lab values. The companion

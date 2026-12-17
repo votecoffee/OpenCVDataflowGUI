@@ -80,7 +80,7 @@ def build(case):
     for condition in CASES:
         write_motion(recordings / f"{condition}.json", condition)
 
-    with ProjectSession.open(case / "charuco_timing.json") as session:
+    with ProjectSession.open(case / "project.json") as session:
         graph = session.graph
         fit = graph.blocks["fit"]
         names = ["correction", "mount_to_gripper", "station_to_base"]

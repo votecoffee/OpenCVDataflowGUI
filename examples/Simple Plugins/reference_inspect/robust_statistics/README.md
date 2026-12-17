@@ -7,7 +7,7 @@ Compare **Result / assessment** or **Result / defect_mask**.
 | Project | Mean and standard deviation | Median and scaled MAD |
 | --- | --- | --- |
 | [Clean](clean.json) | Pass, zero flagged pixels | Pass, zero flagged pixels |
-| [Changed](changed.json) | Pass, zero flagged pixels | Fail, all 320 changed pixels and zero extra pixels |
+| [Changed](project.json) | Pass, zero flagged pixels | Fail, all 320 changed pixels and zero extra pixels |
 
 Two of the seven generated training images contain an unusual brightness
 excursion in the inspection region. The median recipe limits their

@@ -263,7 +263,7 @@ def build_project(registry, manifest):
             ],
         }
     ]
-    graph.save(HERE / "surface_defect_inspection.json")
+    graph.save(HERE / "project.json")
     (HERE / "toolblocks").mkdir(exist_ok=True)
     tool.export(HERE / "toolblocks/surface_defect_inspection.toolblock.json")
 

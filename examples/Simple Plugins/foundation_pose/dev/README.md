@@ -69,7 +69,7 @@ No endorsement is implied.
 
 ## Open the saved result projects
 
-Open `held_out_frame13/review_project.json` or
+Open `held_out_frame13/project.json` or
 `different_object_negative/review_project.json`. Select the cloud for the
 native RGB flyaround thumbnail/popout, and compare the source RGB and overlay.
 These fast offline graphs load saved actual inference artifacts. They do not

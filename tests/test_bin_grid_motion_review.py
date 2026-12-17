@@ -79,7 +79,7 @@ def test_disabled_live_graph_accounts_for_every_cell_without_native_client():
     registry = builtin_registry()
     register(registry)
     with patch("opencv_simple_bin_picking.sim_dataflow.SimClient", side_effect=AssertionError):
-        with ProjectSession.open(EXAMPLE / "project.json", registry) as session:
+        with ProjectSession.open(EXAMPLE / "simulation.json", registry) as session:
             assert session.inspect()["validation"]["valid"]
             assert session.graph.blocks["pick"].parameters["enabled"] is False
             session.run()

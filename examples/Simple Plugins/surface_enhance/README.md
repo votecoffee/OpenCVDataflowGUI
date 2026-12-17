@@ -8,11 +8,11 @@ For a load or version message, see
 
 | Example folder | Start here |
 | --- | --- |
-| [anchored_relief](<anchored_relief/README.md>) | [complete.json](<anchored_relief/complete.json>) · [Martine sphere](<anchored_relief/martine.json>) |
-| [light_sensitivity](<light_sensitivity/README.md>) | [local_bias.json](<light_sensitivity/local_bias.json>) · [Martine sphere](<light_sensitivity/martine.json>) |
-| [point_sensitivity](<point_sensitivity/README.md>) | [local_bias.json](<point_sensitivity/local_bias.json>) · [Martine sphere](<point_sensitivity/martine.json>) |
+| [anchored_relief](<anchored_relief/README.md>) | [complete.json](<anchored_relief/complete.json>) · [Martine sphere](<anchored_relief/project.json>) |
+| [light_sensitivity](<light_sensitivity/README.md>) | [local_bias.json](<light_sensitivity/local_bias.json>) · [Martine sphere](<light_sensitivity/project.json>) |
+| [point_sensitivity](<point_sensitivity/README.md>) | [local_bias.json](<point_sensitivity/local_bias.json>) · [Martine sphere](<point_sensitivity/project.json>) |
 | [inspection](<inspection/README.md>) | [analytic_clean.json](<inspection/analytic_clean.json>) |
-| [training](<training/README.md>) | [analytic_clean_trained.json](<training/analytic_clean_trained.json>), [connected_material_trained.json](<training/connected_material_trained.json>) |
+| [training](<training/README.md>) | [analytic_clean_trained.json](<training/analytic_clean_trained.json>), [project.json](<training/project.json>) |
 
 The analytic and concrete-material lighting stacks are rendered controls,
 including the CC0 concrete texture. They are not acquired camera measurements.

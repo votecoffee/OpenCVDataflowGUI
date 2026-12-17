@@ -17,7 +17,7 @@ from opencv_dataflow.blocks import builtin_registry
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", type=Path, default=Path(__file__).with_name("project.json"))
+    parser.add_argument("--project", type=Path, default=Path(__file__).with_name("simulation.json"))
     parser.add_argument(
         "--output", type=Path, required=True, help="New per-episode folder; never overwritten"
     )

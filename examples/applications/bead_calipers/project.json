@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "id": "source_credit",
+      "type": "layout.comment",
+      "name": "Weld photo sources and scope",
+      "description": "Hyun Soo Kim (2024), Weld bead images and masks, Figshare v1 (MIT). https://doi.org/10.6084/m9.figshare.25904014.v1. Three unmodified photos. The limits are illustrative pixel settings. Dataset masks supply comparison evidence only.",
+      "parameters": {},
+      "position": [
+        0,
+        -280
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Three original weld photographs",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "../../Simple Plugins/path_width/weld_bead/assets/20230930_21h03m42s_B11_1.png",
+          "../../Simple Plugins/path_width/weld_bead/assets/20231113_19h46m30s_B13_3.png",
+          "../../Simple Plugins/path_width/weld_bead/assets/20231114_11h25m52s_B04_3.png"
+        ],
+        "path_base": "project",
+        "color_format": "bgr",
+        "repeat": "stop",
+        "filename_ticket": true
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "calipers",
+      "type": "inspect.bead_calipers",
+      "name": "Paired-edge bead calipers",
+      "parameters": {
+        "start": [
+          180,
+          60
+        ],
+        "end": [
+          180,
+          275
+        ],
+        "scan_count": 7,
+        "scan_span": 35,
+        "samples": 401,
+        "smoothing_sigma": 2.5,
+        "polarity": "dark",
+        "interpolation": "linear",
+        "min_gradient": 8,
+        "min_width": 100,
+        "max_width": 155,
+        "max_center_offset": -1,
+        "min_pass_fraction": 0.8,
+        "maximum_gap": -1,
+        "draw_overlay": true
+      },
+      "position": [
+        350,
+        20
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask",
+        "region",
+        "pose"
+      ],
+      "exposed_outputs": [
+        "measurements",
+        "points",
+        "mean_width",
+        "pass_fraction",
+        "longest_gap",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "calipers",
+      "input": "image"
+    }
+  ],
+  "example_note": {
+    "subject": "Local picked edges on three real weld photographs",
+    "purpose": "Compare paired-edge graphics, coverage and pixel widths; the shifted bead exposes the limits of a fixed search window."
+  }
+}

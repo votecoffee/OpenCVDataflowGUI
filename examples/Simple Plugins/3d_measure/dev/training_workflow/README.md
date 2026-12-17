@@ -7,7 +7,7 @@ teaching, paired completed snapshots and independent Results review.
 
 | Project | What to inspect |
 | --- | --- |
-| [Real capture 13](../../training/real13.json) | Retained frame-3 reference, two trained plane volumes, signed datum axes, learned physical fit bands; separate first-return capture. |
+| [Real capture 13](../../training/project.json) | Retained frame-3 reference, two trained plane volumes, signed datum axes, learned physical fit bands; separate first-return capture. |
 | [Real capture 24](../../training/real24.json) | Same training and supplied annotation fixture, different measured capture. Nonplanar/noisy support remains visible. |
 | [Missing surface](../../training/missing.json) | Generated 5 mm step reference; independent scene lacks the target. Three measurements remain unavailable while the datum probe is available. |
 

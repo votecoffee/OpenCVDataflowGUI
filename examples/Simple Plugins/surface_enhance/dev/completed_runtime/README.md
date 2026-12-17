@@ -14,7 +14,7 @@ separate session. The linked projects use the app's bundled SurfaceEnhance.
 | [Analytic clean](../../inspection/analytic_clean.json) | Generated diffuse geometry, 100% availability. |
 | [Analytic contaminated](../../inspection/analytic_contaminated.json) | Injected disagreement, missing and ceiling observations; original fit decisions retained. |
 | [Four-light ambiguity](../../inspection/four_light_ambiguity.json) | Competing normal fits remain unavailable; original coverage failure retained. |
-| [Material clean](../../inspection/material_clean.json) | Rendered from the attributed diffuse/normal maps; no real sensor claim. |
+| [Material clean](../../inspection/project.json) | Rendered from the attributed diffuse/normal maps; no real sensor claim. |
 | [Material contaminated](../../inspection/material_contaminated.json) | Rendered material with injected non-diffuse/missing observations. |
 | [Connected material](../../inspection/connected_material.json) | The same actual material capture transported through the array-bearing capture port, independently of training. |
 | [Declared exposure change](../../inspection/exposure_changed.json) | Half exposure with corresponding black-relative source-code change; imported lighting declarations stay explicit. |

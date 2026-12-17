@@ -33,7 +33,8 @@ def _forbid(*args, **kwargs):
 
 
 def _save_project(window, case, target):
-    graph = Graph.load(EXAMPLES / "inspection" / f"{case}.json", window.registry)
+    filename = "project.json" if case == "real13" else f"{case}.json"
+    graph = Graph.load(EXAMPLES / "inspection" / filename, window.registry)
     try:
         graph.save(target)
         return {name: copy.deepcopy(block.parameters) for name, block in graph.blocks.items()}

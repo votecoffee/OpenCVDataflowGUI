@@ -178,7 +178,7 @@ def main():
         (measurement, "comparison", verdict, "value"),
     ):
         graph.connect(source.id, output, target.id, input_)
-    graph.save(HERE / "moving_robot_frame.json")
+    graph.save(HERE / "project.json")
 
 
 if __name__ == "__main__":

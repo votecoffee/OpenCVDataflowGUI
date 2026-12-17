@@ -19,7 +19,7 @@ stacks or measured physical accuracy evidence. See [sources and changes](SOURCES
 
 Finished staged versions retain the same reference/settings and add their
 reference-fit record: [analytic](../../training/analytic_clean_trained.json),
-[concrete](../../training/connected_material_trained.json),
+[concrete](../../training/project.json),
 [missing](../../training/missing_trained.json). Every numerical report, raw map and
 default result raster matches the original outcome exactly. The shared execution
 gate remains 95% available coverage, which does not measure accuracy or quality.

@@ -173,7 +173,7 @@ def save_graph(case, frames):
         report = validate_graph(graph)
         if not report["valid"]:
             raise ValueError(report["issues"])
-        graph.save(case / "conveyor_encoder_replay.json")
+        graph.save(case / "project.json")
     finally:
         graph.close()
 
@@ -183,7 +183,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=HERE)
     case = parser.parse_args().output.resolve()
     assets = case / "assets"
-    if (case / "conveyor_encoder_replay.json").exists() or assets.exists():
+    if (case / "project.json").exists() or assets.exists():
         raise FileExistsError("Choose a directory without existing conveyor encoder data")
     assets.mkdir(parents=True)
     save_graph(case, write_recordings(assets))

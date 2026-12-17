@@ -1,6 +1,6 @@
 # ChArUco images to hand–eye timing
 
-Open [charuco_timing.json](charuco_timing.json) and choose **Run All**. The graph
+Open [project.json](project.json) and choose **Run All**. The graph
 detects the board in 24 generated camera images, refines the corner coordinates,
 and estimates a board-to-camera pose for each frame. It then estimates a camera
 clock correction from the poses and the saved robot feedback.

@@ -123,7 +123,7 @@ def test_recorded_application_reopens_and_skips_feedback_gap_without_advancing_t
     case = tmp_path / "case"
     copytree(CASE, case)
     saved = tmp_path / "relocated.json"
-    with ProjectSession.open(case / "conveyor_encoder_replay.json") as session:
+    with ProjectSession.open(case / "project.json") as session:
         session.save(saved)
     with ProjectSession.open(saved) as session:
         graph = session.graph

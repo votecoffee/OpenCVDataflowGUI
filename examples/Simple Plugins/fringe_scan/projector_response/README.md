@@ -5,7 +5,7 @@ Open a project in OpenCVDataflowGUI and run once.
 | Project | What to look for |
 | --- | --- |
 | [Uniform simulated response](uniform.json) | The fitted curve tracks held-out measurements and the accepted table drives the corrected pattern block. |
-| [Mixed response](mixed_response.json) | Both regions are measurable, but their optical responses differ. The global LUT is withheld. |
+| [Mixed response](project.json) | Both regions are measurable, but their optical responses differ. The global LUT is withheld. |
 | [Clipped ramp](clipped_ramp.json) | White clips across part of the view. The coverage overlay flags those camera pixels and correction is withheld. |
 
 Choose **Output / curve** to compare the response fit with the held-out

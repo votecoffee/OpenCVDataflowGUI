@@ -4,7 +4,7 @@ These projects use **SimpleBinPicking · Bin occupancy** to assess the contents 
 
 | Project | What to inspect |
 | --- | --- |
-| [Measured bin with no eligible pick](occupied_no_pick.json) · [Camera comparison](assets/occupied_no_pick.png) | WISDOM frame 189 contains five publisher-labeled objects. The occupancy block measures 85,570 foreground pixels and reports **occupied**. The suction planner finds zero eligible contacts with its taught setup. |
+| [Measured bin with no eligible pick](project.json) · [Camera comparison](assets/occupied_no_pick.png) | WISDOM frame 189 contains five publisher-labeled objects. The occupancy block measures 85,570 foreground pixels and reports **occupied**. The suction planner finds zero eligible contacts with its taught setup. |
 | [Complete and missing floor controls](empty_vs_missing_floor.json) · [Camera comparison](assets/empty_vs_missing.png) | Both generated inputs have zero foreground pixels. The complete floor reaches 100% verification and reports **observed empty**. The missing-depth patch reduces verification to 85.6% and reports **unknown**. |
 
 Teal shows verified floor, blue shows measured foreground, amber marks missing depth and red marks measured floor disagreement. The Flyaround cloud contains measured 3D returns. The camera overlay also shows pixels with missing returns.

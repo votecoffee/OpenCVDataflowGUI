@@ -1,6 +1,6 @@
 # Image sets, tickets and a grouped workspace
 
-Open [image_set_workspace.json](image_set_workspace.json). This tour uses three
+Open [project.json](project.json). This tour uses three
 real ARMBench warehouse captures and a saved grouped layout.
 
 1. Click **Run all** to inspect the set once. **Continuous** repeats the set until

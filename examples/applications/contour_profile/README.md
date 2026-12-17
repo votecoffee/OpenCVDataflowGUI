@@ -1,46 +1,28 @@
 # Contour profile tolerance
 
-**Data:** controlled synthetic fixture with explicit reference geometry or labels.
+Open [project.json](project.json) and click **Run once**. The graph traces
+the outsides of two publisher-annotated weld beads on separate 448×448 real
+photographs. Compare the reference in amber with the sample in green and
+review the out-of-limit locations in red. The saved 25 px screen fails with
+a 34 px maximum deviation and about 20.4 px RMS.
 
-Open [contour_profile.json](contour_profile.json) with **File → Open…**,
-then click **Run once**. The project compares a nominal outline with
-a sample that has a 6-pixel notch and a 9-pixel protrusion. The maximum
-deviation is 9 pixels, which passes the saved tolerance of 10 pixels.
-Lower **Tolerance** to 5 pixels to flag both features. The overlay
-draws the reference in amber, the sample in green, and violating
-measurement locations in red.
+The contours are compared in their native pixel grids. A position or view
+change contributes to that deviation. This is a useful registration check
+before comparing part shape against a physical tolerance.
 
-**Contour profile tolerance** is under **Inspection → Measurements**.
-Each input accepts a closed contour point list or a detected collection
-with a selected item index. Use **Same frame** for contours measured
-in one coordinate frame. Choose **Pixel grid** for contours from
-separate images that are already aligned. When both frame sizes are
-known, their pixel dimensions must match.
+**Contour profile tolerance** is in **Inspection → Measurements**. It samples
+each closed boundary against the other and reports signed distances in both
+directions. Positive is inside the opposite outline, and negative is outside.
+For real inspections, use **Same frame** when the contours share an acquisition
+frame. Use **Pixel grid** for different images only after the registration
+and scale are known. A distance exactly at the limit passes.
 
-The block includes each vertex and subdivides longer contour segments
-according to **Sample spacing**. It measures both directions. Each
-profile is a list of `[x, y, signed_distance]` rows in source pixel
-coordinates. Positive distances lie inside the opposite contour,
-negative distances lie outside, and zero means a point lies on the
-opposite outline. The maximum absolute deviation and RMS combine both
-directions. RMS weights each sampled point equally, so vertex density
-affects it. A point exactly on the tolerance limit passes.
+[Hyun Soo Kim's weld images and evaluation masks](<../../Simple Plugins/path_width/weld_bead/SOURCES.md>)
+are MIT-licensed. This project traces the original masks directly so automatic
+segmentation does not introduce another source of deviation.
 
-Distances are sampled estimates using OpenCV's floating-point geometry.
-The comparison supports up to 8,192 samples per contour and rejects
-very dense pairs. Simplify dense contours or increase sample spacing
-where spacing is the limiting factor.
-[OpenCV shape analysis reference](https://docs.opencv.org/5.0/main_modules/geometry_shape.html)
-
-```powershell
-opencv-dataflow-run examples/applications/contour_profile/contour_profile.json
-```
+The [generated tolerance control](contour_profile.json) uses aligned outlines
+with an exact 6 px notch and 9 px protrusion. It passes at 10 px and flags both
+features if you lower the limit to 5 px.
 
 [All examples](../../README.md)
-
-
-## Controlled fixture
-
-Generated aligned outlines provide exact missing/excess profile truth.
-
-New application showcase variants should prefer suitable, attributed real captures.

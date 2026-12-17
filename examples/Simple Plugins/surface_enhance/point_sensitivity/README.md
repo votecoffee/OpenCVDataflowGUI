@@ -11,7 +11,7 @@ the lamp IDs in the report.
 | [Balanced](balanced.json) | A generated surface with consistent observations across the calibrated lamps. |
 | [Local lamp bias](local_bias.json) | A 4.5% increase to one lamp over a known rectangle. |
 | [Missing XYZ](missing_xyz.json) | Missing coordinates in the same rectangle leave a distinct, unassessable region. |
-| [Martine sphere](martine.json) | Acquired images and registered sphere geometry. Review the actual spatial dependence on individual lamps. |
+| [Martine sphere](project.json) | Acquired images and registered sphere geometry. Review the actual spatial dependence on individual lamps. |
 
 For a new inspection, connect **maps** and **fit_geometry** from the same
 point-light SurfaceEnhance block. The report records the calibration checksum.

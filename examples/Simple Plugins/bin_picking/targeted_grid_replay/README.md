@@ -4,7 +4,7 @@ Inspect how each recorded placement changes the selected part footprint and whet
 
 | Project | What to look for |
 | --- | --- |
-| [Unstack top parts](unstack_top_parts.json) · [Result images](assets/unstack_top_parts.png) | In picks 1–3, the selected tops drop in height and a lower part remains visible within each old footprint. |
+| [Unstack top parts](project.json) · [Result images](assets/unstack_top_parts.png) | In picks 1–3, the selected tops drop in height and a lower part remains visible within each old footprint. |
 | [Finish unloading](finish_unloading.json) · [Result images](assets/finish_unloading.png) | In picks 4–5, the selected tops drop and other parts stay in the bin. After pick 6 the occupancy block observes an empty floor. |
 
 1. Open either project and choose **Run All**. Each row uses one recorded before/after pair.

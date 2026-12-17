@@ -136,7 +136,7 @@ def test_relocated_rgbd_replay_guards_track_gap_clock_interval_and_bad_fit(tmp_p
     copy = tmp_path / "case"
     copytree(CASE, copy)
     saved = tmp_path / "copied.json"
-    with ProjectSession.open(copy / "clock_aligned_robot_frame.json") as session:
+    with ProjectSession.open(copy / "project.json") as session:
         session.save(saved)
     with ProjectSession.open(saved) as session:
         graph = session.graph

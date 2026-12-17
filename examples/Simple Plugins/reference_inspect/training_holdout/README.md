@@ -7,7 +7,7 @@ then click **Check selected sample…**.
 | Project | Filmstrip sample | Expected comparison |
 | --- | --- | --- |
 | [Nominal](check_nominal.json) | **Nominal capture 1** | Passes with either fit. |
-| [Bright patch](check_bright_patch.json) | **Bright patch entered as good** | Passes with its contribution included. The refit flags the full 432-pixel patch. |
+| [Bright patch](project.json) | **Bright patch entered as good** | Passes with its contribution included. The refit flags the full 432-pixel patch. |
 
 The two projects share a five-image simulated recipe. Both comparisons keep
 the stored alignment, masks and inspection settings. Use **Export comparison…**

@@ -116,7 +116,7 @@ def test_saved_image_replay_measures_the_offset_and_withholds_for_a_missed_board
     rows = manifest["observations"]
     saved = tmp_path / "saved" / "replay.json"
     saved.parent.mkdir()
-    with ProjectSession.open(case / "charuco_timing.json") as session:
+    with ProjectSession.open(case / "project.json") as session:
         session.save(saved)
 
     with ProjectSession.open(saved) as session:

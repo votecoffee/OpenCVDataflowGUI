@@ -211,7 +211,7 @@ def save_graph(destination, images):
         status = validate_graph(graph)
         if not status["valid"]:
             raise ValueError(status["issues"])
-        graph.save(destination / "charuco_timing.json")
+        graph.save(destination / "project.json")
     finally:
         graph.close()
 
@@ -221,7 +221,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=HERE)
     output = parser.parse_args().output.resolve()
     assets = output / "assets"
-    if (output / "charuco_timing.json").exists() or assets.exists():
+    if (output / "project.json").exists() or assets.exists():
         raise FileExistsError("Choose a destination without an existing project or assets")
     assets.mkdir(parents=True)
     save_graph(output, write_assets(assets))

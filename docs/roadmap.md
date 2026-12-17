@@ -44,8 +44,17 @@ inputs, parameters, and results fit a graph and recur across jobs. Numeric and
 control-flow tools qualify when they support those workflows. Use Python
 plugins for specialized operations with job-specific interfaces.
 
-Application-facing [Demos](../examples/demos/README.md), applications and
-industrial integration examples should prefer openly licensed real captures.
+The [Demos](../examples/demos/README.md), [Applications](../examples/applications/README.md)
+and [Simple Plugins](<../examples/Simple Plugins/README.md>) use `project.json`
+as the primary entry in each case folder. Keep a purpose and expected result
+for every saved variant in the catalog. Use a file-only replay as the primary
+entry when the example also includes a separately configured worker.
+
+Prioritize replacing synthetic showcase inputs with appropriate open captures.
+For contour and weld work, pair images with reference outlines or masks.
+For conveyor, hand–eye and projector examples, acquire the matching encoder,
+pose or calibration records before replacing controlled replays. Industrial
+integration examples should also prefer real captures.
 Keep source/creator/license/hash/change records and on-canvas attribution.
 Use controlled synthetic inputs for focused tool examples and exact regression
 fixtures. Image-dependent robot or conveyor claims need the corresponding

@@ -10,7 +10,7 @@ estimated height and observed normal slopes disagree.
 | --- | --- |
 | [Complete surface](complete.json) | 3,564 of 3,564 estimated heights on an analytic surface with non-square calibrated cells. |
 | [Detached patch](detached.json) | 1,620 anchored heights. 162 cells in the missing band and 1,782 beyond it remain unavailable. |
-| [Martine sphere](martine.json) | 3,247 of 3,249 heights estimated from acquired and orthographically resampled images. The difference from the fitted sphere is 1.07 mm RMS. |
+| [Martine sphere](project.json) | 3,247 of 3,249 heights estimated from acquired and orthographically resampled images. The difference from the fitted sphere is 1.07 mm RMS. |
 
 Set grid pitch, physical frame and a known height datum for a new part.
 You can choose the pixel visually with **Pick height datum…** after

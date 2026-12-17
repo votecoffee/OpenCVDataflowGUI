@@ -1,5 +1,9 @@
 # Live candidate graphics and pose identity
 
+Open [project.json](project.json) for the saved candidate review. Choose
+**Run once** to inspect rejected and accepted depth evidence without an
+external worker. Use the separate inference variants when their runtime is set up.
+
 The live image and cloud now default to the **same best depth-accepted proposal
 as the numeric `pose` output**. Earlier code rendered the first proposal even if
 a later proposal supplied the accepted pose. The change affects review selection;
@@ -54,7 +58,7 @@ external checkpoint folder before running the project.
 The live block defaults to proposal 2, returns the same accepted pose as before,
 and exposes the gallery/table. Its thumbnail is the native colored cloud.
 `run_rejected_review.json` views proposal 1 while retaining the same accepted
-numeric pose and passing judgment. `review_project.json` opens the recorded best
+numeric pose and passing judgment. `project.json` opens the recorded best
 and rejected colored clouds, gallery and source-aligned image without a model.
 File-source PASS means successful reading, not pose acceptance.
 

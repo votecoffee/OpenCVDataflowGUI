@@ -8,7 +8,7 @@ coverage, and **report** for the values behind the graphics.
 | --- | --- |
 | [Complete control](complete.json) | 1,512 measured footprint cells. Added 26.25 mm³, removed 6 mm³, net 20.25 mm³. |
 | [Incomplete control](ambiguous.json) | 20 missing and 12 mixed-height cells. The observed net is 17.25 mm³ over 1,480 cells. Complete volume is unavailable. |
-| [Acquired T-LESS scan](tless_coverage.json) | Measured first-return cloud. Inspect the gaps and mixed-height cells around object edges. This project demonstrates raster coverage for a single acquisition. |
+| [Acquired T-LESS scan](project.json) | Measured first-return cloud. Inspect the gaps and mixed-height cells around object edges. This project demonstrates raster coverage for a single acquisition. |
 
 Set grid origin at the first cell center and pitch in the incoming
 cloud’s units. Set the allowed Z span to flag cells where samples span

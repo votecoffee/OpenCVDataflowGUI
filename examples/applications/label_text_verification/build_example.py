@@ -260,7 +260,7 @@ def main():
             ],
         }
     ]
-    graph.save(HERE / "label_text_verification.json")
+    graph.save(HERE / "project.json")
     (HERE / "toolblocks").mkdir(exist_ok=True)
     tool.export(HERE / "toolblocks/label_text_verification.toolblock.json")
 

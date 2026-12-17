@@ -1,7 +1,9 @@
 # Examples
 
 Start with the [Demos guided tour](demos/README.md) to learn the application.
-Each example has its own folder and README; open its project with **File → Open…**.
+Each example has its own folder and README. In **Demos**, **Applications**, and
+**Simple Plugins**, open the folder's **project.json** to start. The README
+describes its purpose, the expected results, and any named variants or setup.
 Commands run from the repository root. Shared fixtures are in [assets](assets/README.md).
 See [image sources and licenses](assets/photograph-sources.md) for bundled photographs.
 Third-party examples retain their attribution and on-canvas comments.
@@ -43,7 +45,7 @@ with project paths relative to `examples/`.
 
 ## Image policy
 
-**Demos, applications and industrial integration should lead with real captures
+**Demos, applications, Simple Plugins and industrial integration should lead with real captures
 from openly licensed collections**, preferably industrial or workshop scenes.
 Record the publisher, creators, license, source revision, file hashes and any
 resize/crop/color changes. Credit the source in the README and on the canvas.
@@ -107,11 +109,11 @@ See the [applications guide](applications/README.md) for complete inspection use
 
 | Example | Demonstrates |
 | --- | --- |
-| [Bead width calipers](applications/bead_calipers/README.md) | Measure paired edges and bead width with a synthetic image. |
+| [Bead width calipers](applications/bead_calipers/README.md) | Measure paired edges across three weld photographs and see when the fixed search window loses the bead. |
 | [Printed tracking-number verification](applications/label_text_verification/README.md) | Locate and read the human-readable tracking line, then check it against the decoded barcode. |
 | [Code 128 quality preflight](applications/code128_preflight/README.md) | Separate successful reads from poor contrast, low sampling and clipped quiet zones on shipping-label photographs. |
-| [Contour defect inspection](applications/contour_defects/README.md) | Replay passing and failing parts with shallow and deep edge notches. |
-| [Contour profile tolerance](applications/contour_profile/README.md) | Compare aligned outlines for missing and excess material. |
+| [Contour defect inspection](applications/contour_defects/README.md) | Measure hull concavities on real VisA boards and use the generated notch variants to check pass/fail limits. |
+| [Contour profile tolerance](applications/contour_profile/README.md) | Compare two measured weld outlines in camera pixels, then check exact deviations on the aligned control. |
 | [Conveyor pick selection](applications/conveyor_pick/README.md) | Select one downstream part, review clearance and angle rejections, and replay six validation tickets. |
 | [Conveyor tracking](applications/conveyor_tracking/README.md) | Find repeated parts in a synthetic moving sequence and track them using encoder displacement. |
 | [Depth-assisted bin picking](applications/depth_bin_pick/README.md) | Replay a real RGB-D tote and compare available contacts, an obstructed target and no target. |

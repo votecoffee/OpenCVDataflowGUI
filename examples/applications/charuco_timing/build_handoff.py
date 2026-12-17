@@ -16,7 +16,7 @@ MEASURE_PROJECT = "apply_approved_timing.json"
 
 
 def build_export(case):
-    with ProjectSession.open(case / "charuco_timing.json") as session:
+    with ProjectSession.open(case / "project.json") as session:
         graph = session.graph
         save = graph.add(
             session.registry.create(
@@ -59,7 +59,7 @@ def build_recording(case):
 
 
 def build_measurement(case, digest):
-    with ProjectSession.open(MOVING / "moving_robot_frame.json") as session:
+    with ProjectSession.open(MOVING / "project.json") as session:
         graph = session.graph
         graph.bind_project_dir(case)
         blocks = graph.blocks

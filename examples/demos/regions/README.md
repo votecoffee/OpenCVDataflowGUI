@@ -1,7 +1,7 @@
 # Editable inspection regions
 
 Learn how a region travels through the graph and limits work on an image.
-Open [regions.json](regions.json), then run once.
+Open [project.json](project.json), then run once.
 
 1. Select **Circle selects left PCB area** and open its region editor in the inspector.
    Resize or move the circle, apply the change, and run again.

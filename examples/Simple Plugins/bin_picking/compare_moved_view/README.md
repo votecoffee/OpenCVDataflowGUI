@@ -6,7 +6,7 @@ These four generated first-return controls use **SimpleBinPicking · Compare bin
 | --- | --- |
 | [Part removed](moved_camera_lower.json) · [Camera results](assets/moved_camera_lower.png) | Lower depth on **1,925 of 1,925** target pixels. |
 | [Part retained](moved_camera_retained.json) · [Camera results](assets/moved_camera_retained.png) | Retained height on **1,855 of 1,925** target pixels. The **70** unresolved points sit near the perimeter, where the four after samples can span the edge. |
-| [Part occluded](moved_camera_occluded.json) · [Camera results](assets/moved_camera_occluded.png) | A nearer surface on **1,925** target rays. The result is **unknown** and the lower flag is absent. The diagnostic comparison of raster-warped after depth reports a false lower surface on the same footprint. |
+| [Part occluded](project.json) · [Camera results](assets/moved_camera_occluded.png) | A nearer surface on **1,925** target rays. The result is **unknown** and the lower flag is absent. The diagnostic comparison of raster-warped after depth reports a false lower surface on the same footprint. |
 | [After depth missing](moved_camera_missing.json) · [Camera results](assets/moved_camera_missing.png) | All **1,925** target pixels are unresolved. The result is **unknown** and the lower flag is absent. |
 
 Open the **ray_check** result. **Overlay** shows teal lower, blue retained, pink nearer and amber unresolved evidence on the before view. **Graphics** in Flyaround colors before points by evidence and shows measured after points in light gray. The occlusion project labels the warp comparison as a separate diagnostic branch.

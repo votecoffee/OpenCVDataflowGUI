@@ -1,6 +1,6 @@
 # Quick-start graph
 
-Learn the basic run/select/results cycle on a real VisA PCB photograph. Open [demo.json](demo.json) with **File → Open…**.
+Learn the basic run/select/results cycle on a real VisA PCB photograph. Open [project.json](project.json) with **File → Open…**.
 
 1. Press **Run once** (F5). Select **Find contours** and inspect its result image
    and count; the expected large foreground contour count is one.

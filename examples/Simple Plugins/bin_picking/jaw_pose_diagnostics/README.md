@@ -1,6 +1,6 @@
 # Diagnose missing depth at the jaw pose gate
 
-Run [Diagnose missing depth](diagnose_missing_depth.json) in Debug.
+Run [Diagnose missing depth](project.json) in Debug.
 Two known box poses are supplied on one generated first-return depth
 image. The second box has a band of missing depth.
 

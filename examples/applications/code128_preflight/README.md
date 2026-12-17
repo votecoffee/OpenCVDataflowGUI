@@ -1,6 +1,6 @@
 # Code 128 quality preflight
 
-Open [code128_preflight.json](code128_preflight.json) and choose **Run All**.
+Open [project.json](project.json) and choose **Run All**.
 The reusable ToolBlock decodes Code 128 with ZXing-C++, then checks the
 photographed symbols across several scanlines. A symbol can remain readable
 while failing the configured image-quality limits.

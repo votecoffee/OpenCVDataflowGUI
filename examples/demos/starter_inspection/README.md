@@ -1,6 +1,6 @@
 # Follow and edit a small inspection
 
-Open [starter_inspection.json](starter_inspection.json). The real VisA PCB photo is
+Open [project.json](project.json). The real VisA PCB photo is
 cropped, filtered, thresholded and cleaned before its large foreground is measured.
 
 1. Run once and select **Measure the PCB foreground**. The expected selected component count is one.

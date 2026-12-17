@@ -7,10 +7,10 @@ project JSON files directly; testing and development material is in `dev`.
 | Example folder | Start here |
 | --- | --- |
 | [circle_diameter](<circle_diameter/README.md>) | [tilted_rim.json](<circle_diameter/tilted_rim.json>) |
-| [circle_spacing](<circle_spacing/README.md>) | [tilted rims](<circle_spacing/tilted_rims.json>) · [NIST pair](<circle_spacing/nist_pair.json>) |
+| [circle_spacing](<circle_spacing/README.md>) | [tilted rims](<circle_spacing/tilted_rims.json>) · [NIST pair](<circle_spacing/project.json>) |
 | [generated_good](<generated_good/README.md>) | [project.json](<generated_good/project.json>) |
-| [height_map_raster](<height_map_raster/README.md>) | [complete.json](<height_map_raster/complete.json>) · [T-LESS capture](<height_map_raster/tless_coverage.json>) |
-| [height_map_volume](<height_map_volume/README.md>) | [complete.json](<height_map_volume/complete.json>) |
+| [height_map_raster](<height_map_raster/README.md>) | [complete.json](<height_map_raster/complete.json>) · [T-LESS capture](<height_map_raster/project.json>) |
+| [height_map_volume](<height_map_volume/README.md>) | [complete.json](<height_map_volume/project.json>) |
 | [inspection](<inspection/README.md>) | [good.json](<inspection/good.json>) |
 | [missing_line_target](<missing_line_target/README.md>) | [project.json](<missing_line_target/project.json>) |
 | [tless_flatness](<tless_flatness/README.md>) | [project.json](<tless_flatness/project.json>) |
@@ -34,7 +34,7 @@ Select one region in **Recorded fit residuals** for its histogram and tails.
 **Preview measurement limits…** evaluates proposed limits against the frozen
 value. The applied recipe and completed result stay intact.
 
-The [T-LESS frame 13](inspection/real13.json) and [frame 24](inspection/real24.json)
+The [T-LESS frame 13](inspection/project.json) and [frame 24](inspection/real24.json)
 projects use their supplied annotation fixtures and the same measurement
 recipe. When the same block processes a series of captures, use **Pin
 comparison reference** and **Capture trend…**, then **Capture latest

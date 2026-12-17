@@ -1,6 +1,6 @@
 # Typed 3D results and the point-cloud viewer
 
-Open [rgbd_cloud.json](rgbd_cloud.json) and run once. A real T-LESS Primesense capture
+Open [project.json](project.json) and run once. A real T-LESS Primesense capture
 provides RGB, measured depth and publisher intrinsics; no camera or new scan is needed.
 
 1. Follow **Depth to point cloud**, **Filter point cloud** and

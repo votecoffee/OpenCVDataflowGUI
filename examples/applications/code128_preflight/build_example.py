@@ -172,7 +172,7 @@ def main():
             ],
         }
     ]
-    graph.save(HERE / "code128_preflight.json")
+    graph.save(HERE / "project.json")
     (HERE / "toolblocks").mkdir(exist_ok=True)
     tool.export(HERE / "toolblocks/code128_preflight.toolblock.json")
 

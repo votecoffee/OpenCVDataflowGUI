@@ -9,8 +9,8 @@ project JSON files directly; testing and development material is in `dev`.
 | [armbench_tote](<armbench_tote/README.md>) | [project.json](<armbench_tote/project.json>) |
 | [fixture_capture](<fixture_capture/README.md>) | [project.json](<fixture_capture/project.json>) |
 | [generated_inspection](<generated_inspection/README.md>) | [project.json](<generated_inspection/project.json>) |
-| [robust_statistics](<robust_statistics/README.md>) | [changed.json](<robust_statistics/changed.json>) · [clean.json](<robust_statistics/clean.json>) |
-| [training_holdout](<training_holdout/README.md>) | [check_bright_patch.json](<training_holdout/check_bright_patch.json>) |
+| [robust_statistics](<robust_statistics/README.md>) | [project.json](<robust_statistics/project.json>) · [clean.json](<robust_statistics/clean.json>) |
+| [training_holdout](<training_holdout/README.md>) | [project.json](<training_holdout/project.json>) |
 | [visa_pcb2](<visa_pcb2/README.md>) | [project.json](<visa_pcb2/project.json>) |
 
 Use the block's Configuration popup to inspect or edit retained training. In

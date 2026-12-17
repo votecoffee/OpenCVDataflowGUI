@@ -109,7 +109,7 @@ def timing_block(registry, block_id, name, position, **overrides):
 
 
 def calibrated_replay():
-    with ProjectSession.open(MOVING / "moving_robot_frame.json") as session:
+    with ProjectSession.open(MOVING / "project.json") as session:
         graph = session.graph
         graph.bind_project_dir(HERE)
         sync = graph.blocks["sync"]
@@ -126,7 +126,7 @@ def calibrated_replay():
             "Fit timing on the synthetic wrist sequence before measuring a separate RGB-D replay. "
             "Only the approved timing correction is carried to measurement."
         )
-        graph.save(HERE / "calibrated_timing_replay.json")
+        graph.save(HERE / "project.json")
 
 
 def search_review():

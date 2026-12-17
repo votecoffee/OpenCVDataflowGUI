@@ -9,7 +9,7 @@ waits for observed assisted attachment/release and checks settled grid placement
 ## Runtime
 
 The current app loads its bundled SimpleBinPicking when opening a project.
-Open [review.json](review.json) for file-only replay. Live simulation uses a
+Open [project.json](project.json) for file-only replay. Live simulation uses a
 separate ROS environment.
 
 The separately built ROS packages are included in
@@ -22,7 +22,7 @@ The saved project cannot choose an executable or launch a simulator.
 
 ## Usage
 
-Open [project.json](project.json). **Enabled** defaults to false; Run once records
+Open [simulation.json](simulation.json). **Enabled** defaults to false; Run once records
 six disabled outcomes and a failed overall summary without connecting to ROS.
 The graph is `Grid tasks -> Unbatch -> Pick one -> Batch(6) -> Summary`.
 
@@ -102,7 +102,7 @@ counts were **3/3/3/3/2/1**, with the lower boxes revealed after top removal.
 [acceptance.json](acceptance.json), [summary.json](summary.json) and the six
 per-cell archives retain that evidence. This is one authored-box episode.
 
-Open [review.json](review.json) for offline review with no ROS installation or
+Open [project.json](project.json) for offline review with no ROS installation or
 simulator. Change **Recorded bin-grid pick → Cell** from 1 through 6 to inspect
 its images, outcome and native cloud. The other two sources show the completed
 grid and the combined native world cloud, including green evaluation bounds.

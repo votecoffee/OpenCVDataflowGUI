@@ -7,7 +7,7 @@ per stored sample.
 
 | Project | Coverage | Added | Removed | Net |
 | --- | --- | --- | --- | --- |
-| [Complete footprint](complete.json) | 4,264 / 4,264 | 108 mm³ | 24 mm³ | 84 mm³ |
+| [Complete footprint](project.json) | 4,264 / 4,264 | 108 mm³ | 24 mm³ | 84 mm³ |
 | [Missing surface samples](missing.json) | 4,216 / 4,264 | Unavailable | Unavailable | Unavailable |
 
 Select **Height change volume** and inspect **surface** in the native

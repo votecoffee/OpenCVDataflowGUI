@@ -34,7 +34,7 @@ def digest(path):
 
 @pytest.mark.parametrize("name", NAMES)
 def test_demo_sources_are_real_and_credited_and_original_fixture_remains(name):
-    path = DEMOS / name / (name + ".json")
+    path = DEMOS / name / "project.json"
     definition = json.loads(path.read_text())
     sources = [b for b in definition["blocks"] if b["type"].startswith("input.")]
     assert sources and all(
@@ -73,7 +73,7 @@ def test_photo_derivatives_and_upstream_inputs_match_recorded_hashes():
 @pytest.mark.parametrize("profile", ["debug", "lean"])
 @pytest.mark.parametrize("name", NAMES)
 def test_all_real_demo_graphs_run_and_expose_expected_results(name, profile):
-    graph = Graph.load(DEMOS / name / (name + ".json"), builtin_registry())
+    graph = Graph.load(DEMOS / name / "project.json", builtin_registry())
     try:
         graph.set_run_profile(profile)
         for _ in range(8 if name == "sequence_memory" else 1):
@@ -103,7 +103,7 @@ def test_all_real_demo_graphs_run_and_expose_expected_results(name, profile):
 
 
 def test_real_rgbd_cloud_matches_publisher_depth_scale_intrinsics_and_color():
-    graph = Graph.load(DEMOS / "rgbd_cloud/rgbd_cloud.json", builtin_registry())
+    graph = Graph.load(DEMOS / "rgbd_cloud/project.json", builtin_registry())
     try:
         graph.run()
         cloud = graph.blocks["project"].last_result.outputs["cloud"]
@@ -129,7 +129,7 @@ def test_real_rgbd_cloud_matches_publisher_depth_scale_intrinsics_and_color():
 @pytest.mark.parametrize("name", ["validation_images", "image_set_workspace"])
 def test_real_occupancy_validation_scores_separate_empty_and_loaded_captures(name):
     registry = builtin_registry()
-    graph = Graph.load(DEMOS / name / (name + ".json"), registry)
+    graph = Graph.load(DEMOS / name / "project.json", registry)
     try:
         report = run_set(graph.to_dict(), graph.validation_sets[0], registry, graph.project_dir)
         assert report["summary"]["score_percent"] == 100
@@ -142,7 +142,7 @@ def test_real_occupancy_validation_scores_separate_empty_and_loaded_captures(nam
 
 @pytest.mark.parametrize("name", ["lab_color_match", "lab_color_classification"])
 def test_real_color_applications_report_raw_photographic_comparisons(name):
-    graph = Graph.load(ROOT / f"examples/applications/{name}/{name}.json", builtin_registry())
+    graph = Graph.load(ROOT / f"examples/applications/{name}/project.json", builtin_registry())
     try:
         graph.run()
         assert all(b.state == "pass" for b in graph.processing_blocks())
@@ -175,3 +175,51 @@ def test_industrial_photo_template_is_disabled_and_offline_replay_has_no_control
         assert replay.blocks["count"].last_result.outputs["count"] == 1
     finally:
         replay.close()
+
+
+def test_real_weld_calipers_report_the_fixed_window_limits():
+    path = ROOT / "examples/applications/bead_calipers/project.json"
+    graph = Graph.load(path, builtin_registry())
+    try:
+        expected = [("pass", 7, 128.0), ("pass", 6, 116.6), ("fail", 0, 50.3)]
+        for state, count, width in expected:
+            graph.run()
+            calipers = graph.blocks["calipers"]
+            outputs = calipers.last_result.outputs
+            assert calipers.state == state
+            assert outputs["pass_fraction"] == pytest.approx(count / 7)
+            assert outputs["mean_width"] == pytest.approx(width, abs=0.3)
+            assert outputs["overlay"].shape == (448, 448, 3)
+    finally:
+        graph.close()
+
+
+def test_real_weld_annotation_profiles_expose_unaligned_boundaries():
+    path = ROOT / "examples/applications/contour_profile/project.json"
+    graph = Graph.load(path, builtin_registry())
+    try:
+        graph.run()
+        profile = graph.blocks["profile"]
+        outputs = profile.last_result.outputs
+        assert profile.state == "fail"
+        assert outputs["maximum_deviation"] == pytest.approx(34.0)
+        assert outputs["rms_deviation"] == pytest.approx(20.412, abs=0.01)
+        assert outputs["violation_count"] > 0
+        assert graph.blocks["overlay"].state == "pass"
+    finally:
+        graph.close()
+
+def test_real_pcb_hull_example_reports_concavities_on_normal_boards():
+    path = ROOT / "examples/applications/contour_defects/project.json"
+    graph = Graph.load(path, builtin_registry())
+    try:
+        for count, depth in ((4, 192.78), (3, 198.36)):
+            graph.run()
+            hull = graph.blocks["defects"]
+            output = hull.last_result.outputs
+            assert hull.state == "pass"
+            assert output["count"] == count
+            assert output["maximum_depth"] == pytest.approx(depth, abs=0.02)
+            assert graph.blocks["overlay"].state == "pass"
+    finally:
+        graph.close()

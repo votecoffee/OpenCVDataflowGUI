@@ -12,7 +12,7 @@ coverage requirement.
 | [Narrowed main section](narrow.json) | The base width tool accepts the existing broad limits. The narrower region fails the main section's minimum. |
 | [Interrupted section](missing.json) | Missing widths reduce main-section coverage. |
 | [Calibrated](physical.json) | The nominal profile passes in millimeters using the supplied calibration. |
-| [Acquired weld](weld.json) | Run three times to assess both halves of each existing camera frame under the original 100–160 px limits. |
+| [Acquired weld](project.json) | Run three times to assess both halves of each existing camera frame under the original 100–160 px limits. |
 
 The weld images are from *Weld bead images and masks* by Hyun Soo Kim
 (Figshare version 1, 2024, archive 46550428). Original filenames and image

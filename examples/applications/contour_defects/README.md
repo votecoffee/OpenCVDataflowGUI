@@ -1,6 +1,21 @@
-# Contour defect inspection
+# Contour concavities on photographed boards
 
-**Data:** controlled synthetic fixture with explicit reference geometry or labels.
+Open [project.json](project.json) and choose **Run all**. HSV thresholding and
+morphological closing isolate the outer edge of each real VisA PCB2 board.
+The hull block counts concavities at least 12 px deep. On these two normal
+photos the saved graph reports four and three, with maximum depths of about
+193 and 198 px. Inspect **Draw concavity measurements on the PCB** to see
+where the algorithm found those recesses.
+
+The overlay shows where to review the segmentation. Actual board geometry,
+leads and gaps introduced by the color mask all affect the measured hull.
+The real-photo graph displays measurements with the reject count disabled.
+Use the separate shallow/deep control to see how to apply a qualified limit.
+
+[VisA sources and CC BY 4.0 attribution](../../assets/photograph-sources.md#visual-anomaly-visa-pcb-photographs).
+These two publisher normal photographs are unchanged.
+
+## Apply a limit to the known-notch control
 
 Open [contour_defects.json](contour_defects.json) with **File → Open…**.
 Click **Run once** for each of the two images. **Find contours** extracts
@@ -33,10 +48,3 @@ opencv-dataflow-run examples/applications/contour_defects/contour_defects.json -
 The command reports one pass and one failure and returns exit code 1.
 
 [All examples](../../README.md)
-
-
-## Controlled fixture
-
-Controlled generated notches provide known missing-edge geometry. Real VisA defect comparisons are available in the [reference-inspection collection](<../../Simple Plugins/reference_inspect/visa_pcb2/README.md>).
-
-New application showcase variants should prefer suitable, attributed real captures.

@@ -1,6 +1,6 @@
 # Calibrate hand–eye timing and replay RGB-D measurements
 
-Open [calibrated_timing_replay.json](calibrated_timing_replay.json) and choose
+Open [project.json](project.json) and choose
 **Run All**. The first block estimates a constant offset from a synthetic
 wrist-camera calibration sequence with a known **+5 ms** bias. It fits the
 offset and two transforms on training poses, then checks both translation

@@ -191,7 +191,7 @@ def main():
     (HERE / "toolblocks").mkdir(exist_ok=True)
     tool.export(HERE / "toolblocks" / "tray_orientation.toolblock.json")
     graph.validation_sets = [validation_set(source, judge)]
-    graph.save(HERE / "tray_orientation.json")
+    graph.save(HERE / "project.json")
 
 
 if __name__ == "__main__":

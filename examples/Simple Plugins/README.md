@@ -1,7 +1,7 @@
 # Simple Plugins examples
 
 Open a tool folder below. Its runnable example folders are directly inside it,
-with a short README linking the project JSON files. No manual plugin-loading step
+with a README linking the primary **project.json** and any variants. No manual plugin-loading step
 is needed in the current app.
 
 | Tool | Example folders |

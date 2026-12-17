@@ -47,7 +47,11 @@ def load_example():
     examples = Path(__file__).resolve().parents[1] / "examples"
 
     def load(window, folder):
-        paths = list(examples.glob(f"*/{folder}/{folder}.json"))
+        paths = [
+            path
+            for name in ("project.json", f"{folder}.json")
+            for path in examples.glob(f"*/{folder}/{name}")
+        ]
         assert len(paths) == 1, (folder, paths)
         window.replace_graph(Graph.load(paths[0], window.registry))
 

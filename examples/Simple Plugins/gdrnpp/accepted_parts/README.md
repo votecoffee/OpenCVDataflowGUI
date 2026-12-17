@@ -4,7 +4,7 @@ Open a project below in OpenCVDataflowGUI. The app loads its Simple Plugin autom
 
 | Project | Entry point |
 | --- | --- |
-| review project | [review_project.json](review_project.json) |
+| review project | [project.json](project.json) |
 | run project | [run_project.json](run_project.json) |
 
 Saved-result review projects run offline. Actual inference requires the configured

@@ -32,7 +32,8 @@ def test_every_tool_has_documented_direct_runnable_folders():
     root = Path(__file__).resolve().parents[1] / "examples/Simple Plugins"
     layout = json.loads((root / "dev/layout.json").read_bytes())
     assert layout["tools"]
-    assert set(layout["tools"]) == {p.name for p in root.iterdir() if p.is_dir() and p.name != "dev"}
+    tools = {p.name for p in root.iterdir() if p.is_dir() and p.name != "dev"}
+    assert set(layout["tools"]) == tools
     note_cache = {}
     for tool, entries in layout["tools"].items():
         folder = root / tool
@@ -45,9 +46,32 @@ def test_every_tool_has_documented_direct_runnable_folders():
         for entry in entries:
             case = folder / entry["folder"]
             assert (case / "README.md").is_file()
-            assert entry["projects"]
+            assert entry["projects"][0] == "project.json", case
             for name in entry["projects"]:
                 path = case / name
                 data = json.loads(path.read_bytes())
                 assert data["schema_version"] == 1 and isinstance(data["blocks"], list)
                 assert example_note(path, note_cache) is not None, path
+
+
+@pytest.mark.local_examples
+@pytest.mark.parametrize("category", ["demos", "applications"])
+def test_showcase_projects_have_a_primary_entry_and_a_catalog_note(category):
+    root = Path(__file__).resolve().parents[1] / "examples" / category
+    note_cache = {}
+    folders = set()
+    for path in root.rglob("*.json"):
+        if any(part.startswith(".") for part in path.relative_to(root).parts):
+            continue
+        try:
+            data = json.loads(path.read_bytes())
+        except (ValueError, OSError):
+            continue
+        if not isinstance(data, dict) or not {"blocks", "connections"}.issubset(data):
+            continue
+        assert example_note(path, note_cache), path
+        folders.add(path.parent)
+    assert folders
+    for folder in folders:
+        assert (folder / "project.json").is_file(), folder
+        assert (folder / "README.md").is_file(), folder

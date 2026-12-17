@@ -1,6 +1,6 @@
 # Dark surface defect inspection
 
-Open [surface_defect_inspection.json](surface_defect_inspection.json) and choose
+Open [project.json](project.json) and choose
 **Run All**. Eight real VisA photographs show four bright wax surfaces per
 image. The project isolates their interiors, measures local dark contrast,
 and groups connected marks. It also checks that all four surfaces are visible.

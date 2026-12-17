@@ -25,7 +25,7 @@ def test_mesh_episode_keeps_perception_truth_and_native_review_separate(cell):
     registry = builtin_registry()
     register(registry)
     with patch("opencv_simple_bin_picking.sim_dataflow.SimClient", side_effect=AssertionError):
-        with ProjectSession.open(CASE / "review.json", registry) as session:
+        with ProjectSession.open(CASE / "project.json", registry) as session:
             session.apply([dict(op="update", id="review", fields={"parameters": {"cell": cell}})])
             assert session.inspect()["validation"]["valid"]
             session.run()
@@ -86,7 +86,7 @@ def test_template_save_as_preserves_training_and_live_example_stays_disabled(tmp
     registry = builtin_registry()
     register(registry)
     with patch("opencv_simple_bin_picking.sim_dataflow.SimClient", side_effect=AssertionError):
-        with ProjectSession.open(CASE / "project.json", registry) as session:
+        with ProjectSession.open(CASE / "simulation.json", registry) as session:
             original = session.graph.blocks["pick"].parameters.copy()
             session.save(tmp_path / "project.json")
             p = session.graph.blocks["pick"].parameters

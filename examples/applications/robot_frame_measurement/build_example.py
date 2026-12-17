@@ -260,7 +260,7 @@ def main():
             ],
         }
     ]
-    graph.save(HERE / "robot_frame_measurement.json")
+    graph.save(HERE / "project.json")
     (HERE / "toolblocks").mkdir(exist_ok=True)
     measurement.export(HERE / "toolblocks" / "robot_frame_measurement.toolblock.json")
 

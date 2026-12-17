@@ -46,7 +46,7 @@ def build(root, *, enabled=False, review=False):
             )
             session.graph.blocks["review"].preview_output = "graphics"
             session.graph.blocks["final_cloud"].preview_output = "cloud"
-            name = "review.json"
+            name = "project.json"
         else:
             operations = [
                 dict(op="add", type=t, id=i, parameters=p)
@@ -76,7 +76,7 @@ def build(root, *, enabled=False, review=False):
             )
             session.graph.blocks["pick"].preview_output = "motion"
             session.graph.blocks["summary"].preview_output = "image"
-            name = "live-enabled.local.json" if enabled else "project.json"
+            name = "live-enabled.local.json" if enabled else "simulation.json"
         if not session.inspect()["validation"]["valid"]:
             raise RuntimeError("Example failed static validation")
         session.save(root / name)

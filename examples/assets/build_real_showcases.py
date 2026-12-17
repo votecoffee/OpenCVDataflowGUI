@@ -78,7 +78,7 @@ def relative(target, owner):
 def original(name):
     path = FIXTURES / (name + ".json")
     if not path.exists():
-        shutil.copyfile(DEMOS / name / (name + ".json"), path)
+        shutil.copyfile(DEMOS / name / "project.json", path)
     return read(path)
 
 
@@ -282,7 +282,7 @@ def main():
         )
     pcb = ASSETS / "visa-pcb2-0000.png"
     for name in ("demo", "starter_inspection", "regions", "overlay_result_graphics"):
-        owner = DEMOS / name / (name + ".json")
+        owner = DEMOS / name / "project.json"
         data = original(name)
         old = data["blocks"][0]
         data["blocks"][0] = photo_source(old, pcb, owner, "Real VisA PCB photograph")
@@ -317,7 +317,7 @@ def main():
         )
         write(owner, data)
 
-    owner = DEMOS / "object_collections/object_collections.json"
+    owner = DEMOS / "object_collections/project.json"
     data = original("object_collections")
     old = data["blocks"][0]
     data["blocks"][0] = photo_source(
@@ -364,10 +364,10 @@ def main():
     write(owner, data)
 
     for name in ("image_set_workspace", "validation_images"):
-        owner = DEMOS / name / (name + ".json")
+        owner = DEMOS / name / "project.json"
         write(owner, tote_graph(owner, name == "validation_images"))
 
-    owner = DEMOS / "sequence_memory/sequence_memory.json"
+    owner = DEMOS / "sequence_memory/project.json"
     data = original("sequence_memory")
     old = data["blocks"][0]
     clip = ROOT / "examples/opencv tools/recorded_camera_stabilization/assets/fr1-rpy-0384-0443.mkv"
@@ -391,7 +391,7 @@ def main():
     )
     write(owner, data)
 
-    owner = DEMOS / "rgbd_cloud/rgbd_cloud.json"
+    owner = DEMOS / "rgbd_cloud/project.json"
     data = original("rgbd_cloud")
     source = ROOT / "examples/Simple Plugins/3d_locate/dev/real_tless/source/test_primesense/000001"
     camera = read(source / "scene_camera.json")["220"]
@@ -454,7 +454,7 @@ def main():
     # Two material/color applications use real PCB regions; known synthetic color
     # values remain in independent regression fixtures.
     for name in ("lab_color_match", "lab_color_classification"):
-        owner = ROOT / f"examples/applications/{name}/{name}.json"
+        owner = ROOT / f"examples/applications/{name}/project.json"
         saved = FIXTURES / (name + ".json")
         if not saved.exists():
             shutil.copyfile(owner, saved)

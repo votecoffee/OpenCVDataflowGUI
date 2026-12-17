@@ -4,7 +4,7 @@ These offline projects use **SimpleBinPicking · Compare bin captures**. Wire an
 
 | Project | What to inspect |
 | --- | --- |
-| [Recorded fixed-view final pick](recorded_final_pick.json) · [Before and after](assets/recorded_change.png) | In the last pick of the T-LESS mesh simulation, the declared camera pose agrees and all **622 of 622** target pixels show a lower surface. |
+| [Recorded fixed-view final pick](project.json) · [Before and after](assets/recorded_change.png) | In the last pick of the T-LESS mesh simulation, the declared camera pose agrees and all **622 of 622** target pixels show a lower surface. |
 | [Hold on lateral camera movement](hold_on_camera_move.json) · [Camera comparison](assets/lateral_move_comparison.png) | A generated part stays stationary while the camera moves sideways by **90 mm**. Assuming the same view produces a false lower result on **2,535 of 2,535** pixels despite **34,089** shared floor pixels with zero height shift. Checking the after pose reports **unknown** and leaves the lower signal absent. |
 
 Open **overlay** to review the camera result or **graphics** in Flyaround to see the measured 3D returns. For a pose hold, the after cloud is displayed using the declared after transform, with no comparison colors.

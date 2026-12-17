@@ -1,6 +1,6 @@
 # Compose and choose result graphics
 
-Open [overlay_result_graphics.json](overlay_result_graphics.json) and run once
+Open [project.json](project.json) and run once
 in **Debug**. The region outline and contour annotations are drawable objects;
 the contour measurements come from a separate thresholded branch.
 

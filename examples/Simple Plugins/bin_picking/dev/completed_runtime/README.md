@@ -23,7 +23,7 @@ contact tests, collision checks, depth projection or training.
 | [Jaw obstacle](../../inspection/jaw_obstacle.json) | Observed obstacle intersects the configured palm sweep. |
 | [Jaw unknown](../../inspection/jaw_unknown.json) | Missing rays under the palm remain unknown despite accepted part pose. |
 | [Jaw real frame 3](../../inspection/jaw_real3.json) | Real T-LESS first returns and supplied object pose; current pose check rejects. |
-| [Jaw real frame 13](../../inspection/jaw_real13.json) | A second real rejected pose-support case. |
+| [Jaw real frame 13](../../inspection/project.json) | A second real rejected pose-support case. |
 | [Jaw retained mesh](../../inspection/jaw_mesh.json) | Exact retained sample/triangle first-surface diagnostics. |
 | [Jaw graphics off](../../inspection/jaw_graphics_off.json) | Same numeric decisions; no emitted clouds or new fit diagnostics. Review derives its plan view from recorded decisions. |
 

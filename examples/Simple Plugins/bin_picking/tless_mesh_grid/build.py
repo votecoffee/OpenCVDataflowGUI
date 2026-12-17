@@ -13,7 +13,7 @@ def build(root):
     root = Path(root)
     registry = builtin_registry()
     register(registry)
-    with ProjectSession.open(root.parent / "bin_to_grid/project.json", registry) as session:
+    with ProjectSession.open(root.parent / "bin_to_grid/simulation.json", registry) as session:
         session.apply(
             [
                 dict(op="update", id="grid", fields={"parameters": {"part_center_z_m": 0.223}}),
@@ -35,7 +35,7 @@ def build(root):
         )
         if not session.inspect()["validation"]["valid"]:
             raise RuntimeError("Dataset-backed example is invalid")
-        session.save(root / "project.json")
+        session.save(root / "simulation.json")
 
 
 def review(root):
@@ -77,12 +77,12 @@ def review(root):
         session.graph.blocks["review"].preview_output = "motion"
         session.graph.blocks["source_ground_truth_cloud"].preview_output = "cloud"
         assert session.inspect()["validation"]["valid"]
-        session.save(root / "review.json")
+        session.save(root / "project.json")
 
 
 if __name__ == "__main__":
     root = Path(__file__).parent
-    if not (root / "project.json").exists():
+    if not (root / "simulation.json").exists():
         build(root)
-    if not (root / "review.json").exists():
+    if not (root / "project.json").exists():
         review(root)

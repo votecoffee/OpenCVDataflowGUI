@@ -4,7 +4,7 @@ Compare three searches on the same measured WISDOM depth and split labels. All u
 
 | Project | What to look for |
 | --- | --- |
-| [Frame 295](progressive_suction_frame295.json) · [Camera comparison](assets/progressive_suction_frame295.png) | The first pass finds one eligible part. At the first fallback checkpoint, eight more proposals bring in a second. The rechecked search stops at 24 proposals. Both 64-proposal comparisons reach the same two parts and select the same first contact. |
+| [Frame 295](project.json) · [Camera comparison](assets/progressive_suction_frame295.png) | The first pass finds one eligible part. At the first fallback checkpoint, eight more proposals bring in a second. The rechecked search stops at 24 proposals. Both 64-proposal comparisons reach the same two parts and select the same first contact. |
 | [Frame 210](progressive_suction_frame210.json) · [Camera comparison](assets/progressive_suction_frame210.png) | The first pass finds no eligible part. Both fallback modes search all 64 proposals. One part has an eligible contact at the end and the two-part goal remains unmet. |
 
 Use each picker's **overlay** to see ranked contacts and **graphics** for the tool, clearance and measured evidence in Flyaround. Inspect **report → staged_search → fallback_coverage_checks** for each checkpoint's proposal and eligible-part count.

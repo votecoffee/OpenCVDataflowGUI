@@ -1,6 +1,6 @@
 # Compare jaw pose support in two views
 
-Run [Compare jaw pose views](compare_jaw_pose_views.json) in Debug.
+Run [Compare jaw pose views](project.json) in Debug.
 The generated bin contains two stationary boxes. The depth camera shifts by
 10 mm. The primary capture has missing depth across part of the second box.
 

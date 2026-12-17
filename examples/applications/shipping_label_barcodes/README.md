@@ -9,7 +9,7 @@ Install the optional barcode dependency from the repository root.
 .\.venv\Scripts\python.exe -m pip install -e ".[barcodes]"
 ```
 
-1. Open [shipping_label_barcodes.json](shipping_label_barcodes.json) and click
+1. Open [project.json](project.json) and click
    **Run all**. The project reads two Code 128 symbols in each of four photos.
    The filename is the ticket. The result filmstrip shows the decoded text,
    outlines, and pose axes. Double-click a thumbnail to inspect it at a larger
@@ -33,7 +33,7 @@ did not read the MaxiCode in the full-label trials. The isolated-crop project
 demonstrates one successful read.
 
 ```powershell
-.\.venv\Scripts\opencv-dataflow-run.exe "examples/applications/shipping_label_barcodes/shipping_label_barcodes.json" --all-images
+.\.venv\Scripts\opencv-dataflow-run.exe "examples/applications/shipping_label_barcodes/project.json" --all-images
 .\.venv\Scripts\opencv-dataflow-run.exe "examples/applications/shipping_label_barcodes/maxicode_crop.json"
 ```
 

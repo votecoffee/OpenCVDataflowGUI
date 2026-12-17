@@ -10,7 +10,7 @@ simulation.
 
 ## Usage
 
-Open [review.json](review.json) and Run once. **Recorded bin-grid pick** uses
+Open [project.json](project.json) and Run once. **Recorded bin-grid pick** uses
 the native flyaround point-cloud thumbnail. Select **Cell** 1..6. Its **motion**
 output shows phase-colored planned paths and pink measured-joint FK dots;
 **motion_summary**, **before** and **after** are review images. Green/red expected
@@ -23,7 +23,7 @@ points are the full target CAD at its labeled pose. They are not observed depth
 samples or estimated poses. Do not merge that camera frame with the new
 simulator's world frame without an explicit transform.
 
-[project.json](project.json) is the live app graph, disabled by default:
+[simulation.json](simulation.json) is the live app graph, disabled by default:
 GridTasks → Unbatch → serialized SimPickOne → Batch(6) → Summary. Its retained
 surface template is copied with Save As. Opening/validation performs no motion.
 

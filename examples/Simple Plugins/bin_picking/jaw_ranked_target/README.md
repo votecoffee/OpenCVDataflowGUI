@@ -1,6 +1,6 @@
 # Verify removal of a fallback jaw target
 
-Open [Verify jaw fallback](verify_jaw_fallback.json) and run it in Debug.
+Open [Verify jaw fallback](project.json) and run it in Debug.
 The example inspects two parts in a generated first-return depth pair.
 The after capture removes the second-ranked target. The first-ranked part
 stays in place.

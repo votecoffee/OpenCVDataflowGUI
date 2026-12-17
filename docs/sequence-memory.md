@@ -10,13 +10,13 @@ statistics**. It measures selected-channel mean/variance and paired covariance
 using per-pixel observation counts and optional exponential weights. See
 [numerical support, pairing and memory limits](temporal-pixel-statistics.md).
 
-Open [sequence memory](<../examples/demos/sequence_memory/sequence_memory.json>).
+Open [sequence memory](<../examples/demos/sequence_memory/project.json>).
 Run continuously, or press F5 several times. The source initially holds a textured
 patch still and then moves it. The example compares background subtraction,
 Farneback flow, point tracking and a learned reference. No camera or download is needed.
 
 ```powershell
-.\.venv\Scripts\opencv-dataflow-run "examples/demos/sequence_memory/sequence_memory.json" --repeat 8
+.\.venv\Scripts\opencv-dataflow-run "examples/demos/sequence_memory/project.json" --repeat 8
 ```
 
 ## Readiness and events
@@ -378,8 +378,8 @@ bound retention. Encoder prediction assumes constant displacement per count
 in the working image grid. Physical encoder capture, timestamp pairing and
 world-space calibration are separate workflow steps.
 
-Run the [conveyor tracking example](../examples/applications/conveyor_tracking/conveyor_tracking.json)
-with `opencv-dataflow-run examples/applications/conveyor_tracking/conveyor_tracking.json --repeat 15`.
+Run the [conveyor tracking example](../examples/applications/conveyor_tracking/project.json)
+with `opencv-dataflow-run examples/applications/conveyor_tracking/project.json --repeat 15`.
 The synthetic source emits two parts and an encoder value on the same
 ticket. One detection drops out briefly and one part leaves the camera view.
 

@@ -1,6 +1,9 @@
 # SimpleGDRNPP: setup
 
-Open a project below in OpenCVDataflowGUI. The app loads its Simple Plugin automatically.
+Open [project.json](project.json) to configure the retained-reference preview.
+The app loads SimpleGDRNPP automatically. Before clicking **Run once**, choose the
+verified model folder and isolated Python worker under **Setup / Runtime**.
+Follow the [GDRNPP runtime guide](../../../../docs/simple-pose-runtimes.md#gdrnpp).
 
 | Project | Entry point |
 | --- | --- |

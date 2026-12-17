@@ -70,7 +70,8 @@ def test_native_recorded_cloud_replay(case):
     from opencv_dataflow.cloud_viewer import CloudViewer
 
     app = QApplication.instance() or QApplication([])
-    project=ROOT / CASE_FOLDERS.get(case, case) / "review_project.json"
+    filename = "project.json" if case in CASE_FOLDERS else "review_project.json"
+    project = ROOT / CASE_FOLDERS.get(case, case) / filename
     with ProjectSession.open(project) as session:
         assert session.inspect()["validation"]["valid"]
         session.run()

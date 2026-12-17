@@ -332,7 +332,7 @@ def build_project(registry):
             ],
         }
     ]
-    graph.save(HERE / "curved_bead_inspection.json")
+    graph.save(HERE / "project.json")
     (HERE / "toolblocks").mkdir(exist_ok=True)
     tool.export(HERE / "toolblocks" / "curved_bead_inspection.toolblock.json")
 

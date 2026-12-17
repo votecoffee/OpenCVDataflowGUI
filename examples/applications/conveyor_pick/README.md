@@ -1,6 +1,6 @@
 # Conveyor pick selection
 
-Open [conveyor_pick_replay.json](conveyor_pick_replay.json) and choose **Run All**.
+Open [project.json](project.json) and choose **Run All**.
 A trained shape matcher locates photographed housings. **Find and select a
 conveyor pick** rejects candidates that miss the score or angle limits, have a
 neighbor or obstacle in their clearance zone, or extend beyond the image.

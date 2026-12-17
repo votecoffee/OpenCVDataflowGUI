@@ -9,7 +9,7 @@ with a yellow diameter marker.
 | Project | Expected result |
 | --- | --- |
 | [Tilted rim](tilted_rim.json) | Generated 24 mm circle with both types of exclusions. It clears the diameter limits and retains 181 of 206 input points. |
-| [NIST circle](nist_circle.json) | Approximately 159.69772 mm from all 133 simulated coordinate-measurement points. |
+| [NIST circle](project.json) | Approximately 159.69772 mm from all 133 simulated coordinate-measurement points. |
 | [NIST limited arc](nist_limited_arc.json) | Approximately 86.3° observed, below the 90° minimum. Diameter is unavailable. |
 
 For a new part, connect a cloud of selected rim points in millimetres or

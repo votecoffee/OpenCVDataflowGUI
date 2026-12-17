@@ -4,7 +4,7 @@ These projects introduce the editor and runtime with real, openly licensed
 PCB and warehouse photographs, recorded camera frames and measured RGB-D data.
 They run without a camera, controller, optional model download or user plugin.
 See the [sources, licenses and transformations](../assets/showcase/SOURCES.md).
-Start the application, choose **File → Open…**, and open a project below.
+Start the application, choose **File → Open…**, and open the **project.json** in a folder below.
 
 | Order | Demo | What to learn |
 | --- | --- | --- |

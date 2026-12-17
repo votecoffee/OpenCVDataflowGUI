@@ -54,7 +54,7 @@ def test_coffee_histograms_project(tmp_path, monkeypatch):
 
 def test_pcb_outline_project(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    graph = Graph.load(EXAMPLES / "applications/pcb_outline/pcb_outline.json", builtin_registry())
+    graph = Graph.load(EXAMPLES / "applications/pcb_outline/project.json", builtin_registry())
     try:
         for sample in ("0000", "0621"):
             graph.run()

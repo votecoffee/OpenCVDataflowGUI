@@ -27,7 +27,7 @@ with artificial missing depth returns on the part surfaces. The expected
 decision is zero eligible picks. Compare the unknown and rejected evidence
 with the first packed-bin capture.
 
-[Pick only target housings](pick_target_housings.json) demonstrates a mixed
+[Pick only target housings](project.json) demonstrates a mixed
 tote. A supplied label image identifies the target housings. The planner
 finds a contact on a shorter housing while the taller items still contribute
 to collision evidence. The example supplies synthetic upstream labels.

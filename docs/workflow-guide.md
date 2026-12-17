@@ -227,7 +227,7 @@ For larger workspaces, select nodes and use **Workspace > Group selected nodes**
 inspector in the upper-right corner shows the visible region. Click or drag it to
 navigate. Save remembers groups, zoom, and viewport position, including inside ToolBlocks.
 
-Open the [image-set workspace](<../examples/demos/image_set_workspace/image_set_workspace.json>)
+Open the [image-set workspace](<../examples/demos/image_set_workspace/project.json>)
 for a grouped, three-image inspection.
 Press **Run all** to run the complete set and see filename tickets and verdict
 borders in **Results > Image results filmstrip**. The filmstrip overlays enabled
@@ -327,7 +327,7 @@ Pattern matchers also return a configurable **pose**: set local x/y/angular offs
 to locate an inspection origin on the part. **Pose from feature** creates a frame
 from a ranked blob, line, contour or pattern match, and **Offset pose** composes
 another local offset. Connect a pose to **Region relative to pose** to position a
-rectangle, circle or polygon for downstream masked inspections. Try [pose-relative inspection](../examples/applications/pose_inspection/pose_inspection.json); see
+rectangle, circle or polygon for downstream masked inspections. Try [pose-relative inspection](../examples/applications/pose_inspection/project.json); see
 [pose-relative inspection](poses.md) for coordinates and a complete workflow.
 
 **Shape region**, **Region relative to pose** and **Shape mask** have visual
@@ -745,10 +745,10 @@ registration `transform`. Forward/inverse direction and mask sampling use dropdo
 Try [transformed regions](<../examples/custom tools/transformed_regions/transformed_regions.json>) for a 12-block crop → resize →
 rotation pipeline whose inspection region follows each image operation.
 
-Open [regions](<../examples/demos/regions/regions.json>) for a working
+Open [regions](<../examples/demos/regions/project.json>) for a working
 10-block project that inspects each synthetic part separately, computes a polygon
 histogram and blurs only the circular selection. No image download is required.
-Run it headlessly with `opencv-dataflow-run "examples/demos/regions/regions.json" --repeat 3`.
+Run it headlessly with `opencv-dataflow-run "examples/demos/regions/project.json" --repeat 3`.
 
 Selections support filters, segmentation, gradients, image math, histogram and
 contrast tools, corner/ORB detectors, contours/components and template search.
@@ -794,7 +794,7 @@ Use **Contour hull and convexity defects** to measure edge notches and judge the
 Use **Contour profile tolerance** to check a measured outline against an aligned reference.
 [Contour profile example](../examples/applications/contour_profile/README.md)
 
-Try [object collections](<../examples/demos/object_collections/object_collections.json>).
+Try [object collections](<../examples/demos/object_collections/project.json>).
 This 16-block project orders two parts left-to-right, selects the round contour and
 isolates two long vertical lines. See [collection tools and measurement conventions](object-collections.md).
 
@@ -910,7 +910,7 @@ graph.close()
 flow, Lucas-Kanade point tracking and first/latest/mean image references. They report
 readiness and activation counts, suppress primary outputs during warmup, and support
 bounded per-stream state, resets and trained references stored in projects or recipes.
-Try [sequence memory](<../examples/demos/sequence_memory/sequence_memory.json>), then run continuously. See
+Try [sequence memory](<../examples/demos/sequence_memory/project.json>), then run continuously. See
 [sequence memory](sequence-memory.md) for training, masks, ticket provenance and limits.
 
 ## Measurements, stitching and stabilization
@@ -1106,7 +1106,7 @@ The bottom status bar shows running ticket totals, pass/fail counts, pass rate a
 average end-to-end time. Final judgments can attach stable failure codes and explanations.
 Use **Results > Validation image sets…** to grade saved images as must/should pass,
 unknown or must/should fail, optionally matching a preferred failure code. Runs produce
-a score and per-image report without affecting production counts. Try [validation image set](<../examples/demos/validation_images/validation_images.json>); see [production counts and validation](production-validation.md).
+a score and per-image report without affecting production counts. Try [validation image set](<../examples/demos/validation_images/project.json>); see [production counts and validation](production-validation.md).
 
 Open **Results > Block diagnostics** (**Ctrl+Shift+D**) for a bottom dock with
 severity-colored logs. Selecting a block isolates its logs; clearing the selection shows

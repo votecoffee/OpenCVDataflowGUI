@@ -1,6 +1,6 @@
 # Track conveyor parts at the recorded encoder position
 
-Open [conveyor_encoder_replay.json](conveyor_encoder_replay.json) and choose
+Open [project.json](project.json) and choose
 **Run All**. The source reads 15 original synthetic frames with exposure
 timestamps. The encoder has its own clock. Paired triggers establish its
 clock conversion, then **Encoder at capture time** returns an unwrapped count

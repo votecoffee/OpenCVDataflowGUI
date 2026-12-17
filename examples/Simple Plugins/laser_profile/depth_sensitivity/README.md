@@ -7,7 +7,7 @@ range. **Output / chart** shows camera-Z change by original source bin.
 
 | Project | Expected result for a ±0.25 px probe |
 | --- | --- |
-| [Comfortable incidence](comfortable.json) | 360 original points assessed at about 0.13 mm maximum depth change. |
+| [Comfortable incidence](project.json) | 360 original points assessed at about 0.13 mm maximum depth change. |
 | [Shallow incidence](shallow.json) | 360 points exceed the 0.5 mm limit, with about 2.62 mm maximum change. |
 | [Depth boundary](depth_boundary.json) | All 360 original points remain in the cloud. One probe at each point leaves the taught axial range. |
 

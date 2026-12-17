@@ -7,7 +7,7 @@ opens in **Flyaround**. Use **motion_summary** for the candidate decisions and
 
 | Project | Expected result |
 | --- | --- |
-| [Alternate selected](alternate_selected.json) | The first candidate has a blocked pregrasp path. The second passes and is selected for the scripted pick. |
+| [Alternate selected](project.json) | The first candidate has a blocked pregrasp path. The second passes and is selected for the scripted pick. |
 | [No candidate](no_candidate.json) | One path is blocked and one target has no IK solution. The cell holds before any pick motion. |
 | [Unconfirmed reply](unconfirmed.json) | The first planner reply is unavailable. The cell holds and the second candidate stays unchecked. |
 

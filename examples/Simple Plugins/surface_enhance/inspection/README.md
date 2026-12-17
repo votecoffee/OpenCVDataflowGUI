@@ -10,7 +10,7 @@ Open a project below in OpenCVDataflowGUI. The app loads its Simple Plugin autom
 | exposure changed | [exposure_changed.json](exposure_changed.json) |
 | four light ambiguity | [four_light_ambiguity.json](four_light_ambiguity.json) |
 | graphics off | [graphics_off.json](graphics_off.json) |
-| material clean | [material_clean.json](material_clean.json) |
+| material clean | [project.json](project.json) |
 | material contaminated | [material_contaminated.json](material_contaminated.json) |
 | missing | [missing.json](missing.json) |
 

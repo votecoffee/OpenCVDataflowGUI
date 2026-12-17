@@ -273,7 +273,7 @@ def test_portable_example_staging_includes_the_single_bundled_note(tmp_path, mon
     target = tmp_path / "examples"
     module.copy_starter_example(root / "examples", target)
     project, = documented_examples(target)
-    assert project.relative.as_posix() == "demos/starter_inspection/starter_inspection.json"
+    assert project.relative.as_posix() == "demos/starter_inspection/project.json"
     assert example_note(project.path) == example_note(root / "examples" / project.relative)
     assert project.path.read_bytes() == (root / "examples" / project.relative).read_bytes()
     assert (target / "assets/showcase/visa-pcb2-0000.png").is_file()

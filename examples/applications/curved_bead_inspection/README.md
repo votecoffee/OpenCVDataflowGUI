@@ -1,6 +1,6 @@
 # Calibrated curved-bead inspection
 
-Open [curved_bead_inspection.json](curved_bead_inspection.json) and choose
+Open [project.json](project.json) and choose
 **Run All**. The ToolBlock rectifies a perspective view onto a workplane,
 straightens the closed bead path, and measures across it. It groups adjacent
 failures, measures their lengths in millimeters, and marks them on the

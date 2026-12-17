@@ -6,7 +6,7 @@ checks with one or several worker processes.
 
 | Project | Workers | Expected result |
 | --- | ---: | --- |
-| [Complete](complete.json) | 4 | 55,296 metric points from 288 captures. |
+| [Complete](project.json) | 4 | 55,296 metric points from 288 captures. |
 | [Partial](partial.json) | 2 | 2,856 points from 15 of 18 declared captures. Missing pose, missing image, timestamp disagreement and a partial stripe remain visible. |
 
 Review **Cloud / cloud** in Flyaround to see the measured surface. Color

@@ -41,7 +41,7 @@ def sha256(path):
 def copy_starter_example(source, destination):
     """Ship the public PCB project, its source image and its searchable note."""
     for relative in (
-        "demos/starter_inspection/starter_inspection.json",
+        "demos/starter_inspection/project.json",
         "demos/starter_inspection/README.md",
         "assets/showcase/visa-pcb2-0000.png",
     ):
@@ -49,7 +49,7 @@ def copy_starter_example(source, destination):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source / relative, target)
     catalog = Path("demos/PROJECT_NOTES.md")
-    link = "(<starter_inspection/starter_inspection.json>)"
+    link = "(<starter_inspection/project.json>)"
     rows = [line for line in (source / catalog).read_text(encoding="utf-8").splitlines()
             if line.startswith("| [") and link in line]
     if len(rows) != 1:

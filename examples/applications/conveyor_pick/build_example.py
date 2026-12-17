@@ -209,7 +209,7 @@ def main():
     ]
     (HERE / "toolblocks").mkdir(exist_ok=True)
     tool.export(HERE / "toolblocks" / "conveyor_pick.toolblock.json")
-    graph.save(HERE / "conveyor_pick_replay.json")
+    graph.save(HERE / "project.json")
 
 
 if __name__ == "__main__":

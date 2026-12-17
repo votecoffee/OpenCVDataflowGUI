@@ -8,7 +8,7 @@ the offline measurements in this folder.
 
 | Capture | What to look for |
 | --- | --- |
-| [Frame 123](split_touching_frame123.json) · [Comparison](assets/component_split/frame123_comparison.png) | Separating a touching component increases the number of matched parts from two to three. The first suction contact stays fixed and the eligible contact count rises from six to seven. |
+| [Frame 123](project.json) · [Comparison](assets/component_split/frame123_comparison.png) | Separating a touching component increases the number of matched parts from two to three. The first suction contact stays fixed and the eligible contact count rises from six to seven. |
 | [Frame 274](split_touching_frame274.json) · [Comparison](assets/component_split/frame274_comparison.png) | In a six-part pile, two depth components align with publisher parts after splitting. The first suction contact stays fixed and eligible contacts fall from six to three. |
 
 Open **core_mask** on the splitter for the interior regions used to

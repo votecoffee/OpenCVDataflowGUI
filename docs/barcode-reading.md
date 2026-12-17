@@ -21,11 +21,11 @@ See [contracts and rejection cases](qr-structured-append.md).
 python -m pip install -e ".[barcodes]"
 ```
 
-Open the [Data Matrix example](../examples/applications/datamatrix_reading/datamatrix_reading.json), or run it
+Open the [Data Matrix example](../examples/applications/datamatrix_reading/project.json), or run it
 from the repository root with:
 
 ```powershell
-opencv-dataflow-run examples/applications/datamatrix_reading/datamatrix_reading.json
+opencv-dataflow-run examples/applications/datamatrix_reading/project.json
 ```
 
 The example loads a generated Data Matrix, reads its lot code and checks for

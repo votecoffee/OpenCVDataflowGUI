@@ -1,6 +1,6 @@
 # Sequence memory and warmup
 
-Open [sequence_memory.json](sequence_memory.json). The source replays a bundled real
+Open [project.json](project.json). The source replays a bundled real
 TUM camera recording, so no camera or additional download is needed.
 
 1. Run once, then continue stepping. Compare **Running background subtraction**,

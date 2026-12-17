@@ -10,7 +10,7 @@ reports the largest change in the estimated normal.
 | [Balanced lights](balanced.json) | 2,728 assessed pixels and zero exceedances. |
 | [Local light bias](local_bias.json) | All 323 pixels in the perturbation are above the 0.5° limit. Lamp 01 is the limiting light in the marked region. |
 | [Missing light support](missing_light_support.json) | 880 pixels have only three usable lights. The overall decision is unavailable at 67.7% diagnostic coverage. |
-| [Acquired Martine sphere](martine.json) | 3,247 of 3,249 pixels assessed. The 95th-percentile normal change is about 1.80° under the directional approximation. |
+| [Acquired Martine sphere](project.json) | 3,247 of 3,249 pixels assessed. The 95th-percentile normal change is about 1.80° under the directional approximation. |
 
 Green indicates a change within the configured limit. Magenta indicates an
 exceedance, amber indicates fewer than four fitted lights, orange indicates

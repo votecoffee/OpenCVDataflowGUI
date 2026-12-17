@@ -47,7 +47,7 @@ coordinates of that point. **Zoom to collision** centers the current camera.
 | jaw graphics off | [jaw_graphics_off.json](jaw_graphics_off.json) |
 | jaw mesh | [jaw_mesh.json](jaw_mesh.json) |
 | jaw obstacle | [jaw_obstacle.json](jaw_obstacle.json) |
-| jaw real13 | [jaw_real13.json](jaw_real13.json) |
+| jaw real13 | [project.json](project.json) |
 | jaw real3 | [jaw_real3.json](jaw_real3.json) |
 | jaw unknown | [jaw_unknown.json](jaw_unknown.json) |
 | suction good | [suction_good.json](suction_good.json) |

@@ -206,6 +206,6 @@ now match the numeric best accepted pose; `review` identifies it and
 `candidate_table` lists all proposals. Optional `gallery` shows every proposal
 on a separate diagnostic image grid and is off by default. The native popup's
 numbered selector re-renders cached views without inference. The recorded
-`live_review/review_project.json` opens colored clouds and gallery without a
+`live_review/project.json` opens colored clouds and gallery without a
 model. Update the separate worker and light adapter together; reset/restart an
 already loaded worker. Accepted poses/fit gates are unchanged.

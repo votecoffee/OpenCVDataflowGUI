@@ -37,14 +37,16 @@
       {
         "folder": "circle_spacing",
         "projects": [
-          "angle_exceeded.json",          "nist_pair.json",
-          "nist_short_arc.json",          "tilted_rims.json"
+          "project.json",
+          "angle_exceeded.json",
+          "nist_short_arc.json",
+          "tilted_rims.json"
         ]
       },
       {
         "folder": "circle_diameter",
         "projects": [
-          "nist_circle.json",
+          "project.json",
           "nist_limited_arc.json",
           "tilted_rim.json"
         ]
@@ -52,15 +54,15 @@
       {
         "folder": "height_map_raster",
         "projects": [
+          "project.json",
           "ambiguous.json",
-          "complete.json",
-          "tless_coverage.json"
+          "complete.json"
         ]
       },
       {
         "folder": "height_map_volume",
         "projects": [
-          "complete.json",
+          "project.json",
           "missing.json"
         ]
       },
@@ -73,13 +75,13 @@
       {
         "folder": "inspection",
         "projects": [
+          "project.json",
           "flatness.json",
           "good.json",
           "graphics_off.json",
           "line_guard.json",
           "missing.json",
           "raised.json",
-          "real13.json",
           "real24.json"
         ]
       },
@@ -110,8 +112,8 @@
       {
         "folder": "training",
         "projects": [
+          "project.json",
           "missing.json",
-          "real13.json",
           "real24.json"
         ]
       }
@@ -135,17 +137,17 @@
         "folder": "bin_to_grid",
         "projects": [
           "project.json",
-          "review.json"
+          "simulation.json"
         ]
       },
       {
         "folder": "inspection",
         "projects": [
+          "project.json",
           "jaw_clear.json",
           "jaw_graphics_off.json",
           "jaw_mesh.json",
           "jaw_obstacle.json",
-          "jaw_real13.json",
           "jaw_real3.json",
           "jaw_unknown.json",
           "suction_good.json",
@@ -169,24 +171,24 @@
       {
         "folder": "nist_fastener_bin",
         "projects": [
+          "project.json",
           "nuts_compact.json",
           "nuts_standard.json",
-          "screws_compact.json",
-          "screws_standard.json"
+          "screws_compact.json"
         ]
       },
       {
         "folder": "packed_bin",
         "projects": [
+          "project.json",
           "clear_packed_bin.json",
-          "hold_for_another_view.json",
-          "pick_target_housings.json"
+          "hold_for_another_view.json"
         ]
       },
       {
         "folder": "pregrasp_screen",
         "projects": [
-          "alternate_selected.json",
+          "project.json",
           "no_candidate.json",
           "unconfirmed.json"
         ]
@@ -194,7 +196,7 @@
       {
         "folder": "recorded_grid",
         "projects": [
-          "completed_grid.json",
+          "project.json",
           "observation_hold.json"
         ]
       },
@@ -214,7 +216,7 @@
         "folder": "tless_mesh_grid",
         "projects": [
           "project.json",
-          "review.json",
+          "simulation.json",
           "shifted_alternate_grid_review.json",
           "shifted_alternate_project.json",
           "shifted_alternate_review.json",
@@ -233,19 +235,20 @@
       {
         "folder": "training",
         "projects": [
+          "project.json",
           "jaw_clear.json",
           "jaw_clear_trained.json",
           "jaw_real13.json",
           "jaw_real13_trained.json",
           "suction_good.json",
           "suction_good_trained.json",
-          "suction_real13.json",
-          "suction_real13_trained.json"
+          "suction_real13.json"
         ]
       },
       {
         "folder": "wisdom_clutter",
         "projects": [
+          "project.json",
           "allow_other_instances.json",
           "clear_packed_tote.json",
           "hold_occluded_target.json",
@@ -262,7 +265,6 @@
           "staged_search_fallback.json",
           "review_staged_instances.json",
           "review_obstructed_target.json",
-          "depth_derived_frame252.json",
           "depth_derived_frame300.json",
           "depth_derived_frame104.json",
           "split_touching_frame167.json",
@@ -272,104 +274,104 @@
       {
         "folder": "wisdom_holdout",
         "projects": [
-          "split_touching_frame123.json",
+          "project.json",
           "split_touching_frame274.json"
         ]
       },
       {
         "folder": "ranked_alternatives",
         "projects": [
-          "ranked_alternatives_frame231.json",
+          "project.json",
           "ranked_alternatives_frame274.json"
         ]
       },
       {
         "folder": "staged_part_coverage",
         "projects": [
-          "staged_parts_frame123.json",
+          "project.json",
           "staged_parts_frame166.json"
         ]
       },
       {
         "folder": "progressive_suction",
         "projects": [
-          "progressive_suction_frame210.json",
-          "progressive_suction_frame295.json"
+          "project.json",
+          "progressive_suction_frame210.json"
         ]
       },
       {
         "folder": "bin_occupancy",
         "projects": [
-          "occupied_no_pick.json",
+          "project.json",
           "empty_vs_missing_floor.json"
         ]
       },
       {
         "folder": "bin_capture_change",
         "projects": [
-          "recorded_final_pick.json",
+          "project.json",
           "compare_control_views.json"
         ]
       },
       {
         "folder": "targeted_grid_replay",
         "projects": [
-          "unstack_top_parts.json",
+          "project.json",
           "finish_unloading.json"
         ]
       },
       {
         "folder": "planned_pick_footprint",
         "projects": [
-          "wisdom_selected_or_held.json",
+          "project.json",
           "expose_lower_part.json"
         ]
       },
       {
         "folder": "ranked_pick_target",
         "projects": [
-          "wisdom_ranked_targets.json",
+          "project.json",
           "verify_fallback_removal.json"
         ]
       },
       {
         "folder": "jaw_ranked_target",
         "projects": [
-          "verify_jaw_fallback.json"
+          "project.json"
         ]
       },
       {
         "folder": "jaw_pose_diagnostics",
         "projects": [
-          "diagnose_missing_depth.json"
+          "project.json"
         ]
       },
       {
         "folder": "jaw_pose_views",
         "projects": [
-          "compare_jaw_pose_views.json"
+          "project.json"
         ]
       },
       {
         "folder": "bin_view_check",
         "projects": [
-          "recorded_final_pick.json",
+          "project.json",
           "hold_on_camera_move.json"
         ]
       },
       {
         "folder": "compare_moved_view",
         "projects": [
+          "project.json",
           "moved_camera_lower.json",
           "moved_camera_retained.json",
-          "moved_camera_occluded.json",
           "moved_camera_missing.json"
         ]
       },
       {
         "folder": "capture_floor_quadrants",
         "projects": [
-          "shared_floor_spread.json",
+          "project.json",
           "local_floor_shift.json"
         ]
       }
@@ -378,16 +380,16 @@
       {
         "folder": "portable_phase",
         "projects": [
+          "project.json",
           "analytic_change.json",
           "analytic_clean.json",
-          "analytic_missing.json",
-          "sofast_self_review.json"
+          "analytic_missing.json"
         ]
       },
       {
         "folder": "repeatability",
         "projects": [
-          "heldout_good.json",
+          "project.json",
           "local_change.json",
           "missing_coverage.json"
         ]
@@ -395,13 +397,13 @@
       {
         "folder": "inspection",
         "projects": [
+          "project.json",
           "analytic_change.json",
           "analytic_clean.json",
           "analytic_missing.json",
           "connected_change.json",
           "graphics_off.json",
           "missing.json",
-          "sofast_self_review.json",
           "test_mask_restricted.json",
           "whole_period_shift.json"
         ]
@@ -411,14 +413,14 @@
       {
         "folder": "held_out_frame13",
         "projects": [
-          "review_project.json",
+          "project.json",
           "run_project.json"
         ]
       },
       {
         "folder": "wrong_object",
         "projects": [
-          "review_project.json",
+          "project.json",
           "run_project.json"
         ]
       }
@@ -427,30 +429,30 @@
       {
         "folder": "capture_stability",
         "projects": [
+          "project.json",
           "clipped_witness.json",
-          "consistent.json",
           "shifted_target.json"
         ]
       },
       {
         "folder": "projector_response",
         "projects": [
+          "project.json",
           "clipped_ramp.json",
-          "mixed_response.json",
           "uniform.json"
         ]
       },
       {
         "folder": "inspection",
         "projects": [
+          "project.json",
           "analytic_clean.json",
           "analytic_missing.json",
           "connected_missing.json",
           "geometry_rejected.json",
           "graphics_off.json",
           "gray_phase_conflict.json",
-          "missing.json",
-          "warsaw_crown_phase.json"
+          "missing.json"
         ]
       }
     ],
@@ -458,14 +460,14 @@
       {
         "folder": "accepted_parts",
         "projects": [
-          "review_project.json",
+          "project.json",
           "run_project.json"
         ]
       },
       {
         "folder": "live_review",
         "projects": [
-          "review_project.json",
+          "project.json",
           "run_project.json",
           "run_rejected_review.json"
         ]
@@ -473,15 +475,15 @@
       {
         "folder": "rejected_part",
         "projects": [
-          "review_project.json",
+          "project.json",
           "run_project.json"
         ]
       },
       {
         "folder": "setup",
         "projects": [
-          "icp_project.json",
-          "project.json"
+          "project.json",
+          "icp_project.json"
         ]
       }
     ],
@@ -489,16 +491,16 @@
       {
         "folder": "steel_defect_routing",
         "projects": [
-          "color_and_layout.json",
-          "surface_texture.json"
+          "project.json",
+          "color_and_layout.json"
         ]
       },
       {
         "folder": "vegqual",
         "projects": [
+          "project.json",
           "color_and_layout.json",
           "color_and_layout_score_limits.json",
-          "project.json",
           "surface_texture_score_limits.json"
         ]
       }
@@ -507,7 +509,7 @@
       {
         "folder": "depth_sensitivity",
         "projects": [
-          "comfortable.json",
+          "project.json",
           "depth_boundary.json",
           "shallow.json"
         ]
@@ -515,20 +517,21 @@
       {
         "folder": "parallel_replay",
         "projects": [
-          "complete.json",
+          "project.json",
           "partial.json"
         ]
       },
       {
         "folder": "guided_curve",
         "projects": [
-          "full_curve.json",
+          "project.json",
           "gaps_and_echo.json"
         ]
       },
       {
         "folder": "inspection",
         "projects": [
+          "project.json",
           "calibrated_missing.json",
           "calibrated_multiline.json",
           "calibrated_step.json",
@@ -537,19 +540,18 @@
           "graphics_off.json",
           "real_wli1.json",
           "real_wli2.json",
-          "real_wli3.json",
-          "real_wli4.json"
+          "real_wli3.json"
         ]
       },
       {
         "folder": "training",
         "projects": [
+          "project.json",
           "calibrated_step.json",
           "calibrated_step_trained.json",
           "calibrated_unavailable.json",
           "calibrated_unavailable_trained.json",
-          "real_wli1.json",
-          "real_wli1_trained.json"
+          "real_wli1.json"
         ]
       }
     ],
@@ -591,18 +593,18 @@
       {
         "folder": "section_limits",
         "projects": [
+          "project.json",
           "missing.json",
           "narrow.json",
           "nominal.json",
-          "physical.json",
-          "weld.json"
+          "physical.json"
         ]
       },
       {
         "folder": "waypoint_trace",
         "projects": [
-          "loop_routes.json",
-          "weld_section.json"
+          "project.json",
+          "loop_routes.json"
         ]
       },
       {
@@ -615,8 +617,8 @@
       {
         "folder": "calibrated_curve",
         "projects": [
-          "bands-project.json",
-          "project.json"
+          "project.json",
+          "bands-project.json"
         ]
       },
       {
@@ -673,8 +675,8 @@
       {
         "folder": "armbench_tote",
         "projects": [
-          "pick_candidate.json",
-          "project.json"
+          "project.json",
+          "pick_candidate.json"
         ]
       },
       {
@@ -700,14 +702,14 @@
       {
         "folder": "training_holdout",
         "projects": [
-          "check_bright_patch.json",
+          "project.json",
           "check_nominal.json"
         ]
       },
       {
         "folder": "robust_statistics",
         "projects": [
-          "changed.json",
+          "project.json",
           "clean.json"
         ]
       },
@@ -726,8 +728,8 @@
       {
         "folder": "generated_inspection",
         "projects": [
-          "assessment-project.json",
-          "project.json"
+          "project.json",
+          "assessment-project.json"
         ]
       },
       {
@@ -741,39 +743,39 @@
       {
         "folder": "point_sensitivity",
         "projects": [
+          "project.json",
           "balanced.json",
           "local_bias.json",
-          "martine.json",
           "missing_xyz.json"
         ]
       },
       {
         "folder": "light_sensitivity",
         "projects": [
+          "project.json",
           "balanced.json",
           "local_bias.json",
-          "martine.json",
           "missing_light_support.json"
         ]
       },
       {
         "folder": "anchored_relief",
         "projects": [
+          "project.json",
           "complete.json",
-          "detached.json",
-          "martine.json"
+          "detached.json"
         ]
       },
       {
         "folder": "inspection",
         "projects": [
+          "project.json",
           "analytic_clean.json",
           "analytic_contaminated.json",
           "connected_material.json",
           "exposure_changed.json",
           "four_light_ambiguity.json",
           "graphics_off.json",
-          "material_clean.json",
           "material_contaminated.json",
           "missing.json"
         ]
@@ -781,10 +783,10 @@
       {
         "folder": "training",
         "projects": [
+          "project.json",
           "analytic_clean.json",
           "analytic_clean_trained.json",
           "connected_material.json",
-          "connected_material_trained.json",
           "missing.json",
           "missing_trained.json"
         ]

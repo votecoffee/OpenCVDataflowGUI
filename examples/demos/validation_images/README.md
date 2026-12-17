@@ -1,6 +1,6 @@
 # Validate a program against expected results
 
-Open [validation_images.json](validation_images.json). This tour separates an
+Open [project.json](project.json). This tour separates an
 inspection's verdict from the expected behavior assigned to each validation case.
 
 1. Open **Results → Validation image sets…** and select `validation_smoke`.
@@ -25,7 +25,7 @@ loaded photos and one unknown case. Its four scored expectations match this
 small fixed-view replay; this is not a production accuracy estimate.
 
 ```powershell
-python -m opencv_dataflow.validation "examples/demos/validation_images/validation_images.json" --set validation_smoke --report .local/tote-validation.json
+python -m opencv_dataflow.validation "examples/demos/validation_images/project.json" --set validation_smoke --report .local/tote-validation.json
 ```
 
 [Full creator attribution, source hashes and changes](../../assets/showcase/SOURCES.md).

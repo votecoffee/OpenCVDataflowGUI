@@ -125,7 +125,7 @@ separately loaded reference that already uses the same pixel coordinates.
 
 ## Starter inspection
 
-Open [starter inspection](../examples/demos/starter_inspection/starter_inspection.json)
+Open [starter inspection](../examples/demos/starter_inspection/project.json)
 or run `opencv-dataflow --starter`. The project contains no
 device paths or output writers; repeat execution needs no camera and writes no
 files. It is suitable for testing wiring, inspector edits, previews, save/load and
@@ -154,7 +154,7 @@ reference at a known offset. Real matching performance needs representative imag
 ## Headless verification
 
 ```powershell
-.\.venv\Scripts\opencv-dataflow-run examples/demos/starter_inspection/starter_inspection.json --repeat 3
+.\.venv\Scripts\opencv-dataflow-run examples/demos/starter_inspection/project.json --repeat 3
 .\.venv\Scripts\opencv-dataflow-run "examples/opencv tools/template_matching/template_matching.json"
 ```
 

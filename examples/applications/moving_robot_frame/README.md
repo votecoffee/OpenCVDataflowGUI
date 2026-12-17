@@ -1,6 +1,6 @@
 # Measure a moving RGB-D capture in robot coordinates
 
-Open [moving_robot_frame.json](moving_robot_frame.json) and choose **Run All**.
+Open [project.json](project.json) and choose **Run All**.
 **Pose at capture time** adds a known **+5 ms** correction to each depth
 timestamp and interpolates the bracketed flange pose. The existing
 [robot-frame measurement ToolBlock](../robot_frame_measurement/README.md)

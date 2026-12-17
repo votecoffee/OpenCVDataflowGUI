@@ -15,10 +15,10 @@ sample-minus-reference channel differences. CIEDE2000 uses configurable
 lightness, chroma and hue divisors.
 See the [CIEDE2000 reference data and implementation notes](https://hajim.rochester.edu/ece/sites/gsharma/ciede2000/).
 
-Open the [Lab color match example](../examples/applications/lab_color_match/lab_color_match.json), or run:
+Open the [Lab color match example](../examples/applications/lab_color_match/project.json), or run:
 
 ```powershell
-opencv-dataflow-run examples/applications/lab_color_match/lab_color_match.json
+opencv-dataflow-run examples/applications/lab_color_match/project.json
 ```
 
 Both sample regions in the example measure the same synthetic patch and

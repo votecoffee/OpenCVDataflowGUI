@@ -5,7 +5,7 @@ SimpleClassify to assign a defect category for review. The seven taught classes
 are inclusion, dent, oil spot, pit, punching, linear scratch and macular
 discoloration. These examples use real camera images from CR7-DET.
 
-Open [Surface texture](surface_texture.json) or
+Open [Surface texture](project.json) or
 [Color and layout](color_and_layout.json). Run once to advance through the
 42 test images. The result thumbnail shows the crop, ranked class scores and
 confusion. Open **Train image classifier…** to see the retained class filmstrips

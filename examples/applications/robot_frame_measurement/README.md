@@ -1,6 +1,6 @@
 # Measure depth landmarks in the robot base frame
 
-Open [robot_frame_measurement.json](robot_frame_measurement.json) and choose
+Open [project.json](project.json) and choose
 **Run All**. The graph reads three synthetic uint16 depth captures, samples
 three taught pixels, and uses two rigid transforms to express the camera
 measurements in the robot base frame. The flange is held at one recorded pose

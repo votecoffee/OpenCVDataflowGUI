@@ -6,7 +6,7 @@ gate. All input images and numerical captures are generated controls.
 
 | Project | Expected result |
 | --- | --- |
-| [Consistent reference](consistent.json) | 0 changed pixels out of 6,912. Open the scanner's Flyaround view to see the reconstructed plane. |
+| [Consistent reference](project.json) | 0 changed pixels out of 6,912. Open the scanner's Flyaround view to see the reconstructed plane. |
 | [Shifted target](shifted_target.json) | A 9-pixel shift produces 360 changed pixels. The two red strips show where the target edge moved. The scanner waits for a capture. |
 | [Clipped witness](clipped_witness.json) | The amber upper quarter is unusable at the white limit. Coverage drops to 75% and the scanner waits. |
 

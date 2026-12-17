@@ -1,7 +1,7 @@
 # Printed tracking-number verification
 
-Open [label_text_verification.json](label_text_verification.json) and choose
-**Run All**. The ToolBlock decodes Code 128, selects the tracking barcode by
+With the [barcode and Tesseract runtimes](#runtime-and-reuse) available,
+open [project.json](project.json) and choose **Run All**. The ToolBlock decodes Code 128, selects the tracking barcode by
 its `1Z` prefix, and uses its corners to straighten the printed line below it.
 Tesseract reads that line independently. The comparison removes ASCII
 whitespace and checks exact text equality.

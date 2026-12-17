@@ -12,7 +12,7 @@ def build(case):
     output = case / "conveyor_projection_replay.json"
     if output.exists():
         raise FileExistsError("Preserving the existing projection example")
-    with ProjectSession.open(case / "conveyor_encoder_replay.json") as session:
+    with ProjectSession.open(case / "project.json") as session:
         graph = session.graph
         # The independent query arrives three counts after the corresponding exposure.
         query = graph.add(

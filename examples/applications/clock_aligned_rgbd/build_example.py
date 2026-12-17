@@ -63,7 +63,7 @@ def recording(assets):
 
 
 def save_graph(case):
-    with ProjectSession.open(MOVING / "moving_robot_frame.json") as session:
+    with ProjectSession.open(MOVING / "project.json") as session:
         graph = session.graph
         graph.bind_project_dir(case)
         graph.blocks["replay"].parameters["path"] = "assets/recording.json"
@@ -98,12 +98,12 @@ def save_graph(case):
         report = validate_graph(graph)
         if not report["valid"]:
             raise ValueError(report["issues"])
-        graph.save(case / "clock_aligned_robot_frame.json")
+        graph.save(case / "project.json")
 
 
 def build(case):
     assets = case / "assets"
-    if (case / "clock_aligned_robot_frame.json").exists() or assets.exists():
+    if (case / "project.json").exists() or assets.exists():
         raise FileExistsError("Choose a directory without existing clock-alignment assets")
     assets.mkdir(parents=True)
     clock_events(assets)

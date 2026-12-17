@@ -6,7 +6,7 @@ image overlay and width trend.
 | Project | What to check |
 | --- | --- |
 | [Loop routes](loop_routes.json) | Both blocks inspect the same image. The shortest route over the top passes with 100% coverage. The route through the lower waypoints captures the interruption and reports a 15.9 px gap. |
-| [Weld section](weld_section.json) | Four ordered picks select an interior portion of an acquired weld. The saved route measures about 131 px mean width at full coverage using the existing weld settings. |
+| [Weld section](project.json) | Four ordered picks select an interior portion of an acquired weld. The saved route measures about 131 px mean width at full coverage using the existing weld settings. |
 
 To reproduce the longer loop route, open **Configuration → Trace mask…**
 from the lower route block and choose `assets/loop-mask.png`. Pick start

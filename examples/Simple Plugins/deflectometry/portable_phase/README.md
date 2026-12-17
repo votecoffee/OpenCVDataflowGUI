@@ -10,7 +10,7 @@ inspect the exact recorded X/Y frames and the corresponding phase maps.
 | [Analytic clean](analytic_clean.json) | A generated stable test compared to the trained reference. |
 | [Analytic change](analytic_change.json) | A generated local change exceeds the trained phase limit. |
 | [Analytic missing](analytic_missing.json) | Missing observations reduce usable coverage below the trained minimum. |
-| [SOFAST mirror facet](sofast_self_review.json) | Acquired mirror data replayed against itself using uncalibrated camera codes. |
+| [SOFAST mirror facet](project.json) | Acquired mirror data replayed against itself using uncalibrated camera codes. |
 
 Use **Save As** to copy the sealed test `.sdp` and trained `.sdef` together.
 The example does not need the raw-file paths preserved inside the acquisition
