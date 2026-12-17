@@ -1,5 +1,8 @@
 # Completed Simple3DLocate review
 
+Use the [current bundled Results walkthrough](../../README.md#review-a-completed-3d-localization)
+for everyday use. The explicit loader below reproduces the archived dev21 review.
+
 Four saved projects use an explicit checksum-pinned **0.1.0.dev21** plugin.
 Load `plugin.py` first through File → Load Python plugin, then open a project.
 Restart if another locator version is already imported. No environment package

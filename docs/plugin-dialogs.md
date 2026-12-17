@@ -72,6 +72,11 @@ and previews cutoff and area on retained evidence. The desktop replay
 covers observed-empty and unobserved images and verifies exported model
 bytes and source pixels.
 
+The bundled [Simple3DLocate review](<../examples/Simple Plugins/3d_locate/README.md#review-a-completed-3d-localization>)
+keeps original measured clouds along with accepted and rejected fit evidence.
+The desktop replay covers recorded depth samples, capture comparison, and
+the insufficient-observation result from an empty scene.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the
