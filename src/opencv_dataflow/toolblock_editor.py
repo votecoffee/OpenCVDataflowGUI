@@ -98,7 +98,9 @@ class InterfaceDialog(QDialog):
                     )
         # QVariant comparison does not reliably compare Python dataclass values.
         index = next((i for i in range(choices.count()) if choices.itemData(i) == binding), -1)
-        choices.setCurrentIndex(index if index >= 0 else 0)
+        if binding is not None and index == -1:
+            choices.insertItem(0, "Choose a replacement for the missing target", None)
+        choices.setCurrentIndex(max(0, index))
         self.table.setCellWidget(row, 3, choices)
         if direction == "parameters":
             wired = QCheckBox()
@@ -119,6 +121,16 @@ class InterfaceDialog(QDialog):
 
             choices.currentIndexChanged.connect(update_wire_option)
             update_wire_option()
+
+    def focus_terminal(self, direction, name):
+        for row in range(self.table.rowCount()):
+            if (
+                self.table.item(row, 0).data(Qt.ItemDataRole.UserRole) == direction
+                and self.table.item(row, 1).text() == name
+            ):
+                self.table.setCurrentCell(row, 1)
+                self.table.setFocus()
+                return
 
     def remove_selected(self):
         rows = {index.row() for index in self.table.selectedIndexes()}

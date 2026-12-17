@@ -16,8 +16,9 @@ execution, and outputs.
 4. Open **Public terminals**. Rename its input to `image`, and its outputs to
    `overlay`, `mask`, `count`, and `data`. The internal mapping column identifies
    the corresponding child ports. Additional mappings may be added or removed.
-5. Double-click Inspect shapes. Change the child Threshold or Find contours settings
-   and apply them exactly as in the root graph. Select the first two tools and
+5. Select Inspect shapes and choose **Edit internal graph** in the block editor.
+   Change the child Threshold or Find contours settings and apply them exactly
+   as in the root graph. Select the first two tools and
    encapsulate them again as **Preprocess** to create another nesting level.
 6. Run once while inside Preprocess. The root job runs and supplies the input image;
    child records, parent aggregate results, and previews update together.
@@ -28,6 +29,18 @@ execution, and outputs.
    the exported definition into another job to reuse the pattern there.
 
 ![Nested ToolBlock editing](images/toolblock-editor.png)
+
+## Follow the public terminals inside a ToolBlock
+
+Open **Edit internal graph** to see **Public inputs** and **Public outputs**
+alongside the child blocks. **Public settings** appears when the ToolBlock has
+promoted parameters. Dashed lines lead to the child port or setting's block.
+Hover to read the full mapping. Click a row to select its child, or double-click
+to edit the public interface at that row.
+
+The panels follow the saved interface and the child layout. Edits use the
+same terminal validation and undo history as **Public terminals**. Remove
+a public binding before deleting its child or wiring the bound input internally.
 
 ## Promote a child setting
 
@@ -153,7 +166,7 @@ copied. Library entries are session snapshots, not shared live definitions, and
 there is no automatic update propagation. Definitions that expose promoted
 settings use ToolBlock version 2, and those with wired promoted inputs use
 version 3. The loader accepts all three versions.
-Versioned shared libraries, explicit boundary nodes, and an operator job
-manager are future work.
+The nested canvas renders the public boundary from these saved mappings.
+Versioned shared libraries and an operator job manager are future work.
 The loader limits nesting to 16 levels. Cancellation and resource cleanup recurse
 through nested ToolBlocks, subject to the same cooperative-stop limits as other tools.

@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 from .images import preview_rgb
 from .pointclouds import PointCloud, cloud_outputs, render_cloud
 from .port_types import connection_mode
+from .toolblock_boundary import BoundaryLink, BoundaryPanel
 from .toolbox import TOOL_MIME
 from .visual_style import (
     BLOCK_COLORS,
@@ -462,11 +463,7 @@ class Wire(QGraphicsPathItem):
 
         def nearby_blocks(bounds):
             self.routing_bounds = self.routing_bounds.united(bounds)
-            return [
-                item.sceneBoundingRect()
-                for item in scene.items(bounds, Qt.ItemSelectionMode.IntersectsItemBoundingRect)
-                if isinstance(item, Node) and item is not source and item is not target
-            ]
+            return scene.routing_obstacles(bounds, source, target)
 
         self.setPath(route_wire(
             start, end, source.sceneBoundingRect(), target.sceneBoundingRect(), nearby_blocks,
@@ -488,6 +485,7 @@ class Wire(QGraphicsPathItem):
 class CanvasScene(QGraphicsScene):
     selected_block = Signal(object)
     open_block = Signal(object)
+    edit_boundary = Signal(object, str, str)
     edited = Signal()
     layout_changed = Signal()
     viewport_changed = Signal()
@@ -500,6 +498,7 @@ class CanvasScene(QGraphicsScene):
         self.nodes = {}
         self.wires = []
         self.groups = {}
+        self.boundary_panels, self.boundary_links = {}, []
         self._moving_nodes = False
         self._dragging_layout = False
         self._layout_pending = False
@@ -527,8 +526,13 @@ class CanvasScene(QGraphicsScene):
                 item.refresh_tooltip()
             elif isinstance(item, Node):
                 item.refresh_issue_tooltip()
-            if item.toolTip():
-                QToolTip.showText(event.screenPos(), item.toolTip(), event.widget())
+            tooltip = (
+                item.tip_at(item.mapFromScene(position))
+                if isinstance(item, BoundaryPanel)
+                else item.toolTip()
+            )
+            if tooltip:
+                QToolTip.showText(event.screenPos(), tooltip, event.widget())
                 event.accept()
                 return
         super().helpEvent(event)
@@ -539,6 +543,7 @@ class CanvasScene(QGraphicsScene):
         self.drag_path = None
         self.clear()
         self.nodes, self.wires, self.groups = {}, [], {}
+        self.boundary_panels, self.boundary_links = {}, []
         for b in self.graph.blocks.values():
             node = Node(b)
             self.addItem(node)
@@ -560,8 +565,54 @@ class CanvasScene(QGraphicsScene):
             self.addItem(item)
             self.groups[group["id"]] = item
             item.refresh()
+        self.add_boundaries()
         self.expand_workspace()
         self.set_locked(self.locked)
+
+    def add_boundaries(self):
+        owner = self.toolblock_owner
+        if owner is None:
+            return
+        for direction in ("inputs", "outputs", "parameters"):
+            if direction == "parameters" and not owner.parameter_bindings:
+                continue
+            panel = BoundaryPanel(owner, direction, self.nodes)
+            self.addItem(panel)
+            self.boundary_panels[direction] = panel
+            for row, entry in enumerate(panel.entries):
+                if entry.node is not None:
+                    link = BoundaryLink(panel, row, entry)
+                    self.addItem(link)
+                    self.boundary_links.append(link)
+        self.update_boundaries()
+
+    def update_boundaries(self):
+        if not self.boundary_panels:
+            return
+        bounds = QRectF()
+        for rect in self._node_bounds.values():
+            bounds = bounds.united(rect)
+        for group in self.groups.values():
+            bounds = bounds.united(group.sceneBoundingRect())
+        inputs, outputs = self.boundary_panels["inputs"], self.boundary_panels["outputs"]
+        margin = 120
+        inputs.setPos(bounds.left() - inputs.width - margin, bounds.top())
+        outputs.setPos(bounds.right() + margin, bounds.top())
+        settings = self.boundary_panels.get("parameters")
+        if settings is not None:
+            settings.setPos(inputs.x(), inputs.sceneBoundingRect().bottom() + 24)
+        for link in self.boundary_links:
+            link.refresh()
+
+    def routing_obstacles(self, bounds, source, target):
+        return [
+            item.sceneBoundingRect()
+            for item in self.items(bounds, Qt.ItemSelectionMode.IntersectsItemBoundingRect)
+            if isinstance(item, Node) and item is not source and item is not target
+        ]
+
+    def presentation_nodes(self):
+        return (*self.nodes.values(), *self.boundary_panels.values())
 
     def expand_workspace(self):
         bounds = self.itemsBoundingRect().adjusted(-1000, -1000, 1000, 1000)
@@ -575,6 +626,7 @@ class CanvasScene(QGraphicsScene):
         self.update_wires(moved)
         for group in self.groups.values():
             group.refresh()
+        self.update_boundaries()
         self.expand_workspace()
         if self._dragging_layout:
             self._layout_pending = True
@@ -704,6 +756,13 @@ class CanvasScene(QGraphicsScene):
             if start.output == target.output:
                 raise ValueError("Connect an output to an input")
             source, dest = (start, target) if start.output else (target, start)
+            if self.toolblock_owner is not None and any(
+                (binding.block, binding.port) == (dest.node.block.id, dest.port.name)
+                for binding in self.toolblock_owner.input_bindings.values()
+            ):
+                raise ValueError(
+                    "Remove the public input binding before wiring this input internally"
+                )
             self.graph.connect(
                 source.node.block.id, source.port.name, dest.node.block.id, dest.port.name
             )
@@ -718,13 +777,18 @@ class CanvasScene(QGraphicsScene):
         selected = list(self.selectedItems())
         if self.toolblock_owner is not None:
             nodes = {item.block.id for item in selected if isinstance(item, Node)}
-            promoted = [
-                name for name, binding in self.toolblock_owner.parameter_bindings.items()
+            owner = self.toolblock_owner
+            exposed = [
+                name
+                for bindings in (
+                    owner.input_bindings, owner.output_bindings, owner.parameter_bindings,
+                )
+                for name, binding in bindings.items()
                 if binding.block in nodes
             ]
-            if promoted:
-                names = ", ".join(promoted)
-                self.warning.emit(f"Remove the public parameters before deleting ({names})")
+            if exposed:
+                names = ", ".join(dict.fromkeys(exposed))
+                self.warning.emit(f"Remove the public bindings before deleting ({names})")
                 return
         for item in selected:
             if isinstance(item, Wire) and item.connection in self.graph.connections:
@@ -949,9 +1013,10 @@ class CanvasView(QGraphicsView):
             super().mouseReleaseEvent(event)
 
     def fit_graph(self, remember=True):
-        if self.scene().nodes:
+        nodes = self.scene().presentation_nodes()
+        if nodes:
             bounds = QRectF()
-            for node in self.scene().nodes.values():
+            for node in nodes:
                 bounds = bounds.united(node.sceneBoundingRect())
             previous = self._restoring
             self._restoring = True
@@ -1064,7 +1129,7 @@ class Overview(QWidget):
         painter.translate(-self.world.left(), -self.world.top())
         for group in self.view.scene().groups.values():
             painter.fillRect(group.sceneBoundingRect(), QColor("#31445c"))
-        for node in self.view.scene().nodes.values():
+        for node in self.view.scene().presentation_nodes():
             painter.fillRect(node.sceneBoundingRect(), node.border_color)
         painter.setPen(QPen(QColor("#f3c572"), 2 / self.ratio))
         painter.setBrush(QColor(243, 197, 114, 25))

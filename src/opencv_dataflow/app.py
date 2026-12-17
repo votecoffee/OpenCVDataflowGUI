@@ -1998,6 +1998,9 @@ class MainWindow(QMainWindow):
         self.scene.viewport_changed.connect(self.mark_view_dirty)
         self.scene.warning.connect(self.warn)
         self.scene.open_block.connect(self.open_block_editor)
+        self.scene.edit_boundary.connect(
+            self.edit_toolblock_boundary, Qt.ConnectionType.QueuedConnection,
+        )
         self.make_actions()
         self.reset_editor_history()
         self.run_state = QLabel("Idle")
@@ -2413,7 +2416,22 @@ class MainWindow(QMainWindow):
         try:
             block, parent = self.selected_toolblock()
             owner = next((b for _, b in self.graph_stack if b.graph is parent), None)
+            self.show_interface_dialog(block, parent, owner)
+        except ValueError as exc:
+            self.warn(str(exc))
+
+    def edit_toolblock_boundary(self, block, direction, name):
+        if self.runner or not self.graph_stack or self.graph_stack[-1][1] is not block:
+            return
+        parent = self.graph_stack[-1][0]
+        owner = self.graph_stack[-2][1] if len(self.graph_stack) >= 2 else None
+        self.show_interface_dialog(block, parent, owner, focus=(direction, name))
+
+    def show_interface_dialog(self, block, parent, owner, *, focus=None):
+        try:
             dialog = InterfaceDialog(block, parent, self, owner=owner)
+            if focus is not None:
+                dialog.focus_terminal(*focus)
             if dialog.exec() == QDialog.DialogCode.Accepted:
                 selected = self.inspector.block
                 self.scene.rebuild(selected.id if selected else None)
