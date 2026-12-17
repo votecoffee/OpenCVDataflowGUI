@@ -149,11 +149,12 @@
       "exposed_outputs": [
         "codes",
         "count",
-        "overlay"
+        "overlay",
+        "search_report"
       ],
       "thumbnail": true,
       "preview_output": "overlay",
-      "description": "Keep the full-frame results, then read a 4×4 grid with 128 px of context per edge."
+      "description": "Green outlines are whole-frame reads. Amber outlines show tile recoveries. Open search_report for added reads and scan area."
     },
     {
       "id": "filmstrip",

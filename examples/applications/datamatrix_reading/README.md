@@ -5,7 +5,8 @@ choose **Run all**. The same four photos go through the ZXing-C++ **Data Matrix*
 reader at two image sizes and through a follow-up tile search. Select a reader
 in **Results** to compare decoded text, symbol outlines, and pose arrows. The
 filmstrip shows the combined full-resolution reads in the source image and
-keeps the original filenames as tickets.
+keeps the original filenames as tickets. Green outlines mark whole-frame
+reads. Amber marks the reads added by the tile search.
 
 ```powershell
 python -m pip install -e ".[barcodes]"
@@ -36,6 +37,18 @@ suppressed when its outline overlaps a retained outline by at least 0.50 IoU.
 Separate symbols with identical payloads remain readable. Set **Tile rows**
 and **Tile columns** to 1 for one full-frame search. Extra scans increase
 processing time. Tune the grid and margin using representative captures.
+
+On **Recover extra reads with overlapping tiles**, open **search_report** in
+Results to see how many reads each pass kept and how many overlapping reads
+were suppressed. A recovered code record includes the source-pixel tile
+rectangle as `recovery_tile` in `[x, y, width, height]` order. The saved example
+submits 4.32 million pixels for the full frame and another 8.14 million across
+16 windows. Overlapping pixels count each time they are sent to the decoder.
+Tiles entirely outside an active mask or region are skipped. The report
+counts submitted pixels and excludes decoder-internal reads and timing.
+
+The recovered codes also have their own **tile recoveries** result-graphics
+layer for use when composing overlays in a downstream block.
 
 ## Recover a particular symbol
 

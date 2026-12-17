@@ -9,6 +9,7 @@ from .code_readers import CodeReader, barcode_image, code_record
 from .core import Port, Result
 from .parameter_validation import NumericRange
 from .payloads import NO_VALUE
+from .result_graphics import ACCEPTED
 from .selection import contains
 
 FORMATS = (
@@ -71,9 +72,19 @@ def same_symbol(corners, previous):
     return intersection > 0 and intersection >= 0.5 * (total - intersection)
 
 
+def read_layer(code):
+    if "recovery_tile" in code:
+        return "tile recoveries", (0, 190, 255)
+    return "decoded codes", ACCEPTED
+
+
 class ReadZXingBarcode(CodeReader):
     type_id, title = "inspect.read_zxing", "Read barcodes (ZXing)"
-    outputs = (*CodeReader.outputs, Port("errors", "data"))
+    outputs = (*CodeReader.outputs, Port("errors", "data"), Port("search_report", "data"))
+    output_help = {
+        "search_report": "Whole-frame reads, tile additions, suppressed repeats, and input pixels "
+        "submitted to the decoder. Overlapping windows count separately.",
+    }
     defaults = {
         **CodeReader.defaults,
         "format": "DataMatrix",
@@ -113,6 +124,10 @@ class ReadZXingBarcode(CodeReader):
         "tile_margin": "Pixels added on each side of each grid cell, clipped to the image.",
     }
 
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.exposed_outputs.remove("search_report")
+
     def process(self, inputs):
         try:
             import zxingcpp
@@ -120,10 +135,19 @@ class ReadZXingBarcode(CodeReader):
             raise RuntimeError(
                 "ZXing barcode reading needs the barcodes extra (pip install .[barcodes])"
             ) from exc
+        source = inputs["image"]
         search, mask = barcode_image(inputs)
         codes, errors = [], []
+        report = {
+            "whole_frame_reads": 0,
+            "tile_reads": 0,
+            "suppressed_tile_repeats": 0,
+            "whole_frame_pixels": 0,
+            "tile_pixels": 0,
+            "tiles_scanned": 0,
+        }
         if search is None:
-            return self.code_result(inputs["image"], codes, errors=errors)
+            return self.code_result(source, codes, errors=errors, search_report=report)
         p = self.parameters
         options = {
             "formats": getattr(zxingcpp.BarcodeFormat, p["format"]),
@@ -145,9 +169,17 @@ class ReadZXingBarcode(CodeReader):
                     {port.name: NO_VALUE for port in self.outputs},
                     passed=False, message="Barcode search cancelled",
                 )
+            tile = bool(index)
+            if tile and mask is not None and not mask[top:bottom, left:right].any():
+                continue
+            window = np.ascontiguousarray(search[top:bottom, left:right])
+            if tile:
+                report["tiles_scanned"] += 1
+                report["tile_pixels"] += window.size
+            else:
+                report["whole_frame_pixels"] = window.size
             barcodes = zxingcpp.read_barcodes(
-                np.ascontiguousarray(search[top:bottom, left:right]),
-                return_errors=index == 0 and p["report_decode_errors"],
+                window, return_errors=not tile and p["report_decode_errors"],
                 **options,
             )
             for barcode in barcodes:
@@ -175,8 +207,16 @@ class ReadZXingBarcode(CodeReader):
                     errors.append({**record, "error": str(barcode.error)})
                     continue
                 prior = positions[symbology, payload]
-                if index and any(same_symbol(record["corners"], earlier) for earlier in prior):
-                    continue
+                if tile:
+                    if any(same_symbol(record["corners"], earlier) for earlier in prior):
+                        report["suppressed_tile_repeats"] += 1
+                        continue
+                    record["recovery_tile"] = [left, top, right - left, bottom - top]
+                    report["tile_reads"] += 1
+                else:
+                    report["whole_frame_reads"] += 1
                 prior.append(record["corners"])
                 codes.append(record)
-        return self.code_result(inputs["image"], codes, errors=errors)
+        return self.code_result(
+            source, codes, errors=errors, search_report=report, layer_style=read_layer,
+        )

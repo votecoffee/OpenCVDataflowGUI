@@ -13,8 +13,8 @@ from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, frame, image_with_payload
 from .processing import finite, gray_image
 from .qr_detector import DEFAULTS, HELP, RANGES, REFINEMENT, make_detector, validate_qr
+from .result_graphics import ACCEPTED
 from .selection import SELECTION_INPUTS, selection_mask
-
 
 QR_DEFAULTS = {
     **DEFAULTS,
@@ -69,35 +69,43 @@ def code_record(value, symbology, corners):
     return {"text": value, **code_geometry(symbology, corners)}
 
 
-def code_graphics(code, corner_order, *, default_label=""):
+def code_graphics(code, corner_order, *, default_label="", color=ACCEPTED):
     corners = np.asarray(code["corners"], dtype=float)
     top_left, top_right, bottom_right, bottom_left = corners[list(corner_order)]
     origin = np.asarray(code["center"])
     axis_x = (top_right - top_left + bottom_right - bottom_left) / 2
     axis_y = (bottom_left - top_left + bottom_right - top_right) / 2
-    color = (60, 230, 120)
     return (
         graphic_object("polyline", corners, color, closed=True),
         graphic_object("arrow", (origin, origin + 0.35 * axis_x), (40, 40, 240)),
         graphic_object("arrow", (origin, origin + 0.35 * axis_y), (40, 220, 40)),
-        graphic_object("label", (corners.min(axis=0),), color, text=code.get("text", default_label)),
+        graphic_object(
+            "label", (corners.min(axis=0),), color, text=code.get("text", default_label),
+        ),
     )
 
 
-def annotated_codes(block, source, codes, corner_order, layer_name, *, default_label=""):
+def annotated_codes(
+    block, source, codes, corner_order, layer_name, *, default_label="", layer_style=None,
+):
     overlay = overlay_image(source) if block.parameters["draw_overlay"] else None
     if overlay is None and not block.generate_graphics:
         return None, {}
-    objects = tuple(
-        graphic
-        for code in codes
-        for graphic in code_graphics(code, corner_order, default_label=default_label)
-    )
-    if overlay is not None and objects:
+    layers = {}
+    for code in codes:
+        name, color = layer_style(code) if layer_style else (layer_name, ACCEPTED)
+        layers.setdefault(name, []).extend(
+            code_graphics(code, corner_order, default_label=default_label, color=color)
+        )
+    if overlay is not None and layers:
         transform = np.eye(3)
-        for graphic in objects:
-            draw_object(overlay, graphic, transform)
-    drawings = {layer_name: GraphicDrawing(objects)} if block.generate_graphics and objects else {}
+        for objects in layers.values():
+            for graphic in objects:
+                draw_object(overlay, graphic, transform)
+    drawings = (
+        {name: GraphicDrawing(tuple(objects)) for name, objects in layers.items()}
+        if block.generate_graphics else {}
+    )
     return overlay, drawings
 
 
@@ -123,10 +131,10 @@ class CodeReader(Block):
                         codes.append(code_record(value, symbology, corners))
         return self.code_result(inputs["image"], codes)
 
-    def code_result(self, source, codes, **extra):
+    def code_result(self, source, codes, *, layer_style=None, **extra):
         minimum = int(self.parameters["minimum_reads"])
         overlay, drawings = annotated_codes(
-            self, source, codes, self.pose_corner_order, "decoded codes"
+            self, source, codes, self.pose_corner_order, "decoded codes", layer_style=layer_style
         )
         count = len(codes)
         outputs = {
@@ -306,7 +314,9 @@ class DetectQRCode(Block):
                     if overlay is not None else NO_VALUE
                 ),
             },
-            payloads={name: self.input_payloads["image"] for name in ("detections", "count", "overlay")},
+            payloads={
+                name: self.input_payloads["image"] for name in ("detections", "count", "overlay")
+            },
             graphics={"located QR symbols": overlay} if overlay is not None else {},
             drawings=drawings,
             passed=passed,

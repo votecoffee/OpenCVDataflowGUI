@@ -160,11 +160,29 @@ def test_zxing_tiles_keep_separate_symbols_with_the_same_payload():
         centers, [[left + width / 2, 30 + height / 2] for left in x_offsets], atol=1,
     )
 
+    report = result.outputs["search_report"]
+    assert report["whole_frame_reads"] == 2
+    assert report["tile_reads"] == 0
+    assert report["suppressed_tile_repeats"] >= 2
+    assert report["whole_frame_pixels"] == image.size
+    assert report["tiles_scanned"] == 3
+    assert report["tile_pixels"] > image.size
+
+    block.parameters.update(tile_margin=0, draw_overlay=False)
+    block.set_graphics_mode("off")
     mask = np.zeros_like(image)
     mask[:, x_offsets[1]:] = 255
     selected = block.execute({"image": image, "mask": mask})
     assert selected.outputs["count"] == 1
     np.testing.assert_allclose(selected.outputs["codes"][0]["center"], centers[1], atol=1)
+    selected_report = selected.outputs["search_report"]
+    assert 0 < selected_report["tiles_scanned"] < report["tiles_scanned"]
+    assert selected_report["tile_pixels"] < image.size
+    assert not selected.drawings
+
+    empty = block.execute({"image": image, "mask": np.zeros_like(image)})
+    assert empty.outputs["count"] == 0
+    assert empty.outputs["search_report"] == dict.fromkeys(report, 0)
 
 
 def test_zxing_reads_gs1_and_keeps_checksum_errors_out_of_codes():
@@ -255,8 +273,27 @@ def test_photographed_datamatrix_resolution_and_guided_recovery(tmp_path):
             assert hashlib.sha256(photo.read_bytes()).hexdigest() == row["sha256"]
             graph.run()
             full_codes = graph.blocks["full"].last_result.outputs["codes"]
-            tiled_codes = graph.blocks["tiled"].last_result.outputs["codes"]
+            combined = graph.blocks["tiled"].last_result
+            tiled_codes = combined.outputs["codes"]
             assert tiled_codes[:len(full_codes)] == full_codes
+            recovered = tiled_codes[len(full_codes):]
+            stats = combined.outputs["search_report"]
+            assert stats["whole_frame_reads"] == len(full_codes)
+            assert stats["tile_reads"] == len(recovered)
+            assert stats["tiles_scanned"] == 16
+            assert stats["tile_pixels"] == 8_135_424
+            assert stats["whole_frame_pixels"] == 4_320_000
+            assert combined.payloads["search_report"]["ticket"]["value"] == name
+            assert all("recovery_tile" in item for item in recovered)
+            assert all("recovery_tile" not in item for item in full_codes)
+            assert ("tile recoveries" in combined.drawings) == bool(recovered)
+            if recovered:
+                outlines = [
+                    graphic for graphic in combined.drawings["tile recoveries"].objects
+                    if graphic.kind == "polyline"
+                ]
+                assert len(outlines) == len(recovered)
+                assert all(graphic.color == (0, 190, 255) for graphic in outlines)
             for key, scale in [("full", 1), ("reduced", 7 / 12), ("tiled", 1)]:
                 tool = graph.blocks[key]
                 assert tool.state == "pass", tool.error

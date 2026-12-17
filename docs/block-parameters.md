@@ -12749,7 +12749,10 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `binarizer` | `"LocalAverage"` | `LocalAverage`, `GlobalHistogram`, `FixedThreshold`, `BoolCast` |
 | `is_pure` | `false` | Use only for an aligned image containing one isolated barcode. |
 | `ean_add_on` | `"Ignore"` | `Ignore`, `Read`, `Require` Control reading EAN/UPC supplementary codes. |
-| `report_decode_errors` | `false` | Emit invalid detections on the errors port. |
+| `report_decode_errors` | `false` | Emit invalid detections from the whole-frame pass. |
+| `tile_rows` | `1` | Value must be a whole number between 1 and 8. Additional search grid rows. One row and one column search only once. |
+| `tile_columns` | `1` | Value must be a whole number between 1 and 8. Additional search grid columns. Whole-frame reads are retained first. |
+| `tile_margin` | `64` | Value must be a whole number between 0 and 512. Pixels added on each side of each grid cell, clipped to the image. |
 
 ## Refine corners to subpixel (`inspect.refine_corners`)
 
