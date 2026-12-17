@@ -17,7 +17,7 @@ is needed in the current app.
 | [SimpleClassify](image_classification/README.md) | `steel_defect_routing`, `vegqual` |
 | [SimpleLaserProfile](laser_profile/README.md) | `inspection`, `training` |
 | [SimplePaint](paint/README.md) | `flat_raster`, `inclined_crosshatch` |
-| [SimplePalletizer](palletizer/README.md) | `alternating`, `removal` |
+| [SimplePalletizer](palletizer/README.md) | `alternating`, `occupancy_comparison`, `removal` |
 | [SimplePathWidth](path_width/README.md) | `calibrated_bead`, `calibrated_curve`, `fixture_capture`, `generated_bead`, `weld_bead` |
 | [SimplePatternMatch](pattern_matching/README.md) | `asymmetric_brackets`, `layered_part_views`, `pcb_component_inspection`, `visa_pcb2` |
 | [SimpleSegmentation](pixel_segmentation/README.md) | `armbench_tote`, `brick_mortar`, `cup_rim`, `pcb_laminate` |

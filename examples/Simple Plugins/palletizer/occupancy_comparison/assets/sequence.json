@@ -1,0 +1,18 @@
+{
+  "format": "opencv_dataflow_cloud_recording_v1",
+  "clock": "generated example",
+  "scans": [
+    {
+      "path": "before.ply",
+      "timestamp_ns": 0,
+      "frame": "pallet_demo",
+      "units": "m"
+    },
+    {
+      "path": "after.ply",
+      "timestamp_ns": 1000000000,
+      "frame": "pallet_demo",
+      "units": "m"
+    }
+  ]
+}

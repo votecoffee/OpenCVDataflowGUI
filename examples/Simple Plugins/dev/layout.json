@@ -575,6 +575,12 @@
         ]
       },
       {
+        "folder": "occupancy_comparison",
+        "projects": [
+          "project.json"
+        ]
+      },
+      {
         "folder": "removal",
         "projects": [
           "project.json"

@@ -87,6 +87,12 @@ checks a saved plan receipt and the original recipe against the completed
 nominal layout. Its offline replay verifies checked and partial-plan
 geometry, flow availability, and byte-exact evidence export.
 
+The bundled [SimplePalletizer review](<../examples/Simple Plugins/palletizer/occupancy_comparison/README.md>)
+compares two completed observations of the same taught pallet. The desktop
+replay verifies conclusive gains and losses, missing returns, a declared
+block, rejection of changed coverage limits, and export of both run IDs and
+the selected slot's annotated cloud.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the

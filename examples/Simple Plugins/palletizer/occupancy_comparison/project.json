@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "run_profile": "debug",
+  "blocks": [
+    {
+      "id": "note",
+      "type": "layout.comment",
+      "name": "Compare two pallet observations",
+      "description": "Original synthetic point clouds by OpenCVDataflowGUI contributors (MIT). Run once and pin the baseline in SimplePalletizer Results. Run once again, capture latest, then compare slot evidence.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "scans",
+      "type": "input.cloud_recording",
+      "name": "Before and after surfaces",
+      "parameters": {
+        "path": "assets/sequence.json",
+        "repeat": "stop"
+      },
+      "position": [
+        0,
+        30
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": "cloud"
+    },
+    {
+      "id": "palletizer",
+      "type": "3d.simple_palletizer",
+      "name": "Review pallet occupancy",
+      "parameters": {
+        "recipe": {
+          "deck_m": [
+            1.07,
+            0.26
+          ],
+          "carton_m": [
+            0.2,
+            0.2,
+            0.15
+          ],
+          "margin_m": [
+            0.01,
+            0.01
+          ],
+          "gap_m": [
+            0.01,
+            0.01
+          ],
+          "layer_turns_deg": [
+            0
+          ],
+          "approach_m": 0.12,
+          "frame": "pallet_demo",
+          "frame_from_pallet": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        "operation": "palletize",
+        "unlisted_state": "unknown",
+        "slot_states": {
+          "L01-R01-C05": "blocked"
+        },
+        "observe_scene": true,
+        "render_layout": true
+      },
+      "position": [
+        340,
+        30
+      ],
+      "exposed_inputs": [
+        "scene"
+      ],
+      "exposed_outputs": [
+        "report",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": "layout"
+    }
+  ],
+  "connections": [
+    {
+      "source": "scans",
+      "output": "cloud",
+      "target": "palletizer",
+      "input": "scene"
+    }
+  ]
+}

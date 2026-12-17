@@ -1,6 +1,7 @@
 # SimplePalletizer examples
 
 - [Alternating layers](alternating/README.md)
+- [Compare observed occupancy](occupancy_comparison/README.md)
 - [Rotated pallet removal](removal/README.md)
 
-Both projects use generated inputs and run offline.
+All projects use generated inputs and run offline.
