@@ -58,3 +58,22 @@ incorrect ones. Compare each prediction against the
 [publisher's labels](ground_truth.json) when evaluating thresholds.
 Both projects reuse the original models, frames and
 [CC BY 4.0 dataset attribution](SOURCES.md).
+
+## Compare completed frames
+
+Run in **Debug** and open **Review completed classification…** from the
+block's Results tab. The title identifies the frozen input ticket. Run once
+again and click **Capture latest completed run**. In **Captures**, select a
+reference and compare changes in class scores, the winning gap and confusion.
+The ticket and input hash identify each retained crop.
+
+Open **Score limits** to try a minimum winner score and maximum confusion
+against the retained captures. These preview settings leave the applied
+inspection unchanged. The limits export includes the full input ticket for
+each crop. **Export frozen review…** saves the exact consumed image, executed
+recipe bytes, and score evidence for the selected capture.
+
+The current bundled classifier and both recipe profiles have automated
+offscreen checks for this workflow, including Save As and replay. Lean
+executions omit new completed-review captures. Earlier frozen captures stay
+available in the popup.

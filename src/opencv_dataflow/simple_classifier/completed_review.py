@@ -197,6 +197,10 @@ class CompletedClassificationCapture:
         return target
 
 
+def consumed_ticket(report):
+    return report["provenance"]["inputs"].get("image", {}).get("ticket")
+
+
 def capture_completed(record, bundle):
     from opencv_dataflow.images import image_format, opencv_image
 

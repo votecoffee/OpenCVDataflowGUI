@@ -44,6 +44,11 @@ as for configuration dialogs. A later retry can open a new popup. The assistant
 block schema reports `capabilities.plugin_review_dialog` without opening a factory.
 Trusted plugins remain responsible for honoring the read-only review contract.
 
+The bundled [SimpleClassify review](<../examples/Simple Plugins/image_classification/vegqual/README.md#compare-completed-frames>)
+demonstrates selecting a frozen ticket, comparing captured class scores and
+previewing thresholds. Its offscreen checks cover both classifier profiles
+through the actual Results action, including saved model assets and exports.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the

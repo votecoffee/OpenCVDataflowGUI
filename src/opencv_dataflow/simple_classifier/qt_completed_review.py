@@ -3,9 +3,6 @@
 import uuid
 from pathlib import Path
 
-from opencv_dataflow.canvas import pixmap
-from opencv_dataflow.filmstrip_viewer import FilmstripImageView
-from opencv_dataflow.images import ImageArray
 from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -22,15 +19,26 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from opencv_dataflow.canvas import pixmap
+from opencv_dataflow.filmstrip_viewer import FilmstripImageView
+from opencv_dataflow.images import ImageArray
+
 from .capture_comparison import CaptureComparison
+from .completed_review import consumed_ticket
 from .graphics import draw_score_limits
+
+_TITLE = "Completed classification review"
+
+
+def _ticket_text(ticket):
+    return str(ticket["value"]) if ticket is not None else "—"
 
 
 class CompletedClassificationReviewDialog(QDialog):
     def __init__(self, parent, context, capture):
         super().__init__(parent)
         self.resize(1240, 900)
-        self.setWindowTitle("Completed classification review")
+        self.setWindowTitle(_TITLE)
         self.snapshot = None
         self.comparison = CaptureComparison()
         self._capture = capture
@@ -130,6 +138,7 @@ class CompletedClassificationReviewDialog(QDialog):
         self.capture_table = self._review_table(
             [
                 "Completion",
+                "Ticket",
                 "Input SHA-256",
                 "Winner",
                 "Score (%)",
@@ -186,7 +195,7 @@ class CompletedClassificationReviewDialog(QDialog):
         self.limit_summary.setWordWrap(True)
         layout.addWidget(self.limit_summary)
         self.limit_table = self._review_table(
-            ["Completion", "Winner", "Score (%)", "Confusion (%)", "Outcome", "Reason"]
+            ["Completion", "Ticket", "Winner", "Score (%)", "Confusion (%)", "Outcome", "Reason"]
         )
         self.limit_table.setMaximumHeight(210)
         self.limit_table.currentCellChanged.connect(self._select_limit_capture)
@@ -215,7 +224,8 @@ class CompletedClassificationReviewDialog(QDialog):
             self.limit_table.setRowCount(len(rows))
             for index, row in enumerate(rows):
                 self._fill_row(self.limit_table, index, (
-                    row["execution_count"], row["winner"], f"{row['score']:.8g}",
+                    row["execution_count"], _ticket_text(row["ticket"]), row["winner"],
+                    f"{row['score']:.8g}",
                     f"{row['confusion']:.8g}", outcomes[row["meets_limits"]],
                     ", ".join(row["reasons"]) or "—",
                 ))
@@ -290,6 +300,7 @@ class CompletedClassificationReviewDialog(QDialog):
                     index,
                     (
                         report["provenance"]["execution_count"],
+                        _ticket_text(consumed_ticket(report)),
                         report["source_image"]["sha256"][:16],
                         prediction["label"],
                         f"{prediction['score']:.4f}",
@@ -327,9 +338,13 @@ class CompletedClassificationReviewDialog(QDialog):
         prediction = report["prediction"]
         p = report["provenance"]
         comparison = self.comparison.comparison(row)
+        ticket = consumed_ticket(report)
+        ticket_label = f"Ticket {_ticket_text(ticket)}" if ticket is not None else ""
+        self.setWindowTitle(f"{_TITLE} · {ticket_label}" if ticket_label else _TITLE)
+        ticket_detail = f"{ticket_label} · " if ticket_label else ""
         self.identity.setText(
             f"{p['block_id']} · completion {p['execution_count']} · "
-            f"input {report['source_image']['sha256'][:16]} · "
+            f"{ticket_detail}input {report['source_image']['sha256'][:16]} · "
             f"{snapshot.source_pixels.shape[1]}×{snapshot.source_pixels.shape[0]} "
             f"{snapshot.source_format} · profile {report['profile'] or 'unavailable'}"
         )

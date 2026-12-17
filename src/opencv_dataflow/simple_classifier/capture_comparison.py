@@ -5,7 +5,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 
-from .completed_review import CompletedClassificationCapture
+from .completed_review import CompletedClassificationCapture, consumed_ticket
 from .score_limits import score_limit_reasons
 
 
@@ -116,6 +116,7 @@ class CaptureComparison:
             rows.append({
                 "execution_binding": entry.capture.record.identifier,
                 "execution_count": report["provenance"]["execution_count"],
+                "ticket": deepcopy(consumed_ticket(report)),
                 "source_sha256": report["source_image"]["sha256"],
                 "asset_sha256": dict(report["asset_sha256"]),
                 "winner": prediction["label"],
