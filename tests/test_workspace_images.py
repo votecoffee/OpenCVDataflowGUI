@@ -18,7 +18,7 @@ from PySide6.QtWidgets import QFileDialog, QPushButton, QSplitter
 from opencv_dataflow.app import MainWindow
 from opencv_dataflow.blocks import ImageFile, builtin_registry, demo_graph
 from opencv_dataflow.canvas import CanvasScene, CanvasView
-from opencv_dataflow.core import Graph
+from opencv_dataflow.core import Block, Graph, Port, Result
 from opencv_dataflow.filmstrip import Filmstrip
 from opencv_dataflow.filmstrip_viewer import FilmstripViewer
 from opencv_dataflow.queued_execution import QueuedExecution
@@ -648,6 +648,40 @@ def test_filmstrip_override_works_for_nonfile_sources_with_lean_capture():
     assert block.state == "pass"
     assert unticketed.filmstrip.snapshot() == []
     unticketed.close()
+
+
+@pytest.mark.parametrize("event_data", ({}, {"filmstrip_priority": "invalid"}))
+def test_filmstrip_accepts_plugin_preview_without_integer_priority(event_data):
+    class PluginPreview(Block):
+        filmstrip_output = "image"
+        inputs = outputs = (Port("image", "image"),)
+
+        def process(self, inputs):
+            return Result({"image": np.full_like(inputs["image"], 30)}, event_data=event_data)
+
+    graph = Graph()
+    registry = builtin_registry()
+    graph.filmstrip_enabled = True
+    source = graph.add(registry.create("input.demo"))
+    plugin = graph.add(PluginPreview(block_id="z"))
+    graph.connect(source.id, "image", plugin.id, "image")
+    try:
+        graph.run()
+        row, = graph.filmstrip.snapshot()
+        assert plugin.state == "pass"
+        thumbnail = cv2.imdecode(np.frombuffer(row["thumbnail"], np.uint8), cv2.IMREAD_COLOR)
+        assert np.all(thumbnail == 30)
+
+        explicit = graph.add(registry.create("output.filmstrip_image", block_id="a"))
+        graph.connect(source.id, "image", explicit.id, "image")
+        graph.run()
+        row = graph.filmstrip.snapshot()[-1]
+        actual = cv2.imdecode(np.frombuffer(row["thumbnail"], np.uint8), cv2.IMREAD_COLOR)
+        assert plugin.state == explicit.state == "pass"
+        assert not np.array_equal(actual, thumbnail)
+        assert row["override"].rank == (0, explicit.id)
+    finally:
+        graph.close()
 
 
 def test_filmstrip_captures_multipage_tiff_images(app, tmp_path):

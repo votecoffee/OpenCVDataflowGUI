@@ -105,7 +105,10 @@ class FilmstripCapture:
         if ticket is None:
             return
         key = ticket_key(ticket)
-        priority = packet.payload["outcome"]["data"]["filmstrip_priority"]
+        # Automatic plugin previews yield to an explicit Set filmstrip image block.
+        priority = packet.payload.get("outcome", {}).get("data", {}).get("filmstrip_priority")
+        if type(priority) is not int:
+            priority = -1
         rank = (priority, getattr(block, "_event_path", block.id))
         try:
             override = _encode_override(ticket, rank, packet.value, self.max_bytes)

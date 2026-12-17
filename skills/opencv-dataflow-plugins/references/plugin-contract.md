@@ -78,6 +78,11 @@ into primary numerical image outputs. Skip optional graphics when
 `self.generate_graphics` is false. A crop/resize/warp needs an explicit spatial
 mapping; copying old payloads after moving pixels is incorrect.
 
+Set `filmstrip_output` to an image output name to provide a preview for its
+ticket. The host gives that preview fallback priority when
+`Result.event_data["filmstrip_priority"]` is absent or is not an integer.
+An explicit **Set filmstrip image** block wins over fallback previews.
+
 ## State, files and execution options
 
 `preview_safe=True` allows isolated last-input previews: opt in only for a tool

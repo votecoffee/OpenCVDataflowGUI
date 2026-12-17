@@ -61,6 +61,11 @@ copies retained worker evidence for accepted and rejected poses. The native
 dialog browses original verification samples and exports the captured model,
 source arrays and graphics after the inference worker has stopped.
 
+The bundled [SimpleFoundationPose review](<../examples/Simple Plugins/foundation_pose/README.md#review-a-completed-score-cohort>)
+keeps the full ranked score cohort, paired RGB-D inputs and original
+depth-fit evidence for rejected hypotheses. The desktop replay exercises
+the native view with both saved assisted captures.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the
