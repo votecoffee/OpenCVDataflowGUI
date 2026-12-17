@@ -6,7 +6,7 @@ project JSON files directly; testing and development material is in `dev`.
 
 | Example folder | Start here |
 | --- | --- |
-| [inspection](<inspection/README.md>) | [analytic_clean.json](<inspection/analytic_clean.json>) |
+| [inspection](<inspection/README.md>) | [project.json](<inspection/project.json>) · Real SOFAST sequence-order and coverage replay |
 | [portable_phase](<portable_phase/README.md>) | [sofast_self_review.json](<portable_phase/project.json>) |
 | [repeatability](<repeatability/README.md>) | [project.json](<repeatability/project.json>) |
 

@@ -109,6 +109,11 @@ review isolates checked phases or the rejected request, shows the partial TCP
 endpoint, and withholds the gas and arc chart when the receipt lacks a complete
 schedule.
 
+The bundled [SOFAST mirror-facet replay](<../examples/Simple Plugins/deflectometry/inspection/README.md#compare-completed-sofast-captures>)
+uses a real capture with controlled phase-order and mask changes. The
+review compares the frozen X/Y phase maps on common pixels and separately
+records lost coverage.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the

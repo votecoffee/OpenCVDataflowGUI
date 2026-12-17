@@ -1,20 +1,76 @@
 {
   "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Recorded SOFAST deflectometry on a mirror facet",
+    "purpose": "Compare the original capture, a controlled X-frame order error, and a restricted test mask while preserving the same trained reference."
+  },
   "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "SOFAST mirror facet and replay controls",
+      "description": "SOFAST Landscape NSTTF mirror facet, OpenCSP Team, Sandia National Laboratories. CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/. The replay uses the measured camera codes, then changes the association of the X frames or restricts the usable test mask. See SOURCES-SOFAST.md.",
+      "parameters": {},
+      "position": [
+        0,
+        -285
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.simple_deflect_pair",
+      "name": "Replay reflected-pattern captures",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/sofast_recorded.json",
+          "assets/sofast_x_phase_order.json",
+          "assets/sofast_limited_support.json"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "capture"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
     {
       "id": "deflect",
       "type": "image.simple_deflectometry",
-      "name": "SimpleDeflectometry",
-      "description": "Exact completed reference/inspection pattern evidence. Wrapped phase only; no measured shape.",
+      "name": "Measure wrapped phase and coverage",
       "parameters": {
         "recipe_path": "assets/f6aa1ae3a22ae8a59ab342d4aee195f08b2496f29a13808d91f958cccfa4784f.sdef",
         "sha256": "f6aa1ae3a22ae8a59ab342d4aee195f08b2496f29a13808d91f958cccfa4784f",
-        "source": "capture manifest",
-        "capture_manifest": "assets/29796e376b09c892f887982da0b4cc6fbc07839c0483357a71c01cd5cbdc22cf.json",
+        "source": "connected capture",
+        "capture_manifest": "",
+        "capture_archive_path": "",
+        "capture_archive_sha256": "",
         "render_graphics": true
       },
       "position": [
-        450,
+        400,
         0
       ],
       "node_size": "large",
@@ -22,18 +78,76 @@
         "capture"
       ],
       "exposed_outputs": [
-        "image",
-        "maps",
         "report",
         "coverage",
         "count",
         "changed_pixels",
-        "overlay",
-        "overview"
+        "maps",
+        "overlay"
       ],
       "thumbnail": true,
       "preview_output": "overlay"
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Record phase inspection judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        805,
+        -100
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show phase result in filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        805,
+        235
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
     }
   ],
-  "connections": []
+  "connections": [
+    {
+      "source": "source",
+      "output": "capture",
+      "target": "deflect",
+      "input": "capture"
+    },
+    {
+      "source": "deflect",
+      "output": "report",
+      "target": "judgment",
+      "input": "value"
+    },
+    {
+      "source": "deflect",
+      "output": "overlay",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
 }

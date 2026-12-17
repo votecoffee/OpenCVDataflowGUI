@@ -67,6 +67,10 @@ The [wheelset laser review](<../examples/Simple Plugins/laser_profile/wheelset_c
 compares four real WLI-Set photographs with publisher centerline masks. Open
 polyline rasterization keeps fitting gaps visible, and the edge-map comparison
 reports agreement and coverage separately.
+The [SOFAST mirror-facet replay](<../examples/Simple Plugins/deflectometry/inspection/README.md>)
+uses the original camera arrays for the baseline, a controlled X-frame
+order error and a restricted test mask. Completed review distinguishes the
+quarter-period X shift from lost coverage without measuring physical shape.
 Keep source/creator/license/hash/change records and on-canvas attribution.
 Use controlled synthetic inputs for focused tool examples and exact regression
 fixtures. Image-dependent robot or conveyor claims need the corresponding
