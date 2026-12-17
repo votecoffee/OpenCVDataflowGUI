@@ -4,6 +4,11 @@ Inspect exact completed source pixels, pinned model/region assets, source masks,
 inspected coverage, retained forest votes and reported component statistics from
 **Results → Review completed segmentation…**. Annotation/training stays independent.
 
+The current DataflowGUI bundle has its own
+[Results walkthrough](../../README.md#review-a-completed-segmentation).
+The explicit loader and pinned dev2 verification below reproduce this
+archived example set.
+
 ## Run
 
 1. Use a host with paired completed snapshots and the independent plugin Results

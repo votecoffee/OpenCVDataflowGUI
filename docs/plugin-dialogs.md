@@ -66,6 +66,12 @@ keeps the full ranked score cohort, paired RGB-D inputs and original
 depth-fit evidence for rejected hypotheses. The desktop replay exercises
 the native view with both saved assisted captures.
 
+The bundled [SimpleSegmentation review](<../examples/Simple Plugins/pixel_segmentation/README.md#review-a-completed-segmentation>)
+compares frozen source coverage and foreground, preserves vote availability,
+and previews cutoff and area on retained evidence. The desktop replay
+covers observed-empty and unobserved images and verifies exported model
+bytes and source pixels.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the
