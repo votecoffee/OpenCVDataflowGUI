@@ -93,6 +93,11 @@ replay verifies conclusive gains and losses, missing returns, a declared
 block, rejection of changed coverage limits, and export of both run IDs and
 the selected slot's annotated cloud.
 
+The bundled [SimpleReferenceInspect review](<../examples/Simple Plugins/reference_inspect/tote_visibility/README.md>)
+uses real ARMBench captures to show a clear tote, a loaded tote and missing
+observations. It compares common inspected pixels, previews limits on retained
+deviations, and withholds the change map when the coverage gate blocks evaluation.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the

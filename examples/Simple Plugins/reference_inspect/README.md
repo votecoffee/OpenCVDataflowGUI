@@ -10,6 +10,7 @@ project JSON files directly; testing and development material is in `dev`.
 | [fixture_capture](<fixture_capture/README.md>) | [project.json](<fixture_capture/project.json>) |
 | [generated_inspection](<generated_inspection/README.md>) | [project.json](<generated_inspection/project.json>) |
 | [robust_statistics](<robust_statistics/README.md>) | [project.json](<robust_statistics/project.json>) · [clean.json](<robust_statistics/clean.json>) |
+| [tote_visibility](<tote_visibility/README.md>) | [project.json](<tote_visibility/project.json>) |
 | [training_holdout](<training_holdout/README.md>) | [project.json](<training_holdout/project.json>) |
 | [visa_pcb2](<visa_pcb2/README.md>) | [project.json](<visa_pcb2/project.json>) |
 

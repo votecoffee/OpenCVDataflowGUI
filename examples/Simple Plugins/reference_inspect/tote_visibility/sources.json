@@ -1,0 +1,27 @@
+{
+  "attribution": "Photographs by Amazon.com, Inc., ARMBench Sparrow Object Segmentation, CC BY 4.0.",
+  "photos": [
+    {
+      "path": "../armbench_tote/assets/EZ5895NGB8.jpg",
+      "sha256": "7e5348d1a7aa3cccfb67154e457746e24c64d20f9e945103d5caeb983148bafc"
+    },
+    {
+      "path": "../armbench_tote/assets/P2S0835EOA.jpg",
+      "sha256": "7609e883131b428fcdff0b196ccfea4da0bb2476d05696b468a673b1397d40c6"
+    },
+    {
+      "path": "assets/EZ5895NGB8-limited-support.png",
+      "sha256": "6f1819b93137e58ba1070ace6c9076d009028558bf30b821e78f43a414a72799"
+    }
+  ],
+  "trained_model": {
+    "path": "assets/reference.sri",
+    "sha256": "1590d06adceba672870ccc1126437175dfbee3342bbe043673520ceae1bd8b5e",
+    "source": "../armbench_tote/assets/reference.sri"
+  },
+  "control": {
+    "source": "../armbench_tote/assets/EZ5895NGB8.jpg",
+    "alpha": "Opaque at columns 0–299; unavailable at 300–611.",
+    "rgb_unchanged": true
+  }
+}

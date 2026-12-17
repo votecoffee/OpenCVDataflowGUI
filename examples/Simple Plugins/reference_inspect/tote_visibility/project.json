@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "run_profile": "debug",
+  "example_note": {
+    "subject": "Visible cavity coverage and occupancy on real ARMBench tote photographs",
+    "purpose": "Compare completed results for a clear tote, a loaded tote, and the same clear pixels with part of the camera support marked unavailable."
+  },
+  "validation_sets": [
+    {
+      "id": "tote_visibility",
+      "name": "Tote visibility controls",
+      "source": "source",
+      "judgment": "judgment",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "EZ5895NGB8",
+          "path": "../armbench_tote/assets/EZ5895NGB8.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "P2S0835EOA",
+          "path": "../armbench_tote/assets/P2S0835EOA.jpg",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "defect_area_above_maximum"
+        },
+        {
+          "id": "EZ5895NGB8-limited-support",
+          "path": "assets/EZ5895NGB8-limited-support.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "reference_coverage_below_minimum"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Real ARMBench totes · CC BY 4.0",
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "",
+      "description": "Amazon.com, Inc., ARMBench Sparrow CC BY 4.0. The last capture retains the clear photo's RGB pixels and uses an edited alpha mask as an explicit unavailable observation. No inventory is added. Source and license: https://www.armbench.com/.",
+      "node_size": "large"
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Replay the three visibility cases",
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "source_mode": "files",
+        "paths": [
+          "../armbench_tote/assets/EZ5895NGB8.jpg",
+          "../armbench_tote/assets/P2S0835EOA.jpg",
+          "assets/EZ5895NGB8-limited-support.png"
+        ],
+        "path_base": "project",
+        "repeat": "stop",
+        "color_format": "bgra",
+        "filename_ticket": true
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image",
+      "description": ""
+    },
+    {
+      "id": "blue",
+      "type": "cv.channel_transform",
+      "name": "Measure blue dominance",
+      "position": [
+        340,
+        0
+      ],
+      "parameters": {
+        "matrix": [
+          [
+            0.7,
+            -0.35,
+            -0.35,
+            128.0
+          ]
+        ]
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image",
+      "description": ""
+    },
+    {
+      "id": "coverage_source",
+      "type": "cv.extract_channel",
+      "name": "Read source validity from alpha",
+      "position": [
+        340,
+        320
+      ],
+      "parameters": {
+        "channel": "3"
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image",
+      "description": "Opaque JPEGs provide full support. The alpha channel of the last frame marks missing observations."
+    },
+    {
+      "id": "inspection",
+      "type": "inspect.simple_reference",
+      "name": "Inspect occupancy with a coverage gate",
+      "position": [
+        705,
+        0
+      ],
+      "parameters": {
+        "recipe_path": "assets/reference.sri",
+        "sha256": "1590d06adceba672870ccc1126437175dfbee3342bbe043673520ceae1bd8b5e",
+        "render_assessment": true,
+        "render_overlay": true
+      },
+      "exposed_inputs": [
+        "image",
+        "support"
+      ],
+      "exposed_outputs": [
+        "inspection",
+        "defect_area",
+        "inspected_mask",
+        "assessment"
+      ],
+      "thumbnail": true,
+      "preview_output": "assessment",
+      "description": ""
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Record clear, occupied, or coverage hold",
+      "position": [
+        1050,
+        0
+      ],
+      "parameters": {
+        "mode": "upstream"
+      },
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "description": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "blue",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "coverage_source",
+      "input": "image"
+    },
+    {
+      "source": "blue",
+      "output": "image",
+      "target": "inspection",
+      "input": "image"
+    },
+    {
+      "source": "coverage_source",
+      "output": "image",
+      "target": "inspection",
+      "input": "support"
+    },
+    {
+      "source": "inspection",
+      "output": "inspection",
+      "target": "judgment",
+      "input": "value"
+    }
+  ]
+}

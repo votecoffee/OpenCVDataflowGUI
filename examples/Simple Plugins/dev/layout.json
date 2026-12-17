@@ -700,6 +700,12 @@
     ],
     "reference_inspect": [
       {
+        "folder": "tote_visibility",
+        "projects": [
+          "project.json"
+        ]
+      },
+      {
         "folder": "training_holdout",
         "projects": [
           "project.json",
