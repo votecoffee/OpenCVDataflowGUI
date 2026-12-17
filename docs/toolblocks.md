@@ -127,6 +127,35 @@ The [robot-frame measurement example](../examples/applications/robot_frame_measu
 accepts metric depth, intrinsics and a camera-to-flange and flange-to-base pose chain.
 It exposes measured base-frame XYZ and per-landmark comparison results.
 
+## Publish a reusable library revision
+
+Select a ToolBlock, then choose **ToolBlocks > Publish to library…**. Give it
+a library name. Publishing again under that name adds the next numbered
+revision. The toolbox lists the saved revisions under **User > Saved
+ToolBlocks**. Drag in the exact revision you want. Each insertion embeds a
+separate graph and records its library origin in the saved project. Later
+publications have no effect on instances already in use.
+
+The library lives in the application data folder, under
+OpenCVDataflowGUI/toolblocks. To use a shared folder, set
+OPENCV_DATAFLOW_TOOLBLOCK_LIBRARY to its absolute path before launching
+the editor. Use **ToolBlocks > Refresh saved library** to discover
+publications from another editor. Moving or copying the library means
+moving or copying the complete folder, including the revision manifests
+and their asset files.
+
+Publication copies declared project-contained assets, such as sealed model
+recipes. Save the destination project before inserting a revision that has
+these assets. The editor copies the checked files into that project and
+refuses to overwrite a different file. Other project-relative file references
+become absolute links to their original files. Keep those files accessible
+when sharing the revision. The destination also needs the plugins used by the
+reusable graph.
+
+Python callers can use `ToolBlockLibrary.scan()` to list revisions and
+`ToolBlockLibrary.insert(entry, registry, graph, project_path=...)` to add
+one to an open project with the same asset checks as the editor.
+
 ## Class structure
 
 ```text
@@ -162,11 +191,11 @@ that binding in Public terminals before the job can be saved or run.
 
 Definitions and embedded projects contain JSON configuration only. Import creates
 independent graph instances; native resources and prior execution histories are not
-copied. Library entries are session snapshots, not shared live definitions, and
-there is no automatic update propagation. Definitions that expose promoted
-settings use ToolBlock version 2, and those with wired promoted inputs use
-version 3. The loader accepts all three versions.
-The nested canvas renders the public boundary from these saved mappings.
-Versioned shared libraries and an operator job manager are future work.
+copied. Imported templates are available for the session. Published library
+revisions persist across sessions, and inserted instances keep their own
+configuration. Definitions that expose promoted settings use ToolBlock version
+2, and those with wired promoted inputs use version 3. The loader accepts all
+three versions. The nested canvas renders the public boundary from these
+saved mappings. An operator job manager remains on the roadmap.
 The loader limits nesting to 16 levels. Cancellation and resource cleanup recurse
 through nested ToolBlocks, subject to the same cooperative-stop limits as other tools.

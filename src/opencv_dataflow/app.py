@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import sys
 import threading
 import time
@@ -102,6 +103,7 @@ from .sequence import share_native_sequence_runtime
 from .ticket_window import TicketResultsWindow
 from .tickets import TICKET_MODES
 from .toolblock_editor import InterfaceDialog
+from .toolblock_library import ToolBlockLibrary
 from .toolblocks import ToolBlock, encapsulate
 from .toolbox import ToolEntry, ToolLibrary, block_entry, optional_simple_entries
 from .visual_style import BLOCK_COLORS, NODE_SIZES, PORT_COLORS, PORT_LABELS
@@ -1882,7 +1884,7 @@ class Inspector(QWidget):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, *, recovery_directory=None):
+    def __init__(self, *, recovery_directory=None, library_directory=None):
         super().__init__()
         self.registry = builtin_registry()
         self.graph = demo_graph(self.registry)
@@ -1892,10 +1894,16 @@ class MainWindow(QMainWindow):
         self.path = None
         self.dirty = False
         self.history = None
-        if recovery_directory is None:
-            location = QStandardPaths.StandardLocation.GenericDataLocation
-            data_dir = QStandardPaths.writableLocation(location)
-            recovery_directory = Path(data_dir or Path.home()) / "OpenCVDataflowGUI" / "recovery"
+        location = QStandardPaths.StandardLocation.GenericDataLocation
+        data_root = Path(QStandardPaths.writableLocation(location) or Path.home())
+        data_dir = data_root / "OpenCVDataflowGUI"
+        recovery_directory = recovery_directory or data_dir / "recovery"
+        library_directory = (
+            library_directory or os.environ.get("OPENCV_DATAFLOW_TOOLBLOCK_LIBRARY")
+            or data_dir / "toolblocks"
+        )
+        self.saved_toolblocks = ToolBlockLibrary(library_directory)
+        self.saved_library_entries = {}
         self.recovery = ProjectRecovery(recovery_directory)
         self.recovery_timer = QTimer(self)
         self.recovery_timer.setSingleShot(True)
@@ -1921,7 +1929,7 @@ class MainWindow(QMainWindow):
         self.search = QLineEdit()
         self.search.setPlaceholderText("Search blocks…")
         self.search.textChanged.connect(self.populate_library)
-        self.populate_library()
+        self.refresh_saved_library(notify=False)
         library_panel = QWidget()
         library_layout = QVBoxLayout(library_panel)
         label = QLabel("TOOL LIBRARY")
@@ -2220,6 +2228,8 @@ class MainWindow(QMainWindow):
             ("Public terminals…", self.edit_interface),
             ("Export ToolBlock…", self.export_toolblock),
             ("Import ToolBlock…", self.import_toolblock),
+            ("Publish to library…", self.publish_toolblock),
+            ("Refresh saved library", self.refresh_saved_library),
         ):
             action = tools.addAction(title, callback)
             self.edit_actions.append(action)
@@ -2289,6 +2299,16 @@ class MainWindow(QMainWindow):
             except ValueError as exc:
                 self.warn(str(exc))
 
+    def refresh_saved_library(self, *, notify=True):
+        try:
+            entries, problems = self.saved_toolblocks.scan()
+        except OSError as exc:
+            entries, problems = [], [str(exc)]
+        self.saved_library_entries = {entry.key: entry for entry in entries}
+        self.populate_library()
+        if problems and notify:
+            self.warn("Some saved ToolBlocks could not be listed:\n" + "\n".join(problems[:8]))
+
     def populate_library(self):
         entries = [block_entry(block) for block in self.registry.types.values()]
         entries.extend(optional_simple_entries(self.registry))
@@ -2300,6 +2320,14 @@ class MainWindow(QMainWindow):
                 definition["name"],
                 f"template:{index}",
             ))
+        entries.extend(
+            ToolEntry(
+                ("User", "Saved ToolBlocks", entry.name),
+                f"{entry.name} · r{entry.revision}",
+                f"library:{entry.key}",
+            )
+            for entry in self.saved_library_entries.values()
+        )
         self.library.populate(entries, self.search.text())
 
     def add_block(self, item, column=0):
@@ -2307,6 +2335,9 @@ class MainWindow(QMainWindow):
 
     def add_tool(self, type_id, position=None):
         if self.runner or self.scene.locked or not type_id:
+            return
+        if type_id.startswith("library:"):
+            self.add_saved_toolblock(type_id.removeprefix("library:"), position)
             return
         try:
             if type_id.startswith("template:"):
@@ -2322,13 +2353,34 @@ class MainWindow(QMainWindow):
             return
         self.insert_block(block, position)
 
+    def add_saved_toolblock(self, key, position):
+        entry = self.saved_library_entries.get(key)
+        if entry is None:
+            self.warn("That saved ToolBlock is unavailable. Refresh the saved library.")
+            return
+        try:
+            block = self.saved_toolblocks.insert(
+                entry, self.registry, self.graph, project_path=self.path,
+            )
+        except (Exception, SystemExit) as exc:
+            self.warn(f"{entry.name} · r{entry.revision}: {exception_message(exc)}")
+            return
+        self.position_inserted_block(block, position)
+        self.finish_block_insertion(block)
+
     def insert_block(self, block, position=None):
+        self.position_inserted_block(block, position)
+        self.graph.add(block)
+        self.finish_block_insertion(block)
+
+    def position_inserted_block(self, block, position):
         if position is None:
             center = self.view.mapToScene(self.view.viewport().rect().center())
             block.position = [center.x() - 110, center.y() - 80]
         else:
             block.position = [position.x(), position.y()]
-        self.graph.add(block)
+
+    def finish_block_insertion(self, block):
         if not block.layout_only:
             self.graph.invalidate()
         self.scene.rebuild(block.id)
@@ -2438,6 +2490,23 @@ class MainWindow(QMainWindow):
                 self.mark_dirty()
         except ValueError as exc:
             self.warn(str(exc))
+
+    def publish_toolblock(self):
+        if self.runner:
+            return
+        try:
+            block, _ = self.selected_toolblock()
+            suggested = block.library_origin["name"] if block.library_origin else block.name
+            name, accepted = QInputDialog.getText(
+                self, "Publish to ToolBlock library", "Library name", text=suggested,
+            )
+            if not accepted:
+                return
+            entry = self.saved_toolblocks.publish(name, block, self.registry)
+            self.refresh_saved_library(notify=False)
+            self.statusBar().showMessage(f"Published {entry.name} · r{entry.revision}", 6000)
+        except (Exception, SystemExit) as exc:
+            self.warn(exception_message(exc))
 
     def export_toolblock(self):
         if self.runner:

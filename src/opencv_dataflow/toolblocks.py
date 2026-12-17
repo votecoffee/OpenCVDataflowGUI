@@ -19,6 +19,7 @@ from .project_schema import (
     TOOLBLOCK_VERSION,
     WIRED_TOOLBLOCK_VERSION,
     require_toolblock_version,
+    validate_toolblock_origin,
 )
 from .tickets import ticket_key
 
@@ -140,9 +141,11 @@ class ToolBlock(Block):
         parameter_bindings=None,
         parameter_inputs=(),
         parameters=None,
+        library_origin=None,
         **kwargs,
     ):
         self.graph = graph
+        self.library_origin = validate_toolblock_origin(library_origin)
         self.input_bindings = dict(input_bindings)
         self.output_bindings = dict(output_bindings)
         self.parameter_bindings = dict(parameter_bindings or {})
@@ -568,6 +571,7 @@ class ToolBlock(Block):
             "block_type": self.block_type,
             "subtype": self.subtype,
             "toolblock_version": version,
+            **({"library_origin": dict(self.library_origin)} if self.library_origin else {}),
             "name": self.name,
             **({"description": self.description} if self.description else {}),
             **({"documentation": self.documentation} if self.documentation else {}),
@@ -607,6 +611,7 @@ class ToolBlock(Block):
                 },
                 parameter_inputs=data.get("parameter_inputs", ()),
                 parameters=kwargs.pop("parameters", data.get("parameters", {})),
+                library_origin=kwargs.pop("library_origin", data.get("library_origin")),
                 **kwargs,
             )
             block.name = data["name"]

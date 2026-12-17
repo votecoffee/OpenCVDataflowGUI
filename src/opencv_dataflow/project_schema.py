@@ -1,5 +1,6 @@
 """Read-only compatibility upgrades for saved project definitions."""
 
+import re
 from dataclasses import dataclass
 
 PROJECT_SCHEMA_VERSION = 1
@@ -61,6 +62,24 @@ def require_toolblock_version(data, location="ToolBlock"):
         not isinstance(data.get("parameter_inputs"), list) or not data["parameter_inputs"]
     ):
         raise ValueError(f"{location}: ToolBlock version 3 requires a list of wired parameters")
+
+
+def validate_toolblock_origin(data):
+    if data is None:
+        return None
+    if (
+        not isinstance(data, dict)
+        or data.keys() != {"name", "revision", "sha256"}
+        or not isinstance(data["name"], str)
+        or not data["name"].strip()
+        or len(data["name"]) > 120
+        or type(data["revision"]) is not int
+        or data["revision"] < 1
+        or not isinstance(data["sha256"], str)
+        or not re.fullmatch(r"[0-9a-f]{64}", data["sha256"])
+    ):
+        raise ValueError("Invalid ToolBlock library origin")
+    return dict(data)
 
 
 def _upgrade_revision_zero(project):

@@ -1063,7 +1063,7 @@ def test_toolblock_interface_dialog_and_library_instances(app):
     for row, binding in enumerate(
         [*block.input_bindings.values(), *block.output_bindings.values()]
     ):
-        assert dialog.table.cellWidget(row, 2).currentData() == binding
+        assert dialog.table.cellWidget(row, 3).currentData() == binding
     dialog.table.item(0, 1).setText("image")
     dialog.apply()
     assert dialog.result() == QDialog.DialogCode.Accepted
