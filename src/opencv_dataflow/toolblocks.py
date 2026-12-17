@@ -8,13 +8,21 @@ import re
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
-from .core import Block, Connection, Graph, Result
+from .core import Block, Connection, Graph, Port, Result
 from .graphics_layers import RESULT_GRAPHICS
 from .outcomes import rejected_inputs
 from .parameter_validation import ValidationError
 from .payloads import NO_VALUE, ValuePacket, compatible
 from .project_paths import STANDARD_FIELDS
-from .project_schema import PROMOTED_TOOLBLOCK_VERSION, TOOLBLOCK_VERSION, require_toolblock_version
+from .project_schema import (
+    PROMOTED_TOOLBLOCK_VERSION,
+    TOOLBLOCK_VERSION,
+    WIRED_TOOLBLOCK_VERSION,
+    require_toolblock_version,
+)
+from .tickets import ticket_key
+
+_PARAMETER_INPUT_KINDS = {bool: "boolean", int: "integer", float: "float", str: "text"}
 
 
 @dataclass(frozen=True)
@@ -53,6 +61,10 @@ def promotable_parameters(block):
         and not key.endswith("_path")
         and type(value) in (bool, int, float, str, list, dict)
     )
+
+
+def parameter_input_kind(block, key):
+    return _PARAMETER_INPUT_KINDS.get(type(block.defaults.get(key)))
 
 
 class ToolBlock(Block):
@@ -126,6 +138,7 @@ class ToolBlock(Block):
         output_bindings,
         *,
         parameter_bindings=None,
+        parameter_inputs=(),
         parameters=None,
         **kwargs,
     ):
@@ -133,12 +146,54 @@ class ToolBlock(Block):
         self.input_bindings = dict(input_bindings)
         self.output_bindings = dict(output_bindings)
         self.parameter_bindings = dict(parameter_bindings or {})
+        self.parameter_inputs = parameter_inputs
         self.inputs, self.outputs = self.validate_interface()
         if parameters is not None and not isinstance(parameters, dict):
             raise ValueError("ToolBlock parameters must be an object")
         initial = self._parameter_values()
         initial.update(copy.deepcopy(parameters or {}))
         super().__init__(parameters=initial, **kwargs)
+
+    @property
+    def parameter_inputs(self):
+        return self._parameter_inputs
+
+    @parameter_inputs.setter
+    def parameter_inputs(self, names):
+        if not isinstance(names, (list, tuple)) or not all(isinstance(n, str) for n in names):
+            raise ValueError("Wired parameter names must be a sequence of strings")
+        if len(set(names)) != len(names):
+            raise ValueError("Wired parameter names must be unique")
+        self._parameter_inputs = tuple(names)
+
+    @property
+    def input_help(self):
+        return {
+            name: (
+                "Sets this promoted value for one run. "
+                "Child recipes and direct inputs take precedence."
+            )
+            for name in self.parameter_inputs
+        }
+
+    def _has_deferred_inputs(self):
+        """Deferred work can consume an earlier ticket during a later activation."""
+        return any(
+            child._has_deferred_inputs()
+            if isinstance(child, ToolBlock)
+            else any(
+                getattr(child, flag, False)
+                for flag in (
+                    "accept_events", "buffered_stream", "queue_boundary", "poll_without_input",
+                )
+            )
+            for child in self.graph.processing_blocks()
+        )
+
+    def _public_input_targets(self):
+        return self.input_bindings | {
+            name: self.parameter_bindings[name] for name in self.parameter_inputs
+        }
 
     def _parameter_targets(self):
         seen = set()
@@ -248,6 +303,21 @@ class ToolBlock(Block):
             if direction == "inputs" and len(set(bindings.values())) != len(bindings):
                 raise ValueError("An internal input can have only one public binding")
             ports.append(tuple(declared))
+        if self.parameter_inputs:
+            if self._has_deferred_inputs():
+                raise ValueError(
+                    "Place wired parameters after queued or coordinated inputs"
+                )
+            defaults = self.defaults
+            wired = []
+            for name in self.parameter_inputs:
+                if name in self.input_bindings:
+                    raise ValueError(f"Wired parameter {name!r} conflicts with a public input")
+                kind = _PARAMETER_INPUT_KINDS.get(type(defaults.get(name)))
+                if kind is None:
+                    raise ValueError(f"Wired parameter {name!r} must be a promoted scalar setting")
+                wired.append(Port(name, kind, required=False, required_when_connected=True))
+            ports[0] += tuple(wired)
         self.graph.ordered()
         return tuple(ports)
 
@@ -272,6 +342,22 @@ class ToolBlock(Block):
             for name, b in self.input_bindings.items()
             if name in inputs
         }
+        overrides = self.parameters
+        wired = {
+            n: inputs[n] for n in self.parameter_inputs if inputs.get(n, NO_VALUE) is not NO_VALUE
+        }
+        if wired:
+            if any("ticket" in self.input_payloads[name] for name in wired):
+                tickets = {
+                    ticket_key(payload["ticket"])
+                    for payload in self.input_payloads.values() if "ticket" in payload
+                }
+                if len(tickets) > 1:
+                    raise ValidationError(
+                        "Wired ToolBlock parameters and inputs carry different tickets"
+                    )
+            overrides = overrides | wired
+            self.validate_parameters(overrides)
         events = getattr(self, "_queued_public_events", {})
         self._queued_public_events = {}
         for name, packets in events.items():
@@ -281,7 +367,7 @@ class ToolBlock(Block):
         self.graph._inherit_graphics_from(self)
         configured = {}
         try:
-            for key, fields in self._parameter_overrides(self.parameters).items():
+            for key, fields in self._parameter_overrides(overrides).items():
                 child = self.graph.blocks[key]
                 configured[key] = child.parameters
                 child.parameters = copy.deepcopy({**child.parameters, **fields})
@@ -346,11 +432,28 @@ class ToolBlock(Block):
     def close(self):
         self.graph.close()
 
-    def update_interface(self, inputs, outputs, parent, owner=None, *, parameter_bindings=None):
+    def update_interface(
+        self, inputs, outputs, parent, owner=None, *,
+        parameter_bindings=None, parameter_inputs=None,
+    ):
         """Rename/remap terminals atomically; preserve the meaning of existing wires."""
         candidate = copy.copy(self)
         candidate.input_bindings, candidate.output_bindings = dict(inputs), dict(outputs)
+        if parameter_bindings is not None:
+            candidate.parameter_bindings = dict(parameter_bindings)
+            previous = {
+                binding: self.parameters[name] for name, binding in self.parameter_bindings.items()
+            }
+            candidate.parameters = candidate._parameter_values(previous)
+        if parameter_inputs is None:
+            wired_targets = {self.parameter_bindings[name] for name in self.parameter_inputs}
+            parameter_inputs = [
+                name for name, target in candidate.parameter_bindings.items()
+                if target in wired_targets
+            ]
+        candidate.parameter_inputs = parameter_inputs
         candidate.inputs, candidate.outputs = candidate.validate_interface()
+        old_inputs, new_inputs = self._public_input_targets(), candidate._public_input_targets()
         for setting in ("input_failure_policies", "input_levels"):
             previous = getattr(self, setting)
             setattr(
@@ -358,17 +461,11 @@ class ToolBlock(Block):
                 setting,
                 {
                     new_name: previous[old_name]
-                    for new_name, binding in inputs.items()
-                    for old_name, old_binding in self.input_bindings.items()
+                    for new_name, binding in new_inputs.items()
+                    for old_name, old_binding in old_inputs.items()
                     if binding == old_binding and old_name in previous
                 },
             )
-        if parameter_bindings is not None:
-            candidate.parameter_bindings = dict(parameter_bindings)
-            previous = {
-                binding: self.parameters[name] for name, binding in self.parameter_bindings.items()
-            }
-            candidate.parameters = candidate._parameter_values(previous)
         candidate.validate_parameters()
 
         def mapped(name, old, new, kind="terminal"):
@@ -388,7 +485,7 @@ class ToolBlock(Block):
                 if c.source == self.id and c.output in self.output_bindings
                 else c.output
             )
-            input = mapped(c.input, self.input_bindings, inputs) if c.target == self.id else c.input
+            input = mapped(c.input, old_inputs, new_inputs) if c.target == self.id else c.input
             source = candidate if c.source == self.id else parent.blocks[c.source]
             target = candidate if c.target == self.id else parent.blocks[c.target]
             out = next(p for p in source.output_ports if p.name == output)
@@ -400,7 +497,7 @@ class ToolBlock(Block):
             if owner.graph is not parent:
                 raise ValueError("ToolBlock owner does not contain the parent graph")
             owner_inputs = {
-                n: Binding(self.id, mapped(b.port, self.input_bindings, inputs))
+                n: Binding(self.id, mapped(b.port, old_inputs, new_inputs))
                 if b.block == self.id
                 else b
                 for n, b in owner.input_bindings.items()
@@ -442,9 +539,10 @@ class ToolBlock(Block):
         )
         self.input_bindings, self.output_bindings = dict(inputs), dict(outputs)
         self.parameter_bindings = candidate.parameter_bindings
+        self.parameter_inputs = candidate.parameter_inputs
         self.parameters = candidate.parameters
         self.inputs, self.outputs = candidate.inputs, candidate.outputs
-        self.exposed_inputs = list(inputs)
+        self.exposed_inputs = list(new_inputs)
         exposed_graphics = RESULT_GRAPHICS in self.exposed_outputs
         self.exposed_outputs = list(outputs)
         if exposed_graphics and RESULT_GRAPHICS not in self.exposed_outputs:
@@ -463,10 +561,13 @@ class ToolBlock(Block):
         self.validate_interface()
         self._parameter_overrides(self.parameters)
         promoted = self.parameter_bindings
+        version = PROMOTED_TOOLBLOCK_VERSION if promoted else TOOLBLOCK_VERSION
+        if self.parameter_inputs:
+            version = WIRED_TOOLBLOCK_VERSION
         return {
             "block_type": self.block_type,
             "subtype": self.subtype,
-            "toolblock_version": PROMOTED_TOOLBLOCK_VERSION if promoted else TOOLBLOCK_VERSION,
+            "toolblock_version": version,
             "name": self.name,
             **({"description": self.description} if self.description else {}),
             **({"documentation": self.documentation} if self.documentation else {}),
@@ -478,6 +579,7 @@ class ToolBlock(Block):
                 if promoted
                 else {}
             ),
+            **({"parameter_inputs": list(self.parameter_inputs)} if self.parameter_inputs else {}),
             **({"parameters": self.parameters} if promoted and include_parameters else {}),
             **(
                 {"input_failure_policies": self.input_failure_policies}
@@ -503,6 +605,7 @@ class ToolBlock(Block):
                 parameter_bindings={
                     n: ParameterBinding(**b) for n, b in data.get("parameter_bindings", {}).items()
                 },
+                parameter_inputs=data.get("parameter_inputs", ()),
                 parameters=kwargs.pop("parameters", data.get("parameters", {})),
                 **kwargs,
             )

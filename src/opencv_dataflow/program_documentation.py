@@ -254,12 +254,13 @@ def canvas_sections(graph, prefix, title, interface=None):
                 (
                     escape(name),
                     link(anchors[b.block], f"{graph.blocks[b.block].name}.{b.parameter}"),
+                    "Yes" if name in interface.parameter_inputs else "",
                 )
                 for name, b in interface.parameter_bindings.items()
             ]
             parts += [
                 "<h3>Promoted parameters</h3>",
-                table(("Public parameter", "Child setting"), parameters),
+                table(("Public parameter", "Child setting", "Wire input"), parameters),
             ]
     if graph.connections:
         rows = []

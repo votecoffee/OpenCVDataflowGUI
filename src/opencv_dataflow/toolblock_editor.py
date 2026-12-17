@@ -2,6 +2,7 @@
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialog,
     QDialogButtonBox,
@@ -14,7 +15,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from .toolblocks import Binding, ParameterBinding, promotable_parameters
+from .toolblocks import Binding, ParameterBinding, parameter_input_kind, promotable_parameters
 
 
 class InterfaceDialog(QDialog):
@@ -23,19 +24,23 @@ class InterfaceDialog(QDialog):
         self.toolblock, self.parent_graph = toolblock, parent_graph
         self.owner = owner
         self.setWindowTitle(f"Public terminals and parameters · {toolblock.name}")
-        self.resize(760, 440)
+        self.resize(810, 440)
         layout = QVBoxLayout(self)
         hint = QLabel(
             "Choose the internal ports available on the outer node. "
-            "Promote processing settings to edit them from the parent inspector."
+            "Promote processing settings to edit them from the parent inspector. "
+            "Enable Wire input to set a scalar value for the current run."
         )
         hint.setWordWrap(True)
         layout.addWidget(hint)
-        self.table = QTableWidget(0, 3)
-        self.table.setHorizontalHeaderLabels(["Kind", "Public name", "Internal port or parameter"])
+        self.table = QTableWidget(0, 4)
+        self.table.setHorizontalHeaderLabels(
+            ["Kind", "Public name", "Wire input", "Internal port or parameter"]
+        )
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setColumnWidth(0, 80)
         self.table.setColumnWidth(1, 210)
+        self.table.setColumnWidth(2, 90)
         layout.addWidget(self.table)
         for direction, bindings in (
             ("inputs", toolblock.input_bindings),
@@ -94,7 +99,26 @@ class InterfaceDialog(QDialog):
         # QVariant comparison does not reliably compare Python dataclass values.
         index = next((i for i in range(choices.count()) if choices.itemData(i) == binding), -1)
         choices.setCurrentIndex(index if index >= 0 else 0)
-        self.table.setCellWidget(row, 2, choices)
+        self.table.setCellWidget(row, 3, choices)
+        if direction == "parameters":
+            wired = QCheckBox()
+            wired.setAccessibleName("Wire input")
+            wired.setToolTip("Expose an input for a promoted number, boolean, or text setting")
+            wired.setChecked(name in self.toolblock.parameter_inputs)
+            self.table.setCellWidget(row, 2, wired)
+
+            def update_wire_option():
+                target = choices.currentData()
+                kind = (
+                    parameter_input_kind(
+                        self.toolblock.graph.blocks[target.block], target.parameter
+                    )
+                    if target is not None else None
+                )
+                wired.setEnabled(kind is not None)
+
+            choices.currentIndexChanged.connect(update_wire_option)
+            update_wire_option()
 
     def remove_selected(self):
         rows = {index.row() for index in self.table.selectedIndexes()}
@@ -103,20 +127,25 @@ class InterfaceDialog(QDialog):
 
     def apply(self):
         bindings = {"inputs": {}, "outputs": {}, "parameters": {}}
+        parameter_inputs = []
         try:
             for row in range(self.table.rowCount()):
                 direction = self.table.item(row, 0).data(Qt.ItemDataRole.UserRole)
                 name = self.table.item(row, 1).text().strip()
-                binding = self.table.cellWidget(row, 2).currentData()
+                binding = self.table.cellWidget(row, 3).currentData()
                 if not name or name in bindings[direction] or binding is None:
                     raise ValueError("Set a unique public name and an internal target for each row")
                 bindings[direction][name] = binding
+                wired = self.table.cellWidget(row, 2)
+                if wired is not None and wired.isEnabled() and wired.isChecked():
+                    parameter_inputs.append(name)
             self.toolblock.update_interface(
                 bindings["inputs"],
                 bindings["outputs"],
                 self.parent_graph,
                 self.owner,
                 parameter_bindings=bindings["parameters"],
+                parameter_inputs=parameter_inputs,
             )
             self.accept()
         except ValueError as exc:

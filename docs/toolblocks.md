@@ -43,6 +43,35 @@ usual precedence. To rename a promoted setting, keep its target binding.
 Remove a promotion before deleting its child or changing that child to an
 incompatible configuration.
 
+### Supply a promoted setting through a wire
+
+In **Public terminals**, enable **Wire input** on a promoted number, Boolean,
+or text setting. A connector with the public parameter's name appears on the
+ToolBlock. For example, promote Gaussian blur's `kernel` as `blur_size`, enable
+its wire, and connect an integer output. Use the inspector value when the
+connector is unwired.
+
+The input value replaces the saved public setting for that execution. The same
+child recipes and child input behavior apply as with an inspector setting.
+For a Threshold child, the order from highest to lowest is its own wired
+`value` input, its active recipe setting, the ToolBlock's wired cutoff, then
+the applied inspector cutoff. Numeric conversion must be exact. The child's
+choices, ranges and cross-field validation still apply. A connected input
+without an emission holds the ToolBlock for that scheduling pass. If a wired
+setting carries a ticket, it must agree with the other ticketed inputs.
+
+Keep the queue or event coordinator upstream of the processing ToolBlock.
+Supply the setting after coordination so it applies to the intended inspection.
+A connected terminal follows its promotion when renamed. Disconnect a wire
+before removing its terminal.
+
+In project JSON and exported definitions, `parameter_inputs` lists the
+promoted names to expose as connectors. Use ToolBlock definition version 3
+for this feature. The assistant's project inspection reports the generated
+connector under `promoted_parameters.<name>.input` and in the typed input list.
+Use the saved-project API's `insert` or `replace` operation to apply a complete
+definition and `connect` to wire it.
+
 The [medical registration example](<../examples/SimpleITK Tools/registration_toolblock/README.md>)
 uses native medical image connectors and promoted fit and Dice settings.
 It includes an importable definition and a headless case runner.
@@ -122,7 +151,8 @@ Definitions and embedded projects contain JSON configuration only. Import create
 independent graph instances; native resources and prior execution histories are not
 copied. Library entries are session snapshots, not shared live definitions, and
 there is no automatic update propagation. Definitions that expose promoted
-settings use ToolBlock version 2. Existing version 1 definitions still load.
+settings use ToolBlock version 2, and those with wired promoted inputs use
+version 3. The loader accepts all three versions.
 Versioned shared libraries, explicit boundary nodes, and an operator job
 manager are future work.
 The loader limits nesting to 16 levels. Cancellation and resource cleanup recurse

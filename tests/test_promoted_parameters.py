@@ -10,16 +10,18 @@ from opencv_dataflow.app import MainWindow
 from opencv_dataflow.assistant_api import ProjectSession
 from opencv_dataflow.block_xml import load_block_xml, save_block_xml
 from opencv_dataflow.blocks import builtin_registry
-from opencv_dataflow.core import Block, Graph
+from opencv_dataflow.core import Block, Graph, Port, Result
 from opencv_dataflow.examples import parallel_parts_graph
 from opencv_dataflow.parameter_validation import ValidationError
+from opencv_dataflow.payloads import NO_VALUE, ValuePacket
 from opencv_dataflow.program_documentation import render_program_documentation
 from opencv_dataflow.recipes import reference
+from opencv_dataflow.tickets import TicketClock
 from opencv_dataflow.toolblock_editor import InterfaceDialog
 from opencv_dataflow.toolblocks import Binding, ParameterBinding, ToolBlock, encapsulate
 
 
-def threshold_tool(registry):
+def threshold_tool(registry, parameter_inputs=()):
     graph = Graph()
     leaf = graph.add(
         registry.create("cv.threshold", block_id="threshold", parameters={"value": 90})
@@ -32,17 +34,21 @@ def threshold_tool(registry):
             "cutoff": ParameterBinding(leaf.id, "value"),
             "method": ParameterBinding(leaf.id, "mode"),
             "invert": ParameterBinding(leaf.id, "invert"),
+            "maximum": ParameterBinding(leaf.id, "max_value"),
         },
+        parameter_inputs=parameter_inputs,
         parameters={"cutoff": 145},
     )
     return tool, leaf
 
 
 def test_promoted_values_follow_child_recipe_and_wired_precedence(monkeypatch):
-    tool, leaf = threshold_tool(builtin_registry())
+    tool, leaf = threshold_tool(builtin_registry(), ("cutoff",))
     image = np.array([[20, 100, 160, 250]], np.uint8)
     configured = leaf.parameters
 
+    assert tool.execute({"image": image}).outputs["used"] == 145
+    assert tool.execute({"image": image, "cutoff": 165}).outputs["used"] == 165
     assert tool.execute({"image": image}).outputs["used"] == 145
     assert tool.parameter_choices["method"] == leaf.parameter_choices["mode"]
     assert tool.parameter_ranges["cutoff"] == leaf.parameter_ranges["value"]
@@ -53,7 +59,10 @@ def test_promoted_values_follow_child_recipe_and_wired_precedence(monkeypatch):
     leaf.recipe_bindings = {"value": "settings.threshold"}
     assert tool.execute({"image": image}).outputs["used"] == 180
     assert leaf.last_recipe_parameters == {"value": 180}
-    assert tool.execute({"image": image, "wired_threshold": 55}).outputs["used"] == 55
+    assert tool.execute({"image": image, "cutoff": 165}).outputs["used"] == 180
+    assert tool.execute(
+        {"image": image, "cutoff": 165, "wired_threshold": 55}
+    ).outputs["used"] == 55
     assert tool.parameters["cutoff"] == 145 and leaf.parameters is configured
 
     def fail(_values):
@@ -64,6 +73,138 @@ def test_promoted_values_follow_child_recipe_and_wired_precedence(monkeypatch):
     assert tool.state == "error" and "fixture failure" in tool.error
     assert leaf.parameters is configured and tool.parameters["cutoff"] == 145
     tool.close()
+
+
+def test_wired_parameters_validate_values_and_ticket_identity():
+    tool, leaf = threshold_tool(builtin_registry(), ("cutoff", "method", "invert", "maximum"))
+    image = np.array([[20, 100, 160, 250]], np.uint8)
+    clock = TicketClock()
+    first, second = clock.issue("camera"), clock.issue("camera")
+    matching = {
+        "image": ValuePacket(image, {"ticket": first}),
+        "cutoff": ValuePacket(150, {"ticket": first}),
+    }
+    assert tool.execute(matching).outputs["used"] == 150
+    for supplied, error in (
+        ({"cutoff": "150"}, "cutoff"),
+        ({"maximum": -1}, "maximum"),
+        ({"method": "not a mode"}, "method"),
+        ({"method": "trunc", "invert": True}, "invert"),
+        ({"cutoff": ValuePacket(150, {"ticket": second})}, "different tickets"),
+    ):
+        assert tool.execute({**matching, **supplied}) is None
+        assert tool.error_kind == "invalid" and error in tool.error.casefold()
+        assert not tool.current_emissions
+        assert tool.parameters["cutoff"] == 145 and leaf.parameters["value"] == 90
+    tool.close()
+
+
+def test_wired_parameter_connection_waits_and_preserves_the_renamed_target(tmp_path):
+    class Setting(Block):
+        type_id = "test.setting"
+        outputs = (Port("value", "float"),)
+        defaults = {"emit": True}
+
+        def process(self, inputs):
+            return Result({"value": 102.0 if self.parameters["emit"] else NO_VALUE})
+
+    registry = builtin_registry()
+    registry.register(Setting)
+    graph = Graph()
+    setting = graph.add(Setting())
+    tool, child = threshold_tool(registry, ("cutoff",))
+    graph.add(tool)
+    graph.connect(setting.id, "value", tool.id, "cutoff")
+    fresh = {"value_limit": tool.parameter_bindings["cutoff"]}
+    tool.update_interface(
+        tool.input_bindings, tool.output_bindings, graph, parameter_bindings=fresh
+    )
+    assert graph.connections[0].input == "value_limit"
+    assert tool.parameters == {"value_limit": 145}
+    with pytest.raises(ValueError, match="Disconnect public terminal"):
+        tool.update_interface(
+            tool.input_bindings, tool.output_bindings, graph, parameter_inputs=()
+        )
+    assert tool.parameter_inputs == ("value_limit",)
+
+    path = tmp_path / "inspection.json"
+    graph.save(path)
+    with ProjectSession.open(path, registry) as session:
+        record = next(port for port in session.inspect()["ports"] if port["id"] == tool.id)
+        promoted = record["promoted_parameters"]["value_limit"]
+        assert promoted["input"] == "value_limit"
+        assert promoted["binding"] == {"block": child.id, "parameter": "value"}
+        restored = session.graph.blocks[tool.id]
+        assert restored.definition()["toolblock_version"] == 3
+        image = np.zeros((4, 4), np.uint8)
+        injected = {(restored.id, "image"): image}
+        session.graph.run(injected=injected)
+        assert restored.last_result.outputs["used"] == 102
+        session.graph.blocks[setting.id].parameters["emit"] = False
+        session.graph.run(injected=injected)
+        assert restored.state == "inactive" and not restored.current_emissions
+        documentation = render_program_documentation(session.graph, "Inspection")
+        assert "Wire input" in documentation
+    preset = tmp_path / "wired.core.toolblock.xml"
+    save_block_xml(tool, preset)
+    loaded = load_block_xml(graph, tool.id, preset, registry)
+    assert loaded.parameter_inputs == ("value_limit",)
+    assert loaded.inputs == tool.inputs
+    loaded.close()
+    graph.close()
+
+
+def test_wired_parameter_version_and_nested_rename():
+    registry = builtin_registry()
+    inner, _ = threshold_tool(registry, ("cutoff",))
+    graph = Graph()
+    graph.add(inner)
+    outer = ToolBlock(
+        graph,
+        {"image": Binding(inner.id, "image"), "threshold": Binding(inner.id, "cutoff")},
+        {"used": Binding(inner.id, "used")},
+    )
+    renamed = {**inner.parameter_bindings, "limit": inner.parameter_bindings["cutoff"]}
+    del renamed["cutoff"]
+    inner.update_interface(
+        inner.input_bindings, inner.output_bindings, graph, outer, parameter_bindings=renamed
+    )
+    assert outer.input_bindings["threshold"] == Binding(inner.id, "limit")
+    definition = outer.definition()
+    restored = ToolBlock.from_definition(definition, registry)
+    image = np.zeros((4, 4), np.uint8)
+    assert restored.execute({"image": image, "threshold": 109}).outputs["used"] == 109
+    bad = definition["graph"]["blocks"][0]["toolblock"]
+    bad["toolblock_version"] = 2
+    with pytest.raises(ValueError, match="Wired parameters require ToolBlock version 3"):
+        ToolBlock.from_definition(definition, registry)
+    bad["toolblock_version"] = 3
+    for names in (["limit", "limit"], ["image"], ["missing"], "limit", []):
+        bad["parameter_inputs"] = names
+        with pytest.raises(ValueError, match="arameter"):
+            ToolBlock.from_definition(definition, registry)
+    outer.close()
+    restored.close()
+
+
+def test_wiring_refuses_queued_inputs_and_name_collisions():
+    registry = builtin_registry()
+    tool, _ = threshold_tool(registry)
+    graph = Graph()
+    graph.add(tool)
+    colliding = {"image": tool.parameter_bindings["cutoff"]}
+    with pytest.raises(ValueError, match="conflicts with a public input"):
+        tool.update_interface(
+            tool.input_bindings, tool.output_bindings, graph,
+            parameter_bindings=colliding, parameter_inputs=("image",),
+        )
+    tool.graph.add(registry.create("flow.image_queue"))
+    with pytest.raises(ValueError, match="Place wired parameters after"):
+        tool.update_interface(
+            tool.input_bindings, tool.output_bindings, graph, parameter_inputs=("cutoff",),
+        )
+    assert tool.parameter_inputs == () and tool.definition()["toolblock_version"] == 2
+    graph.close()
 
 
 def test_promoted_parameter_types_and_cross_field_errors_are_named():
@@ -162,6 +303,7 @@ def test_editor_promotes_typed_settings_and_restores_them(app, monkeypatch):
 
     dialog = InterfaceDialog(tool, graph)
     dialog.add_terminal("parameters", "blur_size", ParameterBinding(child.id, "kernel"))
+    dialog.table.cellWidget(dialog.table.rowCount() - 1, 2).setChecked(True)
     dialog.add_terminal("parameters", "border_mode", ParameterBinding(child.id, "border"))
     dialog.apply()
     assert dialog.result() == QDialog.DialogCode.Accepted
@@ -182,6 +324,8 @@ def test_editor_promotes_typed_settings_and_restores_them(app, monkeypatch):
     window.replace_graph(Graph.from_dict(graph.to_dict(), window.registry))
     restored = window.graph.blocks[tool.id]
     assert restored.parameters == {"blur_size": 7, "border_mode": "replicate"}
+    size = next(port for port in restored.inputs if port.name == "blur_size")
+    assert size.kind == "integer" and not size.required and size.required_when_connected
     window.enter_toolblock(restored)
     window.scene.nodes[child.id].setSelected(True)
     assert "Preprocess / blur_size" in window.inspector.fields["kernel"].toolTip()

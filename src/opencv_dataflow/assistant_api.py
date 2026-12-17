@@ -371,6 +371,8 @@ class ProjectSession:
                 promoted = _parameter_schema(block) if bindings else {}
                 for name, binding in bindings.items():
                     promoted[name]["binding"] = asdict(binding)
+                    if name in block.parameter_inputs:
+                        promoted[name]["input"] = name
                 ports.append(
                     {
                         "scope": list(scope),
