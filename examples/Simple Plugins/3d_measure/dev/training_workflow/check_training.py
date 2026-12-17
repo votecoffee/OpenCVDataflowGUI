@@ -61,7 +61,8 @@ def finish(app, dialog):
 
 def verify_case(root, case, registry, app):
     folder = root / "projects"
-    project = folder / f"{case}.json"
+    filename = "project.json" if case == "real13" else f"{case}.json"
+    project = folder / filename
     graph = Graph.load(project, registry)
     window = MainWindow()
     window.registry = registry

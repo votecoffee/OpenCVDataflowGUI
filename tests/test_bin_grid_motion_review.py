@@ -8,9 +8,6 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-pytest.importorskip("opencv_simple_bin_picking.sim_dataflow")
-from opencv_simple_bin_picking.sim_dataflow import register
-
 from opencv_dataflow.assistant_api import ProjectSession
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.payloads import NO_VALUE
@@ -27,7 +24,7 @@ CASES += [("held_transfer", 3)]
 @pytest.mark.parametrize("case,cell", CASES)
 def test_recorded_motion_keeps_native_cloud_and_judgment_with_graphics_off(case, cell):
     registry = builtin_registry()
-    register(registry)
+    registry.create("input.sim_pick_review")
     with patch("opencv_simple_bin_picking.sim_dataflow.SimClient", side_effect=AssertionError):
         with ProjectSession.open(MOTION / case / "project.json", registry) as session:
             session.apply([dict(op="update", id="review", fields={"parameters": {"cell": cell}})])
@@ -77,7 +74,7 @@ def test_recorded_motion_keeps_native_cloud_and_judgment_with_graphics_off(case,
 @pytest.mark.local_examples
 def test_disabled_live_graph_accounts_for_every_cell_without_native_client():
     registry = builtin_registry()
-    register(registry)
+    registry.create("input.sim_pick_review")
     with patch("opencv_simple_bin_picking.sim_dataflow.SimClient", side_effect=AssertionError):
         with ProjectSession.open(EXAMPLE / "simulation.json", registry) as session:
             assert session.inspect()["validation"]["valid"]

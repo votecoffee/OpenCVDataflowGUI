@@ -7,9 +7,6 @@ from unittest.mock import patch
 
 import pytest
 
-pytest.importorskip("opencv_simple_bin_picking.top_template")
-from opencv_simple_bin_picking.sim_dataflow import register
-
 from opencv_dataflow.assistant_api import ProjectSession
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.payloads import NO_VALUE
@@ -23,7 +20,7 @@ CASE = ROOT / "examples/Simple Plugins/bin_picking/tless_mesh_grid"
 @pytest.mark.parametrize("cell", range(1, 7))
 def test_mesh_episode_keeps_perception_truth_and_native_review_separate(cell):
     registry = builtin_registry()
-    register(registry)
+    registry.create("input.sim_pick_review")
     with patch("opencv_simple_bin_picking.sim_dataflow.SimClient", side_effect=AssertionError):
         with ProjectSession.open(CASE / "project.json", registry) as session:
             session.apply([dict(op="update", id="review", fields={"parameters": {"cell": cell}})])
@@ -84,7 +81,7 @@ def test_original_dataset_members_and_converted_geometry_remain_source_bound():
 @pytest.mark.local_examples
 def test_template_save_as_preserves_training_and_live_example_stays_disabled(tmp_path):
     registry = builtin_registry()
-    register(registry)
+    registry.create("input.sim_pick_review")
     with patch("opencv_simple_bin_picking.sim_dataflow.SimClient", side_effect=AssertionError):
         with ProjectSession.open(CASE / "simulation.json", registry) as session:
             original = session.graph.blocks["pick"].parameters.copy()
