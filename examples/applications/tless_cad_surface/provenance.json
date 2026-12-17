@@ -1,0 +1,121 @@
+{
+  "dataset": "T-LESS PrimeSense BOP19 scene 1",
+  "license": "CC BY 4.0",
+  "object_id": 29,
+  "instance_index": 2,
+  "upstream": "Simple Plugins/3d_locate/dev/real_tless/source",
+  "camera_and_pose_source_sha256": {
+    "scene_camera.json": "0f4e972b56ef220fe2d4efbbd4767f77ca0e54fe76093d46f952d515700f1ce1",
+    "scene_gt.json": "742c77860d984760a67b352159007b04dd260b8a27b7029574be7d845fcda1b2"
+  },
+  "captures": {
+    "220": {
+      "cam_K": [
+        1075.65091572,
+        0.0,
+        374.06888344,
+        0.0,
+        1073.90347929,
+        294.72159802,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "depth_scale": 0.1,
+      "cam_R_m2c": [
+        -0.64038761,
+        -0.02560858,
+        0.76762458,
+        -0.52931925,
+        -0.70948102,
+        -0.46525074,
+        0.55652999,
+        -0.70425916,
+        0.44078771
+      ],
+      "cam_t_m2c_mm": [
+        56.93610385,
+        -48.58359725,
+        787.88970016
+      ]
+    },
+    "230": {
+      "cam_K": [
+        1075.65091572,
+        0.0,
+        376.06888344,
+        0.0,
+        1073.90347929,
+        297.72159802,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "depth_scale": 0.1,
+      "cam_R_m2c": [
+        0.17623295,
+        -0.03740614,
+        0.98363691,
+        -0.66534588,
+        -0.7409645,
+        0.09102818,
+        0.72543544,
+        -0.67050121,
+        -0.1554706
+      ],
+      "cam_t_m2c_mm": [
+        54.71599116,
+        -8.60078979,
+        743.48064635
+      ]
+    }
+  },
+  "cases": {
+    "project.json": {
+      "frame": 220,
+      "added_camera_z_mm": 0
+    },
+    "second_view.json": {
+      "frame": 230,
+      "added_camera_z_mm": 0
+    },
+    "pose_offset.json": {
+      "frame": 220,
+      "added_camera_z_mm": 12
+    },
+    "low_support.json": {
+      "frame": 220,
+      "added_camera_z_mm": 30
+    }
+  },
+  "assets": {
+    "assets/obj_000029.ply": {
+      "source": "models_cad/obj_000029.ply",
+      "sha256": "df03e55cf223b9dae258b27fa69101b4784a257b3ca7b95fe46dda4dc2429a87"
+    },
+    "assets/rgb/000220.png": {
+      "source": "test_primesense/000001/rgb/000220.png",
+      "sha256": "debde75c45f98e9fac60316a0d0aa3be40b3f6d2ed78f17cef39793c32210f38"
+    },
+    "assets/depth/000220.png": {
+      "source": "test_primesense/000001/depth/000220.png",
+      "sha256": "f8d331b5e236219d942f6fa3e5f03b8fdb081f5616e5a9a910bb213c01919ae6"
+    },
+    "assets/mask_visib/000220_000002.png": {
+      "source": "test_primesense/000001/mask_visib/000220_000002.png",
+      "sha256": "2b3d382f0e90846697d243fa8e0643ba51764abd245532a60eae92535c26ccf1"
+    },
+    "assets/rgb/000230.png": {
+      "source": "test_primesense/000001/rgb/000230.png",
+      "sha256": "256d2ebd4818f77ea3cddd0f6a769be512163e63fdabbd4723041358360ce6bf"
+    },
+    "assets/depth/000230.png": {
+      "source": "test_primesense/000001/depth/000230.png",
+      "sha256": "5b709eab052751ac94cf33c12a3dba1d3899408ae0bce1b47faef09e30c801a6"
+    },
+    "assets/mask_visib/000230_000002.png": {
+      "source": "test_primesense/000001/mask_visib/000230_000002.png",
+      "sha256": "3bbdb50d35f6a35dfaf7b41c6662712067f144c705af4886047b7c803ce7cf38"
+    }
+  }
+}

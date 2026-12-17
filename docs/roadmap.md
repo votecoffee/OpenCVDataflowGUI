@@ -59,6 +59,10 @@ The [tote camera-health application](../examples/applications/camera_health/READ
 uses separate ARMBench captures and a fixed inventory exclusion to monitor
 the fixture. Its validation set pairs the original photographs with controlled
 gain, position and blur changes and records separate alarm reasons.
+The [T-LESS scan-to-CAD application](../examples/applications/tless_cad_surface/README.md)
+uses two measured RGB-D views with publisher intrinsics, poses, masks and CAD.
+It separates surface-distance errors from insufficient support using the same
+original depth under controlled pose offsets.
 Keep source/creator/license/hash/change records and on-canvas attribution.
 Use controlled synthetic inputs for focused tool examples and exact regression
 fixtures. Image-dependent robot or conveyor claims need the corresponding

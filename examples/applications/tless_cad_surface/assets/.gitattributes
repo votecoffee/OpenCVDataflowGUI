@@ -1,0 +1,2 @@
+# Keep the publisher's PLY bytes intact, including its line endings.
+obj_000029.ply binary

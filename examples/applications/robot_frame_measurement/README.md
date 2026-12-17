@@ -36,6 +36,8 @@ moving observations, feed the flange pose synchronized with each depth capture.
 See [hand–eye calibration](<../../opencv tools/hand_eye_calibration/README.md>)
 for fitting the camera mount from paired poses.
 The [moving capture replay](../moving_robot_frame/README.md) uses timestamped flange feedback.
+The [T-LESS scan-to-CAD replay](../tless_cad_surface/README.md) uses measured
+depth and publisher poses to check a visible surface in part coordinates.
 
 This is an offline geometry and ticket-validation fixture. Its generated
 images and analytic poses establish the expected coordinates. Physical camera,
