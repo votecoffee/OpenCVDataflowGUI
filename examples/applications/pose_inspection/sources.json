@@ -1,0 +1,70 @@
+{
+  "source": "VisA PCB2 normal 0000 and 0621, CC BY 4.0",
+  "training": {
+    "frame": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0000.jpg",
+    "rect": [
+      85,
+      161,
+      479,
+      209
+    ],
+    "datum": [
+      99,
+      172
+    ],
+    "excluded_radius": 24,
+    "recipe": "assets/hole-reference.npz",
+    "sha256": "0ada883e198e109bac1f25cc361c362d8dca52e7624deddcabdde4a1719903cf"
+  },
+  "control": {
+    "source": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0621.jpg",
+    "frame": "assets/covered-hole.png",
+    "filled_circle": {
+      "center": [
+        89,
+        172
+      ],
+      "radius": 10,
+      "bgr": [
+        185,
+        186,
+        184
+      ]
+    }
+  },
+  "cases": [
+    {
+      "image": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0000.jpg",
+      "sha256": "9cad63a1fbf0890e28773ab847a2f32f360bc819eff3432bdba8309fa2a600a4",
+      "expected_reference_center": [
+        99,
+        172
+      ],
+      "matched_count": 1,
+      "fixed_count": 1,
+      "passed": true
+    },
+    {
+      "image": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0621.jpg",
+      "sha256": "b9bf6245b8408151d2053a6cb4d51e788eefd0ee9e0f52265e2fbb91196b2067",
+      "expected_reference_center": [
+        89,
+        172
+      ],
+      "matched_count": 1,
+      "fixed_count": 0,
+      "passed": true
+    },
+    {
+      "image": "assets/covered-hole.png",
+      "sha256": "557e811e4487d9818e1fc1f2b6947f7fd46d037cbd9827add66841faab070273",
+      "expected_reference_center": [
+        89,
+        172
+      ],
+      "matched_count": 0,
+      "fixed_count": 0,
+      "passed": false
+    }
+  ]
+}

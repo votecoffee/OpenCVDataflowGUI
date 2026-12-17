@@ -1,392 +1,387 @@
 {
   "schema_version": 1,
+  "example_note": {
+    "subject": "Visible dark opening at a board-relative PCB mounting hole",
+    "purpose": "Watch the fitted region follow a second VisA photograph. Compare the fixed-camera check and a digitally covered-hole control."
+  },
   "blocks": [
     {
-      "id": "pose_images",
-      "type": "input.pattern_demo",
-      "name": "References and scene",
-      "parameters": {},
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "VisA PCB2 • registration and inspection",
       "position": [
         0,
-        0
+        -240
       ],
-      "exposed_inputs": [
-        "ticket"
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "",
+      "description": "VisA PCB2, Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (ECCV 2022, CC BY 4.0). https://registry.opendata.aws/visa/. Two prepared normal photographs and one digitally covered-hole control. The matcher excludes the tested hole.",
+      "node_size": "large"
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Replay the two boards and covered control",
+      "position": [
+        0,
+        80
       ],
+      "parameters": {
+        "source_mode": "files",
+        "paths": [
+          "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0000.jpg",
+          "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0621.jpg",
+          "assets/covered-hole.png"
+        ],
+        "path_base": "project",
+        "filename_ticket": true,
+        "repeat": "stop",
+        "color_format": "bgr"
+      },
+      "exposed_inputs": [],
       "exposed_outputs": [
         "image",
-        "shape_reference",
-        "texture_reference",
         "ticket"
       ],
       "thumbnail": true,
-      "preview_output": ""
+      "preview_output": "image",
+      "description": ""
     },
     {
-      "id": "pose_train",
-      "type": "pattern.train_shape",
-      "name": "Train geometry",
-      "parameters": {
-        "feature_mode": "edges",
-        "blur_kernel": 3,
-        "blur_sigma": 1.0,
-        "edge_low": 50.0,
-        "edge_high": 150.0,
-        "edge_aperture": "3",
-        "edge_l2": true,
-        "max_points": 512,
-        "min_points": 8,
-        "corner_quality": 0.01,
-        "corner_distance": 3.0,
-        "corner_block": 3,
-        "corner_gradient": "3",
-        "corner_harris": false,
-        "corner_k": 0.04,
-        "line_votes": 20,
-        "line_min_length": 10.0,
-        "line_max_gap": 3.0,
-        "line_rho": 1.0,
-        "line_theta_degrees": 1.0,
-        "circle_dp": 1.2,
-        "circle_min_distance": 10.0,
-        "circle_threshold": 20.0,
-        "circle_min_radius": 0,
-        "circle_max_radius": 0
-      },
+      "id": "board",
+      "type": "pattern.ogpm_recipe",
+      "name": "Register the surrounding PCB",
       "position": [
-        300,
+        325,
         0
       ],
-      "exposed_inputs": [
-        "image",
-        "mask",
-        "region"
-      ],
-      "exposed_outputs": [
-        "model",
-        "preview"
-      ],
-      "thumbnail": true,
-      "preview_output": ""
-    },
-    {
-      "id": "pose_match",
-      "type": "pattern.match_shape",
-      "name": "Find geometry and circle pose",
       "parameters": {
-        "feature_mode": "edges",
-        "blur_kernel": 3,
-        "blur_sigma": 1.0,
-        "edge_low": 50.0,
-        "edge_high": 150.0,
-        "edge_aperture": "3",
-        "edge_l2": true,
-        "max_points": 512,
-        "min_points": 8,
-        "corner_quality": 0.01,
-        "corner_distance": 3.0,
-        "corner_block": 3,
-        "corner_gradient": "3",
-        "corner_harris": false,
-        "corner_k": 0.04,
-        "line_votes": 20,
-        "line_min_length": 10.0,
-        "line_max_gap": 3.0,
-        "line_rho": 1.0,
-        "line_theta_degrees": 1.0,
-        "circle_dp": 1.2,
-        "circle_min_distance": 10.0,
-        "circle_threshold": 20.0,
-        "circle_min_radius": 0,
-        "circle_max_radius": 0,
-        "pose_offset_x": 20.5,
-        "pose_offset_y": -17.5,
-        "pose_offset_angle": 0.0,
-        "rotation_min": -20.0,
-        "rotation_max": 20.0,
-        "rotation_step": 5.0,
-        "scale_min": 1.0,
-        "scale_max": 1.0,
-        "scale_step": 0.1,
-        "distance_tolerance": 3.0,
-        "min_score": 0.7,
-        "min_coverage": 0.8,
-        "max_matches": 1,
-        "max_overlap": 0.3
+        "recipe_path": "assets/hole-reference.npz",
+        "recipe_sha256": "0ada883e198e109bac1f25cc361c362d8dca52e7624deddcabdde4a1719903cf"
       },
-      "position": [
-        620,
-        0
-      ],
       "exposed_inputs": [
-        "image",
-        "mask",
-        "region",
-        "model",
-        "training_mask",
-        "training_region"
+        "image"
       ],
       "exposed_outputs": [
-        "matches",
-        "count",
-        "score",
-        "transform",
         "pose",
-        "points",
+        "matches",
         "overlay"
       ],
       "thumbnail": true,
-      "preview_output": "overlay"
+      "preview_output": "overlay",
+      "description": ""
     },
     {
-      "id": "pose_offset",
-      "type": "pose.offset",
-      "name": "Adjust inspection origin",
-      "parameters": {
-        "pose_offset_x": 0.0,
-        "pose_offset_y": 0.0,
-        "pose_offset_angle": 0.0
-      },
+      "id": "following",
+      "type": "region.pose",
+      "name": "Follow the hole in board coordinates",
       "position": [
-        960,
+        665,
         0
       ],
-      "exposed_inputs": [
-        "pose"
-      ],
-      "exposed_outputs": [
-        "pose",
-        "points",
-        "angle_degrees"
-      ],
-      "thumbnail": true,
-      "preview_output": ""
-    },
-    {
-      "id": "pose_region",
-      "type": "region.pose",
-      "name": "Circle-relative inspection",
       "parameters": {
         "shape": "circle",
-        "rectangle": [
-          -20,
-          -20,
-          40,
-          40
-        ],
         "center": [
           0,
           0
         ],
-        "radius": 18,
-        "vertices": [
-          [
-            -20,
-            -20
-          ],
-          [
-            20,
-            -20
-          ],
-          [
-            0,
-            20
-          ]
-        ],
-        "invert": false
+        "radius": 7
       },
-      "position": [
-        620,
-        420
-      ],
       "exposed_inputs": [
         "image",
         "pose"
       ],
       "exposed_outputs": [
-        "mask",
         "region",
-        "overlay"
+        "overlay",
+        "result_graphics"
       ],
       "thumbnail": true,
-      "preview_output": "overlay"
+      "preview_output": "overlay",
+      "description": ""
     },
     {
-      "id": "pose_histogram",
-      "type": "inspect.histogram",
-      "name": "Inspect positioned circle",
-      "parameters": {
-        "bins": 256,
-        "range_mode": "automatic",
-        "range_min": 0.0,
-        "range_max": 1.0,
-        "include_alpha": false
-      },
+      "id": "mask",
+      "type": "cv.threshold",
+      "name": "Select pixels at or below 115",
       "position": [
-        960,
-        420
+        325,
+        290
       ],
+      "parameters": {
+        "value": 115,
+        "invert": true
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image",
+      "description": ""
+    },
+    {
+      "id": "check",
+      "type": "inspect.blobs",
+      "name": "Check for one dark opening",
+      "position": [
+        1000,
+        0
+      ],
+      "parameters": {
+        "min_area": 100,
+        "expected_count": 1,
+        "region_mode": "clip",
+        "check_count": true
+      },
       "exposed_inputs": [
         "image",
-        "mask",
         "region"
       ],
       "exposed_outputs": [
-        "histogram",
-        "plot"
+        "count",
+        "collection",
+        "overlay",
+        "result_graphics"
       ],
       "thumbnail": true,
-      "preview_output": ""
+      "preview_output": "overlay",
+      "description": ""
     },
     {
-      "id": "pose_mask",
-      "type": "mask.shape",
-      "name": "Draw a local mask",
+      "id": "fixed",
+      "type": "region.shape",
+      "name": "Keep a circle at the first photo's coordinates",
+      "position": [
+        665,
+        410
+      ],
       "parameters": {
-        "shape": "rectangle",
-        "rectangle": [
-          -18,
-          -18,
-          36,
-          36
-        ],
+        "shape": "circle",
         "center": [
-          100,
-          100
+          99,
+          172
         ],
-        "radius": 50,
-        "vertices": [
-          [
-            0,
-            0
-          ],
-          [
-            100,
-            0
-          ],
-          [
-            50,
-            100
-          ]
-        ],
-        "invert": false
+        "radius": 7
       },
-      "position": [
-        620,
-        820
-      ],
       "exposed_inputs": [
-        "image",
-        "pose"
+        "image"
       ],
       "exposed_outputs": [
-        "mask",
         "region",
         "overlay"
       ],
       "thumbnail": true,
-      "preview_output": "overlay"
+      "preview_output": "overlay",
+      "description": ""
     },
     {
-      "id": "pose_mask_histogram",
-      "type": "inspect.histogram",
-      "name": "Inspect editable mask",
-      "parameters": {
-        "bins": 256,
-        "range_mode": "automatic",
-        "range_min": 0.0,
-        "range_max": 1.0,
-        "include_alpha": false
-      },
+      "id": "fixed_check",
+      "type": "inspect.blobs",
+      "name": "Compare with a fixed-camera inspection",
       "position": [
-        960,
-        820
+        1000,
+        410
       ],
+      "parameters": {
+        "min_area": 100,
+        "expected_count": 1,
+        "region_mode": "clip",
+        "check_count": false
+      },
       "exposed_inputs": [
         "image",
-        "mask",
         "region"
       ],
       "exposed_outputs": [
-        "histogram",
-        "plot"
+        "count",
+        "collection",
+        "overlay"
       ],
       "thumbnail": true,
-      "preview_output": ""
+      "preview_output": "overlay",
+      "description": ""
+    },
+    {
+      "id": "verdict",
+      "type": "inspect.final_judgment",
+      "name": "Finalize the mounting-hole check",
+      "position": [
+        1360,
+        0
+      ],
+      "parameters": {
+        "fail_reason": "pcb.mounting_hole_dark_patch_missing",
+        "reason_message": "The registered circle did not contain one qualifying dark opening."
+      },
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "description": ""
+    },
+    {
+      "id": "render",
+      "type": "cv.overlay_result_graphics",
+      "name": "Draw the tracked region and measured opening",
+      "position": [
+        1360,
+        215
+      ],
+      "parameters": {},
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image",
+      "description": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the tracked inspection in the filmstrip",
+      "position": [
+        1700,
+        215
+      ],
+      "parameters": {},
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image",
+      "description": ""
     }
   ],
   "connections": [
     {
-      "source": "pose_images",
-      "output": "shape_reference",
-      "target": "pose_train",
-      "input": "image"
-    },
-    {
-      "source": "pose_images",
+      "source": "source",
       "output": "image",
-      "target": "pose_match",
+      "target": "board",
       "input": "image"
     },
     {
-      "source": "pose_train",
-      "output": "model",
-      "target": "pose_match",
-      "input": "model"
+      "source": "source",
+      "output": "image",
+      "target": "following",
+      "input": "image"
     },
     {
-      "source": "pose_match",
+      "source": "board",
       "output": "pose",
-      "target": "pose_offset",
+      "target": "following",
       "input": "pose"
     },
     {
-      "source": "pose_offset",
-      "output": "pose",
-      "target": "pose_region",
-      "input": "pose"
-    },
-    {
-      "source": "pose_images",
+      "source": "source",
       "output": "image",
-      "target": "pose_region",
+      "target": "mask",
       "input": "image"
     },
     {
-      "source": "pose_images",
+      "source": "mask",
       "output": "image",
-      "target": "pose_histogram",
+      "target": "check",
       "input": "image"
     },
     {
-      "source": "pose_region",
+      "source": "following",
       "output": "region",
-      "target": "pose_histogram",
+      "target": "check",
       "input": "region"
     },
     {
-      "source": "pose_images",
+      "source": "source",
       "output": "image",
-      "target": "pose_mask",
+      "target": "fixed",
       "input": "image"
     },
     {
-      "source": "pose_offset",
-      "output": "pose",
-      "target": "pose_mask",
-      "input": "pose"
+      "source": "fixed",
+      "output": "region",
+      "target": "fixed_check",
+      "input": "region"
     },
     {
-      "source": "pose_images",
+      "source": "mask",
       "output": "image",
-      "target": "pose_mask_histogram",
+      "target": "fixed_check",
       "input": "image"
     },
     {
-      "source": "pose_mask",
-      "output": "mask",
-      "target": "pose_mask_histogram",
-      "input": "mask"
+      "source": "check",
+      "output": "count",
+      "target": "verdict",
+      "input": "value"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "render",
+      "input": "image"
+    },
+    {
+      "source": "following",
+      "output": "result_graphics",
+      "target": "render",
+      "input": "graphics_1"
+    },
+    {
+      "source": "check",
+      "output": "result_graphics",
+      "target": "render",
+      "input": "graphics_2"
+    },
+    {
+      "source": "render",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ],
+  "validation_sets": [
+    {
+      "id": "pcb_mounting_hole",
+      "name": "PCB mounting-hole controls",
+      "source": "source",
+      "judgment": "verdict",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "pcb2-0000",
+          "path": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0000.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "pcb2-0621",
+          "path": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0621.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "covered-hole",
+          "path": "assets/covered-hole.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "pcb.mounting_hole_dark_patch_missing"
+        }
+      ]
     }
   ]
 }

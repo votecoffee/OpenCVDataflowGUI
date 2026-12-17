@@ -113,7 +113,10 @@ transform** to map local points into the target frame.
 
 ## Example
 
-Open [pose-relative inspection](../examples/applications/pose_inspection/project.json), then press F5:
+The [real PCB mounting-hole inspection](../examples/applications/pose_inspection/README.md)
+shows why a registered region matters when the part moves between photographs.
+
+Open the [generated pose and region fixture](../examples/applications/pose_inspection/synthetic_region.json), then press F5:
 
 1. Train the synthetic geometric reference and find it rotated +10 degrees.
 2. Set the matcher's pose origin on its circle with offsets `(20.5,-17.5)` from
@@ -127,5 +130,5 @@ Open [pose-relative inspection](../examples/applications/pose_inspection/project
 No camera, asset download or output writer is needed. Headless verification:
 
 ```powershell
-.\.venv\Scripts\opencv-dataflow-run examples/applications/pose_inspection/project.json --repeat 3
+.\.venv\Scripts\opencv-dataflow-run examples/applications/pose_inspection/synthetic_region.json --repeat 3
 ```

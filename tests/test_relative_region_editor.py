@@ -1,6 +1,7 @@
 """Pointer editing in local coordinate frames, with no desktop automation."""
 
 import copy
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -113,10 +114,13 @@ def test_shape_mask_runtime_optional_frame_and_saved_project(with_pose, tmp_path
 @pytest.mark.local_examples
 @pytest.mark.parametrize("kind", ["region.pose", "mask.shape"])
 def test_inspector_pose_editor_apply_cancel_cached_pair_and_missing_pose(
-    app, load_example, monkeypatch, tmp_path, kind
+    app, monkeypatch, tmp_path, kind
 ):
     window = MainWindow()
-    load_example(window, "pose_inspection")
+    window.open_path(
+        Path(__file__).resolve().parents[1] / "examples/applications/pose_inspection"
+        / "synthetic_region.json"
+    )
     graph = window.graph
     if kind == "mask.shape":
         block = graph.add(

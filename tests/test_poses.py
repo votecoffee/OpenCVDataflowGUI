@@ -1,4 +1,6 @@
 import copy
+import hashlib
+import json
 from pathlib import Path
 
 import cv2
@@ -177,7 +179,7 @@ def test_projective_pose_keeps_full_mapping_and_rejects_crossing_horizon():
 def test_saved_pose_inspection_runs_repeatedly_and_reloads(tmp_path):
     registry = builtin_registry()
     graph = Graph.load(
-        Path(__file__).parents[1] / "examples/applications/pose_inspection/project.json",
+        Path(__file__).parents[1] / "examples/applications/pose_inspection/synthetic_region.json",
         registry,
     )
     assert graph.to_dict() == pose_inspection_graph(registry).to_dict()
@@ -228,3 +230,50 @@ def test_line_feature_angle_converts_image_clockwise_to_pose_counterclockwise():
     ).last_result.outputs
     np.testing.assert_allclose(result["points"], [[40, 45]])
     assert result["angle_degrees"] == pytest.approx(-90)
+
+@pytest.mark.local_examples
+def test_real_pcb_inspection_follows_the_hole_and_fails_the_covered_control(tmp_path):
+    directory = Path(__file__).resolve().parents[1] / "examples/applications/pose_inspection"
+    source = json.loads((directory / "sources.json").read_bytes())
+    training = source["training"]
+    assert hashlib.sha256((directory / training["recipe"]).read_bytes()).hexdigest() == (
+        training["sha256"]
+    )
+
+    saved = tmp_path / "relocated.json"
+    registry = builtin_registry()
+    original = Graph.load(directory / "project.json", registry)
+    try:
+        original.save(saved)
+    finally:
+        original.close()
+    graph = Graph.load(saved, registry)
+    graph.filmstrip_enabled = True
+    try:
+        for row in source["cases"]:
+            fixture = directory / row["image"]
+            assert hashlib.sha256(fixture.read_bytes()).hexdigest() == row["sha256"]
+            graph.run()
+            matcher = graph.blocks["board"]
+            assert matcher.state == "pass", matcher.error
+            pose = matcher.last_result.outputs["pose"]
+            np.testing.assert_allclose(pose["origin"], row["expected_reference_center"], atol=2)
+            moving = graph.blocks["check"].last_result
+            fixed = graph.blocks["fixed_check"].last_result
+            assert (moving.outputs["count"], fixed.outputs["count"]) == (
+                row["matched_count"], row["fixed_count"],
+            )
+            assert moving.payloads["count"]["ticket"]["value"] == fixture.name
+            verdict = graph.blocks["verdict"].last_result.outputs["judgment"]
+            assert verdict["passed"] is row["passed"]
+            if not row["passed"]:
+                assert "pcb.mounting_hole_dark_patch_missing" in {
+                    reason["code"] for reason in verdict["fail_reasons"]
+                }
+        assert graph.sources_exhausted()
+        assert [row["status"] for row in graph.ticket_results.snapshot()["tickets"]] == [
+            "final_pass", "final_pass", "final_fail",
+        ]
+        assert all(row["override"] is not None for row in graph.filmstrip.snapshot())
+    finally:
+        graph.close()
