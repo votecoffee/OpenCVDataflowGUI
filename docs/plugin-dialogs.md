@@ -82,6 +82,11 @@ preserves the consumed cloud, fixture, recorded measurement status, and
 residuals. Its desktop replay covers limit previews, paired measurement
 changes, and review displays derived from a run with graphics disabled.
 
+The bundled [SimpleBeadDispense review](<../examples/Simple Plugins/bead_dispense/README.md#review-a-saved-moveit-plan>)
+checks a saved plan receipt and the original recipe against the completed
+nominal layout. Its offline replay verifies checked and partial-plan
+geometry, flow availability, and byte-exact evidence export.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the
