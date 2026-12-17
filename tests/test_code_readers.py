@@ -1,6 +1,8 @@
 """Exercise native code readers with generated linear and matrix symbols."""
 
+import hashlib
 import json
+from importlib.metadata import version
 from pathlib import Path
 
 import cv2
@@ -162,7 +164,7 @@ def test_zxing_example_verifies_ticketed_lot_code():
     pytest.importorskip("zxingcpp")
     project = (
         Path(__file__).resolve().parents[1]
-        / "examples/applications/datamatrix_reading/project.json"
+        / "examples/applications/datamatrix_reading/synthetic_lot.json"
     )
     graph = Graph.load(project, builtin_registry())
     try:
@@ -174,6 +176,93 @@ def test_zxing_example_verifies_ticketed_lot_code():
     finally:
         graph.close()
 
+
+def _barcode_photo_matches(annotations, reads, scale):
+    expected = [cv2.convexHull(np.asarray(item["corners"], np.float32)) for item in annotations]
+    actual = [
+        cv2.convexHull((np.asarray(code["corners"], np.float32) + .5) / scale - .5)
+        for code in reads
+    ]
+    pairs = []
+    for i, target in enumerate(expected):
+        for j, observed in enumerate(actual):
+            if annotations[i]["text"] != reads[j]["text"]:
+                continue
+            intersection, _ = cv2.intersectConvexConvex(target, observed)
+            union = cv2.contourArea(target) + cv2.contourArea(observed) - intersection
+            if union > 0 and intersection / union >= .5:
+                pairs.append((intersection / union, i, j))
+    targets, observations = set(), set()
+    for _, i, j in sorted(pairs, reverse=True):
+        if i not in targets and j not in observations:
+            targets.add(i)
+            observations.add(j)
+    return {
+        "reads": len(reads),
+        "matched": len(targets),
+        "missing": len(expected) - len(targets),
+        "unpaired": len(reads) - len(observations),
+    }
+
+
+@pytest.mark.local_examples
+def test_photographed_datamatrix_resolution_and_guided_recovery(tmp_path):
+    pytest.importorskip("zxingcpp")
+    case = Path(__file__).resolve().parents[1] / "examples/applications/datamatrix_reading"
+    provenance = json.loads((case / "photo_annotations.json").read_bytes())
+    same_decoder = version("zxing-cpp") == provenance["decoder_version"]
+    with_path = tmp_path / "relocated.json"
+    registry = builtin_registry()
+    original = Graph.load(case / "project.json", registry)
+    try:
+        original.save(with_path)
+    finally:
+        original.close()
+    graph = Graph.load(with_path, registry)
+    graph.filmstrip_enabled = True
+    try:
+        for row in provenance["cases"]:
+            name = row["file"]
+            photo = case / "assets" / name
+            assert hashlib.sha256(photo.read_bytes()).hexdigest() == row["sha256"]
+            graph.run()
+            for key, scale in [("full", 1), ("reduced", 7 / 12)]:
+                tool = graph.blocks[key]
+                assert tool.state == "pass", tool.error
+                output = tool.last_result
+                assert output.payloads["codes"]["ticket"]["value"] == name
+                assert all(code["symbology"] == "DataMatrix" for code in output.outputs["codes"])
+                actual = _barcode_photo_matches(
+                    row["annotations"], output.outputs["codes"], scale,
+                )
+                assert actual["matched"] > 0
+                if same_decoder:
+                    assert actual == row["replay"][key]
+            assert np.any(
+                graph.blocks["full"].last_result.outputs["overlay"]
+                != graph.blocks["full"].last_inputs["image"]
+            )
+        assert graph.sources_exhausted()
+        assert [item["ticket"]["value"] for item in graph.filmstrip.snapshot()] == [
+            row["file"] for row in provenance["cases"]
+        ]
+        assert all(item["override"] is not None for item in graph.filmstrip.snapshot())
+    finally:
+        graph.close()
+
+    graph = Graph.load(case / "guided_read.json", registry)
+    try:
+        graph.run()
+        verifier = graph.blocks["verify"]
+        expected = provenance["guided_target"]
+        assert verifier.state == "pass", verifier.error
+        assert verifier.last_result.outputs["matches"] == [expected["text"]]
+        assert verifier.last_result.payloads["matches"]["ticket"]["value"] == expected["file"]
+        if same_decoder:
+            original_reads = graph.blocks["full"].last_result.outputs["codes"]
+            assert expected["text"] not in {code["text"] for code in original_reads}
+    finally:
+        graph.close()
 
 @pytest.mark.local_examples
 @pytest.mark.parametrize("isolated", [False, True])

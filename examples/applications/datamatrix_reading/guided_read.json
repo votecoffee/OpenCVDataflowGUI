@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "example_note": {
+    "subject": "Recover an annotated symbol on a strongly skewed photographed sheet",
+    "purpose": "Compare the whole-frame read with a fixed-view rectification that recovers case-224, then verify that exact payload."
+  },
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Dynamsoft • Skewed Data Matrix",
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "",
+      "description": "Photographed test sheets by Dynamsoft Corporation, 2026, CC BY 4.0. https://github.com/Dynamsoft/datasets-from-dynamsoft/tree/12ab5aa7cc0f9070242c5c9f707d1b54f618bc80/skewed-datamatrix. A known symbol quadrilateral guides a fixed-view rectification diagnostic.",
+      "node_size": "large"
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Load photographed Data Matrix sheets",
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "source_mode": "single",
+        "path": "assets/IMG20260320082339.jpg",
+        "filename_ticket": true,
+        "path_base": "project",
+        "repeat": "stop",
+        "color_format": "bgr"
+      },
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image",
+      "description": ""
+    },
+    {
+      "id": "full",
+      "type": "inspect.read_zxing",
+      "name": "Scan the original capture",
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "format": "DataMatrix",
+        "minimum_reads": 1,
+        "draw_overlay": true,
+        "text_mode": "Plain"
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "codes",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay",
+      "description": ""
+    },
+    {
+      "id": "rectify",
+      "type": "cv.warp_perspective",
+      "name": "Rectify the taught symbol corners",
+      "position": [
+        310,
+        390
+      ],
+      "parameters": {
+        "matrix": [
+          [
+            2.132811060079619,
+            -1.2373269354035472,
+            421.7712925355453
+          ],
+          [
+            1.047836901445585,
+            1.6599117519378872,
+            -2616.30750200326
+          ],
+          [
+            -0.00019680851252393549,
+            5.378082102444459e-05,
+            1.0
+          ]
+        ],
+        "width": 320,
+        "height": 320,
+        "border_value": 255
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image",
+      "description": "The publisher's annotated corners are mapped to a square with a 32-pixel margin."
+    },
+    {
+      "id": "guided",
+      "type": "inspect.read_zxing",
+      "name": "Decode the isolated symbol",
+      "position": [
+        720,
+        390
+      ],
+      "parameters": {
+        "format": "DataMatrix",
+        "minimum_reads": 1,
+        "draw_overlay": true,
+        "text_mode": "Plain"
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "codes",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay",
+      "description": ""
+    },
+    {
+      "id": "verify",
+      "type": "inspect.verify_text",
+      "name": "Verify the guided payload",
+      "position": [
+        1080,
+        390
+      ],
+      "parameters": {
+        "comparison": "exact",
+        "expected": "case-224",
+        "trim": false
+      },
+      "exposed_inputs": [
+        "text"
+      ],
+      "exposed_outputs": [
+        "checks",
+        "matches",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "description": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the annotated result in the filmstrip",
+      "position": [
+        1080,
+        100
+      ],
+      "parameters": {},
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image",
+      "description": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "full",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "rectify",
+      "input": "image"
+    },
+    {
+      "source": "rectify",
+      "output": "image",
+      "target": "guided",
+      "input": "image"
+    },
+    {
+      "source": "guided",
+      "output": "codes",
+      "target": "verify",
+      "input": "text"
+    },
+    {
+      "source": "guided",
+      "output": "overlay",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

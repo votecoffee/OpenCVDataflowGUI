@@ -118,7 +118,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | [Conveyor tracking](applications/conveyor_tracking/README.md) | Find repeated parts in a synthetic moving sequence and track them using encoder displacement. |
 | [Depth-assisted bin picking](applications/depth_bin_pick/README.md) | Replay a real RGB-D tote and compare available contacts, an obstructed target and no target. |
 | [Curved-bead inspection](applications/curved_bead_inspection/README.md) | Measure bead widths and grouped defects in millimeters, with a six-image validation set. |
-| [Data Matrix reading](applications/datamatrix_reading/README.md) | Read the bundled synthetic Data Matrix and verify the decoded text. |
+| [Data Matrix reading](applications/datamatrix_reading/README.md) | Compare symbol coverage at two image sizes and recover a missed symbol on a real photographed sheet. |
 | [Calibrated hand–eye timing replay](applications/hand_eye_timing/README.md) | Fit a capture offset from wrist motion and apply the approved correction to RGB-D replay. |
 | [ChArUco images to hand–eye timing](applications/charuco_timing/README.md) | Fit a clock offset from ticketed board images, check six held-out views, and transfer the approved correction to an independent depth inspection. |
 | [Moving robot-frame measurement](applications/moving_robot_frame/README.md) | Compare corrected capture times and stale-pose errors, with a hold on missing pose coverage. |

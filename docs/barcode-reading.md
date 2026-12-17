@@ -25,11 +25,12 @@ Open the [Data Matrix example](../examples/applications/datamatrix_reading/proje
 from the repository root with:
 
 ```powershell
-opencv-dataflow-run examples/applications/datamatrix_reading/project.json
+opencv-dataflow-run examples/applications/datamatrix_reading/project.json --all-images
 ```
 
-The example loads a generated Data Matrix, reads its lot code and checks for
-the exact value `LOT-0042`. For your own graph, add **Inspection > Code
+The example compares two image sizes on the same four photographed sheets.
+[Guided recovery and a generated lot control](../examples/applications/datamatrix_reading/README.md)
+show exact payload verification. For your own graph, add **Inspection > Code
 reading > Read barcodes (ZXing)** and choose the expected format or a format
 group. The block defaults to Data Matrix. Optional masks and regions
 restrict the search while retaining coordinates in the original image.

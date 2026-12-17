@@ -1,115 +1,175 @@
 {
   "schema_version": 1,
+  "example_note": {
+    "subject": "Photographed multi-code Data Matrix sheets across two image sizes",
+    "purpose": "Run All and compare decoded counts, text, position and pose. The larger image recovers additional annotated symbols on all four selected captures."
+  },
   "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Dynamsoft • Skewed Data Matrix",
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {},
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": "",
+      "description": "Photographed test sheets by Dynamsoft Corporation, 2026, CC BY 4.0. https://github.com/Dynamsoft/datasets-from-dynamsoft/tree/12ab5aa7cc0f9070242c5c9f707d1b54f618bc80/skewed-datamatrix. Compare decoding from a 2400-pixel long edge and a 1400-pixel long edge.",
+      "node_size": "large"
+    },
     {
       "id": "source",
       "type": "input.file",
-      "name": "Image file",
-      "parameters": {
-        "path": "assets/datamatrix_lot.png",
-        "source_mode": "single",
-        "paths": [],
-        "directory": "",
-        "recursive": false,
-        "repeat": "stop",
-        "filename_ticket": true,
-        "color_format": "bgr",
-        "pixel_depth": "uint8",
-        "path_base": "project"
-      },
+      "name": "Load photographed Data Matrix sheets",
       "position": [
-        0.0,
-        0.0
+        0,
+        120
       ],
-      "exposed_inputs": [
-        "ticket"
-      ],
+      "parameters": {
+        "source_mode": "files",
+        "paths": [
+          "assets/IMG20260320081831.jpg",
+          "assets/IMG20260320082054.jpg",
+          "assets/IMG20260320082339.jpg",
+          "assets/IMG20260320082513.jpg"
+        ],
+        "filename_ticket": true,
+        "path_base": "project",
+        "repeat": "stop",
+        "color_format": "bgr"
+      },
+      "exposed_inputs": [],
       "exposed_outputs": [
         "image",
-        "info",
         "ticket"
       ],
       "thumbnail": true,
-      "preview_output": ""
+      "preview_output": "image",
+      "description": ""
     },
     {
-      "id": "read",
+      "id": "full",
       "type": "inspect.read_zxing",
-      "name": "Read barcodes (ZXing)",
-      "parameters": {
-        "minimum_reads": 1,
-        "draw_overlay": true,
-        "format": "DataMatrix",
-        "try_rotate": true,
-        "try_downscale": true,
-        "try_invert": true,
-        "text_mode": "HRI",
-        "binarizer": "LocalAverage",
-        "is_pure": false,
-        "ean_add_on": "Ignore",
-        "report_decode_errors": false
-      },
+      "name": "Decode the 2400 px capture",
       "position": [
-        330,
+        720,
         0
       ],
+      "parameters": {
+        "format": "DataMatrix",
+        "minimum_reads": 1,
+        "draw_overlay": true,
+        "text_mode": "Plain"
+      },
       "exposed_inputs": [
-        "image",
-        "mask",
-        "region"
+        "image"
       ],
       "exposed_outputs": [
         "codes",
         "count",
-        "overlay",
-        "errors"
+        "overlay"
       ],
       "thumbnail": true,
-      "preview_output": "overlay"
+      "preview_output": "overlay",
+      "description": ""
     },
     {
-      "id": "verify",
-      "type": "inspect.verify_text",
-      "name": "Verify decoded text",
-      "parameters": {
-        "comparison": "exact",
-        "expected": "LOT-0042",
-        "case_sensitive": true,
-        "trim": true,
-        "minimum_length": 1,
-        "maximum_length": 0,
-        "character_set": "any",
-        "custom_characters": "",
-        "aggregate": "all"
-      },
+      "id": "reduced_grid",
+      "type": "cv.resize",
+      "name": "Reduce the long edge to 1400 px",
       "position": [
-        660,
-        0
+        360,
+        370
       ],
+      "parameters": {
+        "width": 1050,
+        "height": 1400,
+        "interpolation": "area"
+      },
       "exposed_inputs": [
-        "text"
+        "image"
       ],
       "exposed_outputs": [
-        "checks",
-        "matches",
-        "count"
+        "image"
       ],
       "thumbnail": true,
-      "preview_output": ""
+      "preview_output": "image",
+      "description": ""
+    },
+    {
+      "id": "reduced",
+      "type": "inspect.read_zxing",
+      "name": "Decode the 1400 px capture",
+      "position": [
+        720,
+        370
+      ],
+      "parameters": {
+        "format": "DataMatrix",
+        "minimum_reads": 1,
+        "draw_overlay": true,
+        "text_mode": "Plain"
+      },
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "codes",
+        "count",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay",
+      "description": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the annotated result in the filmstrip",
+      "position": [
+        1110,
+        0
+      ],
+      "parameters": {},
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image",
+      "description": ""
     }
   ],
   "connections": [
     {
       "source": "source",
       "output": "image",
-      "target": "read",
+      "target": "full",
       "input": "image"
     },
     {
-      "source": "read",
-      "output": "codes",
-      "target": "verify",
-      "input": "text"
+      "source": "source",
+      "output": "image",
+      "target": "reduced_grid",
+      "input": "image"
+    },
+    {
+      "source": "reduced_grid",
+      "output": "image",
+      "target": "reduced",
+      "input": "image"
+    },
+    {
+      "source": "full",
+      "output": "overlay",
+      "target": "filmstrip",
+      "input": "image"
     }
   ]
 }
