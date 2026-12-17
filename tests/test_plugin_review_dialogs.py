@@ -74,14 +74,22 @@ def test_review_opens_without_execution_or_reading_invalid_draft_and_accept_does
 
 
 def test_actual_worker_publications_refresh_review_without_auto_capture_or_configuration_edits(
-    app, review_window
+    app, review_window, monkeypatch
 ):
     window, block, state = review_window
     inspector = window.inspector
     inspector.plugin_review_button.click()
     dialog = inspector._plugin_review_dialog
+    monkeypatch.setattr(type(block), "plugin_dialog_modeless", False)
+    monkeypatch.setattr(
+        type(block), "create_plugin_dialog",
+        lambda self, parent, draft, context: QDialog(parent),
+    )
+    inspector.open_plugin_dialog()
+    assert inspector._plugin_dialog is not None and inspector._plugin_dialog.isModal()
     for revision in (1, 2):
         window.start_run(False)
+        assert inspector._plugin_dialog is None
         assert inspector._plugin_review_dialog is dialog
         pump_until(
             app,

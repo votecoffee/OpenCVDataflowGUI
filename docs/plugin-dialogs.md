@@ -24,7 +24,8 @@ Set `plugin_review_dialog_label` and implement
 the inspector's **Results** page. Return a fresh PySide6 `QDialog`. The host always
 shows it modelessly, with one review popup per selected block. Reopening raises
 the existing popup. Training/configuration and review have independent dialog
-slots and contexts, and can both receive output publications.
+slots and contexts, and can both receive output publications. Starting a run
+leaves the Results popup open, including for blocks with modal configuration.
 
 The review factory receives **no parameter draft**. Accepting or rejecting it
 does not stage parameters, call the training factory, validate an unrelated
@@ -48,6 +49,12 @@ The bundled [SimpleClassify review](<../examples/Simple Plugins/image_classifica
 demonstrates selecting a frozen ticket, comparing captured class scores and
 previewing thresholds. Its offscreen checks cover both classifier profiles
 through the actual Results action, including saved model assets and exports.
+
+The bundled [SimplePatternMatch review](<../examples/Simple Plugins/pattern_matching/README.md#review-a-completed-match>)
+demonstrates comparing frozen pose measurements or reviewing a completion with
+zero accepted fits. The offscreen checks cover a saved PCB recipe, a wired
+recipe, and learned parallax through the Results action, including ticketed
+exports and the exact consumed pixels.
 
 ## Draft and apply
 

@@ -1137,7 +1137,7 @@ class Inspector(QWidget):
             else:
                 widget.open()
         except (Exception, SystemExit) as exc:
-            self.close_plugin_dialog()
+            self.close_plugin_configuration_dialog()
             if context is not None:
                 context._close()
             block.logger.exception("Plugin dialog could not open")
@@ -1225,6 +1225,9 @@ class Inspector(QWidget):
 
     def close_plugin_dialog(self):
         self.close_plugin_review_dialog()
+        self.close_plugin_configuration_dialog()
+
+    def close_plugin_configuration_dialog(self):
         if self._plugin_context is not None:
             self._release_plugin_context(self._plugin_context)
         dialog, self._plugin_dialog = self._plugin_dialog, None
@@ -2958,7 +2961,7 @@ class MainWindow(QMainWindow):
                 return
         block = self.inspector.block
         if block is None or not block.plugin_dialog_modeless:
-            self.inspector.close_plugin_dialog()
+            self.inspector.close_plugin_configuration_dialog()
         self.inspector.stop_previews()
         # Worker owns a separate runtime graph. Qt paints stable display snapshots.
         try:
