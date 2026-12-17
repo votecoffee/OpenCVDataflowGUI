@@ -98,6 +98,11 @@ uses real ARMBench captures to show a clear tote, a loaded tote and missing
 observations. It compares common inspected pixels, previews limits on retained
 deviations, and withholds the change map when the coverage gate blocks evaluation.
 
+The bundled [SimplePathWidth weld review](<../examples/Simple Plugins/path_width/weld_bead/README.md#compare-completed-welds>)
+pairs completed station profiles on the same taught path in three real photographs.
+The difficult weld has 13 unavailable width changes. The review keeps these separate
+from measured widths outside tolerance, including in previews and published-mask comparisons.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the

@@ -1,5 +1,37 @@
 {
   "schema_version": 1,
+  "example_note": {
+    "subject": "Bead width and edge coverage on real industrial weld photographs",
+    "purpose": "Compare one setup photograph and two held-out welds. Review missing edge pairs separately from measured widths outside tolerance, then compare stations with the published masks."
+  },
+  "validation_sets": [
+    {
+      "id": "weld_stations",
+      "name": "Weld width and edge coverage",
+      "source": "source",
+      "judgment": "judgment",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "setup_photo",
+          "path": "assets/20230930_21h03m42s_B11_1.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "held_out_clear_edges",
+          "path": "assets/20231113_19h46m30s_B13_3.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "held_out_incomplete_edges",
+          "path": "assets/20231114_11h25m52s_B04_3.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "coverage_below_minimum"
+        }
+      ]
+    }
+  ],
   "blocks": [
     {
       "id": "source",
@@ -68,6 +100,28 @@
       ],
       "thumbnail": true,
       "preview_output": "overlay"
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Record weld decision",
+      "position": [740.0, 0.0],
+      "parameters": {
+        "mode": "upstream"
+      },
+      "exposed_inputs": ["value"],
+      "exposed_outputs": ["judgment"],
+      "thumbnail": false
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show weld overlay in filmstrip",
+      "position": [740.0, 235.0],
+      "parameters": {},
+      "exposed_inputs": ["image"],
+      "exposed_outputs": [],
+      "thumbnail": true
     }
   ],
   "connections": [
@@ -75,6 +129,18 @@
       "source": "source",
       "output": "image",
       "target": "inspection",
+      "input": "image"
+    },
+    {
+      "source": "inspection",
+      "output": "measurements",
+      "target": "judgment",
+      "input": "value"
+    },
+    {
+      "source": "inspection",
+      "output": "overlay",
+      "target": "filmstrip",
       "input": "image"
     }
   ]

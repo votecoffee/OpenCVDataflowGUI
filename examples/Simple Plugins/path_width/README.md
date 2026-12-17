@@ -12,7 +12,7 @@ project JSON files directly; testing and development material is in `dev`.
 | [generated_bead](<generated_bead/README.md>) | [project.json](<generated_bead/project.json>) |
 | [section_limits](<section_limits/README.md>) | [narrow.json](<section_limits/narrow.json>) · [physical.json](<section_limits/physical.json>) |
 | [waypoint_trace](<waypoint_trace/README.md>) | [loop routes](<waypoint_trace/loop_routes.json>) · [weld section](<waypoint_trace/project.json>) |
-| [weld_bead](<weld_bead/README.md>) | [project.json](<weld_bead/project.json>) |
+| [weld_bead](<weld_bead/README.md>) | [project.json](<weld_bead/project.json>) · Compare width and edge coverage on three real welds |
 
 Use the block's Configuration popup to inspect or edit retained training. In
 `training`, prefer a `*_trained.json` project when you want the finished staged setup.

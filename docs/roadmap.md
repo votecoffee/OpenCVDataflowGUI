@@ -5209,7 +5209,9 @@ operator package and durable ticket history support offline deployment.
 Portable job packages and the unattended pilot depend on compatible project
 and replay contracts.
 
-Plugin review follow-up: integrate and qualify each plugin's completed-model/fit
-review factory through the delivered Results action and paired snapshot API.
-Retain immutable completion-bound evidence without a configured-recipe reload
-or repeated search. Plugin-specific acceptance remains with its own fixtures.
+Qualify each plugin's completed-model or fit review through the Results action
+and paired snapshot API. Keep the evidence tied to the completed execution.
+The [SimplePathWidth weld replay](<../examples/Simple Plugins/path_width/weld_bead/README.md#compare-completed-welds>)
+qualifies station comparison, a width preview and published-mask review on
+three real photographs with the bundled plugin. SimpleWeld remains open for the
+current per-plugin review checklist in [#8](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8).
