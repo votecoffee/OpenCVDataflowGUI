@@ -591,6 +591,11 @@ frames, tickets and pyramid context are retained; the optional source image
 keeps its pixels, depth and encoding. Original cutout references verify exact
 topology and selected areas. This is a raster mask, not fractional alpha coverage.
 
+[Rasterize open polylines](<../examples/Simple Plugins/laser_profile/wheelset_centerlines/README.md>)
+uses `polylines` to place measured pixel paths on a binary mask while preserving
+gaps between fragments. The wheelset replay uses the mask to compare the fit
+with published centerline labels in the original image grid.
+
 
 ## Available alignment and restoration
 

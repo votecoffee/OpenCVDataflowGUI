@@ -15,7 +15,7 @@ is needed in the current app.
 | [SimpleFringeScan](fringe_scan/README.md) | `inspection` |
 | [SimpleGDRNPP](gdrnpp/README.md) | `accepted_parts`, `live_review`, `rejected_part`, `setup` |
 | [SimpleClassify](image_classification/README.md) | `steel_defect_routing`, `vegqual` |
-| [SimpleLaserProfile](laser_profile/README.md) | `inspection`, `training` |
+| [SimpleLaserProfile](laser_profile/README.md) | `inspection`, `training`, `wheelset_centerlines` |
 | [SimplePaint](paint/README.md) | `flat_raster`, `inclined_crosshatch` |
 | [SimplePalletizer](palletizer/README.md) | `alternating`, `occupancy_comparison`, `removal` |
 | [SimplePathWidth](path_width/README.md) | `calibrated_bead`, `calibrated_curve`, `fixture_capture`, `generated_bead`, `weld_bead` |

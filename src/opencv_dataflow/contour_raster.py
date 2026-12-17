@@ -1,4 +1,4 @@
-"""Topology-aware binary masks from contour or blob collections."""
+"""Binary masks from contour and open polyline geometry."""
 
 import copy
 
@@ -10,12 +10,81 @@ from .core import Block, Port, Result
 from .features import overlay_image
 from .graphics_layers import GraphicDrawing, draw_object, graphic_object
 from .parameter_validation import NumericRange, ValidationError
-from .payloads import NO_VALUE, ValuePacket, frame, image_with_payload, require_same_frame
+from .payloads import (
+    NO_VALUE,
+    ValuePacket,
+    check_spatial,
+    frame,
+    image_with_payload,
+    require_same_frame,
+)
+from .projection import read_path
 from .result_graphics import ACCEPTED, REJECTED
 from .selection import selection_mask
 from .tickets import ticket_key
 
 LINE_TYPES = {"8_connected": cv2.LINE_8, "4_connected": cv2.LINE_4}
+
+
+class RasterizePolylines(Block):
+    type_id, title = "collection.rasterize_polylines", "Rasterize open polylines"
+    category, block_type, subtype = "Image processing", "Image processing", "Regions"
+    opencv_functions = ("polylines",)
+    inputs = (Port("lines", "data"),)
+    outputs = (Port("mask"),)
+    defaults = {"thickness": 1, "line_type": "8_connected", "subpixel_bits": 4}
+    parameter_choices = {"line_type": tuple(LINE_TYPES)}
+    parameter_ranges = {
+        "thickness": NumericRange(1, 128, whole=True),
+        "subpixel_bits": NumericRange(0, 8, whole=True),
+    }
+    parameter_help = {
+        "thickness": "Width of each open line in pixels.",
+        "line_type": "Connectivity of the binary line stencil.",
+        "subpixel_bits": "Fractional coordinate bits before drawing. Zero rounds to whole pixels.",
+    }
+    input_help = {
+        "lines": "Pixel-space image_size and items with ordered pixels arrays, as in lines_2d.",
+    }
+    payload_reference = "lines"
+    parallel_safe = process_inputs_readonly = True
+
+    def process(self, inputs):
+        lines = inputs["lines"]
+        if not isinstance(lines, dict) or lines.get("units") != "pixels":
+            raise ValidationError("Supply open polylines in pixel units", "lines")
+        size, rows = lines.get("image_size"), lines.get("items")
+        if (
+            not isinstance(size, (list, tuple))
+            or len(size) != 2
+            or any(type(edge) is not int or not 1 <= edge <= 16384 for edge in size)
+            or size[0] * size[1] > 16_777_216
+        ):
+            raise ValidationError(
+                "Supply [width, height] within the 16,777,216 pixel limit", "lines",
+            )
+        if not isinstance(rows, list) or len(rows) > 32768:
+            raise ValidationError("Supply a list of at most 32,768 polylines", "lines")
+        payload = dict(self.input_payloads["lines"])
+        payload.pop("alpha_representation", None)
+        check_spatial(payload, list(size))
+        payload.setdefault("spatial", frame(list(size), f"{self.id}:mask"))
+        mask = np.zeros((size[1], size[0]), dtype=np.uint8)
+        p = self.parameters
+        bits = p["subpixel_bits"]
+        count = 0
+        for row in rows:
+            if not isinstance(row, dict):
+                raise ValidationError("Each polyline must contain an ordered pixels array", "lines")
+            points = read_path(row.get("pixels"), False, "lines")
+            count += len(points)
+            if count > 262144:
+                raise ValidationError("Polyline vertex count exceeds 262,144", "lines")
+            fixed = np.rint(points * (1 << bits)).astype(np.int32)
+            cv2.polylines(
+                mask, [fixed], False, 255, p["thickness"], LINE_TYPES[p["line_type"]], bits,
+            )
+        return Result({"mask": mask}, payloads={"mask": payload})
 
 
 def contour_tree(ids, links):

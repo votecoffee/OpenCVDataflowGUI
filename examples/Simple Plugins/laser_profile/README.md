@@ -10,6 +10,7 @@ project JSON files directly; testing and development material is in `dev`.
 | [depth_sensitivity](<depth_sensitivity/README.md>) | [shallow.json](<depth_sensitivity/shallow.json>) · [depth_boundary.json](<depth_sensitivity/depth_boundary.json>) |
 | [parallel_replay](<parallel_replay/README.md>) | [complete.json](<parallel_replay/project.json>) · [partial.json](<parallel_replay/partial.json>) |
 | [inspection](<inspection/README.md>) | [Real WLI fitted stripes](<inspection/real_wli1.json>) · [Calibrated multiple lines](<inspection/calibrated_multiline.json>) |
+| [wheelset_centerlines](<wheelset_centerlines/README.md>) | [project.json](<wheelset_centerlines/project.json>) · Compare fitted stripes with real WLI-Set centerline masks |
 | [training](<training/README.md>) | [calibrated_step_trained.json](<training/calibrated_step_trained.json>), [calibrated_unavailable_trained.json](<training/calibrated_unavailable_trained.json>) |
 
 The real WLI projects fit multiple visible stripes across each image in pixel

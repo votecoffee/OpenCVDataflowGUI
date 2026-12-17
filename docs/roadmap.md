@@ -63,6 +63,10 @@ The [T-LESS scan-to-CAD application](../examples/applications/tless_cad_surface/
 uses two measured RGB-D views with publisher intrinsics, poses, masks and CAD.
 It separates surface-distance errors from insufficient support using the same
 original depth under controlled pose offsets.
+The [wheelset laser review](<../examples/Simple Plugins/laser_profile/wheelset_centerlines/README.md>)
+compares four real WLI-Set photographs with publisher centerline masks. Open
+polyline rasterization keeps fitting gaps visible, and the edge-map comparison
+reports agreement and coverage separately.
 Keep source/creator/license/hash/change records and on-canvas attribution.
 Use controlled synthetic inputs for focused tool examples and exact regression
 fixtures. Image-dependent robot or conveyor claims need the corresponding

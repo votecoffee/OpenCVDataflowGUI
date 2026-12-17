@@ -3799,6 +3799,22 @@ Input `region` — Optional region intersected with the mask; rasterize first, t
 | `minimum_pixels` | `0` | Value must be a whole number between 0 and 6.4e+07. Smallest accepted count after inversion and selection clipping. |
 | `maximum_pixels` | `64000000` | Value must be a whole number between 0 and 6.4e+07. Largest accepted count after inversion and selection clipping. |
 
+## Rasterize open polylines (`collection.rasterize_polylines`)
+
+Image processing / Regions
+
+Connect the `lines` data output from a tool such as SimpleLaserProfile. The
+input record supplies `units: "pixels"`, `image_size: [width, height]` and an
+`items` array whose entries have ordered XY vertices in `pixels`. The
+`mask` output uses 255 on the drawn paths and zero elsewhere. Separate
+fragments stay separate, and the output preserves the input grid and ticket.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `thickness` | `1` | Width in pixels, a whole number from 1 to 128. |
+| `line_type` | `"8_connected"` | `8_connected`, `4_connected`. |
+| `subpixel_bits` | `4` | Fractional bits from 0 to 8. Zero rounds to whole pixels. |
+
 ## Sort object collection (`collection.sort`)
 
 Inspection / Collections

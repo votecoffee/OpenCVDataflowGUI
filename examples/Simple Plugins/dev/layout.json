@@ -553,6 +553,15 @@
           "calibrated_unavailable_trained.json",
           "real_wli1.json"
         ]
+      },
+      {
+        "folder": "wheelset_centerlines",
+        "projects": [
+          "project.json",
+          "wli_1000.json",
+          "wli_2212.json",
+          "wli_3211.json"
+        ]
       }
     ],
     "paint": [

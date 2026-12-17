@@ -749,7 +749,7 @@ def builtin_registry():
     from .contour_distance import ContourDistanceMap
     from .contour_enclosures import ContourEnclosures
     from .contour_pca import ContourPCAOrientation
-    from .contour_raster import RasterizeContours
+    from .contour_raster import RasterizeContours, RasterizePolylines
     from .color_template import MatchColorTemplate
     from .run_length_masks import DecodeBinaryMaskRuns, EncodeBinaryMaskRuns, MorphologyMaskRuns
     from .control_flow import CONTROL_BLOCKS
@@ -1455,6 +1455,7 @@ def builtin_registry():
         ContourEnclosures,
         ContourPCAOrientation,
         RasterizeContours,
+        RasterizePolylines,
         MatchColorTemplate,
         EncodeBinaryMaskRuns,
         MorphologyMaskRuns,
