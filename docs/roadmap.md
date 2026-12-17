@@ -22,7 +22,7 @@ release against the published baseline and check the offline package.
 
 | Track | Remaining work |
 | --- | --- |
-| [Editor and reusable jobs](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/4) | Undo/redo, rotating recovery snapshots, schema migration, and typed parameter promotion are in public source. Typed promoted scalar settings can also be wired for one execution. Nested canvases show public boundary panels with links to their child bindings. The saved ToolBlock library publishes selectable, numbered snapshots with verified project assets. The loader checks opt-in plugin API and saved block contracts. Completed-result review replays are qualified for both SimpleClassify profiles, bundled SimplePatternMatch (saved PCB, wired recipe, and parallax including zero matches), SimpleGDRNPP (accepted and rejected T-LESS captures), SimpleFoundationPose (two assisted RGB-D captures with rejected hypotheses), Pixel Segmentation (whole-image inspection, coverage, vote availability, and cutoff preview), Simple3DLocate (accepted/rejected poses, measured depth samples, and an empty scene), Simple3DMeasure (recorded residuals, limit previews, and paired captures), SimpleBeadDispense (saved checked and partial MoveIt plan review), SimplePalletizer (observed slot changes, missing returns, and comparison export), and SimpleReferenceInspect (real tote comparisons, tolerance preview, and a coverage hold). Continue qualification for the remaining plugins in [#8](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8). |
+| [Editor and reusable jobs](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/4) | Public source includes editor history, autosave recovery, migration, typed ToolBlock settings, visible nested boundaries, and versioned library snapshots with verified assets. [Issue #8](https://github.com/votecoffee/OpenCVDataflowGUI/issues/8) records the completed qualification of the pinned plugin review workflows, including the SimplePathWidth weld photographs and the SimpleWeld saved plan review. |
 | [Acquisition and synchronized replay](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/3) | Independent bounded camera workers, deadline service during a stalled read, trigger and clock qualification, portable multi-source recordings, and replay validation across run profiles. |
 | [Operator deployment and result delivery](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/5) | The Windows operator package, process deadlines, and SQLite history are available. Finish execution-instance preparation, portable job manifests and rollback, result mapping and retry rules, and an unattended pilot with restart and sink-failure checks. |
 | [Inspection and robot qualification](#vision-tool-priorities) | Extend measured station evidence for tray, bead, surface, barcode, and color jobs. Conveyor routing has ticketed and labeled replay controls. Qualify timing, belt-plane accuracy, and travel limits with paired captures. ROS 2 and robot work continues on calibrated acquisition, replay, and read-only controller qualification. |
@@ -55,6 +55,10 @@ For contour and weld work, pair images with reference outlines or masks.
 For conveyor, hand–eye and projector examples, acquire the matching encoder,
 pose or calibration records before replacing controlled replays. Industrial
 integration examples should also prefer real captures.
+The [tote camera-health application](../examples/applications/camera_health/README.md)
+uses separate ARMBench captures and a fixed inventory exclusion to monitor
+the fixture. Its validation set pairs the original photographs with controlled
+gain, position and blur changes and records separate alarm reasons.
 Keep source/creator/license/hash/change records and on-canvas attribution.
 Use controlled synthetic inputs for focused tool examples and exact regression
 fixtures. Image-dependent robot or conveyor claims need the corresponding

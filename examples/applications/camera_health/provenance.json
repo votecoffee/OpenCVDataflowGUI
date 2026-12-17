@@ -1,0 +1,59 @@
+{
+  "dataset": "ARMBench Sparrow Object Segmentation",
+  "license": "CC BY 4.0",
+  "source": "Simple Plugins/reference_inspect/armbench_tote/assets",
+  "training": "LO95CK8OLH.jpg",
+  "original_sha256": {
+    "LO95CK8OLH.jpg": "6c909ad2c1d51a0879805f36c9a13eb11dde7f70dab77055a1ab6c2310b604b8",
+    "EZ5895NGB8.jpg": "7e5348d1a7aa3cccfb67154e457746e24c64d20f9e945103d5caeb983148bafc",
+    "P2S0835EOA.jpg": "7609e883131b428fcdff0b196ccfea4da0bb2476d05696b468a673b1397d40c6",
+    "OAR1KXNIME.jpg": "7f4d546306841aad78a9a64a49b6947b9421c8e91a02ce32738e199866409ba2"
+  },
+  "controls_from": "EZ5895NGB8.jpg",
+  "transforms": {
+    "dimmed.png": {
+      "gain": 0.9,
+      "quantization": "round to uint8"
+    },
+    "shifted.png": {
+      "translation_px": [
+        5,
+        0
+      ],
+      "interpolation": "linear",
+      "border": "zero"
+    },
+    "blurred.png": {
+      "kernel": [
+        9,
+        9
+      ],
+      "sigma_px": 1.3,
+      "border": "reflect101"
+    }
+  },
+  "cavity_xywh_px": [
+    44,
+    50,
+    526,
+    340
+  ],
+  "cases": {
+    "EZ5895NGB8.jpg": "healthy",
+    "P2S0835EOA.jpg": "healthy",
+    "OAR1KXNIME.jpg": "warning",
+    "dimmed.png": "warning",
+    "shifted.png": "alarm",
+    "blurred.png": "alarm"
+  },
+  "asset_sha256": {
+    "EZ5895NGB8.jpg": "7e5348d1a7aa3cccfb67154e457746e24c64d20f9e945103d5caeb983148bafc",
+    "LO95CK8OLH.jpg": "6c909ad2c1d51a0879805f36c9a13eb11dde7f70dab77055a1ab6c2310b604b8",
+    "OAR1KXNIME.jpg": "7f4d546306841aad78a9a64a49b6947b9421c8e91a02ce32738e199866409ba2",
+    "P2S0835EOA.jpg": "7609e883131b428fcdff0b196ccfea4da0bb2476d05696b468a673b1397d40c6",
+    "blurred.png": "11d313d74579a5505de7cd7b0b00589dfb1c025cd91e097ef5cf2bff185cc4ad",
+    "dimmed.png": "d30efaf8366848851cd8401ccfb3893533537fb3aa9cc1ff6bb0b7acf45adec8",
+    "shifted.png": "22d92d78a9985edc2dd52fc799366112d51679368ad426498d39468b64cc9c86",
+    "station-reference.npz": "360af21d149a7ecc54b01c7a6b4e74b60a699dd8106a7e3ca6f8f519a28df2b1"
+  }
+}

@@ -7,6 +7,7 @@ graph inspects, measures or demonstrates and what result to review.
 | --- | --- | --- |
 | [Tray orientation](<tray_orientation/project.json>) | Occupancy and angle in a four-pocket fixture | Run All for one pass and three failures with distinct reasons. Import the ToolBlock to reuse the inspection. |
 | [Weld bead calipers](<bead_calipers/project.json>) | Paired edges in three real weld photographs | Run All for two passes and a third capture that exposes the fixed search window's limits. |
+| [Camera health at a tote station](<camera_health/project.json>) | Reference-based position, lighting and focus at an ARMBench tote station | Exclude inventory and replay two healthy, two warning and two alarm results. Inspect the filmstrip and compare the distinct alarm reasons. |
 | [bead_calipers/bead_calipers.json](<bead_calipers/bead_calipers.json>) | Bead width calipers | Measure paired edges and bead width with a synthetic image. |
 | [Real PCB contour concavities](<contour_defects/project.json>) | Hull features on two normal VisA PCB2 photographs | Review four versus three qualifying recesses and inspect the segmentation before setting a rejection limit. |
 | [Generated notched-part control](<contour_defects/contour_defects.json>) | Replay two notched parts · Contour defect inspection | The command reports one pass and one failure and returns exit code 1. |

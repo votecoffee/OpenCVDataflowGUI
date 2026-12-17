@@ -11,6 +11,9 @@ The [camera-health example collection](<../examples/custom tools/camera_health/R
 contains ten ready-to-run projects using a credited real PCB photograph and
 controlled software changes. They include healthy/warning/alarm outcomes,
 background tracking, two-fiducial matching and deliberately unavailable evidence.
+The [tote-station application](../examples/applications/camera_health/README.md)
+shows a fixed exclusion for moving inventory and checks independent ARMBench
+captures alongside known lighting, position and focus changes.
 
 ## Train and run
 
