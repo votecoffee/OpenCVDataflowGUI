@@ -77,6 +77,11 @@ keeps original measured clouds along with accepted and rejected fit evidence.
 The desktop replay covers recorded depth samples, capture comparison, and
 the insufficient-observation result from an empty scene.
 
+The bundled [Simple3DMeasure review](<../examples/Simple Plugins/3d_measure/README.md#review-a-completed-measurement>)
+preserves the consumed cloud, fixture, recorded measurement status, and
+residuals. Its desktop replay covers limit previews, paired measurement
+changes, and review displays derived from a run with graphics disabled.
+
 ## Draft and apply
 
 `parameters` is a private copy of the current inspector draft. Update the

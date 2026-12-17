@@ -1,5 +1,9 @@
 # Completed Simple3DMeasure review
 
+Use the [current bundled Results walkthrough](../../README.md#review-a-completed-measurement)
+to open these projects in the app. The explicit loader below reproduces the
+archived dev6 verification.
+
 Load **plugin.py first** through File → Load Python plugin, then open a project
 below. Restart if another measurement version is already imported. The explicit
 checksum-pinned dev6 wheel loads without an environment installation. A current

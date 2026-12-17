@@ -21,5 +21,30 @@ project JSON files directly; testing and development material is in `dev`.
 Use the block's Configuration popup to inspect or edit retained training. In
 `training`, prefer a `*_trained.json` project when you want the finished staged setup.
 
+## Review a completed measurement
+
+Open the [known step](inspection/good.json), [raised feature](inspection/raised.json),
+or [missing surface](inspection/missing.json). Run once in **Debug**, select
+**Simple3DMeasure**, and open **Review completed 3D measurements…** in **Results**.
+
+Select a measurement to see its recorded value, units, limits and status. The
+raised patch fails the surface-range limit. The missing surface leaves
+height, angle and range unavailable while the datum probe retains its value.
+Select one region in **Recorded fit residuals** for its histogram and tails.
+**Preview measurement limits…** evaluates proposed limits against the frozen
+value. The applied recipe and completed result stay intact.
+
+The [T-LESS frame 13](inspection/real13.json) and [frame 24](inspection/real24.json)
+projects use their supplied annotation fixtures and the same measurement
+recipe. When the same block processes a series of captures, use **Pin
+comparison reference** and **Capture trend…**, then **Capture latest
+completed run** after each run. The comparison pairs measurements by name
+in the same recipe and measurement frame.
+
+**Export frozen review…** saves the executed recipe, consumed cloud, fixture,
+and full residual arrays. The [graphics-off example](inspection/graphics_off.json)
+can still draw review views from the frozen fit. It keeps the original
+runtime graphics outputs absent.
+
 [Detailed setup, sources and limitations](dev/README.md) ·
 [Development and verification files](dev/)

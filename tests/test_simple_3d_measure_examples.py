@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("opencv_simple_3d_measure.dataflow")
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
 from opencv_dataflow.payloads import NO_VALUE
@@ -17,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1] / "examples/Simple Plugins/3d_measure
 
 @pytest.mark.local_examples
 @pytest.mark.parametrize("relative", [
-    "generated/good", "generated/raised_feature", "generated/missing_surface",
-    "real_tless/frame000003", "real_tless/frame000013", "real_tless/frame000024",
+    "generated_good", "dev/generated/raised_feature", "dev/generated/missing_surface",
+    "dev/real_tless/frame000003", "tless_plane", "dev/real_tless/frame000024",
 ])
 def test_public_measurements_replay_through_native_lazy_provider(relative):
     registry = builtin_registry()
@@ -53,10 +52,11 @@ def test_public_measurements_replay_through_native_lazy_provider(relative):
 
 @pytest.mark.local_examples
 def test_public_measurement_assets_and_raw_source_bytes_remain_pinned():
-    manifest = json.loads((ROOT / "dev/sha256.json").read_bytes())
+    base = ROOT / "dev"
+    manifest = json.loads((base / "sha256.json").read_bytes())
     assert not any("__pycache__" in p or p.endswith((".pyc", ".pyo")) for p in manifest)
     for relative, digest in manifest.items():
-        assert hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() == digest, relative
+        assert hashlib.sha256((base / relative).read_bytes()).hexdigest() == digest, relative
     source = ROOT / "dev/real_tless/source"
     provenance = json.loads((source / "provenance.json").read_bytes())
     assert provenance["license"] == "CC-BY-4.0"

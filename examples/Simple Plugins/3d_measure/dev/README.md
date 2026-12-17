@@ -7,15 +7,10 @@ and open either real T-LESS capture or the generated missing-surface control.
 It preserves full-precision training definitions and Stage/Apply/Cancel; native
 Results remain independent. No environment installation is needed.
 
-The [dev6 completed-results examples](completed_runtime/README.md) add an independent
-**Review completed 3D measurements…** action on Results. Load that folder's pinned
-`plugin.py` first, then open its projects; restart if another version is already
-imported. No environment installation is needed. Native Flyaround, measurement/
-region/layer selection, Focus/Overview, physical histograms and frozen exports
-use exact completed source/fixture/model/fit/residual evidence without refitting,
-measuring or recipe loading. Teaching drafts stay independent. Eight unchanged
-real/generated cases include failed/unavailable measurements and rendering off;
-shared model assets avoid repeating large references between projects.
+For the current bundled **Review completed 3D measurements…** workflow, see
+the [inspection walkthrough](../README.md#review-a-completed-measurement).
+The [dev6 examples](completed_runtime/README.md) retain the archived
+verification and matching fixture evidence.
 
 Train plane datums and inspect step heights, plane angles, signed probe
 distances and surface residual ranges. Requires the optional
