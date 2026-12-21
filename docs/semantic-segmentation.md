@@ -116,6 +116,30 @@ The tool is stateless and supports isolated previews and parallel branches. The
 base executor owns timing, history, events, input failure policy and exceptions;
 an exception publishes no current result, and valid subsequent input can recover.
 
+## Evaluate a label map
+
+**Evaluate semantic segmentation** (`ml.evaluate_segmentation`) compares a
+prediction and a reference on the same pixel grid. Connect **Labels** from
+the decoder to **Prediction**. Supply an integer reference map and optionally
+connect the source image for a color review. Set **Class names** in zero-based
+ID order. Label files and replay frames can use **pixel_grid** when their
+pixel indices already correspond. The default checks known coordinate frames.
+Known ticket mismatches fail in both modes.
+
+| Setting or output | Meaning |
+| --- | --- |
+| **Reference void IDs** | Exclude these ground-truth pixels from every metric. The defaults are `-1` and `255`. An optional mask or region further limits scoring. |
+| Predicted ID `-1` | Count an abstention on a scored pixel as a missed reference class. The final confusion column counts these predictions. |
+| **Report** | Reference rows, prediction columns, class-wise IoU and recall, pixel accuracy, and macro averages. A class with an empty union has undefined IoU. A class predicted without reference pixels has zero IoU. |
+| **Include background** | Include class zero in both macro averages. Pixel accuracy and confusion still account for every scored class. |
+| **Mean IoU** | Intersection over union averaged equally across included classes with a defined union. The block applies an inclusive minimum and fails when no class can be evaluated. |
+| **Errors** | Binary error mask on the prediction grid. Pixels outside the scored area remain zero. The optional color diagnostic marks agreement in green, errors in red, and abstentions in amber. |
+
+The block scores up to 4,194,304 pixels and supports up to 64 classes per
+activation. Metrics remain available in Lean and with graphics disabled.
+The [VisA PCB evaluation](<../examples/OpenCV Python Samples/semantic_pixel_evaluation/README.md>)
+compares two thresholds against the same sparse reference.
+
 ## Bounds and qualification
 
 Heads are limited to 256 channels, 4096 pixels per axis and a configurable maximum

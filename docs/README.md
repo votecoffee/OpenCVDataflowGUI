@@ -145,7 +145,7 @@ appear in the catalog before their packages are loaded.
 | Paired learned optical flow, original vector units, direction and content-bound motion consumers | [Learned optical flow](learned-flow.md) |
 | Pinned native ViT box tracking, score/loss/reseed and sequence lifecycle | [Learned tracking](learned-tracking.md) |
 | Pinned PP-OCRv3, observable maps, DB-style rectangles and source-grid text regions | [Text detection](text-detection.md) |
-| Per-pixel class scores/IDs, source-grid masks and confidence/area decisions | [Semantic segmentation](semantic-segmentation.md) |
+| Per-pixel class scores or IDs, source-grid masks, and label-map evaluation | [Semantic segmentation](semantic-segmentation.md), [VisA pixel evaluation](<../examples/OpenCV Python Samples/semantic_pixel_evaluation/README.md>) |
 | Per-object masks, prototype/ROI heads, overlap and individual inspection | [Instance segmentation](instance-segmentation.md) |
 | Image/point/box prompts, native mask candidates and source-grid inspection | [Prompted segmentation](prompted-segmentation.md) |
 | Ordered heatmap/direct landmarks, subpixel fitting and local inspection poses | [Landmarks](landmarks.md) |

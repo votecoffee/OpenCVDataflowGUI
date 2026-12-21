@@ -1,0 +1,37 @@
+{
+  "photo_sha256": "d258d60936443d62745e0c208a78ada21227df6b1405bda0967e105b045c4720",
+  "published_annotation_sha256": "635566796380e948b8c2604acd1563cdf5f1e73288e34b269a8104f11f6fb5f5",
+  "published_blue_excess_sha256": "239f50e1aeac979344c74827876de39525411c728e9557f2c055dfdf31feb1b6",
+  "remap": {
+    "0": 255,
+    "1": 0,
+    "2": 1
+  },
+  "expected_confusion_without_unknown": {
+    "project.json": [
+      [
+        11095,
+        134
+      ],
+      [
+        137,
+        9699
+      ]
+    ],
+    "tight_threshold.json": [
+      [
+        11229,
+        0
+      ],
+      [
+        1775,
+        8061
+      ]
+    ]
+  },
+  "assets_sha256": {
+    "pcb.png": "da15cb6ec4af0a0165df741efd37466c9481a0c6328b2e3325f6bcf1d4406140",
+    "blue_excess.png": "239f50e1aeac979344c74827876de39525411c728e9557f2c055dfdf31feb1b6",
+    "reference.png": "fcea27455217053cc6b010355ec9c62485bf448964f2fd290af35031690772df"
+  }
+}

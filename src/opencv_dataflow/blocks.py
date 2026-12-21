@@ -1084,6 +1084,7 @@ def builtin_registry():
     from .segmentation import SEGMENTATION_BLOCKS
     from .segmentation_fusion import FuseTileSegmentation
     from .selection_remap import RemapSelection, RemapSelectionPacked
+    from .segmentation_evaluation import EvaluateSegmentation
     from .semantic_segmentation import DecodeSegmentation
     from .deepflow import DeepFlowSequence
     from .dense_rlof import DenseRLOFSequence
@@ -1610,6 +1611,7 @@ def builtin_registry():
         CompareImageTensors,
         DecodeRotatedDetections,
         DecodeSegmentation,
+        EvaluateSegmentation,
         FuseTileSegmentation,
         SegmentationPrompts,
         EfficientSAMInference,

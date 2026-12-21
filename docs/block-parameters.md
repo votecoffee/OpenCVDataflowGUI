@@ -14707,6 +14707,30 @@ Inputs: `observations` (any).
 | `maximum_score_drop` | `-1.0` | Value must be a finite number between -1 and 1e+12. Negative disables the gate. Direction defines worse scores. |
 | `maximum_total_pixels` | `16777216` | Value must be a whole number between 1 and 6.4e+07. |
 
+## Evaluate semantic segmentation (`ml.evaluate_segmentation`)
+
+ML / Semantic segmentation
+
+Inputs: `reference` (image), `prediction` (image), `image` (image, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `reference` — Ground truth integer class IDs. The configured void IDs are excluded.
+
+Input `prediction` — Integer class IDs on the same grid. ID -1 is an abstention.
+
+Input `image` — Optional registered image for the error overlay.
+
+Input `mask` — Score only selected pixels.
+
+Input `region` — Intersect the scored area with a spatial region.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `class_names` | `["Background", "Foreground"]` | List 1–64 unique class names in class ID order starting at zero. |
+| `reference_void_ids` | `[-1, 255]` | Integer reference IDs excluded from all counts. |
+| `include_background` | `true` | Include class zero in the macro averages. |
+| `alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Use a common known frame or explicitly compare registered pixels by index. |
+| `minimum_mean_iou` | `0.0` | Value must be a finite number between 0 and 1. Inclusive pass threshold on mean intersection over union. |
+
 ## Fit classifier confidence calibration (`ml.fit_confidence_calibration`)
 
 ML / Training

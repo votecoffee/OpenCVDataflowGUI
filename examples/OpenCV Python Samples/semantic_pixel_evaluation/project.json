@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Semantic pixel evaluation on a VisA PCB",
+    "purpose": "Review pixel agreement for a permissive laminate threshold."
+  },
+  "blocks": [
+    {
+      "id": "source_note",
+      "type": "layout.comment",
+      "name": "VisA PCB and sparse labels",
+      "description": "VisA PCB2 normal 0621, Zou et al., CC BY 4.0. Existing Dataflow PCB laminate annotations mark scored pixels. Unmarked pixels use void ID 255. Review pixel agreement for a permissive laminate threshold.",
+      "parameters": {},
+      "position": [
+        0,
+        -190
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "photo",
+      "type": "input.file",
+      "name": "VisA PCB photograph",
+      "parameters": {
+        "path": "assets/pcb.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        35
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "blue_excess",
+      "type": "input.file",
+      "name": "Blue minus red image",
+      "parameters": {
+        "path": "assets/blue_excess.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        355,
+        215
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "reference",
+      "type": "input.file",
+      "name": "Sparse reference labels",
+      "parameters": {
+        "path": "assets/reference.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        355,
+        390
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "candidate",
+      "type": "cv.threshold",
+      "name": "Predict laminate with a threshold",
+      "parameters": {
+        "value": 15,
+        "invert": false,
+        "max_value": 1,
+        "mode": "binary"
+      },
+      "position": [
+        710,
+        100
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "evaluation",
+      "type": "ml.evaluate_segmentation",
+      "name": "Score annotated pixels",
+      "description": "Check semantic class agreement with an annotated image.",
+      "documentation": "<p>Wire aligned reference and predicted label maps. Reference void pixels are excluded. Unknown predictions on scored pixels count as errors. The report contains the confusion matrix and per-class IoU. See docs/semantic-segmentation.md.</p>",
+      "parameters": {
+        "class_names": [
+          "Background",
+          "Laminate"
+        ],
+        "reference_void_ids": [
+          -1,
+          255
+        ],
+        "include_background": true,
+        "alignment": "pixel_grid",
+        "minimum_mean_iou": 0.95
+      },
+      "position": [
+        1050,
+        200
+      ],
+      "exposed_inputs": [
+        "reference",
+        "prediction",
+        "image"
+      ],
+      "exposed_outputs": [
+        "mean_iou",
+        "errors",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Record semantic judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1410,
+        200
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "photo",
+      "output": "ticket",
+      "target": "blue_excess",
+      "input": "ticket"
+    },
+    {
+      "source": "photo",
+      "output": "ticket",
+      "target": "reference",
+      "input": "ticket"
+    },
+    {
+      "source": "blue_excess",
+      "output": "image",
+      "target": "candidate",
+      "input": "image"
+    },
+    {
+      "source": "candidate",
+      "output": "image",
+      "target": "evaluation",
+      "input": "prediction"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "evaluation",
+      "input": "reference"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "evaluation",
+      "input": "image"
+    },
+    {
+      "source": "evaluation",
+      "output": "report",
+      "target": "judgment",
+      "input": "value"
+    }
+  ]
+}
