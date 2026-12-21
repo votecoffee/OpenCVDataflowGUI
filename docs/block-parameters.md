@@ -9148,7 +9148,7 @@ Ticket mode and fixed value are common inspector controls.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `path` | `""` | Choose an ASCII or binary PLY/PCD point cloud, or an ASCII OBJ. |
+| `path` | `""` | Choose PLY, PCD (including binary_compressed), or ASCII OBJ. |
 | `units` | `"m"` | `m`, `mm`, `unitless` |
 | `frame` | `"file"` |  |
 | `max_points` | `1000000` | Value must be a whole number between 1 and 2e+06. Limit on declared point rows, including empty pixels in an organized PCD. |
@@ -16416,7 +16416,7 @@ Inputs: `cloud` (cloud).
 | --- | --- | --- |
 | `path` | `"cloud.ply"` | Choose a new .ply, .pcd or .obj file. |
 | `binary_ply` | `true` | Use binary vertices for .ply files. |
-| `pcd_encoding` | `"ascii"` | `ascii`, `binary` Use ASCII rows or uncompressed little-endian binary records for .pcd. |
+| `pcd_encoding` | `"ascii"` | `ascii`, `binary`, `binary_compressed` Use ASCII, uncompressed binary, or LZF-compressed binary for .pcd. |
 | `pcd_organization` | `"unorganized"` | `unorganized`, `source_pixels` Use a flat list or restore the source pixel grid with NaN at missing pixels. |
 | `write_inspection_attributes` | `true` | Write scalar inspection columns with PLY or PCD. |
 

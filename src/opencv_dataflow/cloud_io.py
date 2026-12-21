@@ -44,7 +44,8 @@ def cloud_path(block):
 
 
 def make_cloud(
-    columns, metadata, units, frame, *, source_size=None, viewpoint=None, track_source_rows=False
+    columns, metadata, units, frame, *, source_size=None, viewpoint=None,
+    ignored_fields=(), track_source_rows=False,
 ):
     if not all(k in columns for k in ("x", "y", "z")):
         raise ValueError("Cloud file must contain XYZ fields")
@@ -85,6 +86,8 @@ def make_cloud(
         if viewpoint is not None
         else {}
     )
+    if ignored_fields:
+        cloud_metadata["pcd_ignored_fields"] = ignored_fields
     attributes = {name: columns[name][keep] for name in POINT_ATTRIBUTE_DTYPES if name in columns}
     if track_source_rows and "source_index" not in attributes:
         attributes["source_index"] = np.flatnonzero(keep)
@@ -190,7 +193,7 @@ def read_cloud(path, units="m", frame="file", max_points=2000000, *, track_sourc
             else:
                 raise ValueError("PLY must be ASCII or binary little endian 1.0")
         else:
-            columns, size, view = read_pcd_vertices(stream, headers, max_points)
+            columns, size, view, ignored = read_pcd_vertices(stream, headers, max_points)
             return make_cloud(
                 columns,
                 metadata,
@@ -198,17 +201,21 @@ def read_cloud(path, units="m", frame="file", max_points=2000000, *, track_sourc
                 frame,
                 source_size=size,
                 viewpoint=view,
+                ignored_fields=ignored,
                 track_source_rows=track_source_rows,
             )
     return make_cloud(columns, metadata, units, frame, track_source_rows=track_source_rows)
 
 
 def write_cloud(
-    path, cloud, binary=False, *, pcd_organization="unorganized", write_inspection_attributes=True
+    path, cloud, binary=False, *, pcd_organization="unorganized", pcd_encoding=None,
+    write_inspection_attributes=True,
 ):
     suffix = path.suffix.lower()
     if suffix not in (".ply", ".pcd", ".obj") or (binary and suffix == ".obj"):
         raise ValueError("Choose .ply or .pcd (ASCII/binary), or .obj (ASCII)")
+    if pcd_encoding is not None and suffix != ".pcd":
+        raise ValueError("PCD encoding requires a .pcd output path")
     attributes = cloud.attributes if write_inspection_attributes else {}
     if suffix == ".obj":
         if attributes:
@@ -218,7 +225,8 @@ def write_cloud(
         write_obj_cloud(path, cloud)
         return
     if suffix == ".pcd":
-        write_pcd_cloud(path, cloud, binary, pcd_organization, attributes)
+        encoding = pcd_encoding if pcd_encoding is not None else ("binary" if binary else "ascii")
+        write_pcd_cloud(path, cloud, encoding, pcd_organization, attributes)
         return
     names, types, columns = ["x", "y", "z"], ["float"] * 3, [cloud.points[:, i] for i in range(3)]
     if cloud.normals is not None:
@@ -277,7 +285,7 @@ class LoadCloud(Block):
     parameter_choices = {"units": ("m", "mm", "unitless")}
     parameter_ranges = {"max_points": NumericRange(1, 2_000_000, whole=True)}
     parameter_help = {
-        "path": "Choose an ASCII or binary PLY/PCD point cloud, or an ASCII OBJ.",
+        "path": "Choose PLY, PCD (including binary_compressed), or ASCII OBJ.",
         "max_points": "Limit on declared point rows, including empty pixels in an organized PCD.",
         "track_source_rows": "Record original zero-based file rows if source_index is absent.",
     }
@@ -291,8 +299,10 @@ class LoadCloud(Block):
             integer(p["max_points"], "Max points", 1, 2000000),
             track_source_rows=p["track_source_rows"],
         )
+        ignored = cloud.metadata.get("pcd_ignored_fields", [])
         return Result(
             {"cloud": cloud, "count": len(cloud.points)},
+            message=f"Unsupported PCD fields omitted: {', '.join(ignored)}" if ignored else "",
             graphics=cloud_graphics(self, cloud),
             passed=bool(len(cloud.points)),
         )
@@ -311,13 +321,13 @@ class SaveCloud(Block):
         "write_inspection_attributes": True,
     }
     parameter_choices = {
-        "pcd_encoding": ("ascii", "binary"),
+        "pcd_encoding": ("ascii", "binary", "binary_compressed"),
         "pcd_organization": ("unorganized", "source_pixels"),
     }
     parameter_help = {
         "path": "Choose a new .ply, .pcd or .obj file.",
         "binary_ply": "Use binary vertices for .ply files.",
-        "pcd_encoding": "Use ASCII rows or uncompressed little-endian binary records for .pcd.",
+        "pcd_encoding": "Use ASCII, uncompressed binary, or LZF-compressed binary for .pcd.",
         "pcd_organization": (
             "Use a flat list or restore the source pixel grid with NaN at missing pixels."
         ),
@@ -328,14 +338,12 @@ class SaveCloud(Block):
         path = cloud_path(self)
         p = self.parameters
         suffix = path.suffix.lower()
-        binary = (suffix == ".ply" and p["binary_ply"]) or (
-            suffix == ".pcd" and p["pcd_encoding"] == "binary"
-        )
         write_cloud(
             path,
             inputs["cloud"],
-            binary,
+            suffix == ".ply" and p["binary_ply"],
             pcd_organization=p["pcd_organization"],
+            pcd_encoding=p["pcd_encoding"] if suffix == ".pcd" else None,
             write_inspection_attributes=p["write_inspection_attributes"],
         )
         attributes = inputs["cloud"].attributes if p["write_inspection_attributes"] else {}

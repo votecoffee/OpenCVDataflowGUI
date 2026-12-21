@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Verify an RGB-D archive",
+    "purpose": "Detect deliberately removed archive returns."
+  },
+  "blocks": [
+    {
+      "id": "scope",
+      "type": "layout.comment",
+      "name": "Recorded T-LESS data",
+      "description": "Detect deliberately removed archive returns. T-LESS, Hoda\u0148 et al., WACV 2017, CC BY 4.0. Real PrimeSense RGB and depth, scene 1 frame 220, object 29. Cropped without resampling. The expected support uses the publisher's visible-instance mask and measured positive depth. See SOURCES.md.",
+      "parameters": {},
+      "position": [
+        0,
+        -230
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Original camera photograph",
+      "parameters": {
+        "path": "assets/color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "archive",
+      "type": "input.cloud",
+      "name": "Load compressed organized PCD",
+      "parameters": {
+        "path": "assets/missing_returns.pcd",
+        "units": "mm",
+        "frame": "tless_primesense_scene_1_frame_220",
+        "max_points": 1000000,
+        "track_source_rows": false
+      },
+      "position": [
+        350,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "depth",
+      "type": "input.depth_file",
+      "name": "Original measured depth",
+      "parameters": {
+        "path": "assets/depth.png",
+        "path_base": "project",
+        "units_per_sample": 0.0001,
+        "units": "m",
+        "display_min": 0.0,
+        "display_max": 1.3
+      },
+      "position": [
+        350,
+        205
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "depth"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "expected",
+      "type": "input.file",
+      "name": "Expected measured support",
+      "parameters": {
+        "path": "assets/observed_mask.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        350,
+        625
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "camera",
+      "type": "3d.camera",
+      "name": "Camera intrinsics for the crop",
+      "parameters": {
+        "fx": 1075.65091572,
+        "fy": 1073.90347929,
+        "cx": 11.06888343999998,
+        "cy": 158.72159802,
+        "width": 180,
+        "height": 191,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "mm",
+        "frame": "tless_primesense_scene_1_frame_220"
+      },
+      "position": [
+        350,
+        415
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "project",
+      "type": "3d.cloud_project",
+      "name": "Return PCD points to the camera grid",
+      "parameters": {
+        "minimum_z_m": 0.001,
+        "maximum_z_m": 10.0,
+        "surface_tolerance_m": 0.0,
+        "reference_tolerance_m": 1e-05,
+        "reference_units": "m",
+        "reference_units_per_sample": 0.001
+      },
+      "position": [
+        720,
+        185
+      ],
+      "exposed_inputs": [
+        "cloud",
+        "camera",
+        "reference_depth"
+      ],
+      "exposed_outputs": [
+        "color",
+        "visible_mask",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "color"
+    },
+    {
+      "id": "verify",
+      "type": "inspect.mask_boundary",
+      "name": "Check all measured returns",
+      "documentation": "<p>Measure directed inner-boundary pixel-center distances and selected missing/extra foreground area. Holes and disconnected components participate. Selection restricts queries and area counts, while distance targets retain the full uncut boundaries. Distance maps are zero outside their companion boundary masks; missing targets withhold distance maps and statistics rather than inventing finite distances.</p><p>Both combines the two directed sample sets, so mean/RMS/percentile are weighted by boundary pixel counts. Tolerance is inclusive. Beyond-tolerance area excludes differences within that distance of the opposite boundary. Image borders are an explicit exterior assumption. All measurements use current-grid pixels, not physical or automatically rescaled pyramid units. Float32 distances use a four-epsilon relative roundoff guard (at least four float32 epsilons) for all tolerance tests; tolerances of one million pixels or more need no guard. No registration is performed.</p><p><a href=\"https://docs.opencv.org/5.0/main_modules/imgproc_misc.html\">OpenCV distance transform reference</a>.</p>",
+      "parameters": {
+        "alignment": "pixel_grid",
+        "tickets": "require_match",
+        "foreground": "nonzero",
+        "connectivity": "8",
+        "image_border": "background",
+        "distance_type": "euclidean",
+        "l2_mask": "precise",
+        "direction": "both",
+        "statistic": "maximum",
+        "percentile": 95.0,
+        "tolerance": 2.0,
+        "check_boundary": false,
+        "check_area": true,
+        "area_basis": "raw",
+        "maximum_missing_pixels": 0,
+        "maximum_extra_pixels": 0,
+        "empty_policy": "fail",
+        "graphics_points": 4096
+      },
+      "position": [
+        1090,
+        315
+      ],
+      "exposed_inputs": [
+        "sample",
+        "reference",
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "measurements"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Record archive judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1450,
+        315
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "color",
+      "output": "ticket",
+      "target": "archive",
+      "input": "ticket"
+    },
+    {
+      "source": "color",
+      "output": "ticket",
+      "target": "depth",
+      "input": "ticket"
+    },
+    {
+      "source": "color",
+      "output": "ticket",
+      "target": "expected",
+      "input": "ticket"
+    },
+    {
+      "source": "archive",
+      "output": "cloud",
+      "target": "project",
+      "input": "cloud"
+    },
+    {
+      "source": "depth",
+      "output": "depth",
+      "target": "project",
+      "input": "reference_depth"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "project",
+      "input": "camera"
+    },
+    {
+      "source": "project",
+      "output": "visible_mask",
+      "target": "verify",
+      "input": "sample"
+    },
+    {
+      "source": "expected",
+      "output": "image",
+      "target": "verify",
+      "input": "reference"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "verify",
+      "input": "image"
+    },
+    {
+      "source": "verify",
+      "output": "measurements",
+      "target": "judgment",
+      "input": "value"
+    }
+  ]
+}

@@ -772,15 +772,31 @@ available in Debug and Balanced.
   Downsample dense models before training.
   [Cluttered partial-surface example](<../examples/opencv tools/ppf_surface_ranking/README.md>)
 
-PLY supports ASCII and binary little-endian point data. ASCII and uncompressed
-binary PCD preserve XYZ, optional normals and RGB, and acquisition viewpoint.
-Choose **source_pixels** when exporting PCD to reconstruct the grid and mark
-missing pixels with NaN. ASCII OBJ preserves vertex order with optional RGB and
-one aligned normal per row. Use the triangle-mesh loader for OBJ faces and
-per-corner attributes. Set the units and frame in the inspector for files
-without Dataflow comments. Save to a new path.
-[OBJ/PLY point-cloud example](<../examples/custom tools/cloud_obj_interchange/README.md>),
-[Organized PCD example](<../examples/custom tools/organized_pcd/README.md>)
+### Point-cloud file interchange
+
+Use **Load PLY / PCD point cloud** (`input.cloud`) and **Save PLY / PCD point
+cloud** (`output.cloud`) for point-cloud files. PLY supports ASCII and
+little-endian binary. PCD supports ASCII, little-endian binary and
+`binary_compressed`. These PCD modes carry XYZ, optional normals and RGB,
+acquisition viewpoint and the supported inspection attributes. Set the units
+and frame in the loader for files without Dataflow comments.
+
+For organized PCD output, select **source_pixels** to reconstruct the grid.
+The writer uses NaN XYZ values at missing pixels. Select **binary_compressed**
+for a PCD 0.7 file with field-major LZF data. Import checks the encoded and
+decoded sizes, dimensions, field layout and every compressed run before
+publishing a cloud. The file and the declared decoded body each have a
+256 MiB limit. **Max points** counts every declared grid cell, including holes.
+The loader reports unsupported compressed fields in the result message and
+`pcd_ignored_fields` metadata. Packed RGBA is read as RGB. Normals use unit
+vectors in the Dataflow cloud. See the [PCD format reference](https://pointclouds.org/documentation/tutorials/pcd_file_format.html).
+
+ASCII OBJ preserves vertex order with optional RGB and one aligned normal per
+row. Use the triangle-mesh loader for OBJ faces and per-corner attributes.
+Save cloud outputs to a new path. For examples, see the
+[real RGB-D archive review](../examples/applications/rgbd_archive_review/README.md),
+[organized PCD controls](<../examples/custom tools/organized_pcd/README.md>), and
+[OBJ/PLY cloud interchange](<../examples/custom tools/cloud_obj_interchange/README.md>).
 
 PLY and PCD also carry scalar **intensity**, **confidence**,
 **source_index**, and **source_scan** columns. The app stores measurements

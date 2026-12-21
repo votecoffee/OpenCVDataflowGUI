@@ -7,6 +7,7 @@
 | Install and make a first graph | [README](../README.md), [workflow guide](workflow-guide.md) |
 | Work with a coding chat | [Assistant development](assistant-development.md), [application skill](../skills/opencv-dataflow-apps/SKILL.md) |
 | Discover blocks and automate saved projects | [JSON/Python API](../skills/opencv-dataflow-apps/references/api.md) |
+| Read or save organized compressed PCD | [Point-cloud interchange](vision-3d.md#point-cloud-file-interchange), [measured RGB-D example](../examples/applications/rgbd_archive_review/README.md) |
 | Define requirements, inputs and acceptance checks | [Application plan template](application-plan-template.md) |
 | Find runnable projects and image rights | [Example catalog](../examples/README.md) |
 | Check implemented tools and remaining work | [Coverage](opencv-coverage.md), [checklist](vision-coverage-checklist.md), [roadmap](roadmap.md) |

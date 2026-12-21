@@ -62,6 +62,12 @@ gain, position and blur changes and records separate alarm reasons.
 Its [fiducial placement replay](../examples/applications/camera_health/README.md#compare-where-to-teach-fiducials)
 shows why exterior fixture marks can retain position evidence when real
 inventory covers the tote floor.
+The [T-LESS RGB-D archive review](../examples/applications/rgbd_archive_review/README.md)
+checks complete and deliberately incomplete compressed PCDs against a real
+camera capture. The public cloud loader and saver now support bounded PCD
+`binary_compressed` interchange, including organized grids and attribute
+reporting. See the [3D guide](vision-3d.md#point-cloud-file-interchange) and
+[interchange milestone](https://github.com/votecoffee/OpenCVDataflowGUI/issues/12).
 The [T-LESS scan-to-CAD application](../examples/applications/tless_cad_surface/README.md)
 uses two measured RGB-D views with publisher intrinsics, poses, masks and CAD.
 It separates surface-distance errors from insufficient support using the same

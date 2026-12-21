@@ -1,0 +1,46 @@
+{
+  "scene": 1,
+  "frame": 220,
+  "visible_instance_index": 2,
+  "object": 29,
+  "source_sha256": {
+    "rgb/000220.png": "debde75c45f98e9fac60316a0d0aa3be40b3f6d2ed78f17cef39793c32210f38",
+    "depth/000220.png": "f8d331b5e236219d942f6fa3e5f03b8fdb081f5616e5a9a910bb213c01919ae6",
+    "mask_visib/000220_000002.png": "2b3d382f0e90846697d243fa8e0643ba51764abd245532a60eae92535c26ccf1",
+    "scene_camera.json": "0f4e972b56ef220fe2d4efbbd4767f77ca0e54fe76093d46f952d515700f1ce1"
+  },
+  "fixture_sha256": {
+    "color.png": "79cd77fabaf3f2534746be74ef2a9caf90c7e72fe7f36a5ba196195d523cf46b",
+    "depth.png": "8b2e61052e29e4272e436f55e44a4d72d04ce2e6af3987661ad709483dc62a22",
+    "observed_mask.png": "1910e06536359fa179b7ae60f171b7a992a61a3cdae3e956c45352a9e892a567",
+    "measured.pcd": "090b0bdc532a36b82a2dda52100c06101a71579d7c016c29a5c5beb6477b6cb1",
+    "missing_returns.pcd": "d0da342b1a3a167232a808a61c02e42000c949dff00a545fcf362091205e65bc"
+  },
+  "crop_xywh": [
+    363,
+    136,
+    180,
+    191
+  ],
+  "camera_matrix_crop": [
+    [
+      1075.65091572,
+      0.0,
+      11.06888343999998
+    ],
+    [
+      0.0,
+      1073.90347929,
+      158.72159802
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "depth_mm_per_sample": 0.1,
+  "expected_visible": 18234,
+  "missing_control_keeps_x_less_than": 89,
+  "missing_control_visible": 9112
+}
