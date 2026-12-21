@@ -869,7 +869,7 @@ def builtin_registry():
     from .image_norm import MeasureImageNorm
     from .image_quality import CompareGradientQuality, CompareImageQuality, MeasureBRISQUE
     from .image_queue import ImageQueue
-    from .image_statistics import ImageSummaryStatistics
+    from .image_statistics import ImageSummaryStatistics, SampleImagePixel
     from .image_stitching import StitchImagePair
     from .image_tracking import TrackImageParts
     from .rotary_tracking import TrackRotaryAngle
@@ -1437,6 +1437,7 @@ def builtin_registry():
         PathIntensityProfile,
         InspectPathContinuity,
         ImageSummaryStatistics,
+        SampleImagePixel,
         MeasureRegionContrast,
         IntensityMoments,
         MeasureImageNorm,

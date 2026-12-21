@@ -193,7 +193,7 @@ BLOCK_MODULES = {
         "cv.intensity_transform cv.scale_absolute cv.image_arithmetic cv.compare_pixels "
         "cv.cart_to_polar cv.polar_to_cart cv.normalize cv.intensity_lut cv.split_channels "
         "cv.merge_channels cv.extract_channel cv.insert_channel cv.apply_mask "
-        "cv.find_nonzero_pixels "
+        "cv.find_nonzero_pixels cv.sample_pixel "
         "cv.absdiff cv.flip cv.rotate90 cv.transpose_image cv.bitwise cv.blend cv.copy_border "
         "cv.transform_points cv.alpha_over"
     ),

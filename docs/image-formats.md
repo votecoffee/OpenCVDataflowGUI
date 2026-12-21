@@ -89,6 +89,20 @@ PNG for lossless uint8/uint16 or a suitable TIFF format for floating-point data.
 References: [OpenCV decoding](https://docs.opencv.org/4.x/d4/da8/group__imgcodecs.html)
 and [color conversions](https://docs.opencv.org/4.x/d8/d01/group__imgproc__color__conversions.html).
 
+## Sample a stored pixel
+
+**Sample image pixel** (`cv.sample_pixel`) uses a zero-based X column and Y row
+on the incoming image. Optional integer connections override the two saved
+coordinates. In a crop or pyramid level, use the coordinates of that image.
+
+**Sample** reports the local coordinate, stored encoding, dtype, dimensions
+and values for all stored channels, including alpha where present. **Value**
+emits the selected channel. **Auto** selects the first stored channel. Signed
+derivatives retain their sign. The block reports an error for an out-of-bounds
+coordinate, unavailable channel or nonfinite sample. Its output image keeps
+the original pixels, and the crosshair is a separate result graphic.
+Follow the [PCB pixel and gradient example](<../examples/OpenCV Python Samples/image_matrix_operations/README.md>).
+
 ## Measured HDR and review fills
 
 **Merge HDR with motion rejection** outputs float32 radiance and an explicit

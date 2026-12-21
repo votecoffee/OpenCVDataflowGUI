@@ -7213,6 +7213,24 @@ Inputs: `model` (data).
 | --- | --- | --- |
 | `path` | `"principal-components.json"` |  |
 
+## Sample image pixel (`cv.sample_pixel`)
+
+Image processing / Statistics
+
+Inputs: `image` (image), `x` (integer, optional), `y` (integer, optional).
+
+Input `image` — Grayscale or color image, including signed derivatives. The raw pixel is kept.
+
+Input `x` — Optional column in the current image grid.
+
+Input `y` — Optional row in the current image grid.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `x` | `0` | Value must be a whole number at least 0. Zero-based column in the incoming image. The optional X input overrides it. |
+| `y` | `0` | Value must be a whole number at least 0. Zero-based row in the incoming image. The optional Y input overrides it. |
+| `channel` | `"auto"` | `auto`, `Gray`, `B`, `G`, `R`, `A`, `H`, `S`, `V`, `L`, `a`, `b` Channel for Value. Auto selects the first stored channel. |
+
 ## Scale absolute to 8-bit (`cv.scale_absolute`)
 
 Image processing / Image math

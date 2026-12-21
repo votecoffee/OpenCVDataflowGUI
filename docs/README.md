@@ -51,7 +51,7 @@ appear in the catalog before their packages are loaded.
 | Unordered rotating views, explicit camera refinement, reserved validation and source-point mapping | [Rotating panoramas](rotating-panorama.md) |
 | Neighboring-frame border fills, review images and unchanged measured support | [Stabilization border fills](stabilization-fill.md) |
 | Conditional single-image motion PSF estimates and qualified Wiener restoration | [Motion blur estimation](blur-estimation.md) |
-| Pixel formats and high-depth images | [Image formats](image-formats.md) |
+| Pixel formats, high-depth images and raw pixel sampling | [Image formats](image-formats.md), [pixel probe](image-formats.md#sample-a-stored-pixel) |
 | Ordered multipage buffers, typed page metadata and decode limits | [Multipage TIFF in memory](multipage-memory.md) |
 | Random TIFF pages, bounded LRU caching and snapshot refresh | [On-demand TIFF pages](tiff-page-access.md) |
 | Floating-point EXR file and memory I/O and TIFF alpha | [OpenEXR and floating-point TIFF](openexr-codecs.md) |

@@ -1,0 +1,394 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Read pixels and review edge polarity on a PCB",
+    "purpose": "Probe a real PCB pixel in a crop, branch off a local edit, and compare the signed Sobel measurement with its display image."
+  },
+  "blocks": [
+    {
+      "id": "attribution",
+      "type": "layout.comment",
+      "name": "Purpose and image credit",
+      "description": "Probe a real PCB pixel in a crop, branch off a local edit, and compare the signed Sobel measurement with its display image. VisA PCB2 0000, Yang Zou and collaborators, CC BY 4.0. Adapted from the OpenCV 5.x image matrix tutorial, Apache-2.0.",
+      "parameters": {},
+      "position": [
+        0,
+        -260
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "VisA PCB2 photograph",
+      "parameters": {
+        "path": "../../assets/showcase/visa-pcb2-0000.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "crop",
+      "type": "cv.crop",
+      "name": "Crop PCB detail",
+      "description": "Crop-local (90, 70) maps to source pixel (210, 145).",
+      "parameters": {
+        "x": 120,
+        "y": 75,
+        "width": 240,
+        "height": 160
+      },
+      "position": [
+        325,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "geometry"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "cv.sample_pixel",
+      "name": "Read the original BGR pixel",
+      "description": "The marker is a result graphic. Raw image pixels are unchanged.",
+      "parameters": {
+        "x": 90,
+        "y": 70,
+        "channel": "R"
+      },
+      "position": [
+        650,
+        -260
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "value",
+        "sample"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "selected",
+      "type": "region.shape",
+      "name": "Select one pixel",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          90,
+          70,
+          1,
+          1
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        650,
+        300
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "clear",
+      "type": "cv.intensity_transform",
+      "name": "Set that pixel to black on this branch",
+      "description": "Only the one-pixel selection is changed on this output copy.",
+      "parameters": {
+        "operation": "clip",
+        "exponent": 1.0,
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "output_depth": "same",
+        "preserve_alpha": true
+      },
+      "position": [
+        980,
+        300
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "edited",
+      "type": "cv.sample_pixel",
+      "name": "Confirm the edited BGR pixel",
+      "parameters": {
+        "x": 90,
+        "y": 70,
+        "channel": "R"
+      },
+      "position": [
+        1310,
+        300
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "value",
+        "sample"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gray",
+      "type": "cv.convert",
+      "name": "Convert the crop to grayscale",
+      "parameters": {
+        "color_format": "gray",
+        "pixel_depth": "unchanged"
+      },
+      "position": [
+        650,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "float",
+      "type": "cv.convert",
+      "name": "Convert grayscale to unit float32",
+      "description": "This depth converter maps 0 to 255 onto 0 to 1.",
+      "parameters": {
+        "color_format": "unchanged",
+        "pixel_depth": "float32"
+      },
+      "position": [
+        980,
+        -260
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sobel",
+      "type": "cv.gradient",
+      "name": "Measure signed Sobel X",
+      "parameters": {
+        "operator": "sobel",
+        "dx": 1,
+        "dy": 0,
+        "kernel": 3,
+        "scale": 1.0,
+        "delta": 0.0,
+        "output_depth": "float32",
+        "border": "reflect"
+      },
+      "position": [
+        980,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "gradient"
+      ],
+      "thumbnail": true,
+      "preview_output": "gradient"
+    },
+    {
+      "id": "derivative",
+      "type": "cv.sample_pixel",
+      "name": "Read the signed gradient",
+      "description": "Negative values mark a transition from light to dark when moving right.",
+      "parameters": {
+        "x": 90,
+        "y": 70,
+        "channel": "auto"
+      },
+      "position": [
+        1310,
+        -190
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "value",
+        "sample"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "display",
+      "type": "cv.normalize",
+      "name": "Display the signed range in 8 bits",
+      "description": "Min-max stretches the signed range into 0 to 255 for display.",
+      "parameters": {
+        "minimum": 0.0,
+        "maximum": 255.0,
+        "pixel_depth": "uint8",
+        "norm_type": "minmax",
+        "norm_value": 1.0,
+        "channel_mode": "joint",
+        "outside_selection": "zero",
+        "preserve_alpha": false
+      },
+      "position": [
+        1310,
+        50
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "crop",
+      "input": "image"
+    },
+    {
+      "source": "crop",
+      "output": "image",
+      "target": "color",
+      "input": "image"
+    },
+    {
+      "source": "crop",
+      "output": "image",
+      "target": "selected",
+      "input": "image"
+    },
+    {
+      "source": "crop",
+      "output": "image",
+      "target": "clear",
+      "input": "image"
+    },
+    {
+      "source": "selected",
+      "output": "mask",
+      "target": "clear",
+      "input": "mask"
+    },
+    {
+      "source": "clear",
+      "output": "image",
+      "target": "edited",
+      "input": "image"
+    },
+    {
+      "source": "crop",
+      "output": "image",
+      "target": "gray",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "float",
+      "input": "image"
+    },
+    {
+      "source": "gray",
+      "output": "image",
+      "target": "sobel",
+      "input": "image"
+    },
+    {
+      "source": "sobel",
+      "output": "gradient",
+      "target": "derivative",
+      "input": "image"
+    },
+    {
+      "source": "sobel",
+      "output": "gradient",
+      "target": "display",
+      "input": "image"
+    }
+  ]
+}

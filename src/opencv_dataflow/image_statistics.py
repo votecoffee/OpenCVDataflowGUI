@@ -1,4 +1,4 @@
-"""Selected image statistics with native extrema and reusable result markers."""
+"""Selected image measurements with native extrema and reusable result markers."""
 
 import cv2
 import numpy as np
@@ -6,11 +6,98 @@ import numpy as np
 from .core import Block, Port, Result
 from .graphics_layers import GraphicDrawing, graphic_object
 from .histogram import CHANNEL_CHOICES, HISTOGRAM_CHANNELS
-from .images import image_format
+from .images import DepthArray, image_format
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
 from .processing import image_value
 from .selection import SELECTION_INPUTS, selection_mask
+
+_PIXEL_DEPTHS = (
+    np.uint8, np.int8, np.uint16, np.int16, np.int32, np.float16, np.float32, np.float64,
+)
+
+
+class SampleImagePixel(Block):
+    type_id, title, category = "cv.sample_pixel", "Sample image pixel", "Image processing"
+    block_type, subtype = "Image processing", "Statistics"
+    description = "Read one pixel in its stored channel order and mark it on the result image."
+    inputs = (
+        Port("image"),
+        Port("x", "integer", required=False, required_when_connected=True),
+        Port("y", "integer", required=False, required_when_connected=True),
+    )
+    outputs = (Port("image"), Port("value", "number"), Port("sample", "data"))
+    defaults = {"x": 0, "y": 0, "channel": "auto"}
+    parameter_ranges = {axis: NumericRange(0, whole=True) for axis in ("x", "y")}
+    parameter_choices = {"channel": ("auto", *CHANNEL_CHOICES)}
+    parameter_help = {
+        "x": "Zero-based column in the incoming image. The optional X input overrides it.",
+        "y": "Zero-based row in the incoming image. The optional Y input overrides it.",
+        "channel": "Channel for Value. Auto selects the first stored channel.",
+    }
+    input_help = {
+        "image": "Grayscale or color image, including signed derivatives. The raw pixel is kept.",
+        "x": "Optional column in the current image grid.",
+        "y": "Optional row in the current image grid.",
+    }
+    output_help = {
+        "image": "Original input pixels with the probe marker rendered as separate result graphics.",
+        "value": "Raw sample from the chosen stored channel.",
+        "sample": "Local X/Y, dtype, encoding, image size, chosen channel and all stored values.",
+    }
+    parallel_safe = True
+    process_inputs_readonly = True
+
+    def process(self, inputs):
+        source = inputs["image"]
+        image = np.asarray(source)
+        if (
+            isinstance(source, DepthArray)
+            or not image.size
+            or image.ndim not in (2, 3)
+            or image.dtype not in _PIXEL_DEPTHS
+        ):
+            raise ValidationError("Connect a grayscale or color image with numeric samples", "image")
+        encoding = image_format(source)
+        labels = HISTOGRAM_CHANNELS.get(encoding, ())
+        channels = 1 if image.ndim == 2 else image.shape[2]
+        if len(labels) != channels or channels not in (1, 3, 4):
+            raise ValidationError("The stored color format must match the image channels", "image")
+        coordinates = []
+        for axis, length in zip(("x", "y"), image.shape[:2][::-1], strict=True):
+            coordinate = inputs.get(axis, self.parameters[axis])
+            coordinates.append(
+                NumericRange(0, length - 1, whole=True).check(coordinate, axis.upper(), axis)
+            )
+        x, y = coordinates
+        pixel = np.atleast_1d(image[y, x])
+        if not np.isfinite(pixel).all():
+            raise ValidationError("The sampled pixel contains nonfinite values", "image")
+        channel = self.parameters["channel"]
+        if channel == "auto":
+            channel = labels[0]
+        if channel not in labels:
+            raise ValidationError("Selected channel is unavailable in the stored image", "channel")
+        values = dict(zip(labels, pixel.tolist(), strict=True))
+        value = values[channel]
+        drawings = {}
+        if self.generate_graphics:
+            marker = graphic_object("marker", [(x, y)], (60, 230, 255), marker_thickness=2)
+            drawings["Sampled pixel"] = GraphicDrawing((marker,))
+        return Result(
+            {
+                "image": source,
+                "value": value,
+                "sample": {
+                    "point": coordinates, "image_size": list(image.shape[:2][::-1]),
+                    "encoding": encoding, "dtype": image.dtype.name,
+                    "channel": channel, "values": values,
+                },
+            },
+            drawings=drawings,
+            message=f"({x}, {y}) · {channel} = {value:.8g}",
+        )
+
 
 METRICS = ("minimum", "maximum", "mean", "standard_deviation", "rms", "sum", "nonzero_count")
 PERCENTILE_RANGE = NumericRange(0, 100)
