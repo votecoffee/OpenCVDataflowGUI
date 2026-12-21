@@ -1,0 +1,288 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Round-trip a real pinhole calibration",
+    "purpose": "Convert a real pinhole fit from YAML to XML in memory and compare the corrected pixels."
+  },
+  "blocks": [
+    {
+      "id": "source_note",
+      "type": "layout.comment",
+      "name": "OpenCV chessboard capture",
+      "description": "Convert a real pinhole fit from YAML to XML in memory and compare the corrected pixels. OpenCV sample photographs at revision 70bf1653b398b8da3103ae9642b9fddb4fa1881b, Apache 2.0. The photograph shown here was held out of the fit.",
+      "parameters": {},
+      "position": [
+        0,
+        -230
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "photo",
+      "type": "input.file",
+      "name": "Held-out checkerboard photograph",
+      "parameters": {
+        "path": "assets/left14.jpg",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        25
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.opencv_calibration",
+      "name": "Load the measured YAML fit",
+      "description": "Import pinhole intrinsics and board-to-camera poses from OpenCV FileStorage.",
+      "parameters": {
+        "source": "file",
+        "path": "assets/camera.yml",
+        "path_base": "project",
+        "units": "from_file"
+      },
+      "position": [
+        345,
+        200
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "calibration",
+        "fit_report",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "encode",
+      "type": "output.opencv_calibration",
+      "name": "Encode calibration as XML",
+      "parameters": {
+        "format": "xml",
+        "path": "",
+        "path_base": "project"
+      },
+      "position": [
+        680,
+        310
+      ],
+      "exposed_inputs": [
+        "calibration",
+        "fit_report",
+        "board"
+      ],
+      "exposed_outputs": [
+        "storage",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "restored",
+      "type": "input.opencv_calibration",
+      "name": "Reload the XML profile",
+      "description": "Import pinhole intrinsics and board-to-camera poses from OpenCV FileStorage.",
+      "parameters": {
+        "source": "storage",
+        "path": "",
+        "path_base": "project",
+        "units": "from_file"
+      },
+      "position": [
+        1025,
+        510
+      ],
+      "exposed_inputs": [
+        "storage",
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "calibration",
+        "fit_report",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "direct",
+      "type": "calibration.undistort",
+      "name": "Undistort with direct profile",
+      "parameters": {
+        "max_rms_pixels": 1.0,
+        "new_camera_matrix": []
+      },
+      "position": [
+        1030,
+        25
+      ],
+      "exposed_inputs": [
+        "image",
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "roundtrip",
+      "type": "calibration.undistort",
+      "name": "Undistort with roundtrip profile",
+      "parameters": {
+        "max_rms_pixels": 1.0,
+        "new_camera_matrix": []
+      },
+      "position": [
+        1375,
+        245
+      ],
+      "exposed_inputs": [
+        "image",
+        "calibration"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "difference",
+      "type": "inspect.image_quality",
+      "name": "Require identical corrected pixels",
+      "parameters": {
+        "metric": "max_absolute_error",
+        "mask_alignment": "same_frame",
+        "check_threshold": true,
+        "threshold": 0.0,
+        "peak_value": 255.0
+      },
+      "position": [
+        1720,
+        25
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "value",
+        "measurements",
+        "map"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "direct",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "calibration",
+      "target": "direct",
+      "input": "calibration"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "roundtrip",
+      "input": "image"
+    },
+    {
+      "source": "restored",
+      "output": "calibration",
+      "target": "roundtrip",
+      "input": "calibration"
+    },
+    {
+      "source": "photo",
+      "output": "ticket",
+      "target": "source",
+      "input": "ticket"
+    },
+    {
+      "source": "photo",
+      "output": "ticket",
+      "target": "restored",
+      "input": "ticket"
+    },
+    {
+      "source": "source",
+      "output": "calibration",
+      "target": "encode",
+      "input": "calibration"
+    },
+    {
+      "source": "source",
+      "output": "fit_report",
+      "target": "encode",
+      "input": "fit_report"
+    },
+    {
+      "source": "source",
+      "output": "info",
+      "target": "encode",
+      "input": "board"
+    },
+    {
+      "source": "encode",
+      "output": "storage",
+      "target": "restored",
+      "input": "storage"
+    },
+    {
+      "source": "direct",
+      "output": "image",
+      "target": "difference",
+      "input": "image_a"
+    },
+    {
+      "source": "roundtrip",
+      "output": "image",
+      "target": "difference",
+      "input": "image_b"
+    }
+  ]
+}

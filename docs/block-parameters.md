@@ -9457,11 +9457,16 @@ Input / Calibration profiles
 Ticket terminals: optional `ticket` data input and `ticket` data output.
 Ticket mode and fixed value are common inspector controls.
 
+Inputs: `storage` (text, optional).
+
+Input `storage` — OpenCV FileStorage text for Storage mode.
+
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `path` | `""` | OpenCV pinhole FileStorage in YAML, XML or JSON. Save extrinsics in OpenCV to view poses. |
-| `path_base` | `"project"` | `project`, `working_directory` Resolve a relative path from the project folder or process working directory. |
-| `units` | `"unitless"` | `unitless`, `mm`, `m` Units used for the original target dimensions. Applies without rescaling. |
+| `source` | `"file"` | `file`, `storage` Read a file or a wired block's in-memory FileStorage text. |
+| `path` | `""` | OpenCV YAML, XML or JSON calibration path in File mode. |
+| `path_base` | `"project"` | `project`, `working_directory` Resolve relative paths from the project folder or working directory. |
+| `units` | `"unitless"` | `unitless`, `mm`, `m`, `from_file` Declare target units or read embedded units. Values keep their scale. |
 
 ## Paced animation file (`input.paced_animation_file`)
 
@@ -16577,6 +16582,24 @@ Inputs: `trajectory` (data).
 | --- | --- | --- |
 | `path` | `"motion_trajectory.json"` | Destination .json, relative to the saved project; directory must exist. |
 | `write_mode` | `"new"` | `new`, `replace` New preserves existing files; Replace publishes atomically. |
+
+## Save OpenCV pinhole calibration (`output.opencv_calibration`)
+
+Output / Calibration profiles
+
+Inputs: `calibration` (data), `fit_report` (data, optional), `board` (data, optional).
+
+Input `calibration` — Fitted or imported pinhole intrinsics with their target units.
+
+Input `fit_report` — Optional pose vectors and RMS values from the same fit.
+
+Input `board` — Board dimensions, spacing and XYZ points from the loader’s Info record.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `format` | `"yaml"` | `yaml`, `xml`, `json` Text encoding with a blank path. A file uses its extension. |
+| `path` | `""` | Optional new YAML, XML or JSON path. A blank path emits text only. |
+| `path_base` | `"project"` | `project`, `working_directory` Resolve relative paths from the project folder or working directory. |
 
 ## Write results (`output.results`)
 

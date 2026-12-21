@@ -826,7 +826,7 @@ def builtin_registry():
     from .frequency_response import MeasureFrequencyResponse
     from .generalized_hough import FindGuilTemplate, FindHoughTemplate
     from .calibration_pose_scene import CalibrationPoseScene
-    from .opencv_calibration_file import LoadOpenCVCalibration
+    from .opencv_calibration_file import LoadOpenCVCalibration, SaveOpenCVCalibration
     from .geometry3d import GEOMETRY3D_BLOCKS
     from .relative_pose import IndependentRelativePose
     from .rotation_homography import RotationHomography
@@ -1312,6 +1312,7 @@ def builtin_registry():
         MeasureDepthSilhouette,
         LoadCalibration,
         LoadOpenCVCalibration,
+        SaveOpenCVCalibration,
         SaveCalibration,
         *PROCESSING_BLOCKS,
         LocalThreshold,

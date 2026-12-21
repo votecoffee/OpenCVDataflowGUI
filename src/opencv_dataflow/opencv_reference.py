@@ -151,6 +151,7 @@ BINDINGS = {
     "3d.tsdf_fuse": "VolumeSettings Volume.integrate Volume.fetchPointsNormals Volume.raycastEx",
     "3d.tsdf_hash": "VolumeSettings Volume.integrate Volume.fetchPointsNormals Volume.setEnableGrowth",
     "input.opencv_calibration": "FileStorage FileNode",
+    "output.opencv_calibration": "FileStorage FileNode",
     "3d.essential_pose": "findEssentialMat recoverPose",
     "3d.independent_relative_pose": (
         "undistortPoints fisheye.undistortPoints omnidir.undistortPoints findEssentialMat "

@@ -1,0 +1,34 @@
+{
+  "opencv_source_revision": "70bf1653b398b8da3103ae9642b9fddb4fa1881b",
+  "opencv_fit_version": "5.0.0",
+  "fit_file_sha256": "738672827cb87364e3c4395cef252921ccc4346bdb77de43c75e8764e7c81fd2",
+  "capture_sha256": {
+    "left01.jpg": "9621899098adffa1440c8264606bb7be535ccfd9ad126ae8e0bd9b0c5a5b8676",
+    "left02.jpg": "052e700bbcc865c112958ec2ea105cb1bce4deca50ac8d6efae13adca9df7a2c",
+    "left03.jpg": "c85b9426c3d8fcf161e1e727356105091009c3fd0b1b1a65bc2da91fea2724d2",
+    "left06.jpg": "1cb164db61b3bd52f58a7e9340bb27c5e0278895bc80b6f292fba5cf9bccc4a1",
+    "left07.jpg": "d2211fe9f971646b6ff88ed93a4f0d3f443741eb2894095cba15caade7c8c6e4",
+    "left08.jpg": "f7a0737894812a28243af5b409c5689f4fadfe7610958b8ca5fc79aec2f2cd1b",
+    "left09.jpg": "753939bc62d093c001d9118e989bef2b887f1b2f9ac03603df915a8b85aa81d3",
+    "left11.jpg": "e736ace3d515c94c547009c3c10d818c81506ed7059cb31123749b9cc3f94ee8",
+    "left12.jpg": "04bdd78b3b507fe0551aa7062a3ffd94846a147ee2bea7fb38082c720bdbe231",
+    "left13.jpg": "2637fb6dd5e557f4fadb06b353a453eb0b9223f4671f6f572f815302bc4a70b3",
+    "left14.jpg": "d4c032971dd7b859f9d6aed5090c9888bd8039b82e0604bee5bfe05444fce834"
+  },
+  "fit_captures": [
+    "left01.jpg",
+    "left02.jpg",
+    "left03.jpg",
+    "left06.jpg",
+    "left07.jpg",
+    "left08.jpg",
+    "left09.jpg",
+    "left11.jpg",
+    "left12.jpg",
+    "left13.jpg"
+  ],
+  "held_out_capture": "left14.jpg",
+  "fit_rms_pixels": 0.2519438041108359,
+  "held_out_line_rms_pixels_before": 0.6122222023348717,
+  "held_out_line_rms_pixels_after": 0.08179707298934151
+}

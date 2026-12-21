@@ -140,6 +140,26 @@ Set the measured spacing and match the camera pixel grid when using the
 points to solve pose.
 [Full target, rotated crop and lost marker](<../examples/opencv tools/marked_checkerboard/README.md>)
 
+### Exchange fitted pinhole calibration
+
+**Save OpenCV pinhole calibration** (`output.opencv_calibration`) accepts a
+pinhole profile from **Calibrate lens** or **Load OpenCV pinhole calibration**.
+For an intrinsics-only profile, connect **Calibration**. To retain fitted
+poses, also connect the matching **Fit report**. **Board** accepts the
+loader's **Info** record to carry board size, square size, and XYZ points.
+
+| Task | Setup |
+| --- | --- |
+| Encode the profile for another block | Leave the saver **Path** blank, select YAML, XML or JSON, and connect **Storage** to the loader in **Storage** mode. |
+| Publish a file | Set **Path** to a new `.yml`, `.yaml`, `.xml` or `.json` filename. The extension selects the format. Publication preserves existing files. |
+| Reopen a file | Choose **File** mode on the loader. Use **From file** for profiles with embedded Dataflow target units. For other OpenCV profiles, select the original target units. Values keep their scale. |
+
+The OpenCV fields carry the camera matrix, distortion, image dimensions, fit
+RMS, and any supplied board and pose records. The reader checks the format and
+limits input to 2 MiB, 64 fitted views and 4,096 board points. Review the
+[real checkerboard round-trip](<../examples/OpenCV Python Samples/calibration_storage_roundtrip/README.md>)
+to see an exact pixel comparison after converting a YAML fit to XML.
+
 ## Review sparse stereo correspondences
 
 **Check epipolar correspondences** accepts ordered left and right point
