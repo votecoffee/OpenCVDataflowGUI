@@ -1,6 +1,7 @@
 """Read a printed line near a Code 128 symbol and compare the two inspections."""
 
 import string
+from difflib import SequenceMatcher
 from numbers import Real
 
 import cv2
@@ -8,14 +9,17 @@ import numpy as np
 
 from .code_quality import symbol_quad
 from .core import Block, Port, Result
-from .graphics_layers import GraphicDrawing, graphic_object
+from .graphics_layers import GraphicDrawing, graphic_box, graphic_object
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, ValuePacket, require_same_frame
 from .registration import warped
+from .result_graphics import REJECTED
 from .tickets import ticket_key
 
 _CODE_LIMIT = 32
 _TEXT_LIMIT = 4096
+_DIFFERENCE_LIMIT = 512
+_WORD_LIMIT = 128
 _MODES = ("literal", "ignore_ascii_whitespace", "ignore_ascii_whitespace_and_case")
 _REMOVE_SPACE = str.maketrans("", "", string.whitespace)
 _UPPER_ASCII = str.maketrans(string.ascii_lowercase, string.ascii_uppercase)
@@ -194,23 +198,92 @@ def normalized(text, mode):
     return compact.translate(_UPPER_ASCII) if mode == _MODES[2] else compact
 
 
+def _comparison_spans(printed, encoded):
+    spans = []
+    for tag, start, stop, encoded_start, encoded_stop in SequenceMatcher(
+        None, printed, encoded, autojunk=False,
+    ).get_opcodes():
+        if tag != "equal":
+            spans.append({
+                "kind": tag,
+                "printed_span": [start, stop],
+                "encoded_span": [encoded_start, encoded_stop],
+                "printed_text": printed[start:stop],
+                "encoded_text": encoded[encoded_start:encoded_stop],
+            })
+    return spans
+
+
+def _word_boxes(words, printed, mode, spans, text_payload, words_payload):
+    """Use word geometry only when it belongs to the inspected OCR read."""
+    spatial = words_payload.get("spatial")
+    if (
+        not isinstance(words, dict) or words.get("model") != "tesseract_words_v1"
+        or not isinstance(words.get("items"), list) or len(words["items"]) > _WORD_LIMIT
+        or not spatial
+    ):
+        return None
+    try:
+        require_same_frame((ValuePacket(None, text_payload), ValuePacket(None, words_payload)))
+    except ValueError:
+        return None
+    items = words["items"]
+    if any(
+        not isinstance(row, dict) or not isinstance(row.get("text"), str)
+        or not 1 <= len(row["text"]) <= _DIFFERENCE_LIMIT for row in items
+    ):
+        return None
+    texts = [normalized(row["text"], mode) for row in items]
+    separator = normalized(" ", mode)
+    if separator.join(texts) != printed:
+        return None
+
+    image_width, image_height = spatial["image_size"]
+    start = 0
+    boxes = []
+    for index, (word, token) in enumerate(zip(items, texts, strict=True)):
+        stop = start + len(token)
+        overlaps = any(
+            first < last and start < last and first < stop
+            for first, last in (span["printed_span"] for span in spans)
+        )
+        if token and overlaps:
+            bounds = word.get("bounds")
+            if (
+                not isinstance(bounds, (list, tuple)) or len(bounds) != 4
+                or any(type(v) is not int for v in bounds)
+            ):
+                return None
+            x, y, width, height = bounds
+            if not (0 <= x < x + width <= image_width and 0 <= y < y + height <= image_height):
+                return None
+            boxes.append({"word_index": index, "text": word["text"], "bounds": list(bounds)})
+        start = stop + len(separator)
+    return boxes
+
+
 class VerifyPrintedCodeText(Block):
     """Compare a printed OCR field with the text from one selected decoded barcode."""
 
     type_id, title = "inspect.verify_printed_code", "Compare printed text with barcode"
     category = block_type = "Inspection"
     subtype = "Code reading"
-    inputs = (Port("text", "text"), Port("codes", "data"))
+    inputs = (
+        Port("text", "text"), Port("codes", "data"),
+        Port("words", "data", required=False, required_when_connected=True),
+    )
     outputs = (Port("report", "data"), Port("matched", "boolean"))
-    defaults = {"normalization": "ignore_ascii_whitespace"}
+    defaults = {"normalization": "ignore_ascii_whitespace", "diagnose_differences": False}
     parameter_choices = {"normalization": _MODES}
     parameter_help = {
         "normalization": "Choose literal equality, remove ASCII whitespace, or also ignore "
         "the case of ASCII letters. Digits and punctuation retain their identities.",
+        "diagnose_differences": "Report differing text spans and locate disagreeing OCR words.",
     }
     input_help = {
         "text": "Recognized text for the printed field, in reading order.",
         "codes": "Exactly one decoded barcode record for the same ticket.",
+        "words": "Optional Tesseract words from the same recognition as Text, for review graphics.",
     }
     output_help = {
         "report": "Raw text, normalization mode, compared values and pass/fail result.",
@@ -219,9 +292,24 @@ class VerifyPrintedCodeText(Block):
     payload_reference = "codes"
     preview_safe = parallel_safe = process_inputs_readonly = True
 
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.exposed_inputs.remove("words")
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        if type(p["diagnose_differences"]) is not bool:
+            raise ValidationError("Diagnose differences must be a checkbox", "diagnose_differences")
+
     def process(self, inputs):
         text, codes = inputs["text"], barcode_records(inputs["codes"])
-        check_ticket(self.input_payloads["text"], self.input_payloads["codes"])
+        text_payload, code_payload = (self.input_payloads[name] for name in ("text", "codes"))
+        check_ticket(text_payload, code_payload)
+        if "words" in inputs:
+            words_payload = self.input_payloads["words"]
+            check_ticket(words_payload, text_payload)
+            check_ticket(words_payload, code_payload)
         if not isinstance(text, str) or len(text) > _TEXT_LIMIT:
             raise ValidationError("Use recognized text of at most 4096 characters")
         mode = self.parameters["normalization"]
@@ -246,9 +334,34 @@ class VerifyPrintedCodeText(Block):
             "normalization": mode,
             "matched": passed,
         }
+        drawings = {}
+        if self.parameters["diagnose_differences"]:
+            report["review"] = {"status": "not_available", "spans": [], "word_boxes": []}
+            review = report["review"]
+            if passed:
+                review["status"] = "match"
+            elif reason["code"] == "label_text_mismatch":
+                if max(len(printed), len(encoded)) > _DIFFERENCE_LIMIT:
+                    review["status"] = "text_too_long"
+                else:
+                    spans = _comparison_spans(printed, encoded)
+                    review.update(status="mismatch", spans=spans)
+                    if "words" in inputs:
+                        boxes = _word_boxes(
+                            inputs["words"], printed, mode, spans, text_payload, words_payload,
+                        )
+                        review["word_geometry_available"] = boxes is not None
+                        if boxes is not None:
+                            review["word_boxes"] = boxes
+                            if self.generate_graphics and boxes:
+                                drawings["Disagreeing printed words"] = GraphicDrawing(
+                                    tuple(graphic_box(*row["bounds"], REJECTED) for row in boxes),
+                                    source="words",
+                                )
         return Result(
             {"report": report, "matched": passed},
             passed=passed,
+            drawings=drawings,
             fail_reasons=[] if passed else [reason],
             message="Printed text matches the barcode" if passed else reason["message"],
         )

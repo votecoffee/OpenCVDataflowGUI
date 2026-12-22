@@ -1,10 +1,16 @@
 """Compare label identifiers and check the code-relative OCR geometry."""
 
+import shutil
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.blocks import builtin_registry
+from opencv_dataflow.parameter_validation import ValidationError
 from opencv_dataflow.payloads import NO_VALUE, ValuePacket, frame
+from opencv_dataflow.tesseract_ocr import _executable
 from opencv_dataflow.tickets import TicketClock
 
 
@@ -104,3 +110,108 @@ def test_comparison_accepts_crop_grid_and_rejects_a_stale_ticket():
         is None
     )
     assert "same image ticket" in verify.error
+
+
+@pytest.mark.parametrize("different_grid", [False, True])
+def test_mismatch_review_reports_exact_spans_and_qualifies_word_geometry(different_grid):
+    block = builtin_registry().create(
+        "inspect.verify_printed_code", parameters={"diagnose_differences": True},
+    )
+    assert "words" not in block.exposed_inputs
+    context = {"spatial": frame([100, 40], "rectified")}
+    words_context = {"spatial": frame([100, 40], "unrelated")} if different_grid else context
+    words = {
+        "model": "tesseract_words_v1",
+        "items": [
+            {"text": "1Z", "bounds": [3, 2, 15, 9]},
+            {"text": "OOP", "bounds": [27, 2, 19, 9]},
+        ],
+    }
+    result = block.execute({
+        "text": ValuePacket("1Z OOP", context),
+        "codes": [{"text": "1Z00P"}],
+        "words": ValuePacket(words, words_context),
+    })
+    assert result is not None and not result.passed, block.error
+    review = result.outputs["report"]["review"]
+    assert review["spans"] == [{
+        "kind": "replace", "printed_span": [2, 4], "encoded_span": [2, 4],
+        "printed_text": "OO", "encoded_text": "00",
+    }]
+    assert review["word_geometry_available"] is (not different_grid)
+    if different_grid:
+        assert review["word_boxes"] == [] and result.drawings == {}
+    else:
+        assert review["word_boxes"] == [{"word_index": 1, "text": "OOP", "bounds": [27, 2, 19, 9]}]
+        layer = result.drawings["Disagreeing printed words"]
+        assert layer.source == "words"
+        assert layer.objects[0].points[0] == (27, 2)
+
+
+def test_review_keeps_an_insertion_without_fabricating_an_ocr_box():
+    block = builtin_registry().create(
+        "inspect.verify_printed_code", parameters={"diagnose_differences": True},
+    )
+    context = {"spatial": frame([100, 40], "crop")}
+    words = {"model": "tesseract_words_v1", "items": [{"text": "1ZAB", "bounds": [1, 2, 20, 9]}]}
+    result = block.execute({
+        "text": ValuePacket("1ZAB", context), "codes": [{"text": "1ZACB"}],
+        "words": ValuePacket(words, context),
+    })
+    assert result is not None and not result.passed, block.error
+    review = result.outputs["report"]["review"]
+    assert review["spans"] == [{
+        "kind": "insert", "printed_span": [3, 3], "encoded_span": [3, 4],
+        "printed_text": "", "encoded_text": "C",
+    }]
+    assert review["word_geometry_available"] and review["word_boxes"] == []
+    assert not result.drawings
+
+
+def test_difference_limit_does_not_change_the_exact_match_contract():
+    block = builtin_registry().create(
+        "inspect.verify_printed_code", parameters={"diagnose_differences": True},
+    )
+    result = block.execute({"text": "0" * 513, "codes": [{"text": "0" * 512 + "1"}]})
+    assert result is not None and not result.passed
+    assert result.fail_reasons[0]["code"] == "label_text_mismatch"
+    assert result.outputs["report"]["review"]["status"] == "text_too_long"
+
+
+@pytest.mark.local_examples
+def test_public_photographs_show_disagreeing_words_after_relocation_and_save_as(tmp_path):
+    pytest.importorskip("zxingcpp")
+    try:
+        _executable()
+    except ValidationError:
+        pytest.skip("Tesseract executable unavailable")
+    case = Path(__file__).resolve().parents[1] / "examples/applications/label_text_verification"
+    relocated = tmp_path / "relocated"
+    shutil.copytree(case, relocated)
+    saved = tmp_path / "review.json"
+    with ProjectSession.open(relocated / "mismatch_review.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        inner = graph.blocks["label_check"].graph
+        # The last normal is the photographed OCR disagreement. The next frame edits one digit.
+        for _ in range(3):
+            graph.run()
+            assert graph.blocks["judge"].last_result.final_judgment is True
+        for printed, encoded, word in (("OO", "00", "OOP"), ("9", "4", "5359")):
+            graph.run()
+            compared = inner.blocks["compare"].last_result
+            assert not compared.passed
+            review = compared.outputs["report"]["review"]
+            [span] = review["spans"]
+            assert (span["printed_text"], span["encoded_text"]) == (printed, encoded)
+            [box] = review["word_boxes"]
+            assert box["text"] == word
+            assert len(compared.drawings["Disagreeing printed words"].objects) == 1
+            assert inner.blocks["overlay"].last_result.message.startswith("Overlaid 3 layers")
+            assert graph.blocks["judge"].last_result.final_judgment is False
+        assert [row["state"] for row in graph.filmstrip.snapshot()] == [
+            "pass", "pass", "pass", "fail", "fail",
+        ]

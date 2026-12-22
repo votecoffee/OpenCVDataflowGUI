@@ -13580,15 +13580,18 @@ Input `matches` — Pattern match record or a list of image_pose_v1 poses for th
 
 Inspection / Code reading
 
-Inputs: `text` (text), `codes` (data).
+Inputs: `text` (text), `codes` (data), `words` (data, optional).
 
 Input `text` — Recognized text for the printed field, in reading order.
 
 Input `codes` — Exactly one decoded barcode record for the same ticket.
 
+Input `words` — Optional Tesseract words from the same recognition as Text, for review graphics.
+
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `normalization` | `"ignore_ascii_whitespace"` | `literal`, `ignore_ascii_whitespace`, `ignore_ascii_whitespace_and_case` Choose literal equality, remove ASCII whitespace, or also ignore the case of ASCII letters. Digits and punctuation retain their identities. |
+| `diagnose_differences` | `false` | Report differing text spans and locate disagreeing OCR words. |
 
 ## Verify decoded text (`inspect.verify_text`)
 

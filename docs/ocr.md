@@ -45,6 +45,12 @@ For multiple reads, choose whether any or all must pass. The block reports
 individual failures and preserves leading zeroes. When checking individual
 OCR lines, connect `reads` so each line is evaluated separately.
 
+To compare a printed field with a selected barcode, use **Compare printed
+text with barcode**. Enable **Diagnose differences** for normalized
+edit spans. A same-read **Words** input adds boxes around affected
+Tesseract words. Differences remain subject to the exact text policy.
+[Photographed tracking-label review](../examples/applications/label_text_verification/README.md#find-the-words-behind-a-mismatch)
+
 ## OpenCV Zoo English CRNN settings
 
 For the [OpenCV Zoo English CRNN model](https://huggingface.co/opencv/opencv_zoo/blob/main/models/text_recognition_crnn/text_recognition_CRNN_EN_2021sep.onnx),

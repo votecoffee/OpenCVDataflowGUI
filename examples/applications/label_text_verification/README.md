@@ -41,3 +41,30 @@ layout. New print and capture conditions need their own validation. The
 [image and language-data credits](SOURCES.md) list the original members and
 edited controls. Run `build_example.py` in the application environment to
 regenerate the project from the repository's source assets.
+
+## Find the words behind a mismatch
+
+Open [mismatch_review.json](mismatch_review.json) and choose **Run All**.
+The comparison highlights the disagreeing OCR words in red on the
+original photograph and keeps the normalized difference spans in
+`report.review`. The boxes cover whole observed words.
+
+| Frame | Printed read | Barcode read | Filmstrip annotation |
+| --- | --- | --- | --- |
+| `IMG_9591.jpg` | `OO` | `00` | The red box surrounds `OOP`. The normalized span is [5, 7). |
+| `printed_mismatch.png` | `9` | `4` | The red box surrounds `5359`. The normalized span is [17, 18). |
+
+Spans are zero-based and exclude the end position. The original
+`project.json` still records the real OCR false reject. In **Tracking label
+mismatch review**, that same failure is an expected diagnostic result,
+alongside the edited mismatch and the two unavailable-read controls.
+The exact comparison and its failure reasons stay the same.
+
+Enable **Diagnose differences** in **Compare printed text with barcode**.
+To highlight words, connect the **Words** output from the same Tesseract
+read as **Text** and overlay the comparison's **Result graphics** on the
+original image. The report keeps spans for a character missing from the
+printed read. Such a span has no observed OCR pixels to box.
+
+Use the [runtime and data setup](#runtime-and-reuse) above.
+Run `build_mismatch_review.py` to regenerate the companion graph.

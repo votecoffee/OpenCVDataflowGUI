@@ -117,6 +117,7 @@ The [Data Matrix preflight replay](../examples/applications/datamatrix_preflight
 shows how the same photographed payload can decode after contrast loss or
 margin clipping and still fail the camera-image limits. Broader production
 qualification still needs representative optics, motion and lighting.
+The [tracking label mismatch review](../examples/applications/label_text_verification/README.md#find-the-words-behind-a-mismatch) locates normalized text disagreement in two photographed label controls and keeps exact ticket judgments.
 The [PCB reference-patch replay](../examples/applications/pcb_color_inspection/README.md#correct-color-cast-with-separate-reference-patches)
 uses independent witnesses to correct a global color cast while retaining
 local material and glare failures. Separate controls qualify reference holds.
