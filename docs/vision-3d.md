@@ -595,6 +595,11 @@ optional depth-grid confidence, and one ticket per pair. Each frame is used
 once. The report includes both nanosecond timestamps, signed skew, and
 unmatched counts. The saved graph supports Run All and loop playback.
 
+Use [recorded color and depth with Jet](<../examples/OpenCV Python Samples/obsensor_recorded_rgbd/README.md>)
+to compare per-frame and fixed-scale display on real captures. Connect the
+metric **Depth** output to measurements and use **Colorize scalar image**
+for viewing. Missing depth stays black in both palettes.
+
 **Register RGB-D with confidence** projects depth samples onto the supplied
 color camera grid using two pinhole models and the metric depth-to-color pose.
 Depth must use undistorted intrinsics. A target lens distortion profile can

@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Replay measured color and depth with Jet",
+    "purpose": "Review recorded color frames, compare automatic and fixed Jet scales, and sample metric Z."
+  },
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Purpose and image attribution",
+      "description": "Review recorded color frames, compare automatic and fixed Jet scales, and sample metric Z. T-LESS scene 1 frames 220 and 230, Hoda\u0148 et al., CC BY 4.0. Offline adaptation of the OpenCV OBSENSOR tutorial (Apache-2.0).",
+      "parameters": {},
+      "position": [
+        0,
+        -235
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.rgbd_recording",
+      "name": "Replay two T-LESS color/depth pairs",
+      "description": "Recorded pair order only. Each run emits the matching photo and metric Z.",
+      "parameters": {
+        "path": "assets/recording.json",
+        "repeat": "stop",
+        "maximum_skew_ms": 0.0,
+        "display_max_m": 1.0
+      },
+      "position": [
+        0,
+        30
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "depth",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "auto",
+      "type": "cv.colorize_scalar",
+      "name": "Jet with each frame\u2019s valid range",
+      "parameters": {
+        "colormap": "jet",
+        "range_mode": "auto",
+        "minimum": 0.0,
+        "maximum": 255.0
+      },
+      "position": [
+        340,
+        100
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "range"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "fixed",
+      "type": "cv.colorize_scalar",
+      "name": "Jet with a fixed 0.65\u20131.00 m range",
+      "parameters": {
+        "colormap": "jet",
+        "range_mode": "fixed",
+        "minimum": 0.65,
+        "maximum": 1.0
+      },
+      "position": [
+        340,
+        370
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "valid_mask",
+        "range"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "samples",
+      "type": "inspect.depth_sample",
+      "name": "Read three measured depth pixels",
+      "parameters": {
+        "pixel_points": [
+          [
+            50,
+            50
+          ],
+          [
+            73,
+            59
+          ],
+          [
+            207,
+            120
+          ]
+        ]
+      },
+      "position": [
+        340,
+        650
+      ],
+      "exposed_inputs": [
+        "depth"
+      ],
+      "exposed_outputs": [
+        "samples"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compare",
+      "type": "cv.join_images",
+      "name": "Compare automatic and fixed depth",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 4,
+        "fill_value": 28.0
+      },
+      "position": [
+        690,
+        335
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "cv.join_images",
+      "name": "Color | Auto Jet | Fixed Jet",
+      "parameters": {
+        "direction": "horizontal",
+        "size_policy": "strict",
+        "alignment": "center",
+        "gap": 4,
+        "fill_value": 28.0
+      },
+      "position": [
+        1035,
+        100
+      ],
+      "exposed_inputs": [
+        "image_a",
+        "image_b"
+      ],
+      "exposed_outputs": [
+        "image",
+        "layout"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Use composite in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1370,
+        100
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "depth",
+      "target": "auto",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "depth",
+      "target": "fixed",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "depth",
+      "target": "samples",
+      "input": "depth"
+    },
+    {
+      "source": "auto",
+      "output": "image",
+      "target": "compare",
+      "input": "image_a"
+    },
+    {
+      "source": "fixed",
+      "output": "image",
+      "target": "compare",
+      "input": "image_b"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "review",
+      "input": "image_a"
+    },
+    {
+      "source": "compare",
+      "output": "image",
+      "target": "review",
+      "input": "image_b"
+    },
+    {
+      "source": "review",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "opencv_sample_revision": "70bf1653b398b8da3103ae9642b9fddb4fa1881b",
+  "opencv_builder_version": "5.0.0",
+  "dataset": "T-LESS",
+  "dataset_revision": "5fd309a04476a842d93abfb584fba9ee7caecdf1",
+  "dataset_license": "CC-BY-4.0",
+  "crop_xywh": [
+    300,
+    120,
+    400,
+    300
+  ],
+  "depth_mm_per_sample": 0.1,
+  "probe_xy": [
+    [
+      50,
+      50
+    ],
+    [
+      73,
+      59
+    ],
+    [
+      207,
+      120
+    ]
+  ],
+  "frames": {
+    "000220": {
+      "color": {
+        "member": "test_primesense/000001/rgb/000220.png",
+        "source_sha256": "debde75c45f98e9fac60316a0d0aa3be40b3f6d2ed78f17cef39793c32210f38",
+        "asset": "color_000220.png",
+        "asset_sha256": "4fdef1ea73f7d286deafa64e8c72bbeeb48333058e70acabd9411c07d741d206"
+      },
+      "depth": {
+        "member": "test_primesense/000001/depth/000220.png",
+        "source_sha256": "f8d331b5e236219d942f6fa3e5f03b8fdb081f5616e5a9a910bb213c01919ae6",
+        "asset": "depth_000220.png",
+        "asset_sha256": "d886bc976dc2843607def44be18014faba7c27f384f7a49d5c1bda77d4615930"
+      },
+      "valid_count": 119992,
+      "depth_range_codes": [
+        6702,
+        9656
+      ],
+      "probe_codes": [
+        9102,
+        0,
+        7338
+      ]
+    },
+    "000230": {
+      "color": {
+        "member": "test_primesense/000001/rgb/000230.png",
+        "source_sha256": "256d2ebd4818f77ea3cddd0f6a769be512163e63fdabbd4723041358360ce6bf",
+        "asset": "color_000230.png",
+        "asset_sha256": "0d6d8e8815f016c48083b34afe9e64ffdd7bcacd4361a69589583a8e403d8195"
+      },
+      "depth": {
+        "member": "test_primesense/000001/depth/000230.png",
+        "source_sha256": "5b709eab052751ac94cf33c12a3dba1d3899408ae0bce1b47faef09e30c801a6",
+        "asset": "depth_000230.png",
+        "asset_sha256": "53103569fa1edefb14be5f629490b07ce57e88059a873bee8ce173cd8bcf2033"
+      },
+      "valid_count": 119988,
+      "depth_range_codes": [
+        6780,
+        9987
+      ],
+      "probe_codes": [
+        8051,
+        7995,
+        0
+      ]
+    }
+  }
+}

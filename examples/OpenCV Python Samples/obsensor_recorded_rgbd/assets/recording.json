@@ -1,0 +1,27 @@
+{
+  "format": "opencv_dataflow_rgbd_v1",
+  "clock": "tless_scene_1_pair_order_only",
+  "color_frame": "tless_primesense_scene1_rgb_crop",
+  "depth_frame": "tless_primesense_scene1_depth_crop",
+  "depth_m_per_sample": 0.0001,
+  "color": [
+    {
+      "timestamp_ns": 0,
+      "path": "color_000220.png"
+    },
+    {
+      "timestamp_ns": 1,
+      "path": "color_000230.png"
+    }
+  ],
+  "depth": [
+    {
+      "timestamp_ns": 0,
+      "path": "depth_000220.png"
+    },
+    {
+      "timestamp_ns": 1,
+      "path": "depth_000230.png"
+    }
+  ]
+}

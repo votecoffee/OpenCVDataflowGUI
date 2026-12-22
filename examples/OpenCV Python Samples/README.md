@@ -88,6 +88,7 @@ the upstream source and explains its substitute inputs and controls.
 | [Track two planar targets in a video](planar_target_tracking/README.md) | Track two taught outlines through perspective change, occlusion, loss, and reacquisition. |
 | [Compare two videos with PSNR and SSIM](paired_video_quality/README.md) | Pair recordings by frame index and measure SSIM by channel below 30 dB. |
 | [Select texture by grain direction](directional_texture/README.md) | Segment one grain orientation and reject crosshatching and flat patches. |
+| [Replay measured color and depth with Jet](obsensor_recorded_rgbd/README.md) | Compare automatic and fixed depth colors on two real T-LESS captures, with metric pixel readings and a filmstrip. |
 | [Compare three RGB-D odometry modes](rgbd_odometry/README.md) | Recover a known camera move, then reproject the reference depth and inspect the colored point cloud. |
 | [Outline stable intensity regions in a moving label](mser_video_replay/README.md) | Replay bright and dark markings and compare convex hulls with boxes. |
 | [Compare seams and exposure in a PCB mosaic](detailed_scan_stitching/README.md) | Compare raw, graph-cut and multiband stitching across brightness changes and simulated glare. |
