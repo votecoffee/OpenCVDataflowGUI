@@ -774,6 +774,7 @@ def builtin_registry():
     from .depth_evaluation import EvaluateDepth
     from .depth_fusion import FuseRegisteredDepth
     from .depth_plane import SeparateDepthPlane
+    from .plane_witnesses import VerifyPlaneWitnesses
     from .depth_region_projection import ReprojectDepthRegion
     from .depth_return_coverage import CheckDepthCoverage
     from .depth_silhouette import MeasureDepthSilhouette
@@ -1321,6 +1322,7 @@ def builtin_registry():
         FuseRegisteredDepth,
         ReprojectDepthRegion,
         SeparateDepthPlane,
+        VerifyPlaneWitnesses,
         MeasureDepthComponents,
         MeasureDepthSilhouette,
         LoadCalibration,

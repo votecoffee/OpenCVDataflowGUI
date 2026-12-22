@@ -1,0 +1,37 @@
+{
+  "dataset": "UC Berkeley WISDOM-Real-Full",
+  "source_license": "CC BY 4.0",
+  "frame": 140,
+  "base_images_sha256": {
+    "depth.png": "d64471a38bc2cafa3b70620028895c351809a41bd7f3468f827c1c33032ef1a9",
+    "fit.png": "4ecc886ae5aa0b5f8a8659416ea91e99efca906bb7b3328d58c755a2ffe1b0a4",
+    "validation_labels.png": "bab98a08294c2a65c434fdc4cedd339a1b3c432a1b2132fdfbabde22ed1097e4"
+  },
+  "witnesses_xywh": [
+    [
+      350,
+      137,
+      195,
+      80
+    ],
+    [
+      458,
+      73,
+      24,
+      20
+    ]
+  ],
+  "witnesses_pixels": [
+    15600,
+    480
+  ],
+  "edited_witness_id": 2,
+  "displaced_depth_codes_added": 240,
+  "displaced_axial_mm": 12.0,
+  "missing_depth_code": 0,
+  "png_sha256": {
+    "witness_labels.png": "63ce5a66c2cb85e3f41eb7e06594b397f1417a8c81b9cdd4bcf9ba7310e25a43",
+    "witness_displaced_depth.png": "7b4e6dd0866e7caab75f14cb93d13a3285c4d5901b1028ee18ec993f8c6bed3f",
+    "witness_missing_depth.png": "e69b4d08c9ace3f77fce84bbb485ee5acea999d2df6da1133256d0293c47e60f"
+  }
+}

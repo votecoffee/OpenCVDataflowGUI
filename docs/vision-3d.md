@@ -568,6 +568,22 @@ OpenCV callable. The report records the selected backend once fitting begins.
 [Known-geometry test project](<../examples/opencv tools/depth_plane/README.md>) ·
 [Measured WISDOM floor review](../examples/applications/wisdom_support_plane/README.md)
 
+Wire **Signed distance m** from **Separate support plane and foreground**
+into **Verify depth plane witnesses**. Supply a same-grid integer image
+with one positive ID for each expected witness. Zero labels are outside
+the measurement. Teach the witness labels on visible floor separate from
+the fitting selection and keep the labels fixed when measuring a new
+capture. The optional **Valid mask** counts unavailable samples against
+coverage. A nonfinite residual is also unavailable.
+
+The report gives per-witness selected and valid counts, signed median,
+and absolute P95 in millimeters. Coverage or sample-count failures leave
+the residual statistics unavailable. The output masks locate missing
+evidence and observed residuals above the P95 limit. A negative value
+for either limit disables that check. Pixel grid can be selected
+when separately loaded label and measurement grids are already aligned.
+[WISDOM witness replay](../examples/applications/wisdom_support_plane/README.md#check-each-floor-witness-separately)
+
 **Find planes on a depth grid** runs OpenCV's organized plane detector
 with optional native normal estimation. It refits each supported plane
 and verifies its orthogonal residual in meters. Use the uint16 labels to

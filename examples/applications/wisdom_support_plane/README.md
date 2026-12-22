@@ -41,3 +41,34 @@ R-CNN Trained on Synthetic Data*, ICRA 2019. The depth PNG keeps the existing
 
 Use `python examples/applications/wisdom_support_plane/build_example.py` from
 the checkout to rebuild the portable assets and graphs.
+
+
+## Check each floor witness separately
+
+Open [floor_witnesses.json](floor_witnesses.json) and choose **Run All**.
+Both checks use the same support plane. **Check both witnesses pooled**
+treats two floor patches as one. **Check each floor witness** measures
+the 15,600-pixel and 480-pixel patches separately and supplies the final
+ticket verdict. The fitting patch stays unchanged throughout.
+
+| Replay | Pooled result | Independent result |
+| --- | --- | --- |
+| Original measured depth | Pass. Absolute P95 is 3.16 mm. | Pass. The small witness measures 1.62 mm absolute P95. |
+| Small patch moved 12 mm away from the camera along camera Z | Pass. Absolute P95 is 3.27 mm. | Fail. Witness 2 has a −13.22 mm signed median and 13.74 mm absolute P95. |
+| Small patch with missing depth | Pass. Coverage is 97.0%. | Fail. Witness 2 has zero usable samples. Its median and P95 are unavailable. |
+
+The recipe requires 95% coverage and 30 usable samples in each witness.
+It also limits the absolute signed median to 3 mm and the 95th percentile
+of the absolute residuals to 4 mm. Open the filmstrip depth view to locate
+each witness. On **Check each floor witness**, inspect the **Report** and
+**Unobserved mask** to distinguish disagreement from missing evidence.
+
+Use **Results → Validation image sets → Independent floor witness controls**
+for the three ticket checks. The second and third cases are controlled
+edits of the measured depth within witness 2. The original inlier fraction
+stays at 97.68% in all three. The signed residual is orthogonal to the plane,
+so it can differ from the injected camera-Z displacement.
+
+[Depth edits and asset hashes](floor_witness_provenance.json). Rebuild
+the companion graph and assets with
+`python examples/applications/wisdom_support_plane/build_floor_witnesses.py`.

@@ -1,0 +1,500 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Qualify independent WISDOM floor witnesses",
+    "purpose": "Compare one pooled mask with two labeled witnesses against the same fitted plane. Small local changes can pass the pooled check and fail the independent limits."
+  },
+  "validation_sets": [
+    {
+      "id": "independent_floor_witnesses",
+      "name": "Independent floor witness controls",
+      "source": "depth",
+      "judgment": "judge",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "depth",
+          "path": "assets/depth.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "witness_displaced_depth",
+          "path": "assets/witness_displaced_depth.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "plane_witness_bias"
+        },
+        {
+          "id": "witness_missing_depth",
+          "path": "assets/witness_missing_depth.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "plane_witness_insufficient_coverage"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Purpose and capture credit",
+      "description": "Fit visible tote floor and check the held-out floor patch and observed parts. WISDOM-Real test frame 140, UC Berkeley, CC BY 4.0. Hold the fitting pixels constant and assess two smaller independent floor witnesses. The controls edit only witness 2.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Replay WISDOM depth and local controls",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/depth.png",
+          "assets/witness_displaced_depth.png",
+          "assets/witness_missing_depth.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "fit",
+      "type": "input.file",
+      "name": "Teach only the first floor patch",
+      "parameters": {
+        "path": "assets/fit.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        335,
+        180
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "camera",
+      "type": "3d.camera",
+      "name": "Use crop-adjusted WISDOM intrinsics",
+      "parameters": {
+        "fx": 1105.0,
+        "fy": 1105.0,
+        "cx": 291.5,
+        "cy": 314.0,
+        "width": 600,
+        "height": 480,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "wisdom_depth"
+      },
+      "position": [
+        0,
+        275
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "plane",
+      "type": "3d.separate_depth_plane",
+      "name": "Fit and separate the measured floor",
+      "parameters": {
+        "inlier_tolerance_m": 0.001,
+        "foreground_min_m": 0.004,
+        "minimum_inliers": 30,
+        "minimum_inlier_fraction": 0.95,
+        "maximum_fit_samples": 4096,
+        "maximum_trials": 192,
+        "random_seed": 0,
+        "projection_backend": "pinhole",
+        "input_units": "m",
+        "units_per_sample": 5e-05
+      },
+      "position": [
+        690,
+        25
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "signed_distance_m",
+        "valid_mask",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "signed_distance_m"
+    },
+    {
+      "id": "witnesses",
+      "type": "input.file",
+      "name": "Load taught witness labels",
+      "parameters": {
+        "path": "assets/witness_labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        335,
+        -205
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "merge_witnesses",
+      "type": "cv.compare_pixels",
+      "name": "Pool both witnesses as one label",
+      "parameters": {
+        "operation": "greater",
+        "scalar": 0,
+        "alignment": "same_frame",
+        "tolerance": 0.0,
+        "channel_rule": "all",
+        "include_alpha": false
+      },
+      "position": [
+        690,
+        -215
+      ],
+      "exposed_inputs": [
+        "image_a"
+      ],
+      "exposed_outputs": [
+        "mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "pooled",
+      "type": "3d.verify_plane_witnesses",
+      "name": "Check both witnesses pooled",
+      "parameters": {
+        "input_units": "m",
+        "alignment": "pixel_grid",
+        "minimum_coverage": 0.95,
+        "minimum_samples": 30,
+        "maximum_absolute_median_mm": 3.0,
+        "maximum_p95_mm": 4.0
+      },
+      "position": [
+        1030,
+        -215
+      ],
+      "exposed_inputs": [
+        "residual",
+        "witnesses",
+        "valid_mask"
+      ],
+      "exposed_outputs": [
+        "report",
+        "unobserved_mask",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "independent",
+      "type": "3d.verify_plane_witnesses",
+      "name": "Check each floor witness",
+      "parameters": {
+        "input_units": "m",
+        "alignment": "pixel_grid",
+        "minimum_coverage": 0.95,
+        "minimum_samples": 30,
+        "maximum_absolute_median_mm": 3.0,
+        "maximum_p95_mm": 4.0
+      },
+      "position": [
+        1030,
+        45
+      ],
+      "exposed_inputs": [
+        "residual",
+        "witnesses",
+        "valid_mask"
+      ],
+      "exposed_outputs": [
+        "report",
+        "unobserved_mask",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "preview",
+      "type": "3d.normalize_depth",
+      "name": "Prepare metric depth preview",
+      "description": "Convert sensor depth codes or floating depth to a physical depth image.",
+      "parameters": {
+        "input_units": "m",
+        "meters_per_code": 5e-05,
+        "invalid_code": 65535,
+        "output_units": "m",
+        "output_format": "float32",
+        "display_max_m": 1.6
+      },
+      "position": [
+        690,
+        400
+      ],
+      "exposed_inputs": [
+        "samples"
+      ],
+      "exposed_outputs": [
+        "depth"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Record independent witness judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1385,
+        40
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "cv.overlay_result_graphics",
+      "name": "Review each witness on depth",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1385,
+        300
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Display floor-witness results",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1720,
+        300
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "depth",
+      "output": "ticket",
+      "target": "fit",
+      "input": "ticket"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "plane",
+      "input": "depth"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "plane",
+      "input": "camera"
+    },
+    {
+      "source": "fit",
+      "output": "image",
+      "target": "plane",
+      "input": "mask"
+    },
+    {
+      "source": "plane",
+      "output": "signed_distance_m",
+      "target": "pooled",
+      "input": "residual"
+    },
+    {
+      "source": "plane",
+      "output": "valid_mask",
+      "target": "pooled",
+      "input": "valid_mask"
+    },
+    {
+      "source": "plane",
+      "output": "signed_distance_m",
+      "target": "independent",
+      "input": "residual"
+    },
+    {
+      "source": "plane",
+      "output": "valid_mask",
+      "target": "independent",
+      "input": "valid_mask"
+    },
+    {
+      "source": "depth",
+      "output": "ticket",
+      "target": "witnesses",
+      "input": "ticket"
+    },
+    {
+      "source": "witnesses",
+      "output": "image",
+      "target": "merge_witnesses",
+      "input": "image_a"
+    },
+    {
+      "source": "witnesses",
+      "output": "image",
+      "target": "independent",
+      "input": "witnesses"
+    },
+    {
+      "source": "merge_witnesses",
+      "output": "mask",
+      "target": "pooled",
+      "input": "witnesses"
+    },
+    {
+      "source": "independent",
+      "output": "report",
+      "target": "judge",
+      "input": "value"
+    },
+    {
+      "source": "independent",
+      "output": "result_graphics",
+      "target": "review",
+      "input": "graphics_1"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "preview",
+      "input": "samples"
+    },
+    {
+      "source": "preview",
+      "output": "depth",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "review",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

@@ -2715,6 +2715,27 @@ Input `right_views` — Right observed pixels, in the same capture and landmark 
 | `max_view_rms` | `1.5` | Value must be a finite number at least 0. Maximum cross-camera RMS for one camera and capture. Zero disables it. |
 | `max_anchor_rms` | `1.0` | Value must be a finite number at least 0. Maximum single-camera pose fit RMS per capture. Zero disables it. |
 
+## Verify depth plane witnesses (`3d.verify_plane_witnesses`)
+
+3D vision / Depth and RGB-D
+
+Inputs: `residual` (image), `witnesses` (image), `valid_mask` (image, optional).
+
+Input `residual` — Signed float plane distances in the original depth pixel grid.
+
+Input `witnesses` — Integer label image taught independently of runtime validity. Each positive ID is one witness. Zero is excluded.
+
+Input `valid_mask` — Optional uint8 validity mask. Zero marks unavailable evidence.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `input_units` | `"m"` | `m`, `mm` Units of the signed residual input. Reports use millimeters. |
+| `alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Require matching known frames, or compare registered grids by pixel index. |
+| `minimum_coverage` | `0.95` | Value must be a finite number between 0 and 1. Minimum valid fraction within each witness. |
+| `minimum_samples` | `30` | Value must be a whole number between 1 and 4.1943e+06. Minimum valid residual count within each witness. |
+| `maximum_absolute_median_mm` | `3.0` | Value must be a finite number at least -1. Maximum absolute signed median. Negative disables the check. |
+| `maximum_p95_mm` | `4.0` | Value must be a finite number at least -1. Maximum 95th percentile of absolute residuals. Negative disables this check. |
+
 ## Warp RGB-D by camera pose (`3d.warp_rgbd_pose`)
 
 3D vision / RGB-D

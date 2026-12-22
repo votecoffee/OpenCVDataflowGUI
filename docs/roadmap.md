@@ -85,6 +85,8 @@ The [WISDOM support-plane review](../examples/applications/wisdom_support_plane/
 uses portable pinhole backprojection to fit measured bin-floor depth. It
 compares a withheld floor patch and publisher part labels against the same
 classification, and replays a stricter support hold without changing the capture.
+The [independent floor witness replay](../examples/applications/wisdom_support_plane/README.md#check-each-floor-witness-separately) rejects a displaced or missing 480-pixel patch.
+The pooled calculation still passes in both controls.
 The [wheelset laser review](<../examples/Simple Plugins/laser_profile/wheelset_centerlines/README.md>)
 compares four real WLI-Set photographs with publisher centerline masks. Open
 polyline rasterization keeps fitting gaps visible, and the edge-map comparison
