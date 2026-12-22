@@ -10515,6 +10515,9 @@ Input `foreground_mask` — Current-image uint8 mask: nonzero means moving/occlu
 | `lighting_clipping_high` | `0.99` | Value must be a finite number between 0 and 1. Count normalized values at or above this level as near white. |
 | `lighting_clipping_warning` | `2.0` | Value must be a finite number between 0 and 100. Warning at this percentage-point increase in any channel. |
 | `lighting_clipping_alarm` | `5.0` | Value must be a finite number between 0 and 100. Alarm at this percentage-point increase in any channel. |
+| `check_lighting_uniformity` | `false` | Check for uneven lighting changes in each visible region. |
+| `lighting_uniformity_warning` | `8.0` | Value must be a finite number between 0 and 200. Warn at this 10th-to-90th percentile spread in any channel, in percentage points. |
+| `lighting_uniformity_alarm` | `15.0` | Value must be a finite number between 0 and 200. Alarm at this 10th-to-90th percentile spread in any channel, in percentage points. |
 | `focus_warning` | `20.0` | Value must be a finite number between 0 and 10000. Warning at absolute sharpness loss in percent. Warning < alarm. |
 | `focus_alarm` | `40.0` | Value must be a finite number between 0 and 10000. Alarm at absolute sharpness loss in percent. Warning < alarm. |
 | `focus_full_neighborhood` | `false` | Require the focus kernel to stay in visible region pixels. |

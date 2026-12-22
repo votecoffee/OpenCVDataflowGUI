@@ -53,6 +53,9 @@ class CameraHealth(Block):
         "lighting_clipping_high": 0.99,
         "lighting_clipping_warning": 2.0,
         "lighting_clipping_alarm": 5.0,
+        "check_lighting_uniformity": False,
+        "lighting_uniformity_warning": 8.0,
+        "lighting_uniformity_alarm": 15.0,
         "focus_warning": 20.0,
         "focus_alarm": 40.0,
         "focus_full_neighborhood": False,
@@ -96,6 +99,8 @@ class CameraHealth(Block):
         "lighting_clipping_high": NumericRange(0, 1),
         "lighting_clipping_warning": NumericRange(0, 100),
         "lighting_clipping_alarm": NumericRange(0, 100),
+        "lighting_uniformity_warning": NumericRange(0, 200),
+        "lighting_uniformity_alarm": NumericRange(0, 200),
         "max_features": NumericRange(16, 5000, whole=True),
         "feature_quality": NumericRange(0.0001, 0.5),
         "minimum_tracks": NumericRange(3, 5000, whole=True),
@@ -130,6 +135,13 @@ class CameraHealth(Block):
         "lighting_clipping_high": "Count normalized values at or above this level as near white.",
         "lighting_clipping_warning": "Warning at this percentage-point increase in any channel.",
         "lighting_clipping_alarm": "Alarm at this percentage-point increase in any channel.",
+        "check_lighting_uniformity": "Check for uneven lighting changes in each visible region.",
+        "lighting_uniformity_warning": (
+            "Warn at this 10th-to-90th percentile spread in any channel, in percentage points."
+        ),
+        "lighting_uniformity_alarm": (
+            "Alarm at this 10th-to-90th percentile spread in any channel, in percentage points."
+        ),
         "max_features": "Maximum Shi-Tomasi reference corners.",
         "feature_quality": "Minimum corner quality relative to the strongest corner.",
         "minimum_tracks": "Minimum background inlier count after foreground removal.",
@@ -194,6 +206,7 @@ class CameraHealth(Block):
             "check_position",
             "check_lighting",
             "check_lighting_clipping",
+            "check_lighting_uniformity",
             "check_focus",
             "normalize_focus",
             "focus_full_neighborhood",
@@ -203,7 +216,10 @@ class CameraHealth(Block):
                 raise ValidationError("Use a boolean setting", key)
         if not any(p[k] for k in ("check_position", "check_lighting", "check_focus")):
             raise ValidationError("Enable at least one camera health check")
-        for key in ("position", "rotation", "scale", "lighting", "lighting_clipping", "focus"):
+        for key in (
+            "position", "rotation", "scale", "lighting", "lighting_clipping",
+            "lighting_uniformity", "focus",
+        ):
             if p[f"{key}_warning"] >= p[f"{key}_alarm"]:
                 raise ValidationError(
                     "Warning must be below alarm", f"{key}_warning", f"{key}_alarm"
@@ -323,7 +339,10 @@ class CameraHealth(Block):
                     contours, _ = cv2.findContours(
                         region, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
                     )
-                    kinds = ("lighting", "lighting_clipping") if role == "lighting" else (role,)
+                    kinds = (
+                        ("lighting", "lighting_clipping", "lighting_uniformity")
+                        if role == "lighting" else (role,)
+                    )
                     status = max(
                         (
                             r["state"]

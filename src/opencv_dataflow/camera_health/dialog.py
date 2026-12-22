@@ -117,6 +117,7 @@ class CameraHealthTrainer(QDialog):
                 ("scale", "% scale change"),
                 ("lighting", "% mean change per region/channel"),
                 ("lighting_clipping", "percentage-point increase per channel"),
+                ("lighting_uniformity", "percentage-point spread per channel"),
                 ("focus", "% sharpness loss"),
             ),
             1,
@@ -124,7 +125,8 @@ class CameraHealthTrainer(QDialog):
             grid.addWidget(QLabel(key.replace("_", " ").title()), row, 0)
             for col, level in enumerate(("warning", "alarm"), 1):
                 field = QDoubleSpinBox()
-                field.setRange(0, 100 if key == "lighting_clipping" else 10000)
+                maximum = {"lighting_clipping": 100, "lighting_uniformity": 200}.get(key, 10000)
+                field.setRange(0, maximum)
                 field.setDecimals(3)
                 field.setValue(parameters[f"{key}_{level}"])
                 self.limits[f"{key}_{level}"] = field
@@ -132,8 +134,11 @@ class CameraHealthTrainer(QDialog):
             grid.addWidget(QLabel(units), row, 3)
         self.clipping = QCheckBox("Check lighting clipping")
         self.clipping.setChecked(parameters["check_lighting_clipping"])
-        grid.addWidget(self.clipping, 7, 0, 1, 4)
-        grid.setRowStretch(8, 1)
+        self.uniformity = QCheckBox("Check lighting uniformity")
+        self.uniformity.setChecked(parameters["check_lighting_uniformity"])
+        grid.addWidget(self.clipping, row + 1, 0, 1, 4)
+        grid.addWidget(self.uniformity, row + 2, 0, 1, 4)
+        grid.setRowStretch(row + 3, 1)
         self.report = QTableWidget(0, 4)
         self.report.setHorizontalHeaderLabels(["Check", "Region", "History mean", "History std"])
         self.report.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -344,6 +349,7 @@ class CameraHealthTrainer(QDialog):
             **{k: f.value() for k, f in self.limits.items()},
             "position_method": self.method.currentText(),
             "check_lighting_clipping": self.clipping.isChecked(),
+            "check_lighting_uniformity": self.uniformity.isChecked(),
         }
 
     def start_training(self):

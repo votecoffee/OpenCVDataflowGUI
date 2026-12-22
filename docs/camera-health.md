@@ -109,6 +109,21 @@ coverage is inadequate, the lighting check reports unavailable evidence.
 The clipping setting uses the saved reference as-is and is off by default.
 [Tote-station clipping replay](../examples/applications/camera_health/README.md#check-for-clipping-with-a-stable-mean)
 
+Enable **Check lighting uniformity** to measure uneven changes within
+each lighting region. For each channel the check subtracts the frozen
+reference from the corresponding current pixels after nearest-neighbor
+position alignment. It measures the gap from the 10th to the 90th
+percentile of these signed changes in percentage points of full scale.
+The largest channel gap drives the independent warning and alarm limits.
+An equal additive change across the region yields a gap of zero. Small
+localized changes may fall outside the central 80% of the samples.
+
+This setting is off by default and uses the existing reference. It
+requires lighting checks and sufficient matched visible pixels. Changes
+classified as foreground are excluded, so inspect the foreground mask
+before tuning the limits.
+[Tote-station uniformity replay](../examples/applications/camera_health/README.md#check-for-uneven-lighting)
+
 Focus reports Tenengrad or Laplacian-variance sharpness and percentage loss from
 the saved reference over the corresponding visible selection. Optional variance
 normalization reduces gain/offset sensitivity. Keep metric, aperture and

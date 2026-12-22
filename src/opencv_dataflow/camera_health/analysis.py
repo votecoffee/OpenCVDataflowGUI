@@ -274,6 +274,22 @@ def _lighting_clipping(name, old, now, p):
     }
 
 
+def _lighting_uniformity(name, before, aligned, p):
+    low, high = np.percentile(aligned - before, [10, 90], axis=0) * 100
+    spread = high - low
+    value = float(spread.max())
+    return {
+        "check": "lighting_uniformity",
+        "name": name,
+        "value": value,
+        "state": level(value, p["lighting_uniformity_warning"], p["lighting_uniformity_alarm"]),
+        "change_p10_points": low.tolist(),
+        "change_p90_points": high.tolist(),
+        "spread_points": spread.tolist(),
+        "message": f"Spatial lighting change spread is {value:.2f} percentage points",
+    }
+
+
 def assess(model, image, external, p):
     info, regions = model.info, model.info["regions"]
     reference_gray, current_gray = (
@@ -341,6 +357,11 @@ def assess(model, image, external, p):
         != 0
     )
     current_to_reference = cv2.invertAffineTransform(usable_matrix)
+    aligned = image
+    if p["check_lighting"] and p["check_lighting_uniformity"] and p["check_position"]:
+        aligned = cv2.warpAffine(
+            image, usable_matrix, (w, h), flags=cv2.WARP_INVERSE_MAP | cv2.INTER_NEAREST,
+        ).reshape(image.shape)
     for role in ("lighting", "focus"):
         if not p[f"check_{role}"]:
             continue
@@ -374,7 +395,7 @@ def assess(model, image, external, p):
                 "state": "alarm",
             }
             supported = True
-            clipping = None
+            additional_checks = []
             if role == "focus" and p["focus_full_neighborhood"]:
                 common, current_mask = _matching_focus_support(
                     common, current_mask, usable_matrix, current_to_reference,
@@ -395,12 +416,14 @@ def assess(model, image, external, p):
             elif not supported:
                 result["reason"] = "insufficient_neighborhood"
             elif role == "lighting":
+                before, after = model.image[common], image[current_mask]
+                old, now = before.mean(axis=0), after.mean(axis=0)
                 if p["check_lighting_clipping"]:
-                    before, after = model.image[common], image[current_mask]
-                    old, now = before.mean(axis=0), after.mean(axis=0)
-                    clipping = _lighting_clipping(row["name"], before, after, p)
-                else:
-                    old, now = model.image[common].mean(axis=0), image[current_mask].mean(axis=0)
+                    additional_checks.append(_lighting_clipping(row["name"], before, after, p))
+                if p["check_lighting_uniformity"]:
+                    additional_checks.append(
+                        _lighting_uniformity(row["name"], before, aligned[common], p)
+                    )
                 change = (now - old) / np.maximum(np.abs(old), p["lighting_floor"]) * 100
                 value = float(np.abs(change).max())
                 result.update(
@@ -424,11 +447,11 @@ def assess(model, image, external, p):
                         state=level(loss, p["focus_warning"], p["focus_alarm"]),
                     )
             checks.append(result)
-            if clipping is not None:
-                clipping.update(
+            for check in additional_checks:
+                check.update(
                     coverage=coverage, position_compensated=result["position_compensated"],
                 )
-                checks.append(clipping)
+                checks.append(check)
     state = max(
         (r["state"] for r in checks),
         key=STATE_ORDER.get,

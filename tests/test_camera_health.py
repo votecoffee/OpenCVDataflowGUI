@@ -428,3 +428,34 @@ def test_clipping_compares_visible_samples_against_the_reference(tmp_path):
     tool.parameters["check_lighting_clipping"] = False
     result, report = execute(tool, current)
     assert result.passed and {r["check"] for r in report["checks"]} == {"lighting"}
+
+def test_lighting_uniformity_compares_corresponding_visible_pixels(tmp_path):
+    image = fixture()
+    tool, _ = make_tool(
+        tmp_path, [image], check_focus=False, auto_foreground=False,
+        check_lighting_uniformity=True, position_warning=6, position_alarm=8,
+    )
+    # An additive change has no spatial spread even on the textured fixture.
+    offset = image + np.uint8(5)
+    transform = np.float32([[1, 0, 4], [0, 1, -2]])
+    moved = cv2.warpAffine(offset, transform, (320, 240))
+    result, report = execute(tool, moved)
+    rows = [row for row in report["checks"] if row["check"] == "lighting_uniformity"]
+    assert result.passed and len(rows) == 2
+    assert all(row["position_compensated"] for row in rows)
+    assert [row["value"] for row in rows] == pytest.approx([0, 0], abs=1e-4)
+
+    # Occlude just the changed area, leaving enough matching samples to score the region.
+    edited = image.copy()
+    edited[20:80, 20:45] += np.uint8(45)
+    tool.parameters["check_position"] = False
+    _, report = execute(tool, edited)
+    left = next(row for row in report["checks"] if row["check"] == "lighting_uniformity")
+    assert left["spread_points"] == pytest.approx([45 / 255 * 100])
+    assert left["state"] == "alarm"
+    mask = np.zeros_like(image)
+    mask[20:80, 20:45] = 255
+    result, report = execute(tool, edited, foreground_mask=mask)
+    left = next(row for row in report["checks"] if row["check"] == "lighting_uniformity")
+    assert result.passed and left["value"] == 0
+    assert left["coverage"] == pytest.approx(55 / 80)

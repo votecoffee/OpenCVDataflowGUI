@@ -49,3 +49,8 @@ control paints a near-white or near-black patch, then compensates the
 remaining blue samples toward black or white to keep the mean approximately
 fixed. [Clipping provenance](lighting_clipping_provenance.json) records the
 pinned source and edited rectangles. The derivatives retain CC BY 4.0.
+
+The [lighting uniformity controls](lighting_uniformity_provenance.json)
+adjust the blue channel by equal and opposite offsets in two equal halves
+of the left fixture region on `EZ5895NGB8.jpg`. The other pixels are
+unchanged. The derivatives retain CC BY 4.0.

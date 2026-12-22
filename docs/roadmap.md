@@ -76,6 +76,8 @@ support recovers the blur alarm and reports insufficient evidence separately.
 The [tote lighting clipping replay](../examples/applications/camera_health/README.md#check-for-clipping-with-a-stable-mean)
 detects newly saturated or crushed pixels while the mean lighting check
 stays healthy.
+The [tote lighting uniformity replay](../examples/applications/camera_health/README.md#check-for-uneven-lighting)
+detects balanced bright and dark changes while mean and clipping both stay healthy.
 The [T-LESS RGB-D archive review](../examples/applications/rgbd_archive_review/README.md)
 checks complete and deliberately incomplete compressed PCDs against a real
 camera capture. The public cloud loader and saver now support bounded PCD

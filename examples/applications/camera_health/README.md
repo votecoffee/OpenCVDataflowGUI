@@ -126,3 +126,28 @@ ticket outcomes.
 The patches are controlled edits of a real ARMBench photograph.
 [Source and edit provenance](lighting_clipping_provenance.json).
 Run `build_lighting_clipping.py` to rebuild the replay.
+
+## Check for uneven lighting
+
+Open [lighting_uniformity.json](lighting_uniformity.json) and choose
+**Run All**. The controls brighten one half of the left fixture region
+and darken the other by the same amount in the blue channel. The mean
+and clipping checks stay healthy in all three replays.
+
+| Replay | Largest channel spread in the left fixture | Camera state |
+| --- | ---: | --- |
+| Original photograph | 2.35 percentage points | Healthy |
+| Balanced ±12 level edit | 11.37 percentage points | Warning |
+| Balanced ±24 level edit | 20.78 percentage points | Alarm |
+
+Enable **Check lighting uniformity** in the block parameters or in the
+trainer's **Warning / alarm limits** tab. The example warns at **8**
+percentage points and alarms at **15**. Inspect the `lighting_uniformity`
+rows in **Report → checks** for the 10th and 90th percentiles of signed
+pixel changes and their spread in each channel. The filmstrip shows a
+warning outline on the passing ticket and a red outline on the alarm.
+
+Run **Tote station lighting uniformity** from **Results → Validation
+image sets** to check the three saved outcomes. These are controlled edits
+of a real ARMBench photograph. Rebuild with `build_lighting_uniformity.py`.
+[Source and edit provenance](lighting_uniformity_provenance.json).
