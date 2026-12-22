@@ -1,17 +1,21 @@
 """Analytic circle/arc truth, robust support, conditioning and graph interoperability."""
 
 import copy
+import json
+import shutil
 from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
 from opencv_dataflow.images import ImageArray
 from opencv_dataflow.objects import collection
 from opencv_dataflow.payloads import NO_VALUE, ValuePacket, frame, metadata, moved_payload
+from opencv_dataflow.poses import local_offset, make_pose
 from opencv_dataflow.project_xml import export_project_xml, read_project_xml
 from opencv_dataflow.tickets import TicketClock
 
@@ -48,6 +52,78 @@ def test_exact_arcs_fit_circle_geometry_and_cross_the_angular_branch_cut(method,
     assert arc["start_angle_degrees"] == pytest.approx(350)
     assert arc["end_angle_degrees"] == pytest.approx((350 + sweep) % 360)
     assert arc["backtracking_fraction"] < 1e-12
+
+
+def test_circle_center_tolerance_uses_pose_in_the_resolved_fitting_frame():
+    width, height = 180, 160
+    clock = TicketClock("rim-center")
+    context = {"spatial": frame([width, height], "board"), "ticket": clock.issue("photo")}
+    image = ImageArray(np.zeros((height, width), np.uint8), "gray", context)
+    pose_frame = copy.deepcopy(context)
+    pose_frame["spatial"]["to_root"][0][2] = 10
+    pose = make_pose(local_offset(77, 76, 0), [width, height], pose_frame)
+    points = ValuePacket(arc_points().tolist(), context)
+    block, result = fit(
+        points, parameters={"maximum_center_offset": 4},
+        extra={"image": image, "reference_pose": pose},
+    )
+    assert not result.passed and result.outputs["fit"] is not NO_VALUE
+    report = result.outputs["measurements"]
+    assert report["reference_center_px"] == [87, 76]
+    assert report["center_offset_xy_px"] == pytest.approx([3, 4])
+    assert report["center_error_px"] == pytest.approx(5)
+    assert [r["code"] for r in result.fail_reasons] == ["circle_center_out_of_tolerance"]
+    assert result.payloads["center_error"]["ticket"] == context["ticket"]
+
+    block.parameters["maximum_center_offset"] = result.outputs["center_error"]
+    assert block.execute({"points": points, "image": image, "reference_pose": pose}).passed
+    stale = ValuePacket(pose, {"ticket": clock.issue("photo")})
+    assert block.execute({"points": points, "image": image, "reference_pose": stale}) is None
+    assert "same ticket" in block.error
+    assert block.execute({"points": points, "image": image}) is None
+    assert "Connect a reference pose" in block.error
+
+
+@pytest.mark.local_examples
+def test_photographed_pcb_rim_center_after_relocation_and_save_as(tmp_path):
+    source = Path(__file__).parents[1] / "examples"
+    case = source / "applications/pose_inspection"
+    copied = tmp_path / "examples"
+    relocated = copied / case.relative_to(source)
+    shutil.copytree(case, relocated)
+    manifest = json.loads((case / "sources.json").read_bytes())
+    for sample in manifest["cases"][:2]:
+        origin = (case / sample["image"]).resolve()
+        target = copied / origin.relative_to(source.resolve())
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(origin, target)
+    saved = tmp_path / "pcb rim review.json"
+    with ProjectSession.open(relocated / "rim_center.json") as project:
+        project.save(saved)
+    with ProjectSession.open(saved) as project:
+        graph = project.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        for expected, accepted_spokes in ((0.10, 40), (0.66, 47), (0.17, 48), (3.10, 48)):
+            graph.run()
+            assert graph.blocks["radial"].last_result.passed
+            assert graph.blocks["radial"].last_result.outputs["report"]["passing_spokes"] == (
+                accepted_spokes
+            )
+            result = graph.blocks["rim_fit"].last_result
+            assert result is not None, graph.blocks["rim_fit"].error
+            report = result.outputs["measurements"]
+            assert report["circle_valid"] and report["arc_valid"] and report["rmse"] < 1
+            assert result.outputs["center_error"] == pytest.approx(expected, abs=0.12)
+            final = graph.blocks["verdict"].last_result
+            assert final.passed is (expected < 1.5)
+            assert {r["code"] for r in final.fail_reasons} == (
+                set() if expected < 1.5 else {"circle_center_out_of_tolerance"}
+            )
+            assert "skipped 0" in graph.blocks["render"].last_result.message
+        strip = graph.filmstrip.snapshot()
+        assert [row["state"] for row in strip] == ["pass", "pass", "pass", "fail"]
+        assert all(row["thumbnail"] for row in strip)
 
 
 def test_closed_path_has_consistent_endpoint_and_does_not_claim_complete_observation():

@@ -163,6 +163,9 @@ The [radial PCB opening replay](../examples/applications/pose_inspection/README.
 uses a taught pose to assess rim evidence. The oversized dark patch passes the area check and fails the radius band.
 The [rim continuity replay](../examples/applications/pose_inspection/README.md#check-for-a-localized-rim-defect)
 isolates a 45° defect across zero that still meets the overall spoke count.
+The [fitted rim center replay](../examples/applications/pose_inspection/README.md#check-the-fitted-center-against-the-taught-datum)
+measures the fitted center independently of size. The 3 px shifted control
+passes all 48 spoke radius checks and fails the 1.5 px center limit.
 The [weld contour registration replay](../examples/applications/contour_profile/README.md#separate-a-camera-shift-from-a-contour-error)
 uses real plate texture to correct a controlled shift, then repeats the
 same tolerance check on the aligned publisher outline.

@@ -11373,11 +11373,13 @@ Input `region` — Intersect a region with the optional mask for center and vert
 
 Inspection / Measurements
 
-Inputs: `points` (data), `image` (image, optional), `mask` (image, optional), `region` (data, optional).
+Inputs: `points` (data), `image` (image, optional), `reference_pose` (data, optional), `mask` (image, optional), `region` (data, optional).
 
 Input `points` — Ordered [x,y] points or contour/blob collection; no edge detection.
 
 Input `image` — Optional fitting grid and unchanged image; compatible frames map into it.
+
+Input `reference_pose` — Optional taught origin on the current image. Requires the image input.
 
 Input `mask` — Optional uint8 selection of points by nearest pixel. Others do not fit or vote.
 
@@ -11405,6 +11407,7 @@ Input `region` — Optional region intersected with the mask. Selection does not
 | `maximum_radius` | `10000000.0` | Value must be a finite number between 1e-09 and 1e+07. Largest accepted radius, also used to screen RANSAC candidates. |
 | `check_rmse` | `true` | Judge fitting-support radial root mean square error. |
 | `maximum_rmse` | `1.0` | Value must be a finite number between 0 and 1e+07. Inclusive fitting-support RMSE limit in output pixels. |
+| `maximum_center_offset` | `-1.0` | Value must be a finite number between -1 and 1e+07. Allowed distance from the reference pose origin in fitting-grid pixels. Negative disables this judgment. |
 | `sample_limit` | `2000` | Value must be a whole number between 0 and 100000. Maximum residual rows; zero skips the table without changing the fit. |
 
 ## Align contours (Fourier) (`inspect.fit_fourier_contours`)

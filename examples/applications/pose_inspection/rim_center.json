@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Check the fitted rim against a taught PCB datum",
+    "purpose": "Both edited circles have the same radius and all spokes in range. Only the translated opening exceeds the 1.5 px center tolerance."
+  },
+  "validation_sets": [
+    {
+      "id": "pcb_rim_center",
+      "name": "PCB rim center controls",
+      "source": "source",
+      "judgment": "verdict",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "pcb2-0000",
+          "path": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0000.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "pcb2-0621",
+          "path": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0621.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "rim_centered",
+          "path": "assets/rim_centered.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "rim_shifted",
+          "path": "assets/rim_shifted.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "circle_center_out_of_tolerance"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "VisA PCB2 \u2022 registration and inspection",
+      "description": "VisA PCB2, ECCV 2022, CC BY 4.0. Two photographs and two edited apertures of the same radius. See SOURCES.md and rim_center_provenance.json.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Replay original and translated opening rims",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0000.jpg",
+          "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0621.jpg",
+          "assets/rim_centered.png",
+          "assets/rim_shifted.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        80
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "board",
+      "type": "pattern.ogpm_recipe",
+      "name": "Register the surrounding PCB",
+      "parameters": {
+        "recipe_path": "assets/hole-reference.npz",
+        "recipe_sha256": "0ada883e198e109bac1f25cc361c362d8dca52e7624deddcabdde4a1719903cf",
+        "review_rejections": true,
+        "render_overlay": true,
+        "match_workers": 1
+      },
+      "position": [
+        325,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "matches",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "following",
+      "type": "region.pose",
+      "name": "Follow the hole in board coordinates",
+      "parameters": {
+        "shape": "circle",
+        "rectangle": [
+          -20,
+          -20,
+          40,
+          40
+        ],
+        "center": [
+          0,
+          0
+        ],
+        "radius": 7,
+        "vertices": [
+          [
+            -20,
+            -20
+          ],
+          [
+            20,
+            -20
+          ],
+          [
+            0,
+            20
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        665,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "pose"
+      ],
+      "exposed_outputs": [
+        "region",
+        "overlay",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "mask",
+      "type": "cv.threshold",
+      "name": "Select pixels at or below 115",
+      "parameters": {
+        "value": 115,
+        "invert": true,
+        "max_value": 255.0,
+        "mode": "binary"
+      },
+      "position": [
+        325,
+        290
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "check",
+      "type": "inspect.blobs",
+      "name": "Compare the area-only check",
+      "parameters": {
+        "connectivity": 8,
+        "min_area": 100,
+        "max_area": 0,
+        "expected_count": 1,
+        "algorithm": "default",
+        "region_mode": "clip",
+        "check_count": true
+      },
+      "position": [
+        1000,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "count",
+        "collection",
+        "overlay",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "verdict",
+      "type": "inspect.final_judgment",
+      "name": "Record rim fit and position verdict",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1705,
+        45
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "render",
+      "type": "cv.overlay_result_graphics",
+      "name": "Overlay the fitted rim and both centers",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1705,
+        345
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2",
+        "graphics_3"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the tracked inspection in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2050,
+        345
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "radial",
+      "type": "inspect.radial_edges",
+      "name": "Measure the opening rim along 48 spokes",
+      "parameters": {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "search_inner_radius": 4.0,
+        "search_outer_radius": 18.0,
+        "minimum_radius": 5.0,
+        "maximum_radius": 12.0,
+        "spokes": 48,
+        "radial_samples": 57,
+        "transition_width": 1.0,
+        "minimum_transition": 25.0,
+        "polarity": "dark_inside",
+        "edge_selection": "first",
+        "minimum_observed_fraction": 0.95,
+        "minimum_pass_fraction": 0.8,
+        "maximum_defect_arc_degrees": 360.0,
+        "maximum_unobserved_arc_degrees": 360.0
+      },
+      "position": [
+        1025,
+        110
+      ],
+      "exposed_inputs": [
+        "image",
+        "pose"
+      ],
+      "exposed_outputs": [
+        "report",
+        "median_radius",
+        "result_graphics",
+        "points"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "rim_fit",
+      "type": "inspect.fit_circle_arc",
+      "name": "Fit rim and check its taught center",
+      "documentation": "<p>Circle fitting minimizes squared radial distances. A normalized algebraic initializer and SVD-based refinement are separate from minimum enclosing circles. RANSAC refits stable consensus support. Short or ill-conditioned arcs withhold the primary geometry; valid circle and ordered-arc states are reported separately.</p><p>Uncertainty is a conditional radial-IID linearization, not calibration or manufacturing uncertainty. Angular support is an envelope of observed directions, not visibility or occlusion evidence.</p><p><a href=\"https://arxiv.org/abs/cs/0301001\">Chernov and Lesort: Least squares fitting of circles and lines</a>. The block uses a bounded CPU implementation; it does not claim a native OpenCV fitCircle binding.</p>",
+      "parameters": {
+        "method": "least_squares",
+        "item_index": 0,
+        "boundary_index": -1,
+        "path": "closed",
+        "inlier_tolerance": 1.0,
+        "maximum_trials": 256,
+        "confidence": 0.99,
+        "random_seed": 0,
+        "refinement_iterations": 50,
+        "position_tolerance": 1e-08,
+        "minimum_inliers": 32,
+        "minimum_inlier_fraction": 0.5,
+        "minimum_span_degrees": 270,
+        "maximum_condition": 10000.0,
+        "maximum_gap_degrees": 70,
+        "maximum_backtracking_fraction": 0.1,
+        "minimum_radius": 6,
+        "maximum_radius": 11,
+        "check_rmse": true,
+        "maximum_rmse": 1,
+        "maximum_center_offset": 1.5,
+        "sample_limit": 0
+      },
+      "position": [
+        1360,
+        100
+      ],
+      "exposed_inputs": [
+        "points",
+        "image",
+        "reference_pose"
+      ],
+      "exposed_outputs": [
+        "measurements",
+        "center_error",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "board",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "following",
+      "input": "image"
+    },
+    {
+      "source": "board",
+      "output": "pose",
+      "target": "following",
+      "input": "pose"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "mask",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "check",
+      "input": "image"
+    },
+    {
+      "source": "following",
+      "output": "region",
+      "target": "check",
+      "input": "region"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "render",
+      "input": "image"
+    },
+    {
+      "source": "following",
+      "output": "result_graphics",
+      "target": "render",
+      "input": "graphics_1"
+    },
+    {
+      "source": "render",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "radial",
+      "input": "image"
+    },
+    {
+      "source": "board",
+      "output": "pose",
+      "target": "radial",
+      "input": "pose"
+    },
+    {
+      "source": "radial",
+      "output": "result_graphics",
+      "target": "render",
+      "input": "graphics_2"
+    },
+    {
+      "source": "radial",
+      "output": "points",
+      "target": "rim_fit",
+      "input": "points"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "rim_fit",
+      "input": "image"
+    },
+    {
+      "source": "board",
+      "output": "pose",
+      "target": "rim_fit",
+      "input": "reference_pose"
+    },
+    {
+      "source": "rim_fit",
+      "output": "measurements",
+      "target": "verdict",
+      "input": "value"
+    },
+    {
+      "source": "rim_fit",
+      "output": "result_graphics",
+      "target": "render",
+      "input": "graphics_3"
+    }
+  ]
+}

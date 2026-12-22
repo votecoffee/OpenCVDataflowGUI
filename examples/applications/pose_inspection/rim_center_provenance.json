@@ -1,0 +1,39 @@
+{
+  "source": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0621.jpg",
+  "source_sha256": "b9bf6245b8408151d2053a6cb4d51e788eefd0ee9e0f52265e2fbb91196b2067",
+  "license": "CC BY 4.0",
+  "removed_aperture": {
+    "center": [
+      89,
+      172
+    ],
+    "radius": 10,
+    "bgr": [
+      185,
+      186,
+      184
+    ]
+  },
+  "new_radius_px": 9,
+  "new_bgr": [
+    16,
+    16,
+    16
+  ],
+  "controls": {
+    "assets/rim_centered.png": {
+      "center_xy_px": [
+        89,
+        172
+      ],
+      "sha256": "4565fc55d7f3577c36351310b4b2c8cd8ec06baa07382d01e8abdee485ecf111"
+    },
+    "assets/rim_shifted.png": {
+      "center_xy_px": [
+        92,
+        172
+      ],
+      "sha256": "8d8d074ffa92d420528cd0d8992c53e373b5b14143c580021e45d0b615037f14"
+    }
+  }
+}

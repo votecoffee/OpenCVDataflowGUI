@@ -101,3 +101,32 @@ Run **PCB rim continuity controls** from **Results → Validation image
 sets** to verify the three expected ticket outcomes. The local dark
 sector is a documented edit of the second photo.
 [Source and edit provenance](radial_continuity_provenance.json).
+
+## Check the fitted center against the taught datum
+
+Open [rim_center.json](rim_center.json) and choose **Run All**. The board
+matcher transfers the taught datum to each image. **Inspect radial edges**
+supplies rim points to **Fit circle or arc**, which fits a circle and checks
+its center against that datum using an illustrative 1.5 px limit.
+
+| Input | In-range spokes | Center offset | Verdict |
+| --- | ---: | ---: | --- |
+| VisA 0000 teaching photograph | 40/48 | 0.10 px | Pass |
+| VisA 0621 separate photograph | 47/48 | 0.66 px | Pass |
+| Centered aperture edit | 48/48 | 0.17 px | Pass |
+| Aperture moved 3 px right | 48/48 | 3.10 px | Fail for center position |
+
+Both edits use the same 9 px drawn aperture radius. The fitted circles have
+similar radii, and both pass the radius and fit-error limits. The filmstrip
+shows the measured circle, the taught cross and the line between centers.
+Open **Fit rim and check its taught center → Measurements** for the signed
+X/Y offset, its length and the reference coordinates. The fitted geometry
+remains available for review on a position failure.
+
+Connect the fitting image and the board's **Pose** to **Reference pose**.
+Use **Maximum center offset** to set an inclusive limit in fitting-grid pixels.
+Choose **PCB rim center controls** in **Results → Validation image sets** for
+the four saved verdicts. The two controlled aperture edits qualify
+the software decision in this image grid. Physical dimensions need a calibrated
+imaging setup. [Source and edit provenance](rim_center_provenance.json).
+Run `build_rim_center.py` to regenerate the companion.

@@ -574,6 +574,13 @@ pyramid context are retained. Geometric circles feed **Region from fitted shape*
 The original noisy/outlier and short-arc projects compare independent polar truth.
 This solves a different problem from the native minimum enclosing circle.
 
+Connect the fitting **Image** and a same-ticket **Reference pose** to measure
+the distance between the taught origin and the fitted center. **Maximum center
+offset** sets an inclusive limit in fitting-grid pixels. A negative limit keeps
+the measurement available with no center-position judgment. The report keeps
+signed X/Y displacement and Euclidean distance when the fit qualifies.
+[VisA PCB fitted rim replay](../examples/applications/pose_inspection/README.md#check-the-fitted-center-against-the-taught-datum).
+
 In a two-object fixture with one hole, the pinned OpenCV 5.0.0
 `findContoursLinkRuns` binding reported the hole contour without a parent link.
 The standard contour path remains the supported option for hierarchy.

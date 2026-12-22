@@ -25,3 +25,8 @@ The radial continuity control paints a dark, 15 px-radius sector from
 The [edit record](radial_continuity_provenance.json) pins the photo and
 control hashes. Recreate it with `build_radial_continuity.py` in the
 app's Python environment.
+
+The [rim center controls](rim_center_provenance.json) fill the original
+opening on the second photo using the covered-hole edit above, then draw a 9 px
+dark circle centered at either `[89,172]` or `[92,172]`. The two derivatives
+retain CC BY 4.0. The photo hashes and generated positions are in the edit record.

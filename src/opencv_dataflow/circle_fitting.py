@@ -12,6 +12,7 @@ from .features import overlay_image
 from .graphics_layers import GraphicDrawing, draw_object, graphic_circle, graphic_object
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, frame, image_with_payload
+from .poses import pose_for_image
 from .result_graphics import ACCEPTED, REJECTED
 from .selection import selection_mask
 from .tickets import ticket_key
@@ -322,6 +323,7 @@ class FitCircleArc(Block):
     inputs = (
         Port("points", "data"),
         Port("image", required=False, required_when_connected=True),
+        Port("reference_pose", "data", required=False, required_when_connected=True),
         Port("mask", required=False, required_when_connected=True),
         Port("region", "data", required=False, required_when_connected=True),
     )
@@ -331,6 +333,7 @@ class FitCircleArc(Block):
         Port("center", "data", required=False),
         Port("radius", "number", required=False),
         Port("rmse", "number", required=False),
+        Port("center_error", "number", required=False),
         Port("measurements", "data"),
         Port("points", "data"),
         Port("residuals", "data"),
@@ -358,6 +361,7 @@ class FitCircleArc(Block):
         "maximum_radius": 10_000_000.0,
         "check_rmse": True,
         "maximum_rmse": 1.0,
+        "maximum_center_offset": -1.0,
         "sample_limit": 2000,
     }
     parameter_choices = {"method": ("ransac", "least_squares"), "path": ("auto", "open", "closed")}
@@ -379,6 +383,7 @@ class FitCircleArc(Block):
         "minimum_radius": NumericRange(1e-9, 1e7),
         "maximum_radius": NumericRange(1e-9, 1e7),
         "maximum_rmse": NumericRange(0, 1e7),
+        "maximum_center_offset": NumericRange(-1, 1e7),
         "sample_limit": NumericRange(0, 100_000, whole=True),
     }
     parameter_help = {
@@ -402,13 +407,19 @@ class FitCircleArc(Block):
         "maximum_radius": "Largest accepted radius, also used to screen RANSAC candidates.",
         "check_rmse": "Judge fitting-support radial root mean square error.",
         "maximum_rmse": "Inclusive fitting-support RMSE limit in output pixels.",
+        "maximum_center_offset": "Allowed distance from the reference pose origin in fitting-grid "
+        "pixels. Negative disables this judgment.",
         "sample_limit": "Maximum residual rows; zero skips the table without changing the fit.",
     }
     input_help = {
         "points": "Ordered [x,y] points or contour/blob collection; no edge detection.",
         "image": "Optional fitting grid and unchanged image; compatible frames map into it.",
+        "reference_pose": "Optional taught origin on the current image. Requires the image input.",
         "mask": "Optional uint8 selection of points by nearest pixel. Others do not fit or vote.",
         "region": "Optional region intersected with the mask. Selection does not prove closure.",
+    }
+    output_help = {
+        "center_error": "Pixel distance from the taught origin to the qualified circle center.",
     }
     parallel_safe = process_inputs_readonly = True
 
@@ -453,6 +464,28 @@ class FitCircleArc(Block):
             if image.shape[0] * image.shape[1] > 64_000_000 or max(image.shape[:2]) > 16384:
                 raise ValidationError("Reference image is limited to 64M pixels and 16384 per axis")
             points, payload = image_grid(points, payload, image, self.input_payloads["image"])
+        reference = inputs.get("reference_pose")
+        reference_center = None
+        if reference is not None:
+            if image is None:
+                raise ValidationError("Connect the fitting image with the reference pose")
+            try:
+                mapped_pose = pose_for_image(reference, image_with_payload(image, payload))
+            except ValueError as exc:
+                raise ValidationError(str(exc), "reference_pose") from exc
+            tickets = {
+                ticket_key(context["ticket"])
+                for context in (
+                    payload, reference.get("target_payload", {}),
+                    self.input_payloads["reference_pose"],
+                )
+                if context.get("ticket") is not None
+            }
+            if len(tickets) > 1:
+                raise ValidationError("Reference pose and fitting points must use the same ticket")
+            reference_center = mapped_pose["origin"]
+        elif p["maximum_center_offset"] >= 0:
+            raise ValidationError("Connect a reference pose to check the center offset")
         if not np.isfinite(points).all() or np.max(np.abs(points)) > 1e7:
             raise ValidationError("Mapped points exceed the finite ±10M pixel coordinate limits")
         if "mask" in inputs or "region" in inputs:
@@ -533,6 +566,12 @@ class FitCircleArc(Block):
         arc_valid = circle_valid and "arc_order_unqualified" not in reasons
         if p["check_rmse"] and rmse is not None and rmse > p["maximum_rmse"]:
             reasons.append("circle_rmse_out_of_tolerance")
+        center_error = center_offset = None
+        if circle_valid and reference_center is not None:
+            center_offset = (candidate[:2] - reference_center).tolist()
+            center_error = math.hypot(*center_offset)
+            if 0 <= p["maximum_center_offset"] < center_error:
+                reasons.append("circle_center_out_of_tolerance")
         reasons = list(dict.fromkeys(reasons))
         measurements = {
             "model": "circle_arc_measurement_v1",
@@ -554,6 +593,11 @@ class FitCircleArc(Block):
             "arc": arc,
             "solver": solver,
         }
+        if reference_center is not None:
+            measurements.update(
+                reference_center_px=reference_center, center_offset_xy_px=center_offset,
+                center_error_px=center_error, maximum_center_offset_px=p["maximum_center_offset"],
+            )
         fit = (
             {
                 "model": "circle_arc_fit_v1",
@@ -624,6 +668,17 @@ class FitCircleArc(Block):
                         "marker", [candidate[:2]], ACCEPTED if circle_valid else REJECTED
                     )
                 )
+            if reference_center is not None:
+                objects.append(graphic_object("marker", [reference_center], (240, 220, 90)))
+                if center_error is not None:
+                    color = REJECTED if "circle_center_out_of_tolerance" in reasons else ACCEPTED
+                    objects.append(graphic_object(
+                        "polyline", [reference_center, candidate[:2]], color,
+                    ))
+                    objects.append(graphic_object(
+                        "label", [reference_center], color,
+                        text=f"Center offset {center_error:.2f} px",
+                    ))
             if image is not None:
                 overlay = overlay_image(image)
                 for obj in objects:
@@ -634,6 +689,7 @@ class FitCircleArc(Block):
             "center": candidate[:2].tolist() if circle_valid else NO_VALUE,
             "radius": float(candidate[2]) if circle_valid else NO_VALUE,
             "rmse": rmse if candidate is not None else NO_VALUE,
+            "center_error": center_error if center_error is not None else NO_VALUE,
             "measurements": measurements,
             "points": points[used].tolist(),
             "residuals": {"model": "circle_residuals_v1", "total_count": len(points), "rows": rows},
