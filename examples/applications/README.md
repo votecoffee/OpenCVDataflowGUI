@@ -30,6 +30,7 @@ its source/license and any setup requirements.
 | Data Matrix quality preflight | [Photographed label and two controlled copies](datamatrix_preflight/README.md) for contrast and quiet-zone checks. |
 | Dense Data Matrix decoding | [Compare sampling and guided rectification on Dynamsoft photographs](datamatrix_reading/README.md). |
 | Shipping-label decoding | [Dynamsoft real label photographs](shipping_label_barcodes/README.md). |
+| Shipping-label placement | [Photographed layout and swapped-symbol control](barcode_placement/README.md) with equal Code 128 payload counts. |
 | Calibrated curved-bead inspection | [Generated bead on photographed metal](curved_bead_inspection/README.md), with width, continuity, and visibility controls. |
 | Weld calipers and profile tolerance | [Compare unrestricted and guided edge searches on weld photographs](bead_calipers/README.md#guide-the-two-edge-searches) and [compare the publisher-annotated outlines](contour_profile/README.md), including [separate missing and excess limits](contour_profile/README.md#judge-missing-and-excess-material-separately). |
 | Weld-bead inspection | [Real weld photographs](<../Simple Plugins/path_width/weld_bead/README.md>), using the optional SimplePathWidth integration. Pixel widths have no calibrated physical-width truth. |

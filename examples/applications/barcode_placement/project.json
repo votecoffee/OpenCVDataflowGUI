@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "validation_sets": [
+    {
+      "id": "barcode_placement",
+      "name": "Barcode placement controls",
+      "source": "replay",
+      "judgment": "judge",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "as_photographed",
+          "path": "assets/01_as_photographed.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "swapped",
+          "path": "assets/02_swapped.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "barcode_manifest_wrong_position"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "replay",
+      "type": "input.file",
+      "name": "Replay both label layouts",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/01_as_photographed.png",
+          "assets/02_swapped.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "decode",
+      "type": "inspect.read_zxing",
+      "name": "Read both Code 128 symbols",
+      "parameters": {
+        "minimum_reads": 0,
+        "draw_overlay": false,
+        "format": "Code128",
+        "try_rotate": true,
+        "try_downscale": true,
+        "try_invert": true,
+        "text_mode": "HRI",
+        "binarizer": "LocalAverage",
+        "is_pure": false,
+        "ean_add_on": "Ignore",
+        "report_decode_errors": false,
+        "tile_rows": 1,
+        "tile_columns": 1,
+        "tile_margin": 64
+      },
+      "position": [
+        325,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "codes"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "manifest",
+      "type": "inspect.verify_barcode_manifest",
+      "name": "Check quantities and label placement",
+      "parameters": {
+        "required_counts": {
+          "CA 859 2-40": 1,
+          "1Z33344N5051525354": 1
+        },
+        "unlisted": "reject",
+        "placements": [
+          {
+            "name": "Routing",
+            "text": "CA 859 2-40",
+            "rectangle": [
+              65,
+              20,
+              920,
+              200
+            ]
+          },
+          {
+            "name": "Tracking",
+            "text": "1Z33344N5051525354",
+            "rectangle": [
+              65,
+              347,
+              920,
+              200
+            ]
+          }
+        ]
+      },
+      "position": [
+        650,
+        0
+      ],
+      "exposed_inputs": [
+        "codes"
+      ],
+      "exposed_outputs": [
+        "report",
+        "match_fraction",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Record the placement verdict",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        985,
+        0
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Mark the routing and tracking slots",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        985,
+        250
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the label in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1320,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Check where each code is printed",
+      "description": "Run All to compare the photographed arrangement with a deliberate swap. Both codes still decode on both tickets. Image by G (Dynamsoft), CC BY 4.0. See the example README for the dataset and exact crop.",
+      "parameters": {},
+      "position": [
+        0,
+        250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "replay",
+      "output": "image",
+      "target": "decode",
+      "input": "image"
+    },
+    {
+      "source": "decode",
+      "output": "codes",
+      "target": "manifest",
+      "input": "codes"
+    },
+    {
+      "source": "manifest",
+      "output": "report",
+      "target": "judge",
+      "input": "value"
+    },
+    {
+      "source": "manifest",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "replay",
+      "output": "image",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "overlay",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

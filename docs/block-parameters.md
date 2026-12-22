@@ -13586,6 +13586,7 @@ Input `manifest` — Optional payload-to-quantity object that overrides Required
 | --- | --- | --- |
 | `required_counts` | `{}` | Payload-to-quantity object, for example {"case-123": 2}. |
 | `unlisted` | `"reject"` | `reject`, `allow` Allow reports unlisted payloads without failing. Listed quantities remain exact. |
+| `placements` | `[]` | Optional named rectangles in reader pixels, for example [{"name": "Top label", "text": "case-123", "rectangle": [20, 10, 220, 90]}]. Each rectangle must contain the center of exactly one read with the expected text. |
 
 ## Verify Lab color zones (`inspect.verify_color_zones`)
 

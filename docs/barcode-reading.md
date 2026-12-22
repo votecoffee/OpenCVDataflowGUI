@@ -62,6 +62,38 @@ validation under production lighting and optics remain separate work.
 See the [ZXing-C++ Python wrapper](https://github.com/zxing-cpp/zxing-cpp/tree/master/wrappers/python)
 and [OpenCV barcode tutorial](https://docs.opencv.org/5.0/tutorials/objdetect/barcode_detect_and_decode/barcode_detect_and_decode.html).
 
+## Verify quantities and placement
+
+Connect the reader's `codes` output to **Verify barcode manifest**. Set
+**Required counts** to the exact payload-to-quantity map, or connect a ticketed
+recipe to `manifest` to override those counts. The **Unlisted** setting controls
+whether additional payloads fail the inspection.
+
+Set **Placements** to add up to 32 named boxes. An empty list keeps the
+quantity-only behavior.
+
+```json
+[
+  {"name": "Routing", "text": "CA 859 2-40", "rectangle": [65, 20, 920, 200]},
+  {"name": "Tracking", "text": "1Z33344N5051525354", "rectangle": [65, 347, 920, 200]}
+]
+```
+
+A box uses `[x, y, width, height]` in the reader's image grid. Boxes may share
+an edge. The intersection of the decoded quadrilateral's diagonals determines
+which box owns the read, with the left and top edges included. Teach in the
+same view used for decoding. Use a registered image as the reader's input when
+the part can move. Each box requires one read with the exact expected text.
+Outside reads still count toward the quantity and unlisted checks. Missing,
+wrong or multiple reads in a box fail placement. A rectangle beyond the image,
+a missing coordinate frame or an invalid read location also fails placement.
+
+`match_fraction` measures quantities. Use `passed` or connect `report` to
+**Final ticket judgment** for the combined result. **Expected positions**
+graphics mark each checked box on the reader's frame. The
+[photographed shipping-label project](../examples/applications/barcode_placement/README.md)
+demonstrates two equal inventories with different placement verdicts.
+
 ## Verify printed text and OCR confidence
 
 Connect the decoded barcode and the independent OCR **Text** result to

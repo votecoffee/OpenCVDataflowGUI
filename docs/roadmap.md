@@ -123,6 +123,9 @@ sheets. The second pass preserves the original reads and adds 11 matches.
 The [Data Matrix manifest replay](../examples/applications/datamatrix_manifest/README.md)
 checks exact decoded text and quantities. Tiles recover one required
 label in the selected manifest and still miss 25 on the full sheet.
+The [barcode-placement replay](../examples/applications/barcode_placement/README.md)
+checks named positions on a photographed shipping label. Swapping its two
+Code 128 bands fails placement even though both exact quantities still match.
 The [Data Matrix preflight replay](../examples/applications/datamatrix_preflight/README.md)
 shows how the same photographed payload can decode after contrast loss or
 margin clipping and still fail the camera-image limits. The
