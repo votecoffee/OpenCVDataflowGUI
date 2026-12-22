@@ -1,0 +1,26 @@
+{
+  "publisher": "U.S. Geological Survey",
+  "dataset": "3DEP 1/3 arc-second Digital Elevation Model",
+  "status": "Public domain",
+  "catalog": "https://data.usgs.gov/datacatalog/data/USGS%3A3a81321b-c153-416f-98b7-cc8e5f0e17c3",
+  "source_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n38w123/USGS_13_n38w123.tif",
+  "source_sha256": "73c9935d3b750c01f19b292760547b8c2db0a1c8beb3ee0aaea375425b713538",
+  "crop_file": "assets/usgs_3dep_mount_tam.tif",
+  "crop_sha256": "f6cb8a018ba358c05529c187e45299102e5a350be9d723ba25e9a309b19a01b7",
+  "source_window_col_row_width_height": [
+    4223,
+    692,
+    280,
+    280
+  ],
+  "source_crs": "EPSG:4269",
+  "crop_transform": [
+    9.259259269220167e-05,
+    0.0,
+    -122.60953703685455,
+    0.0,
+    -9.259259269219641e-05,
+    37.93648148175206
+  ],
+  "change": "Windowed DEM samples, original horizontal CRS, and internal validity mask."
+}

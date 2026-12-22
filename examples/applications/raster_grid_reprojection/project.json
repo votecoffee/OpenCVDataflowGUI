@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "blocks": [
+    {
+      "id": "sample",
+      "type": "input.geotiff",
+      "name": "Read USGS elevation",
+      "description": "Load native raster bands with a CRS, affine grid and validity masks.",
+      "parameters": {
+        "path": "assets/usgs_3dep_mount_tam.tif",
+        "path_base": "project",
+        "bands": [
+          1
+        ],
+        "window": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "position": [
+        0,
+        140
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "band_masks"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "align",
+      "type": "cv.reproject_geotiff",
+      "name": "Align to the 10 m UTM grid",
+      "parameters": {
+        "grid_mode": "manual",
+        "target_crs": "EPSG:32610",
+        "target_size": [
+          192,
+          192
+        ],
+        "target_transform": [
+          10,
+          0,
+          534500.0,
+          0,
+          -10,
+          4198360.0
+        ],
+        "resampling": "bilinear",
+        "minimum_valid_fraction": 0.9
+      },
+      "position": [
+        315,
+        80
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image",
+        "mask",
+        "info"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "display",
+      "type": "cv.normalize",
+      "name": "Stretch valid pixels for review",
+      "parameters": {
+        "minimum": 0.0,
+        "maximum": 255.0,
+        "pixel_depth": "uint8",
+        "norm_type": "minmax",
+        "norm_value": 1.0,
+        "channel_mode": "joint",
+        "outside_selection": "zero",
+        "preserve_alpha": false
+      },
+      "position": [
+        630,
+        80
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "output.filmstrip_image",
+      "name": "Show aligned elevation",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        930,
+        80
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Record coverage judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        630,
+        305
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "USGS 3DEP elevation data",
+      "description": "Public-domain USGS 3DEP DEM near Mount Tamalpais, California. Align the elevation and validity grid to a fixed 10 m target. The partial-coverage variant reads a narrower source window and keeps that target definition.",
+      "parameters": {},
+      "position": [
+        0,
+        365
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "sample",
+      "output": "image",
+      "target": "align",
+      "input": "image"
+    },
+    {
+      "source": "sample",
+      "output": "band_masks",
+      "target": "align",
+      "input": "mask"
+    },
+    {
+      "source": "align",
+      "output": "image",
+      "target": "display",
+      "input": "image"
+    },
+    {
+      "source": "align",
+      "output": "mask",
+      "target": "display",
+      "input": "mask"
+    },
+    {
+      "source": "display",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "align",
+      "output": "info",
+      "target": "judge",
+      "input": "value"
+    }
+  ]
+}

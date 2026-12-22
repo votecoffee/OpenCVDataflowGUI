@@ -619,6 +619,8 @@ Examples of OpenCV image/video processing, calibration, ML and 3D operations, in
 
 These examples use an additional runtime. See the [package guide](<Optional packages/README.md>).
 
+- [Rasterio GeoTIFF window and export](<Optional packages/Rasterio/geotiff_window/README.md>). Verify sample values and masks on a small rotated grid.
+- [Rasterio target-grid reprojection](applications/raster_grid_reprojection/README.md). Align a real USGS raster to a fixed projected grid.
 - [Tesseract OCR on printed labels](<Optional packages/Tesseract/README.md>). Read six words from three detected labels and report confidence and source-image boxes.
 
 ## scikit-image tools

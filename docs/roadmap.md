@@ -33,8 +33,11 @@ milestones. DICOM export and de-identification need a separate design.
 The shared development checklist for scikit-image records **100/101**
 contracts, with explicit phase-unwrapping seed control awaiting a compatible
 released backend. Optional adapters are qualified per backend. Remaining
-work includes camera and RGB-D acquisition, Rasterio target-grid reprojection,
-and InsightFace alignment and pairwise comparison. The compiled ToolBlock and
+work includes camera and RGB-D acquisition and InsightFace alignment and
+pairwise comparison. [Rasterio target-grid reprojection](geotiff.md#align-to-a-target-grid)
+now carries the source mask into the destination grid and reports coverage.
+The [USGS elevation example](../examples/applications/raster_grid_reprojection/README.md)
+qualifies a real geographic raster against a fixed projected grid. The compiled ToolBlock and
 browser/WebAssembly studies remain subject to their
 [benchmark criteria](opencv-backend.md#compiled-toolblocks-future).
 

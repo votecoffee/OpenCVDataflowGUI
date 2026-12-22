@@ -1149,6 +1149,8 @@ def builtin_registry():
     from .label_text import CropCode128Text, VerifyPrintedCodeText
     from .text_rules import VerifyText
     from .texture_patterns import MatchTexturePattern, TrainTexturePattern
+    from .geotiff import ReadGeoTiff, SaveGeoTiff
+    from .raster_reprojection import ReprojectGeoTiff
     from .tiff_files import TiffFile, WriteTiffFile
     from .tiff_page_access import TiffPageAccess
     from .tiled_mosaic import RegisterScanLayout, RenderMosaicTile
@@ -1223,6 +1225,8 @@ def builtin_registry():
         DecodeVideo,
         TiffFile,
         TiffPageAccess,
+        ReadGeoTiff,
+        ReprojectGeoTiff,
         RawYuvFile,
         *RAW_SENSOR_BLOCKS,
         Camera,
@@ -1243,6 +1247,7 @@ def builtin_registry():
         RunContours,
         SaveImage,
         WriteTiffFile,
+        SaveGeoTiff,
         WriteVideo,
         WriteResults,
         Histogram,

@@ -6993,6 +6993,27 @@ Input `source_ids` — Optional explicit stable IDs for received entries, requir
 | `grid_policy` | `"strict"` | `strict`, `pixel_indices` Verify saved coordinates, or explicitly assert calibrated pixel indices. |
 | `maximum_workspace_mib` | `256` | Value must be a whole number between 1 and 256. Replay-buffer estimate; snapshots/runtime copies are additional. |
 
+## Reproject GeoTIFF to grid (Rasterio) (`cv.reproject_geotiff`)
+
+Image processing / Geospatial
+
+Inputs: `image` (image), `mask` (image), `target` (image, optional).
+
+Input `image` — Source samples with GeoTIFF CRS and affine provenance.
+
+Input `mask` — Same-grid uint8 validity. Connect Band masks to keep each band's coverage.
+
+Input `target` — Optional georeferenced image supplying the exact target grid in reference mode.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `grid_mode` | `"manual"` | `manual`, `reference` Enter a target grid or copy the grid of the connected reference image. |
+| `target_crs` | `"EPSG:32610"` | Target authority code, such as EPSG:32610, in manual mode. |
+| `target_size` | `[]` | [Width, height] in pixels in manual mode. |
+| `target_transform` | `[]` | [a, b, c, d, e, f] corner-based affine in manual mode. |
+| `resampling` | `"nearest"` | `nearest`, `bilinear`, `cubic`, `average`, `mode` Use nearest or mode for labels and bilinear or cubic for continuous data. |
+| `minimum_valid_fraction` | `0.0` | Value must be a finite number between 0 and 1. Fraction valid in every band. Zero still requires overlap. |
+
 ## Resample image profile (`cv.resample_image_profile`)
 
 Image processing / Statistics
@@ -9344,6 +9365,20 @@ Inputs: `path` (text, optional), `source` (image, optional), `target` (image, op
 | `expected_direction` | `"any"` | `any`, `unspecified`, `source_to_target`, `target_to_source` Reject a different declaration; untagged files cannot establish direction. |
 | `invalid_vectors` | `"preserve"` | `preserve`, `reject` Preserve/reject nonfinite and Middlebury unknown (>1e9 per-axis) vectors. |
 | `visual_max_motion` | `10.0` | Value must be a finite number between 0.001 and 1e+09. Local-pixel magnitude at full brightness; invalid vectors are black. |
+
+## Read GeoTIFF window (Rasterio) (`input.geotiff`)
+
+Input / Geospatial
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` |  |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `bands` | `[1]` | One 1-based source band for gray. Enter three for RGB or four for RGBA in order. |
+| `window` | `[0, 0, 0, 0]` | [Column, row, width, height] in source pixels. Four zeros reads the full grid. |
 
 ## Load lens correction maps (`input.lens_maps`)
 
@@ -16550,6 +16585,24 @@ Inputs: `flow` (any), `source` (image, optional), `target` (image, optional).
 | `unique_name` | `false` | Append a fresh UUID to avoid overwriting files on repeated runs. |
 | `create_directories` | `false` | Create output directories only after input/config validation. |
 | `visual_max_motion` | `10.0` | Value must be a finite number between 0.001 and 1e+09. Local-pixel magnitude at full brightness; invalid vectors are black. |
+
+## Save GeoTIFF (Rasterio) (`output.geotiff`)
+
+Output / Geospatial
+
+Inputs: `image` (image), `mask` (image, optional).
+
+Input `image` — Image with the original raster reference and current affine spatial provenance.
+
+Input `mask` — Same-grid uint8 validity. Wire Mask for a shared mask or Band masks for per-band.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | Write a new local GeoTIFF. Existing files remain untouched. |
+| `path_base` | `"project"` | `project`, `working_directory` |
+| `compression` | `"deflate"` | `deflate`, `lzw`, `none` |
+| `nodata_mode` | `"inherit"` | `inherit`, `none`, `value`, `nan` Use source nodata, an explicit value, NaN, or no nodata. |
+| `nodata_value` | `0.0` | Value must be a finite number. Numeric nodata when Mode is value, in output sample units. |
 
 ## Save approved hand–eye timing (`output.hand_eye_timing`)
 

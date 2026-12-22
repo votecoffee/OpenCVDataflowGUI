@@ -513,6 +513,8 @@ def block_entry(block):
         path = ("User", kind, subtype)
     elif kind == INDUSTRIAL:
         path = (INDUSTRIAL, subtype)
+    elif type_id in {"input.geotiff", "output.geotiff", "cv.reproject_geotiff"}:
+        path = (OPTIONAL_PACKAGES, "Rasterio")
     elif type_id == "cv.tesseract_ocr":
         path = (OPTIONAL_PACKAGES, "Tesseract")
     elif block.category == "SimpleITK":
