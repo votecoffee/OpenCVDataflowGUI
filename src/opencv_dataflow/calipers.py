@@ -1,5 +1,7 @@
 """Pose-relative intensity scans for paired-edge width, position and continuity inspection."""
 
+from itertools import groupby
+
 import cv2
 import numpy as np
 
@@ -38,6 +40,7 @@ class BeadCalipers(Block):
         Port("mean_width", "number", required=False),
         Port("pass_fraction", "number"),
         Port("longest_gap", "number"),
+        Port("longest_rejected_run", "number"),
         Port("overlay", required=False),
     )
     defaults = {
@@ -58,12 +61,14 @@ class BeadCalipers(Block):
         "max_center_offset": -1.0,
         "min_pass_fraction": 1.0,
         "maximum_gap": -1,
+        "maximum_rejected_run": -1,
         "draw_overlay": True,
     }
     parameter_choices = {"polarity": ("bright", "dark"), "interpolation": ("linear", "nearest")}
     parameter_ranges = {
         "target_center_offset": NumericRange(-1_000_000, 1_000_000),
         "max_center_offset": NumericRange(-1),
+        "maximum_rejected_run": NumericRange(-1, 128, whole=True),
     }
     parameter_help = {
         "start": "Base scan start [x,y] in image pixels or local pose pixels.",
@@ -79,6 +84,13 @@ class BeadCalipers(Block):
         "max_center_offset": "Allowed absolute deviation from the target center offset. "
         "Negative disables position inspection.",
         "maximum_gap": "Maximum consecutive scans with missing measurements. -1 disables.",
+        "maximum_rejected_run": "Maximum consecutive missing or out-of-tolerance scans. "
+        "-1 disables this judgment.",
+    }
+    output_help = {
+        "longest_gap": "Longest consecutive run of scans without a measurement.",
+        "longest_rejected_run": "Longest consecutive run of scans that did not pass. "
+        "Includes measured tolerance failures and missing scans.",
     }
 
     def validate_parameters(self, parameters=None):
@@ -274,6 +286,39 @@ class BeadCalipers(Block):
                 })
         if maximum_gap >= 0 and longest_gap > maximum_gap:
             reasons.append("bead_gap_above_maximum")
+        rejected_runs = [
+            [row["scan"] for row in group]
+            for rejected, group in groupby(rows, key=lambda row: row["reason"] is not None)
+            if rejected
+        ]
+        longest_rejected_run = max(map(len, rejected_runs), default=0)
+        maximum_rejected_run = p["maximum_rejected_run"]
+        run_graphics = []
+        if 0 <= maximum_rejected_run < longest_rejected_run:
+            reasons.append({
+                "code": "bead_rejected_run_above_maximum",
+                "message": f"{longest_rejected_run} consecutive caliper scans did not pass "
+                           f"(maximum {maximum_rejected_run:g})",
+            })
+            if draw_objects or overlay is not NO_VALUE:
+                for run in rejected_runs:
+                    if len(run) <= maximum_rejected_run:
+                        continue
+                    starts = locations[run, 0]
+                    visible = np.all((starts >= 0) & (starts <= [width - 1, height - 1]), axis=1)
+                    starts = starts[visible]
+                    if not len(starts):
+                        continue
+                    color = (60, 80, 240)
+                    run_graphics.extend((
+                        graphic_object("polyline", starts, color, thickness=3),
+                        graphic_object(
+                            "label", starts[:1], color, text=f"{len(run)} rejected scans",
+                        ),
+                    ))
+                if overlay is not NO_VALUE:
+                    for graphic in run_graphics:
+                        draw_object(overlay, graphic, identity)
         drawings = {}
         if guides:
             drawings["Caliper search bands"] = GraphicDrawing(tuple(guides))
@@ -281,6 +326,11 @@ class BeadCalipers(Block):
             drawings["bead calipers"] = GraphicDrawing(tuple(objects))
         if targets:
             drawings["Target bead centers"] = GraphicDrawing(tuple(targets))
+        if draw_objects and run_graphics:
+            drawings["Excess rejected runs"] = GraphicDrawing(tuple(run_graphics))
+        message = f"{passing} of {scans} caliper scans pass, longest gap {longest_gap}"
+        if maximum_rejected_run >= 0:
+            message += f", longest rejected run {longest_rejected_run}"
         return Result(
             {
                 "measurements": rows,
@@ -288,13 +338,14 @@ class BeadCalipers(Block):
                 "mean_width": float(np.mean(measured)) if measured else NO_VALUE,
                 "pass_fraction": fraction,
                 "longest_gap": longest_gap,
+                "longest_rejected_run": longest_rejected_run,
                 "overlay": overlay,
             },
             graphics={"bead calipers": overlay} if overlay is not NO_VALUE else {},
             drawings=drawings,
             passed=not reasons,
             score=fraction,
-            message=f"{passing} of {scans} caliper scans pass, longest gap {longest_gap}",
+            message=message,
             fail_reasons=reasons,
             event_data={"position_rejected_scans": center_rejected} if check_position else {},
         )

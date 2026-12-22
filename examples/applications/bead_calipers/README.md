@@ -86,3 +86,34 @@ image offset to judge the deposited bead.
 [Image source and MIT license](<../../Simple Plugins/path_width/weld_bead/SOURCES.md>).
 Run `python examples/applications/bead_calipers/build_center_position.py`
 from the repository root to rebuild the project and comparison.
+
+## Reject clusters of out-of-tolerance scans
+
+Open [rejected_runs.json](rejected_runs.json) and choose **Run All**. The
+project uses the same three weld photographs and guided edge searches.
+It accepts widths from 131 to 135 px, requires 55% of the scans to pass,
+and allows at most one consecutive rejected scan.
+
+| Capture | Passing scans | Rejected scan indices | Longest rejected run | Ticket |
+| --- | ---: | --- | ---: | --- |
+| B13_3 | 6/7 | 4 | 1 | Pass |
+| B04_3 | 4/7 | 0, 3, 6 | 1 | Pass |
+| B11_1 | 4/7 | 0, 3, 4 | 2 | Fail |
+
+Open **Check the width and consecutive rejects** to inspect each scan's width
+and reason. The filmstrip marks the two adjacent rejects in B11_1 at their
+scan starts. Both 4/7 tickets meet the 55% pass-rate limit. Every scan found
+an edge pair, so `longest_gap` is zero throughout.
+
+**Maximum rejected run** applies to ordered scan positions. It includes
+missing measurements and widths or centers outside tolerance. A passing scan
+ends the run. The limit is inclusive, and `-1` disables the additional judgment.
+`longest_rejected_run` reports a count of scan positions. Keep the scan spacing
+consistent when comparing limits across recipes. The example's pixel limits
+illustrate the decision rule on real images. The dataset's masks provide no
+production pass/fail labels or physical width calibration.
+
+Choose **Results → Validation image sets → Weld consecutive rejection controls**
+to check the three tickets and the expected failure reason.
+Run `build_rejected_runs.py` in the app environment to regenerate the project.
+[Image source and MIT license](<../../Simple Plugins/path_width/weld_bead/SOURCES.md>).

@@ -1,6 +1,7 @@
 """Verify paired-edge dimensions, pose projection, and continuity checks."""
 
 from pathlib import Path
+from shutil import copy2
 
 import numpy as np
 import pytest
@@ -38,6 +39,37 @@ def test_caliper_reports_width_and_gap_separately(polarity):
     assert result.outputs["longest_gap"] == 1
     assert not result.passed
     assert result.fail_reasons[0]["code"] == "bead_gap_above_maximum"
+
+
+def test_rejected_run_joins_missing_and_out_of_tolerance_scans():
+    image = np.zeros((100, 100), np.uint8)
+    image[:, 40:60] = 200
+    image[29:32, 50:60] = 0
+    image[39:42] = 0
+    image[69:72, 35:40] = 200
+    block = builtin_registry().create("inspect.bead_calipers", parameters={
+        "scan_count": 7, "scan_span": 60, "min_width": 19, "max_width": 21,
+        "min_pass_fraction": 0.55, "maximum_gap": 1, "maximum_rejected_run": 1,
+        "draw_overlay": False,
+    })
+    result = block.execute({"image": image})
+    assert result is not None and not result.passed, block.error
+    assert result.outputs["pass_fraction"] == pytest.approx(4 / 7)
+    assert result.outputs["longest_gap"] == 1
+    assert result.outputs["longest_rejected_run"] == 2
+    assert {r["code"] for r in result.fail_reasons} == {"bead_rejected_run_above_maximum"}
+    line, label = result.drawings["Excess rejected runs"].objects
+    assert line.points == ((20, 30), (20, 40))
+    assert label.text == "2 rejected scans"
+
+    block.parameters["maximum_rejected_run"] = 2
+    equal_limit = block.execute({"image": image})
+    assert equal_limit.passed and equal_limit.outputs["longest_rejected_run"] == 2
+    assert "Excess rejected runs" not in equal_limit.drawings
+
+    block.parameters["maximum_rejected_run"] = 1.5
+    assert block.execute({"image": image}) is None
+    assert "whole number" in block.error
 
 
 def test_pose_rotates_scan_and_selection_withholds_measurement():
@@ -209,3 +241,50 @@ def test_weld_position_controls_keep_width_measurements_and_ticketed_verdicts(tm
                 r["code"] for r in judgment["fail_reasons"]
             }) is (not passed)
         assert [row["state"] for row in graph.filmstrip.snapshot()] == ["pass", "fail", "fail"]
+
+
+@pytest.mark.local_examples
+def test_weld_rejected_runs_replay_from_relocated_example(tmp_path):
+    root = Path(__file__).resolve().parents[1] / "examples"
+    case = root / "applications/bead_calipers/rejected_runs.json"
+    with ProjectSession.open(case) as session:
+        assets = [
+            (case.parent / path).resolve()
+            for path in session.graph.blocks["source"].parameters["paths"]
+        ]
+    gallery = tmp_path / "examples"
+    relocated = gallery / case.relative_to(root)
+    relocated.parent.mkdir(parents=True)
+    copy2(case, relocated)
+    for asset in assets:
+        path = gallery / asset.relative_to(root)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        copy2(asset, path)
+
+    saved = tmp_path / "weld runs.json"
+    with ProjectSession.open(relocated) as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        for name, rejects, longest in zip(
+            (path.name for path in assets), ([4], [0, 3, 6], [0, 3, 4]), (1, 1, 2), strict=True,
+        ):
+            graph.run()
+            result = graph.blocks["calipers"].last_result
+            assert result.outputs["longest_gap"] == 0
+            assert result.outputs["pass_fraction"] == pytest.approx(1 - len(rejects) / 7)
+            assert result.outputs["longest_rejected_run"] == longest
+            rejected_rows = [row for row in result.outputs["measurements"] if row["reason"]]
+            assert [row["scan"] for row in rejected_rows] == rejects
+            assert result.payloads["measurements"]["ticket"]["value"] == name
+            assert ("Excess rejected runs" in result.drawings) is (longest > 1)
+            judgment = graph.blocks["judge"].last_result.outputs["judgment"]
+            assert judgment["passed"] is (longest <= 1)
+            assert {r["code"] for r in judgment["fail_reasons"]} == (
+                {"bead_rejected_run_above_maximum"} if longest > 1 else set()
+            )
+        filmstrip = graph.filmstrip.snapshot()
+        assert [row["state"] for row in filmstrip] == ["pass", "pass", "fail"]
+        assert all(row["thumbnail"] for row in filmstrip)

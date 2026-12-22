@@ -658,7 +658,13 @@ absolute error around that target. The measurement rows expose width and
 center tolerance separately. [Real weld position replay](../examples/applications/bead_calipers/README.md#check-where-the-bead-was-deposited)
 
 Missing scans, including scans outside the image or selection, count
-toward the gap. The [caliper example](../examples/applications/bead_calipers/bead_calipers.json) measures
+toward the gap. **Maximum rejected run** independently limits consecutive
+scans that did not pass, including missing measurements and measured width
+or center failures. A passing scan ends a run. The limit is inclusive, and
+`-1` disables that judgment. The `longest_rejected_run` output remains
+available. [Weld rejected-run replay](../examples/applications/bead_calipers/README.md#reject-clusters-of-out-of-tolerance-scans).
+
+The [caliper example](../examples/applications/bead_calipers/bead_calipers.json) measures
 a 126-pixel synthetic strip and runs with
 `opencv-dataflow-run examples/applications/bead_calipers/bead_calipers.json`.
 

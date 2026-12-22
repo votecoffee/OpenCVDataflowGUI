@@ -10319,6 +10319,7 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `p
 | `max_center_offset` | `-1.0` | Value must be a finite number at least -1. Allowed absolute deviation from the target center offset. Negative disables position inspection. |
 | `min_pass_fraction` | `1.0` |  |
 | `maximum_gap` | `-1` | Maximum consecutive scans with missing measurements. -1 disables. |
+| `maximum_rejected_run` | `-1` | Value must be a whole number between -1 and 128. Maximum consecutive missing or out-of-tolerance scans. -1 disables this judgment. |
 | `draw_overlay` | `true` |  |
 
 ## BEBLID descriptors (`inspect.beblid_descriptor`)

@@ -158,6 +158,9 @@ uses separate search bands to reduce interior texture picks and compares
 the measured widths with publisher masks on all three photographs.
 The [weld position replay](../examples/applications/bead_calipers/README.md#check-where-the-bead-was-deposited) uses the same guided calipers and
 records two center-position failures with every measured width in range.
+The [consecutive rejection replay](../examples/applications/bead_calipers/README.md#reject-clusters-of-out-of-tolerance-scans)
+compares two photographed welds with four passing scans each. The adjacent
+rejects exceed the run limit on one weld even though all edges were found.
 The [steel classification replay](<../examples/Simple Plugins/image_classification/steel_defect_routing/README.md#send-disagreements-for-review>)
 routes crops where two frozen classifiers agree and exposes the review
 coverage and shared errors against publisher labels.
