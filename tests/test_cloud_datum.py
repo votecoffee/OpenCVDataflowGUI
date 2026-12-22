@@ -1,10 +1,12 @@
 """Qualify signed datum statistics, fixed footprint and sparse defects."""
 
+import shutil
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.cloud_datum import MeasureCloudDatum
 from opencv_dataflow.cloud_model_fitting import FitCloudModel
@@ -177,6 +179,78 @@ def test_empty_grid_and_sparse_grid_fail_and_do_not_invent_deviation():
         assert [reason["code"] for reason in result.fail_reasons] == codes
         assert np.isnan(result.outputs["deviation"]).all()
         assert not result.outputs["coverage_mask"].any()
+
+
+def test_datum_gap_uses_row_orientation_connectivity_and_inclusive_limit():
+    size, pitch = 5, 0.01
+    points = [
+        [(column + 0.5) * pitch, (size - row - 0.5) * pitch, 0]
+        for row in range(size)
+        for column in range(size)
+        if (column, row) not in ((1, 1), (2, 2))
+    ]
+    cloud = PointCloud(points, "m", "scan")
+    datum = pose_record(np.eye(4), "fixture", "scan", "m")
+    block = MeasureCloudDatum(parameters=_control(
+        grid_width=size, grid_height=size, u_max_m=size * pitch, v_max_m=size * pitch,
+        minimum_coverage=0.9, maximum_unobserved_patch_cells=1, unobserved_connectivity="4",
+    ))
+    inputs = {"cloud": cloud, "datum": datum}
+    edges_only = block.execute(inputs)
+    assert edges_only is not None and edges_only.passed, block.error
+    assert edges_only.outputs["report"]["unobserved_patch"]["largest_cells"] == 1
+    assert edges_only.outputs["report"]["unobserved_patch"]["bounds_xywh"] == [1, 1, 1, 1]
+
+    block.parameters["unobserved_connectivity"] = "8"
+    diagonal = block.execute(inputs)
+    assert not diagonal.passed
+    report = diagonal.outputs["report"]
+    assert report["coverage"] == 23 / 25
+    assert report["unobserved_patch"]["largest_cells"] == 2
+    assert report["unobserved_patch"]["bounds_xywh"] == [1, 1, 2, 2]
+    assert report["unobserved_patch"]["area_m2"] == pytest.approx(2 * pitch * pitch)
+    reasons = {r["code"] for r in diagonal.fail_reasons}
+    assert reasons == {"cloud_datum_unobserved_patch_above_limit"}
+    drawing = diagonal.drawings["Largest unobserved datum patch"]
+    assert drawing.source == "coverage_mask" and drawing.from_output
+    assert not diagonal.outputs["defect_mask"].any()
+    np.testing.assert_array_equal(np.argwhere(~np.isfinite(diagonal.outputs["deviation"])),
+                                  [[1, 1], [2, 2]])
+
+
+@pytest.mark.local_examples
+def test_wisdom_datum_gap_replay_after_relocation_and_save_as(tmp_path):
+    root = Path(__file__).resolve().parents[1] / "examples/applications/wisdom_support_plane"
+    copied = tmp_path / "WISDOM floor"
+    shutil.copytree(root, copied)
+    saved = tmp_path / "saved datum gaps.json"
+    with ProjectSession.open(copied / "datum_coverage.json") as project:
+        project.save(saved)
+    with ProjectSession.open(saved) as project:
+        graph = project.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        for supported, gap, passed in ((160, 0, True), (151, 1, True), (151, 9, False)):
+            graph.run()
+            result = graph.blocks["grid"].last_result
+            assert result is not None, graph.blocks["grid"].error
+            report = result.outputs["report"]
+            assert report["supported_cells"] == supported
+            assert report["coverage"] == supported / 160
+            assert report["in_tolerance_fraction"] == 1
+            assert report["unobserved_patch"]["largest_cells"] == gap
+            assert ("Largest unobserved datum patch" in result.drawings) is (not passed)
+            if not passed:
+                assert report["unobserved_patch"]["bounds_xywh"] == [8, 2, 3, 3]
+            final = graph.blocks["judge"].last_result
+            assert final.passed is passed
+            assert {r["code"] for r in final.fail_reasons} == (
+                set() if passed else {"cloud_datum_unobserved_patch_above_limit"}
+            )
+            assert "skipped 0" in graph.blocks["review"].last_result.message
+        filmstrip = graph.filmstrip.snapshot()
+        assert [row["state"] for row in filmstrip] == ["pass", "pass", "fail"]
+        assert all(row["thumbnail"] for row in filmstrip)
 
 
 def test_invalid_pose_or_plane_and_cancellation_are_reported_separately():

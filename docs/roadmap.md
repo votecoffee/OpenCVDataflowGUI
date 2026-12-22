@@ -103,6 +103,9 @@ compares a withheld floor patch and publisher part labels against the same
 classification, and replays a stricter support hold without changing the capture.
 The [independent floor witness replay](../examples/applications/wisdom_support_plane/README.md#check-each-floor-witness-separately) rejects a displaced or missing 480-pixel patch.
 The pooled calculation still passes in both controls.
+The [WISDOM datum gap replay](../examples/applications/wisdom_support_plane/README.md#find-a-connected-gap-in-the-metric-floor-grid)
+qualifies a metric footprint with the same 94.375% coverage under scattered
+and clustered loss. Only the connected nine-cell patch exceeds the gap limit.
 The [wheelset laser review](<../examples/Simple Plugins/laser_profile/wheelset_centerlines/README.md>)
 compares four real WLI-Set photographs with publisher centerline masks. Open
 polyline rasterization keeps fitting gaps visible, and the edge-map comparison

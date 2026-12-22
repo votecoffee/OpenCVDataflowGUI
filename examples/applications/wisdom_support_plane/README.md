@@ -72,3 +72,32 @@ so it can differ from the injected camera-Z displacement.
 [Depth edits and asset hashes](floor_witness_provenance.json). Rebuild
 the companion graph and assets with
 `python examples/applications/wisdom_support_plane/build_floor_witnesses.py`.
+
+## Find a connected gap in the metric floor grid
+
+Open [datum_coverage.json](datum_coverage.json) and choose **Run All**. The
+graph fits the same plane from the original fitting patch. It projects a
+separate measured floor patch onto a 20 × 8 grid of 5 mm cells in that plane.
+The recipe requires at least 94% total coverage and allows at most two
+connected unobserved cells.
+
+| Input | Observed cells | Largest unobserved patch | Verdict |
+| --- | ---: | ---: | --- |
+| Original measured depth | 160/160 | 0 | Pass |
+| Scattered loss | 151/160 | 1 cell (25 mm²) | Pass |
+| Clustered loss | 151/160 | 9 cells (225 mm²) | Fail for the connected gap |
+
+The edits remove depth returns from nine specified grid cells. Both
+controls have 94.375% overall coverage. All surviving height measurements
+still pass. The filmstrip shows the metric coverage grid with a box around
+the rejected patch. Inspect **Check total coverage and the largest gap →
+Report** for the patch area and bounds in grid coordinates.
+
+Set **Maximum unobserved patch cells** to an inclusive limit or `-1` to
+disable it. **Unobserved connectivity** controls whether diagonal neighbors
+join the same gap. An unobserved cell has fewer than the required number of
+points. Choose **WISDOM datum gap controls** in **Results → Validation image
+sets** to verify the three verdicts.
+
+Run `build_datum_coverage.py` to regenerate the project and both
+depth derivatives. [Source hashes and edited cells](datum_coverage_provenance.json).

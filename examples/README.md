@@ -121,6 +121,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | [Conveyor pick selection](applications/conveyor_pick/README.md) | Select one downstream part and review angle, obstacle, occlusion and missing-clearance evidence. |
 | [Conveyor tracking](applications/conveyor_tracking/README.md) | Find repeated parts in a synthetic moving sequence and track them using encoder displacement. |
 | [Depth-assisted bin picking](applications/depth_bin_pick/README.md) | Replay a real RGB-D tote and compare available contacts, an obstructed target and no target. |
+| [WISDOM support-plane inspection](applications/wisdom_support_plane/README.md) | Fit a real tote floor and compare held-out height, support and connected gaps in the datum grid. |
 | [Curved-bead inspection](applications/curved_bead_inspection/README.md) | Measure bead widths and grouped defects in millimeters, with a six-image validation set. |
 | [Data Matrix reading](applications/datamatrix_reading/README.md) | Compare symbol coverage at two image sizes and recover a missed symbol on a real photographed sheet. |
 | [Data Matrix manifest](applications/datamatrix_manifest/README.md) | Verify exact payloads and quantities on a photographed sheet. Compare whole-frame and tiled verdicts. |

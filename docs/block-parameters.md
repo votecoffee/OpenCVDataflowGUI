@@ -409,6 +409,8 @@ Input `datum` — Fitted plane or pose mapping datum-local XY and positive Z int
 | `grid_height` | `32` | Value must be a whole number between 1 and 1024. Number of equal cells along V. Image rows go from high V to low V. |
 | `minimum_points_per_cell` | `1` | Value must be a whole number between 1 and 2e+06. Required samples to publish a cell value in the deviation map. |
 | `minimum_coverage` | `0.0` | Value must be a finite number between 0 and 1. Required fraction of footprint cells with sufficient samples. |
+| `maximum_unobserved_patch_cells` | `-1` | Value must be a whole number between -1 and 1.04858e+06. Maximum connected patch of cells below the sample minimum. -1 disables this check. |
+| `unobserved_connectivity` | `"8"` | `4`, `8` 4 joins edge neighbors. 8 also joins diagonals. |
 | `nominal_height_m` | `0.0` | Value must be a finite number between -1e+12 and 1e+12. Expected signed height from the datum along its positive normal. |
 | `negative_tolerance_m` | `0.002` | Value must be a finite number between 0 and 1e+12. Inclusive allowed distance below the nominal height. |
 | `positive_tolerance_m` | `0.002` | Value must be a finite number between 0 and 1e+12. Inclusive allowed distance above the nominal height. |

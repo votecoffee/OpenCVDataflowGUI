@@ -7,9 +7,12 @@ from .cloud_comparison import deviation_statistics
 from .cloud_projection import METERS
 from .core import Port, Result
 from .geometry3d_common import Tool3D, matrix, rigid
+from .graphics_layers import GraphicDrawing, graphic_box
 from .images import ImageArray
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, frame
+from .raster_evaluation import largest_component
+from .result_graphics import REJECTED
 
 _MAX_POINTS = 2_000_000
 _POSITION = NumericRange(-1e12, 1e12)
@@ -121,6 +124,8 @@ class MeasureCloudDatum(Tool3D):
         "grid_height": 32,
         "minimum_points_per_cell": 1,
         "minimum_coverage": 0.0,
+        "maximum_unobserved_patch_cells": -1,
+        "unobserved_connectivity": "8",
         "nominal_height_m": 0.0,
         "negative_tolerance_m": 0.002,
         "positive_tolerance_m": 0.002,
@@ -129,6 +134,7 @@ class MeasureCloudDatum(Tool3D):
         "maximum_peak_to_valley_m": 0.004,
         "max_input_points": 250_000,
     }
+    parameter_choices = {"unobserved_connectivity": ("4", "8")}
     parameter_ranges = {
         "u_min_m": _POSITION,
         "u_max_m": _POSITION,
@@ -138,6 +144,7 @@ class MeasureCloudDatum(Tool3D):
         "grid_height": NumericRange(1, 1024, whole=True),
         "minimum_points_per_cell": NumericRange(1, _MAX_POINTS, whole=True),
         "minimum_coverage": NumericRange(0, 1),
+        "maximum_unobserved_patch_cells": NumericRange(-1, 1024**2, whole=True),
         "nominal_height_m": _POSITION,
         "negative_tolerance_m": NumericRange(0, 1e12),
         "positive_tolerance_m": NumericRange(0, 1e12),
@@ -154,6 +161,9 @@ class MeasureCloudDatum(Tool3D):
         "grid_height": "Number of equal cells along V. Image rows go from high V to low V.",
         "minimum_points_per_cell": "Required samples to publish a cell value in the deviation map.",
         "minimum_coverage": "Required fraction of footprint cells with sufficient samples.",
+        "maximum_unobserved_patch_cells": "Maximum connected patch of cells below the sample "
+        "minimum. -1 disables this check.",
+        "unobserved_connectivity": "4 joins edge neighbors. 8 also joins diagonals.",
         "nominal_height_m": "Expected signed height from the datum along its positive normal.",
         "negative_tolerance_m": "Inclusive allowed distance below the nominal height.",
         "positive_tolerance_m": "Inclusive allowed distance above the nominal height.",
@@ -286,6 +296,29 @@ class MeasureCloudDatum(Tool3D):
             reasons.append("cloud_datum_empty")
         if not valid.any() or coverage < p["minimum_coverage"]:
             reasons.append("cloud_datum_insufficient_coverage")
+        drawings = {}
+        gap_limit = int(p["maximum_unobserved_patch_cells"])
+        if gap_limit >= 0:
+            connectivity = int(p["unobserved_connectivity"])
+            gap_cells, gap_bounds = largest_component((~valid).reshape(shape), connectivity)
+            pitch_u, pitch_v = geometry["cell_pitch_m"]
+            report["unobserved_patch"] = {
+                "connectivity": connectivity,
+                "limit_cells": gap_limit,
+                "largest_cells": gap_cells,
+                "bounds_xywh": gap_bounds,
+                "area_m2": float(gap_cells * pitch_u * pitch_v),
+            }
+            if gap_cells > gap_limit:
+                reasons.append({
+                    "code": "cloud_datum_unobserved_patch_above_limit",
+                    "message": f"Largest unobserved patch has {gap_cells:,} cells "
+                               f"(maximum {gap_limit:,})",
+                })
+                if self.generate_graphics:
+                    drawings["Largest unobserved datum patch"] = GraphicDrawing(
+                        (graphic_box(*gap_bounds, REJECTED),), "coverage_mask", from_output=True,
+                    )
         if in_band is not None and in_band < p["minimum_in_tolerance_fraction"]:
             reasons.append("cloud_datum_height_tolerance")
         if (
@@ -315,6 +348,7 @@ class MeasureCloudDatum(Tool3D):
             graphics={"Datum deviation": _preview(deviation, mask, defects, negative, positive)}
             if self.capture_graphics
             else {},
+            drawings=drawings,
             passed=not reasons,
             score=float(coverage * (in_band or 0)),
             fail_reasons=reasons,

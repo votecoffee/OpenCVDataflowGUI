@@ -1,0 +1,106 @@
+{
+  "dataset": "UC Berkeley WISDOM-Real-Full",
+  "license": "CC BY 4.0",
+  "frame": 140,
+  "source_depth_sha256": "d64471a38bc2cafa3b70620028895c351809a41bd7f3468f827c1c33032ef1a9",
+  "uv_window_m": [
+    -0.07,
+    0.095,
+    0.03,
+    0.135
+  ],
+  "grid_size": [
+    20,
+    8
+  ],
+  "cell_pitch_m": [
+    0.005,
+    0.005000000000000001
+  ],
+  "controls": {
+    "datum_scattered_depth.png": {
+      "removed_grid_cells_xy": [
+        [
+          3,
+          1
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          15,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          9,
+          3
+        ],
+        [
+          15,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          9,
+          5
+        ],
+        [
+          15,
+          5
+        ]
+      ],
+      "zeroed_depth_pixels": 415,
+      "sha256": "f7fe8bff6cac696dbed0fce632a428ffe393cf31d645ad76e3ec9822337f224a"
+    },
+    "datum_cluster_depth.png": {
+      "removed_grid_cells_xy": [
+        [
+          8,
+          2
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          9,
+          3
+        ],
+        [
+          10,
+          3
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          10,
+          4
+        ]
+      ],
+      "zeroed_depth_pixels": 425,
+      "sha256": "d7af49265ca3ca9ad2df7848a568dd3dfb3a0a5736e5e7c188586641efdb654b"
+    }
+  }
+}

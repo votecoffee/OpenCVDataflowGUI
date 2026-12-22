@@ -1,0 +1,496 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Find a connected gap in a real datum footprint",
+    "purpose": "Compare scattered and adjacent unobserved cells on the same measured floor. Both controls retain equal overall coverage and only the cluster fails."
+  },
+  "validation_sets": [
+    {
+      "id": "datum_gap_controls",
+      "name": "WISDOM datum gap controls",
+      "source": "depth",
+      "judgment": "judge",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "depth",
+          "path": "assets/depth.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "datum_scattered_depth",
+          "path": "assets/datum_scattered_depth.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "datum_cluster_depth",
+          "path": "assets/datum_cluster_depth.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "cloud_datum_unobserved_patch_above_limit"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Purpose and capture credit",
+      "description": "WISDOM-Real test frame 140, UC Berkeley, CC BY 4.0. Fit one floor patch and inspect a separate metric footprint. See the example README.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Replay measured floor and depth gaps",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/depth.png",
+          "assets/datum_scattered_depth.png",
+          "assets/datum_cluster_depth.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Registered color crop",
+      "parameters": {
+        "path": "assets/color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        335,
+        -210
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "fit",
+      "type": "input.file",
+      "name": "Teach only the first floor patch",
+      "parameters": {
+        "path": "assets/fit.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        335,
+        180
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "camera",
+      "type": "3d.camera",
+      "name": "Use crop-adjusted WISDOM intrinsics",
+      "parameters": {
+        "fx": 1105.0,
+        "fy": 1105.0,
+        "cx": 291.5,
+        "cy": 314.0,
+        "width": 600,
+        "height": 480,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "wisdom_depth"
+      },
+      "position": [
+        0,
+        275
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "plane",
+      "type": "3d.separate_depth_plane",
+      "name": "Fit and separate the measured floor",
+      "parameters": {
+        "inlier_tolerance_m": 0.001,
+        "foreground_min_m": 0.004,
+        "minimum_inliers": 30,
+        "minimum_inlier_fraction": 0.95,
+        "maximum_fit_samples": 4096,
+        "maximum_trials": 192,
+        "random_seed": 0,
+        "projection_backend": "pinhole",
+        "input_units": "m",
+        "units_per_sample": 5e-05
+      },
+      "position": [
+        690,
+        25
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "plane",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "witness",
+      "type": "region.shape",
+      "name": "Select the held-out floor patch",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          350,
+          137,
+          195,
+          80
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        695,
+        415
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "region"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "scan",
+      "type": "3d.depth_cloud",
+      "name": "Backproject the held-out floor",
+      "parameters": {
+        "input_units": "m",
+        "units_per_sample": 5e-05,
+        "output_units": "m",
+        "sample_step": 1,
+        "max_points": 200000
+      },
+      "position": [
+        1045,
+        395
+      ],
+      "exposed_inputs": [
+        "depth",
+        "image",
+        "camera",
+        "region"
+      ],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "grid",
+      "type": "3d.cloud_datum",
+      "name": "Check total coverage and the largest gap",
+      "description": "Measure signed heights, datum-parallel flatness and observed grid support.",
+      "parameters": {
+        "u_min_m": -0.07,
+        "u_max_m": 0.03,
+        "v_min_m": 0.095,
+        "v_max_m": 0.135,
+        "grid_width": 20,
+        "grid_height": 8,
+        "minimum_points_per_cell": 1,
+        "minimum_coverage": 0.94,
+        "maximum_unobserved_patch_cells": 2,
+        "unobserved_connectivity": "8",
+        "nominal_height_m": 0.0,
+        "negative_tolerance_m": 0.005,
+        "positive_tolerance_m": 0.005,
+        "minimum_in_tolerance_fraction": 1.0,
+        "check_peak_to_valley": false,
+        "maximum_peak_to_valley_m": 0.004,
+        "max_input_points": 250000
+      },
+      "position": [
+        1390,
+        255
+      ],
+      "exposed_inputs": [
+        "cloud",
+        "datum"
+      ],
+      "exposed_outputs": [
+        "coverage_mask",
+        "report",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "coverage_mask"
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Record the datum coverage verdict",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1730,
+        70
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "cv.overlay_result_graphics",
+      "name": "Outline a gap beyond the limit",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1730,
+        325
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review the datum coverage grid",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2075,
+        325
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "depth",
+      "output": "ticket",
+      "target": "color",
+      "input": "ticket"
+    },
+    {
+      "source": "depth",
+      "output": "ticket",
+      "target": "fit",
+      "input": "ticket"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "plane",
+      "input": "depth"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "plane",
+      "input": "camera"
+    },
+    {
+      "source": "fit",
+      "output": "image",
+      "target": "plane",
+      "input": "mask"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "witness",
+      "input": "image"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "scan",
+      "input": "depth"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "scan",
+      "input": "image"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "scan",
+      "input": "camera"
+    },
+    {
+      "source": "witness",
+      "output": "region",
+      "target": "scan",
+      "input": "region"
+    },
+    {
+      "source": "scan",
+      "output": "cloud",
+      "target": "grid",
+      "input": "cloud"
+    },
+    {
+      "source": "plane",
+      "output": "plane",
+      "target": "grid",
+      "input": "datum"
+    },
+    {
+      "source": "grid",
+      "output": "report",
+      "target": "judge",
+      "input": "value"
+    },
+    {
+      "source": "grid",
+      "output": "coverage_mask",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "grid",
+      "output": "result_graphics",
+      "target": "review",
+      "input": "graphics_1"
+    },
+    {
+      "source": "review",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

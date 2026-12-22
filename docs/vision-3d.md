@@ -1005,6 +1005,14 @@ Coverage counts cells meeting **Minimum points per cell** over the whole
 footprint. The raster starts at high V and decreases with image row.
 [Nominal, raised and warped surface example](<../examples/custom tools/cloud_datum/README.md>)
 
+**Maximum unobserved patch cells** independently limits the largest connected
+group of cells below the sample minimum. Set `-1` to disable the check.
+Choose **Unobserved connectivity** of 4 for shared edges or 8 to include
+diagonals. The report gives the worst patch's cell count, metric area and
+`[column, row, width, height]` bounds in the datum raster. An over-limit
+patch is outlined on the coverage grid.
+[Real WISDOM floor example](../examples/applications/wisdom_support_plane/README.md#find-a-connected-gap-in-the-metric-floor-grid).
+
 ## Motion, fusion and structured light
 
 **ColorTSDF** integrates registered RGB-D with camera-to-world poses and can
