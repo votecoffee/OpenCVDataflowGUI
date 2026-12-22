@@ -28,3 +28,9 @@ rotations, missing part, and extra part are generated test conditions.
 The footprint controls add two images with the upper-left photographed part
 shifted 18 and 34 pixels to the right of its nominal position, respectively.
 The pocket outlines and all part angles use the original centered control.
+
+The fiducial replay adds four generated markers to the attributed tray
+composites. Two controls apply a defined perspective warp to the
+composite. The marker-ID control replaces ID 23 with ID 42 before applying
+the same transform. The [provenance record](fiducial_registration_provenance.json)
+pins the source images, derived views and exact centers.

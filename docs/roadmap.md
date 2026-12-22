@@ -54,6 +54,9 @@ for every saved variant in the catalog. Use a file-only replay as the primary
 entry when the example also includes a separately configured worker.
 
 Prioritize replacing synthetic showcase inputs with appropriate open captures.
+The [registered tray replay](../examples/applications/tray_orientation/README.md#register-a-moved-tray)
+restores the taught grid after a perspective change and holds a ticket when
+the correct marker set is unavailable.
 For contour and weld work, pair images with reference outlines or masks.
 For conveyor, hand–eye and projector examples, acquire the matching encoder,
 pose or calibration records before replacing controlled replays. Industrial

@@ -173,3 +173,52 @@ def test_saved_tray_footprint_replay_remains_ticketed_after_save_as(tmp_path):
         assert [(item["filename"], item["state"]) for item in graph.filmstrip.snapshot()] == [
             (f"{name}.png", "pass" if passed else "fail") for name, passed, _, _ in controls
         ]
+
+
+@pytest.mark.local_examples
+def test_registered_tray_runs_only_with_the_taught_marker_set_after_save_as(tmp_path):
+    root = Path(__file__).resolve().parents[1] / "examples/applications/tray_orientation"
+    saved = tmp_path / "registered tray.json"
+    with ProjectSession.open(root / "fiducial_registration.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        outcomes = (
+            ("07_marked_tray.png", True, None),
+            ("08_moved_tray.png", True, None),
+            ("09_moved_wrong_angle.png", False, "fixture.angle_out_of_range"),
+            ("10_wrong_marker_id.png", False, "aruco_missing_ids"),
+        )
+        for filename, expected, reason in outcomes:
+            graph.run()
+            ticket = graph.blocks["replay"].last_result.outputs["ticket"]
+            assert ticket["value"] == filename
+            events = graph.ticket_results.find(ticket)["events"]
+            final, = (event for event in events if event["final_judgment"] is not None)
+            assert final["final_judgment"] is expected
+            if reason:
+                assert reason in {entry["code"] for entry in final["fail_reasons"]}
+            marker_hold = reason == "aruco_missing_ids"
+            assert final["source"]["path"] == ("hold" if marker_hold else "judge")
+            ran = {event["source"]["path"] for event in events}
+            assert ("rectify" in ran) is not marker_hold
+            assert ("tray_check" in ran) is not marker_hold
+            markers = graph.blocks["markers"].last_result.outputs["report"]
+            assert markers["detection_count"] == 4
+            assert markers["point_ids"] == ([] if marker_hold else [17, 4, 23, 8])
+            assert markers["missing_ids"] == ([23] if marker_hold else [])
+            overlay = graph.blocks["overlay"].last_result
+            assert overlay.outputs["image"].shape[:2] == (580, 690)
+            assert f"Overlaid {1 if marker_hold else 3} layers" in overlay.message
+            assert "skipped 0" in overlay.message
+            if not marker_hold:
+                report = graph.blocks["tray_check"].last_result.outputs["report"]
+                b1 = report["slots"][2]
+                assert b1["id"] == "B1"
+                assert b1["angle_error"] == pytest.approx(5 if expected else 30, abs=1)
+                assert b1["footprint_clearance"] >= 6
+        assert [(row["filename"], row["state"]) for row in graph.filmstrip.snapshot()] == [
+            (name, "pass" if expected else "fail") for name, expected, _ in outcomes
+        ]

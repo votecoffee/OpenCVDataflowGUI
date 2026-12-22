@@ -1,0 +1,152 @@
+{
+  "license": "CC BY 4.0",
+  "source_credit": "SOURCES.md",
+  "camera_size": [
+    690,
+    580
+  ],
+  "tray_size": [
+    500,
+    405
+  ],
+  "taught_marker_centers": [
+    [
+      70,
+      70
+    ],
+    [
+      569,
+      70
+    ],
+    [
+      569,
+      474
+    ],
+    [
+      70,
+      474
+    ]
+  ],
+  "cases": [
+    {
+      "file": "assets/07_marked_tray.png",
+      "sha256": "0057a285d2801eb921dd3acb921e5a0a7ad008e4a3d67ceede94d83364940a25",
+      "source_composite": "assets/01_pass.png",
+      "source_composite_sha256": "96f363cb7d381c971bd5e5b60ff306b6f95c7b051e853ef4e2ac5ec7dfdde9d2",
+      "marker_ids": [
+        17,
+        4,
+        23,
+        8
+      ],
+      "target_marker_centers": [
+        [
+          70,
+          70
+        ],
+        [
+          569,
+          70
+        ],
+        [
+          569,
+          474
+        ],
+        [
+          70,
+          474
+        ]
+      ]
+    },
+    {
+      "file": "assets/08_moved_tray.png",
+      "sha256": "4bf5d9a2973e4840a49b0f49e3b152dbea24c3f5f7e21c9f70b6a7ca68bca95c",
+      "source_composite": "assets/01_pass.png",
+      "source_composite_sha256": "96f363cb7d381c971bd5e5b60ff306b6f95c7b051e853ef4e2ac5ec7dfdde9d2",
+      "marker_ids": [
+        17,
+        4,
+        23,
+        8
+      ],
+      "target_marker_centers": [
+        [
+          94,
+          132
+        ],
+        [
+          577,
+          62
+        ],
+        [
+          625,
+          451
+        ],
+        [
+          147,
+          510
+        ]
+      ]
+    },
+    {
+      "file": "assets/09_moved_wrong_angle.png",
+      "sha256": "2aaf53efd89a9be7f69bf4585e89f1a028b67be136fddddc9289d5d1512dab1e",
+      "source_composite": "assets/02_wrong_angle.png",
+      "source_composite_sha256": "c582928d8aa6f91093989d82434414319708184922d771cf1fb433014548a3dc",
+      "marker_ids": [
+        17,
+        4,
+        23,
+        8
+      ],
+      "target_marker_centers": [
+        [
+          94,
+          132
+        ],
+        [
+          577,
+          62
+        ],
+        [
+          625,
+          451
+        ],
+        [
+          147,
+          510
+        ]
+      ]
+    },
+    {
+      "file": "assets/10_wrong_marker_id.png",
+      "sha256": "4cc3c34960bab46decb153098b75e0b8dbd47bb52cb8c5705a0e7096cee022c2",
+      "source_composite": "assets/01_pass.png",
+      "source_composite_sha256": "96f363cb7d381c971bd5e5b60ff306b6f95c7b051e853ef4e2ac5ec7dfdde9d2",
+      "marker_ids": [
+        17,
+        4,
+        42,
+        8
+      ],
+      "target_marker_centers": [
+        [
+          94,
+          132
+        ],
+        [
+          577,
+          62
+        ],
+        [
+          625,
+          451
+        ],
+        [
+          147,
+          510
+        ]
+      ]
+    }
+  ]
+}

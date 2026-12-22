@@ -24,11 +24,16 @@ def test_aruco_points_follow_id_order_and_retain_camera_frame():
     detector = builtin_registry().create(
         "inspect.aruco_markers", parameters={"required_ids": [28, 7]}
     )
-    detector.exposed_outputs.append(RESULT_GRAPHICS)
+    assert "report" not in detector.exposed_outputs
+    detector.exposed_outputs.extend(["report", RESULT_GRAPHICS])
     result = detector.execute({"image": ValuePacket(image, {"spatial": spatial})})
     assert result is not None and result.passed, detector.error
     assert [marker["id"] for marker in result.outputs["markers"]] == [7, 28]
     assert result.outputs["count"] == 2
+    report = result.outputs["report"]
+    assert report["passed"] and report["point_ids"] == [28, 7]
+    assert report["detected_ids"] == [7, 28]
+    assert result.payloads["report"]["spatial"] == spatial
     np.testing.assert_allclose(result.outputs["points"], [[70.5, 77.5], [255.5, 77.5]], atol=0.6)
     assert result.payloads["points"]["spatial"] == spatial
     (layer,) = result.outputs[RESULT_GRAPHICS].layers
@@ -68,6 +73,9 @@ def test_aruco_rejects_missing_and_ambiguous_correspondences():
     assert result.outputs["count"] == 1
     assert result.outputs["points"] is NO_VALUE
     assert result.fail_reasons[0]["code"] == "aruco_missing_ids"
+    report = result.outputs["report"]
+    assert not report["passed"]
+    assert report["missing_ids"] == [7] and report["point_ids"] == []
 
     detector.parameters["required_ids"] = [28]
     result = detector.execute({"image": _panel(right_id=28)})
@@ -75,6 +83,9 @@ def test_aruco_rejects_missing_and_ambiguous_correspondences():
     assert result.outputs["count"] == 2
     assert result.outputs["points"] is NO_VALUE
     assert result.fail_reasons[0]["code"] == "aruco_duplicate_ids"
+    report = result.outputs["report"]
+    assert not report["passed"]
+    assert report["duplicate_ids"] == [28] and report["point_ids"] == []
 
 
 @pytest.mark.parametrize("ids", ([28, 28], [50], [True]))

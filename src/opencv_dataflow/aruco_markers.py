@@ -33,6 +33,7 @@ class DetectArucoMarkers(Block):
         Port("markers", "data"),
         Port("points", "data", required=False),
         Port("count", "number"),
+        Port("report", "data", required=False),
         Port("overlay", required=False),
     )
     defaults = {
@@ -58,9 +59,17 @@ class DetectArucoMarkers(Block):
         "mask": "Keep markers whose projected center lies inside this mask.",
         "region": "Keep markers whose projected center lies inside this region.",
     }
+    output_help = {
+        "report": "Expected and detected IDs, missing or ambiguous IDs, and point readiness. "
+        "Emitted even if the points are withheld.",
+    }
     process_inputs_readonly = True
     composes_result_image = True
     payload_reference = "image"
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.exposed_outputs.remove("report")
 
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
@@ -165,8 +174,20 @@ class DetectArucoMarkers(Block):
                 for graphic in objects:
                     draw_object(overlay, graphic, identity)
 
+        report = {
+            "model": "aruco_marker_report_v1",
+            "passed": not reasons,
+            "required_ids": list(p["required_ids"]),
+            "detected_ids": list(counts),
+            "missing_ids": missing,
+            "duplicate_ids": duplicates,
+            "point_ids": order if not reasons else [],
+            "detection_count": len(markers),
+            "minimum_markers": int(p["minimum_markers"]),
+        }
         return Result(
-            {"markers": markers, "points": points, "count": len(markers), "overlay": overlay},
+            {"markers": markers, "points": points, "count": len(markers),
+             "report": report, "overlay": overlay},
             drawings=drawings,
             passed=not reasons,
             fail_reasons=reasons,

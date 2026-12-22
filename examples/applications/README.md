@@ -6,7 +6,7 @@ its source/license and any setup requirements.
 
 | Application | Data and project |
 | --- | --- |
-| Tray orientation and clearance | [T-LESS housings in a controlled tray](tray_orientation/README.md) with orientation, near-rim and overhang controls. |
+| Tray orientation and clearance | [T-LESS housings in a controlled tray](tray_orientation/README.md) with orientation, near-rim and overhang controls. The [fiducial replay](tray_orientation/README.md#register-a-moved-tray) checks a moved tray and a missing marker ID. |
 | Conveyor pick selection | [T-LESS housings on a composited conveyor](conveyor_pick/README.md), including [separate footprint and ring checks](conveyor_pick/README.md#reject-an-obstruction-over-a-matched-part). |
 | Depth-assisted bin picking | [Real WISDOM RGB-D tote](depth_bin_pick/README.md). |
 | Separate a real tote floor from parts | [WISDOM support-plane review](wisdom_support_plane/README.md) with held-out floor measurements, publisher annotations and a support-qualification hold. |

@@ -271,6 +271,11 @@ marker's decoded orientation instead. An empty ID list uses ascending ID
 order. Missing or ambiguous required markers fail the detection and withhold
 the point list so that downstream transforms wait.
 
+Expose **Report** to use the verdict in a control-flow branch. It retains
+the required, detected, missing and ambiguous IDs even when points are
+withheld. The [registered tray replay](../examples/applications/tray_orientation/README.md#register-a-moved-tray)
+routes that failure to a final judgment and leaves the pocket check idle.
+
 Wire **Points** to **Transform from control points**. Set three target points
 for an affine fit or four for perspective, then pass the transform to the
 corresponding image warp. Four anchors on one plane can rectify an inspection

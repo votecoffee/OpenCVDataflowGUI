@@ -90,3 +90,41 @@ measurements from the existing T-LESS cutout.
 Use an envelope that covers the part at your taught origin. These
 controls use a composite fixture and image-plane pixel measurements.
 [Source and license](SOURCES.md).
+
+
+## Register a moved tray
+
+Open [fiducial_registration.json](fiducial_registration.json) and choose
+**Run All**. Four fiducial centers locate the same 500 × 405 taught tray
+grid in each camera image. The existing ToolBlock measures orientation
+and footprint clearance on that grid. The filmstrip maps its pocket
+outlines and arrows back onto the original camera image.
+
+| Input | Result |
+| --- | --- |
+| Marked tray | All four parts pass. |
+| Tray after a perspective change | All four pass with the same ±5° errors and about 18.17 px minimum clearance per pocket. |
+| Moved tray with a turned part in B1 | All four parts are located. B1 fails with a 30° angle error. |
+| Moved tray with marker 42 in place of 23 | Four markers are visible. The required ID 23 is missing, so the ticket fails before rectification or pocket inspection. |
+
+Wire **Detect ArUco markers → Points** to **Rectify quadrilateral**.
+Set **Required IDs** in top-left, top-right, bottom-right, bottom-left
+order on the taught fixture. This replay uses **17, 4, 23, 8**. Use the
+same taught width and height as the pocket recipe. The **Cubic**
+interpolation setting retained all four matches at the original score
+threshold in these controls.
+
+Expose the detector's **Report** output to route a missing or ambiguous
+marker set to a final judgment. The report is available when the detector
+withholds its points. In the saved project, the marker hold and completed
+pocket inspection have mutually exclusive final judgment paths. **Tray
+fiducial registration** in **Results → Validation image sets** checks all
+four outcomes.
+
+The housings are from a real photograph. The tray, fiducials and viewpoint
+changes are generated controls. A production setup needs coplanar markers
+fixed to the fixture and representative camera images to qualify the
+registration and clearance limits.
+[Source and transforms](fiducial_registration_provenance.json).
+Run `build_fiducial_registration.py` in the application environment to
+regenerate the marked composites and project.

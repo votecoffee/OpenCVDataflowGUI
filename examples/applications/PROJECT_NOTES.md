@@ -6,6 +6,7 @@ graph inspects, measures or demonstrates and what result to review.
 | Project | Inspects or measures | Purpose and expected result |
 | --- | --- | --- |
 | [Tray orientation](<tray_orientation/project.json>) | Occupancy and angle in a four-pocket fixture | Run All for one pass and three failures with distinct reasons. Import the ToolBlock to reuse the inspection. |
+| [Fiducial-registered tray](tray_orientation/fiducial_registration.json) | Tray orientation and clearance under a perspective change | Run All for two passes, one turned part, and a marker-ID mismatch that holds before the pockets are inspected. |
 | [Weld bead calipers](<bead_calipers/project.json>) | Paired edges in three real weld photographs | Run All for two passes and a third capture that exposes the fixed search window's limits. |
 | [Camera health at a tote station](<camera_health/project.json>) | Reference-based position, lighting and focus at an ARMBench tote station | Exclude inventory and replay two healthy, two warning and two alarm results. Inspect the filmstrip and compare the distinct alarm reasons. |
 | [Tote camera fiducial placement](<camera_health/fiducial_placement.json>) | Exterior fixture marks versus landmarks in the inventory area | Compare two loaded photos that obscure the floor marks and a 5 px shift measured by both branches. |
