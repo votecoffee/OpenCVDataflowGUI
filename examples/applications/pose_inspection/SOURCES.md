@@ -19,3 +19,9 @@ board pose. The test landmarks follow the [prepared annotations](<../../Simple P
 The digitally covered control uses the second photograph with a 10 px circle
 filled at `[89,172]` using BGR `[185,186,184]`. It keeps the same raster and is
 stored losslessly. It shows an intentional appearance change inside the ROI.
+
+The radial continuity control paints a dark, 15 px-radius sector from
+−20° to +20° around the positive image X axis on the held-out photograph.
+The [edit record](radial_continuity_provenance.json) pins the photo and
+control hashes. Recreate it with `build_radial_continuity.py` in the
+app's Python environment.

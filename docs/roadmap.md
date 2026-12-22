@@ -127,6 +127,8 @@ uses the same aligned foreground recipe on the real photo and five controlled ed
 Three edits exceed the connected-patch limits while meeting the total-area limits.
 The [radial PCB opening replay](../examples/applications/pose_inspection/README.md#check-the-opening-rim)
 uses a taught pose to assess rim evidence. The oversized dark patch passes the area check and fails the radius band.
+The [rim continuity replay](../examples/applications/pose_inspection/README.md#check-for-a-localized-rim-defect)
+isolates a 45° defect across zero that still meets the overall spoke count.
 The [weld contour registration replay](../examples/applications/contour_profile/README.md#separate-a-camera-shift-from-a-contour-error)
 uses real plate texture to correct a controlled shift, then repeats the
 same tolerance check on the aligned publisher outline.

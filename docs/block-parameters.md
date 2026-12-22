@@ -12767,6 +12767,8 @@ Input `region` — Optional validity region, intersected with the mask.
 | `edge_selection` | `"first"` | `first`, `strongest` Choose the first qualifying outward transition or the strongest one. |
 | `minimum_observed_fraction` | `0.95` | Value must be a finite number between 0 and 1. Minimum fraction of fully visible, selected spokes. |
 | `minimum_pass_fraction` | `0.8` | Value must be a finite number between 0 and 1. Minimum fraction of planned spokes with an in-range transition. |
+| `maximum_defect_arc_degrees` | `360.0` | Value must be a finite number between 0 and 360. Largest allowed run of observed missing or off-radius spokes in degrees. 360 disables this limit. |
+| `maximum_unobserved_arc_degrees` | `360.0` | Value must be a finite number between 0 and 360. Largest allowed run of unobserved spokes in degrees. 360 disables this limit. |
 
 ## Radon angular projection (`inspect.radon_projection`)
 

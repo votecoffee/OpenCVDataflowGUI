@@ -72,3 +72,32 @@ hole dimensions and station tolerances require camera calibration.
 [Source and edit provenance](radial_opening_provenance.json).
 Run `python examples/applications/pose_inspection/build_radial_opening.py`
 to rebuild from the bundled source photos and match recipe.
+
+
+## Check for a localized rim defect
+
+Open [radial_continuity.json](radial_continuity.json) and choose **Run All**.
+This replay adds a **Maximum defect arc degrees** limit of 30° to the
+existing radius and 80% spoke checks.
+
+| Input | In-range spokes | Longest observed defect | Final ticket |
+| --- | --- | --- | --- |
+| VisA 0000 | 40 of 48 | 30° | Pass at the limit |
+| VisA 0621 | 47 of 48 | 7.5° | Pass |
+| Localized edit of VisA 0621 | 41 of 48 | 45° across 0° | Fail for a continuous rim defect |
+
+The edit leaves enough in-range spokes to pass the overall count. Six
+adjacent spokes still form a single defective arc. The filmstrip draws
+that arc in red. In the block's **Report**, open **continuity** to see
+each arc's starting angle, span and spoke count.
+
+One spoke represents 360° divided by the number of spokes. Adjacent
+**missing** and **outside radius** spokes form a defect arc. Masked or
+off-image spokes form separate **unobserved** arcs. Use **Maximum
+unobserved arc degrees** to fail on a continuous gap in evidence. Both
+limits default to 360° so existing jobs retain their verdicts.
+
+Run **PCB rim continuity controls** from **Results → Validation image
+sets** to verify the three expected ticket outcomes. The local dark
+sector is a documented edit of the second photo.
+[Source and edit provenance](radial_continuity_provenance.json).

@@ -95,3 +95,64 @@ def test_photographed_radial_opening_preserves_ticket_and_graphics_after_save_as
             assert "skipped 0" in graph.blocks["render"].last_result.message
         states = [row["state"] for row in graph.filmstrip.snapshot()]
         assert states == ["pass", "pass", "fail", "fail"]
+
+
+def test_radial_continuity_keeps_unobserved_spokes_separate_from_defects():
+    image = np.full((85, 85), 240, np.uint8)
+    cv2.circle(image, (42, 42), 8, 8, -1)
+    y, x = np.ogrid[-42:43, -42:43]
+    mask = np.where((x >= 0) & (np.abs(y) <= 0.35 * x), 0, 255).astype(np.uint8)
+    block = InspectRadialEdges(parameters={
+        "center": [42, 42],
+        "minimum_observed_fraction": 0.7,
+        "minimum_pass_fraction": 0.7,
+        "maximum_defect_arc_degrees": 0,
+        "maximum_unobserved_arc_degrees": 30,
+    })
+    result = block.execute({"image": image, "mask": mask})
+    assert result is not None and not result.passed, block.error
+    report = result.outputs["report"]["continuity"]
+    assert report["defect_arcs"] == []
+    assert len(report["unobserved_arcs"]) == 1
+    unobserved = report["unobserved_arcs"][0]
+    assert unobserved["start_degrees"] + unobserved["span_degrees"] > 360
+    assert report["longest_unobserved_arc_degrees"] == unobserved["span_degrees"]
+    assert [reason["code"] for reason in result.fail_reasons] == [
+        "radial_edge_unobserved_arc_exceeds_limit",
+    ]
+    assert "Unobserved rim arcs" in result.drawings
+    assert "Rejected rim arcs" not in result.drawings
+
+    block.parameters["maximum_unobserved_arc_degrees"] = unobserved["span_degrees"]
+    result = block.execute({"image": image, "mask": mask})
+    assert result is not None and result.passed, block.error
+    assert "Unobserved rim arcs" not in result.drawings
+
+
+@pytest.mark.local_examples
+def test_photographed_radial_continuity_rejects_only_the_localized_edit_after_save_as(tmp_path):
+    case = Path(__file__).parents[1] / "examples/applications/pose_inspection"
+    saved = tmp_path / "rim_saved.json"
+    with ProjectSession.open(case / "radial_continuity.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        for spokes, span, passed in ((40, 30, True), (47, 7.5, True), (41, 45, False)):
+            graph.run()
+            radial = graph.blocks["radial"].last_result
+            report = radial.outputs["report"]
+            assert report["passing_spokes"] == spokes
+            assert report["pass_fraction"] >= 0.8
+            assert report["continuity"]["longest_defect_arc_degrees"] == span
+            assert graph.blocks["check"].last_result.outputs["count"] == 1
+            final = graph.blocks["verdict"].last_result
+            assert final.final_judgment is passed
+            reasons = [reason["code"] for reason in final.fail_reasons]
+            assert reasons == ([] if passed else ["radial_edge_defect_arc_exceeds_limit"])
+            assert ("Rejected rim arcs" in radial.drawings) is not passed
+        assert radial.outputs["report"]["continuity"]["defect_arcs"][-1] == {
+            "first_spoke": 46, "start_degrees": 341.25, "span_degrees": 45, "spokes": 6,
+        }
+        assert [row["state"] for row in graph.filmstrip.snapshot()] == ["pass", "pass", "fail"]

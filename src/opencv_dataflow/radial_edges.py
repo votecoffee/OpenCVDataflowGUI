@@ -24,6 +24,27 @@ def _project(points, matrix):
     return locations
 
 
+def _angular_runs(selected):
+    """Collect circular runs using half a spoke interval on each side."""
+    count = len(selected)
+    if selected.all():
+        return [{"first_spoke": 0, "start_degrees": 0.0, "span_degrees": 360.0, "spokes": count}]
+    previous = np.roll(selected, 1)
+    starts = np.flatnonzero(selected & ~previous)
+    ends = np.flatnonzero(~selected & previous)
+    if starts.size and ends[0] < starts[0]:
+        ends = np.roll(ends, -1)
+    return [
+        {
+            "first_spoke": int(start),
+            "start_degrees": float((360.0 * (start - 0.5) / count) % 360),
+            "span_degrees": 360.0 * int(length) / count,
+            "spokes": int(length),
+        }
+        for start, length in zip(starts, (ends - starts) % count)
+    ]
+
+
 class InspectRadialEdges(Block):
     type_id, title = "inspect.radial_edges", "Inspect radial edges"
     category = block_type = "Inspection"
@@ -54,6 +75,8 @@ class InspectRadialEdges(Block):
         "edge_selection": "first",
         "minimum_observed_fraction": 0.95,
         "minimum_pass_fraction": 0.8,
+        "maximum_defect_arc_degrees": 360.0,
+        "maximum_unobserved_arc_degrees": 360.0,
     }
     parameter_choices = {
         "polarity": ("dark_inside", "bright_inside"),
@@ -70,6 +93,8 @@ class InspectRadialEdges(Block):
         "minimum_transition": NumericRange(0),
         "minimum_observed_fraction": NumericRange(0, 1),
         "minimum_pass_fraction": NumericRange(0, 1),
+        "maximum_defect_arc_degrees": NumericRange(0, 360),
+        "maximum_unobserved_arc_degrees": NumericRange(0, 360),
     }
     parameter_help = {
         "center": "Expected [x,y] in image pixels or local pose pixels.",
@@ -85,6 +110,10 @@ class InspectRadialEdges(Block):
         "edge_selection": "Choose the first qualifying outward transition or the strongest one.",
         "minimum_observed_fraction": "Minimum fraction of fully visible, selected spokes.",
         "minimum_pass_fraction": "Minimum fraction of planned spokes with an in-range transition.",
+        "maximum_defect_arc_degrees": "Largest allowed run of observed missing or off-radius "
+        "spokes in degrees. 360 disables this limit.",
+        "maximum_unobserved_arc_degrees": "Largest allowed run of unobserved spokes in degrees. "
+        "360 disables this limit.",
     }
     input_help = {
         "pose": "Optional taught-to-image pose. The center and radii follow this local grid.",
@@ -92,7 +121,8 @@ class InspectRadialEdges(Block):
         "region": "Optional validity region, intersected with the mask.",
     }
     output_help = {
-        "report": "Per-spoke angle, evidence status, measured radius, and brightness difference.",
+        "report": "Per-spoke evidence and measurements, plus continuous defect and "
+        "unobserved arcs.",
         "points": "In-range edge hits in image coordinates, ordered by spoke angle.",
         "median_radius": "Median accepted radius in local pixels when a spoke qualifies.",
     }
@@ -212,14 +242,34 @@ class InspectRadialEdges(Block):
             }
             for i in range(count)
         ]
+        defect_arcs = _angular_runs(observed & ~passed)
+        unobserved_arcs = _angular_runs(~observed)
+        longest_defect = max((arc["span_degrees"] for arc in defect_arcs), default=0.0)
+        longest_unobserved = max((arc["span_degrees"] for arc in unobserved_arcs), default=0.0)
+        defect_limit = p["maximum_defect_arc_degrees"]
+        unobserved_limit = p["maximum_unobserved_arc_degrees"]
+        if longest_defect > defect_limit:
+            reasons.append({
+                "code": "radial_edge_defect_arc_exceeds_limit",
+                "message": f"Rim defect spans {longest_defect:g} degrees, limit {defect_limit:g}",
+            })
+        if longest_unobserved > unobserved_limit:
+            reasons.append({
+                "code": "radial_edge_unobserved_arc_exceeds_limit",
+                "message": (f"Unobserved rim spans {longest_unobserved:g} degrees, "
+                            f"limit {unobserved_limit:g}"),
+            })
+
         drawings = {}
         if self.generate_graphics:
-            rings = tuple(
-                graphic_object("polyline", _project(center + directions * radius, matrix),
-                               (220, 180, 35), closed=True)
+            rings = [
+                _project(center + directions * radius, matrix)
                 for radius in (p["minimum_radius"], p["maximum_radius"])
-            )
-            drawings["Accepted radius limits"] = GraphicDrawing(rings)
+            ]
+            outer_rim = rings[-1]
+            drawings["Accepted radius limits"] = GraphicDrawing(tuple(
+                graphic_object("polyline", ring, (220, 180, 35), closed=True) for ring in rings
+            ))
             for name, selected, color in (
                 ("Accepted edge hits", passed, ACCEPTED),
                 ("Out-of-range edge hits", hit & ~passed, REJECTED),
@@ -229,6 +279,29 @@ class InspectRadialEdges(Block):
                         graphic_object("marker", (point,), color, marker_size=5)
                         for point in measured_points[selected]
                     ))
+
+            for label, arcs, limit, color in (
+                ("Rejected rim arcs", defect_arcs, defect_limit, REJECTED),
+                ("Unobserved rim arcs", unobserved_arcs, unobserved_limit, (235, 166, 35)),
+            ):
+                objects = []
+                for arc in arcs:
+                    span = arc["span_degrees"]
+                    if span <= limit:
+                        continue
+                    if arc["spokes"] == count:
+                        objects.append(graphic_object(
+                            "polyline", outer_rim, color, thickness=3, closed=True,
+                        ))
+                        continue
+                    start = arc["first_spoke"]
+                    indices = np.arange(start - 1, start + arc["spokes"] + 1) % count
+                    rim = outer_rim[indices]
+                    rim[0] = (rim[0] + rim[1]) / 2
+                    rim[-1] = (rim[-1] + rim[-2]) / 2
+                    objects.append(graphic_object("polyline", rim, color, thickness=3))
+                if objects:
+                    drawings[label] = GraphicDrawing(tuple(objects))
 
         median_radius = float(np.median(measured_radius[passed])) if pass_count else NO_VALUE
         report = {
@@ -244,6 +317,14 @@ class InspectRadialEdges(Block):
             "median_detected_radius": float(np.median(measured_radius[hit]))
             if detected_count else None,
             "spokes": rows,
+            "continuity": {
+                "defect_arcs": defect_arcs,
+                "unobserved_arcs": unobserved_arcs,
+                "longest_defect_arc_degrees": longest_defect,
+                "longest_unobserved_arc_degrees": longest_unobserved,
+                "maximum_defect_arc_degrees": defect_limit,
+                "maximum_unobserved_arc_degrees": unobserved_limit,
+            },
             "passed": not reasons,
         }
         return Result(

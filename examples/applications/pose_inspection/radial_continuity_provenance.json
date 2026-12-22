@@ -1,0 +1,21 @@
+{
+  "source": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0621.jpg",
+  "source_sha256": "b9bf6245b8408151d2053a6cb4d51e788eefd0ee9e0f52265e2fbb91196b2067",
+  "license": "CC BY 4.0",
+  "image": "assets/localized-dark-rim.png",
+  "image_sha256": "992a38c28452fee17f41e6a6cf31c0e57d66093e5482f005f1e64b4c4717d0db",
+  "edit": {
+    "shape": "sector around the positive image X axis",
+    "center_xy": [
+      89,
+      172
+    ],
+    "radius_px": 15,
+    "half_angle_degrees": 20,
+    "bgr": [
+      16,
+      16,
+      16
+    ]
+  }
+}
