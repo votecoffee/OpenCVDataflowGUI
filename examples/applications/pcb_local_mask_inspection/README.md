@@ -39,6 +39,33 @@ These settings demonstrate the inspection logic in a prepared image grid.
 Production use needs a qualified segmentation and a fixed view or a
 separate registration step. The replay supplies no physical area scale.
 
+## Reject long defects with a small area
+
+Open [defect_spans.json](defect_spans.json) and choose **Run All**.
+The same color segmentation and 3 px boundary allowance feed the same area
+checks. The project also limits each connected missing patch to 20 px wide
+and 20 px tall in the prepared image grid.
+
+| Ticket | Measured missing area | Patch bounds after tolerance | Verdict |
+| --- | ---: | ---: | --- |
+| Original photograph | 0 px² | No patch | Pass |
+| Compact mark | 64 px² | 8 × 8 px | Pass |
+| Horizontal narrow mark | 64 px² | 32 × 2 px | Fail for width |
+| Vertical narrow mark | 64 px² | 2 × 32 px | Fail for height |
+
+Each edited patch passes the 120 px² connected-area limit. The filmstrip
+boxes the patches that exceed the size limits. Inspect **Measurements →
+Component sizes** for the maximum observed width and height and the number
+of rejected patches. Choose **PCB defect size controls** in **Results →
+Validation image sets** to verify the four tickets.
+
+Set **Maximum missing component size** or **Maximum extra component size**
+to `[width, height]` to enable these checks. Use `-1` for either unchecked
+axis. The limits are inclusive and follow the image axes, so teach them on
+the registered view you use for inspection. The marks are controlled edits
+of the real board photograph. [Edit coordinates and asset hashes](defect_span_provenance.json).
+Run `build_defect_spans.py` in the app environment to regenerate the companion.
+
 ## Source and reproducibility
 
 The photo is VisA PCB2 normal image 0000 by Yang Zou, Jongheon Jeong,

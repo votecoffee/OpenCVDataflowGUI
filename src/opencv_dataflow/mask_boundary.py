@@ -12,7 +12,7 @@ from .images import ImageArray
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, require_same_frame
 from .processing import image_value
-from .raster_evaluation import largest_component
+from .raster_evaluation import component_stats, largest_component_bounds
 from .selection import selection_mask
 from .tickets import ticket_key
 
@@ -120,6 +120,8 @@ class CompareMaskBoundary(Block):
         "maximum_extra_pixels": 0,
         "maximum_missing_component_pixels": -1,
         "maximum_extra_component_pixels": -1,
+        "maximum_missing_component_size": [-1, -1],
+        "maximum_extra_component_size": [-1, -1],
         "empty_policy": "fail",
         "graphics_points": 4096,
     }
@@ -167,6 +169,10 @@ class CompareMaskBoundary(Block):
         "foreground using Area basis. -1 disables this check.",
         "maximum_extra_component_pixels": "Largest allowed connected patch of extra foreground "
         "using Area basis. -1 disables this check.",
+        "maximum_missing_component_size": "Maximum [width, height] in pixels of each missing patch "
+        "using Area basis. Use -1 for either unchecked dimension.",
+        "maximum_extra_component_size": "Maximum [width, height] in pixels of each extra patch "
+        "using Area basis. Use -1 for either unchecked dimension.",
         "empty_policy": "Fail absent selected foreground, or explicitly accept both empty masks.",
         "graphics_points": "Maximum outline vertices per layer; measurements use all pixels.",
     }
@@ -185,8 +191,8 @@ class CompareMaskBoundary(Block):
             "<p>Measure directed inner-boundary pixel-center distances and selected missing/extra "
             "foreground area. Holes and disconnected components participate. Selection restricts "
             "queries and area counts, while distance targets retain the full uncut boundaries. "
-            "Optional component limits judge the largest connected patch of missing or extra "
-            "foreground using the selected area basis. Set each limit to -1 to disable it. "
+            "Optional component limits check area and image-axis width or height of connected "
+            "missing or extra patches using the selected area basis. Use -1 to disable a limit. "
             "Distance maps are zero outside their companion boundary masks; missing targets "
             "withhold distance maps and statistics rather than inventing finite distances.</p>"
             "<p>Both combines the two directed sample sets, so mean/RMS/percentile are weighted "
@@ -200,6 +206,20 @@ class CompareMaskBoundary(Block):
             '<p><a href="https://docs.opencv.org/5.0/main_modules/imgproc_misc.html">'
             "OpenCV distance transform reference</a>.</p>"
         )
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        for kind in ("missing", "extra"):
+            field = f"maximum_{kind}_component_size"
+            size = p[field]
+            if (
+                not isinstance(size, list) or len(size) != 2
+                or any(type(value) is not int or not -1 <= value <= 16384 for value in size)
+            ):
+                raise ValidationError(
+                    "Enter [width, height] as integers from -1 to 16384", field,
+                )
 
     def process(self, inputs):
         p = self.parameters
@@ -295,19 +315,45 @@ class CompareMaskBoundary(Block):
         defects = (("missing", missing_far), ("extra", extra_far)) if beyond_band else (
             ("missing", missing), ("extra", extra),
         )
-        components = {}
+        components, spans, rejected_bounds = {}, {}, {}
+        connectivity = int(p["connectivity"])
         for kind, differences in defects:
             if p["check_area"] and counts[kind + suffix] > p[f"maximum_{kind}_pixels"]:
                 reasons.append(f"mask_{kind}_area_above_limit")
             maximum = p[f"maximum_{kind}_component_pixels"]
+            size_limit = p[f"maximum_{kind}_component_size"]
+            check_size = max(size_limit) >= 0
+            if maximum < 0 and not check_size:
+                continue
+            stats = component_stats(differences, connectivity)
             if maximum >= 0:
-                area, bounds = largest_component(differences, int(p["connectivity"]))
+                area, bounds = largest_component_bounds(stats)
                 components[kind] = {"area": area, "bounds": bounds, "limit": maximum}
                 if area > maximum:
                     reasons.append({
                         "code": f"mask_{kind}_component_above_limit",
                         "message": f"Largest {kind} patch is {area:,} px², above {maximum:,} px²",
                     })
+            if check_size:
+                dimensions = stats[:, cv2.CC_STAT_WIDTH:cv2.CC_STAT_HEIGHT + 1]
+                limits = np.asarray(size_limit)
+                checked_axes = limits >= 0
+                exceeds = ((dimensions > limits) & checked_axes).any(axis=1)
+                rejected = int(exceeds.sum())
+                spans[kind] = {
+                    "limits": list(size_limit),
+                    "maximum_size": dimensions.max(axis=0, initial=0).tolist(),
+                    "rejected_components": rejected,
+                }
+                if rejected:
+                    reasons.append({
+                        "code": f"mask_{kind}_component_size_above_limit",
+                        "message": f"{rejected:,} {kind} patches exceed the width or height limit",
+                    })
+                    if self.generate_graphics:
+                        budget = min(128, int(p["graphics_points"]) // 4)
+                        indices = np.flatnonzero(exceeds)[:budget]
+                        rejected_bounds[kind] = stats[indices, :4].tolist()
         info = {
             "model": "mask_boundary_comparison_v1",
             "units": "current_pixel",
@@ -340,9 +386,12 @@ class CompareMaskBoundary(Block):
             "image_border": p["image_border"],
             "accepted_empty": accepted_empty,
         }
-        if components:
+        if components or spans:
             info["area_basis"] = p["area_basis"]
+        if components:
             info["largest_components"] = components
+        if spans:
+            info["component_sizes"] = spans
         outputs.update(
             {
                 "image": source,
@@ -395,6 +444,11 @@ class CompareMaskBoundary(Block):
                 if component is not None and component["area"] > component["limit"]:
                     box = graphic_box(*component["bounds"], color)
                     drawings[f"Largest {kind} patch"] = GraphicDrawing((box,), "image", True)
+                if kind in rejected_bounds:
+                    boxes = tuple(graphic_box(*bounds, color) for bounds in rejected_bounds[kind])
+                    drawings[f"{kind.title()} patches beyond size limits"] = GraphicDrawing(
+                        boxes, "image", True,
+                    )
         output_payloads = {name: payload for name in outputs}
         display_payload = payloads.get("image", payloads["sample"])
         if "alpha_representation" in display_payload:

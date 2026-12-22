@@ -12322,6 +12322,8 @@ Input `region` — Source-grid region intersected with the optional measurement 
 | `maximum_extra_pixels` | `0` | Value must be a whole number at least 0. Inclusive limit on unexpected sample foreground. |
 | `maximum_missing_component_pixels` | `-1` | Value must be a whole number between -1 and 4.1943e+06. Largest allowed connected patch of missing foreground using Area basis. -1 disables this check. |
 | `maximum_extra_component_pixels` | `-1` | Value must be a whole number between -1 and 4.1943e+06. Largest allowed connected patch of extra foreground using Area basis. -1 disables this check. |
+| `maximum_missing_component_size` | `[-1, -1]` | Maximum [width, height] in pixels of each missing patch using Area basis. Use -1 for either unchecked dimension. |
+| `maximum_extra_component_size` | `[-1, -1]` | Maximum [width, height] in pixels of each extra patch using Area basis. Use -1 for either unchecked dimension. |
 | `empty_policy` | `"fail"` | `fail`, `both_empty_pass` Fail absent selected foreground, or explicitly accept both empty masks. |
 | `graphics_points` | `4096` | Value must be a whole number between 64 and 20000. Maximum outline vertices per layer; measurements use all pixels. |
 

@@ -630,6 +630,18 @@ taught origin keeps its existing checks. The report gives signed offsets and
 separate position and clearance results.
 [Photographed part seating replay](../examples/applications/tray_orientation/README.md#verify-where-the-part-sits-in-its-pocket).
 
+## Defect area and dimensions
+
+**Compare mask boundaries and area** measures missing and extra foreground
+on aligned masks. Its connected-component limits can judge both area and the
+width or height of each patch's image-axis bounding box. Set **Maximum missing
+component size** and **Maximum extra component size** as `[width, height]`
+in current-grid pixels. Set an axis to `-1` to omit that check. Limits include
+their endpoints. **Area basis** selects all differences or only those beyond
+the boundary tolerance. **Connectivity** determines when pixels belong to
+the same patch.
+[Equal-area VisA PCB replay](../examples/applications/pcb_local_mask_inspection/README.md#reject-long-defects-with-a-small-area).
+
 ## Available conveyor pick selection
 
 **Select pick candidate** accepts the match records from shape, texture or

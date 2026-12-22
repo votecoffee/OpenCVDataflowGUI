@@ -1,0 +1,48 @@
+{
+  "source_sha256": "f0bde89a9c4adc33c69d601e00f1ad4bd2de5d4b224c0f62c13cbe26875aa196",
+  "license": "CC BY 4.0",
+  "controls": {
+    "compact_span.png": {
+      "edited_xywh_px": [
+        99,
+        99,
+        14,
+        14
+      ],
+      "replacement_bgr": [
+        88,
+        88,
+        88
+      ],
+      "sha256": "d56891cdb67dde8a037865a43f4b438b42210b2fb67cef5a62322a95cc3da725"
+    },
+    "horizontal_span.png": {
+      "edited_xywh_px": [
+        99,
+        99,
+        38,
+        8
+      ],
+      "replacement_bgr": [
+        88,
+        88,
+        88
+      ],
+      "sha256": "337ca3ffd1912e2649b6e027e1323525028401de603e3f628f7716959e6a4d2e"
+    },
+    "vertical_span.png": {
+      "edited_xywh_px": [
+        132,
+        138,
+        8,
+        38
+      ],
+      "replacement_bgr": [
+        88,
+        88,
+        88
+      ],
+      "sha256": "8abaecbf22d032589ea489ea62ecbe7cad5e91337e109a71bfe6077484a2aad1"
+    }
+  }
+}

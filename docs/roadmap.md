@@ -150,6 +150,9 @@ still meets the color and coverage limits.
 The [local PCB defects replay](../examples/applications/pcb_local_mask_inspection/README.md)
 uses the same aligned foreground recipe on the real photo and five controlled edits.
 Three edits exceed the connected-patch limits while meeting the total-area limits.
+The [equal-area PCB controls](../examples/applications/pcb_local_mask_inspection/README.md#reject-long-defects-with-a-small-area)
+add separate width and height limits. Each edited mark measures 64 px², and
+the two narrow marks fail because they span 32 px on one image axis.
 The [radial PCB opening replay](../examples/applications/pose_inspection/README.md#check-the-opening-rim)
 uses a taught pose to assess rim evidence. The oversized dark patch passes the area check and fails the radius band.
 The [rim continuity replay](../examples/applications/pose_inspection/README.md#check-for-a-localized-rim-defect)

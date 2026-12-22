@@ -15,6 +15,7 @@ graph inspects, measures or demonstrates and what result to review.
 | [bead_calipers/bead_calipers.json](<bead_calipers/bead_calipers.json>) | Bead width calipers | Measure paired edges and bead width with a synthetic image. |
 | [Real PCB contour concavities](<contour_defects/project.json>) | Hull features on two normal VisA PCB2 photographs | Review four versus three qualifying recesses and inspect the segmentation before setting a rejection limit. |
 | [Local PCB mask defects](pcb_local_mask_inspection/project.json) | Connected missing and extra foreground | Run All for three passes and three failures after a 3 px boundary allowance. |
+| [PCB defect size limits](pcb_local_mask_inspection/defect_spans.json) | Compact and narrow marks with equal measured loss | Run All to distinguish width and height failures from passing component area. |
 | [Generated notched-part control](<contour_defects/contour_defects.json>) | Replay two notched parts · Contour defect inspection | The command reports one pass and one failure and returns exit code 1. |
 | [Weld outline profile](<contour_profile/project.json>) | Bidirectional deviations between two real weld outlines | Compare the publisher's contours on the same raster and see a 34 px positional difference exceed the 25 px screen. |
 | [Weld registration and contour replay](<contour_profile/registration_replay.json>) | Known camera-plane displacement on a real annotated weld photograph | Compare a 21.63 px raw contour error with the result after ECC registration from background texture. |

@@ -10,17 +10,27 @@ from .selection import selection_mask
 
 MAX_EVALUATION_PIXELS = 16_777_216
 
-
-
-def largest_component(mask, connectivity):
-    """Return connected foreground area and [x, y, width, height] on this raster."""
+def component_stats(mask, connectivity):
+    """Return foreground rows of OpenCV connected-component statistics."""
     if not mask.any():
-        return 0, None
+        return np.empty((0, 5), dtype=np.int32)
     _, _, stats, _ = cv2.connectedComponentsWithStatsWithAlgorithm(
         np.asarray(mask, dtype=np.uint8), connectivity, cv2.CV_32S, cv2.CCL_SAUF,
     )
-    x, y, width, height, area = map(int, stats[1 + np.argmax(stats[1:, cv2.CC_STAT_AREA])])
+    return stats[1:]
+
+
+def largest_component_bounds(stats):
+    """Return the area and pixel bounds of the largest foreground statistics row."""
+    if not len(stats):
+        return 0, None
+    x, y, width, height, area = map(int, stats[np.argmax(stats[:, cv2.CC_STAT_AREA])])
     return area, [x, y, width, height]
+
+
+def largest_component(mask, connectivity):
+    """Return the largest foreground component's area and [x, y, width, height]."""
+    return largest_component_bounds(component_stats(mask, connectivity))
 
 
 def comparison_selection(inputs, alignment, label):

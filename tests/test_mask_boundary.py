@@ -443,6 +443,84 @@ def test_local_limits_use_connectivity_and_inclusive_area(connectivity, size):
         assert component["area"] == 0 and component["bounds"] is None
 
 
+def test_patch_dimensions_judge_all_components_and_the_configured_axes():
+    reference = np.zeros((30, 40), np.uint8)
+    reference[2:24, 2:26] = 255
+    sample = reference.copy()
+    sample[5:9, 5:9] = 0
+    sample[13, 5:18] = 0
+    sample[5:12, 32] = 255
+    block, result = compare(reference, sample, {
+        "check_boundary": False, "area_basis": "raw",
+        "maximum_missing_component_pixels": 16, "maximum_missing_component_size": [10, -1],
+        "maximum_extra_component_size": [-1, 7],
+    })
+    assert not result.passed
+    assert {r["code"] for r in result.fail_reasons} == {"mask_missing_component_size_above_limit"}
+    report = result.outputs["measurements"]
+    assert report["largest_components"]["missing"]["area"] == 16
+    assert report["component_sizes"] == {
+        "missing": {"limits": [10, -1], "maximum_size": [13, 4], "rejected_components": 1},
+        "extra": {"limits": [-1, 7], "maximum_size": [1, 7], "rejected_components": 0},
+    }
+    [box] = result.drawings["Missing patches beyond size limits"].objects
+    assert box.points == ((5, 13), (17, 13), (17, 13), (5, 13))
+
+    block.parameters.update(
+        maximum_missing_component_size=[13, -1], maximum_extra_component_size=[-1, 6],
+    )
+    second = block.execute({"reference": reference, "sample": sample})
+    assert {r["code"] for r in second.fail_reasons} == {"mask_extra_component_size_above_limit"}
+
+    block.parameters["maximum_extra_component_size"] = [1.5, -1]
+    assert block.execute({"reference": reference, "sample": sample}) is None
+    assert block.error_kind == "invalid"
+
+
+@pytest.mark.local_examples
+def test_equal_area_pcb_span_controls_replay_after_relocation_and_save_as(tmp_path):
+    source = Path(__file__).parents[1] / "examples/applications/pcb_local_mask_inspection"
+    relocated = tmp_path / "relocated"
+    shutil.copytree(source, relocated)
+    saved = tmp_path / "reopened spans.json"
+    graph = Graph.load(relocated / "defect_spans.json", builtin_registry())
+    try:
+        graph.save(saved)
+    finally:
+        graph.close()
+
+    graph = Graph.load(saved, builtin_registry())
+    try:
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        controls = [
+            ("visa-pcb2-0000.png", 0, [0, 0], True),
+            ("compact_span.png", 64, [8, 8], True),
+            ("horizontal_span.png", 64, [32, 2], False),
+            ("vertical_span.png", 64, [2, 32], False),
+        ]
+        for filename, area, size, passed in controls:
+            graph.run()
+            comparison = graph.blocks["compare"].last_result
+            report = comparison.outputs["measurements"]
+            assert report["largest_components"]["missing"]["area"] == area
+            assert report["missing_beyond_tolerance_pixels"] == area
+            assert report["component_sizes"]["missing"]["maximum_size"] == size
+            assert comparison.payloads["measurements"]["ticket"]["value"] == filename
+            assert ("Missing patches beyond size limits" in comparison.drawings) is (not passed)
+            final = graph.blocks["judge"].last_result.outputs["judgment"]
+            assert final["passed"] is passed
+            assert {reason["code"] for reason in final["fail_reasons"]} == (
+                set() if passed else {"mask_missing_component_size_above_limit"}
+            )
+            assert "skipped 0" in graph.blocks["overlay"].last_result.message
+        assert [(row["filename"], row["state"]) for row in graph.filmstrip.snapshot()] == [
+            (name, "pass" if passed else "fail") for name, _, _, passed in controls
+        ]
+    finally:
+        graph.close()
+
+
 @pytest.mark.local_examples
 def test_real_pcb_local_defects_run_after_relocation_and_save_as(tmp_path):
     source = Path(__file__).parents[1] / "examples/applications/pcb_local_mask_inspection"
