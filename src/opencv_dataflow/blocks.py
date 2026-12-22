@@ -765,6 +765,7 @@ def builtin_registry():
     from .conveyor_workplane import AssignConveyorZone, MapConveyorCrossings
     from .conveyor_witness import VerifyConveyorCrossings
     from .coordination import CoordinateInputs, CounterInput
+    from .datamatrix_quality import DataMatrixPreflight
     from .depth import RGBD, DepthFile, DepthSample, FillDepthHoles
     from .depth_components import MeasureDepthComponents
     from .depth_encoding import NormalizeMetricDepth, QuantizeMetricDepth
@@ -1473,6 +1474,7 @@ def builtin_registry():
         RadonProjection,
         *CODE_READER_BLOCKS,
         Code128Preflight,
+        DataMatrixPreflight,
         ReadWeChatQR,
         EncodeQRCode,
         ReadQRAppend,

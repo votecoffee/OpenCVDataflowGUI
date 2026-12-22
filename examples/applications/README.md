@@ -26,6 +26,7 @@ its source/license and any setup requirements.
 | PCB material color inspection | [VisA PCB zone checks](pcb_color_inspection/README.md) with separate color mismatch and coverage controls. |
 | Printed tracking-number verification | [Dynamsoft labels](label_text_verification/README.md) with OCR-to-barcode comparison and three edited controls. |
 | Code 128 quality preflight | [Dynamsoft label photographs and controls](code128_preflight/README.md), with scanline contrast, sampling and quiet-zone measurements. |
+| Data Matrix quality preflight | [Photographed label and two controlled copies](datamatrix_preflight/README.md) for contrast and quiet-zone checks. |
 | Dense Data Matrix decoding | [Compare sampling and guided rectification on Dynamsoft photographs](datamatrix_reading/README.md). |
 | Shipping-label decoding | [Dynamsoft real label photographs](shipping_label_barcodes/README.md). |
 | Calibrated curved-bead inspection | [Generated bead on photographed metal](curved_bead_inspection/README.md), with width, continuity, and visibility controls. |

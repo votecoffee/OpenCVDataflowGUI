@@ -229,7 +229,7 @@ BLOCK_MODULES = {
     "flann": "inspect.match_flann",
     "bgsegm": "sequence.gsoc_background sequence.lsbp_background",
     "videoio": "input.camera input.wav_spectrogram",
-    "objdetect": "3d.aruco_pose input.coded_rig_observations",
+    "objdetect": "3d.aruco_pose input.coded_rig_observations inspect.datamatrix_preflight",
     "ptcloud": (
         "3d.depth_cloud 3d.backproject_depth_pixels 3d.separate_depth_plane "
         "3d.cloud_project 3d.mesh_project 3d.evaluate_depth "

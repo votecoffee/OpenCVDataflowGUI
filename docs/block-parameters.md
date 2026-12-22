@@ -10775,6 +10775,26 @@ Input `region` — Describe keypoints whose centers are inside the region and an
 | `grid_origin` | `[0, 0]` | First [x, y] point of the lattice before border and selection filtering. |
 | `grid_angle` | `0.0` | Value must be a finite number between 0 and 360. Fixed angle in degrees for grid points when Use orientation is enabled. |
 
+## Data Matrix quality preflight (`inspect.datamatrix_preflight`)
+
+Inspection / Code reading
+
+Inputs: `image` (image), `codes` (data).
+
+Input `image` — Unmodified 8-bit camera image in the decoder's coordinate frame.
+
+Input `codes` — Decoded Data Matrix records with oriented corners and [rows, columns].
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `target_prefix` | `""` | Select decoded text with this case-sensitive prefix, if supplied. |
+| `polarity` | `"dark_on_light"` | `dark_on_light`, `light_on_dark` Expected printed module polarity. |
+| `minimum_image_contrast` | `0.4` | Value must be a finite number between 0 and 1. Minimum light-minus-dark edge cell median on the 0..1 scale. |
+| `minimum_pixels_per_module` | `2.0` | Value must be a finite number between 0.25 and 64. Minimum estimated mean pitch on any of the four edges. |
+| `minimum_pattern_fraction` | `0.9` | Value must be a finite number between 0 and 1. Minimum agreement with the fixed pattern on each outer edge. |
+| `minimum_quiet_light_fraction` | `0.9` | Value must be a finite number between 0 and 1. Minimum light fraction in the visible one-module margin. |
+| `draw_overlay` | `true` | Show camera-space outlines with verdict colors on the output image. |
+
 ## Delaunay triangulation (`inspect.delaunay_triangulation`)
 
 Inspection / Measurements

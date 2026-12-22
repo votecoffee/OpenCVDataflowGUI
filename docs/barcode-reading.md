@@ -61,3 +61,29 @@ The reader decodes and reports backend errors. Barcode quality grading and
 validation under production lighting and optics remain separate work.
 See the [ZXing-C++ Python wrapper](https://github.com/zxing-cpp/zxing-cpp/tree/master/wrappers/python)
 and [OpenCV barcode tutorial](https://docs.opencv.org/5.0/tutorials/objdetect/barcode_detect_and_decode/barcode_detect_and_decode.html).
+
+## Data Matrix camera-image preflight
+
+Connect the original 8-bit camera image to **Read barcodes (ZXing)** and
+**Data Matrix quality preflight**, then connect the reader's `codes` output to
+preflight. The reader supplies oriented corners and a `module_grid` in
+`[rows, columns]` order when the backend reports it. Keep the record and
+image on the same ticket and coordinate grid. The preflight accepts up to
+16 decoded records. Use the decoder's region or select a case-sensitive text
+prefix when inspecting a particular label.
+
+The block samples the centers of the outer modules in perspective, taking a
+median over nine points per cell. It compares the dark and light cell medians
+on the 0–1 scale, checks the solid and alternating outer edges, and estimates
+pitch using the smallest of the four mean edge pitches. It measures how
+much of the one-module margin is visible and what fraction of the visible
+cells are light. A clipped margin and a visible dark margin have separate
+failure codes. The polarity setting defines the expected background and
+symbol colors. Use `report` for the ticket verdict and `overlay` for review.
+
+The [photographed preflight example](../examples/applications/datamatrix_preflight/README.md)
+shows three reads with the same payload and different preflight verdicts.
+These are camera-image diagnostics on the outer pattern and margin.
+Formal ISO/IEC 15415 grades require calibrated 2D barcode verification.
+[GS1 DataMatrix guide](https://www.gs1ca.org/documents/standards/GS1-DataMatrix-Introduction-and-technical-overview-v.pdf) ·
+[GS1 2D verification guide](https://www.gs1.org/docs/barcodes/2D_Barcode_Verification_Process_Implementation_Guideline.pdf)

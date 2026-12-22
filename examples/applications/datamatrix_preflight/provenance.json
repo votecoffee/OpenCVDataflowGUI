@@ -1,0 +1,35 @@
+{
+  "publisher": "Dynamsoft Corporation",
+  "dataset": "Skewed Data Matrix",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "publisher_license": "https://github.com/Dynamsoft/datasets-from-dynamsoft/blob/12ab5aa7cc0f9070242c5c9f707d1b54f618bc80/LICENSE",
+  "source_url": "https://github.com/Dynamsoft/datasets-from-dynamsoft/blob/12ab5aa7cc0f9070242c5c9f707d1b54f618bc80/skewed-datamatrix/IMG20260320081831.jpg",
+  "upstream_sha256": "c9ca440a1bc6c0ee2d1de3d220879ef80051bd05881df3d0c97f70497b43f386",
+  "bundled_source": "../datamatrix_reading/assets/IMG20260320081831.jpg",
+  "bundled_source_sha256": "2fe62fc24fb7e2b548496dcd497085ecfe11319d76d8c3cfeac3e58ef88a40de",
+  "published_symbol": "case-165",
+  "assets": [
+    {
+      "file": "assets/01_clear_photo.png",
+      "sha256": "5b53a6661a0ad1fadb88074f7800e708eab8c33f44a0504c6fd49dd274a59d4e",
+      "change": "Cropped to x=953, y=761, width=158, height=225.",
+      "expected_pass": true,
+      "expected_reason": null
+    },
+    {
+      "file": "assets/02_low_contrast.png",
+      "sha256": "515c290ccb8f5c480dcae7407009b58bbec51cb9e0c32ea624bfa161df4da3cc",
+      "change": "Cropped as above, then scaled by 0.42 and biased by 72.",
+      "expected_pass": false,
+      "expected_reason": "datamatrix_contrast"
+    },
+    {
+      "file": "assets/03_clipped_quiet_zone.png",
+      "sha256": "712bab9f9772b58de1c09211ea854190800af060408f5407c5c0b5f5243f64ce",
+      "change": "Removed the leftmost 19 pixels of the clear crop.",
+      "expected_pass": false,
+      "expected_reason": "datamatrix_quiet_unobserved"
+    }
+  ]
+}

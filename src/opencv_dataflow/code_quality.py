@@ -25,11 +25,42 @@ _CAUSES = {
 }
 
 
-def symbol_quad(record):
+def checked_code_inputs(block, inputs):
+    image, codes = inputs["image"], inputs["codes"]
+    codes_context = block.input_payloads["codes"]
+    require_same_frame(
+        (image, ValuePacket(None, codes_context)),
+        message="Code corners must share the image frame",
+    )
+    image_ticket = block.input_payloads["image"].get("ticket")
+    code_ticket = codes_context.get("ticket")
+    if (
+        image_ticket is not None
+        and code_ticket is not None
+        and ticket_key(image_ticket) != ticket_key(code_ticket)
+    ):
+        raise ValidationError("Code corners must belong to the current image ticket")
+    if (
+        not isinstance(codes, list)
+        or len(codes) > _MAX_CODES
+        or any(
+            not isinstance(code, dict)
+            or not isinstance(code.get("text"), str)
+            or len(code["text"]) > 4096
+            for code in codes
+        )
+    ):
+        raise ValidationError(
+            f"Connect up to {_MAX_CODES} code records with text up to 4096 characters"
+        )
+    return image, codes
+
+
+def symbol_quad(record, label="Code 128"):
     try:
         quad = np.asarray(record.get("corners"), dtype=np.float32)
     except (TypeError, ValueError, OverflowError) as error:
-        raise ValidationError("Code 128 requires four ordered numeric corners") from error
+        raise ValidationError(f"{label} requires four ordered numeric corners") from error
     if (
         quad.shape != (4, 2)
         or not np.isfinite(quad).all()
@@ -37,7 +68,7 @@ def symbol_quad(record):
         or not cv2.isContourConvex(quad)
         or cv2.contourArea(quad) < 2
     ):
-        raise ValidationError("Code 128 requires four ordered corners around a convex symbol")
+        raise ValidationError(f"{label} requires four ordered corners around a convex symbol")
     return quad
 
 
@@ -246,33 +277,7 @@ class Code128Preflight(Block):
             raise ValidationError("Draw overlay must be a checkbox value", "draw_overlay")
 
     def process(self, inputs):
-        image, codes = inputs["image"], inputs["codes"]
-        codes_context = self.input_payloads["codes"]
-        require_same_frame(
-            (image, ValuePacket(None, codes_context)),
-            message="Code corners must share the image frame",
-        )
-        image_ticket = self.input_payloads["image"].get("ticket")
-        code_ticket = codes_context.get("ticket")
-        if (
-            image_ticket is not None
-            and code_ticket is not None
-            and ticket_key(image_ticket) != ticket_key(code_ticket)
-        ):
-            raise ValidationError("Code corners must belong to the current image ticket")
-        if (
-            not isinstance(codes, list)
-            or len(codes) > _MAX_CODES
-            or any(
-                not isinstance(code, dict)
-                or not isinstance(code.get("text"), str)
-                or len(code["text"]) > 4096
-                for code in codes
-            )
-        ):
-            raise ValidationError(
-                f"Connect up to {_MAX_CODES} code records with text up to 4096 characters"
-            )
+        image, codes = checked_code_inputs(self, inputs)
         p = self.parameters
         gray = gray_image(image, (np.uint8,))
         symbols = [

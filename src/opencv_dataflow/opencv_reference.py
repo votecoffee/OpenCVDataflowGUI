@@ -582,6 +582,7 @@ BINDINGS = {
     ),
     "inspect.orb": "ORB_create Feature2D.detectAndCompute",
     "inspect.phase_correlation": "phaseCorrelate",
+    "inspect.datamatrix_preflight": "getPerspectiveTransform perspectiveTransform remap",
     "inspect.read_barcode": "barcode.BarcodeDetector.detectAndDecodeWithType",
     "inspect.detect_qr": (
         "QRCodeDetector QRCodeDetectorAruco GraphicalCodeDetector.detect GraphicalCodeDetector.detectMulti"

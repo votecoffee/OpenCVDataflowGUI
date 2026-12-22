@@ -1,5 +1,6 @@
 """Optional multi-format barcode decoding with ZXing-C++."""
 
+import re
 from collections import defaultdict
 
 import cv2
@@ -216,6 +217,15 @@ class ReadZXingBarcode(CodeReader):
                 else:
                     report["whole_frame_reads"] += 1
                 prior.append(record["corners"])
+                if symbology == "DataMatrix":
+                    try:
+                        version = (barcode.extra or {}).get("Version")
+                    except (AttributeError, ValueError):
+                        version = None
+                    if isinstance(version, str):
+                        grid = re.fullmatch(r"([0-9]{1,3})x([0-9]{1,3})", version)
+                        if grid:
+                            record["module_grid"] = [int(value) for value in grid.groups()]
                 codes.append(record)
         return self.code_result(
             source, codes, errors=errors, search_report=report, layer_style=read_layer,
