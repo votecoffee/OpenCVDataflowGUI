@@ -114,7 +114,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | [Printed tracking-number verification](applications/label_text_verification/README.md) | Locate and read the human-readable tracking line, then check it against the decoded barcode. |
 | [Code 128 quality preflight](applications/code128_preflight/README.md) | Separate successful reads from poor contrast, low sampling and clipped quiet zones on shipping-label photographs. |
 | [Verify an RGB-D archive](applications/rgbd_archive_review/README.md) | Reproject a compressed measured T-LESS cloud to its original camera pixels and inspect any missing returns. |
-| [Compare measured RGB-D surfaces with CAD](applications/tless_cad_surface/README.md) | Align two masked T-LESS views to the part frame and distinguish surface tolerance from insufficient geometric support. |
+| [Compare measured RGB-D surfaces with CAD](applications/tless_cad_surface/README.md) | Align two masked T-LESS views to the part frame. Compare CAD distances, geometric support, and depth-return coverage under pose offsets and simulated dropouts. |
 | [Contour defect inspection](applications/contour_defects/README.md) | Measure hull concavities on real VisA boards and use the generated notch variants to check pass/fail limits. |
 | [Contour profile tolerance](applications/contour_profile/README.md) | Compare two measured weld outlines in camera pixels, then check exact deviations on the aligned control. |
 | [Conveyor pick selection](applications/conveyor_pick/README.md) | Select one downstream part, review clearance and angle rejections, and replay six validation tickets. |

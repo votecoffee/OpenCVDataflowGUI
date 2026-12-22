@@ -96,3 +96,59 @@ def test_tless_scan_in_cad_frame(
         assert filmstrip[0]["thumbnail"]
     finally:
         graph.close()
+
+
+@pytest.mark.local_examples
+@pytest.mark.parametrize(("name", "valid", "gap", "reasons"), [
+    ("depth_coverage", 18234, 4, set()),
+    ("depth_local_gap", 17634, 600, {"depth_return_contiguous_gap"}),
+    ("depth_dropout", 13685, 4549, {"depth_return_coverage", "depth_return_contiguous_gap"}),
+])
+def test_tless_depth_return_coverage_before_surface_comparison(tmp_path, name, valid, gap, reasons):
+    moved = tmp_path / "tless"
+    shutil.copytree(CASE, moved)
+    filename = f"{name}.json"
+    provenance = json.loads((moved / "depth_coverage_provenance.json").read_bytes())
+    control = provenance["cases"][filename]
+    expected_sha = control["depth_sha256"]
+    assert hashlib.sha256((moved / control["depth_path"]).read_bytes()).hexdigest() == expected_sha
+    if control["zeroed_xyxy_end_exclusive"] is not None:
+        expected_depth = cv2.imread(str(moved / "assets/depth/000220.png"), cv2.IMREAD_UNCHANGED)
+        x0, y0, x1, y1 = control["zeroed_xyxy_end_exclusive"]
+        expected_depth[y0:y1, x0:x1] = 0
+        actual_depth = cv2.imread(str(moved / control["depth_path"]), cv2.IMREAD_UNCHANGED)
+        np.testing.assert_array_equal(actual_depth, expected_depth)
+
+    registry = builtin_registry()
+    saved_as = tmp_path / "reopened.json"
+    graph = Graph.load(moved / filename, registry)
+    try:
+        graph.save(saved_as)
+    finally:
+        graph.close()
+
+    graph = Graph.load(saved_as, registry)
+    try:
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        graph.run()
+        coverage = graph.blocks["coverage"].last_result
+        report = coverage.outputs["report"]
+        assert report["valid_pixels"] == valid
+        assert report["selected_pixels"] == 18238
+        assert report["largest_missing_component_pixels"] == gap
+        assert np.count_nonzero(coverage.outputs["missing_mask"]) == 18238 - valid
+        assert coverage.passed is (not reasons)
+        assert graph.blocks["compare"].last_result.passed
+        final = graph.blocks["judgment"].last_result
+        assert {reason["code"] for reason in final.fail_reasons} == reasons
+        assert final.final_judgment is (not reasons)
+        [ticket] = graph.ticket_results.snapshot()["tickets"]
+        assert ticket["status"] == ("final_fail" if reasons else "final_pass")
+        overlay = graph.blocks["gap_overlay"].last_result
+        assert overlay.message.startswith("Overlaid 1 layers")
+        [filmstrip_row] = graph.filmstrip.snapshot()
+        assert filmstrip_row["state"] == ("fail" if reasons else "pass")
+        assert filmstrip_row["thumbnail"]
+    finally:
+        graph.close()

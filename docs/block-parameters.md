@@ -249,6 +249,24 @@ Input `region` — Limit measurements to a camera region, intersecting the optio
 
 No configurable algorithm parameters.
 
+## Check depth return coverage (`3d.check_depth_coverage`)
+
+3D vision / Depth and RGB-D
+
+Inputs: `depth` (depth), `mask` (image, optional), `region` (data, optional).
+
+Input `depth` — Single-channel depth. Nonpositive, nonfinite and raw uint16 65535 samples are missing.
+
+Input `mask` — Optional uint8 mask of pixels expected to return depth, including any holes.
+
+Input `region` — Optional region on the depth grid. Intersects the mask when both are supplied.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `minimum_coverage` | `0.9` | Value must be a finite number between 0 and 1. Required fraction of selected pixels with usable depth. |
+| `maximum_missing_component_pixels` | `-1` | Value must be a whole number between -1 and 1.67772e+07. Maximum area of one connected hole. -1 disables this limit. |
+| `connectivity` | `"8"` | `4`, `8` 4 joins edge neighbors. 8 also joins diagonal neighbors. |
+
 ## Check epipolar correspondences (`3d.check_epipolar`)
 
 3D vision / Reconstruction

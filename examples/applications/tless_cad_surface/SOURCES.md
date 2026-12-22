@@ -26,3 +26,13 @@ Python.
 ```powershell
 python examples/applications/tless_cad_surface/build_example.py
 ```
+
+The depth-return controls are modified frame 220 rasters with rectangles
+set to zero to simulate missing sensor returns. The original mask, color,
+camera and pose are unchanged. The two derived PNGs retain CC BY 4.0.
+[Depth control provenance](depth_coverage_provenance.json) records the
+source and derivative hashes and edited rectangle bounds.
+
+```powershell
+python examples/applications/tless_cad_surface/build_depth_coverage.py
+```

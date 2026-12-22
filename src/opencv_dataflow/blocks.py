@@ -774,6 +774,7 @@ def builtin_registry():
     from .depth_fusion import FuseRegisteredDepth
     from .depth_plane import SeparateDepthPlane
     from .depth_region_projection import ReprojectDepthRegion
+    from .depth_return_coverage import CheckDepthCoverage
     from .depth_silhouette import MeasureDepthSilhouette
     from .depth_smoothing import SmoothDepth
     from .depth_surface_tracking import TrackDeformingDepthSurface
@@ -1315,6 +1316,7 @@ def builtin_registry():
         QuantizeMetricDepth,
         CleanToFDepth,
         EvaluateDepth,
+        CheckDepthCoverage,
         FuseRegisteredDepth,
         ReprojectDepthRegion,
         SeparateDepthPlane,

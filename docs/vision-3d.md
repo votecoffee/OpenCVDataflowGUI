@@ -535,6 +535,23 @@ control pass/fail independently. The optional magnitude heatmap shows
 missed estimates in magenta and estimate-only samples in gray.
 [Mixed-unit depth step example](<../examples/opencv tools/depth_reference/README.md>)
 
+### Check expected depth returns
+
+Use **Check depth return coverage** before converting an inspection
+region to a point cloud. The optional **Mask** and **Region** describe
+where a return is expected, including missing pixels. With both connected
+the block measures their intersection. It reports the fraction of
+usable samples and the largest connected hole. Set **Connectivity** to 8
+to include diagonal connections and set **Maximum missing component
+pixels** to -1 to disable the hole limit.
+
+The block forwards the original depth and puts its inspection status on the
+connection. Downstream tools can keep measuring the surviving surface.
+Use **Final ticket judgment** to include the accumulated failure reasons.
+The **valid_mask** and **missing_mask** outputs are 8-bit masks aligned to
+the input. If a sensor uses a reserved value in a floating-point stream,
+convert that value to missing upstream. [T-LESS depth return replay](../examples/applications/tless_cad_surface/README.md#check-where-the-camera-returned-depth)
+
 ### Separate a support plane
 
 **Separate support plane and foreground** fits one dominant plane using valid

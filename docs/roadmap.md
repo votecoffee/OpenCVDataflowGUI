@@ -77,6 +77,10 @@ The [T-LESS scan-to-CAD application](../examples/applications/tless_cad_surface/
 uses two measured RGB-D views with publisher intrinsics, poses, masks and CAD.
 It separates surface-distance errors from insufficient support using the same
 original depth under controlled pose offsets.
+Its [depth-return replay](../examples/applications/tless_cad_surface/README.md#check-where-the-camera-returned-depth)
+adds a raw-grid coverage check and a contiguous-hole limit before
+backprojection. Both dropout controls fail the last ticket judgment
+while the surviving scan still meets the CAD limits.
 The [WISDOM support-plane review](../examples/applications/wisdom_support_plane/README.md)
 uses portable pinhole backprojection to fit measured bin-floor depth. It
 compares a withheld floor patch and publisher part labels against the same

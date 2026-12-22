@@ -1,0 +1,30 @@
+{
+  "source_depth_sha256": "f8d331b5e236219d942f6fa3e5f03b8fdb081f5616e5a9a910bb213c01919ae6",
+  "cases": {
+    "depth_coverage.json": {
+      "depth_path": "assets/depth/000220.png",
+      "depth_sha256": "f8d331b5e236219d942f6fa3e5f03b8fdb081f5616e5a9a910bb213c01919ae6",
+      "zeroed_xyxy_end_exclusive": null
+    },
+    "depth_local_gap.json": {
+      "depth_path": "assets/depth/depth_local_gap.png",
+      "depth_sha256": "bb83d2ebcaf6e8d5423c4afc37c019eaca18a3e49a5cc614c0db1d56e63a3ee6",
+      "zeroed_xyxy_end_exclusive": [
+        405,
+        210,
+        435,
+        230
+      ]
+    },
+    "depth_dropout.json": {
+      "depth_path": "assets/depth/depth_dropout.png",
+      "depth_sha256": "399ea4608a2a53ede438727e547006623d63ce5712a5cd5378d3bc09ea9d87bc",
+      "zeroed_xyxy_end_exclusive": [
+        405,
+        200,
+        470,
+        270
+      ]
+    }
+  }
+}

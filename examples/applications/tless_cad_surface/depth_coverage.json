@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "T-LESS depth coverage and CAD",
+    "purpose": "Check return coverage and CAD distances on the original PrimeSense capture."
+  },
+  "blocks": [
+    {
+      "id": "scope",
+      "type": "layout.comment",
+      "name": "T-LESS depth coverage and CAD",
+      "description": "T-LESS by Tom\u00e1\u0161 Hoda\u0148, Pavel Haluza, \u0160t\u011bp\u00e1n Obdr\u017e\u00e1lek, Ji\u0159\u00ed Matas, Manolis Lourakis and Xenophon Zabulis, WACV 2017, CC BY 4.0. Scene 1, object 29. Recorded depth, RGB, camera model and visible mask. The supplied pose is inverted to put the scan in CAD coordinates. The offset variants change only that pose. See SOURCES.md. Frame 220. Check the measured visible surface of object 29 against its CAD. Depth-return study. Check return coverage and CAD distances on the original PrimeSense capture.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Measured RGB photograph",
+      "parameters": {
+        "path": "assets/rgb/000220.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "depth",
+      "type": "input.depth_file",
+      "name": "Measured depth \u00b7 physical scale",
+      "parameters": {
+        "path": "assets/depth/000220.png",
+        "path_base": "project",
+        "units_per_sample": 0.0001,
+        "units": "m",
+        "display_min": 0.0,
+        "display_max": 1.3
+      },
+      "position": [
+        0,
+        180
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "depth"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "mask",
+      "type": "input.file",
+      "name": "Publisher visible-instance mask",
+      "parameters": {
+        "path": "assets/mask_visib/000220_000002.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        355
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "intrinsics",
+      "type": "3d.camera",
+      "name": "Publisher camera intrinsics",
+      "parameters": {
+        "fx": 1075.65091572,
+        "fy": 1073.90347929,
+        "cx": 374.06888344,
+        "cy": 294.72159802,
+        "width": 720,
+        "height": 540,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "mm",
+        "frame": "primesense_camera"
+      },
+      "position": [
+        355,
+        520
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "backproject",
+      "type": "3d.depth_cloud",
+      "name": "Sample visible measured surface",
+      "parameters": {
+        "input_units": "m",
+        "units_per_sample": 0.001,
+        "output_units": "mm",
+        "sample_step": 4,
+        "max_points": 200000
+      },
+      "position": [
+        725,
+        225
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "object_pose",
+      "type": "3d.pose",
+      "name": "Object to camera pose",
+      "parameters": {
+        "rvec": [
+          -1.1381510255926621,
+          1.005229192396802,
+          -2.398653643797272
+        ],
+        "translation": [
+          56.93610385,
+          -48.58359725,
+          787.88970016
+        ],
+        "source_frame": "tless_object_29",
+        "target_frame": "primesense_camera",
+        "units": "mm"
+      },
+      "position": [
+        0,
+        745
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "inverse",
+      "type": "3d.compose",
+      "name": "Invert into camera-to-object",
+      "parameters": {
+        "operation": "inverse"
+      },
+      "position": [
+        355,
+        745
+      ],
+      "exposed_inputs": [
+        "first"
+      ],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "align",
+      "type": "3d.cloud_transform",
+      "name": "Scan in part coordinates",
+      "parameters": {},
+      "position": [
+        1065,
+        225
+      ],
+      "exposed_inputs": [
+        "cloud",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cad",
+      "type": "input.mesh",
+      "name": "Original object 29 CAD triangles",
+      "parameters": {
+        "path": "assets/obj_000029.ply",
+        "units": "mm",
+        "frame": "tless_object_29",
+        "max_vertices": 250000,
+        "max_faces": 250000
+      },
+      "position": [
+        1065,
+        510
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "mesh"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "compare",
+      "type": "3d.scan_mesh_compare",
+      "name": "Measure distance to CAD",
+      "description": "Measure scan deviations from triangles and isolate open boundaries.",
+      "parameters": {
+        "comparison": "distance",
+        "maximum_distance_m": 0.018,
+        "distance_tolerance_m": 0.006,
+        "negative_tolerance_m": 0.002,
+        "positive_tolerance_m": 0.002,
+        "minimum_support_fraction": 0.8,
+        "minimum_in_tolerance_fraction": 0.95,
+        "minimum_signed_fraction": 0.95,
+        "maximum_shared_normal_angle_deg": 30.0,
+        "max_points": 250000,
+        "max_triangles": 100000,
+        "max_work": 10000000
+      },
+      "position": [
+        1420,
+        225
+      ],
+      "exposed_inputs": [
+        "scan",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "defects",
+        "unsupported",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Record depth and CAD judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1770,
+        225
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "coverage",
+      "type": "3d.check_depth_coverage",
+      "name": "Check depth return coverage",
+      "parameters": {
+        "minimum_coverage": 0.95,
+        "maximum_missing_component_pixels": 300,
+        "connectivity": "8"
+      },
+      "position": [
+        355,
+        140
+      ],
+      "exposed_inputs": [
+        "depth",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "depth",
+        "missing_mask",
+        "report",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gap_overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Locate largest gap on depth",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        725,
+        -55
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gap_filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Set filmstrip image",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1065,
+        -55
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "color",
+      "output": "ticket",
+      "target": "depth",
+      "input": "ticket"
+    },
+    {
+      "source": "color",
+      "output": "ticket",
+      "target": "mask",
+      "input": "ticket"
+    },
+    {
+      "source": "color",
+      "output": "ticket",
+      "target": "cad",
+      "input": "ticket"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "backproject",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "backproject",
+      "input": "mask"
+    },
+    {
+      "source": "intrinsics",
+      "output": "camera",
+      "target": "backproject",
+      "input": "camera"
+    },
+    {
+      "source": "object_pose",
+      "output": "transform",
+      "target": "inverse",
+      "input": "first"
+    },
+    {
+      "source": "backproject",
+      "output": "cloud",
+      "target": "align",
+      "input": "cloud"
+    },
+    {
+      "source": "inverse",
+      "output": "transform",
+      "target": "align",
+      "input": "transform"
+    },
+    {
+      "source": "align",
+      "output": "cloud",
+      "target": "compare",
+      "input": "scan"
+    },
+    {
+      "source": "cad",
+      "output": "mesh",
+      "target": "compare",
+      "input": "reference"
+    },
+    {
+      "source": "compare",
+      "output": "report",
+      "target": "judgment",
+      "input": "value"
+    },
+    {
+      "source": "depth",
+      "output": "depth",
+      "target": "coverage",
+      "input": "depth"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "coverage",
+      "input": "mask"
+    },
+    {
+      "source": "coverage",
+      "output": "depth",
+      "target": "backproject",
+      "input": "depth"
+    },
+    {
+      "source": "coverage",
+      "output": "depth",
+      "target": "gap_overlay",
+      "input": "image"
+    },
+    {
+      "source": "coverage",
+      "output": "result_graphics",
+      "target": "gap_overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "gap_overlay",
+      "output": "image",
+      "target": "gap_filmstrip",
+      "input": "image"
+    }
+  ]
+}
