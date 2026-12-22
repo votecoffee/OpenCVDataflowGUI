@@ -10901,6 +10901,7 @@ Input `codes` — Decoded Data Matrix records with oriented corners and [rows, c
 | `target_prefix` | `""` | Select decoded text with this case-sensitive prefix, if supplied. |
 | `polarity` | `"dark_on_light"` | `dark_on_light`, `light_on_dark` Expected printed module polarity. |
 | `minimum_image_contrast` | `0.4` | Value must be a finite number between 0 and 1. Minimum light-minus-dark edge cell median on the 0..1 scale. |
+| `minimum_clock_pair_contrast` | `0.0` | Value must be a finite number between 0 and 1. Minimum signed light-minus-dark contrast for each neighboring pair on the alternating edges. Zero disables the limit. |
 | `minimum_pixels_per_module` | `2.0` | Value must be a finite number between 0.25 and 64. Minimum estimated mean pitch on any of the four edges. |
 | `minimum_pattern_fraction` | `0.9` | Value must be a finite number between 0 and 1. Minimum agreement with the fixed pattern on each outer edge. |
 | `minimum_quiet_light_fraction` | `0.9` | Value must be a finite number between 0 and 1. Minimum light fraction in the visible one-module margin. |

@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Find a weak clock pattern on a readable Data Matrix label",
+    "purpose": "Both images pass the pooled contrast check. The edited photo fails on four neighboring module pairs, which the filmstrip marks on the original image grid."
+  },
+  "validation_sets": [
+    {
+      "id": "datamatrix_clock_contrast",
+      "name": "Data Matrix clock contrast",
+      "source": "replay",
+      "judgment": "judge",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "01_clear_photo",
+          "path": "assets/01_clear_photo.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "local_clock_contrast",
+          "path": "assets/04_weak_clock_patch.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "datamatrix_clock_pair_contrast"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "replay",
+      "type": "input.file",
+      "name": "Replay the photograph and local contrast edit",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/01_clear_photo.png",
+          "assets/04_weak_clock_patch.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        130
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "decode",
+      "type": "inspect.read_zxing",
+      "name": "Decode Data Matrix",
+      "parameters": {
+        "minimum_reads": 1,
+        "draw_overlay": false,
+        "format": "DataMatrix",
+        "try_rotate": true,
+        "try_downscale": false,
+        "try_invert": true,
+        "text_mode": "HRI",
+        "binarizer": "LocalAverage",
+        "is_pure": false,
+        "ean_add_on": "Ignore",
+        "report_decode_errors": false,
+        "tile_rows": 1,
+        "tile_columns": 1,
+        "tile_margin": 64
+      },
+      "position": [
+        315,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "codes"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "check",
+      "type": "inspect.datamatrix_preflight",
+      "name": "Check pooled contrast and neighboring clock modules",
+      "description": "Check the outer finder pattern, contrast, resolution and observed margin.",
+      "documentation": "<p>Send the same original camera image to this block and Read barcodes (ZXing). Wire the reader's codes here to supply the oriented corners and module grid.</p><p>Keep one module of background inside the camera image on all four sides. Inspect the report for pattern agreement, contrast, pitch and separate failures for clipped or dark margins. Route the report to Final ticket judgment.</p>",
+      "parameters": {
+        "target_prefix": "",
+        "polarity": "dark_on_light",
+        "minimum_image_contrast": 0.4,
+        "minimum_clock_pair_contrast": 0.38,
+        "minimum_pixels_per_module": 2.0,
+        "minimum_pattern_fraction": 0.9,
+        "minimum_quiet_light_fraction": 0.9,
+        "draw_overlay": true
+      },
+      "position": [
+        620,
+        130
+      ],
+      "exposed_inputs": [
+        "image",
+        "codes"
+      ],
+      "exposed_outputs": [
+        "report",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Record ticket judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        930,
+        30
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "output.filmstrip_image",
+      "name": "Show preflight overlay",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        930,
+        235
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Dynamsoft Data Matrix photograph",
+      "description": "Dynamsoft Skewed Data Matrix, CC BY 4.0. A controlled edit reduces contrast on a small patch of the photographed clock edge. Both captures still decode case-165.",
+      "parameters": {},
+      "position": [
+        0,
+        365
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "replay",
+      "output": "image",
+      "target": "decode",
+      "input": "image"
+    },
+    {
+      "source": "replay",
+      "output": "image",
+      "target": "check",
+      "input": "image"
+    },
+    {
+      "source": "decode",
+      "output": "codes",
+      "target": "check",
+      "input": "codes"
+    },
+    {
+      "source": "check",
+      "output": "report",
+      "target": "judge",
+      "input": "value"
+    },
+    {
+      "source": "check",
+      "output": "overlay",
+      "target": "review",
+      "input": "image"
+    }
+  ]
+}

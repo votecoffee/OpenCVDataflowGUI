@@ -12,11 +12,11 @@ from .payloads import NO_VALUE
 from .processing import gray_image
 from .result_graphics import ACCEPTED, REJECTED
 
-
 _CAUSES = {
     "datamatrix_grid_missing": "Data Matrix module dimensions are unavailable or unsupported",
     "datamatrix_symbol_unobserved": "The symbol's outer pattern is partly outside the camera image",
     "datamatrix_contrast": "Contrast between light and dark pattern cells is below the limit",
+    "datamatrix_clock_pair_contrast": "Neighboring clock modules have insufficient local contrast",
     "datamatrix_resolution": "Estimated source pixels per module are below the limit",
     "datamatrix_pattern": "A solid or alternating outer edge disagrees with the expected pattern",
     "datamatrix_quiet_unobserved": "The one-module margin is partly outside the camera image",
@@ -40,6 +40,31 @@ def _measure_cells(gray, matrix, cells):
     return np.median(samples, axis=1) / 255, observed
 
 
+def _clock_pair_contrast(levels, cells, first_is_dark, limit, matrix):
+    preceding_dark = (np.arange(len(levels) - 1) % 2 == 0) == first_is_dark
+    contrast = np.diff(levels) * np.where(preceding_dark, 1, -1)
+    weakest = int(np.argmin(contrast))
+    below = []
+    if limit > 0:
+        indices = np.flatnonzero(contrast < limit)
+        if indices.size:
+            centers = np.asarray(cells, np.float64) + 0.5
+            points = cv2.perspectiveTransform(centers[None, :, :], matrix)[0]
+            below = [
+                {
+                    "modules": [list(cells[i]), list(cells[i + 1])],
+                    "contrast": float(contrast[i]),
+                    "camera_points": points[i:i + 2].tolist(),
+                }
+                for i in indices
+            ]
+    return {
+        "minimum_contrast": float(contrast[weakest]),
+        "weakest_pair": [list(cells[weakest]), list(cells[weakest + 1])],
+        "pairs_below_limit": below,
+    }
+
+
 def _inspect_symbol(gray, code, p):
     quad = symbol_quad(code, "Data Matrix")
     grid = code.get("module_grid")
@@ -47,6 +72,7 @@ def _inspect_symbol(gray, code, p):
         "text": code["text"], "corners": quad.tolist(), "module_grid": grid,
         "edge_match_fraction": {}, "image_contrast": None, "estimated_pixels_per_module": None,
         "quiet_observed_fraction": None, "quiet_light_fraction": None, "reasons": [],
+        "clock_pair_contrast": {},
     }
     reasons = result["reasons"]
     if (
@@ -85,13 +111,30 @@ def _inspect_symbol(gray, code, p):
     threshold = (dark + light) / 2
     matches = (samples < threshold) == expected_dark
     fractions = result["edge_match_fraction"]
+    edge_samples = {}
     start = 0
     for name, (_, expected) in groups.items():
         end = start + len(expected)
         fractions[name] = float(matches[start:end].mean())
+        edge_samples[name] = samples[start:end]
         start = end
     if min(fractions.values()) < p["minimum_pattern_fraction"]:
         reasons.append("datamatrix_pattern")
+    limit = p["minimum_clock_pair_contrast"]
+    top = edge_samples["top_clock"]
+    right = edge_samples["right_clock"]
+    bottom = edge_samples["bottom_solid"]
+    clock = {
+        "top_clock": _clock_pair_contrast(top, groups["top_clock"][0], True, limit, matrix),
+        "right_clock": _clock_pair_contrast(
+            np.concatenate((top[-1:], right, bottom[-1:])),
+            [(cols - 1, y) for y in range(rows)], False, limit, matrix,
+        ),
+    }
+    result["clock_pair_contrast"] = clock
+    if any(edge["pairs_below_limit"] for edge in clock.values()):
+        reasons.append("datamatrix_clock_pair_contrast")
+
     margin = [
         *((column, row) for row in (-1, rows) for column in range(-1, cols + 1)),
         *((column, row) for column in (-1, cols) for row in range(rows)),
@@ -122,6 +165,7 @@ class DataMatrixPreflight(Block):
         "target_prefix": "",
         "polarity": "dark_on_light",
         "minimum_image_contrast": 0.4,
+        "minimum_clock_pair_contrast": 0.0,
         "minimum_pixels_per_module": 2.0,
         "minimum_pattern_fraction": 0.9,
         "minimum_quiet_light_fraction": 0.9,
@@ -130,6 +174,7 @@ class DataMatrixPreflight(Block):
     parameter_choices = {"polarity": ("dark_on_light", "light_on_dark")}
     parameter_ranges = {
         "minimum_image_contrast": NumericRange(0, 1),
+        "minimum_clock_pair_contrast": NumericRange(0, 1),
         "minimum_pixels_per_module": NumericRange(0.25, 64),
         "minimum_pattern_fraction": NumericRange(0, 1),
         "minimum_quiet_light_fraction": NumericRange(0, 1),
@@ -138,6 +183,8 @@ class DataMatrixPreflight(Block):
         "target_prefix": "Select decoded text with this case-sensitive prefix, if supplied.",
         "polarity": "Expected printed module polarity.",
         "minimum_image_contrast": "Minimum light-minus-dark edge cell median on the 0..1 scale.",
+        "minimum_clock_pair_contrast": "Minimum signed light-minus-dark contrast for each "
+        "neighboring pair on the alternating edges. Zero disables the limit.",
         "minimum_pixels_per_module": "Minimum estimated mean pitch on any of the four edges.",
         "minimum_pattern_fraction": "Minimum agreement with the fixed pattern on each outer edge.",
         "minimum_quiet_light_fraction": "Minimum light fraction in the visible one-module margin.",
@@ -148,19 +195,22 @@ class DataMatrixPreflight(Block):
         "codes": "Decoded Data Matrix records with oriented corners and [rows, columns].",
     }
     output_help = {
-        "report": "Per-code edge, contrast, pitch and margin measurements, plus reasons.",
+        "report": "Per-code edge, pooled and local contrast, pitch and margin measurements, "
+        "plus reasons.",
         "overlay": "Camera image with outline and any measured verdicts.",
     }
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.description = "Check the outer finder pattern, contrast, resolution and observed margin."
+        self.description = "Check the finder pattern, contrast, resolution and observed margin."
         self.documentation = (
             "<p>Send the same original camera image to this block and Read barcodes (ZXing). "
             "Wire the reader's codes here to supply the oriented corners and module grid.</p>"
             "<p>Keep one module of background inside the camera image on all four sides. "
             "Inspect the report for pattern agreement, contrast, pitch and separate failures "
-            "for clipped or dark margins. Route the report to Final ticket judgment.</p>"
+            "for clipped or dark margins. Use the optional clock-pair contrast limit to find "
+            "weak neighboring modules along either alternating edge. "
+            "Route the report to Final ticket judgment.</p>"
         )
 
     def validate_parameters(self, parameters=None):
@@ -188,25 +238,35 @@ class DataMatrixPreflight(Block):
             codes_failed.add("datamatrix_no_symbol")
         reasons = [{"code": code, "message": text} for code, text in _CAUSES.items()
                    if code in codes_failed]
-        objects = ()
+        objects = weak_pairs = ()
         if p["draw_overlay"] or self.generate_graphics:
             objects = tuple(
                 graphic_object("polyline", s["corners"], REJECTED if s["reasons"] else ACCEPTED,
                                closed=True)
                 for s in symbols
             )
+            weak_pairs = tuple(
+                graphic_object("polyline", pair["camera_points"], REJECTED, thickness=3)
+                for symbol in symbols for edge in symbol["clock_pair_contrast"].values()
+                for pair in edge["pairs_below_limit"]
+            )
         overlay = NO_VALUE
         if p["draw_overlay"]:
             overlay = overlay_image(image)
             transform = np.eye(3)
-            for obj in objects:
+            for obj in (*objects, *weak_pairs):
                 draw_object(overlay, obj, transform)
+        drawings = {}
+        if self.generate_graphics:
+            if objects:
+                drawings["Data Matrix preflight"] = GraphicDrawing(objects)
+            if weak_pairs:
+                drawings["Weak clock pairs"] = GraphicDrawing(weak_pairs)
         passing = sum(not symbol["reasons"] for symbol in symbols)
         return Result(
             {"report": {"model": "datamatrix_preflight_v1", "mode": "camera_image",
                         "symbols": symbols, "passed": not reasons}, "overlay": overlay},
-            drawings={"Data Matrix preflight": GraphicDrawing(objects)}
-            if self.generate_graphics and objects else {},
+            drawings=drawings,
             passed=not reasons,
             fail_reasons=reasons,
             score=passing / len(symbols) if symbols else 0.0,

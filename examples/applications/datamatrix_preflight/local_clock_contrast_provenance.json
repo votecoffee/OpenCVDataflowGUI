@@ -1,0 +1,54 @@
+{
+  "publisher": "Dynamsoft Corporation",
+  "dataset": "Skewed Data Matrix",
+  "license": "CC BY 4.0",
+  "publisher_license": "https://github.com/Dynamsoft/datasets-from-dynamsoft/blob/12ab5aa7cc0f9070242c5c9f707d1b54f618bc80/LICENSE",
+  "source": "assets/01_clear_photo.png",
+  "source_sha256": "5b53a6661a0ad1fadb88074f7800e708eab8c33f44a0504c6fd49dd274a59d4e",
+  "image": "assets/04_weak_clock_patch.png",
+  "image_sha256": "43d3ed8e2cc00c7aa63ca04e3cf37bad3cc656f3b594bcad499b92b371f6751c",
+  "module_grid": [
+    14,
+    14
+  ],
+  "symbol_corners": [
+    [
+      23,
+      194
+    ],
+    [
+      23,
+      23
+    ],
+    [
+      137,
+      37
+    ],
+    [
+      136,
+      202
+    ]
+  ],
+  "patch_module_coordinates": [
+    [
+      4,
+      -0.2
+    ],
+    [
+      8,
+      -0.2
+    ],
+    [
+      8,
+      1
+    ],
+    [
+      4,
+      1
+    ]
+  ],
+  "transform_inside_patch": {
+    "scale": 0.42,
+    "blend_toward_gray_level": 128
+  }
+}

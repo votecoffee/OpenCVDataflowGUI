@@ -81,6 +81,15 @@ cells are light. A clipped margin and a visible dark margin have separate
 failure codes. The polarity setting defines the expected background and
 symbol colors. Use `report` for the ticket verdict and `overlay` for review.
 
+**Minimum clock pair contrast** checks every adjacent light and dark
+pair along the oriented top and right alternating edges. It measures
+the signed difference between the expected light and dark modules on
+the 0–1 image scale. A reversed pair gives a negative value. The
+optional lower limit defaults to zero, which disables that judgment.
+The `clock_pair_contrast` report gives each edge's weakest pair in
+zero-based module coordinates and lists pairs below the limit. The
+overlay marks those pairs in camera coordinates.
+
 The [photographed preflight example](../examples/applications/datamatrix_preflight/README.md)
 shows three reads with the same payload and different preflight verdicts.
 These are camera-image diagnostics on the outer pattern and margin.

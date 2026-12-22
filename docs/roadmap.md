@@ -116,7 +116,9 @@ checks exact decoded text and quantities. Tiles recover one required
 label in the selected manifest and still miss 25 on the full sheet.
 The [Data Matrix preflight replay](../examples/applications/datamatrix_preflight/README.md)
 shows how the same photographed payload can decode after contrast loss or
-margin clipping and still fail the camera-image limits. Broader production
+margin clipping and still fail the camera-image limits. The
+[local contrast replay](../examples/applications/datamatrix_preflight/README.md#locate-a-weak-clock-pattern)
+flags four neighboring module pairs when the pooled contrast still passes. Broader production
 qualification still needs representative optics, motion and lighting.
 The [tracking label mismatch review](../examples/applications/label_text_verification/README.md#find-the-words-behind-a-mismatch) locates normalized text disagreement in two photographed label controls and keeps exact ticket judgments.
 The [PCB reference-patch replay](../examples/applications/pcb_color_inspection/README.md#correct-color-cast-with-separate-reference-patches)

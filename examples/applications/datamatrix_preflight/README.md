@@ -45,3 +45,30 @@ low-contrast and clipped-margin controls. [Pinned publisher dataset](https://git
 
 Run `build_example.py` in the app environment to regenerate the saved project
 and images from the pinned bundled photograph.
+
+
+## Locate a weak clock pattern
+
+Open [local_clock_contrast.json](local_clock_contrast.json) and choose
+**Run All**. The second image reduces contrast over four modules along
+the oriented top alternating edge. Both images still decode `case-165`,
+match all four outer patterns, and retain a full light margin.
+
+| Input | Pooled contrast | Weakest clock pair | Ticket verdict |
+| --- | ---: | ---: | --- |
+| Original photograph | 0.624 | 0.557 | Pass |
+| Local contrast edit | 0.616 | 0.227 | Fail, four pairs below 0.38 |
+
+The filmstrip draws short red segments between weak module centers.
+Open **Check pooled contrast and neighboring clock modules → Report**
+and expand **clock_pair_contrast** to see the weakest pair on each
+alternating edge and the measured contrast for each flagged pair.
+The coordinates in **modules** are zero-based `[column, row]` on the
+oriented symbol grid.
+
+Choose **Data Matrix clock contrast** from **Results → Validation image
+sets** to verify both outcomes. This saved replay enables the 0.38 limit.
+Existing projects use zero, which disables the local verdict.
+[Edit and source hashes](local_clock_contrast_provenance.json).
+Run `build_local_clock_contrast.py` in the app environment to rebuild it
+from the attributed crop.
