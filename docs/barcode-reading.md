@@ -62,6 +62,22 @@ validation under production lighting and optics remain separate work.
 See the [ZXing-C++ Python wrapper](https://github.com/zxing-cpp/zxing-cpp/tree/master/wrappers/python)
 and [OpenCV barcode tutorial](https://docs.opencv.org/5.0/tutorials/objdetect/barcode_detect_and_decode/barcode_detect_and_decode.html).
 
+## Verify printed text and OCR confidence
+
+Connect the decoded barcode and the independent OCR **Text** result to
+**Compare printed text with barcode**. Expose its **Words** input and
+connect **Words** from the same Tesseract read to require an inclusive
+**Minimum word confidence** on the 0–1 score scale. Zero leaves the
+confidence check disabled. Aim to retain the words you want reviewed
+with a lower recognizer-side **Minimum confidence**, which uses a
+0–100 setting.
+
+The report distinguishes matching text from the final acceptance
+decision. Missing or inconsistent word evidence leaves the confidence
+unavailable. Low-scoring words in an exact read are outlined in amber.
+Use the score cutoff with representative labels and recognition settings.
+[Photographed tracking-label replay](../examples/applications/label_text_verification/README.md#check-confidence-on-an-exact-read)
+
 ## Data Matrix camera-image preflight
 
 Connect the original 8-bit camera image to **Read barcodes (ZXing)** and

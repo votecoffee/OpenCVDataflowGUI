@@ -24,6 +24,7 @@ _MODES = ("literal", "ignore_ascii_whitespace", "ignore_ascii_whitespace_and_cas
 _REMOVE_SPACE = str.maketrans("", "", string.whitespace)
 _UPPER_ASCII = str.maketrans(string.ascii_lowercase, string.ascii_uppercase)
 _CROP_COLOR = (255, 170, 35)
+_LOW_CONFIDENCE = (235, 166, 35)
 
 
 def barcode_records(value):
@@ -214,8 +215,8 @@ def _comparison_spans(printed, encoded):
     return spans
 
 
-def _word_boxes(words, printed, mode, spans, text_payload, words_payload):
-    """Use word geometry only when it belongs to the inspected OCR read."""
+def _matching_words(words, printed, mode, text_payload, words_payload):
+    """Use word evidence only when it belongs to the inspected OCR read."""
     spatial = words_payload.get("spatial")
     if (
         not isinstance(words, dict) or words.get("model") != "tesseract_words_v1"
@@ -238,7 +239,27 @@ def _word_boxes(words, printed, mode, spans, text_payload, words_payload):
     if separator.join(texts) != printed:
         return None
 
-    image_width, image_height = spatial["image_size"]
+    return items, texts, separator
+
+
+def _word_bounds(word, words_payload):
+    bounds = word.get("bounds")
+    if (
+        not isinstance(bounds, (list, tuple)) or len(bounds) != 4
+        or any(type(v) is not int for v in bounds)
+    ):
+        return None
+    x, y, width, height = bounds
+    image_width, image_height = words_payload["spatial"]["image_size"]
+    if not (0 <= x < x + width <= image_width and 0 <= y < y + height <= image_height):
+        return None
+    return list(bounds)
+
+
+def _word_boxes(matched_words, spans, words_payload):
+    if matched_words is None:
+        return None
+    items, texts, separator = matched_words
     start = 0
     boxes = []
     for index, (word, token) in enumerate(zip(items, texts, strict=True)):
@@ -248,18 +269,40 @@ def _word_boxes(words, printed, mode, spans, text_payload, words_payload):
             for first, last in (span["printed_span"] for span in spans)
         )
         if token and overlaps:
-            bounds = word.get("bounds")
-            if (
-                not isinstance(bounds, (list, tuple)) or len(bounds) != 4
-                or any(type(v) is not int for v in bounds)
-            ):
+            bounds = _word_bounds(word, words_payload)
+            if bounds is None:
                 return None
-            x, y, width, height = bounds
-            if not (0 <= x < x + width <= image_width and 0 <= y < y + height <= image_height):
-                return None
-            boxes.append({"word_index": index, "text": word["text"], "bounds": list(bounds)})
+            boxes.append({"word_index": index, "text": word["text"], "bounds": bounds})
         start = stop + len(separator)
     return boxes
+
+
+def _word_confidence(matched_words, words_payload, minimum):
+    report = {"status": "unavailable", "limit": minimum, "lowest": None, "low_words": []}
+    if matched_words is None:
+        return report
+    items, tokens, _ = matched_words
+    observed = [
+        (i, word, word.get("confidence"))
+        for i, (word, token) in enumerate(zip(items, tokens, strict=True)) if token
+    ]
+    if not observed or any(
+        isinstance(score, bool) or not isinstance(score, Real) or not 0 <= score <= 1
+        for _, _, score in observed
+    ):
+        return report
+    low = [
+        {
+            "word_index": index, "text": word["text"], "confidence": float(score),
+            "bounds": _word_bounds(word, words_payload),
+        }
+        for index, word, score in observed if score < minimum
+    ]
+    report.update(
+        lowest=float(min(score for _, _, score in observed)),
+        status="below_minimum" if low else "passed", low_words=low,
+    )
+    return report
 
 
 class VerifyPrintedCodeText(Block):
@@ -273,21 +316,28 @@ class VerifyPrintedCodeText(Block):
         Port("words", "data", required=False, required_when_connected=True),
     )
     outputs = (Port("report", "data"), Port("matched", "boolean"))
-    defaults = {"normalization": "ignore_ascii_whitespace", "diagnose_differences": False}
+    defaults = {
+        "normalization": "ignore_ascii_whitespace",
+        "diagnose_differences": False,
+        "minimum_word_confidence": 0.0,
+    }
+    parameter_ranges = {"minimum_word_confidence": NumericRange(0, 1)}
     parameter_choices = {"normalization": _MODES}
     parameter_help = {
         "normalization": "Choose literal equality, remove ASCII whitespace, or also ignore "
         "the case of ASCII letters. Digits and punctuation retain their identities.",
         "diagnose_differences": "Report differing text spans and locate disagreeing OCR words.",
+        "minimum_word_confidence": "Require every compared word to meet this OCR score on [0,1]. "
+        "Zero disables the confidence check.",
     }
     input_help = {
         "text": "Recognized text for the printed field, in reading order.",
         "codes": "Exactly one decoded barcode record for the same ticket.",
-        "words": "Optional Tesseract words from the same recognition as Text, for review graphics.",
+        "words": "Tesseract words from the same Text recognition for graphics or confidence.",
     }
     output_help = {
         "report": "Raw text, normalization mode, compared values and pass/fail result.",
-        "matched": "Whether one decoded barcode and a nonempty OCR field agree.",
+        "matched": "Whether the text agrees and any enabled confidence check passes.",
     }
     payload_reference = "codes"
     preview_safe = parallel_safe = process_inputs_readonly = True
@@ -306,8 +356,8 @@ class VerifyPrintedCodeText(Block):
         text, codes = inputs["text"], barcode_records(inputs["codes"])
         text_payload, code_payload = (self.input_payloads[name] for name in ("text", "codes"))
         check_ticket(text_payload, code_payload)
+        words_payload = self.input_payloads.get("words", {})
         if "words" in inputs:
-            words_payload = self.input_payloads["words"]
             check_ticket(words_payload, text_payload)
             check_ticket(words_payload, code_payload)
         if not isinstance(text, str) or len(text) > _TEXT_LIMIT:
@@ -324,6 +374,29 @@ class VerifyPrintedCodeText(Block):
                     "code": "label_text_mismatch",
                     "message": "Printed text differs from the decoded barcode",
                 }
+        text_matches = reason is None
+        minimum = self.parameters["minimum_word_confidence"]
+        matched_words = None
+        if minimum > 0 and "words" in inputs and text_payload.get("spatial"):
+            matched_words = _matching_words(
+                inputs["words"], printed, mode, text_payload, words_payload,
+            )
+        confidence = None
+        if minimum > 0:
+            confidence = _word_confidence(
+                matched_words, words_payload, minimum,
+            )
+            if text_matches and confidence["status"] == "unavailable":
+                reason = {
+                    "code": "label_word_confidence_unavailable",
+                    "message": "The matching text has no verified word confidence",
+                }
+            elif text_matches and confidence["status"] == "below_minimum":
+                reason = {
+                    "code": "label_word_confidence_below_minimum",
+                    "message": f"Lowest OCR word confidence {confidence['lowest']:.3f} "
+                               f"is below {minimum:g}",
+                }
         passed = reason is None
         report = {
             "model": "printed_code_comparison_v1",
@@ -335,10 +408,19 @@ class VerifyPrintedCodeText(Block):
             "matched": passed,
         }
         drawings = {}
+        if confidence is not None:
+            report.update(text_matches=text_matches, confidence=confidence)
+            if text_matches and self.generate_graphics:
+                boxes = tuple(
+                    graphic_box(*word["bounds"], _LOW_CONFIDENCE)
+                    for word in confidence["low_words"] if word["bounds"] is not None
+                )
+                if boxes:
+                    drawings["Low-confidence printed words"] = GraphicDrawing(boxes, source="words")
         if self.parameters["diagnose_differences"]:
             report["review"] = {"status": "not_available", "spans": [], "word_boxes": []}
             review = report["review"]
-            if passed:
+            if text_matches:
                 review["status"] = "match"
             elif reason["code"] == "label_text_mismatch":
                 if max(len(printed), len(encoded)) > _DIFFERENCE_LIMIT:
@@ -347,9 +429,11 @@ class VerifyPrintedCodeText(Block):
                     spans = _comparison_spans(printed, encoded)
                     review.update(status="mismatch", spans=spans)
                     if "words" in inputs:
-                        boxes = _word_boxes(
-                            inputs["words"], printed, mode, spans, text_payload, words_payload,
-                        )
+                        if matched_words is None:
+                            matched_words = _matching_words(
+                                inputs["words"], printed, mode, text_payload, words_payload,
+                            )
+                        boxes = _word_boxes(matched_words, spans, words_payload)
                         review["word_geometry_available"] = boxes is not None
                         if boxes is not None:
                             review["word_boxes"] = boxes

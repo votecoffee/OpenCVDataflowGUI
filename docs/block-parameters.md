@@ -13636,12 +13636,13 @@ Input `text` — Recognized text for the printed field, in reading order.
 
 Input `codes` — Exactly one decoded barcode record for the same ticket.
 
-Input `words` — Optional Tesseract words from the same recognition as Text, for review graphics.
+Input `words` — Tesseract words from the same Text recognition for graphics or confidence.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `normalization` | `"ignore_ascii_whitespace"` | `literal`, `ignore_ascii_whitespace`, `ignore_ascii_whitespace_and_case` Choose literal equality, remove ASCII whitespace, or also ignore the case of ASCII letters. Digits and punctuation retain their identities. |
 | `diagnose_differences` | `false` | Report differing text spans and locate disagreeing OCR words. |
+| `minimum_word_confidence` | `0.0` | Value must be a finite number between 0 and 1. Require every compared word to meet this OCR score on [0,1]. Zero disables the confidence check. |
 
 ## Verify decoded text (`inspect.verify_text`)
 

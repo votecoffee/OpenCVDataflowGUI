@@ -130,6 +130,8 @@ margin clipping and still fail the camera-image limits. The
 flags four neighboring module pairs when the pooled contrast still passes. Broader production
 qualification still needs representative optics, motion and lighting.
 The [tracking label mismatch review](../examples/applications/label_text_verification/README.md#find-the-words-behind-a-mismatch) locates normalized text disagreement in two photographed label controls and keeps exact ticket judgments.
+The [word confidence replay](../examples/applications/label_text_verification/README.md#check-confidence-on-an-exact-read)
+holds an exact read when a blurred word scores below the configured limit.
 The [PCB reference-patch replay](../examples/applications/pcb_color_inspection/README.md#correct-color-cast-with-separate-reference-patches)
 uses independent witnesses to correct a global color cast while retaining
 local material and glare failures. Separate controls qualify reference holds.

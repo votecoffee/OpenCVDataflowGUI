@@ -1,0 +1,22 @@
+{
+  "dataset": "Dynamsoft UPS Synthetic Shipping Label Dataset",
+  "license": "CC BY 4.0",
+  "attribution": "SOURCES.md",
+  "source": "assets/IMG_8745.jpg",
+  "source_sha256": "b3978a7bc56d42d4f24cde0261d8b9a359b2be62021cf5bbb8ffff32b0c9b8a6",
+  "control": "assets/blurred_print_confidence.png",
+  "control_sha256": "df92ff09bb7638f3e0b5121ee7829ae0422d947d48438a48800afe47ee09a3e6",
+  "blur_rectangle_xywh": [
+    489,
+    1047,
+    342,
+    32
+  ],
+  "gaussian_sigma_px": 1.8,
+  "output_crop_xywh": [
+    190,
+    470,
+    990,
+    690
+  ]
+}

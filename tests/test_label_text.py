@@ -215,3 +215,92 @@ def test_public_photographs_show_disagreeing_words_after_relocation_and_save_as(
         assert [row["state"] for row in graph.filmstrip.snapshot()] == [
             "pass", "pass", "pass", "fail", "fail",
         ]
+
+
+def test_word_confidence_distinguishes_an_exact_read_from_weak_evidence():
+    tool = builtin_registry().create("inspect.verify_printed_code", parameters={
+        "minimum_word_confidence": 0.85,
+        "diagnose_differences": True,
+    })
+    crop = {"spatial": frame([100, 40], "crop")}
+    inputs = {"text": ValuePacket("1Z 50", crop), "codes": [{"text": "1Z50"}]}
+    words = {
+        "model": "tesseract_words_v1",
+        "items": [
+            {"text": "1Z", "confidence": 0.97, "bounds": [3, 2, 15, 9]},
+            {"text": "50", "confidence": 0.85, "bounds": [27, 2, 19, 9]},
+        ],
+    }
+    result = tool.execute({**inputs, "words": ValuePacket(words, crop)})
+    assert result is not None and result.passed, tool.error
+    assert result.outputs["report"]["confidence"]["status"] == "passed"
+
+    words["items"][1]["confidence"] = 0.75
+    result = tool.execute({**inputs, "words": ValuePacket(words, crop)})
+    assert result is not None and not result.passed
+    report = result.outputs["report"]
+    assert report["text_matches"] and report["review"]["status"] == "match"
+    assert not report["matched"]
+    assert report["confidence"]["lowest"] == 0.75
+    assert report["confidence"]["low_words"] == [
+        {"word_index": 1, "text": "50", "confidence": 0.75, "bounds": [27, 2, 19, 9]},
+    ]
+    assert [reason["code"] for reason in result.fail_reasons] == [
+        "label_word_confidence_below_minimum",
+    ]
+    assert result.drawings["Low-confidence printed words"].source == "words"
+
+    for wrong_words, payload in (
+        (words, {"spatial": frame([100, 40], "other")}),
+        ({"model": words["model"], "items": words["items"][:1]}, crop),
+    ):
+        result = tool.execute({**inputs, "words": ValuePacket(wrong_words, payload)})
+        assert result is not None and not result.passed
+        assert [reason["code"] for reason in result.fail_reasons] == [
+            "label_word_confidence_unavailable",
+        ]
+        assert result.outputs["report"]["confidence"]["lowest"] is None
+        assert not result.drawings
+
+    result = tool.execute(inputs)
+    assert result.fail_reasons[0]["code"] == "label_word_confidence_unavailable"
+
+
+@pytest.mark.local_examples
+def test_photographed_equal_text_below_confidence_limit_is_highlighted_after_save_as(tmp_path):
+    pytest.importorskip("zxingcpp")
+    try:
+        _executable()
+    except ValidationError:
+        pytest.skip("Tesseract executable unavailable")
+    case = Path(__file__).resolve().parents[1] / "examples/applications/label_text_verification"
+    relocated = tmp_path / "relocated"
+    shutil.copytree(case, relocated)
+    saved = tmp_path / "confidence review.json"
+    with ProjectSession.open(relocated / "word_confidence.json") as session:
+        session.save(saved)
+
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        inner = graph.blocks["label_check"].graph
+        for name, passed in (("IMG_8745.jpg", True), ("blurred_print_confidence.png", False)):
+            graph.run()
+            compared = inner.blocks["compare"].last_result
+            assert compared is not None and compared.passed is passed
+            report = compared.outputs["report"]
+            assert report["text_matches"]
+            final = graph.blocks["judge"].last_result
+            assert final.final_judgment is passed
+            assert final.payloads["judgment"]["ticket"]["value"] == name
+            assert "skipped 0" in inner.blocks["overlay"].last_result.message
+        assert report["confidence"]["lowest"] == pytest.approx(0.774, abs=0.02)
+        assert [word["text"] for word in report["confidence"]["low_words"]] == ["50"]
+        assert "Low-confidence printed words" in compared.drawings
+        assert "label_word_confidence_below_minimum" in {
+            reason["code"] for reason in final.fail_reasons
+        }
+        assert [(row["filename"], row["state"]) for row in graph.filmstrip.snapshot()] == [
+            ("IMG_8745.jpg", "pass"), ("blurred_print_confidence.png", "fail"),
+        ]

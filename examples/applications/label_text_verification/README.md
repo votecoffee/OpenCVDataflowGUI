@@ -68,3 +68,36 @@ printed read. Such a span has no observed OCR pixels to box.
 
 Use the [runtime and data setup](#runtime-and-reuse) above.
 Run `build_mismatch_review.py` to regenerate the companion graph.
+
+
+## Check confidence on an exact read
+
+Open [word_confidence.json](word_confidence.json) and choose **Run All**.
+The graph uses the same exact tracking comparison and also requires an
+OCR word score of at least **0.85**.
+
+| Frame | Text comparison | Lowest OCR word score | Ticket |
+| --- | --- | ---: | --- |
+| Original `IMG_8745.jpg` | Exact match | 0.897 | Pass |
+| `blurred_print_confidence.png` | Exact match | 0.774 | Fail for low word confidence |
+| `IMG_9591.jpg` | `OO` versus `00` | 0.896 | Fail for a text mismatch |
+
+The filmstrip boxes the blurred word `50` in amber. Actual text
+disagreements use red boxes. Open the comparison's **Report** to see
+`text_matches` alongside the final result, and `confidence.low_words`
+for each low-scoring word and its box in the OCR crop. A low score
+keeps the original observed text in the report.
+
+Use **Minimum word confidence** in **Compare printed text with barcode**
+and wire **Words** from the same OCR read as **Text**. The floor is
+inclusive. Zero leaves the confidence check disabled. Keep the OCR
+block's own word filter low enough to retain the words you want
+reviewed. The saved floor illustrates a decision on this label set.
+The reported scores use Tesseract 5.5.1 and the bundled English data.
+
+Select **Tracking label word confidence** under **Results → Validation
+image sets** to verify all eight expected outcomes, including the already
+documented mismatch on `IMG_9591.jpg`. The blur control edits only the
+printed field of a [credited photograph](SOURCES.md). Use the
+[runtime instructions](#runtime-and-reuse) above and run
+`build_word_confidence.py` to regenerate the replay.

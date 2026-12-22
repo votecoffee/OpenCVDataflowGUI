@@ -19,3 +19,9 @@ The bundled `eng.traineddata` is copied from the
 which pins the unchanged `tessdata_fast` 4.1.0 file. The SHA-256 is
 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`.
 [Apache 2.0 license for the language data](assets/tessdata/LICENSE-APACHE-2.0.txt).
+
+The word-confidence control applies a Gaussian blur with sigma 1.8 to a
+rectangle enclosing the printed line on `IMG_8745.jpg`, then uses the
+same crop window as the other derivatives. The
+[edit record](word_confidence_provenance.json) pins the source, blur
+rectangle and derivative hash. The control retains CC BY 4.0.
