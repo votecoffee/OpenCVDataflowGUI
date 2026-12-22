@@ -118,7 +118,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | [Compare measured RGB-D surfaces with CAD](applications/tless_cad_surface/README.md) | Align two masked T-LESS views to the part frame. Compare CAD distances, geometric support, and depth-return coverage under pose offsets and simulated dropouts. |
 | [Contour defect inspection](applications/contour_defects/README.md) | Measure hull concavities on real VisA boards and use the generated notch variants to check pass/fail limits. |
 | [Contour profile tolerance](applications/contour_profile/README.md) | Compare two measured weld outlines in camera pixels, then check exact deviations on the aligned control. |
-| [Conveyor pick selection](applications/conveyor_pick/README.md) | Select one downstream part, review clearance and angle rejections, and replay six validation tickets. |
+| [Conveyor pick selection](applications/conveyor_pick/README.md) | Select one downstream part and review angle, obstacle, occlusion and missing-clearance evidence. |
 | [Conveyor tracking](applications/conveyor_tracking/README.md) | Find repeated parts in a synthetic moving sequence and track them using encoder displacement. |
 | [Depth-assisted bin picking](applications/depth_bin_pick/README.md) | Replay a real RGB-D tote and compare available contacts, an obstructed target and no target. |
 | [Curved-bead inspection](applications/curved_bead_inspection/README.md) | Measure bead widths and grouped defects in millimeters, with a six-image validation set. |

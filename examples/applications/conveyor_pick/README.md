@@ -93,3 +93,33 @@ composite. [Source and license](SOURCES.md).
 Run **Results → Validation image sets → Conveyor occlusion controls** to
 check all four saved outcomes. Use `build_occlusion_review.py --report` to
 rebuild the project and [ring-only and occlusion results](occlusion_evaluation.json).
+
+## Require observed clearance before ranking
+
+Open [ring_observation.json](ring_observation.json) and choose **Run All**.
+The selector requires at least 97% of each projected clearance ring to be
+observed. The purple patches simulate missing evidence. The blue patch
+represents a detected obstacle. Both conditions can disqualify a candidate
+and the report gives a separate reason for each.
+
+| Ticket | Downstream ring observation | Downstream occupied pixels | Selection |
+| --- | ---: | ---: | --- |
+| Clear baseline | 100% | 0 | Downstream |
+| Downstream ring partly unobserved | 94.1% | 0 | Upstream |
+| Both rings partly unobserved | 94.1% | 0 | No selection. Upstream is also below the limit at 90.1%. |
+| Visible blue obstacle | 100% | 104 | Upstream |
+
+Open **Rank picks with observed clearance → Candidates** for each ring's
+total pixels, observed pixels, observed fraction and rejection reasons.
+The filmstrip labels candidates with low observation. The **Conveyor clearance
+evidence controls** validation set checks all four ticket outcomes.
+
+Connect a same-grid, same-ticket monochrome uint8 **Observed** mask with
+nonzero pixels where the clearance measurement has evidence. Keep the
+**Occupancy** mask for detected obstacles. The fraction is measured outside
+the candidate footprint and inside its outer clearance polygon. A positive
+limit requires observation evidence, and a zero limit disables that judgment.
+The 97% setting illustrates the rule on the composited T-LESS replay.
+The colored edits are deliberate controls with known locations.
+[Source and license](SOURCES.md) · [Patch provenance](ring_observation_provenance.json).
+Run `build_ring_observation.py` in the app environment to regenerate the companion.

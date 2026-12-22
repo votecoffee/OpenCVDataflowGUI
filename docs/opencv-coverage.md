@@ -656,6 +656,13 @@ when their scores or angles make them ineligible for selection.
 The block returns one pose, eligible count, per-candidate rejection reasons
 and an optional overlay. Ranking uses the configured image-space downstream
 vector or the match score, with stable input order as the final tie breaker.
+
+Supply **Observed** with a same-ticket uint8 validity mask to measure how much
+of each clearance ring was observed. Nonzero pixels are observed. Set
+**Minimum observed ring fraction** to an inclusive lower bound or zero to
+disable the judgment. Missing evidence fails a candidate when the bound is
+positive. The **Occupancy** mask still counts obstacles independently.
+[Conveyor clearance evidence replay](../examples/applications/conveyor_pick/README.md#require-observed-clearance-before-ranking).
 The [conveyor pick example](../examples/applications/conveyor_pick/conveyor_pick.json) supplies a
 synthetic obstacle mask and runs with
 `opencv-dataflow-run examples/applications/conveyor_pick/conveyor_pick.json`. The check measures visible

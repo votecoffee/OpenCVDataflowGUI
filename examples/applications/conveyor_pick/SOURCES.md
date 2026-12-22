@@ -17,3 +17,9 @@ The footprint-occlusion controls retain the base `01_downstream.png`
 positions and angles. A 14×12-pixel blue patch is added at image coordinate
 (344, 288). The both-covered control adds the same patch at (119, 132).
 The files retain the data's CC BY 4.0 license.
+
+The ring observation controls keep the same photographed cutouts and belt.
+Magenta rectangles encode known unobserved pixels for this replay. The base
+image and generated edit coordinates are pinned in
+[ring observation provenance](ring_observation_provenance.json).
+Both derivatives retain CC BY 4.0.

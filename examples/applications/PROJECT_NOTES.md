@@ -45,6 +45,7 @@ graph inspects, measures or demonstrates and what result to review.
 | [Full Data Matrix manifest](datamatrix_manifest/full_sheet.json) | All 56 annotated payloads on the same photograph | Tiled reading leaves 25 missing and one unlisted code. |
 | [conveyor_pick/conveyor_pick.json](<conveyor_pick/conveyor_pick.json>) | 25 synthetic parts · Conveyor pick selection | The simulated obstacle mask demonstrates a clearance constraint. |
 | [Conveyor pick replay](<conveyor_pick/project.json>) | Shape matches and clearance on a composited belt | Six tickets test downstream priority, obstacle, angle, neighbors and no-pick behavior. |
+| [Conveyor clearance evidence](conveyor_pick/ring_observation.json) | Distinguish an unobserved ring from a visible obstacle | Four tickets show downstream selection, upstream fallback, and no selection when both rings lack evidence. |
 | [conveyor_tracking/project.json](<conveyor_tracking/project.json>) | Conveyor demo frames · Conveyor tracking | Inspect the tracks and projected positions after several frames. |
 | [Recorded conveyor encoder](<conveyor_tracking/recorded_encoder/project.json>) | Exposure-time interpolation and conveyor track continuity | Run All to see rollover, a missed detection, a withheld frame on a feedback gap, and an offscreen part prediction. |
 | [Project conveyor tracks](<conveyor_tracking/recorded_encoder/conveyor_projection_replay.json>) | Independent encoder lookup against stored camera tracks | Compare the camera-gap update, offscreen projection, and removal at the last-detection travel limit. |

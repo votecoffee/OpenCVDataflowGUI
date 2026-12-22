@@ -7,7 +7,7 @@ its source/license and any setup requirements.
 | Application | Data and project |
 | --- | --- |
 | Tray orientation and clearance | [T-LESS housings in a controlled tray](tray_orientation/README.md) with orientation, near-rim and overhang controls. Compare [taught seating positions](tray_orientation/README.md#verify-where-the-part-sits-in-its-pocket) and [fiducial registration](tray_orientation/README.md#register-a-moved-tray). |
-| Conveyor pick selection | [T-LESS housings on a composited conveyor](conveyor_pick/README.md), including [separate footprint and ring checks](conveyor_pick/README.md#reject-an-obstruction-over-a-matched-part). |
+| Conveyor pick selection | [T-LESS housings on a composited conveyor](conveyor_pick/README.md), with [footprint occlusion](conveyor_pick/README.md#reject-an-obstruction-over-a-matched-part) and [observed clearance](conveyor_pick/README.md#require-observed-clearance-before-ranking). |
 | Depth-assisted bin picking | [Real WISDOM RGB-D tote](depth_bin_pick/README.md). |
 | Separate a real tote floor from parts | [WISDOM support-plane review](wisdom_support_plane/README.md) with held-out floor measurements, publisher annotations and a support-qualification hold. |
 | Fixed-camera health | [ARMBench tote photographs](camera_health/README.md) with separate lighting, focus and position checks, including [focus near masked obstructions](camera_health/README.md#keep-occluded-boundaries-out-of-focus-measurements) and [lighting clipping](camera_health/README.md#check-for-clipping-with-a-stable-mean). |

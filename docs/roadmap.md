@@ -4949,6 +4949,10 @@ when it approaches or crosses the rim.
 The [conveyor occlusion controls](../examples/applications/conveyor_pick/README.md#reject-an-obstruction-over-a-matched-part)
 check mask occupancy inside the pose-projected footprint separately from the
 clearance ring. They compare a clear pick, a covered match and a no-pick case.
+The [conveyor clearance evidence replay](../examples/applications/conveyor_pick/README.md#require-observed-clearance-before-ranking)
+adds a minimum observed fraction before ranking. The downstream candidate
+has zero marked obstacles and still fails when its observed ring falls
+below 97%. A separate case with a fully observed obstacle rejects for occupancy.
 The [conveyor pick package](../examples/applications/conveyor_pick/README.md)
 ships a reusable image-plane ToolBlock with trained matches, configurable
 clearance and angle limits, an optional obstacle mask, and selectable score or

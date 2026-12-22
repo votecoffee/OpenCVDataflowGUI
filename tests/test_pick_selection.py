@@ -1,5 +1,6 @@
 """Exercise ranking, clearance and diagnostics of image-plane pick candidates."""
 
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -170,6 +171,91 @@ def test_pick_occlusion_rejects_stale_masks_and_missing_required_evidence():
     ):
         blocked = block.execute({**inputs, "occlusion": ValuePacket(image, payload)})
         assert blocked is None and expected in block.error
+
+
+def test_ring_evidence_is_independent_of_occupancy_and_footprint():
+    image = np.zeros((96, 128), np.uint8)
+    observed = np.full_like(image, 255)
+    observed[68, [89, 95]] = 0
+    block = builtin_registry().create("inspect.select_pick", parameters={
+        "footprint": [-5, -5, 10, 10], "clearance": 4, "minimum_observed_ring_fraction": 1,
+    })
+    inputs = {"image": image, "matches": [match(25, 35), match(89, 68)], "occupancy": image}
+    result = block.execute({**inputs, "observed": observed})
+    assert result is not None and result.passed, block.error
+    assert result.outputs["pose"]["origin"] == [25, 35]
+    downstream = result.outputs["candidates"][1]
+    assert downstream["occupied_pixels"] == 0
+    assert downstream["ring_pixels"] == 240 and downstream["observed_ring_pixels"] == 239
+    assert downstream["reasons"] == ["clearance_observation_below_minimum"]
+
+    block.parameters["minimum_observed_ring_fraction"] = 239 / 240
+    inclusive = block.execute({**inputs, "observed": observed})
+    assert inclusive.outputs["pose"]["origin"] == [89, 68]
+
+    missing = block.execute(inputs)
+    assert not missing.passed and missing.outputs["pose"] is NO_VALUE
+    assert {r["code"] for r in missing.fail_reasons} == {
+        "no_pick_candidate", "clearance_observation_unavailable",
+    }
+
+    block.parameters["clearance"] = 0
+    empty_ring = block.execute({**inputs, "observed": observed})
+    assert not empty_ring.passed
+    assert empty_ring.outputs["candidates"][1]["ring_pixels"] == 0
+
+
+def test_observation_mask_checks_capture_ticket():
+    image = np.zeros((96, 128), np.uint8)
+    clock = TicketClock()
+    spatial = frame([128, 96], "pick")
+    source = ValuePacket(image, {"spatial": spatial, "ticket": clock.issue("view")})
+    stale = ValuePacket(image, {"spatial": spatial, "ticket": clock.issue("view")})
+    block = builtin_registry().create("inspect.select_pick")
+    assert block.execute({"image": source, "matches": [match(25, 35)], "observed": stale}) is None
+    assert "Observed mask needs the current pick ticket" in block.error
+
+
+@pytest.mark.local_examples
+def test_conveyor_ring_evidence_replays_after_relocation_and_save_as(tmp_path):
+    root = Path(__file__).resolve().parents[1] / "examples/applications/conveyor_pick"
+    copied = tmp_path / "conveyor"
+    shutil.copytree(root, copied)
+    saved = tmp_path / "conveyor ring review.json"
+    with ProjectSession.open(copied / "ring_observation.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        controls = (
+            ([363, 286], []),
+            ([138, 130], ["clearance_observation_below_minimum"]),
+            (None, ["clearance_observation_below_minimum"]),
+            ([138, 130], ["occupancy_in_clearance"]),
+        )
+        for index, (origin, reasons) in enumerate(controls):
+            graph.run()
+            pick = graph.blocks["conveyor_pick"].last_result
+            pose = pick.outputs["pose"]
+            assert (None if pose is NO_VALUE else pose["origin"]) == origin
+            candidates = pick.outputs["candidates"]
+            assert len(candidates) == 2
+            downstream = max(candidates, key=lambda row: row["downstream_position"])
+            assert downstream["reasons"] == reasons
+            if index in (1, 2):
+                assert downstream["occupied_pixels"] == 0
+                assert downstream["observed_ring_fraction"] < 0.97
+            else:
+                assert downstream["observed_ring_fraction"] == 1
+            final = graph.blocks["judge"].last_result
+            assert final.passed is (origin is not None)
+            if origin is None:
+                codes = {r["code"] for r in final.fail_reasons}
+                assert "clearance_observation_below_minimum" in codes
+        strip = graph.filmstrip.snapshot()
+        assert [row["state"] for row in strip] == ["pass", "pass", "fail", "pass"]
+        assert all(row["thumbnail"] for row in strip)
 
 
 @pytest.mark.local_examples

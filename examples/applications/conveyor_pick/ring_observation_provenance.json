@@ -1,0 +1,38 @@
+{
+  "source_sha256": "942fb0a8e76a53028154390c361363407b1e702343460e676047ceee84a139f8",
+  "marker_bgr": [
+    220,
+    40,
+    220
+  ],
+  "controls": {
+    "09_downstream_unobserved.png": {
+      "unknown_rectangles_xywh_px": [
+        [
+          406,
+          267,
+          12,
+          40
+        ]
+      ],
+      "sha256": "84c321a7ac50eec9edcb9dac69e446e2c8dc8833ec06133c8c4afa9ec4f56646"
+    },
+    "10_both_unobserved.png": {
+      "unknown_rectangles_xywh_px": [
+        [
+          406,
+          267,
+          12,
+          40
+        ],
+        [
+          176,
+          111,
+          12,
+          40
+        ]
+      ],
+      "sha256": "82615c0a26742882a4f40cc2bdad26a46b7450a9d6fe97184b001d8ba17b4d2e"
+    }
+  }
+}
