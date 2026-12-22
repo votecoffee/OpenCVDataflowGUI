@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Check for a dark opening with an in-range rim",
+    "purpose": "Search from the board-relative datum in 48 directions. Compare with the area-only check. A dark patch can still fill that check's region while its rim is too far out."
+  },
+  "validation_sets": [
+    {
+      "id": "pcb_radial_opening",
+      "name": "PCB radial opening controls",
+      "source": "source",
+      "judgment": "verdict",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "pcb2-0000",
+          "path": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0000.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "pcb2-0621",
+          "path": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0621.jpg",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "covered-hole",
+          "path": "assets/covered-hole.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "radial_edge_insufficient_transitions"
+        },
+        {
+          "id": "oversized_dark_patch",
+          "path": "assets/oversized-dark-patch.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "radial_edge_radius_out_of_range"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "VisA PCB2 \u2022 registration and inspection",
+      "description": "VisA PCB2, Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer (ECCV 2022, CC BY 4.0). https://registry.opendata.aws/visa/. Two prepared normal photographs and one digitally covered-hole control. The matcher excludes the tested hole. A 15 px dark disc simulates material extending well past the nominal opening.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Replay the two boards and shape controls",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0000.jpg",
+          "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0621.jpg",
+          "assets/covered-hole.png",
+          "assets/oversized-dark-patch.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        80
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "board",
+      "type": "pattern.ogpm_recipe",
+      "name": "Register the surrounding PCB",
+      "parameters": {
+        "recipe_path": "assets/hole-reference.npz",
+        "recipe_sha256": "0ada883e198e109bac1f25cc361c362d8dca52e7624deddcabdde4a1719903cf",
+        "review_rejections": true,
+        "render_overlay": true,
+        "match_workers": 1
+      },
+      "position": [
+        325,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "pose",
+        "matches",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "following",
+      "type": "region.pose",
+      "name": "Follow the hole in board coordinates",
+      "parameters": {
+        "shape": "circle",
+        "rectangle": [
+          -20,
+          -20,
+          40,
+          40
+        ],
+        "center": [
+          0,
+          0
+        ],
+        "radius": 7,
+        "vertices": [
+          [
+            -20,
+            -20
+          ],
+          [
+            20,
+            -20
+          ],
+          [
+            0,
+            20
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        665,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "pose"
+      ],
+      "exposed_outputs": [
+        "region",
+        "overlay",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "mask",
+      "type": "cv.threshold",
+      "name": "Select pixels at or below 115",
+      "parameters": {
+        "value": 115,
+        "invert": true,
+        "max_value": 255.0,
+        "mode": "binary"
+      },
+      "position": [
+        325,
+        290
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "check",
+      "type": "inspect.blobs",
+      "name": "Compare the area-only check",
+      "parameters": {
+        "connectivity": 8,
+        "min_area": 100,
+        "max_area": 0,
+        "expected_count": 1,
+        "algorithm": "default",
+        "region_mode": "clip",
+        "check_count": true
+      },
+      "position": [
+        1000,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "region"
+      ],
+      "exposed_outputs": [
+        "count",
+        "collection",
+        "overlay",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "verdict",
+      "type": "inspect.final_judgment",
+      "name": "Record the radial inspection judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1370,
+        95
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "render",
+      "type": "cv.overlay_result_graphics",
+      "name": "Draw the taught radius band and observed rims",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1370,
+        345
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the tracked inspection in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1720,
+        345
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "radial",
+      "type": "inspect.radial_edges",
+      "name": "Measure the opening rim along 48 spokes",
+      "parameters": {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "search_inner_radius": 4.0,
+        "search_outer_radius": 18.0,
+        "minimum_radius": 5.0,
+        "maximum_radius": 12.0,
+        "spokes": 48,
+        "radial_samples": 57,
+        "transition_width": 1.0,
+        "minimum_transition": 25.0,
+        "polarity": "dark_inside",
+        "edge_selection": "first",
+        "minimum_observed_fraction": 0.95,
+        "minimum_pass_fraction": 0.8
+      },
+      "position": [
+        1025,
+        110
+      ],
+      "exposed_inputs": [
+        "image",
+        "pose"
+      ],
+      "exposed_outputs": [
+        "report",
+        "median_radius",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "board",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "following",
+      "input": "image"
+    },
+    {
+      "source": "board",
+      "output": "pose",
+      "target": "following",
+      "input": "pose"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "mask",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "check",
+      "input": "image"
+    },
+    {
+      "source": "following",
+      "output": "region",
+      "target": "check",
+      "input": "region"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "render",
+      "input": "image"
+    },
+    {
+      "source": "following",
+      "output": "result_graphics",
+      "target": "render",
+      "input": "graphics_1"
+    },
+    {
+      "source": "render",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "radial",
+      "input": "image"
+    },
+    {
+      "source": "board",
+      "output": "pose",
+      "target": "radial",
+      "input": "pose"
+    },
+    {
+      "source": "radial",
+      "output": "report",
+      "target": "verdict",
+      "input": "value"
+    },
+    {
+      "source": "radial",
+      "output": "result_graphics",
+      "target": "render",
+      "input": "graphics_2"
+    }
+  ]
+}

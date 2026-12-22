@@ -36,3 +36,39 @@ region fixture](synthetic_region.json) retains the editable geometric
 reference, offset, circle, local mask and histogram.
 
 [Source credit and preparation](SOURCES.md)
+
+## Check the opening rim
+
+Open [radial_opening.json](radial_opening.json) and choose **Run All**.
+The matcher transfers the taught center to the board. **Inspect radial
+edges** searches from that center along 48 spokes. The first outward
+brightness increase of at least 25 gray levels across a 1 px sample
+span is the measured edge on each spoke. At least 80% of the spokes
+must place the edge between 5 and 12 pose pixels from the taught center.
+
+| Input | Dark-area check | Radial result |
+| --- | --- | --- |
+| VisA 0000 | Pass | Pass, 40 of 48 spokes in range |
+| VisA 0621 | Pass | Pass, 47 of 48 spokes in range |
+| Covered opening | Fail | Fail, 12 transitions detected and zero in range |
+| Oversized dark patch | Pass | Fail, 48 transitions detected and zero in range. Median detected radius is 14.50 px. |
+
+The filmstrip marks accepted edge hits in green and out-of-range hits
+in red. The radius guides follow the pose. **Report** lists the status
+of every spoke, including missing and unobserved samples. Run
+**Results → Validation image sets → PCB radial opening controls**
+to verify the four ticket outcomes.
+
+Use **First** for the first qualifying edge encountered outward, or
+**Strongest** when nearby weaker transitions should be ignored. The
+search interval and the allowed radius band are separate settings.
+The reported edge coordinate is the midpoint of the two compared
+samples. A connected mask or region must cover the complete sampled
+spoke for it to count as observed.
+
+The oversized control adds a 15 px dark disc to the second photograph.
+The replay measures apparent image geometry in pose pixels. Physical
+hole dimensions and station tolerances require camera calibration.
+[Source and edit provenance](radial_opening_provenance.json).
+Run `python examples/applications/pose_inspection/build_radial_opening.py`
+to rebuild from the bundled source photos and match recipe.

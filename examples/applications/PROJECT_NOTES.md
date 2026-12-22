@@ -31,6 +31,7 @@ graph inspects, measures or demonstrates and what result to review.
 | [T-LESS low-support pose offset](<tless_cad_surface/low_support.json>) | Scan support after a controlled 30 mm alignment error | Most points lack a usable reference match within the search distance. |
 | [PCB material color inspection](<pcb_color_inspection/project.json>) | Multi-zone Lab, usable coverage, and annotated ticket results | Replay two VisA PCB photographs and isolated wrong-color and glare controls. |
 | [Printed tracking-number verification](<label_text_verification/project.json>) | OCR, Code 128 and exact text comparison | Replay unchanged labels and mismatched, missing-print and missing-code controls. |
+| [Radial PCB opening check](pose_inspection/radial_opening.json) | Pose-relative rim radii | The oversized dark patch passes the area check and fails the radial radius limits. |
 | [Tracking label mismatch review](label_text_verification/mismatch_review.json) | Exact character disagreements on the photographed label | Locate the `OO` versus `00` span and the edited last digit on their OCR word boxes. |
 | [Code 128 quality preflight](<code128_preflight/project.json>) | Decoder and image-quality checks | Replay five shipping-label controls and verify that readable codes can fail the configured limits. |
 | [Selected Data Matrix manifest](datamatrix_manifest/project.json) | Three required payloads on a real photograph | Whole-frame decoding misses one. Tiled reading matches all three. |

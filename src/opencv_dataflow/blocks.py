@@ -700,6 +700,7 @@ def builtin_registry():
         ValidatePlanarCalibration,
     )
     from .calipers import BeadCalipers
+    from .radial_edges import InspectRadialEdges
     from .camera_health import CameraHealth
     from .camera_pair_registration import RegisterCameraPair
     from .camera_projector import CAMERA_PROJECTOR_BLOCKS
@@ -1563,6 +1564,7 @@ def builtin_registry():
         FindTemplateInstances,
         SelectPickCandidate,
         BeadCalipers,
+        InspectRadialEdges,
         MaskClearance,
         ResampleMask,
         InspectStripWidth,

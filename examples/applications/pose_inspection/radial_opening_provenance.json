@@ -1,0 +1,19 @@
+{
+  "source": "../../Simple Plugins/pattern_matching/visa_pcb2/assets/pcb2-0621.jpg",
+  "source_sha256": "b9bf6245b8408151d2053a6cb4d51e788eefd0ee9e0f52265e2fbb91196b2067",
+  "license": "CC BY 4.0",
+  "image": "assets/oversized-dark-patch.png",
+  "sha256": "44dd5a98a6800a45901e8e08c7ed3a7d6eff3825f8422850800b579f2fd486e9",
+  "filled_circle": {
+    "center_xy": [
+      89,
+      172
+    ],
+    "radius_px": 15,
+    "bgr": [
+      16,
+      16,
+      16
+    ]
+  }
+}

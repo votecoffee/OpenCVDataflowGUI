@@ -662,6 +662,12 @@ toward the gap. The [caliper example](../examples/applications/bead_calipers/bea
 a 126-pixel synthetic strip and runs with
 `opencv-dataflow-run examples/applications/bead_calipers/bead_calipers.json`.
 
+**Inspect radial edges** samples outward from an image-space center or a
+taught pose. It selects the first or strongest dark-to-bright or
+bright-to-dark transition in a radial search interval. A separate radius
+band judges the selected edge. A validity mask can withhold spokes with
+incomplete evidence. [Photographed PCB opening replay](../examples/applications/pose_inspection/README.md#check-the-opening-rim)
+
 **Mask clearance at reference** samples an exact Euclidean distance transform
 at registered reference pixels. It reports missing foreground separately from
 covered samples outside clearance limits. The distance is from pixel center to

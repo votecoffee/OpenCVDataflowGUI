@@ -12735,6 +12735,34 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
 | `max_passes` | `4` | Value must be a whole number between 1 and 32. Recompute branches after each pass. Stops early when no spurs qualify. |
 | `connectivity` | `"8"` | `4`, `8` Eight includes diagonals that have no equivalent cardinal path. |
 
+## Inspect radial edges (`inspect.radial_edges`)
+
+Inspection / Measurements
+
+Inputs: `image` (image), `pose` (data, optional), `mask` (image, optional), `region` (data, optional).
+
+Input `pose` — Optional taught-to-image pose. The center and radii follow this local grid.
+
+Input `mask` — Optional validity mask. Every sample in a spoke must use selected pixels.
+
+Input `region` — Optional validity region, intersected with the mask.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `center` | `[0.0, 0.0]` | Expected [x,y] in image pixels or local pose pixels. |
+| `search_inner_radius` | `4.0` | Value must be a finite number between 0 and 100000. Where the outward search begins, in local pixels. |
+| `search_outer_radius` | `18.0` | Value must be a finite number between 0 and 100000. Where the outward search ends, in local pixels. |
+| `minimum_radius` | `5.0` | Value must be a finite number between 0 and 100000. Smallest accepted edge radius in local pixels, inclusive. |
+| `maximum_radius` | `12.0` | Value must be a finite number between 0 and 100000. Largest accepted edge radius in local pixels, inclusive. |
+| `spokes` | `48` | Value must be a whole number between 4 and 360. Number of uniformly spaced angular searches. |
+| `radial_samples` | `57` | Value must be a whole number between 3 and 1024. Number of bilinear samples per spoke, including both endpoints. |
+| `transition_width` | `1.0` | Value must be a finite number between 1e-06 and 100000. Distance between compared brightness samples, snapped to the sample step. |
+| `minimum_transition` | `25.0` | Value must be a finite number at least 0. Minimum signed brightness difference in grayscale units. |
+| `polarity` | `"dark_inside"` | `dark_inside`, `bright_inside` |
+| `edge_selection` | `"first"` | `first`, `strongest` Choose the first qualifying outward transition or the strongest one. |
+| `minimum_observed_fraction` | `0.95` | Value must be a finite number between 0 and 1. Minimum fraction of fully visible, selected spokes. |
+| `minimum_pass_fraction` | `0.8` | Value must be a finite number between 0 and 1. Minimum fraction of planned spokes with an in-range transition. |
+
 ## Radon angular projection (`inspect.radon_projection`)
 
 Inspection / Measurements
