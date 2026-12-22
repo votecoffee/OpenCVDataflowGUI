@@ -106,6 +106,9 @@ The [Data Matrix preflight replay](../examples/applications/datamatrix_preflight
 shows how the same photographed payload can decode after contrast loss or
 margin clipping and still fail the camera-image limits. Broader production
 qualification still needs representative optics, motion and lighting.
+The [PCB reference-patch replay](../examples/applications/pcb_color_inspection/README.md#correct-color-cast-with-separate-reference-patches)
+uses independent witnesses to correct a global color cast while retaining
+local material and glare failures. Separate controls qualify reference holds.
 The [weld contour registration replay](../examples/applications/contour_profile/README.md#separate-a-camera-shift-from-a-contour-error)
 uses real plate texture to correct a controlled shift, then repeats the
 same tolerance check on the aligned publisher outline.

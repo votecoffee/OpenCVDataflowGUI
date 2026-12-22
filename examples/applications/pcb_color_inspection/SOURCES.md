@@ -22,3 +22,11 @@ surroundings while retaining some source texture. `glare_lower_mask.png`
 replaces the left half of the lower zone with white pixels to exercise the
 lightness and coverage limits. Both derivatives retain CC BY 4.0.
 Rectangles, tolerances and expected outcomes are authored for this example.
+
+The reference-patch replays use the same VisA photographs and existing
+controls. They apply a uniform linear-light multiplier of 0.62, 0.90 and
+0.95 in BGR order, retain clipped glare in the lower material zone, and
+provide two separate witnessed faults. One replaces the upper-right
+reference patch with white. The other attenuates that patch by 0.67 in
+linear light. No reference rectangle overlaps an inspected material zone.
+[Derivative and source hashes](reference_patch_evaluation.json).

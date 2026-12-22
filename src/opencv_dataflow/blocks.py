@@ -743,6 +743,7 @@ def builtin_registry():
     from .color_profile_files import LoadColorCorrection, SaveColorCorrection
     from .color_measurement import COLOR_MEASUREMENT_BLOCKS
     from .color_zones import VerifyColorZones
+    from .reference_patch_balance import ReferencePatchColorBalance
     from .color_tracking import ColorDistributionTracker
     from .confidence_calibration import CONFIDENCE_BLOCKS
     from .connection_health import CONNECTION_HEALTH_BLOCKS
@@ -1297,6 +1298,7 @@ def builtin_registry():
         LearnedWhiteBalance,
         *COLOR_CALIBRATION_BLOCKS,
         VerifyColorCorrection,
+        ReferencePatchColorBalance,
         LoadColorCorrection,
         SaveColorCorrection,
         PixelToPhysical,

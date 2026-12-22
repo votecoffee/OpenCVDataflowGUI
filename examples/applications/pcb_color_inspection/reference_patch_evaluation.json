@@ -1,0 +1,194 @@
+{
+  "cast_linear_bgr": [
+    0.62,
+    0.9,
+    0.95
+  ],
+  "images": [
+    {
+      "file": "anchor_assets/cast_board.png",
+      "sha256": "5ad38f50851c0d67c822db8b06e566ee64bb8da31d6df4961904d130ef8c86d3",
+      "source": "assets/visa-pcb2-0621.png",
+      "source_sha256": "13daf00298a1da4792230c28f011b37f5203d775837fab75afde514d07e5f248"
+    },
+    {
+      "file": "anchor_assets/cast_wrong_material.png",
+      "sha256": "92728d8411619c7116192e44673a71b71a8260f339e24d354afb7f964da48c8e",
+      "source": "assets/wrong_solder_mask.png",
+      "source_sha256": "b8f964bdc18d22702dbe0a16df55cf49b7c5119de596f77fab8b758ccb276042"
+    },
+    {
+      "file": "anchor_assets/cast_glare.png",
+      "sha256": "dc1266e56a2c4506ec66dca9d5102943ce95756d62e62c6e377ec6e4e99a93ed",
+      "source": "assets/glare_lower_mask.png",
+      "source_sha256": "3960411d2f18eb5fbe1dfb7a2ada23ff30d328120932050b33ad12bde01844f6"
+    },
+    {
+      "file": "anchor_assets/anchor_clipped.png",
+      "sha256": "e9ee6a2d3a724da08af5db9beb7a136564706b6b3088b7ca25581cf12af4e437",
+      "source": "assets/visa-pcb2-0621.png",
+      "source_sha256": "13daf00298a1da4792230c28f011b37f5203d775837fab75afde514d07e5f248"
+    },
+    {
+      "file": "anchor_assets/anchor_shadow.png",
+      "sha256": "0ab85f3390056bebe79923e79d3a284732a79001931ced5442a050cb425563b3",
+      "source": "assets/visa-pcb2-0621.png",
+      "source_sha256": "13daf00298a1da4792230c28f011b37f5203d775837fab75afde514d07e5f248"
+    }
+  ],
+  "readings": [
+    {
+      "case": "cast_board",
+      "raw_passed": false,
+      "corrected_passed": true,
+      "raw_zones": [
+        {
+          "zone": "Right solder mask",
+          "delta_e00": 11.31519860965079,
+          "usable_fraction": 1.0
+        },
+        {
+          "zone": "Center package",
+          "delta_e00": 8.499684904550774,
+          "usable_fraction": 1.0
+        },
+        {
+          "zone": "Lower solder mask",
+          "delta_e00": 11.29556668174406,
+          "usable_fraction": 1.0
+        }
+      ],
+      "corrected_zones": [
+        {
+          "zone": "Right solder mask",
+          "delta_e00": 4.549682300226287,
+          "usable_fraction": 0.9846153846153847
+        },
+        {
+          "zone": "Center package",
+          "delta_e00": 6.837461467884457,
+          "usable_fraction": 1.0
+        },
+        {
+          "zone": "Lower solder mask",
+          "delta_e00": 2.3176415125611243,
+          "usable_fraction": 0.9655870445344129
+        }
+      ],
+      "gain_rgb": [
+        1.1309720399795844,
+        1.1825967331510943,
+        1.6775534770677851
+      ],
+      "reasons": []
+    },
+    {
+      "case": "cast_wrong_material",
+      "raw_passed": false,
+      "corrected_passed": false,
+      "raw_zones": [
+        {
+          "zone": "Right solder mask",
+          "delta_e00": 41.27812005279002,
+          "usable_fraction": 1.0
+        },
+        {
+          "zone": "Center package",
+          "delta_e00": 8.499684904550774,
+          "usable_fraction": 1.0
+        },
+        {
+          "zone": "Lower solder mask",
+          "delta_e00": 11.29556668174406,
+          "usable_fraction": 1.0
+        }
+      ],
+      "corrected_zones": [
+        {
+          "zone": "Right solder mask",
+          "delta_e00": 39.4830543815578,
+          "usable_fraction": 1.0
+        },
+        {
+          "zone": "Center package",
+          "delta_e00": 6.837461467884457,
+          "usable_fraction": 1.0
+        },
+        {
+          "zone": "Lower solder mask",
+          "delta_e00": 2.3176415125611243,
+          "usable_fraction": 0.9655870445344129
+        }
+      ],
+      "gain_rgb": [
+        1.1309720399795844,
+        1.1825967331510943,
+        1.6775534770677851
+      ],
+      "reasons": [
+        {
+          "code": "core.toolblock.failed",
+          "message": "2 tools \u00b7 1 fail"
+        },
+        {
+          "code": "color_zone_delta_e",
+          "message": "Right solder mask: Delta E 39.48 exceeds 7"
+        }
+      ]
+    },
+    {
+      "case": "cast_glare",
+      "raw_passed": false,
+      "corrected_passed": false,
+      "raw_zones": [
+        {
+          "zone": "Right solder mask",
+          "delta_e00": 11.31519860965079,
+          "usable_fraction": 1.0
+        },
+        {
+          "zone": "Center package",
+          "delta_e00": 8.499684904550774,
+          "usable_fraction": 1.0
+        },
+        {
+          "zone": "Lower solder mask",
+          "delta_e00": null,
+          "usable_fraction": 0.5
+        }
+      ],
+      "corrected_zones": [
+        {
+          "zone": "Right solder mask",
+          "delta_e00": 4.549682300226287,
+          "usable_fraction": 0.9846153846153847
+        },
+        {
+          "zone": "Center package",
+          "delta_e00": 6.837461467884457,
+          "usable_fraction": 1.0
+        },
+        {
+          "zone": "Lower solder mask",
+          "delta_e00": null,
+          "usable_fraction": 0.4817813765182186
+        }
+      ],
+      "gain_rgb": [
+        1.1309720399795844,
+        1.1825967331510943,
+        1.6775534770677851
+      ],
+      "reasons": [
+        {
+          "code": "core.toolblock.failed",
+          "message": "2 tools \u00b7 1 fail"
+        },
+        {
+          "code": "color_zone_insufficient_pixels",
+          "message": "Lower solder mask: only 238 of 494 pixels usable"
+        }
+      ]
+    }
+  ]
+}

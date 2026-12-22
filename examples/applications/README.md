@@ -24,7 +24,7 @@ its source/license and any setup requirements.
 | Verify an RGB-D archive | [Measured T-LESS frame and compressed PCD](rgbd_archive_review/README.md) with a missing-return control. |
 | Compare a measured scan with CAD | [T-LESS RGB-D and supplied poses](tless_cad_surface/README.md) with two independent views and controlled alignment failures. |
 | Align measured elevation to a map grid | [USGS 3DEP replay](raster_grid_reprojection/README.md) with full and restricted source coverage on the same UTM grid. |
-| PCB material color inspection | [VisA PCB zone checks](pcb_color_inspection/README.md) with separate color mismatch and coverage controls. |
+| PCB material color inspection | [VisA PCB zone checks](pcb_color_inspection/README.md) and [reference-patch color correction](pcb_color_inspection/README.md#correct-color-cast-with-separate-reference-patches). |
 | Printed tracking-number verification | [Dynamsoft labels](label_text_verification/README.md) with OCR-to-barcode comparison and three edited controls. |
 | Code 128 quality preflight | [Dynamsoft label photographs and controls](code128_preflight/README.md), with scanline contrast, sampling and quiet-zone measurements. |
 | Data Matrix quality preflight | [Photographed label and two controlled copies](datamatrix_preflight/README.md) for contrast and quiet-zone checks. |

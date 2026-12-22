@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Reference patch holds",
+    "purpose": "Review rejected illumination witnesses."
+  },
+  "validation_sets": [
+    {
+      "id": "reference_patch_holds",
+      "name": "Reference patch holds",
+      "source": "replay",
+      "judgment": "judge",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "anchor_clipped",
+          "path": "anchor_assets/anchor_clipped.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "color_anchor_coverage"
+        },
+        {
+          "id": "anchor_shadow",
+          "path": "anchor_assets/anchor_shadow.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "color_anchor_disagreement"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "replay",
+      "type": "input.file",
+      "name": "Replay real PCB photos with controlled changes",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "anchor_assets/anchor_clipped.png",
+          "anchor_assets/anchor_shadow.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        100
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "balance",
+      "type": "calibration.reference_patch_balance",
+      "name": "Check reference patches",
+      "parameters": {
+        "patches": [
+          {
+            "name": "Upper right witness",
+            "rectangle": [
+              371,
+              76,
+              18,
+              14
+            ],
+            "linear_rgb": [
+              0.046665086336880095,
+              0.04817182422688942,
+              0.042311410620809675
+            ]
+          },
+          {
+            "name": "Upper left witness",
+            "rectangle": [
+              173,
+              76,
+              18,
+              14
+            ],
+            "linear_rgb": [
+              0.03688945040110004,
+              0.0382043715953465,
+              0.03560131487502034
+            ]
+          },
+          {
+            "name": "Right center witness",
+            "rectangle": [
+              341,
+              154,
+              18,
+              14
+            ],
+            "linear_rgb": [
+              0.14412847085805777,
+              0.13984745308636173,
+              0.13286832155381798
+            ]
+          }
+        ],
+        "transfer": "srgb",
+        "minimum_sample": 0.02,
+        "maximum_sample": 0.98,
+        "minimum_pixels": 32,
+        "minimum_usable_fraction": 0.8,
+        "minimum_gain": 0.25,
+        "maximum_gain": 3.2,
+        "maximum_gain_disagreement": 0.12
+      },
+      "position": [
+        320,
+        100
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image",
+        "valid_mask",
+        "report",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Record the final ticket judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        965,
+        40
+      ],
+      "exposed_inputs": [
+        "value",
+        "passed",
+        "reasons"
+      ],
+      "exposed_outputs": [
+        "value",
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "output.filmstrip_image",
+      "name": "Show reference holds",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        965,
+        235
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "VisA PCB2 photographs",
+      "description": "VisA PCB2, Zou et al. (ECCV 2022), CC BY 4.0. All inputs derive from the separately captured PCB. The changes are documented beside the project.",
+      "parameters": {},
+      "position": [
+        0,
+        335
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Mark the reference patches",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        640,
+        235
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1",
+        "graphics_2"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "replay",
+      "output": "image",
+      "target": "balance",
+      "input": "image"
+    },
+    {
+      "source": "replay",
+      "output": "image",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "balance",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "overlay",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "balance",
+      "output": "report",
+      "target": "judge",
+      "input": "value"
+    }
+  ]
+}

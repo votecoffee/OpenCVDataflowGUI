@@ -34,3 +34,38 @@ identify the unchanged photographs and both edits.
 
 Run `build_example.py` in the application environment to rebuild the replay
 assets, saved project and portable ToolBlock from the repository's source photos.
+
+## Correct color cast with separate reference patches
+
+Open [reference_patch_balance.json](reference_patch_balance.json) and choose
+**Run All**. **Balance color from reference patches** estimates a linear RGB
+gain from three taught regions outside the inspected material zones. The
+corrected image and its validity mask then go to the original Lab zone
+recipe.
+
+| Case | Corrected result |
+| --- | --- |
+| Global cast on the photographed board | Pass. The right solder-mask difference falls from 11.32 to 4.55 ΔE00. |
+| Same cast with the wrong-color solder-mask edit | Fail. The right zone still measures 39.48 ΔE00. |
+| Same cast with clipped glare | Fail. The lower zone still has only 50% usable pixels. |
+
+Open [reference_patch_holds.json](reference_patch_holds.json) to review an
+overexposed witness and a locally shadowed witness. The first has too few
+usable reference pixels. The second estimates a gain that disagrees with
+the other patches. Each hold records its reason and withholds the corrected
+image.
+
+Use the block with a fixed camera and stable reference patches that are
+independent of the inspected material. Define each patch by its name,
+rectangle and known or taught `linear_rgb` triplet in `[R, G, B]` order.
+Read `observed_linear_rgb` in the **Report** on a nominal capture to teach
+the triplets. Choose **sRGB** for encoded photos or **Linear** for samples
+already normalized in linear light. Per-patch medians establish gain
+estimates, then each estimate must agree with the median per channel. Wire
+**Valid mask** with **Image** so the next block can exclude originally
+clipped pixels and corrected values outside the output gamut.
+
+These are controlled changes on real photographs from the existing
+[VisA data source](SOURCES.md). Use
+`build_reference_patch_balance.py --report` to rebuild both replays and
+[compare raw and corrected readings](reference_patch_evaluation.json).

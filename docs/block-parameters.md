@@ -3488,6 +3488,30 @@ Input `region` — Only sample valid pixels inside this source-grid region.
 | `registration` | `"same_frame"` | `same_frame`, `fixed_grid` Fixed grid uses a saved calibration on the same camera pixel grid. Same frame requires the calibration's frame metadata to match. |
 | `interpolation` | `"linear"` | `nearest`, `linear` |
 
+## Balance color from reference patches (`calibration.reference_patch_balance`)
+
+Calibration / Color
+
+Inputs: `image` (image), `mask` (image, optional), `region` (data, optional).
+
+Input `image` — RGB or BGR capture, optionally with straight alpha, on the taught pixel grid.
+
+Input `mask` — Optional fitting selection applied to the reference patches.
+
+Input `region` — Optional fitting region intersected with the patch rectangles.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `patches` | `[{"name": "Reference gray", "rectangle": [0, 0, 16, 16], "linear_rgb": [0.18, 0.18, 0.18]}]` | Named [x,y,width,height] patches with taught normalized linear_rgb triplets. |
+| `transfer` | `"srgb"` | `srgb`, `linear` Stored samples are sRGB encoded or already linear. |
+| `minimum_sample` | `0.02` | Value must be a finite number between 1e-06 and 1. Exclusive lower bound for each stored RGB value, normalized to [0,1]. |
+| `maximum_sample` | `0.98` | Value must be a finite number between 0 and 1. Exclusive upper bound for each stored RGB value, normalized to [0,1]. |
+| `minimum_pixels` | `32` | Value must be a whole number between 1 and 4.1943e+06. Minimum usable pixel count in every reference patch. |
+| `minimum_usable_fraction` | `0.8` | Value must be a finite number between 0 and 1. Usable fraction of the full patch rectangle. |
+| `minimum_gain` | `0.25` | Value must be a finite number between 1e-06 and 32. Smallest acceptable channel gain from any patch. |
+| `maximum_gain` | `4.0` | Value must be a finite number between 1e-06 and 32. Largest acceptable channel gain from any patch. |
+| `maximum_gain_disagreement` | `0.12` | Value must be a finite number between 0 and 1. Maximum relative deviation from the median channel gain. |
+
 ## Refine calibration target geometry (`calibration.refine_target`)
 
 Calibration / Lens distortion
