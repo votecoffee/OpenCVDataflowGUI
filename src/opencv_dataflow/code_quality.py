@@ -1,6 +1,7 @@
 """Camera-image scan-profile preflight for decoded Code 128 symbols."""
 
 import math
+from itertools import groupby
 
 import cv2
 import numpy as np
@@ -83,7 +84,7 @@ def scan_image(gray, quad, parameters):
     border = parameters["margin_search_fraction"]
     steps = min(32765, max(32, math.ceil((1 + 2 * border) * span * 4)))
     u = np.linspace(-border, 1 + border, steps + 1)
-    v = np.linspace(0.25, 0.75, parameters["scanlines"])
+    v = np.linspace(0.25, 0.75, int(parameters["scanlines"]))
     unit_quad = np.float32([[0, 0], [1, 0], [1, 1], [0, 1]])
     matrix = cv2.getPerspectiveTransform(unit_quad, quad)
     grid_x, grid_y = np.meshgrid(u, v)
@@ -188,12 +189,33 @@ def inspect_symbol(gray, record, parameters):
             {"height_fraction": float(v), **metrics, "passed": not reasons, "reasons": reasons}
         )
     fraction = sum(row["passed"] for row in rows) / len(rows)
+    fraction_passed = fraction + 1e-12 >= parameters["minimum_passing_scan_fraction"]
+    run_limit = parameters["maximum_rejected_scan_run"]
+    runs = []
+    for passed, group in groupby(enumerate(rows), key=lambda item: item[1]["passed"]):
+        if passed:
+            continue
+        indices = [index for index, _ in group]
+        runs.append({"first_scan": indices[0], "scan_count": len(indices)})
+    longest_run = max((run["scan_count"] for run in runs), default=0)
+    run_passed = run_limit < 0 or longest_run <= run_limit
+    if not run_passed:
+        ends = [np.searchsorted(u, 0), np.searchsorted(u, 1, side="right") - 1]
+        for run in runs:
+            if run["scan_count"] > run_limit:
+                first = run["first_scan"]
+                for index in range(first, first + run["scan_count"]):
+                    rows[index]["rejected_run_segment"] = points[index, ends].tolist()
     return {
         "text": record["text"],
         "corners": quad.tolist(),
         "scans": rows,
         "passing_scan_fraction": fraction,
-        "passed": fraction + 1e-12 >= parameters["minimum_passing_scan_fraction"],
+        "scan_fraction_passed": fraction_passed,
+        "longest_rejected_scan_run": longest_run,
+        "rejected_scan_runs": runs,
+        "scan_run_passed": run_passed,
+        "passed": fraction_passed and run_passed,
     }
 
 
@@ -209,6 +231,10 @@ def quality_drawings(symbols):
                 graphic_object("polyline", corners, color, closed=True),
                 graphic_object("label", [corners.min(axis=0)], color, text=text),
             )
+        )
+        objects.extend(
+            graphic_object("polyline", scan["rejected_run_segment"], REJECTED)
+            for scan in symbol["scans"] if "rejected_run_segment" in scan
         )
     return tuple(objects)
 
@@ -236,6 +262,7 @@ class Code128Preflight(Block):
         "maximum_width_error_modules": 0.45,
         "minimum_quiet_modules": 10.0,
         "minimum_passing_scan_fraction": 0.8,
+        "maximum_rejected_scan_run": -1,
         "draw_overlay": True,
     }
     parameter_ranges = {
@@ -246,6 +273,7 @@ class Code128Preflight(Block):
         "maximum_width_error_modules": NumericRange(0, 2),
         "minimum_quiet_modules": NumericRange(0, 30),
         "minimum_passing_scan_fraction": NumericRange(0.01, 1),
+        "maximum_rejected_scan_run": NumericRange(-1, 21, whole=True),
     }
     parameter_help = {
         "target_prefix": "Check only decoded text with this case-sensitive prefix, if supplied.",
@@ -256,6 +284,8 @@ class Code128Preflight(Block):
         "maximum_width_error_modules": "95th-percentile width tolerance in inferred modules.",
         "minimum_quiet_modules": "Minimum observed light margin, in modules, on each side.",
         "minimum_passing_scan_fraction": "Required passing scan fraction per symbol.",
+        "maximum_rejected_scan_run": "Maximum consecutive failed scanlines per symbol. "
+        "-1 disables this judgment.",
         "draw_overlay": "Show symbol verdicts on a copy of the source image.",
     }
     input_help = {
@@ -288,13 +318,22 @@ class Code128Preflight(Block):
         failures = {
             reason
             for s in symbols
-            if not s["passed"]
+            if not s["scan_fraction_passed"]
             for scan in s["scans"]
             for reason in scan["reasons"]
         }
         reasons = [
             {"code": code, "message": text} for code, text in _CAUSES.items() if code in failures
         ]
+        excessive_runs = [
+            s["longest_rejected_scan_run"] for s in symbols if not s["scan_run_passed"]
+        ]
+        if excessive_runs:
+            reasons.append({
+                "code": "code_preflight_rejected_scan_run",
+                "message": f"{max(excessive_runs)} consecutive Code 128 scanlines failed "
+                           f"(maximum {p['maximum_rejected_scan_run']:g})",
+            })
         if not symbols:
             reasons.append(
                 {

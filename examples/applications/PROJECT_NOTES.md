@@ -39,6 +39,7 @@ graph inspects, measures or demonstrates and what result to review.
 | [Radial PCB opening check](pose_inspection/radial_opening.json) | Pose-relative rim radii | The oversized dark patch passes the area check and fails the radial radius limits. |
 | [Tracking label mismatch review](label_text_verification/mismatch_review.json) | Exact character disagreements on the photographed label | Locate the `OO` versus `00` span and the edited last digit on their OCR word boxes. |
 | [Code 128 quality preflight](<code128_preflight/project.json>) | Decoder and image-quality checks | Replay five shipping-label controls and verify that readable codes can fail the configured limits. |
+| [Code 128 adjacent scan failures](code128_preflight/scan_runs.json) | Localized weak contrast on a readable tracking symbol | Compare separated and adjacent rejected scanlines at the same passing fraction. |
 | [Barcode placement verification](barcode_placement/project.json) | Exact quantities and named label slots | Replay a photographed label beside its swapped-symbol control. Both counts match, but only the original arrangement passes. |
 | [Selected Data Matrix manifest](datamatrix_manifest/project.json) | Three required payloads on a real photograph | Whole-frame decoding misses one. Tiled reading matches all three. |
 | [Full Data Matrix manifest](datamatrix_manifest/full_sheet.json) | All 56 annotated payloads on the same photograph | Tiled reading leaves 25 missing and one unlisted code. |

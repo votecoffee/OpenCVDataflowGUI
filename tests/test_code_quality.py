@@ -1,9 +1,13 @@
 """Check numerical Code 128 scan-profile contracts without optional decoders."""
 
+import shutil
+from pathlib import Path
+
 import cv2
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.payloads import NO_VALUE, ValuePacket, frame
 from opencv_dataflow.tickets import TicketClock
@@ -102,3 +106,57 @@ def test_uses_code_orientation_instead_of_image_axes():
     assert all(
         scan["estimated_modules"] == 46 for scan in result.outputs["report"]["symbols"][0]["scans"]
     )
+
+
+def test_consecutive_failed_scans_are_independent_of_the_fraction():
+    image, code = fixture()
+    adjacent = image.copy()
+    adjacent[22:26] = np.rint(image[22:26] * 0.33 + 85).astype(np.uint8)
+    controls = {"scanlines": 9, "minimum_passing_scan_fraction": 0.75}
+    rejected = evaluate(adjacent, [code], maximum_rejected_scan_run=1, **controls)
+    symbol, = rejected.outputs["report"]["symbols"]
+    assert symbol["passing_scan_fraction"] == pytest.approx(7 / 9)
+    assert symbol["scan_fraction_passed"] and not rejected.passed
+    assert symbol["rejected_scan_runs"] == [{"first_scan": 3, "scan_count": 2}]
+    assert [r["code"] for r in rejected.fail_reasons] == ["code_preflight_rejected_scan_run"]
+    assert sum("rejected_run_segment" in row for row in symbol["scans"]) == 2
+
+    for limit in (-1, 2):
+        accepted = evaluate(adjacent, [code], maximum_rejected_scan_run=limit, **controls)
+        assert accepted.passed
+        assert accepted.outputs["report"]["symbols"][0]["longest_rejected_scan_run"] == 2
+
+
+@pytest.mark.local_examples
+def test_photographed_scan_runs_after_relocation_and_save_as(tmp_path):
+    pytest.importorskip("zxingcpp")
+    root = Path(__file__).parents[1] / "examples/applications/code128_preflight"
+    relocated = tmp_path / "label"
+    shutil.copytree(root, relocated)
+    saved = tmp_path / "label review.json"
+    with ProjectSession.open(relocated / "scan_runs.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        for indices, longest in (([], 0), ([2, 6], 1), ([3, 4], 2)):
+            graph.run()
+            preflight = graph.blocks["preflight"].last_result
+            assert preflight.outputs["decoded_count"] == 2
+            symbol, = preflight.outputs["report"]["symbols"]
+            assert symbol["text"].startswith("1Z")
+            assert [i for i, row in enumerate(symbol["scans"]) if not row["passed"]] == indices
+            assert symbol["longest_rejected_scan_run"] == longest
+            assert symbol["scan_fraction_passed"]
+            assert sum("rejected_run_segment" in row for row in symbol["scans"]) == (
+                2 if longest == 2 else 0
+            )
+            final = graph.blocks["judge"].last_result
+            assert final.passed is (longest < 2)
+            assert {r["code"] for r in final.fail_reasons if r["code"].startswith("code_")} == (
+                {"code_preflight_rejected_scan_run"} if longest == 2 else set()
+            )
+        strip = graph.filmstrip.snapshot()
+        assert [row["state"] for row in strip] == ["pass", "pass", "fail"]
+        assert all(row["thumbnail"] for row in strip)

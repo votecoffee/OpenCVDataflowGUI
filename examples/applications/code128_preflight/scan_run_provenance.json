@@ -1,0 +1,41 @@
+{
+  "source_image": "01_clear_photo.jpg",
+  "source_sha256": "b3978a7bc56d42d4f24cde0261d8b9a359b2be62021cf5bbb8ffff32b0c9b8a6",
+  "source_license": "CC BY 4.0",
+  "crop_xywh": [
+    170,
+    505,
+    1080,
+    575
+  ],
+  "edit_column_slice": [
+    80,
+    910
+  ],
+  "edit_gain": 0.33,
+  "edit_bias": 85,
+  "controls": {
+    "06_separated_weak_scans.png": {
+      "edit_row_slices": [
+        [
+          425,
+          432
+        ],
+        [
+          464,
+          473
+        ]
+      ],
+      "sha256": "1450cbf79e7e034fdab4f0c85ac20d1abf6221e0c2f53af445011a530add9152"
+    },
+    "07_adjacent_weak_scans.png": {
+      "edit_row_slices": [
+        [
+          433,
+          454
+        ]
+      ],
+      "sha256": "187ff12c41f2930c5bbe0e7515594b7cd27b5b49256dd29fa8dcb27ef297b934"
+    }
+  }
+}

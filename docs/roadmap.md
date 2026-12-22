@@ -132,6 +132,9 @@ label in the selected manifest and still miss 25 on the full sheet.
 The [barcode-placement replay](../examples/applications/barcode_placement/README.md)
 checks named positions on a photographed shipping label. Swapping its two
 Code 128 bands fails placement even though both exact quantities still match.
+The [Code 128 scan-run replay](../examples/applications/code128_preflight/README.md#reject-adjacent-weak-scanlines)
+distinguishes adjacent weak scans from separated ones on the same photographed
+symbol. Both edited controls still decode and pass seven of nine scans.
 The [Data Matrix preflight replay](../examples/applications/datamatrix_preflight/README.md)
 shows how the same photographed payload can decode after contrast loss or
 margin clipping and still fail the camera-image limits. The

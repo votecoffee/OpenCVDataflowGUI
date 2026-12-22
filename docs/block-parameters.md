@@ -10577,6 +10577,7 @@ Input `codes` — Decoded Code 128 records with text and ordered source corners.
 | `maximum_width_error_modules` | `0.45` | Value must be a finite number between 0 and 2. 95th-percentile width tolerance in inferred modules. |
 | `minimum_quiet_modules` | `10.0` | Value must be a finite number between 0 and 30. Minimum observed light margin, in modules, on each side. |
 | `minimum_passing_scan_fraction` | `0.8` | Value must be a finite number between 0.01 and 1. Required passing scan fraction per symbol. |
+| `maximum_rejected_scan_run` | `-1` | Value must be a whole number between -1 and 21. Maximum consecutive failed scanlines per symbol. -1 disables this judgment. |
 | `draw_overlay` | `true` | Show symbol verdicts on a copy of the source image. |
 
 ## Compare contours (Hu moments) (`inspect.compare_contours`)

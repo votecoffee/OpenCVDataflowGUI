@@ -112,7 +112,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | [Bead width calipers](applications/bead_calipers/README.md) | Measure paired edges on weld photographs. Compare guided search, taught center position, and consecutive rejects. |
 | [Camera health at a tote station](applications/camera_health/README.md) | Exclude inventory on real ARMBench photographs and review fixed-fixture position, lighting, and focus warnings and alarms. |
 | [Printed tracking-number verification](applications/label_text_verification/README.md) | Locate and read the human-readable tracking line, then check it against the decoded barcode. |
-| [Code 128 quality preflight](applications/code128_preflight/README.md) | Separate successful reads from poor contrast, low sampling and clipped quiet zones on shipping-label photographs. |
+| [Code 128 quality preflight](applications/code128_preflight/README.md) | Decode shipping-label photographs and review contrast, sampling, quiet zones and consecutive failed scans. |
 | [Barcode placement verification](applications/barcode_placement/README.md) | Reject swapped shipping-label symbols even when every required barcode decodes. |
 | [Verify an RGB-D archive](applications/rgbd_archive_review/README.md) | Reproject a compressed measured T-LESS cloud to inspect missing returns, RGB and subpixel location. |
 | [Compare measured RGB-D surfaces with CAD](applications/tless_cad_surface/README.md) | Align two masked T-LESS views to the part frame. Compare CAD distances, geometric support, and depth-return coverage under pose offsets and simulated dropouts. |

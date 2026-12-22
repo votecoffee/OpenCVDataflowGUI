@@ -19,3 +19,8 @@ photographs of synthetic labels, with payloads from the publisher annotations.
 
 The two photo derivatives retain CC BY 4.0. The quality settings and results
 come from this example, and the dataset supplies decoded content labels.
+
+The [consecutive scan controls](scan_run_provenance.json) use the resized
+`IMG_8745.jpg` and the same crop as the low-contrast control. The edits apply
+`round(0.33 × value + 85)` only within the recorded crop-relative row slices
+and columns 80–909. Both derivatives retain CC BY 4.0.

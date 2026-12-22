@@ -110,6 +110,21 @@ unavailable. Low-scoring words in an exact read are outlined in amber.
 Use the score cutoff with representative labels and recognition settings.
 [Photographed tracking-label replay](../examples/applications/label_text_verification/README.md#check-confidence-on-an-exact-read)
 
+## Code 128 adjacent scan failures
+
+Connect the camera image and the same-ticket Code 128 reads to **Code 128
+quality preflight**. **Minimum passing scan fraction** checks the overall number
+of successful profiles. **Maximum rejected scan run** separately checks how
+many neighboring scanlines fail in the middle half of a symbol. The run limit
+includes both measured failures and unavailable profiles. A passing scan ends
+the run, and `-1` disables this additional judgment.
+
+The report includes the longest rejected run and its separate pass status.
+An over-limit run marks the affected lines on the original image. Retune the
+limit if scan spacing changes. The
+[photographed Code 128 replay](../examples/applications/code128_preflight/README.md#reject-adjacent-weak-scanlines)
+demonstrates two readable controls with the same passing fraction and different verdicts.
+
 ## Data Matrix camera-image preflight
 
 Connect the original 8-bit camera image to **Read barcodes (ZXing)** and

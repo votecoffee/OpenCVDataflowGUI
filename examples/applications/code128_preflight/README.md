@@ -49,3 +49,31 @@ grading requires the standard's calibrated verification methods.
 
 [Image sources and changes](SOURCES.md). Run `build_example.py` in the app
 environment to regenerate the controls and saved graphs.
+
+## Reject adjacent weak scanlines
+
+Open [scan_runs.json](scan_runs.json) and choose **Run All**. The reader finds
+both barcodes in all three inputs. A `1Z` prefix limits preflight to the
+tracking symbol. The project requires 75% of its nine scanlines to pass
+and allows one consecutive rejected scanline.
+
+| Ticket | Passing scans | Rejected scan indices | Verdict |
+| --- | ---: | --- | --- |
+| Original photograph | 9/9 | None | Pass |
+| Two separated low-contrast bands | 7/9 | 2 and 6 | Pass |
+| One continuous low-contrast band | 7/9 | 3 and 4 | Fail for adjacent rejections |
+
+The filmstrip draws over-limit scanlines across the symbol in red.
+Open **Check adjacent weak scans in the tracking code → Report** to see the
+scanline reasons and `rejected_scan_runs`. Each run uses a zero-based first
+scan and a count. The two edited inputs both meet the overall passing
+fraction, with weakened scanline contrast of about 0.30 against the 0.40
+minimum. Choose **Code 128 consecutive scan controls** in **Results →
+Validation image sets** to verify all three verdicts.
+
+**Maximum rejected scan run** counts neighboring failed scanlines in symbol
+order. A passing scan ends the run. The limit is inclusive, and `-1` disables
+the check. The scan count sets the sampling interval, so review the limit when
+changing the number of scanlines. The controls apply contrast edits to crops of
+the same photographed label. [Source and edited bands](scan_run_provenance.json).
+Run `build_scan_runs.py` to regenerate the companion project and controls.

@@ -27,7 +27,7 @@ its source/license and any setup requirements.
 | Align measured elevation to a map grid | [USGS 3DEP replay](raster_grid_reprojection/README.md) with full and restricted source coverage on the same UTM grid. |
 | PCB material color inspection | [VisA PCB zone checks](pcb_color_inspection/README.md), [reference-patch color correction](pcb_color_inspection/README.md#correct-color-cast-with-separate-reference-patches), and [local color checks](pcb_color_inspection/README.md#check-small-color-patches). |
 | Printed tracking-number verification | [Dynamsoft labels](label_text_verification/README.md) with OCR-to-barcode comparison and a [word confidence replay](label_text_verification/README.md#check-confidence-on-an-exact-read). |
-| Code 128 quality preflight | [Dynamsoft label photographs and controls](code128_preflight/README.md), with scanline contrast, sampling and quiet-zone measurements. |
+| Code 128 quality preflight | [Dynamsoft label photographs and controls](code128_preflight/README.md), including [adjacent weak scanlines](code128_preflight/README.md#reject-adjacent-weak-scanlines). |
 | Data Matrix quality preflight | [Photographed label and two controlled copies](datamatrix_preflight/README.md) for contrast and quiet-zone checks. |
 | Dense Data Matrix decoding | [Compare sampling and guided rectification on Dynamsoft photographs](datamatrix_reading/README.md). |
 | Shipping-label decoding | [Dynamsoft real label photographs](shipping_label_barcodes/README.md). |
