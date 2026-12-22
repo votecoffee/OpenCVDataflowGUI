@@ -7,11 +7,12 @@ import numpy as np
 
 from .core import Block, Port, Result
 from .features import overlay_image
-from .graphics_layers import GraphicDrawing, graphic_object
+from .graphics_layers import GraphicDrawing, graphic_box, graphic_object
 from .images import ImageArray
 from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE, require_same_frame
 from .processing import image_value
+from .raster_evaluation import largest_component
 from .selection import selection_mask
 from .tickets import ticket_key
 
@@ -117,6 +118,8 @@ class CompareMaskBoundary(Block):
         "area_basis": "beyond_tolerance",
         "maximum_missing_pixels": 0,
         "maximum_extra_pixels": 0,
+        "maximum_missing_component_pixels": -1,
+        "maximum_extra_component_pixels": -1,
         "empty_policy": "fail",
         "graphics_points": 4096,
     }
@@ -138,13 +141,16 @@ class CompareMaskBoundary(Block):
         "tolerance": NumericRange(0),
         "maximum_missing_pixels": NumericRange(0, whole=True),
         "maximum_extra_pixels": NumericRange(0, whole=True),
+        "maximum_missing_component_pixels": NumericRange(-1, 4_194_304, whole=True),
+        "maximum_extra_component_pixels": NumericRange(-1, 4_194_304, whole=True),
         "graphics_points": NumericRange(64, 20000, whole=True),
     }
     parameter_help = {
         "alignment": "Require matching known frames, or compare already aligned pixels by index.",
         "tickets": "Sample owns results. Require match also checks a ticketed reference.",
         "foreground": "Interpret both monochrome masks using nonzero or zero samples.",
-        "connectivity": "Inner boundary uses cross (4) or square (8) neighborhood erosion.",
+        "connectivity": "4 uses edge neighbors and 8 includes diagonals for boundaries "
+        "and defect patches.",
         "image_border": "Assume background outside the image, or ignore unknown exterior pixels.",
         "distance_type": "Pixel-center Euclidean, Manhattan, or chessboard distance.",
         "l2_mask": "Precise L2 or approximate 3/5 chamfer mask. Other metrics force size 3.",
@@ -157,6 +163,10 @@ class CompareMaskBoundary(Block):
         "area_basis": "Count all area differences, or only those farther than tolerance.",
         "maximum_missing_pixels": "Inclusive limit on expected foreground absent from the sample.",
         "maximum_extra_pixels": "Inclusive limit on unexpected sample foreground.",
+        "maximum_missing_component_pixels": "Largest allowed connected patch of missing "
+        "foreground using Area basis. -1 disables this check.",
+        "maximum_extra_component_pixels": "Largest allowed connected patch of extra foreground "
+        "using Area basis. -1 disables this check.",
         "empty_policy": "Fail absent selected foreground, or explicitly accept both empty masks.",
         "graphics_points": "Maximum outline vertices per layer; measurements use all pixels.",
     }
@@ -175,6 +185,8 @@ class CompareMaskBoundary(Block):
             "<p>Measure directed inner-boundary pixel-center distances and selected missing/extra "
             "foreground area. Holes and disconnected components participate. Selection restricts "
             "queries and area counts, while distance targets retain the full uncut boundaries. "
+            "Optional component limits judge the largest connected patch of missing or extra "
+            "foreground using the selected area basis. Set each limit to -1 to disable it. "
             "Distance maps are zero outside their companion boundary masks; missing targets "
             "withhold distance maps and statistics rather than inventing finite distances.</p>"
             "<p>Both combines the two directed sample sets, so mean/RMS/percentile are weighted "
@@ -278,13 +290,24 @@ class CompareMaskBoundary(Block):
                     reasons.append("mask_boundary_unavailable")
                 elif value > limit:
                     reasons.append("mask_boundary_out_of_tolerance")
-        if p["check_area"]:
-            suffix = (
-                "_beyond_tolerance_pixels" if p["area_basis"] == "beyond_tolerance" else "_pixels"
-            )
-            for kind in ("missing", "extra"):
-                if counts[kind + suffix] > p[f"maximum_{kind}_pixels"]:
-                    reasons.append(f"mask_{kind}_area_above_limit")
+        beyond_band = p["area_basis"] == "beyond_tolerance"
+        suffix = "_beyond_tolerance_pixels" if beyond_band else "_pixels"
+        defects = (("missing", missing_far), ("extra", extra_far)) if beyond_band else (
+            ("missing", missing), ("extra", extra),
+        )
+        components = {}
+        for kind, differences in defects:
+            if p["check_area"] and counts[kind + suffix] > p[f"maximum_{kind}_pixels"]:
+                reasons.append(f"mask_{kind}_area_above_limit")
+            maximum = p[f"maximum_{kind}_component_pixels"]
+            if maximum >= 0:
+                area, bounds = largest_component(differences, int(p["connectivity"]))
+                components[kind] = {"area": area, "bounds": bounds, "limit": maximum}
+                if area > maximum:
+                    reasons.append({
+                        "code": f"mask_{kind}_component_above_limit",
+                        "message": f"Largest {kind} patch is {area:,} px², above {maximum:,} px²",
+                    })
         info = {
             "model": "mask_boundary_comparison_v1",
             "units": "current_pixel",
@@ -317,6 +340,9 @@ class CompareMaskBoundary(Block):
             "image_border": p["image_border"],
             "accepted_empty": accepted_empty,
         }
+        if components:
+            info["area_basis"] = p["area_basis"]
+            info["largest_components"] = components
         outputs.update(
             {
                 "image": source,
@@ -364,6 +390,11 @@ class CompareMaskBoundary(Block):
                 drawings[name] = GraphicDrawing(
                     outlines(mask, color, p["graphics_points"]), "image", True
                 )
+            for kind, color in (("missing", (30, 80, 240)), ("extra", (220, 80, 220))):
+                component = components.get(kind)
+                if component is not None and component["area"] > component["limit"]:
+                    box = graphic_box(*component["bounds"], color)
+                    drawings[f"Largest {kind} patch"] = GraphicDrawing((box,), "image", True)
         output_payloads = {name: payload for name in outputs}
         display_payload = payloads.get("image", payloads["sample"])
         if "alpha_representation" in display_payload:

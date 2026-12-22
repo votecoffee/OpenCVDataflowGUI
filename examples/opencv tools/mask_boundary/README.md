@@ -77,6 +77,13 @@ Independent inclusive limits produce missing/extra failure reasons. IoU is also
 reported as the block's score. Missing and extra colors indicate differences,
 including permitted differences, rather than replacing the pass/fail judgment.
 
+The optional component limits judge the largest connected patch in each
+direction using the same Area basis and Connectivity. They apply independently
+of Check area. Set either limit to −1 to skip that direction. The report
+includes the largest patch area and its [x, y, width, height] bounds for each
+enabled direction. Rejected patches get a separate bounding-box layer.
+[Real PCB replay](../../applications/pcb_local_mask_inspection/README.md)
+
 The preview colors reference boundary cyan, sample boundary green, missing area
 red and extra area magenta. Drawable result layers provide full reference/sample
 outlines and selected differences. Their vertex budget limits display geometry;

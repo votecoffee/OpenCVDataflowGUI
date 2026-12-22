@@ -11,6 +11,18 @@ from .selection import selection_mask
 MAX_EVALUATION_PIXELS = 16_777_216
 
 
+
+def largest_component(mask, connectivity):
+    """Return connected foreground area and [x, y, width, height] on this raster."""
+    if not mask.any():
+        return 0, None
+    _, _, stats, _ = cv2.connectedComponentsWithStatsWithAlgorithm(
+        np.asarray(mask, dtype=np.uint8), connectivity, cv2.CV_32S, cv2.CCL_SAUF,
+    )
+    x, y, width, height, area = map(int, stats[1 + np.argmax(stats[1:, cv2.CC_STAT_AREA])])
+    return area, [x, y, width, height]
+
+
 def comparison_selection(inputs, alignment, label):
     """Check companion rasters and resolve the estimate's optional selection."""
     if alignment == "same_frame":

@@ -12264,7 +12264,7 @@ Input `region` — Source-grid region intersected with the optional measurement 
 | `alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Require matching known frames, or compare already aligned pixels by index. |
 | `tickets` | `"sample"` | `sample`, `require_match` Sample owns results. Require match also checks a ticketed reference. |
 | `foreground` | `"nonzero"` | `nonzero`, `zero` Interpret both monochrome masks using nonzero or zero samples. |
-| `connectivity` | `"8"` | `4`, `8` Inner boundary uses cross (4) or square (8) neighborhood erosion. |
+| `connectivity` | `"8"` | `4`, `8` 4 uses edge neighbors and 8 includes diagonals for boundaries and defect patches. |
 | `image_border` | `"background"` | `background`, `ignore` Assume background outside the image, or ignore unknown exterior pixels. |
 | `distance_type` | `"euclidean"` | `euclidean`, `manhattan`, `chessboard` Pixel-center Euclidean, Manhattan, or chessboard distance. |
 | `l2_mask` | `"precise"` | `precise`, `3`, `5` Precise L2 or approximate 3/5 chamfer mask. Other metrics force size 3. |
@@ -12277,6 +12277,8 @@ Input `region` — Source-grid region intersected with the optional measurement 
 | `area_basis` | `"beyond_tolerance"` | `raw`, `beyond_tolerance` Count all area differences, or only those farther than tolerance. |
 | `maximum_missing_pixels` | `0` | Value must be a whole number at least 0. Inclusive limit on expected foreground absent from the sample. |
 | `maximum_extra_pixels` | `0` | Value must be a whole number at least 0. Inclusive limit on unexpected sample foreground. |
+| `maximum_missing_component_pixels` | `-1` | Value must be a whole number between -1 and 4.1943e+06. Largest allowed connected patch of missing foreground using Area basis. -1 disables this check. |
+| `maximum_extra_component_pixels` | `-1` | Value must be a whole number between -1 and 4.1943e+06. Largest allowed connected patch of extra foreground using Area basis. -1 disables this check. |
 | `empty_policy` | `"fail"` | `fail`, `both_empty_pass` Fail absent selected foreground, or explicitly accept both empty masks. |
 | `graphics_points` | `4096` | Value must be a whole number between 64 and 20000. Maximum outline vertices per layer; measurements use all pixels. |
 

@@ -1,0 +1,141 @@
+{
+  "dataset": "VisA PCB2 normal photo 0000",
+  "source_license": "CC BY 4.0",
+  "prepared_source_path": "examples/assets/showcase/visa-pcb2-0000.png",
+  "prepared_source_sha256": "f0bde89a9c4adc33c69d601e00f1ad4bd2de5d4b224c0f62c13cbe26875aa196",
+  "rectangles_include_both_endpoints": true,
+  "controls": {
+    "shift_right_2px.png": {
+      "translation_px": [
+        2,
+        0
+      ]
+    },
+    "corner_chip.png": {
+      "polygon": [
+        [
+          77,
+          91
+        ],
+        [
+          114,
+          94
+        ],
+        [
+          79,
+          127
+        ]
+      ],
+      "fill_bgr": [
+        88,
+        88,
+        88
+      ]
+    },
+    "interior_void.png": {
+      "rectangle": [
+        [
+          132,
+          154
+        ],
+        [
+          153,
+          174
+        ]
+      ],
+      "fill_bgr": [
+        88,
+        88,
+        88
+      ]
+    },
+    "scattered_loss.png": {
+      "rectangles": [
+        [
+          [
+            126,
+            135
+          ],
+          [
+            138,
+            149
+          ]
+        ],
+        [
+          [
+            180,
+            132
+          ],
+          [
+            192,
+            146
+          ]
+        ],
+        [
+          [
+            240,
+            147
+          ],
+          [
+            252,
+            161
+          ]
+        ],
+        [
+          [
+            279,
+            155
+          ],
+          [
+            291,
+            169
+          ]
+        ]
+      ],
+      "fill_bgr": [
+        88,
+        88,
+        88
+      ]
+    },
+    "extra_tab.png": {
+      "rectangle": [
+        [
+          61,
+          147
+        ],
+        [
+          81,
+          171
+        ]
+      ],
+      "fill_bgr": [
+        129,
+        97,
+        25
+      ]
+    },
+    "taught_foreground.png": {
+      "hsv_lower": [
+        90,
+        80,
+        40
+      ],
+      "hsv_upper": [
+        125,
+        255,
+        255
+      ],
+      "closing_kernel_px": 7
+    }
+  },
+  "sha256": {
+    "visa-pcb2-0000.png": "f0bde89a9c4adc33c69d601e00f1ad4bd2de5d4b224c0f62c13cbe26875aa196",
+    "shift_right_2px.png": "9a648d1d61f991f5c91b5e54400689c3f31a79966996572f7e26bf859e219125",
+    "scattered_loss.png": "b7727ef821cc5928a2a41c66c220eeb247b3cec086907852b4aee310934b34e3",
+    "corner_chip.png": "cdea93dd4fc6c80202737f032eee97ef9c410fedd463fb69ece5631a2d6c3a83",
+    "interior_void.png": "5a6ed8a815cf0ca4992e078f716c70f402b5011232faa86f2f912ed2d828065f",
+    "extra_tab.png": "f014552430b973cd32ee389ed9e30678ccb98134ecc856c349b8ff8949998bd5",
+    "taught_foreground.png": "010e3956658cda061cd24f52aa4d762a0d224c6f93b6a6b57904d77bdbdf9cec"
+  }
+}

@@ -1,10 +1,14 @@
 """Independent pixel-center references for mask boundary and area inspection."""
 
+import hashlib
+import json
+import shutil
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import validate_graph
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
 from opencv_dataflow.images import ImageArray
@@ -404,3 +408,89 @@ def test_public_examples_match_independent_area_and_distance_truth():
             assert outputs["distance"] == (4.0 if passed else 5.0)
         finally:
             graph.close()
+
+
+@pytest.mark.parametrize(("connectivity", "size"), [("4", 1), ("8", 2)])
+def test_local_limits_use_connectivity_and_inclusive_area(connectivity, size):
+    reference = np.zeros((16, 20), np.uint8)
+    reference[2:13, 2:14] = 255
+    sample = reference.copy()
+    sample[5, 5] = sample[6, 6] = 0
+    sample[6, 16] = sample[7, 17] = 255
+    block, result = compare(reference, sample, {
+        "check_boundary": False, "connectivity": connectivity, "area_basis": "raw",
+        "maximum_missing_component_pixels": size, "maximum_extra_component_pixels": size - 1,
+    })
+    assert not result.passed
+    assert [reason["code"] for reason in result.fail_reasons] == [
+        "mask_extra_component_above_limit",
+    ]
+    report = result.outputs["measurements"]
+    assert report["missing_pixels"] == report["extra_pixels"] == 2
+    for component in report["largest_components"].values():
+        assert component["area"] == size
+    assert report["largest_components"]["missing"]["bounds"] == [5, 5, size, size]
+    assert "Largest extra patch" in result.drawings
+    block.set_graphics_mode("off")
+    lean = block.execute({"reference": reference, "sample": sample})
+    assert lean.outputs["measurements"] == report
+    assert lean.drawings == {}
+
+    block.parameters.update(area_basis="beyond_tolerance", tolerance=6)
+    within_band = block.execute({"reference": reference, "sample": sample})
+    assert within_band.passed
+    for component in within_band.outputs["measurements"]["largest_components"].values():
+        assert component["area"] == 0 and component["bounds"] is None
+
+
+@pytest.mark.local_examples
+def test_real_pcb_local_defects_run_after_relocation_and_save_as(tmp_path):
+    source = Path(__file__).parents[1] / "examples/applications/pcb_local_mask_inspection"
+    relocated = tmp_path / "relocated"
+    shutil.copytree(source, relocated)
+    manifest = json.loads((relocated / "assets/provenance.json").read_bytes())
+    for name, digest in manifest["sha256"].items():
+        assert hashlib.sha256((relocated / "assets" / name).read_bytes()).hexdigest() == digest
+    registry = builtin_registry()
+    saved = tmp_path / "reopened.json"
+    graph = Graph.load(relocated / "project.json", registry)
+    try:
+        graph.save(saved)
+    finally:
+        graph.close()
+
+    graph = Graph.load(saved, registry)
+    try:
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        cases = [
+            ("visa-pcb2-0000.png", 0, 0, 0, 0, None),
+            ("shift_right_2px.png", 0, 0, 0, 0, None),
+            ("scattered_loss.png", 124, 0, 76, 0, None),
+            ("corner_chip.png", 277, 0, 277, 0, "missing"),
+            ("interior_void.png", 245, 0, 245, 0, "missing"),
+            ("extra_tab.png", 0, 425, 0, 425, "extra"),
+        ]
+        for filename, missing, extra, local_missing, local_extra, defect in cases:
+            graph.run()
+            compare_block = graph.blocks["compare"]
+            report = compare_block.last_result.outputs["measurements"]
+            assert report["missing_beyond_tolerance_pixels"] == missing
+            assert report["extra_beyond_tolerance_pixels"] == extra
+            assert report["largest_components"]["missing"]["area"] == local_missing
+            assert report["largest_components"]["extra"]["area"] == local_extra
+            judgment = graph.blocks["judge"].last_result.outputs["judgment"]
+            assert judgment["passed"] is (defect is None)
+            assert {r["code"] for r in judgment["fail_reasons"]} == (
+                {f"mask_{defect}_component_above_limit"} if defect else set()
+            )
+            if filename == "shift_right_2px.png":
+                assert report["missing_pixels"] == report["extra_pixels"] == 1250
+            if defect:
+                assert f"Largest {defect} patch" in compare_block.last_result.drawings
+            assert "skipped 0" in graph.blocks["overlay"].last_result.message
+        assert [(row["filename"], row["state"]) for row in graph.filmstrip.snapshot()] == [
+            (filename, "fail" if defect else "pass") for filename, *_, defect in cases
+        ]
+    finally:
+        graph.close()

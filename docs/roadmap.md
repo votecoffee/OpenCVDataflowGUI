@@ -115,6 +115,9 @@ qualification still needs representative optics, motion and lighting.
 The [PCB reference-patch replay](../examples/applications/pcb_color_inspection/README.md#correct-color-cast-with-separate-reference-patches)
 uses independent witnesses to correct a global color cast while retaining
 local material and glare failures. Separate controls qualify reference holds.
+The [local PCB defects replay](../examples/applications/pcb_local_mask_inspection/README.md)
+uses the same aligned foreground recipe on the real photo and five controlled edits.
+Three edits exceed the connected-patch limits while meeting the total-area limits.
 The [weld contour registration replay](../examples/applications/contour_profile/README.md#separate-a-camera-shift-from-a-contour-error)
 uses real plate texture to correct a controlled shift, then repeats the
 same tolerance check on the aligned publisher outline.

@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Connected PCB mask defects on a real photograph",
+    "purpose": "Run all six tickets to compare normal and shifted captures, scattered losses, a corner chip, an interior void, and extra foreground. A three-pixel tolerance absorbs small boundary motion. Large connected patches fail the inspection."
+  },
+  "validation_sets": [
+    {
+      "id": "pcb_local_defects",
+      "name": "PCB local area controls",
+      "source": "photo",
+      "judgment": "judge",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "visa-pcb2-0000",
+          "path": "assets/visa-pcb2-0000.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "shift_right_2px",
+          "path": "assets/shift_right_2px.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "scattered_loss",
+          "path": "assets/scattered_loss.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "corner_chip",
+          "path": "assets/corner_chip.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "mask_missing_component_above_limit"
+        },
+        {
+          "id": "interior_void",
+          "path": "assets/interior_void.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "mask_missing_component_above_limit"
+        },
+        {
+          "id": "extra_tab",
+          "path": "assets/extra_tab.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "mask_extra_component_above_limit"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "photo",
+      "type": "input.file",
+      "name": "Replay the PCB photograph and controls",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/visa-pcb2-0000.png",
+          "assets/shift_right_2px.png",
+          "assets/scattered_loss.png",
+          "assets/corner_chip.png",
+          "assets/interior_void.png",
+          "assets/extra_tab.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "input.file",
+      "name": "Load taught foreground mask",
+      "parameters": {
+        "path": "assets/taught_foreground.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        690,
+        -270
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "hsv",
+      "type": "cv.convert",
+      "name": "Convert to HSV",
+      "parameters": {
+        "color_format": "hsv",
+        "pixel_depth": "unchanged"
+      },
+      "position": [
+        325,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "cv.in_range",
+      "name": "Segment blue foreground",
+      "parameters": {
+        "lower": [
+          90,
+          80,
+          40
+        ],
+        "upper": [
+          125,
+          255,
+          255
+        ]
+      },
+      "position": [
+        660,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mask",
+      "type": "cv.morphology",
+      "name": "Close small segmentation breaks",
+      "parameters": {
+        "operation": "close",
+        "shape": "rect",
+        "kernel": 7,
+        "iterations": 1,
+        "kernel_y": 0,
+        "custom_kernel": [],
+        "anchor": [
+          -1,
+          -1
+        ],
+        "shape_anchor": [
+          -1,
+          -1
+        ],
+        "border": "constant",
+        "border_value": []
+      },
+      "position": [
+        990,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "compare",
+      "type": "inspect.mask_boundary",
+      "name": "Check total and connected defect areas",
+      "documentation": "<p>Measure directed inner-boundary pixel-center distances and selected missing/extra foreground area. Holes and disconnected components participate. Selection restricts queries and area counts, while distance targets retain the full uncut boundaries. Optional component limits judge the largest connected patch of missing or extra foreground using the selected area basis. Set each limit to -1 to disable it. Distance maps are zero outside their companion boundary masks; missing targets withhold distance maps and statistics rather than inventing finite distances.</p><p>Both combines the two directed sample sets, so mean/RMS/percentile are weighted by boundary pixel counts. Tolerance is inclusive. Beyond-tolerance area excludes differences within that distance of the opposite boundary. Image borders are an explicit exterior assumption. All measurements use current-grid pixels, not physical or automatically rescaled pyramid units. Float32 distances use a four-epsilon relative roundoff guard (at least four float32 epsilons) for all tolerance tests; tolerances of one million pixels or more need no guard. No registration is performed.</p><p><a href=\"https://docs.opencv.org/5.0/main_modules/imgproc_misc.html\">OpenCV distance transform reference</a>.</p>",
+      "parameters": {
+        "alignment": "pixel_grid",
+        "tickets": "require_match",
+        "foreground": "nonzero",
+        "connectivity": "8",
+        "image_border": "background",
+        "distance_type": "euclidean",
+        "l2_mask": "precise",
+        "direction": "both",
+        "statistic": "maximum",
+        "percentile": 95.0,
+        "tolerance": 3.0,
+        "check_boundary": false,
+        "check_area": true,
+        "area_basis": "beyond_tolerance",
+        "maximum_missing_pixels": 800,
+        "maximum_extra_pixels": 800,
+        "maximum_missing_component_pixels": 120,
+        "maximum_extra_component_pixels": 120,
+        "empty_policy": "fail",
+        "graphics_points": 4096
+      },
+      "position": [
+        1330,
+        0
+      ],
+      "exposed_inputs": [
+        "reference",
+        "sample",
+        "image"
+      ],
+      "exposed_outputs": [
+        "measurements",
+        "missing_beyond_tolerance",
+        "extra_beyond_tolerance",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Record PCB inspection judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1700,
+        0
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Review defects on the photograph",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1700,
+        220
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show defect outlines in the filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        2040,
+        220
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "VisA PCB2 photograph and controls",
+      "description": "PCB2 normal 0000 by Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang and Onkar Dabeer, ECCV 2022, CC BY 4.0. https://registry.opendata.aws/visa/ The recipe uses the prepared photograph and controlled pixel edits. See README.md.",
+      "parameters": {},
+      "position": [
+        0,
+        -270
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "photo",
+      "output": "ticket",
+      "target": "reference",
+      "input": "ticket"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "hsv",
+      "input": "image"
+    },
+    {
+      "source": "hsv",
+      "output": "image",
+      "target": "color",
+      "input": "image"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "mask",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "compare",
+      "input": "sample"
+    },
+    {
+      "source": "reference",
+      "output": "image",
+      "target": "compare",
+      "input": "reference"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "compare",
+      "input": "image"
+    },
+    {
+      "source": "compare",
+      "output": "measurements",
+      "target": "judge",
+      "input": "value"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "compare",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "overlay",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

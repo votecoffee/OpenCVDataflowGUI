@@ -1,24 +1,15 @@
 """Inspect camera depth availability inside an expected image region."""
 
-import cv2
 import numpy as np
 
 from .core import Port, Result
 from .geometry3d_common import Tool3D
 from .graphics_layers import GraphicDrawing, graphic_box
 from .parameter_validation import NumericRange, ValidationError
-from .raster_evaluation import MAX_EVALUATION_PIXELS
+from .raster_evaluation import MAX_EVALUATION_PIXELS, largest_component
 from .result_graphics import REJECTED
 from .selection import selection_mask
 from .tickets import ticket_key
-
-
-def _largest_gap(mask, connectivity):
-    _, _, stats, _ = cv2.connectedComponentsWithStatsWithAlgorithm(
-        mask, connectivity, cv2.CV_32S, cv2.CCL_SAUF,
-    )
-    x, y, w, h, area = map(int, stats[1 + np.argmax(stats[1:, cv2.CC_STAT_AREA])])
-    return area, [x, y, w, h]
 
 
 class CheckDepthCoverage(Tool3D):
@@ -102,7 +93,7 @@ class CheckDepthCoverage(Tool3D):
         p = self.parameters
         connectivity = int(p["connectivity"])
         limit = int(p["maximum_missing_component_pixels"])
-        area, bounds = _largest_gap(missing_mask, connectivity) if missing_count else (0, None)
+        area, bounds = largest_component(missing_mask, connectivity)
 
         reasons = []
         if coverage is None:
