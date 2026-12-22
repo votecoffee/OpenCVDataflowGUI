@@ -1,0 +1,13 @@
+{
+  "source_archive_sha256": "090b0bdc532a36b82a2dda52100c06101a71579d7c016c29a5c5beb6477b6cb1",
+  "shifted_archive_sha256": "8e448ef46f05995028783a77ba5bff516864d51821b2c004bfb1cb6fdcf03406",
+  "stored_pixel_patch_xywh": [
+    55,
+    80,
+    20,
+    20
+  ],
+  "horizontal_projection_shift_px": 0.25,
+  "changed_points": 400,
+  "sha256_scope": "bundled measured and shifted PCD files"
+}

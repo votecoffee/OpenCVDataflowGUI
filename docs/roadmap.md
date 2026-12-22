@@ -83,6 +83,9 @@ camera capture. The public cloud loader and saver now support bounded PCD
 reporting. See the [3D guide](vision-3d.md#point-cloud-file-interchange) and
 [interchange milestone](https://github.com/votecoffee/OpenCVDataflowGUI/issues/12).
 The [archive color controls](../examples/applications/rgbd_archive_review/README.md#check-the-archived-rgb-values) verify RGB agreement on the same camera grid. Swapped and missing color fail with the original geometry intact.
+The [archive subpixel controls](../examples/applications/rgbd_archive_review/README.md#check-where-points-land-within-their-original-pixels)
+verify recorded pixel centers before rounding. A quarter-pixel shift fails
+the location check while the RGB, depth and coverage checks still pass.
 The [T-LESS scan-to-CAD application](../examples/applications/tless_cad_surface/README.md)
 uses two measured RGB-D views with publisher intrinsics, poses, masks and CAD.
 It separates surface-distance errors from insufficient support using the same

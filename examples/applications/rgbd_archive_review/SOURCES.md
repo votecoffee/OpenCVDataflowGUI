@@ -22,3 +22,9 @@ T-LESS source bytes using the application Python.
 ```powershell
 python examples/applications/rgbd_archive_review/build_example.py
 ```
+
+The [pixel-center control](pixel_center_provenance.json) changes camera X in
+the original organized archive by `0.25 × Z / fx` for points in a defined
+20 × 20 pixel patch. This moves the projection a quarter pixel horizontally
+while preserving Z, the recorded pixel indices and RGB. The modified archive
+retains CC BY 4.0.

@@ -47,14 +47,19 @@ def pixel_cells(uv, size):
     return inside, y * size[0] + x
 
 
-def raster_indices(xyz, candidates, k, distortion, size):
-    """Use nearest pixel centers with bounded native scratch."""
-    cells = np.full(len(candidates), -1, np.int32)
+def projected_bands(xyz, candidates, k, distortion):
     zero = np.zeros(3, np.float64)
     for start in range(0, len(candidates), 16384):
         band = slice(start, start + 16384)
         uv, _ = cv2.projectPoints(xyz[candidates[band]], zero, zero, k, distortion)
-        inside, indices = pixel_cells(uv.reshape(-1, 2), size)
+        yield band, uv.reshape(-1, 2)
+
+
+def raster_indices(xyz, candidates, k, distortion, size):
+    """Use nearest pixel centers with bounded native scratch."""
+    cells = np.full(len(candidates), -1, np.int32)
+    for band, uv in projected_bands(xyz, candidates, k, distortion):
+        inside, indices = pixel_cells(uv, size)
         band_cells = cells[band]
         band_cells[inside] = indices
     return cells
@@ -117,6 +122,63 @@ def compare_owner_colors(reference, colors, cells, owners, verified, parameters)
     return report, as_mask(size, eligible_cells[mismatch]), reason
 
 
+def compare_source_pixels(cloud, xyz, k, distortion, size, tolerance):
+    """Compare every stored point in its declared original pixel grid."""
+    report = {
+        "source_size": list(cloud.source_size) if cloud.source_size is not None else None,
+        "target_size": list(size),
+        "tolerance_px": tolerance,
+        "stored_points": len(xyz),
+        "compared_points": 0,
+        "mismatched_points": 0,
+        "unprojectable_points": 0,
+        "max_error_px": None,
+        "match_fraction": None,
+    }
+    if not len(xyz) or cloud.pixels is None or tuple(cloud.source_size) != tuple(size):
+        return report, NO_VALUE, [{
+            "code": "cloud_source_pixels_unavailable",
+            "message": "Source pixel verification needs recorded point cells on the target grid",
+        }]
+
+    candidates = np.flatnonzero(xyz[:, 2] > 0)
+    rejected = np.ones(len(xyz), bool)
+    compared, mismatched, max_error = 0, 0, None
+    for band, uv in projected_bands(xyz, candidates, k, distortion):
+        indices = candidates[band]
+        delta = uv - cloud.pixels[indices]
+        error = np.hypot(delta[:, 0], delta[:, 1])
+        finite = np.isfinite(error)
+        errors = error[finite]
+        if not len(errors):
+            continue
+        outside = errors > tolerance
+        rejected[indices[finite]] = outside
+        compared += len(errors)
+        mismatched += int(outside.sum())
+        peak = float(errors.max())
+        max_error = peak if max_error is None else max(max_error, peak)
+    unprojectable = len(xyz) - compared
+    report.update(
+        compared_points=compared, mismatched_points=mismatched,
+        unprojectable_points=unprojectable, max_error_px=max_error,
+        match_fraction=(compared - mismatched) / len(xyz),
+    )
+    reasons = []
+    if mismatched:
+        reasons.append({
+            "code": "cloud_source_pixel_error",
+            "message": f"{mismatched:,} points exceed {tolerance:g} px from their stored centers",
+        })
+    if unprojectable:
+        reasons.append({
+            "code": "cloud_source_pixel_unprojectable",
+            "message": f"{unprojectable:,} stored points have no finite forward projection",
+        })
+    x, y = cloud.pixels[rejected].T
+    return report, as_mask(size, y * size[0] + x), reasons
+
+
 class ProjectCloudVisibility(Tool3D):
     type_id, title, subtype = (
         "3d.cloud_project",
@@ -147,6 +209,7 @@ class ProjectCloudVisibility(Tool3D):
         Port("unverified_cloud", "cloud"),
         Port("report", "data"),
         Port("color_mismatch_mask", required=False, visual_type="region"),
+        Port("source_pixel_mismatch_mask", required=False, visual_type="region"),
     )
     defaults = {
         "minimum_z_m": 0.001,
@@ -158,6 +221,7 @@ class ProjectCloudVisibility(Tool3D):
         "color_alignment": "same_frame",
         "color_channel_tolerance": 0,
         "minimum_color_match_fraction": 1.0,
+        "source_pixel_tolerance": -1.0,
     }
     parameter_choices = {
         "reference_units": ("m", "mm"),
@@ -171,6 +235,7 @@ class ProjectCloudVisibility(Tool3D):
         "reference_units_per_sample": NumericRange(1e-9, 1000),
         "color_channel_tolerance": NumericRange(0, 255, whole=True),
         "minimum_color_match_fraction": NumericRange(0, 1),
+        "source_pixel_tolerance": NumericRange(-1, 10000),
     }
     parameter_help = {
         "minimum_z_m": "Ignore samples nearer than this positive camera Z.",
@@ -184,6 +249,8 @@ class ProjectCloudVisibility(Tool3D):
         "color_channel_tolerance": "Maximum absolute error per RGB channel in uint8 levels.",
         "minimum_color_match_fraction": "Minimum fraction of compared pixels whose "
         "three channels meet the color tolerance.",
+        "source_pixel_tolerance": "Maximum distance from each archived pixel center before "
+        "rounding. Use the original camera grid. Negative disables this check.",
     }
     input_help = {
         "camera": "Target pinhole model and image dimensions, including applicable distortion.",
@@ -197,12 +264,15 @@ class ProjectCloudVisibility(Tool3D):
     output_help = {
         "color_mismatch_mask": "Pixels whose visible owner differs from the reference color. "
         "The mask is unavailable when no color comparison can be made.",
+        "source_pixel_mismatch_mask": "Stored source cells with an excessive or unavailable "
+        "projection. The mask is withheld if source pixel coordinates cannot be checked.",
     }
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.exposed_inputs.remove("reference_color")
         self.exposed_outputs.remove("color_mismatch_mask")
+        self.exposed_outputs.remove("source_pixel_mismatch_mask")
 
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
@@ -286,6 +356,7 @@ class ProjectCloudVisibility(Tool3D):
             "coverage_mask": as_mask(size, unique_cells),
             "color": color,
             "color_mismatch_mask": NO_VALUE,
+            "source_pixel_mismatch_mask": NO_VALUE,
             "visible_mask": as_mask(size, cells[visible]),
             "occluded_mask": as_mask(size, cells[hidden]),
             "unverified_mask": as_mask(size, cells[unverified]),
@@ -349,9 +420,26 @@ class ProjectCloudVisibility(Tool3D):
                 drawings["Archive color mismatches"] = GraphicDrawing(
                     outlines(mismatch, REJECTED, 4096), source="reference_color",
                 )
+        pixel_tolerance = float(p["source_pixel_tolerance"])
+        if pixel_tolerance >= 0:
+            check, pixel_mismatch, pixel_reasons = compare_source_pixels(
+                cloud, xyz, k, distortion, size, pixel_tolerance,
+            )
+            outputs["report"]["source_pixel_check"] = check
+            outputs["source_pixel_mismatch_mask"] = pixel_mismatch
+            reasons.extend(pixel_reasons)
+            score = min(score, check["match_fraction"] or 0.0)
+            message += f" · {check['compared_points']:,} archived pixel centers checked"
+            if self.generate_graphics and pixel_mismatch is not NO_VALUE and pixel_mismatch.any():
+                drawings["Archive pixel center mismatches"] = GraphicDrawing(
+                    outlines(pixel_mismatch, REJECTED, 4096), source="source_pixel_mismatch_mask",
+                    from_output=True,
+                )
         payloads = {key: target for key, value in outputs.items() if isinstance(value, np.ndarray)}
         if "color_mismatch_mask" in payloads:
             payloads["color_mismatch_mask"] = self.input_payloads["reference_color"]
+        if "source_pixel_mismatch_mask" in payloads and reference_color is not None:
+            payloads["source_pixel_mismatch_mask"] = self.input_payloads["reference_color"]
         return Result(
             outputs,
             graphics=graphics,

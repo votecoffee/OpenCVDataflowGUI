@@ -61,3 +61,27 @@ photo, measured depth and projected XYZ stay the same.
 [Color control provenance](color_integrity_provenance.json).
 Run `python examples/applications/rgbd_archive_review/build_color_integrity.py`
 to rebuild the controls and saved projects from the bundled archive.
+
+## Check where points land within their original pixels
+
+Open [pixel_centers.json](pixel_centers.json) or the
+[quarter-pixel shift control](shifted_pixel_centers.json) and choose **Run once**.
+Both graphs recover all 18,234 expected pixels at the original depth, with
+all RGB values matching. The control shifts 400 points horizontally by about
+0.25 px within a 20 × 20 patch. That is enough to fail the 0.1 px source-pixel tolerance
+while each point still rounds to its original cell.
+
+Select **Verify source pixel centers, depth and RGB** and open its **Report**.
+The `source_pixel_check` section gives the number of compared and rejected
+points and the maximum error before rounding. The mismatch mask and camera
+overlay mark the stored locations of rejected points. The unedited archive
+passes. The shift control fails with `cloud_source_pixel_error`. Run each
+project's **Archive pixel-center control** validation to check the verdict.
+
+Enable **Source pixel tolerance** only when the camera model describes the
+archive's original pixel grid. In this example it includes the crop-adjusted
+principal point. The control changes only camera X in the PCD. The source photo,
+depth, stored pixel cells and colors are unchanged. The tolerance demonstrates
+archive fidelity on this dataset in image pixels.
+[Source and license](SOURCES.md) · [Control provenance](pixel_center_provenance.json).
+Run `build_pixel_centers.py` in the app environment to regenerate both variants.

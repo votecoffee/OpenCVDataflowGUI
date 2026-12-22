@@ -867,6 +867,23 @@ Use **Pixel grid** when the depth and color are already registered and
 their separately loaded images carry different coordinate IDs.
 [T-LESS archive color replay](../examples/applications/rgbd_archive_review/README.md#check-the-archived-rgb-values)
 
+### Verify archived source pixel centers
+
+On **Project cloud and check visibility**, set **Source pixel tolerance** to
+the maximum Euclidean distance in pixels from the cloud's stored pixel center
+to its continuous projection. Supply the original camera intrinsics for the
+stored grid. A negative value disables this check. The original grid is a
+condition of the recipe, and matching image dimensions alone cannot establish
+that the camera model is the original one.
+
+The check includes all stored points, including those hidden by another point
+or excluded from the ordinary raster by Z limits or a selection. Points
+without a finite forward projection fail. When there is no stored pixel
+evidence on the requested grid, the check fails and withholds the mismatch
+mask. A valid mask marks rejected points at their stored cells. The
+`source_pixel_check` report measures error before rounding.
+[Photographed T-LESS archive replay](../examples/applications/rgbd_archive_review/README.md#check-where-points-land-within-their-original-pixels).
+
 ### Point-cloud file interchange
 
 Use **Load PLY / PCD point cloud** (`input.cloud`) and **Save PLY / PCD point

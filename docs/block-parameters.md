@@ -642,6 +642,7 @@ Input `region` — Select target pixels, intersecting the mask when supplied.
 | `color_alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Require matching known color and depth frames, or explicitly use an already registered pixel grid. |
 | `color_channel_tolerance` | `0` | Value must be a whole number between 0 and 255. Maximum absolute error per RGB channel in uint8 levels. |
 | `minimum_color_match_fraction` | `1.0` | Value must be a finite number between 0 and 1. Minimum fraction of compared pixels whose three channels meet the color tolerance. |
+| `source_pixel_tolerance` | `-1.0` | Value must be a finite number between -1 and 10000. Maximum distance from each archived pixel center before rounding. Use the original camera grid. Negative disables this check. |
 
 ## Organize scanner point cloud (`3d.cloud_range_image`)
 

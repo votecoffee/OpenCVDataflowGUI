@@ -1,11 +1,13 @@
 """Calibrated rasterization and visibility against independent depth controls."""
 
+import shutil
 from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
 from opencv_dataflow.geometry3d_common import camera_record, pose_record
@@ -299,3 +301,81 @@ def test_archive_color_rejects_wrong_capture_grid_or_ticket(conflict):
     })
     assert result is None and block.error_kind == "invalid"
     assert ("grids differ" if conflict == "frame" else "capture ticket") in block.error
+
+
+def test_source_pixel_check_includes_hidden_and_unprojectable_rows():
+    cloud = PointCloud(
+        [xyz(2.25, 2, 1), xyz(2.2, 2, 1.5), xyz(4, 2, 1), xyz(5, 2, -1)],
+        pixels=[[2, 2], [3, 2], [4, 2], [5, 2]], source_size=SIZE,
+    )
+    block = builtin_registry().create(TYPE, parameters={"source_pixel_tolerance": 0.1})
+    result = block.execute({"cloud": cloud, "camera": camera_record(K, [], SIZE)})
+    assert result is not None and not result.passed, block.error
+    report = result.outputs["report"]
+    assert report["covered_pixels"] == 2 and report["self_occluded_points"] == 1
+    check = report["source_pixel_check"]
+    assert check["compared_points"] == 3
+    assert check["mismatched_points"] == 2
+    assert check["unprojectable_points"] == 1
+    assert check["max_error_px"] == pytest.approx(0.8)
+    assert check["match_fraction"] == 0.25
+    assert {r["code"] for r in result.fail_reasons} == {
+        "cloud_source_pixel_error", "cloud_source_pixel_unprojectable",
+    }
+    np.testing.assert_array_equal(
+        np.argwhere(result.outputs["source_pixel_mismatch_mask"]), [[2, 2], [2, 3], [2, 5]],
+    )
+
+    block.parameters["source_pixel_tolerance"] = -1
+    unchecked = block.execute({"cloud": cloud, "camera": camera_record(K, [], SIZE)})
+    assert unchecked.passed
+    assert "source_pixel_check" not in unchecked.outputs["report"]
+    assert unchecked.outputs["source_pixel_mismatch_mask"] is NO_VALUE
+
+
+@pytest.mark.parametrize("pixels", [None, [[2, 2]]])
+def test_source_pixel_check_requires_recorded_target_grid(pixels):
+    cloud = PointCloud([xyz(2, 2, 1)], pixels=pixels, source_size=(9, 7) if pixels else None)
+    block = builtin_registry().create(TYPE, parameters={"source_pixel_tolerance": 0.1})
+    result = block.execute({"cloud": cloud, "camera": camera_record(K, [], SIZE)})
+    assert result is not None and not result.passed, block.error
+    assert result.outputs["report"]["source_pixel_check"]["match_fraction"] is None
+    assert result.outputs["source_pixel_mismatch_mask"] is NO_VALUE
+    assert {r["code"] for r in result.fail_reasons} == {"cloud_source_pixels_unavailable"}
+
+
+@pytest.mark.local_examples
+def test_archive_pixel_centers_replay_without_changing_rounded_depth_or_rgb(tmp_path):
+    case = Path(__file__).resolve().parents[1] / "examples/applications/rgbd_archive_review"
+    relocated = tmp_path / "archive"
+    shutil.copytree(case, relocated)
+    controls = [("pixel_centers", True), ("shifted_pixel_centers", False)]
+    for name, passed in controls:
+        saved = tmp_path / f"{name} review.json"
+        with ProjectSession.open(relocated / f"{name}.json") as project:
+            project.save(saved)
+        with ProjectSession.open(saved) as project:
+            graph = project.graph
+            assert validate_graph(graph)["valid"]
+            graph.filmstrip_enabled = True
+            graph.run()
+            raster = graph.blocks["project"].last_result
+            assert raster is not None, graph.blocks["project"].error
+            report = raster.outputs["report"]
+            assert report["covered_pixels"] == report["visible_points"] == 18234
+            assert report["color_comparison"]["matched_pixels"] == 18234
+            assert graph.blocks["verify"].last_result.passed
+            check = report["source_pixel_check"]
+            assert check["compared_points"] == 18234 and check["unprojectable_points"] == 0
+            assert check["max_error_px"] == pytest.approx(0 if passed else 0.25, abs=0.001)
+            assert check["mismatched_points"] == (0 if passed else 400)
+            rejected = raster.outputs["source_pixel_mismatch_mask"] != 0
+            assert rejected.sum() == check["mismatched_points"]
+            assert "skipped 0" in graph.blocks["color_review"].last_result.message
+            final = graph.blocks["judgment"].last_result
+            assert final.passed is passed
+            assert {r["code"] for r in final.fail_reasons} == (
+                set() if passed else {"cloud_source_pixel_error"}
+            )
+            [row] = graph.filmstrip.snapshot()
+            assert row["state"] == ("pass" if passed else "fail") and row["thumbnail"]
