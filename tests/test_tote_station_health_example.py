@@ -141,3 +141,54 @@ def test_tote_fiducials_distinguish_missing_evidence_from_measured_shift(tmp_pat
         assert all(row["override"] for row in filmstrip)
     finally:
         graph.close()
+
+
+@pytest.mark.local_examples
+def test_tote_clipping_detects_dark_and_bright_saturation_after_save_as(tmp_path):
+    moved = tmp_path / "station"
+    shutil.copytree(CASE, moved)
+    target = tmp_path / "reopened clipping.json"
+    registry = builtin_registry()
+    original = Graph.load(moved / "lighting_clipping.json", registry)
+    try:
+        original.save(target)
+    finally:
+        original.close()
+
+    graph = Graph.load(target, registry)
+    try:
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        cases = (
+            ("EZ5895NGB8.jpg", "healthy", 0, 0),
+            ("lighting_clip_warning.png", "warning", 3.678, 0),
+            ("lighting_clip_high.png", "alarm", 6.954, 0),
+            ("lighting_clip_low.png", "alarm", 0, 6.897),
+        )
+        for name, state, bright, dark in cases:
+            graph.run()
+            result = graph.blocks["monitor"].last_result
+            report = result.outputs["report"]
+            assert report["intensity_channels"] == ["B", "G", "R"]
+            assert all(row["state"] == "healthy"
+                       for row in report["checks"] if row["check"] == "lighting")
+            clip, = [row for row in report["checks"]
+                     if row["check"] == "lighting_clipping" and row["name"] == "Left fixture"]
+            assert clip["state"] == state == report["state"]
+            assert clip["bright_increase_points"] == pytest.approx([bright, 0, 0], abs=0.01)
+            assert max(0, clip["dark_increase_points"][0]) == pytest.approx(dark, abs=0.01)
+            polygons = result.drawings["camera health"].objects
+            assert polygons[0].color == {
+                "healthy": (80, 210, 80), "warning": (0, 190, 255), "alarm": (60, 60, 240),
+            }[state]
+            final = graph.blocks["judgment"].last_result
+            assert final.payloads["judgment"]["ticket"]["value"] == name
+            assert final.final_judgment is (state != "alarm")
+            assert [r["code"] for r in final.fail_reasons] == (
+                ["camera_lighting_clipping_alarm"] if state == "alarm" else []
+            )
+        assert [(row["filename"], row["state"]) for row in graph.filmstrip.snapshot()] == [
+            (name, "fail" if state == "alarm" else "pass") for name, state, _, _ in cases
+        ]
+    finally:
+        graph.close()

@@ -396,3 +396,35 @@ def test_full_focus_neighborhood_excludes_mask_edges_with_aperture_one(tmp_path,
         assert row["focus_support_coverage"] < row["coverage"]
         assert row["reference_focus_pixels"] == row["current_focus_pixels"]
     assert Path(tool.parameters["reference_path"]).read_bytes() == ref_bytes
+
+
+def test_clipping_compares_visible_samples_against_the_reference(tmp_path):
+    image = np.full((240, 320), 128, np.uint8)
+    image[20:24, 20:25] = 255
+    tool, _ = make_tool(
+        tmp_path, [image], check_position=False, check_focus=False, auto_foreground=False,
+        check_lighting_clipping=True, lighting_clipping_warning=0.5, lighting_clipping_alarm=1,
+    )
+    current = image.copy()
+    current[28:36, 30:38] = 0
+    result, report = execute(tool, current)
+    left, = (r for r in report["checks"] if r["check"] == "lighting" and r["name"] == "Left light")
+    clip, = (r for r in report["checks"]
+             if r["check"] == "lighting_clipping" and r["name"] == "Left light")
+    assert left["state"] == "healthy" and clip["state"] == "alarm"
+    assert clip["dark_increase_points"] == pytest.approx([100 * 64 / (80 * 60)])
+    assert clip["current_bright_percent"] == clip["reference_bright_percent"]
+    assert clip["current_bright_percent"][0] > 0 and clip["bright_increase_points"] == [0]
+    assert [r["code"] for r in result.fail_reasons] == ["camera_lighting_clipping_alarm"]
+
+    occluded = np.zeros_like(current)
+    occluded[28:36, 30:38] = 255
+    result, report = execute(tool, current, foreground_mask=occluded)
+    assert result.passed
+    assert all(
+        r["value"] == 0 for r in report["checks"] if r["check"] == "lighting_clipping"
+    )
+
+    tool.parameters["check_lighting_clipping"] = False
+    result, report = execute(tool, current)
+    assert result.passed and {r["check"] for r in report["checks"]} == {"lighting"}

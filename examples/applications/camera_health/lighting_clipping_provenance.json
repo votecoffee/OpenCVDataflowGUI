@@ -1,0 +1,50 @@
+{
+  "dataset": "ARMBench Sparrow Object Segmentation",
+  "license": "CC BY 4.0",
+  "source": "assets/EZ5895NGB8.jpg",
+  "source_sha256": "7e5348d1a7aa3cccfb67154e457746e24c64d20f9e945103d5caeb983148bafc",
+  "lighting_region_xywh": [
+    190,
+    423,
+    58,
+    30
+  ],
+  "controls": [
+    {
+      "path": "assets/lighting_clip_warning.png",
+      "sha256": "f6f98e41900fac47067ec631f6aac5bc55e95dc92613292ee6381ef60cf28f98",
+      "blue_patch_xywh": [
+        197,
+        429,
+        8,
+        8
+      ],
+      "blue_value": 255,
+      "compensation": "Scale remaining blue toward black or white to preserve the mean"
+    },
+    {
+      "path": "assets/lighting_clip_high.png",
+      "sha256": "5adf8a2c2ac0aee25f9d869b7f010997956e48c166994c3c7df6eead99eba8e6",
+      "blue_patch_xywh": [
+        197,
+        429,
+        11,
+        11
+      ],
+      "blue_value": 255,
+      "compensation": "Scale remaining blue toward black or white to preserve the mean"
+    },
+    {
+      "path": "assets/lighting_clip_low.png",
+      "sha256": "8d04143830f0e4bd0412580e299ccefb73ab978fbd1f6730b224d0f126ab9864",
+      "blue_patch_xywh": [
+        197,
+        429,
+        11,
+        11
+      ],
+      "blue_value": 0,
+      "compensation": "Scale remaining blue toward black or white to preserve the mean"
+    }
+  ]
+}

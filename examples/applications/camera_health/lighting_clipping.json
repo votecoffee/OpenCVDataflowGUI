@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Detect local lighting clipping with a stable mean",
+    "purpose": "Compare an unedited tote exposure with bright and dark patches that preserve the inspected region's mean. The added clipping drives its own warning and alarm."
+  },
+  "validation_sets": [
+    {
+      "id": "station_lighting_clipping",
+      "name": "Tote station lighting clipping",
+      "source": "source",
+      "judgment": "judgment",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "EZ5895NGB8",
+          "path": "assets/EZ5895NGB8.jpg",
+          "image_sha256": "7e5348d1a7aa3cccfb67154e457746e24c64d20f9e945103d5caeb983148bafc",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "lighting_clip_warning",
+          "path": "assets/lighting_clip_warning.png",
+          "image_sha256": "f6f98e41900fac47067ec631f6aac5bc55e95dc92613292ee6381ef60cf28f98",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "lighting_clip_high",
+          "path": "assets/lighting_clip_high.png",
+          "image_sha256": "5adf8a2c2ac0aee25f9d869b7f010997956e48c166994c3c7df6eead99eba8e6",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "camera_lighting_clipping_alarm"
+        },
+        {
+          "id": "lighting_clip_low",
+          "path": "assets/lighting_clip_low.png",
+          "image_sha256": "8d04143830f0e4bd0412580e299ccefb73ab978fbd1f6730b224d0f126ab9864",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "camera_lighting_clipping_alarm"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Camera health on real ARMBench photos",
+      "description": "ARMBench Sparrow Object Segmentation, Amazon.com, Inc., CC BY 4.0. Three controls clip a blue patch and compensate the remaining blue samples.",
+      "parameters": {},
+      "position": [
+        0,
+        -290
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Replay real lighting and balanced-mean edits",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/EZ5895NGB8.jpg",
+          "assets/lighting_clip_warning.png",
+          "assets/lighting_clip_high.png",
+          "assets/lighting_clip_low.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mover_area",
+      "type": "region.shape",
+      "name": "Exclude product cavity",
+      "parameters": {
+        "shape": "rectangle",
+        "rectangle": [
+          44,
+          50,
+          526,
+          340
+        ],
+        "center": [
+          100,
+          100
+        ],
+        "radius": 50,
+        "vertices": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            50,
+            100
+          ]
+        ],
+        "invert": false
+      },
+      "position": [
+        350,
+        260
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "monitor",
+      "type": "inspect.camera_health",
+      "name": "Check fixture brightness and clipping",
+      "parameters": {
+        "reference_path": "assets/station-reference.npz",
+        "reference_sha256": "360af21d149a7ecc54b01c7a6b4e74b60a699dd8106a7e3ca6f8f519a28df2b1",
+        "check_position": false,
+        "check_lighting": true,
+        "check_focus": false,
+        "position_method": "background",
+        "position_warning": 1.0,
+        "position_alarm": 3.0,
+        "rotation_warning": 0.25,
+        "rotation_alarm": 1.0,
+        "scale_warning": 0.5,
+        "scale_alarm": 2.0,
+        "lighting_warning": 10.0,
+        "lighting_alarm": 20.0,
+        "check_lighting_clipping": true,
+        "lighting_clipping_low": 0.01,
+        "lighting_clipping_high": 0.99,
+        "lighting_clipping_warning": 2.0,
+        "lighting_clipping_alarm": 5.0,
+        "focus_warning": 20.0,
+        "focus_alarm": 40.0,
+        "focus_full_neighborhood": false,
+        "auto_foreground": false,
+        "foreground_threshold": 0.12,
+        "foreground_min_area": 32,
+        "foreground_dilation": 2,
+        "minimum_region_coverage": 0.6,
+        "lighting_floor": 0.02,
+        "max_features": 600,
+        "feature_quality": 0.01,
+        "minimum_tracks": 12,
+        "tracking_window": 21,
+        "pyramid_levels": 3,
+        "forward_backward_error": 1.0,
+        "ransac_error": 1.5,
+        "minimum_inlier_fraction": 0.5,
+        "minimum_track_coverage": 0.03,
+        "fiducial_search_margin": 32,
+        "fiducial_min_score": 0.85,
+        "fiducial_peak_margin": 0.02,
+        "focus_method": "tenengrad",
+        "focus_aperture": "3",
+        "normalize_focus": true,
+        "float_min": 0.0,
+        "float_max": 1.0,
+        "stability_threshold": 0.08
+      },
+      "position": [
+        710,
+        0
+      ],
+      "exposed_inputs": [
+        "image",
+        "foreground_mask"
+      ],
+      "exposed_outputs": [
+        "report",
+        "state",
+        "foreground_mask",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Record health judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1080,
+        -225
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Draw region states",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1080,
+        150
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show camera health in filmstrip",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1440,
+        150
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "mover_area",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "monitor",
+      "input": "image"
+    },
+    {
+      "source": "mover_area",
+      "output": "mask",
+      "target": "monitor",
+      "input": "foreground_mask"
+    },
+    {
+      "source": "monitor",
+      "output": "report",
+      "target": "judgment",
+      "input": "value"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "monitor",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "overlay",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

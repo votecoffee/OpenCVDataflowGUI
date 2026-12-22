@@ -11,7 +11,7 @@ from ..graphics_layers import GraphicDrawing, graphic_object
 from ..images import image_format
 from ..parameter_validation import NumericRange, ValidationError
 from ..selection import rasterize, selection_mask
-from .analysis import assess
+from .analysis import STATE_ORDER, assess
 from .model import TRAIN_DEFAULTS, load_reference, normalized
 
 COLORS = {"healthy": (80, 210, 80), "warning": (0, 190, 255), "alarm": (60, 60, 240)}
@@ -48,6 +48,11 @@ class CameraHealth(Block):
         "scale_alarm": 2.0,
         "lighting_warning": 10.0,
         "lighting_alarm": 20.0,
+        "check_lighting_clipping": False,
+        "lighting_clipping_low": 0.01,
+        "lighting_clipping_high": 0.99,
+        "lighting_clipping_warning": 2.0,
+        "lighting_clipping_alarm": 5.0,
         "focus_warning": 20.0,
         "focus_alarm": 40.0,
         "focus_full_neighborhood": False,
@@ -87,6 +92,10 @@ class CameraHealth(Block):
         "foreground_dilation": NumericRange(0, 32, whole=True),
         "minimum_region_coverage": NumericRange(0.01, 1),
         "lighting_floor": NumericRange(1e-6, 1),
+        "lighting_clipping_low": NumericRange(0, 1),
+        "lighting_clipping_high": NumericRange(0, 1),
+        "lighting_clipping_warning": NumericRange(0, 100),
+        "lighting_clipping_alarm": NumericRange(0, 100),
         "max_features": NumericRange(16, 5000, whole=True),
         "feature_quality": NumericRange(0.0001, 0.5),
         "minimum_tracks": NumericRange(3, 5000, whole=True),
@@ -116,6 +125,11 @@ class CameraHealth(Block):
         "foreground_dilation": "Extra foreground margin in pixels before tracking and scoring.",
         "minimum_region_coverage": "Required visible/stable fraction; missing evidence alarms.",
         "lighting_floor": "Minimum normalized mean used as denominator near black.",
+        "check_lighting_clipping": "Also check increased near-black or near-white coverage.",
+        "lighting_clipping_low": "Count normalized values at or below this level as near black.",
+        "lighting_clipping_high": "Count normalized values at or above this level as near white.",
+        "lighting_clipping_warning": "Warning at this percentage-point increase in any channel.",
+        "lighting_clipping_alarm": "Alarm at this percentage-point increase in any channel.",
         "max_features": "Maximum Shi-Tomasi reference corners.",
         "feature_quality": "Minimum corner quality relative to the strongest corner.",
         "minimum_tracks": "Minimum background inlier count after foreground removal.",
@@ -179,6 +193,7 @@ class CameraHealth(Block):
         for key in (
             "check_position",
             "check_lighting",
+            "check_lighting_clipping",
             "check_focus",
             "normalize_focus",
             "focus_full_neighborhood",
@@ -188,11 +203,16 @@ class CameraHealth(Block):
                 raise ValidationError("Use a boolean setting", key)
         if not any(p[k] for k in ("check_position", "check_lighting", "check_focus")):
             raise ValidationError("Enable at least one camera health check")
-        for key in ("position", "rotation", "scale", "lighting", "focus"):
+        for key in ("position", "rotation", "scale", "lighting", "lighting_clipping", "focus"):
             if p[f"{key}_warning"] >= p[f"{key}_alarm"]:
                 raise ValidationError(
                     "Warning must be below alarm", f"{key}_warning", f"{key}_alarm"
                 )
+        if p["lighting_clipping_low"] >= p["lighting_clipping_high"]:
+            raise ValidationError(
+                "Dark clipping level must be below the bright clipping level",
+                "lighting_clipping_low", "lighting_clipping_high",
+            )
         if p["float_min"] >= p["float_max"]:
             raise ValidationError("Float min must be below Float max", "float_min", "float_max")
         if p["minimum_tracks"] > p["max_features"]:
@@ -247,7 +267,9 @@ class CameraHealth(Block):
         failures = [
             {
                 "code": f"camera_{r['check']}_{r.get('reason', 'alarm')}",
-                "message": f"{r['name']}: {r.get('reason', 'alarm threshold reached')}",
+                "message": (
+                    f"{r['name']}: {r.get('message', r.get('reason', 'alarm threshold reached'))}"
+                ),
             }
             for r in report["checks"]
             if r["state"] == "alarm"
@@ -301,13 +323,15 @@ class CameraHealth(Block):
                     contours, _ = cv2.findContours(
                         region, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
                     )
-                    status = next(
+                    kinds = ("lighting", "lighting_clipping") if role == "lighting" else (role,)
+                    status = max(
                         (
                             r["state"]
                             for r in report["checks"]
-                            if r["name"] == row["name"] and r["check"] == role
+                            if r["name"] == row["name"] and r["check"] in kinds
                         ),
-                        state,
+                        key=STATE_ORDER.get,
+                        default=state,
                     )
                     objects.extend(
                         graphic_object("polyline", c.reshape(-1, 2), COLORS[status], closed=True)

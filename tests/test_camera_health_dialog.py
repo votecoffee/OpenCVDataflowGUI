@@ -40,6 +40,8 @@ def test_multi_capture_worker_and_staging_changes_only_the_draft(app, tmp_path):
         dialog.add_capture(ValuePacket(fixture(), {}))
         dialog.regions = zones()
         dialog.limits["lighting_warning"].setValue(12)
+        dialog.clipping.setChecked(True)
+        dialog.limits["lighting_clipping_alarm"].setValue(6)
         finish_training(dialog)
         assert dialog.report.rowCount() == 4
         assert dialog.stage_button.isEnabled()
@@ -47,6 +49,7 @@ def test_multi_capture_worker_and_staging_changes_only_the_draft(app, tmp_path):
         assert dialog.result() == dialog.DialogCode.Accepted
         assert CameraHealth.defaults == original
         assert draft["lighting_warning"] == 12 and draft["reference_path"]
+        assert draft["check_lighting_clipping"] and draft["lighting_clipping_alarm"] == 6
         model = load_reference(
             tmp_path / draft["reference_path"], draft["reference_sha256"], include_history=True
         )

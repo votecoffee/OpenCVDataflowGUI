@@ -10,7 +10,7 @@ its source/license and any setup requirements.
 | Conveyor pick selection | [T-LESS housings on a composited conveyor](conveyor_pick/README.md), including [separate footprint and ring checks](conveyor_pick/README.md#reject-an-obstruction-over-a-matched-part). |
 | Depth-assisted bin picking | [Real WISDOM RGB-D tote](depth_bin_pick/README.md). |
 | Separate a real tote floor from parts | [WISDOM support-plane review](wisdom_support_plane/README.md) with held-out floor measurements, publisher annotations and a support-qualification hold. |
-| Fixed-camera health | [ARMBench tote photographs](camera_health/README.md) with separate lighting, focus and position checks, including [focus near masked obstructions](camera_health/README.md#keep-occluded-boundaries-out-of-focus-measurements). |
+| Fixed-camera health | [ARMBench tote photographs](camera_health/README.md) with separate lighting, focus and position checks, including [focus near masked obstructions](camera_health/README.md#keep-occluded-boundaries-out-of-focus-measurements) and [lighting clipping](camera_health/README.md#check-for-clipping-with-a-stable-mean). |
 | PCB presence/outline | [Find the boundary on VisA photographs](pcb_outline/README.md) and [inspect hull concavities](contour_defects/README.md). |
 | Photographic color comparison | [Lab matching](lab_color_match/README.md) and [palette classification](lab_color_classification/README.md) on a real VisA PCB. |
 | Calibrated hand–eye timing replay | [Fit a capture correction](hand_eye_timing/README.md) with held-out checks and a comparison of rejected searches. |

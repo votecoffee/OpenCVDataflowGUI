@@ -92,3 +92,37 @@ occluders with a known mask on an [ARMBench photograph](SOURCES.md). Run
 **Focus neighborhood controls** from **Results → Validation image sets** to
 verify the four ticket outcomes. Run `build_focus_neighborhood.py --report`
 to rebuild the replay and [measured report](focus_neighborhood_evaluation.json).
+
+
+## Check for clipping with a stable mean
+
+Open [lighting_clipping.json](lighting_clipping.json) and choose **Run All**.
+The same frozen reference supplies the lighting mean and the percentage
+of samples near black or near white. Each control clips a small blue
+patch in the left fixture region and compensates the rest of that
+channel so the region mean stays close to the original photograph.
+
+| Replay | Extra clipped samples in the blue channel | Camera state |
+| --- | ---: | --- |
+| Original photograph | 0.00 percentage points | Healthy |
+| Small bright patch | +3.68 points near white | Warning |
+| Larger bright patch | +6.95 points near white | Alarm |
+| Dark patch | +6.90 points near black | Alarm |
+
+The mean-lighting check stays healthy in all four cases. The clipping
+warning is set at **2 percentage points** and the alarm at **5**. In the
+filmstrip, the left fixture outline turns amber for a warning and red
+for an alarm. Inspect **Report → checks** for `lighting_clipping` rows.
+They show near-black and near-white percentages for both captures and
+the channel changes used for the verdict.
+
+Enable **Check lighting clipping** in the block parameters or the
+trainer's **Warning / alarm limits** tab. The replay uses the existing
+fixture regions and explicit cavity exclusion so the edited pixels
+count as visible lighting evidence. Choose **Tote station lighting
+clipping** in **Results → Validation image sets** to verify the saved
+ticket outcomes.
+
+The patches are controlled edits of a real ARMBench photograph.
+[Source and edit provenance](lighting_clipping_provenance.json).
+Run `build_lighting_clipping.py` to rebuild the replay.

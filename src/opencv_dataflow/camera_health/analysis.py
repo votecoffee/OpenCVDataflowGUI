@@ -8,6 +8,8 @@ import numpy as np
 from ..selection import rasterize
 from .model import focus, gray, union
 
+STATE_ORDER = {"healthy": 0, "warning": 1, "alarm": 2}
+
 
 def _tracking_image(image):
     # Local contrast avoids a moving dark/bright part changing the normalization
@@ -246,6 +248,32 @@ def _matching_focus_support(reference, current, into_current, into_reference, ap
     )
 
 
+def _lighting_clipping(name, old, now, p):
+    low, high = p["lighting_clipping_low"], p["lighting_clipping_high"]
+    before_dark = (old <= low).mean(axis=0) * 100
+    after_dark = (now <= low).mean(axis=0) * 100
+    before_bright = (old >= high).mean(axis=0) * 100
+    after_bright = (now >= high).mean(axis=0) * 100
+    dark_increase = after_dark - before_dark
+    bright_increase = after_bright - before_bright
+    value = float(max(0, dark_increase.max(), bright_increase.max()))
+    return {
+        "check": "lighting_clipping",
+        "name": name,
+        "value": value,
+        "state": level(value, p["lighting_clipping_warning"], p["lighting_clipping_alarm"]),
+        "reference_dark_percent": before_dark.tolist(),
+        "current_dark_percent": after_dark.tolist(),
+        "dark_increase_points": dark_increase.tolist(),
+        "reference_bright_percent": before_bright.tolist(),
+        "current_bright_percent": after_bright.tolist(),
+        "bright_increase_points": bright_increase.tolist(),
+        "message": f"Clipping increased by {value:.2f} percentage points",
+        "dark_level": low,
+        "bright_level": high,
+    }
+
+
 def assess(model, image, external, p):
     info, regions = model.info, model.info["regions"]
     reference_gray, current_gray = (
@@ -346,6 +374,7 @@ def assess(model, image, external, p):
                 "state": "alarm",
             }
             supported = True
+            clipping = None
             if role == "focus" and p["focus_full_neighborhood"]:
                 common, current_mask = _matching_focus_support(
                     common, current_mask, usable_matrix, current_to_reference,
@@ -366,7 +395,12 @@ def assess(model, image, external, p):
             elif not supported:
                 result["reason"] = "insufficient_neighborhood"
             elif role == "lighting":
-                old, now = model.image[common].mean(axis=0), image[current_mask].mean(axis=0)
+                if p["check_lighting_clipping"]:
+                    before, after = model.image[common], image[current_mask]
+                    old, now = before.mean(axis=0), after.mean(axis=0)
+                    clipping = _lighting_clipping(row["name"], before, after, p)
+                else:
+                    old, now = model.image[common].mean(axis=0), image[current_mask].mean(axis=0)
                 change = (now - old) / np.maximum(np.abs(old), p["lighting_floor"]) * 100
                 value = float(np.abs(change).max())
                 result.update(
@@ -390,9 +424,14 @@ def assess(model, image, external, p):
                         state=level(loss, p["focus_warning"], p["focus_alarm"]),
                     )
             checks.append(result)
+            if clipping is not None:
+                clipping.update(
+                    coverage=coverage, position_compensated=result["position_compensated"],
+                )
+                checks.append(clipping)
     state = max(
         (r["state"] for r in checks),
-        key={"healthy": 0, "warning": 1, "alarm": 2}.get,
+        key=STATE_ORDER.get,
         default="healthy",
     )
     return {

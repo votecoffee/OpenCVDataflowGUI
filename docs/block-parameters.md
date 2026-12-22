@@ -10506,6 +10506,11 @@ Input `foreground_mask` — Current-image uint8 mask: nonzero means moving/occlu
 | `scale_alarm` | `2.0` | Value must be a finite number between 0 and 10000. Alarm at absolute scale change in percent (two fiducials or background). Warning < alarm. |
 | `lighting_warning` | `10.0` | Value must be a finite number between 0 and 10000. Warning at absolute per-channel mean change in percent. Warning < alarm. |
 | `lighting_alarm` | `20.0` | Value must be a finite number between 0 and 10000. Alarm at absolute per-channel mean change in percent. Warning < alarm. |
+| `check_lighting_clipping` | `false` | Also check increased near-black or near-white coverage. |
+| `lighting_clipping_low` | `0.01` | Value must be a finite number between 0 and 1. Count normalized values at or below this level as near black. |
+| `lighting_clipping_high` | `0.99` | Value must be a finite number between 0 and 1. Count normalized values at or above this level as near white. |
+| `lighting_clipping_warning` | `2.0` | Value must be a finite number between 0 and 100. Warning at this percentage-point increase in any channel. |
+| `lighting_clipping_alarm` | `5.0` | Value must be a finite number between 0 and 100. Alarm at this percentage-point increase in any channel. |
 | `focus_warning` | `20.0` | Value must be a finite number between 0 and 10000. Warning at absolute sharpness loss in percent. Warning < alarm. |
 | `focus_alarm` | `40.0` | Value must be a finite number between 0 and 10000. Alarm at absolute sharpness loss in percent. Warning < alarm. |
 | `focus_full_neighborhood` | `false` | Require the focus kernel to stay in visible region pixels. |

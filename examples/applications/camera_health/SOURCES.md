@@ -42,3 +42,10 @@ distributed photos with the app's Python.
 ```powershell
 python examples/applications/camera_health/build_example.py
 ```
+
+The lighting-clipping controls use the original `EZ5895NGB8.jpg` photograph
+and alter only the blue channel in the left fixture lighting region. Each
+control paints a near-white or near-black patch, then compensates the
+remaining blue samples toward black or white to keep the mean approximately
+fixed. [Clipping provenance](lighting_clipping_provenance.json) records the
+pinned source and edited rectangles. The derivatives retain CC BY 4.0.

@@ -10,6 +10,7 @@ import numpy as np
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialog,
     QDoubleSpinBox,
@@ -115,20 +116,24 @@ class CameraHealthTrainer(QDialog):
                 ("rotation", "degrees"),
                 ("scale", "% scale change"),
                 ("lighting", "% mean change per region/channel"),
+                ("lighting_clipping", "percentage-point increase per channel"),
                 ("focus", "% sharpness loss"),
             ),
             1,
         ):
-            grid.addWidget(QLabel(key.title()), row, 0)
+            grid.addWidget(QLabel(key.replace("_", " ").title()), row, 0)
             for col, level in enumerate(("warning", "alarm"), 1):
                 field = QDoubleSpinBox()
-                field.setRange(0, 10000)
+                field.setRange(0, 100 if key == "lighting_clipping" else 10000)
                 field.setDecimals(3)
                 field.setValue(parameters[f"{key}_{level}"])
                 self.limits[f"{key}_{level}"] = field
                 grid.addWidget(field, row, col)
             grid.addWidget(QLabel(units), row, 3)
-        grid.setRowStretch(6, 1)
+        self.clipping = QCheckBox("Check lighting clipping")
+        self.clipping.setChecked(parameters["check_lighting_clipping"])
+        grid.addWidget(self.clipping, 7, 0, 1, 4)
+        grid.setRowStretch(8, 1)
         self.report = QTableWidget(0, 4)
         self.report.setHorizontalHeaderLabels(["Check", "Region", "History mean", "History std"])
         self.report.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -338,6 +343,7 @@ class CameraHealthTrainer(QDialog):
             **self.parameters,
             **{k: f.value() for k, f in self.limits.items()},
             "position_method": self.method.currentText(),
+            "check_lighting_clipping": self.clipping.isChecked(),
         }
 
     def start_training(self):

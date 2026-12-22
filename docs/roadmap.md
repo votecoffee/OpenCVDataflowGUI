@@ -70,6 +70,9 @@ shows why exterior fixture marks can retain position evidence when real
 inventory covers the tote floor. The [focus-neighborhood replay](../examples/applications/camera_health/README.md#keep-occluded-boundaries-out-of-focus-measurements)
 shows a masked edge hiding blur in center-only sampling. Complete kernel
 support recovers the blur alarm and reports insufficient evidence separately.
+The [tote lighting clipping replay](../examples/applications/camera_health/README.md#check-for-clipping-with-a-stable-mean)
+detects newly saturated or crushed pixels while the mean lighting check
+stays healthy.
 The [T-LESS RGB-D archive review](../examples/applications/rgbd_archive_review/README.md)
 checks complete and deliberately incomplete compressed PCDs against a real
 camera capture. The public cloud loader and saver now support bounded PCD

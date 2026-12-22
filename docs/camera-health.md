@@ -98,6 +98,17 @@ statistics remain in the report; matched visible-reference means are also given.
 Integer samples normalize to their full type range; floating samples use configured
 Float min/max. Changing normalization settings requires retraining.
 
+Enable **Check lighting clipping** to monitor newly clipped samples in each
+visible lighting region when lighting checks are active. The default
+near-black and near-white levels are 0.01 and 0.99 of the normalized intensity
+range. Each channel reports the reference and current percentages at both
+ends. The largest increase in either direction is compared with independent
+warning and alarm limits in percentage points. Foreground exclusions and
+visible coverage apply to both the mean and clipping measurements. If
+coverage is inadequate, the lighting check reports unavailable evidence.
+The clipping setting uses the saved reference as-is and is off by default.
+[Tote-station clipping replay](../examples/applications/camera_health/README.md#check-for-clipping-with-a-stable-mean)
+
 Focus reports Tenengrad or Laplacian-variance sharpness and percentage loss from
 the saved reference over the corresponding visible selection. Optional variance
 normalization reduces gain/offset sensitivity. Keep metric, aperture and
