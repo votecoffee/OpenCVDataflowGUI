@@ -535,13 +535,21 @@ control pass/fail independently. The optional magnitude heatmap shows
 missed estimates in magenta and estimate-only samples in gray.
 [Mixed-unit depth step example](<../examples/opencv tools/depth_reference/README.md>)
 
+### Separate a support plane
+
 **Separate support plane and foreground** fits one dominant plane using valid
 backprojected pixels. A mask or region can limit the fit to exposed support.
 Classification still covers the whole image. Signed distances are in meters
 perpendicular to the plane and positive on the camera side. The foreground-only
 depth preserves the input type, units and grid. The block requires minimum
 plane support before it emits classifications or foreground depth.
-[Support-plane example](<../examples/opencv tools/depth_plane/README.md>)
+
+**Projection backend** defaults to **Auto**, which uses OpenCV's native
+`depthTo3d` when available and calibrated pinhole rays otherwise. **Pinhole**
+uses the sampled pixels and their axial depth directly. **Native** requires the
+OpenCV callable. The report records the selected backend once fitting begins.
+[Known-geometry test project](<../examples/opencv tools/depth_plane/README.md>) ·
+[Measured WISDOM floor review](../examples/applications/wisdom_support_plane/README.md)
 
 **Find planes on a depth grid** runs OpenCV's organized plane detector
 with optional native normal estimation. It refits each supported plane

@@ -18,6 +18,12 @@ For raw uint16 input, set units and units per sample. A mask or region can
 limit which pixels teach the plane, for example an exposed part of a
 conveyor. Classification still covers the whole frame.
 
+Projection backend **Auto** uses OpenCV's native backprojection when
+available and calibrated pinhole rays on other builds. Select **Pinhole**
+for the portable path or **Native** to require the OpenCV binding. See the
+[WISDOM floor review](../../applications/wisdom_support_plane/README.md)
+for a measured capture with separate teaching and scoring pixels.
+
 The block uses a bounded three-point consensus search followed by an
 orthogonal fit. It reports how many valid pixels in the fitting selection
 support the plane. The reported equation is `n · XYZ + d = 0` in meters

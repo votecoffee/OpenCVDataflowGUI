@@ -1,0 +1,478 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Hold a support fit under a stricter limit",
+    "purpose": "Fit visible tote floor and check the held-out floor patch and observed parts."
+  },
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Purpose and capture credit",
+      "description": "Fit visible tote floor and check the held-out floor patch and observed parts. WISDOM-Real test frame 140, UC Berkeley, CC BY 4.0.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Measured axial depth (0.05 mm per code)",
+      "parameters": {
+        "path": "assets/depth.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "unchanged",
+        "pixel_depth": "unchanged",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Registered color crop",
+      "parameters": {
+        "path": "assets/color.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        335,
+        -210
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "fit",
+      "type": "input.file",
+      "name": "Teach only the first floor patch",
+      "parameters": {
+        "path": "assets/fit.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        335,
+        180
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "validation_labels",
+      "type": "input.file",
+      "name": "Withheld floor and publisher parts",
+      "parameters": {
+        "path": "assets/validation_labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        335,
+        480
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "camera",
+      "type": "3d.camera",
+      "name": "Use crop-adjusted WISDOM intrinsics",
+      "parameters": {
+        "fx": 1105.0,
+        "fy": 1105.0,
+        "cx": 291.5,
+        "cy": 314.0,
+        "width": 600,
+        "height": 480,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "m",
+        "frame": "wisdom_depth"
+      },
+      "position": [
+        0,
+        275
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "plane",
+      "type": "3d.separate_depth_plane",
+      "name": "Fit and separate the measured floor",
+      "parameters": {
+        "inlier_tolerance_m": 0.001,
+        "foreground_min_m": 0.004,
+        "minimum_inliers": 30,
+        "minimum_inlier_fraction": 0.995,
+        "maximum_fit_samples": 4096,
+        "maximum_trials": 192,
+        "random_seed": 0,
+        "projection_backend": "pinhole",
+        "input_units": "m",
+        "units_per_sample": 5e-05
+      },
+      "position": [
+        690,
+        25
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "plane_mask",
+        "foreground_mask",
+        "signed_distance_m",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "foreground_mask"
+    },
+    {
+      "id": "classes",
+      "type": "cv.image_arithmetic",
+      "name": "Encode foreground as class 1",
+      "parameters": {
+        "operation": "divide",
+        "scalar": 255.0,
+        "scale": 1.0,
+        "zero_divisor": "error",
+        "alignment": "same_frame",
+        "output_depth": "same",
+        "preserve_alpha": true
+      },
+      "position": [
+        1025,
+        25
+      ],
+      "exposed_inputs": [
+        "image_a"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "score",
+      "type": "ml.evaluate_segmentation",
+      "name": "Score held-out floor and annotated parts",
+      "description": "Only the explicit reference pixels are scored. The fit pixels stay excluded.",
+      "documentation": "<p>Wire aligned reference and predicted label maps. Reference void pixels are excluded. Unknown predictions on scored pixels count as errors. The report contains the confusion matrix and per-class IoU. See docs/semantic-segmentation.md.</p>",
+      "parameters": {
+        "class_names": [
+          "floor witness",
+          "part"
+        ],
+        "reference_void_ids": [
+          -1,
+          255
+        ],
+        "include_background": true,
+        "alignment": "pixel_grid",
+        "minimum_mean_iou": 0.93
+      },
+      "position": [
+        1365,
+        290
+      ],
+      "exposed_inputs": [
+        "reference",
+        "prediction",
+        "image"
+      ],
+      "exposed_outputs": [
+        "mean_iou",
+        "report",
+        "errors"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "holdout",
+      "type": "cv.compare_pixels",
+      "name": "Select only withheld floor pixels",
+      "parameters": {
+        "operation": "equal",
+        "scalar": 0.0,
+        "alignment": "same_frame",
+        "tolerance": 0.0,
+        "channel_rule": "all",
+        "include_alpha": false
+      },
+      "position": [
+        690,
+        535
+      ],
+      "exposed_inputs": [
+        "image_a"
+      ],
+      "exposed_outputs": [
+        "mask"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "residual",
+      "type": "cv.image_statistics",
+      "name": "Measure withheld floor residual RMS",
+      "parameters": {
+        "channel": "auto",
+        "statistic": "rms",
+        "percentiles": [],
+        "value_percentile": 50.0,
+        "percentile_method": "linear",
+        "include_alpha": false
+      },
+      "position": [
+        1025,
+        595
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "value",
+        "summary"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "cv.apply_mask",
+      "name": "View returns above the plane",
+      "parameters": {},
+      "position": [
+        1025,
+        -210
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the foreground image in results",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1365,
+        -210
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "depth",
+      "output": "ticket",
+      "target": "color",
+      "input": "ticket"
+    },
+    {
+      "source": "depth",
+      "output": "ticket",
+      "target": "fit",
+      "input": "ticket"
+    },
+    {
+      "source": "depth",
+      "output": "ticket",
+      "target": "validation_labels",
+      "input": "ticket"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "plane",
+      "input": "depth"
+    },
+    {
+      "source": "camera",
+      "output": "camera",
+      "target": "plane",
+      "input": "camera"
+    },
+    {
+      "source": "fit",
+      "output": "image",
+      "target": "plane",
+      "input": "mask"
+    },
+    {
+      "source": "plane",
+      "output": "foreground_mask",
+      "target": "classes",
+      "input": "image_a"
+    },
+    {
+      "source": "classes",
+      "output": "image",
+      "target": "score",
+      "input": "prediction"
+    },
+    {
+      "source": "validation_labels",
+      "output": "image",
+      "target": "score",
+      "input": "reference"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "score",
+      "input": "image"
+    },
+    {
+      "source": "validation_labels",
+      "output": "image",
+      "target": "holdout",
+      "input": "image_a"
+    },
+    {
+      "source": "holdout",
+      "output": "mask",
+      "target": "residual",
+      "input": "mask"
+    },
+    {
+      "source": "plane",
+      "output": "signed_distance_m",
+      "target": "residual",
+      "input": "image"
+    },
+    {
+      "source": "plane",
+      "output": "foreground_mask",
+      "target": "review",
+      "input": "mask"
+    },
+    {
+      "source": "color",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "review",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

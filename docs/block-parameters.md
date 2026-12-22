@@ -2242,6 +2242,7 @@ Input `region` — Limit points eligible for fitting, intersecting with the mask
 | `maximum_fit_samples` | `4096` | Value must be a whole number between 3 and 16384. Maximum number of randomly sampled points for fitting. |
 | `maximum_trials` | `192` | Value must be a whole number between 1 and 1024. Maximum number of three-point hypotheses to evaluate. |
 | `random_seed` | `0` | Value must be a whole number between 0 and 4.29497e+09. Fixed seed for reproducible sampling and model hypotheses. |
+| `projection_backend` | `"auto"` | `auto`, `native`, `pinhole` Auto uses native depthTo3d when available, or calibrated pinhole rays. |
 | `input_units` | `"m"` | `m`, `mm` Units for a depth input without a declared physical encoding. |
 | `units_per_sample` | `0.001` | Value must be a finite number between 1e-09 and 1000. Physical units per raw uint16 count. |
 

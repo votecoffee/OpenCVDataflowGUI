@@ -72,6 +72,10 @@ The [T-LESS scan-to-CAD application](../examples/applications/tless_cad_surface/
 uses two measured RGB-D views with publisher intrinsics, poses, masks and CAD.
 It separates surface-distance errors from insufficient support using the same
 original depth under controlled pose offsets.
+The [WISDOM support-plane review](../examples/applications/wisdom_support_plane/README.md)
+uses portable pinhole backprojection to fit measured bin-floor depth. It
+compares a withheld floor patch and publisher part labels against the same
+classification, and replays a stricter support hold without changing the capture.
 The [wheelset laser review](<../examples/Simple Plugins/laser_profile/wheelset_centerlines/README.md>)
 compares four real WLI-Set photographs with publisher centerline masks. Open
 polyline rasterization keeps fitting gaps visible, and the edge-map comparison

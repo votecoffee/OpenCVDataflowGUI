@@ -146,3 +146,46 @@ def test_foreground_and_plane_cutoffs_cannot_overlap():
     block = builtin_registry().create(TYPE_ID)
     with pytest.raises(ValueError, match="at least the plane tolerance"):
         block.validate_parameters({**block.parameters, "foreground_min_m": 0.003})
+
+
+def test_auto_uses_calibrated_pinhole_rays_without_native_rgbd(monkeypatch):
+    size = (36, 24)
+    y, x = np.indices(size[::-1])
+    normal = np.array([0.12, -0.06, -1.0], np.float64)
+    normal /= np.linalg.norm(normal)
+    rays = np.stack(
+        ((x - K[0, 2]) / K[0, 0], (y - K[1, 2]) / K[1, 1], np.ones_like(x)), axis=-1,
+    )
+    depth = (-0.85 / (rays @ normal)).astype(np.float32)
+    depth[5:8, 4:10] -= 0.04
+    model = camera_record(K, [], size, frame="calibrated")
+    args = {"depth": depth, "camera": model}
+    registry = builtin_registry()
+    if callable(getattr(cv2, "depthTo3d", None)) or callable(
+        getattr(getattr(cv2, "rgbd", None), "depthTo3d", None)
+    ):
+        native = registry.create(TYPE_ID, parameters={"projection_backend": "native"})
+        native_result = native.execute(args)
+        assert native_result is not None and native_result.passed, native.error
+    else:
+        native_result = None
+
+    monkeypatch.delattr(cv2, "depthTo3d", raising=False)
+    if hasattr(cv2, "rgbd"):
+        monkeypatch.delattr(cv2.rgbd, "depthTo3d", raising=False)
+    fallback = registry.create(TYPE_ID)
+    result = fallback.execute(args)
+    assert result and result.passed, fallback.error
+    out = result.outputs
+    assert out["report"]["projection_backend"] == "pinhole"
+    assert out["plane"]["frame"] == "calibrated"
+    np.testing.assert_allclose(out["plane"]["normal"], normal, atol=1e-6)
+    expected = np.zeros(size[::-1], bool)
+    expected[5:8, 4:10] = True
+    np.testing.assert_array_equal(out["foreground_mask"] > 0, expected)
+    if native_result is not None:
+        np.testing.assert_allclose(
+            out["signed_distance_m"], native_result.outputs["signed_distance_m"], atol=1e-6,
+        )
+    required = registry.create(TYPE_ID, parameters={"projection_backend": "native"})
+    assert required.execute(args) is None and "does not expose RGB-D depthTo3d" in required.error

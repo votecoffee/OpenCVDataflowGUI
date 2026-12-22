@@ -9,6 +9,7 @@ its source/license and any setup requirements.
 | Tray orientation | [T-LESS photographed housings in a controlled tray](tray_orientation/README.md). |
 | Conveyor pick selection | [T-LESS photographed housings on a composited conveyor](conveyor_pick/README.md). |
 | Depth-assisted bin picking | [Real WISDOM RGB-D tote](depth_bin_pick/README.md). |
+| Separate a real tote floor from parts | [WISDOM support-plane review](wisdom_support_plane/README.md) with held-out floor measurements, publisher annotations and a support-qualification hold. |
 | Fixed-camera health | [ARMBench tote photographs](camera_health/README.md) with a moving-inventory exclusion and separate lighting, focus and position checks. |
 | PCB presence/outline | [Find the boundary on VisA photographs](pcb_outline/README.md) and [inspect hull concavities](contour_defects/README.md). |
 | Photographic color comparison | [Lab matching](lab_color_match/README.md) and [palette classification](lab_color_classification/README.md) on a real VisA PCB. |

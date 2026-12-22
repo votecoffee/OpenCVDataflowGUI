@@ -69,6 +69,26 @@ def distance_grid(depth, camera_matrix, normal, offset):
     return signed
 
 
+def _fit_points(depth, camera_matrix, indices, backend):
+    native = None
+    if backend != "pinhole":
+        try:
+            native = rgbd_function("depthTo3d")
+        except RuntimeError:
+            if backend == "native":
+                raise
+    if native is not None:
+        mask = np.zeros(depth.shape, np.uint8)
+        mask.flat[indices] = 255
+        xyz = native(depth, camera_matrix, mask=mask)
+        return np.ascontiguousarray(xyz.reshape(-1, xyz.shape[-1])[:, :3], np.float64), "native"
+
+    y, x = np.divmod(indices, depth.shape[1])
+    z = depth[y, x].astype(np.float64)
+    rays = (np.column_stack((x, y)) - camera_matrix[:2, 2]) / np.diag(camera_matrix)[:2]
+    return np.column_stack((rays * z[:, None], z)), "pinhole"
+
+
 class SeparateDepthPlane(Tool3D):
     type_id, title, subtype = (
         "3d.separate_depth_plane",
@@ -101,10 +121,14 @@ class SeparateDepthPlane(Tool3D):
         "maximum_fit_samples": 4096,
         "maximum_trials": 192,
         "random_seed": 0,
+        "projection_backend": "auto",
         "input_units": "m",
         "units_per_sample": 0.001,
     }
-    parameter_choices = {"input_units": ("m", "mm")}
+    parameter_choices = {
+        "input_units": ("m", "mm"),
+        "projection_backend": ("auto", "native", "pinhole"),
+    }
     parameter_ranges = {
         "inlier_tolerance_m": NumericRange(1e-6, 1000),
         "foreground_min_m": NumericRange(1e-6, 1000),
@@ -123,6 +147,7 @@ class SeparateDepthPlane(Tool3D):
         "maximum_fit_samples": "Maximum number of randomly sampled points for fitting.",
         "maximum_trials": "Maximum number of three-point hypotheses to evaluate.",
         "random_seed": "Fixed seed for reproducible sampling and model hypotheses.",
+        "projection_backend": "Auto uses native depthTo3d when available, or calibrated pinhole rays.",
         "input_units": "Units for a depth input without a declared physical encoding.",
         "units_per_sample": "Physical units per raw uint16 count.",
     }
@@ -159,6 +184,7 @@ class SeparateDepthPlane(Tool3D):
             "fit_samples": 0,
             "fit_inliers": 0,
             "fit_inlier_fraction": 0.0,
+            "projection_backend": None,
             "units": "m",
         }
         outputs = {
@@ -188,19 +214,16 @@ class SeparateDepthPlane(Tool3D):
         if eligible_count < int(p["minimum_inliers"]):
             return failure("insufficient_fit_pixels")
         limit = int(p["maximum_fit_samples"])
+        sampled = np.flatnonzero(eligible)
         if eligible_count > limit:
-            sampled = rng.choice(np.flatnonzero(eligible), size=limit, replace=False)
-            sampling_mask = np.zeros(values.shape, np.uint8)
-            sampling_mask.flat[sampled] = 255
-        else:
-            sampling_mask = eligible.astype(np.uint8) * 255
-        xyz = rgbd_function("depthTo3d")(values, k, mask=sampling_mask)
-        points = np.ascontiguousarray(xyz.reshape(-1, xyz.shape[-1])[:, :3], dtype=np.float64)
-        if not np.isfinite(points).all():
+            # Native masked backprojection returns points in raster order.
+            sampled = np.sort(rng.choice(sampled, size=limit, replace=False))
+        points, backend = _fit_points(values, k, sampled, p["projection_backend"])
+        if len(points) != len(sampled) or not np.isfinite(points).all():
             raise ValidationError(
                 "Cannot backproject finite XYZ with these depth values and intrinsics"
             )
-        report["fit_samples"] = len(points)
+        report.update(fit_samples=len(points), projection_backend=backend)
         plane = fit_support_plane(points, tolerance, int(p["maximum_trials"]), rng)
         if plane is None:
             return failure("degenerate_plane")

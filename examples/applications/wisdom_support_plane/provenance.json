@@ -1,0 +1,69 @@
+{
+  "dataset": "UC Berkeley WISDOM-Real-Full",
+  "license": "CC BY 4.0",
+  "frame": 140,
+  "crop_xywh": [
+    220,
+    70,
+    600,
+    480
+  ],
+  "depth_m_per_code": 5e-05,
+  "original_camera_matrix": [
+    [
+      1105,
+      0,
+      511.5
+    ],
+    [
+      0,
+      1105,
+      384
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "crop_camera_matrix": [
+    [
+      1105,
+      0,
+      291.5
+    ],
+    [
+      0,
+      1105,
+      314
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "archive_sha256": "e66277c77ac4b427dc21572b389128472a2113bbebb13bc3fb678b5f8701f76b",
+  "publisher_members": {
+    "camera_intrinsics.intr": "8ef9232b9e977292e2aeb957ed2baae6a7e9f57f623fdbfbeed723eca7ad8428",
+    "depth_ims_numpy/image_000140.npy": "77549f1525f87c5c1f30bf819c96fb53c096cd154c915f78b9967cb3c8ad007f",
+    "color_ims/image_000140.png": "f90b957d08a83ee84a0e6a6ef60ec81687f69cb264e7d509d61c8d383fec3fc4",
+    "modal_segmasks/image_000140.png": "beb6c2538ec5eac2894cfe81a728487913d93a5c83b5f3bbcb134d43c1e6bade"
+  },
+  "parent_png_sha256": {
+    "sampling/frame140_color.png": "f90b957d08a83ee84a0e6a6ef60ec81687f69cb264e7d509d61c8d383fec3fc4",
+    "sampling/frame140_depth.png": "50c863ac0dd29ceddbfa21f0a1b955c7b08c6934c8e9e821d86d043864089a4e",
+    "sampling/frame140_labels.png": "9fb042db76813f1118dc30637056bfb24cb402db2e55fa5506bc3edf6b6adcff",
+    "floor/frame140_witness_one.png": "e4dad19175ec955ab250bd794fa6d0991270352f721b1e1ef221f7077692b6d7",
+    "floor/frame140_witness_two.png": "f1a94831102ec1b72757179d05107a5134a9969fee6e1d5fe5b32bf24c44f2ed"
+  },
+  "cropped_png_sha256": {
+    "color.png": "f6f114cb7fc50f502d273646fb065dc1cdac54ea12369bf4133b45cba2514cd1",
+    "depth.png": "d64471a38bc2cafa3b70620028895c351809a41bd7f3468f827c1c33032ef1a9",
+    "fit.png": "4ecc886ae5aa0b5f8a8659416ea91e99efca906bb7b3328d58c755a2ffe1b0a4",
+    "validation_labels.png": "bab98a08294c2a65c434fdc4cedd339a1b3c432a1b2132fdfbabde22ed1097e4"
+  },
+  "fit_pixels": 38799,
+  "heldout_floor_pixels": 37852,
+  "annotated_object_pixels": 46874
+}
