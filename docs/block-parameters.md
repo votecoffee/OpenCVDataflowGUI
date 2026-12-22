@@ -10237,6 +10237,8 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `p
 | `polarity` | `"bright"` | `bright`, `dark` |
 | `interpolation` | `"linear"` | `linear`, `nearest` |
 | `min_gradient` | `10.0` | Minimum intensity change per local pixel for each edge. |
+| `first_edge_window` | `[0.0, 1.0]` | Fractional [start, end] search band for the first edge. |
+| `second_edge_window` | `[0.0, 1.0]` | Fractional [start, end] search band for the second edge. |
 | `min_width` | `0.0` |  |
 | `max_width` | `0.0` | Maximum accepted edge spacing. Zero disables the upper bound. |
 | `max_center_offset` | `-1.0` | Maximum deviation from scan midpoint. Negative disables the check. |

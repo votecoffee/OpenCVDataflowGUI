@@ -109,6 +109,9 @@ qualification still needs representative optics, motion and lighting.
 The [weld contour registration replay](../examples/applications/contour_profile/README.md#separate-a-camera-shift-from-a-contour-error)
 uses real plate texture to correct a controlled shift, then repeats the
 same tolerance check on the aligned publisher outline.
+The [guided weld caliper replay](../examples/applications/bead_calipers/README.md#guide-the-two-edge-searches)
+uses separate search bands to reduce interior texture picks and compares
+the measured widths with publisher masks on all three photographs.
 The [steel classification replay](<../examples/Simple Plugins/image_classification/steel_defect_routing/README.md#send-disagreements-for-review>)
 routes crops where two frozen classifiers agree and exposes the review
 coverage and shared errors against publisher labels.

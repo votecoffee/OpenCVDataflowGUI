@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
 from opencv_dataflow.payloads import NO_VALUE
@@ -77,3 +78,65 @@ def test_caliper_project_measures_demo_rectangle():
         assert result.outputs["mean_width"] == pytest.approx(126, abs=0.5)
     finally:
         graph.close()
+
+
+def test_search_windows_keep_outer_edges_independent_of_width_tolerance():
+    image = np.full((80, 100), 60, np.uint8)
+    image[:, 30:70] = 110
+    image[:, 43:57] = 240
+    block = builtin_registry().create(
+        "inspect.bead_calipers",
+        parameters={
+            "start": [10, 40], "end": [90, 40], "scan_count": 1,
+            "min_gradient": 8, "min_width": 1, "max_width": 38, "draw_overlay": False,
+        },
+    )
+    unrestricted = block.execute({"image": image})
+    assert unrestricted is not None, block.error
+    assert unrestricted.outputs["mean_width"] == pytest.approx(14, abs=0.5)
+
+    block.parameters.update(first_edge_window=[0.16, 0.35], second_edge_window=[0.65, 0.83])
+    guided = block.execute({"image": image})
+    assert guided is not None, block.error
+    assert guided.outputs["mean_width"] == pytest.approx(40, abs=0.5)
+    assert guided.outputs["measurements"][0]["reason"] == "width_out_of_tolerance"
+    assert not guided.passed and guided.outputs["longest_gap"] == 0
+    assert len(guided.drawings["Caliper search bands"].objects) == 2
+
+    block.parameters["second_edge_window"] = [0.9, 1]
+    missing = block.execute({"image": image})
+    assert missing is not None, block.error
+    assert missing.outputs["mean_width"] is NO_VALUE
+    assert missing.outputs["measurements"][0]["reason"] == "edge_pair_missing"
+    assert missing.outputs["longest_gap"] == 1
+
+    block.parameters["first_edge_window"] = [0.8, 0.2]
+    assert block.execute({"image": image}) is None
+    assert "increasing fractions" in block.error
+
+
+@pytest.mark.local_examples
+def test_guided_weld_replay_rebasing_preserves_tickets_and_overlay(tmp_path):
+    root = Path(__file__).resolve().parents[1] / "examples/applications/bead_calipers"
+    saved = tmp_path / "guided weld.json"
+    with ProjectSession.open(root / "guided_search.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        names = [Path(path).name for path in graph.blocks["source"].parameters["paths"]]
+        for name in names:
+            graph.run()
+            calipers = graph.blocks["calipers"].last_result
+            assert calipers is not None, graph.blocks["calipers"].error
+            assert calipers.outputs["pass_fraction"] == 1
+            assert graph.blocks["judge"].last_result.outputs["judgment"]["passed"]
+            assert calipers.payloads["measurements"]["ticket"]["value"] == name
+            np.testing.assert_array_equal(
+                graph.blocks["review"].last_result.outputs["image"], calipers.outputs["overlay"],
+            )
+        assert all(row["edges"][1][1] >= 265 for row in calipers.outputs["measurements"])
+        assert [(row["filename"], row["state"]) for row in graph.filmstrip.snapshot()] == [
+            (name, "pass") for name in names
+        ]

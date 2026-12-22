@@ -5,17 +5,21 @@ import numpy as np
 
 from .core import Block, Port, Result
 from .features import overlay_image
-from .graphics_layers import GraphicDrawing, graphic_object
+from .graphics_layers import GraphicDrawing, draw_object, graphic_object
+from .parameter_validation import ValidationError
 from .payloads import NO_VALUE
 from .poses import pose_for_image
 from .processing import finite, gray_image, integer
 from .selection import SELECTION_INPUTS, selection_mask
 
 
-def paired_edges(profile, step, polarity, minimum):
+def paired_edges(profile, step, polarity, minimum, first_window=(0, 1), second_window=(0, 1)):
     gradient = polarity * np.diff(profile) / step
-    rising = np.flatnonzero((gradient > 0) & (gradient >= minimum))
-    falling = np.flatnonzero((gradient < 0) & (-gradient >= minimum))
+    positions = (np.arange(gradient.size) + 0.5) / gradient.size
+    first = (positions >= first_window[0]) & (positions <= first_window[1])
+    second = (positions >= second_window[0]) & (positions <= second_window[1])
+    rising = np.flatnonzero(first & (gradient > 0) & (gradient >= minimum))
+    falling = np.flatnonzero(second & (gradient < 0) & (-gradient >= minimum))
     if not rising.size or not falling.size:
         return None
     strength = np.minimum(gradient[rising, None], -gradient[None, falling])
@@ -46,6 +50,8 @@ class BeadCalipers(Block):
         "polarity": "bright",
         "interpolation": "linear",
         "min_gradient": 10.0,
+        "first_edge_window": [0.0, 1.0],
+        "second_edge_window": [0.0, 1.0],
         "min_width": 0.0,
         "max_width": 0.0,
         "max_center_offset": -1.0,
@@ -60,10 +66,29 @@ class BeadCalipers(Block):
         "scan_span": "Total spacing from first to last scan, perpendicular to the base scan.",
         "smoothing_sigma": "Gaussian smoothing along each scan, in sample units. Zero disables.",
         "min_gradient": "Minimum intensity change per local pixel for each edge.",
+        "first_edge_window": "Fractional [start, end] search band for the first edge.",
+        "second_edge_window": "Fractional [start, end] search band for the second edge.",
         "max_width": "Maximum accepted edge spacing. Zero disables the upper bound.",
         "max_center_offset": "Maximum deviation from scan midpoint. Negative disables the check.",
         "maximum_gap": "Maximum consecutive scans with missing measurements. -1 disables.",
     }
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        for name in ("first_edge_window", "second_edge_window"):
+            window = p[name]
+            if (
+                not isinstance(window, (list, tuple)) or len(window) != 2
+                or any(type(value) not in (int, float) for value in window)
+                or not 0 <= window[0] < window[1] <= 1
+            ):
+                raise ValidationError("Enter increasing fractions from 0 to 1", name)
+        if p["first_edge_window"][0] >= p["second_edge_window"][1]:
+            raise ValidationError(
+                "The first search band must allow an edge before the second edge",
+                "first_edge_window", "second_edge_window",
+            )
 
     def process(self, inputs):
         source = inputs["image"]
@@ -131,7 +156,16 @@ class BeadCalipers(Block):
             )
         overlay = overlay_image(source) if p["draw_overlay"] else NO_VALUE
         draw_objects = self.generate_graphics
-        objects = []
+        objects, guides = [], []
+        search_bands = [
+            (np.asarray(p[name]), color)
+            for name, color in (
+                ("first_edge_window", (220, 220, 40)),
+                ("second_edge_window", (40, 180, 245)),
+            )
+            if tuple(p[name]) != (0, 1)
+        ]
+        identity = np.eye(3)
         polarity = 1 if p["polarity"] == "bright" else -1
         rows, centers, measured = [], [], []
         passing, gap, longest_gap = 0, 0, 0
@@ -143,7 +177,10 @@ class BeadCalipers(Block):
                 reason, edges = "scan_outside_selection", None
             else:
                 reason = "edge_pair_missing"
-                edges = paired_edges(profile, step, polarity, minimum_gradient)
+                edges = paired_edges(
+                    profile, step, polarity, minimum_gradient,
+                    p["first_edge_window"], p["second_edge_window"],
+                )
             if edges is None:
                 gap += 1
                 longest_gap = max(longest_gap, gap)
@@ -181,20 +218,34 @@ class BeadCalipers(Block):
             if overlay is not NO_VALUE:
                 start, end = np.rint(locations[index, [0, -1]]).astype(np.int32)
                 cv2.line(overlay, tuple(start), tuple(end), color, 1)
-                if edges is not None:
-                    cv2.line(
-                        overlay,
-                        tuple(np.rint(a).astype(int)),
-                        tuple(np.rint(b).astype(int)),
-                        color,
-                        2,
-                    )
+            if draw_objects or overlay is not NO_VALUE:
+                for window, guide_color in search_bands:
+                    endpoint_pair = local[index, 0] + window[:, None] * delta
+                    points = cv2.perspectiveTransform(endpoint_pair[None], matrix)[0]
+                    guide = graphic_object("polyline", points, guide_color, thickness=1)
+                    if draw_objects:
+                        guides.append(guide)
+                    if overlay is not NO_VALUE:
+                        draw_object(overlay, guide, identity)
+            if overlay is not NO_VALUE and edges is not None:
+                cv2.line(
+                    overlay,
+                    tuple(np.rint(a).astype(int)),
+                    tuple(np.rint(b).astype(int)),
+                    color,
+                    2,
+                )
         fraction = passing / scans
         reasons = []
         if not measured or fraction < minimum_fraction:
             reasons.append("bead_pass_fraction_below_minimum")
         if maximum_gap >= 0 and longest_gap > maximum_gap:
             reasons.append("bead_gap_above_maximum")
+        drawings = {}
+        if guides:
+            drawings["Caliper search bands"] = GraphicDrawing(tuple(guides))
+        if objects:
+            drawings["bead calipers"] = GraphicDrawing(tuple(objects))
         return Result(
             {
                 "measurements": rows,
@@ -205,7 +256,7 @@ class BeadCalipers(Block):
                 "overlay": overlay,
             },
             graphics={"bead calipers": overlay} if overlay is not NO_VALUE else {},
-            drawings={"bead calipers": GraphicDrawing(tuple(objects))} if objects else {},
+            drawings=drawings,
             passed=not reasons,
             score=fraction,
             message=f"{passing} of {scans} caliper scans pass, longest gap {longest_gap}",

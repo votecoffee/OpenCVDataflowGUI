@@ -22,3 +22,35 @@ see the [SimplePathWidth weld example](<../../Simple Plugins/path_width/weld_bea
 
 Use [bead_calipers.json](bead_calipers.json) for the original generated
 fixture with known edge positions.
+
+## Guide the two edge searches
+
+Open [guided_search.json](guided_search.json) and choose **Run All**. The
+cyan guide marks the first-edge search and the amber guide marks the
+second-edge search. The thicker red or green segment shows the measured
+pair and its verdict. The [original project](project.json) uses the same
+photos, scan geometry, gradient minimum, and 100–155 px acceptance band.
+
+An edge window is a fractional `[start, end]` along each scan.
+`0` is the configured **Start** and `1` is **End**. With a pose input,
+both windows follow the pose. The example lets the first edge fall between
+5% and 46% of the scan and the second between 68% and 100%. Start with
+`[0, 1]` for a full search. Set search windows wide enough for valid part
+positions and independent of the width tolerance. An edge outside its
+window is unavailable. The width check still judges any pair found.
+
+| Capture | Passing scans, original → guided | Mean absolute width error, original → guided |
+| --- | ---: | ---: |
+| B11_1 | 7 → 7 | 6.36 → 6.36 px |
+| B13_3 | 6 → 7 | 17.42 → 2.60 px |
+| B04_3 | 0 → 7 | 75.42 → 4.98 px |
+
+These three captures demonstrate the guide settings. The error column
+uses the two ends of the publisher's contiguous mask at the nearest
+pixel column as a reference. The inspection reads the photographs.
+The mask comparison runs separately and has no physical calibration.
+See [per-capture measurements](guided_evaluation.json).
+
+Choose **Results → Validation image sets → Guided weld widths** to replay
+the three configured judgments. Run `build_guided_search.py --report` to
+regenerate the project and comparison.
