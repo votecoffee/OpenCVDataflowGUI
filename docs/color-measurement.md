@@ -47,6 +47,21 @@ The report keeps each zone's sample count, mean, standard deviation and
 The original image and drawable zone outlines remain available for review.
 [PCB material color example](../examples/applications/pcb_color_inspection/README.md)
 
+Add a `tiles` object to an individual zone to check small color patches.
+Set its `grid` to `[columns, rows]` and its `maximum_delta_e` to the
+allowed local difference. The grid divides the taught rectangle into
+non-overlapping tiles, with up to eight per axis. Each tile uses the
+zone's taught Lab reference, metric, mask and L* range. The tile must
+meet the minimum usable fraction and contain at least one usable pixel.
+The whole zone still uses its configured minimum pixel count and ΔE limit.
+Tiles are evaluated once the whole zone has enough usable pixels.
+
+The `local` report contains tile coordinates, coverage and ΔE. A tile
+without enough usable evidence has no ΔE. A value exactly at either
+limit passes. The overlay marks color failures in red and insufficient
+tile coverage in amber. Omit `tiles` to keep a whole-zone check.
+[Photographed PCB local color replay](../examples/applications/pcb_color_inspection/README.md#check-small-color-patches)
+
 ## Fit and apply a color-chart correction
 
 Open the [color-chart calibration example](<../examples/opencv tools/color_chart_calibration/color_chart_calibration.json>)

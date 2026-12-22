@@ -94,3 +94,4 @@ graph inspects, measures or demonstrates and what result to review.
 | [shipping_label_barcodes/project.json](<shipping_label_barcodes/project.json>) | Carrier labels containing Code 128 symbols | Decode both symbols and review their text and positions on the label. |
 | [T-LESS archive color integrity](rgbd_archive_review/color_integrity.json) | Exact RGB agreement against the original registered image | The intact archive matches all 18,234 depth-verified colors. Swapped and missing color have separate failure controls. |
 | [Photographed PCB rim continuity](pose_inspection/radial_continuity.json) | Localized defects along a board-relative opening | Run All to see 41 of 48 spokes pass while a single 45° defect across zero rejects the edited photo. |
+| [Local PCB color](pcb_color_inspection/local_color.json) | A small color change and localized glare on a VisA PCB photo | Run All to see the full material zone pass while one color tile or one coverage tile fails. |

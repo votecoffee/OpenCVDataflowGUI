@@ -1,9 +1,12 @@
 """Targeted checks for multi-zone color judgment and coverage."""
 
+from pathlib import Path
+
 import cv2
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.payloads import ValuePacket, frame
 
@@ -105,6 +108,8 @@ def test_zone_is_not_silently_clipped_or_moved_to_another_grid():
         ({"rectangle": [0, 0, True, 10]}, "whole-pixel"),
         ({"reference_lab": [101, 0, 0]}, "invalid Lab"),
         ({"maximum_delta_e": -0.01}, "must be in"),
+        ({"tiles": {"grid": [8, 9], "maximum_delta_e": 22}}, "fit the rectangle"),
+        ({"tiles": {"grid": [2, 2], "maximum_delta_e": -1}}, "tile maximum_delta_e"),
     ],
 )
 def test_invalid_zone_configuration_is_flagged(change, expected):
@@ -119,3 +124,71 @@ def test_duplicate_names_and_reversed_lightness_range_are_flagged():
         tool([zone, zone]).validate_parameters()
     with pytest.raises(ValueError, match="Minimum L"):
         tool([zone], minimum_lightness=90, maximum_lightness=10).validate_parameters()
+
+
+def test_local_color_and_coverage_gates_use_the_same_zone_mask():
+    image, blue, _ = color_image()
+    image[:4, 4:8] = image[0, 10]
+    mask = np.full(image.shape[:2], 255, np.uint8)
+    mask[:4, :4] = 0
+    zone = recipe("Local", [0, 0, 8, 8], blue, limit=200)
+    zone["tiles"] = {"grid": [2, 2], "maximum_delta_e": 5}
+    block = tool([zone], metric="cie76")
+    result = block.execute({"image": image, "mask": mask})
+    assert result is not None and not result.passed, block.error
+    row, = result.outputs["report"]["zones"]
+    assert row["usable_fraction"] == 0.75 and row["delta_e"] <= 200
+    hidden, changed, clear_a, clear_b = row["local"]["tiles"]
+    assert hidden["usable_pixels"] == 0 and hidden["delta_e"] is None
+    assert changed["delta_e"] > 5
+    assert clear_a["passed"] and clear_b["passed"]
+    assert [reason["code"] for reason in result.fail_reasons] == [
+        "color_zone_tile_insufficient_pixels", "color_zone_tile_delta_e",
+    ]
+    assert len(result.drawings["Local"].objects) == 4
+
+    block.set_graphics_mode("off")
+    block.parameters["zones"][0]["tiles"]["maximum_delta_e"] = changed["delta_e"]
+    result = block.execute({"image": image, "mask": mask})
+    assert result is not None and not result.passed and not result.drawings
+    assert [reason["code"] for reason in result.fail_reasons] == [
+        "color_zone_tile_insufficient_pixels",
+    ]
+
+
+@pytest.mark.local_examples
+def test_photographed_local_color_replay_stays_ticketed_after_save_as(tmp_path):
+    case = Path(__file__).parents[1] / "examples/applications/pcb_color_inspection"
+    saved = tmp_path / "saved_local_color.json"
+    with ProjectSession.open(case / "local_color.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        checks = (
+            ("visa-pcb2-0000.png", None, None),
+            ("visa-pcb2-0621.png", None, None),
+            ("local_amber_mask.png", "color_zone_tile_delta_e", [344, 103, 5, 6]),
+            ("local_glare_mask.png", "color_zone_tile_insufficient_pixels", [339, 103, 5, 6]),
+        )
+        for filename, reason, rect in checks:
+            graph.run()
+            result = graph.blocks["material_check"].last_result
+            assert result.payloads["report"]["ticket"]["value"] == filename
+            right = result.outputs["report"]["zones"][0]
+            assert right["delta_e"] <= 7 and right["usable_fraction"] >= 0.8
+            assert len(right["local"]["tiles"]) == 8
+            assert right["reason"] == reason
+            final = graph.blocks["judge"].last_result
+            assert final.final_judgment is (reason is None)
+            failed = [tile for tile in right["local"]["tiles"] if not tile["passed"]]
+            if reason:
+                assert reason in {entry["code"] for entry in final.fail_reasons}
+                assert [tile["rectangle"] for tile in failed] == [rect]
+            else:
+                assert failed == []
+            assert graph.blocks["review"].last_result is not None
+        assert [row["state"] for row in graph.filmstrip.snapshot()] == [
+            "pass", "pass", "fail", "fail",
+        ]

@@ -30,3 +30,9 @@ provide two separate witnessed faults. One replaces the upper-right
 reference patch with white. The other attenuates that patch by 0.67 in
 linear light. No reference rectangle overlaps an inspected material zone.
 [Derivative and source hashes](reference_patch_evaluation.json).
+
+The local color controls edit the pinned second VisA PCB2 photograph.
+One blends amber into a 5 × 5 patch. The other replaces a 5 × 6 patch
+with white to simulate local saturation. The
+[edit record](local_color_provenance.json) pins the derivative hashes
+and exact pixel rectangles. The CC BY 4.0 license applies to both.

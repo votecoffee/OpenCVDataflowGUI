@@ -13587,7 +13587,7 @@ Input `region` — Optional spatial selection applied to all taught rectangles.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
-| `zones` | `[{"name": "Sample", "rectangle": [0, 0, 16, 16], "reference_lab": [50.0, 0.0, 0.0], "maximum_delta_e": 5.0}]` | JSON list of named [x,y,width,height] rectangles with reference_lab and maximum_delta_e. All zones must pass. |
+| `zones` | `[{"name": "Sample", "rectangle": [0, 0, 16, 16], "reference_lab": [50.0, 0.0, 0.0], "maximum_delta_e": 5.0}]` | JSON list of named [x,y,width,height] rectangles with reference_lab and maximum_delta_e. Optional tiles sets a [columns, rows] grid and maximum_delta_e per tile. All zones must pass. |
 | `metric` | `"ciede2000"` | `ciede2000`, `cie76` Choose CIEDE2000 with standard weights or CIE76. |
 | `minimum_pixels` | `16` | Value must be a whole number between 1 and 1.67772e+07. Minimum number of usable pixels in every zone. |
 | `minimum_usable_fraction` | `0.75` | Value must be a finite number between 0 and 1. Minimum usable fraction of the full rectangle, before masking. |

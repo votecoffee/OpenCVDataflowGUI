@@ -1,0 +1,43 @@
+{
+  "source": "assets/visa-pcb2-0621.png",
+  "source_sha256": "13daf00298a1da4792230c28f011b37f5203d775837fab75afde514d07e5f248",
+  "license": "CC BY 4.0",
+  "credit": "SOURCES.md",
+  "controls": [
+    {
+      "file": "assets/local_amber_mask.png",
+      "sha256": "f1aa5803aeda487002aa4b03bfc627ad71a33b36e06668d13a5f7c4d520754c2",
+      "change": {
+        "rectangle": [
+          344,
+          104,
+          5,
+          5
+        ],
+        "blend_bgr": [
+          36,
+          124,
+          178
+        ],
+        "weight": 0.6
+      }
+    },
+    {
+      "file": "assets/local_glare_mask.png",
+      "sha256": "64d5a08aef313e3e28938331d363e1287d4d4c3c26c3e189d9e8aefc9ea6dbc5",
+      "change": {
+        "rectangle": [
+          339,
+          103,
+          5,
+          6
+        ],
+        "fill_bgr": [
+          255,
+          255,
+          255
+        ]
+      }
+    }
+  ]
+}

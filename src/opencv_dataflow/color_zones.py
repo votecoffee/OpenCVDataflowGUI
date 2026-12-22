@@ -13,6 +13,8 @@ from .selection import SELECTION_INPUTS, selection_mask
 
 _MAX_PIXELS = 16_777_216
 _FIELDS = {"name", "rectangle", "reference_lab", "maximum_delta_e"}
+_TILE_FIELDS = {"grid", "maximum_delta_e"}
+_INSUFFICIENT_COVERAGE = (235, 166, 35)
 
 
 def read_zones(values):
@@ -20,7 +22,10 @@ def read_zones(values):
         raise ValidationError("Configure 1–32 color zones", "zones")
     names = set()
     for zone in values:
-        if not isinstance(zone, dict) or zone.keys() != _FIELDS:
+        if (
+            not isinstance(zone, dict) or not _FIELDS <= zone.keys()
+            or zone.keys() - (_FIELDS | {"tiles"})
+        ):
             raise ValidationError(
                 "Each zone needs name, rectangle, reference_lab and maximum_delta_e", "zones"
             )
@@ -54,7 +59,25 @@ def read_zones(values):
             reference = lab_value(raw)
         except (TypeError, ValueError, OverflowError) as exc:
             raise ValidationError(f"{name}: invalid Lab reference ({exc})", "zones") from exc
-        yield name, tuple(rect), reference, float(limit)
+        tiles = None
+        if "tiles" in zone:
+            tiles = zone["tiles"]
+            if not isinstance(tiles, dict) or tiles.keys() != _TILE_FIELDS:
+                raise ValidationError(f"{name}: tiles need grid and maximum_delta_e", "zones")
+            grid, tile_limit = tiles["grid"], tiles["maximum_delta_e"]
+            if (
+                not isinstance(grid, list) or len(grid) != 2
+                or any(
+                    type(size) is not int or not 1 <= size <= min(8, extent)
+                    for size, extent in zip(grid, rect[2:])
+                )
+            ):
+                raise ValidationError(
+                    f"{name}: use 1–8 tile columns and rows that fit the rectangle", "zones"
+                )
+            if type(tile_limit) not in (int, float) or not 0 <= tile_limit <= 200:
+                raise ValidationError(f"{name}: tile maximum_delta_e must be in [0, 200]", "zones")
+        yield name, tuple(rect), reference, float(limit), tiles
 
 
 def inside(rect, width, height):
@@ -62,8 +85,46 @@ def inside(rect, width, height):
     return x + w <= width and y + h <= height
 
 
+def evaluate_tiles(pixels, usable, rect, reference, spec, parameters):
+    x, y, width, height = rect
+    columns, rows = spec["grid"]
+    limit = spec["maximum_delta_e"]
+    measurements = []
+    for tile_row in range(rows):
+        top = tile_row * height // rows
+        bottom = (tile_row + 1) * height // rows
+        for column in range(columns):
+            left = column * width // columns
+            right = (column + 1) * width // columns
+            region = np.s_[top:bottom, left:right]
+            valid = usable[region]
+            count = int(np.count_nonzero(valid))
+            fraction = count / valid.size
+            distance, reason = None, None
+            if not count or fraction < parameters["minimum_usable_fraction"]:
+                reason = "color_zone_tile_insufficient_pixels"
+            else:
+                average = np.asarray(cv2.mean(pixels[region], mask=valid.astype(np.uint8))[:3])
+                distance = lab_distance(reference, average, parameters["metric"], (1.0, 1.0, 1.0))
+                if distance > limit:
+                    reason = "color_zone_tile_delta_e"
+            measurements.append({
+                "column": column, "row": tile_row,
+                "rectangle": [x + left, y + top, right - left, bottom - top],
+                "usable_pixels": count, "usable_fraction": fraction,
+                "delta_e": distance, "passed": reason is None, "reason": reason,
+            })
+    distances = [tile["delta_e"] for tile in measurements if tile["delta_e"] is not None]
+    return {
+        "grid": list(spec["grid"]),
+        "maximum_delta_e": limit,
+        "maximum_measured_delta_e": max(distances, default=None),
+        "tiles": measurements,
+    }
+
+
 def evaluate_zone(zone, lab, mask, parameters):
-    name, rect, reference, limit = zone
+    name, rect, reference, limit, tiles = zone
     x, y, width, height = rect
     total = width * height
     row = {
@@ -80,7 +141,7 @@ def evaluate_zone(zone, lab, mask, parameters):
         "delta_e": None,
     }
     if not inside(rect, lab.shape[1], lab.shape[0]):
-        return row, "color_zone_outside_image", "zone lies outside the image"
+        return row, [("color_zone_outside_image", "zone lies outside the image")]
     pixels = lab[y : y + height, x : x + width]
     lightness = pixels[..., 0]
     usable = (lightness >= parameters["minimum_lightness"]) & (
@@ -95,16 +156,27 @@ def evaluate_zone(zone, lab, mask, parameters):
     fraction = count / total
     row.update(usable_pixels=count, usable_fraction=fraction)
     if count < parameters["minimum_pixels"] or fraction < parameters["minimum_usable_fraction"]:
-        return row, "color_zone_insufficient_pixels", f"only {count} of {total} pixels usable"
+        return row, [("color_zone_insufficient_pixels", f"only {count} of {total} pixels usable")]
     mean, deviation = cv2.meanStdDev(pixels, mask=usable.astype(np.uint8))
     mean = mean.ravel()
     distance = lab_distance(reference, mean, parameters["metric"], (1.0, 1.0, 1.0))
     row.update(
         mean_lab=mean.tolist(), standard_deviation_lab=deviation.ravel().tolist(), delta_e=distance
     )
+    failures = []
     if distance > limit:
-        return row, "color_zone_delta_e", f"Delta E {distance:.2f} exceeds {limit:g}"
-    return row, None, ""
+        failures.append(("color_zone_delta_e", f"Delta E {distance:.2f} exceeds {limit:g}"))
+    if tiles is not None:
+        local = evaluate_tiles(pixels, usable, rect, reference, tiles, parameters)
+        row["local"] = local
+        for code, detail in (
+            ("color_zone_tile_insufficient_pixels", "Insufficient usable coverage"),
+            ("color_zone_tile_delta_e", "Local Delta E exceeds the limit"),
+        ):
+            rejected = sum(tile["reason"] == code for tile in local["tiles"])
+            if rejected:
+                failures.append((code, f"{detail} in {rejected} of {len(local['tiles'])} tiles"))
+    return row, failures
 
 
 class VerifyColorZones(Block):
@@ -138,7 +210,8 @@ class VerifyColorZones(Block):
     }
     parameter_help = {
         "zones": "JSON list of named [x,y,width,height] rectangles with reference_lab and "
-        "maximum_delta_e. All zones must pass.",
+        "maximum_delta_e. Optional tiles sets a [columns, rows] grid and maximum_delta_e per tile. "
+        "All zones must pass.",
         "metric": "Choose CIEDE2000 with standard weights or CIE76.",
         "minimum_pixels": "Minimum number of usable pixels in every zone.",
         "minimum_usable_fraction": "Minimum usable fraction of the full rectangle, before masking.",
@@ -152,7 +225,7 @@ class VerifyColorZones(Block):
     }
     output_help = {
         "image": "Original image and drawable outlines for the inspected rectangles.",
-        "report": "Per-zone coverage, mean and deviation in Lab, Delta E, and failure reasons.",
+        "report": "Per-zone Lab, coverage and Delta E. Includes tile measurements when enabled.",
         "matched": "True only when every taught zone has adequate coverage and passes.",
     }
     preview_safe = parallel_safe = process_inputs_readonly = True
@@ -161,7 +234,7 @@ class VerifyColorZones(Block):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
         zones = list(read_zones(p["zones"]))
-        if sum(rect[2] * rect[3] for _, rect, _, _ in zones) > _MAX_PIXELS:
+        if sum(rect[2] * rect[3] for _, rect, _, _, _ in zones) > _MAX_PIXELS:
             raise ValidationError("The combined zone area exceeds 16,777,216 pixels", "zones")
         if p["minimum_lightness"] > p["maximum_lightness"]:
             raise ValidationError(
@@ -181,22 +254,27 @@ class VerifyColorZones(Block):
         lab = image_lab(source)
         rows, reasons, graphics = [], [], {}
         for zone in read_zones(p["zones"]):
-            row, reason, detail = evaluate_zone(zone, lab, mask, p)
-            row.update(passed=reason is None, reason=reason)
+            row, failures = evaluate_zone(zone, lab, mask, p)
+            row.update(passed=not failures, reason=failures[0][0] if failures else None)
             rows.append(row)
-            name, rect, _, _ = zone
-            if reason:
-                reasons.append({"code": reason, "message": f"{name}: {detail}"})
+            name, rect, _, _, _ = zone
+            reasons.extend(
+                {"code": code, "message": f"{name}: {detail}"} for code, detail in failures
+            )
             if self.generate_graphics and inside(rect, lab.shape[1], lab.shape[0]):
                 x, y, w, h = rect
-                color = ACCEPTED if reason is None else REJECTED
+                color = ACCEPTED if row["passed"] else REJECTED
                 label = f"{name}: {row['delta_e']:.2f}" if row["delta_e"] is not None else name
-                graphics[name] = GraphicDrawing(
-                    (
-                        graphic_box(x, y, w, h, color),
-                        graphic_object("label", [(x, y)], color, text=label),
-                    )
-                )
+                boxes = [
+                    graphic_box(*tile["rectangle"],
+                                REJECTED if tile["delta_e"] is not None else _INSUFFICIENT_COVERAGE)
+                    for tile in row.get("local", {}).get("tiles", ()) if not tile["passed"]
+                ]
+                graphics[name] = GraphicDrawing((
+                    graphic_box(x, y, w, h, color),
+                    graphic_object("label", [(x, y)], color, text=label),
+                    *boxes,
+                ))
         passed = not reasons
         report = {
             "model": "color_zone_check_v1",

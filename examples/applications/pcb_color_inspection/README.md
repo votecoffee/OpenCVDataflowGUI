@@ -69,3 +69,35 @@ These are controlled changes on real photographs from the existing
 [VisA data source](SOURCES.md). Use
 `build_reference_patch_balance.py --report` to rebuild both replays and
 [compare raw and corrected readings](reference_patch_evaluation.json).
+
+
+## Check small color patches
+
+Open [local_color.json](local_color.json) and choose **Run All**. The
+right solder-mask zone keeps its 7 ΔE00 whole-zone limit and 80% coverage
+requirement. A 4 × 2 tile grid checks local color against a separate limit
+of 22 ΔE00 using the same taught Lab reference.
+
+| Input | Whole-zone ΔE00 | Usable zone pixels | Tile result |
+| --- | ---: | ---: | --- |
+| Teaching photograph | 0.00 | 260/260 | Pass, worst tile 5.73 |
+| Separate photograph | 3.81 | 260/260 | Pass, worst tile 18.86 |
+| Small amber patch | 5.95 | 260/260 | Fail, one tile at 29.42 |
+| Small glare patch | 4.33 | 230/260 | Fail, one tile has zero usable pixels |
+
+Open the ToolBlock's **Report** and expand **Right solder mask → local**
+to find each tile's source-pixel rectangle, coverage and color difference.
+The filmstrip draws the affected tile in red for wrong color and amber
+for insufficient coverage. Both edited views still pass the whole-zone
+limits, including 88.46% usable coverage in the glare view.
+
+Enable this per zone with
+`"tiles": {"grid": [4, 2], "maximum_delta_e": 22}` in the **Zones** recipe.
+Choose a grid that gives each tile enough pixels to represent the surface.
+The tile threshold in this replay is illustrative and the two defect
+controls are edits of the same real photograph.
+
+Choose **PCB local color controls** in **Results → Validation image
+sets** to verify the outcomes. Run `build_local_color.py` in the app
+environment to rebuild from the bundled capture.
+[Edits and source hashes](local_color_provenance.json).
