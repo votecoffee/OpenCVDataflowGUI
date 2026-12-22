@@ -369,3 +369,30 @@ def test_circle_polygon_regions_and_immutable_revision(tmp_path):
     with pytest.raises(ValueError, match="different trained baseline"):
         save_reference(other, tool.parameters["reference_path"])
     assert Path(tool.parameters["reference_path"]).read_bytes() == original
+
+
+@pytest.mark.parametrize("method", ["tenengrad", "laplacian_variance"])
+def test_full_focus_neighborhood_excludes_mask_edges_with_aperture_one(tmp_path, method):
+    image = fixture()
+    tool, _ = make_tool(
+        tmp_path, check_position=False, check_lighting=False, auto_foreground=False,
+        focus_aperture="1", focus_method=method,
+    )
+    foreground = np.zeros_like(image)
+    foreground[:, 45:49] = 255
+    foreground[:, 245:249] = 255
+    altered = image.copy()
+    altered[foreground != 0] = 255
+    unguarded, report = execute(tool, altered, foreground_mask=foreground)
+    assert unguarded.passed
+    assert all(row["current_sharpness"] > row["reference_sharpness"] for row in report["checks"])
+
+    ref_bytes = Path(tool.parameters["reference_path"]).read_bytes()
+    tool.parameters["focus_full_neighborhood"] = True
+    guarded, report = execute(tool, altered, foreground_mask=foreground)
+    assert guarded.passed and report["focus_full_neighborhood"]
+    for row in report["checks"]:
+        assert row["current_sharpness"] == pytest.approx(row["reference_sharpness"])
+        assert row["focus_support_coverage"] < row["coverage"]
+        assert row["reference_focus_pixels"] == row["current_focus_pixels"]
+    assert Path(tool.parameters["reference_path"]).read_bytes() == ref_bytes

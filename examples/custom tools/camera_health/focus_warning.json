@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "schema_revision": 1,
   "blocks": [
     {
       "id": "source",
@@ -12,7 +13,9 @@
         "directory": "",
         "recursive": false,
         "repeat": "stop",
+        "cycles_per_frame": 1,
         "filename_ticket": true,
+        "timestamp_manifest": "",
         "metadata_mode": "off",
         "color_format": "bgr",
         "pixel_depth": "unchanged",
@@ -54,6 +57,7 @@
         "lighting_alarm": 20.0,
         "focus_warning": 20.0,
         "focus_alarm": 40.0,
+        "focus_full_neighborhood": false,
         "auto_foreground": true,
         "foreground_threshold": 0.12,
         "foreground_min_area": 32,

@@ -26,6 +26,15 @@ difference is which two rectangles are taught. The saved project pins both
 archive hashes. Rebuild that comparison with
 [build_fiducial_comparison.py](build_fiducial_comparison.py).
 
+The focus-neighborhood replay packs BGR and a foreground mask into lossless
+BGRA PNGs. It reuses the unedited empty tote and the same Gaussian blur as
+the primary project. Two blur controls add white strips between rows 2 and
+493. The first uses 4 pixels of width every 96 pixels, and the second uses
+20 every 48 pixels. Both start at column 100 and use columns below 500 as
+strip origins. The alpha channel marks exactly the edited pixels. The
+[case report](focus_neighborhood_evaluation.json) records the prepared hashes
+and pins the original reference archive. Derivatives retain CC BY 4.0.
+
 [provenance.json](provenance.json) lists source and output hashes,
 transforms and the exclusion rectangle. Rebuild from the already
 distributed photos with the app's Python.

@@ -10457,6 +10457,7 @@ Input `foreground_mask` — Current-image uint8 mask: nonzero means moving/occlu
 | `lighting_alarm` | `20.0` | Value must be a finite number between 0 and 10000. Alarm at absolute per-channel mean change in percent. Warning < alarm. |
 | `focus_warning` | `20.0` | Value must be a finite number between 0 and 10000. Warning at absolute sharpness loss in percent. Warning < alarm. |
 | `focus_alarm` | `40.0` | Value must be a finite number between 0 and 10000. Alarm at absolute sharpness loss in percent. Warning < alarm. |
+| `focus_full_neighborhood` | `false` | Require the focus kernel to stay in visible region pixels. |
 | `auto_foreground` | `true` | Reject coherent changes after rough motion/lighting normalization. |
 | `foreground_threshold` | `0.12` | Value must be a finite number between 0.001 and 1. Normalized difference on [0,1] after lighting normalization. |
 | `foreground_min_area` | `32` | Value must be a whole number between 1 and 1e+06. Minimum coherent changed component area in pixels. |

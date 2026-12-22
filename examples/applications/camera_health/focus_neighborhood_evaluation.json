@@ -1,0 +1,177 @@
+{
+  "reference_sha256": "360af21d149a7ecc54b01c7a6b4e74b60a699dd8106a7e3ca6f8f519a28df2b1",
+  "assets": {
+    "01_original": {
+      "path": "assets/focus_neighborhood/01_original.png",
+      "image_sha256": "f0c3f6308fa13a2aeec740a8d3fed989dc0669858b445f57a50a60355ee8f3d4"
+    },
+    "02_blurred": {
+      "path": "assets/focus_neighborhood/02_blurred.png",
+      "image_sha256": "cb2b7a75ed884d87c476fd5bc674b287f0217188a4476c96c9edf49bec4ab4c3"
+    },
+    "03_masked_blur": {
+      "path": "assets/focus_neighborhood/03_masked_blur.png",
+      "image_sha256": "8635061777886b1b48f5a798dd09a3dec283f1a7664e779fce978c40a0266585"
+    },
+    "04_fragmented_support": {
+      "path": "assets/focus_neighborhood/04_fragmented_support.png",
+      "image_sha256": "7f93b47d09aa816feaece187eb88d99d0e5ac1d5b849265d83f452bc54c95eac"
+    }
+  },
+  "measurements": {
+    "01_original": {
+      "unrestricted": {
+        "state": "healthy",
+        "regions": [
+          {
+            "name": "Upper rail",
+            "state": "healthy",
+            "value": 14.92602858536537,
+            "coverage": 1.0
+          },
+          {
+            "name": "Mount fasteners",
+            "state": "healthy",
+            "value": 0.0,
+            "coverage": 1.0
+          }
+        ]
+      },
+      "guarded": {
+        "state": "healthy",
+        "regions": [
+          {
+            "name": "Upper rail",
+            "state": "healthy",
+            "value": 8.748053757357466,
+            "coverage": 1.0,
+            "focus_support_coverage": 0.9402930402930403
+          },
+          {
+            "name": "Mount fasteners",
+            "state": "healthy",
+            "value": 0.0,
+            "coverage": 1.0,
+            "focus_support_coverage": 0.9729235800509787
+          }
+        ]
+      }
+    },
+    "02_blurred": {
+      "unrestricted": {
+        "state": "alarm",
+        "regions": [
+          {
+            "name": "Upper rail",
+            "state": "alarm",
+            "value": 80.19699941201802,
+            "coverage": 1.0
+          },
+          {
+            "name": "Mount fasteners",
+            "state": "alarm",
+            "value": 42.727234224116415,
+            "coverage": 1.0
+          }
+        ]
+      },
+      "guarded": {
+        "state": "alarm",
+        "regions": [
+          {
+            "name": "Upper rail",
+            "state": "alarm",
+            "value": 78.1795209129725,
+            "coverage": 1.0,
+            "focus_support_coverage": 0.9402930402930403
+          },
+          {
+            "name": "Mount fasteners",
+            "state": "alarm",
+            "value": 42.85310956173291,
+            "coverage": 1.0,
+            "focus_support_coverage": 0.9729235800509787
+          }
+        ]
+      }
+    },
+    "03_masked_blur": {
+      "unrestricted": {
+        "state": "healthy",
+        "regions": [
+          {
+            "name": "Upper rail",
+            "state": "healthy",
+            "value": 0.0,
+            "coverage": 0.9560439560439561
+          },
+          {
+            "name": "Mount fasteners",
+            "state": "healthy",
+            "value": 0.0,
+            "coverage": 0.9596017890636271
+          }
+        ]
+      },
+      "guarded": {
+        "state": "alarm",
+        "regions": [
+          {
+            "name": "Upper rail",
+            "state": "alarm",
+            "value": 78.30885328567452,
+            "coverage": 0.9560439560439561,
+            "focus_support_coverage": 0.878021978021978
+          },
+          {
+            "name": "Mount fasteners",
+            "state": "alarm",
+            "value": 48.73712032232884,
+            "coverage": 0.9596017890636271,
+            "focus_support_coverage": 0.9123262636464194
+          }
+        ]
+      }
+    },
+    "04_fragmented_support": {
+      "unrestricted": {
+        "state": "healthy",
+        "regions": [
+          {
+            "name": "Upper rail",
+            "state": "healthy",
+            "value": 0.0,
+            "coverage": 0.6043956043956044
+          },
+          {
+            "name": "Mount fasteners",
+            "state": "healthy",
+            "value": 0.0,
+            "coverage": 0.6364161015726446
+          }
+        ]
+      },
+      "guarded": {
+        "state": "alarm",
+        "regions": [
+          {
+            "name": "Upper rail",
+            "state": "alarm",
+            "value": null,
+            "reason": "insufficient_neighborhood",
+            "coverage": 0.6043956043956044,
+            "focus_support_coverage": 0.5293040293040293
+          },
+          {
+            "name": "Mount fasteners",
+            "state": "alarm",
+            "value": null,
+            "reason": "insufficient_neighborhood",
+            "coverage": 0.6364161015726446,
+            "focus_support_coverage": 0.5729812917808877
+          }
+        ]
+      }
+    }
+  }
+}

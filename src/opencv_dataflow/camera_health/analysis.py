@@ -225,6 +225,27 @@ def level(value, warning, alarm):
     return "alarm" if value >= alarm else "warning" if value >= warning else "healthy"
 
 
+def _warp_mask(mask, matrix):
+    height, width = mask.shape
+    return cv2.warpAffine(
+        mask.astype(np.uint8), matrix, (width, height), flags=cv2.INTER_NEAREST,
+    ) != 0
+
+
+def _matching_focus_support(reference, current, into_current, into_reference, aperture):
+    # A size-one derivative still reads its immediate axial neighbors.
+    size = max(3, int(aperture))
+    kernel = np.ones((size, size), np.uint8)
+    allowed_reference, allowed_current = (
+        cv2.erode(mask.astype(np.uint8), kernel, borderType=cv2.BORDER_CONSTANT, borderValue=0) != 0
+        for mask in (reference, current)
+    )
+    return (
+        allowed_reference & _warp_mask(allowed_current, into_reference),
+        allowed_current & _warp_mask(allowed_reference, into_current),
+    )
+
+
 def assess(model, image, external, p):
     info, regions = model.info, model.info["regions"]
     reference_gray, current_gray = (
@@ -308,25 +329,12 @@ def assess(model, image, external, p):
         for row in regions[role]:
             reference_mask = rasterize(row["region"], stable.shape) != 0
             common = reference_mask & stable & visible & ~changed
-            coverage = int(common.sum()) / max(1, int(reference_mask.sum()))
-            current_mask = (
-                cv2.warpAffine(
-                    common.astype(np.uint8), usable_matrix, (w, h), flags=cv2.INTER_NEAREST
-                )
-                != 0
-            )
+            current_mask = _warp_mask(common, usable_matrix) & ~external
             # Reintersect to account for nearest-neighbor holes at rotated/scaled mask boundaries.
-            current_mask &= ~external
-            common &= (
-                cv2.warpAffine(
-                    current_mask.astype(np.uint8),
-                    current_to_reference,
-                    (w, h),
-                    flags=cv2.INTER_NEAREST,
-                )
-                != 0
-            )
-            coverage = int(common.sum()) / max(1, int(reference_mask.sum()))
+            common &= _warp_mask(current_mask, current_to_reference)
+            region_pixels = max(1, int(reference_mask.sum()))
+            reference_pixels, current_pixels = int(common.sum()), int(current_mask.sum())
+            coverage = reference_pixels / region_pixels
             baseline = next(r for r in info["baselines"][role] if r["name"] == row["name"])
             result = {
                 "check": role,
@@ -337,8 +345,26 @@ def assess(model, image, external, p):
                 "value": None,
                 "state": "alarm",
             }
-            if coverage < p["minimum_region_coverage"] or min(common.sum(), current_mask.sum()) < 8:
+            supported = True
+            if role == "focus" and p["focus_full_neighborhood"]:
+                common, current_mask = _matching_focus_support(
+                    common, current_mask, usable_matrix, current_to_reference,
+                    info["settings"]["focus_aperture"],
+                )
+                ref_support, cur_support = int(common.sum()), int(current_mask.sum())
+                focus_coverage = ref_support / region_pixels
+                result.update(
+                    focus_support_coverage=focus_coverage,
+                    reference_focus_pixels=ref_support, current_focus_pixels=cur_support,
+                )
+                supported = (
+                    focus_coverage >= p["minimum_region_coverage"]
+                    and min(ref_support, cur_support) >= 8
+                )
+            if coverage < p["minimum_region_coverage"] or min(reference_pixels, current_pixels) < 8:
                 result["reason"] = "insufficient_visible_region"
+            elif not supported:
+                result["reason"] = "insufficient_neighborhood"
             elif role == "lighting":
                 old, now = model.image[common].mean(axis=0), image[current_mask].mean(axis=0)
                 change = (now - old) / np.maximum(np.abs(old), p["lighting_floor"]) * 100
@@ -383,6 +409,7 @@ def assess(model, image, external, p):
         "mean_units": "full_scale_fraction",
         "focus_method": info["settings"]["focus_method"],
         "focus_is_contrast_normalized": info["settings"]["normalize_focus"],
+        "focus_full_neighborhood": p["focus_full_neighborhood"],
         "foreground_pixels": int(changed_current.sum()),
         "reference_is_frozen": True,
     }, changed_current

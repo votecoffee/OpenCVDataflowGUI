@@ -114,6 +114,18 @@ Blur can also remove edge pixels from the automatic background selection. Focus
 still requires the configured visible coverage and compares the same retained
 population; inspect that coverage alongside the sharpness loss.
 
+Enable **Focus full neighborhood** when exclusion boundaries introduce
+contrasting edges near a focus region. It restricts the samples to derivative
+centers whose kernels stay inside visible, stable region pixels in both
+native grids. Aperture 1 uses a conservative 3 × 3 neighborhood. The report
+keeps the original visible coverage and adds `focus_support_coverage` plus
+pixel counts for each grid. The existing coverage minimum also applies to
+the full-neighborhood support. An insufficient neighborhood leaves the
+focus loss unavailable. This runtime option uses the saved reference and
+recomputes matched scores. Historical training statistics still describe
+their original full regions.
+[Recorded focus-neighborhood comparison](../examples/applications/camera_health/README.md#keep-occluded-boundaries-out-of-focus-measurements).
+
 ## States, persistence and limits
 
 - **Healthy:** every enabled check has sufficient evidence and stays below warning.

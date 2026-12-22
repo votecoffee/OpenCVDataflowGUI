@@ -65,3 +65,30 @@ were chosen for this station, and the sharpness score is an image-based
 indicator. The three edited controls isolate particular software changes.
 See the [training guide](../../../docs/camera-health.md#train-and-run) and
 the [data attribution and reproducibility notes](SOURCES.md).
+
+## Keep occluded boundaries out of focus measurements
+
+Open [focus_neighborhood.json](focus_neighborhood.json) and choose **Run All**.
+Two focus checks use the same saved reference and known foreground mask.
+The first screens each derivative's center pixel. The second enables
+**Focus full neighborhood** and requires its kernel to stay inside the
+visible region. Inspect the two **Report** outputs. The second check
+supplies the ticket verdict and filmstrip image.
+
+| Replay | Center samples | Full neighborhoods |
+| --- | --- | --- |
+| Original separate exposure | Healthy | Healthy |
+| Software blur | Alarm | Alarm |
+| Same blur with masked white strips | Healthy, 0% reported loss in both regions | Alarm, 78.3% loss on the upper rail and 48.7% at the fasteners |
+| Denser masked strips over the blurred image | Healthy | Alarm, insufficient neighborhood support |
+
+For the last case, over 60% of each region has a visible center pixel.
+Complete neighborhoods cover only 52.9% of the upper rail and 57.3% of the
+fasteners, below the same 60% requirement. The two reported coverages let
+you distinguish inadequate measurement support from measured focus loss.
+
+The side-by-side replay isolates focus. White strips are controlled
+occluders with a known mask on an [ARMBench photograph](SOURCES.md). Run
+**Focus neighborhood controls** from **Results → Validation image sets** to
+verify the four ticket outcomes. Run `build_focus_neighborhood.py --report`
+to rebuild the replay and [measured report](focus_neighborhood_evaluation.json).

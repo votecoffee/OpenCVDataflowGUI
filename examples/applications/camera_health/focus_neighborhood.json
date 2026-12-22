@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Keep occluded neighbors out of focus measurements",
+    "purpose": "A known white occluder masks blur when only derivative centers are screened. Full neighborhoods recover the blur alarm or report insufficient support."
+  },
+  "validation_sets": [
+    {
+      "id": "focus_neighborhood_controls",
+      "name": "Focus neighborhood controls",
+      "source": "source",
+      "judgment": "judge",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "01_original",
+          "path": "assets/focus_neighborhood/01_original.png",
+          "image_sha256": "f0c3f6308fa13a2aeec740a8d3fed989dc0669858b445f57a50a60355ee8f3d4",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "02_blurred",
+          "path": "assets/focus_neighborhood/02_blurred.png",
+          "image_sha256": "cb2b7a75ed884d87c476fd5bc674b287f0217188a4476c96c9edf49bec4ab4c3",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "camera_focus_alarm"
+        },
+        {
+          "id": "03_masked_blur",
+          "path": "assets/focus_neighborhood/03_masked_blur.png",
+          "image_sha256": "8635061777886b1b48f5a798dd09a3dec283f1a7664e779fce978c40a0266585",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "camera_focus_alarm"
+        },
+        {
+          "id": "04_fragmented_support",
+          "path": "assets/focus_neighborhood/04_fragmented_support.png",
+          "image_sha256": "7f93b47d09aa816feaece187eb88d99d0e5ac1d5b849265d83f452bc54c95eac",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "camera_focus_insufficient_neighborhood"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Replay ARMBench focus controls",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/focus_neighborhood/01_original.png",
+          "assets/focus_neighborhood/02_blurred.png",
+          "assets/focus_neighborhood/03_masked_blur.png",
+          "assets/focus_neighborhood/04_fragmented_support.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgra",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        80
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "photo",
+      "type": "cv.convert",
+      "name": "Original color channels",
+      "parameters": {
+        "color_format": "bgr",
+        "pixel_depth": "unchanged"
+      },
+      "position": [
+        310,
+        -50
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "mask",
+      "type": "cv.extract_channel",
+      "name": "Extract the known obstruction mask",
+      "parameters": {
+        "channel": "3"
+      },
+      "position": [
+        310,
+        310
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "unrestricted",
+      "type": "inspect.camera_health",
+      "name": "Screen derivative centers",
+      "parameters": {
+        "reference_path": "assets/station-reference.npz",
+        "reference_sha256": "360af21d149a7ecc54b01c7a6b4e74b60a699dd8106a7e3ca6f8f519a28df2b1",
+        "check_position": false,
+        "check_lighting": false,
+        "check_focus": true,
+        "position_method": "background",
+        "position_warning": 1.0,
+        "position_alarm": 3.0,
+        "rotation_warning": 0.25,
+        "rotation_alarm": 1.0,
+        "scale_warning": 0.5,
+        "scale_alarm": 2.0,
+        "lighting_warning": 10.0,
+        "lighting_alarm": 20.0,
+        "focus_warning": 20.0,
+        "focus_alarm": 40.0,
+        "focus_full_neighborhood": false,
+        "auto_foreground": false,
+        "foreground_threshold": 0.12,
+        "foreground_min_area": 32,
+        "foreground_dilation": 2,
+        "minimum_region_coverage": 0.6,
+        "lighting_floor": 0.02,
+        "max_features": 600,
+        "feature_quality": 0.01,
+        "minimum_tracks": 12,
+        "tracking_window": 21,
+        "pyramid_levels": 3,
+        "forward_backward_error": 1.0,
+        "ransac_error": 1.5,
+        "minimum_inlier_fraction": 0.5,
+        "minimum_track_coverage": 0.03,
+        "fiducial_search_margin": 32,
+        "fiducial_min_score": 0.85,
+        "fiducial_peak_margin": 0.02,
+        "focus_method": "tenengrad",
+        "focus_aperture": "3",
+        "normalize_focus": true,
+        "float_min": 0.0,
+        "float_max": 1.0,
+        "stability_threshold": 0.08
+      },
+      "position": [
+        635,
+        270
+      ],
+      "exposed_inputs": [
+        "image",
+        "foreground_mask"
+      ],
+      "exposed_outputs": [
+        "report",
+        "state",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "guarded",
+      "type": "inspect.camera_health",
+      "name": "Require full focus neighborhoods",
+      "parameters": {
+        "reference_path": "assets/station-reference.npz",
+        "reference_sha256": "360af21d149a7ecc54b01c7a6b4e74b60a699dd8106a7e3ca6f8f519a28df2b1",
+        "check_position": false,
+        "check_lighting": false,
+        "check_focus": true,
+        "position_method": "background",
+        "position_warning": 1.0,
+        "position_alarm": 3.0,
+        "rotation_warning": 0.25,
+        "rotation_alarm": 1.0,
+        "scale_warning": 0.5,
+        "scale_alarm": 2.0,
+        "lighting_warning": 10.0,
+        "lighting_alarm": 20.0,
+        "focus_warning": 20.0,
+        "focus_alarm": 40.0,
+        "focus_full_neighborhood": true,
+        "auto_foreground": false,
+        "foreground_threshold": 0.12,
+        "foreground_min_area": 32,
+        "foreground_dilation": 2,
+        "minimum_region_coverage": 0.6,
+        "lighting_floor": 0.02,
+        "max_features": 600,
+        "feature_quality": 0.01,
+        "minimum_tracks": 12,
+        "tracking_window": 21,
+        "pyramid_levels": 3,
+        "forward_backward_error": 1.0,
+        "ransac_error": 1.5,
+        "minimum_inlier_fraction": 0.5,
+        "minimum_track_coverage": 0.03,
+        "fiducial_search_margin": 32,
+        "fiducial_min_score": 0.85,
+        "fiducial_peak_margin": 0.02,
+        "focus_method": "tenengrad",
+        "focus_aperture": "3",
+        "normalize_focus": true,
+        "float_min": 0.0,
+        "float_max": 1.0,
+        "stability_threshold": 0.08
+      },
+      "position": [
+        635,
+        -45
+      ],
+      "exposed_inputs": [
+        "image",
+        "foreground_mask"
+      ],
+      "exposed_outputs": [
+        "report",
+        "state",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Record guarded focus verdict",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        970,
+        -90
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Show focus condition",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        970,
+        160
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Review focus results",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1300,
+        160
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "ARMBench photograph",
+      "description": "ARMBench Sparrow Object Segmentation, Amazon.com, Inc., CC BY 4.0. Gaussian blur and masked white strips are controlled changes. See SOURCES.md.",
+      "parameters": {},
+      "position": [
+        0,
+        -210
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "photo",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "mask",
+      "input": "image"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "unrestricted",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "unrestricted",
+      "input": "foreground_mask"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "guarded",
+      "input": "image"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "guarded",
+      "input": "foreground_mask"
+    },
+    {
+      "source": "guarded",
+      "output": "report",
+      "target": "judge",
+      "input": "value"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "guarded",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "overlay",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

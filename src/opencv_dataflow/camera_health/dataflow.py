@@ -50,6 +50,7 @@ class CameraHealth(Block):
         "lighting_alarm": 20.0,
         "focus_warning": 20.0,
         "focus_alarm": 40.0,
+        "focus_full_neighborhood": False,
         "auto_foreground": True,
         "foreground_threshold": 0.12,
         "foreground_min_area": 32,
@@ -130,6 +131,7 @@ class CameraHealth(Block):
         "focus_method": "Training metric. Changes require retraining.",
         "focus_aperture": "Derivative kernel; keep fixed between training and inspection.",
         "normalize_focus": "Divide sharpness by region variance to reduce gain sensitivity.",
+        "focus_full_neighborhood": "Require the focus kernel to stay in visible region pixels.",
         "float_min": "Lower bound for floating samples; changes require retraining.",
         "float_max": "Upper bound for floating samples, usually one or 255; retrain to change.",
         "stability_threshold": "Largest stable-pixel history range on [0,1]; retrain to change.",
@@ -179,6 +181,7 @@ class CameraHealth(Block):
             "check_lighting",
             "check_focus",
             "normalize_focus",
+            "focus_full_neighborhood",
             "auto_foreground",
         ):
             if type(p[key]) is not bool:

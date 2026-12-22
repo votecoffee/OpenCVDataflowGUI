@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from opencv_dataflow.assistant_api import validate_graph
+from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
 
@@ -83,8 +83,54 @@ def test_real_photo_examples_and_known_changes(case, condition, profile):
 def test_rebuild_is_identical_and_all_asset_hashes_match():
     paths = sorted([*BASE.glob("*.json"), *BASE.glob("*.npz"), *BASE.glob("assets/*.png")])
     assert len(paths) == 25
-    before = [hashlib.sha256(p.read_bytes()).hexdigest() for p in paths]
+    def digest(path):
+        data = path.read_bytes()
+        if path.suffix == ".json":
+            data = data.replace(b"\r\n", b"\n")
+        return hashlib.sha256(data).hexdigest()
+
+    before = [digest(p) for p in paths]
     runpy.run_path(str(BASE / "build_example.py"), run_name="__main__")
-    assert [hashlib.sha256(p.read_bytes()).hexdigest() for p in paths] == before
+    assert [digest(p) for p in paths] == before
     for name, digest in TRUTH["asset_sha256"].items():
         assert hashlib.sha256((BASE / "assets" / name).read_bytes()).hexdigest() == digest
+
+
+@pytest.mark.local_examples
+def test_tote_focus_neighborhood_controls_after_save_as(tmp_path):
+    root = Path(__file__).resolve().parents[1] / "examples/applications/camera_health"
+    saved = tmp_path / "focus replay.json"
+    with ProjectSession.open(root / "focus_neighborhood.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        controls = (
+            ("01_original", "healthy", "healthy"),
+            ("02_blurred", "alarm", "alarm"),
+            ("03_masked_blur", "healthy", "alarm"),
+            ("04_fragmented_support", "healthy", "alarm"),
+        )
+        for name, center_state, guarded_state in controls:
+            graph.run()
+            unguarded = graph.blocks["unrestricted"].last_result.outputs["report"]
+            guarded = graph.blocks["guarded"].last_result.outputs["report"]
+            assert unguarded["state"] == center_state
+            assert guarded["state"] == guarded_state
+            if name == "03_masked_blur":
+                assert [row["value"] for row in unguarded["checks"]] == [0, 0]
+                assert [row["value"] for row in guarded["checks"]] == pytest.approx(
+                    [78.31, 48.74], abs=0.3,
+                )
+            if name == "04_fragmented_support":
+                for row in guarded["checks"]:
+                    assert row["coverage"] >= 0.6 > row["focus_support_coverage"]
+                    assert row["reason"] == "insufficient_neighborhood"
+                    assert row["value"] is None
+            final = graph.blocks["judge"].last_result
+            assert final.passed is (guarded_state == "healthy")
+            assert final.payloads["judgment"]["ticket"]["value"] == f"{name}.png"
+        assert [row["state"] for row in graph.filmstrip.snapshot()] == [
+            "pass", "fail", "fail", "fail",
+        ]
