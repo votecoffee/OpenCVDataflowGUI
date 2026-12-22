@@ -1,0 +1,22 @@
+{
+  "source": "assets/visa-pcb2-0621.png",
+  "source_sha256": "13daf00298a1da4792230c28f011b37f5203d775837fab75afde514d07e5f248",
+  "license": "CC BY 4.0",
+  "edit_rectangle_xywh": [
+    339,
+    103,
+    20,
+    13
+  ],
+  "first_pixel_lightness_sign": 1,
+  "controls": {
+    "assets/uniformity_low_variation.png": {
+      "alternating_lightness_amplitude": 4,
+      "sha256": "36c8ba84c29f9707763b5d25c72897fd6b17e500319f053b9aee8719b4f3f6e0"
+    },
+    "assets/uniformity_mottled.png": {
+      "alternating_lightness_amplitude": 12,
+      "sha256": "328b78c3458b76c30db6b7c49175f564bed52b8a6dd961bf0b0da3360493132a"
+    }
+  }
+}

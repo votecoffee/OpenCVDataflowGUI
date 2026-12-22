@@ -150,6 +150,9 @@ local material and glare failures. Separate controls qualify reference holds.
 The [local PCB color replay](../examples/applications/pcb_color_inspection/README.md#check-small-color-patches)
 separates a wrong-color tile and a glare-saturated tile whose whole zone
 still meets the color and coverage limits.
+The [PCB uniformity replay](../examples/applications/pcb_color_inspection/README.md#check-color-uniformity-within-a-zone)
+detects strong lightness variation on a real-image edit whose whole-zone mean,
+tile means, and usable-pixel coverage all pass.
 The [local PCB defects replay](../examples/applications/pcb_local_mask_inspection/README.md)
 uses the same aligned foreground recipe on the real photo and five controlled edits.
 Three edits exceed the connected-patch limits while meeting the total-area limits.

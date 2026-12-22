@@ -129,7 +129,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | [Moving robot-frame measurement](applications/moving_robot_frame/README.md) | Compare corrected capture times and stale-pose errors, with a hold on missing pose coverage. |
 | [Clock-aligned RGB-D measurement](applications/clock_aligned_rgbd/README.md) | Fit different clock epochs and rates from paired events, then replay poses with bounded capture timestamps. |
 | [Robot-frame landmark measurement](applications/robot_frame_measurement/README.md) | Backproject depth and check measured XYZ in the robot base frame. |
-| [PCB material color inspection](applications/pcb_color_inspection/README.md) | Compare several taught Lab zones with separate color and coverage verdicts on VisA PCB photographs. |
+| [PCB material color inspection](applications/pcb_color_inspection/README.md) | Compare taught Lab zones with independent color, coverage, and uniformity verdicts on VisA PCB photographs. |
 | [Lab color classification](applications/lab_color_classification/README.md) | Classify a measured image patch against a named Lab palette. |
 | [Lab color matching](applications/lab_color_match/README.md) | Measure separate reference and sample regions and compare their Lab colors. |
 | [PCB outline](applications/pcb_outline/README.md) | Check board presence and overlay its outline on two inspection photographs. |

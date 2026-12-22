@@ -36,3 +36,8 @@ One blends amber into a 5 × 5 patch. The other replaces a 5 × 6 patch
 with white to simulate local saturation. The
 [edit record](local_color_provenance.json) pins the derivative hashes
 and exact pixel rectangles. The CC BY 4.0 license applies to both.
+
+The [uniformity controls](uniformity_provenance.json) use the same pinned
+second photograph. They apply alternating L* offsets of ±4 or ±12 within the
+right solder-mask zone in Lab, then convert the edited rectangle back to 8-bit
+BGR. The derivatives retain CC BY 4.0.

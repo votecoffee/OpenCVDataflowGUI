@@ -14,6 +14,7 @@ from .selection import SELECTION_INPUTS, selection_mask
 _MAX_PIXELS = 16_777_216
 _FIELDS = {"name", "rectangle", "reference_lab", "maximum_delta_e"}
 _TILE_FIELDS = {"grid", "maximum_delta_e"}
+_LAB_CHANNELS = ("L*", "a*", "b*")
 _INSUFFICIENT_COVERAGE = (235, 166, 35)
 
 
@@ -24,7 +25,7 @@ def read_zones(values):
     for zone in values:
         if (
             not isinstance(zone, dict) or not _FIELDS <= zone.keys()
-            or zone.keys() - (_FIELDS | {"tiles"})
+            or zone.keys() - (_FIELDS | {"tiles", "maximum_lab_stddev"})
         ):
             raise ValidationError(
                 "Each zone needs name, rectangle, reference_lab and maximum_delta_e", "zones"
@@ -77,7 +78,20 @@ def read_zones(values):
                 )
             if type(tile_limit) not in (int, float) or not 0 <= tile_limit <= 200:
                 raise ValidationError(f"{name}: tile maximum_delta_e must be in [0, 200]", "zones")
-        yield name, tuple(rect), reference, float(limit), tiles
+        spread = zone.get("maximum_lab_stddev")
+        if "maximum_lab_stddev" in zone and (
+            not isinstance(spread, list) or len(spread) != 3
+            or any(
+                value is not None and (type(value) not in (int, float) or not 0 <= value <= 1000)
+                for value in spread
+            )
+        ):
+            raise ValidationError(
+                f"{name}: maximum_lab_stddev needs three Lab limits "
+                "in [0, 1000] or null per channel",
+                "zones",
+            )
+        yield name, tuple(rect), reference, float(limit), tiles, spread
 
 
 def inside(rect, width, height):
@@ -124,7 +138,7 @@ def evaluate_tiles(pixels, usable, rect, reference, spec, parameters):
 
 
 def evaluate_zone(zone, lab, mask, parameters):
-    name, rect, reference, limit, tiles = zone
+    name, rect, reference, limit, tiles, spread = zone
     x, y, width, height = rect
     total = width * height
     row = {
@@ -140,6 +154,9 @@ def evaluate_zone(zone, lab, mask, parameters):
         "standard_deviation_lab": None,
         "delta_e": None,
     }
+    if spread is not None:
+        row["maximum_lab_stddev"] = list(spread)
+        row["stddev_exceeded_channels"] = None
     if not inside(rect, lab.shape[1], lab.shape[0]):
         return row, [("color_zone_outside_image", "zone lies outside the image")]
     pixels = lab[y : y + height, x : x + width]
@@ -159,13 +176,25 @@ def evaluate_zone(zone, lab, mask, parameters):
         return row, [("color_zone_insufficient_pixels", f"only {count} of {total} pixels usable")]
     mean, deviation = cv2.meanStdDev(pixels, mask=usable.astype(np.uint8))
     mean = mean.ravel()
+    stddev = deviation.ravel().tolist()
     distance = lab_distance(reference, mean, parameters["metric"], (1.0, 1.0, 1.0))
     row.update(
-        mean_lab=mean.tolist(), standard_deviation_lab=deviation.ravel().tolist(), delta_e=distance
+        mean_lab=mean.tolist(), standard_deviation_lab=stddev, delta_e=distance
     )
     failures = []
     if distance > limit:
         failures.append(("color_zone_delta_e", f"Delta E {distance:.2f} exceeds {limit:g}"))
+    if spread is not None:
+        exceeded = [
+            channel for channel, value, ceiling in zip(_LAB_CHANNELS, stddev, spread, strict=True)
+            if ceiling is not None and value > ceiling
+        ]
+        row["stddev_exceeded_channels"] = exceeded
+        if exceeded:
+            failures.append((
+                "color_zone_nonuniform",
+                f"Lab standard deviation exceeds the limit on {', '.join(exceeded)}",
+            ))
     if tiles is not None:
         local = evaluate_tiles(pixels, usable, rect, reference, tiles, parameters)
         row["local"] = local
@@ -211,6 +240,8 @@ class VerifyColorZones(Block):
     parameter_help = {
         "zones": "JSON list of named [x,y,width,height] rectangles with reference_lab and "
         "maximum_delta_e. Optional tiles sets a [columns, rows] grid and maximum_delta_e per tile. "
+        "Optional maximum_lab_stddev sets [L*, a*, b*] standard deviation limits. "
+        "Use null for an unchecked channel. "
         "All zones must pass.",
         "metric": "Choose CIEDE2000 with standard weights or CIE76.",
         "minimum_pixels": "Minimum number of usable pixels in every zone.",
@@ -225,7 +256,7 @@ class VerifyColorZones(Block):
     }
     output_help = {
         "image": "Original image and drawable outlines for the inspected rectangles.",
-        "report": "Per-zone Lab, coverage and Delta E. Includes tile measurements when enabled.",
+        "report": "Per-zone Lab, coverage, Delta E and any enabled tile or variation checks.",
         "matched": "True only when every taught zone has adequate coverage and passes.",
     }
     preview_safe = parallel_safe = process_inputs_readonly = True
@@ -234,7 +265,7 @@ class VerifyColorZones(Block):
         super().validate_parameters(parameters)
         p = self.parameters if parameters is None else parameters
         zones = list(read_zones(p["zones"]))
-        if sum(rect[2] * rect[3] for _, rect, _, _, _ in zones) > _MAX_PIXELS:
+        if sum(rect[2] * rect[3] for _, rect, *_ in zones) > _MAX_PIXELS:
             raise ValidationError("The combined zone area exceeds 16,777,216 pixels", "zones")
         if p["minimum_lightness"] > p["maximum_lightness"]:
             raise ValidationError(
@@ -257,7 +288,7 @@ class VerifyColorZones(Block):
             row, failures = evaluate_zone(zone, lab, mask, p)
             row.update(passed=not failures, reason=failures[0][0] if failures else None)
             rows.append(row)
-            name, rect, _, _, _ = zone
+            name, rect, *_ = zone
             reasons.extend(
                 {"code": code, "message": f"{name}: {detail}"} for code, detail in failures
             )
@@ -265,6 +296,8 @@ class VerifyColorZones(Block):
                 x, y, w, h = rect
                 color = ACCEPTED if row["passed"] else REJECTED
                 label = f"{name}: {row['delta_e']:.2f}" if row["delta_e"] is not None else name
+                if row.get("stddev_exceeded_channels"):
+                    label += f" / uneven {', '.join(row['stddev_exceeded_channels'])}"
                 boxes = [
                     graphic_box(*tile["rectangle"],
                                 REJECTED if tile["delta_e"] is not None else _INSUFFICIENT_COVERAGE)

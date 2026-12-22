@@ -101,3 +101,33 @@ Choose **PCB local color controls** in **Results → Validation image
 sets** to verify the outcomes. Run `build_local_color.py` in the app
 environment to rebuild from the bundled capture.
 [Edits and source hashes](local_color_provenance.json).
+
+## Check color uniformity within a zone
+
+Open [color_uniformity.json](color_uniformity.json) and choose **Run All**.
+The right solder-mask zone adds a 12 L* standard deviation limit. Its whole-zone
+color limit remains 7 ΔE00, and each of its eight tiles retains a 22 ΔE00 limit.
+
+| Input | Whole-zone ΔE00 | Highest tile ΔE00 | L* standard deviation | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| Teaching photograph | 0.00 | 5.73 | 6.11 | Pass |
+| Separate photograph | 3.81 | 18.86 | 9.85 | Pass |
+| Mild alternating lightness | 3.92 | 18.91 | 10.54 | Pass |
+| Strong alternating lightness | 4.66 | 18.99 | 15.23 | Fail for uneven L* |
+
+All 260 pixels remain usable in the right zone in each case. The two edits
+lighten and darken alternating pixels. The local averages stay within
+tolerance even when the pixels themselves are less uniform. The filmstrip
+marks the failed zone as uneven. Open **Check PCB mean, local color and
+uniformity → Report** to inspect `standard_deviation_lab` and
+`stddev_exceeded_channels`.
+
+Add `"maximum_lab_stddev": [12, null, null]` to an individual zone to check L*
+variation. The array is in `[L*, a*, b*]` order. Use `null` for channels you
+do not want to judge. A value exactly at the limit passes. Standard deviation
+uses the same usable pixels as the zone mean.
+
+Choose **PCB color uniformity controls** in **Results → Validation image sets**
+to verify the four outcomes. The 12 L* limit demonstrates the rule on controlled
+edits of a real photograph. Run `build_color_uniformity.py` in the app environment
+to regenerate the companion. [Edit details and hashes](uniformity_provenance.json).

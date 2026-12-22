@@ -62,6 +62,16 @@ limit passes. The overlay marks color failures in red and insufficient
 tile coverage in amber. Omit `tiles` to keep a whole-zone check.
 [Photographed PCB local color replay](../examples/applications/pcb_color_inspection/README.md#check-small-color-patches)
 
+### Limit variation within a zone
+
+Set `maximum_lab_stddev` on a zone to an array of inclusive standard
+deviation limits in `[L*, a*, b*]` order. For example, `[12, null, null]`
+checks only L*. The block uses the same usable pixels for standard deviation
+and the zone mean. The `stddev_exceeded_channels` report identifies failures.
+When coverage is insufficient, the variation judgment is unavailable.
+The mean and tile checks retain their existing limits.
+[VisA PCB uniformity replay](../examples/applications/pcb_color_inspection/README.md#check-color-uniformity-within-a-zone).
+
 ## Fit and apply a color-chart correction
 
 Open the [color-chart calibration example](<../examples/opencv tools/color_chart_calibration/color_chart_calibration.json>)

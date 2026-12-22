@@ -1,5 +1,6 @@
 """Targeted checks for multi-zone color judgment and coverage."""
 
+import shutil
 from pathlib import Path
 
 import cv2
@@ -8,6 +9,7 @@ import pytest
 
 from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.blocks import builtin_registry
+from opencv_dataflow.images import ImageArray
 from opencv_dataflow.payloads import ValuePacket, frame
 
 
@@ -110,6 +112,8 @@ def test_zone_is_not_silently_clipped_or_moved_to_another_grid():
         ({"maximum_delta_e": -0.01}, "must be in"),
         ({"tiles": {"grid": [8, 9], "maximum_delta_e": 22}}, "fit the rectangle"),
         ({"tiles": {"grid": [2, 2], "maximum_delta_e": -1}}, "tile maximum_delta_e"),
+        ({"maximum_lab_stddev": [True, None, None]}, "maximum_lab_stddev"),
+        ({"maximum_lab_stddev": [None, 8]}, "three Lab limits"),
     ],
 )
 def test_invalid_zone_configuration_is_flagged(change, expected):
@@ -154,6 +158,72 @@ def test_local_color_and_coverage_gates_use_the_same_zone_mask():
     assert [reason["code"] for reason in result.fail_reasons] == [
         "color_zone_tile_insufficient_pixels",
     ]
+
+
+def test_lab_spread_limit_uses_the_same_selected_pixels_as_the_mean():
+    lab = np.zeros((8, 8, 3), dtype=np.float32)
+    lab[:, ::2, 0], lab[:, 1::2, 0] = 40, 60
+    image = ImageArray(lab, "lab")
+    zone = recipe("Variation", [0, 0, 8, 8], [50, 0, 0], limit=10)
+    zone.update(
+        maximum_lab_stddev=[9, None, None], tiles={"grid": [2, 2], "maximum_delta_e": 10},
+    )
+    block = tool([zone], metric="cie76", minimum_usable_fraction=0.5)
+    result = block.execute({"image": image})
+    assert result is not None and not result.passed, block.error
+    row, = result.outputs["report"]["zones"]
+    assert row["delta_e"] == 0 and row["local"]["maximum_measured_delta_e"] == 0
+    assert row["standard_deviation_lab"] == [10, 0, 0]
+    assert row["stddev_exceeded_channels"] == ["L*"]
+    assert "uneven L*" in result.drawings["Variation"].objects[1].text
+    assert [r["code"] for r in result.fail_reasons] == ["color_zone_nonuniform"]
+
+    mask = np.zeros((8, 8), dtype=np.uint8)
+    mask[:, ::2] = 255
+    selected = block.execute({"image": image, "mask": mask})
+    assert selected.passed
+    assert selected.outputs["report"]["zones"][0]["standard_deviation_lab"] == [0, 0, 0]
+    empty = block.execute({"image": image, "mask": np.zeros_like(mask)})
+    row, = empty.outputs["report"]["zones"]
+    assert not empty.passed and row["stddev_exceeded_channels"] is None
+    assert row["reason"] == "color_zone_insufficient_pixels"
+    block.parameters["zones"][0]["maximum_lab_stddev"] = [10, None, None]
+    assert block.execute({"image": image}).passed
+
+
+@pytest.mark.local_examples
+def test_photographed_uniformity_replay_after_relocation_and_save_as(tmp_path):
+    case = Path(__file__).parents[1] / "examples/applications/pcb_color_inspection"
+    relocated = tmp_path / "pcb colors"
+    shutil.copytree(case, relocated)
+    saved = tmp_path / "saved_uniformity.json"
+    with ProjectSession.open(relocated / "color_uniformity.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        selected = ("visa-pcb2-0000.png", "visa-pcb2-0621.png",
+                    "uniformity_low_variation.png", "uniformity_mottled.png")
+        for filename, expected in zip(selected, (6.11, 9.85, 10.54, 15.23), strict=True):
+            graph.run()
+            result = graph.blocks["material_check"].last_result
+            assert result is not None, graph.blocks["material_check"].error
+            assert result.payloads["report"]["ticket"]["value"] == filename
+            right = result.outputs["report"]["zones"][0]
+            assert right["name"] == "Right solder mask"
+            assert right["usable_pixels"] == 260 and right["delta_e"] <= 7
+            assert all(tile["passed"] for tile in right["local"]["tiles"])
+            assert right["standard_deviation_lab"][0] == pytest.approx(expected, abs=0.08)
+            assert right["stddev_exceeded_channels"] == (["L*"] if expected > 12 else [])
+            final = graph.blocks["judge"].last_result
+            assert final.passed is (expected < 12)
+            assert {reason["code"] for reason in final.fail_reasons} == (
+                {"core.toolblock.failed", "color_zone_nonuniform"} if expected > 12 else set()
+            )
+        strip = graph.filmstrip.snapshot()
+        assert [row["state"] for row in strip] == ["pass", "pass", "pass", "fail"]
+        assert all(row["thumbnail"] for row in strip)
 
 
 @pytest.mark.local_examples
