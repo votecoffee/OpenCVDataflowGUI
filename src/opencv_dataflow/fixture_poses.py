@@ -8,7 +8,7 @@ from .core import Block, Port, Result
 from .features import overlay_image
 from .graphics_layers import GraphicDrawing, draw_object, graphic_box, graphic_object
 from .parameter_validation import NumericRange, ValidationError
-from .poses import pose_for_image
+from .poses import pose_for_image, projected_rectangle
 from .result_graphics import ACCEPTED, REJECTED
 from .tickets import ticket_key
 
@@ -19,6 +19,7 @@ _FAILURES = {
     "missing": ("fixture.missing_part", "required slots are empty"),
     "duplicate": ("fixture.multiple_parts", "slots contain multiple detections"),
     "angle": ("fixture.angle_out_of_range", "parts exceed the angle tolerance"),
+    "footprint": ("fixture.footprint_clearance", "slots have insufficient footprint clearance"),
 }
 
 
@@ -65,7 +66,7 @@ def check_ticket(image_ticket, other):
         raise ValidationError("Fixture poses must belong to the current image ticket")
 
 
-def measured_poses(matches, image, image_ticket):
+def measured_poses(matches, image, image_ticket, footprint):
     if isinstance(matches, dict) and matches.get("model") == "pattern_matches_v1":
         matches = matches.get("items")
     if not isinstance(matches, list) or len(matches) > _MAX_ITEMS:
@@ -76,14 +77,20 @@ def measured_poses(matches, image, image_ticket):
             raise ValidationError("Each fixture detection needs an image pose")
         converted = pose_for_image(pose, image)
         check_ticket(image_ticket, pose.get("target_payload", {}).get("ticket"))
-        yield {
+        item = {
             "index": index,
             "origin": converted["origin"],
             "angle_degrees": converted["angle_degrees"],
         }
+        if footprint:
+            matrix = np.asarray(converted["source_to_target"])
+            item["footprint"] = projected_rectangle(
+                footprint, matrix, label="Fixture footprint",
+            ).tolist()
+        yield item
 
 
-def inspect_slot(slot, detections, period, tolerance):
+def inspect_slot(slot, detections, period, tolerance, minimum_clearance):
     required, nominal = slot.get("required", True), slot.get("expected_angle", 0)
     row = {
         "id": slot["id"],
@@ -100,6 +107,24 @@ def inspect_slot(slot, detections, period, tolerance):
         deviation = (detections[0]["angle_degrees"] - nominal + period / 2) % period - period / 2
         row["angle_error"] = deviation
         row["status"] = "pass" if abs(deviation) <= tolerance + 1e-9 else "angle"
+        if "footprint" in detections[0]:
+            x, y, width, height = slot["bounds"]
+            polygon = np.asarray(detections[0]["footprint"])
+            left, top = polygon.min(axis=0)
+            right, bottom = polygon.max(axis=0)
+            distances = {
+                "left": left - x, "top": top - y,
+                "right": x + width - 1 - right, "bottom": y + height - 1 - bottom,
+            }
+            edge = min(distances, key=distances.get)
+            clearance = float(distances[edge])
+            footprint_passed = clearance >= minimum_clearance - 1e-6
+            row.update(
+                footprint_clearance=clearance, footprint_limiting_edge=edge,
+                footprint_passed=footprint_passed,
+            )
+            if not footprint_passed and row["status"] == "pass":
+                row["status"] = "footprint"
     return row
 
 
@@ -112,6 +137,8 @@ def slot_drawings(rows, unexpected):
         label = row["id"]
         if status in ("pass", "angle"):
             label += f" {row['detections'][0]['angle_degrees']:+.1f} deg"
+        elif status == "footprint":
+            label += f" {row['footprint_clearance']:+.1f} px"
         elif status != "empty":
             label += f" {status}"
         objects.extend(
@@ -126,8 +153,12 @@ def slot_drawings(rows, unexpected):
             radius = min(width, height, 100) / 3
             tip = (cx + radius * math.cos(angle), cy - radius * math.sin(angle))
             objects.append(graphic_object("arrow", [(cx, cy), tip], color))
+            if "footprint" in item:
+                objects.append(graphic_object("polyline", item["footprint"], color, closed=True))
     for item in unexpected:
         objects.append(graphic_object("marker", [item["origin"]], REJECTED))
+        if "footprint" in item:
+            objects.append(graphic_object("polyline", item["footprint"], REJECTED, closed=True))
     return GraphicDrawing(tuple(objects))
 
 
@@ -138,14 +169,21 @@ class VerifyFixturePoses(Block):
     category = block_type = "Inspection"
     inputs = (Port("image"), Port("matches", "data"))
     outputs = (Port("image"), Port("report", "data"))
-    defaults = {"slots": [], "angle_period": "360", "angle_tolerance": 10.0}
+    defaults = {
+        "slots": [], "angle_period": "360", "angle_tolerance": 10.0,
+        "footprint": [], "minimum_clearance": 0.0,
+    }
     parameter_choices = {"angle_period": ("360", "180", "90")}
-    parameter_ranges = {"angle_tolerance": NumericRange(0, 180)}
+    parameter_ranges = {
+        "angle_tolerance": NumericRange(0, 180), "minimum_clearance": NumericRange(0, 10000),
+    }
     parameter_help = {
         "slots": "List of {id, bounds: [x,y,width,height], expected_angle: 0, required: true}. "
         "Use nonoverlapping source-grid rectangles. Angle and required are optional.",
         "angle_period": "Degrees per equivalent orientation. Use 180 or 90 for part symmetry.",
         "angle_tolerance": "Maximum absolute angle error in degrees. The endpoint is included.",
+        "footprint": "Pose-local [x,y,width,height] rectangle. Leave empty for an origin check.",
+        "minimum_clearance": "Required clearance in source pixels from the pocket boundary.",
     }
     input_help = {
         "image": "Original view in the fixture's configured pixel grid.",
@@ -153,7 +191,7 @@ class VerifyFixturePoses(Block):
     }
     output_help = {
         "image": "Original image. Review slot bounds and orientation arrows in the result image.",
-        "report": "Ordered slots, pose origins and angles, angle errors, and outside detections.",
+        "report": "Ordered slots, pose and clearance measurements, and outside detections.",
     }
     payload_reference = "image"
     parallel_safe = preview_safe = process_inputs_readonly = True
@@ -162,6 +200,18 @@ class VerifyFixturePoses(Block):
         super().validate_parameters(parameters)
         values = self.parameters if parameters is None else parameters
         validate_slots(values["slots"])
+        footprint = values["footprint"]
+        if not isinstance(footprint, list) or (
+            footprint and (
+                len(footprint) != 4
+                or any(type(value) not in (float, int) or not -10000 <= value <= 10000
+                       for value in footprint)
+                or min(footprint[2:]) <= 0
+            )
+        ):
+            raise ValidationError("Enter [x,y,width,height] with positive dimensions", "footprint")
+        if values["minimum_clearance"] > 0 and not footprint:
+            raise ValidationError("A clearance requires a local footprint", "minimum_clearance")
         if values["angle_tolerance"] > int(values["angle_period"]) / 2:
             raise ValidationError(
                 "Angle tolerance cannot exceed half the period", "angle_tolerance"
@@ -178,7 +228,8 @@ class VerifyFixturePoses(Block):
         image_ticket = self.input_payloads["image"].get("ticket")
         check_ticket(image_ticket, self.input_payloads["matches"].get("ticket"))
         groups, unexpected = [[] for _ in slots], []
-        for detection in measured_poses(inputs["matches"], image, image_ticket):
+        footprint = self.parameters["footprint"]
+        for detection in measured_poses(inputs["matches"], image, image_ticket, footprint):
             cx, cy = detection["origin"]
             for slot, group in zip(slots, groups, strict=True):
                 x, y, w, h = slot["bounds"]
@@ -189,11 +240,13 @@ class VerifyFixturePoses(Block):
                 unexpected.append(detection)
         period = int(self.parameters["angle_period"])
         tolerance = self.parameters["angle_tolerance"]
+        clearance = self.parameters["minimum_clearance"]
         rows = [
-            inspect_slot(slot, group, period, tolerance)
+            inspect_slot(slot, group, period, tolerance, clearance)
             for slot, group in zip(slots, groups, strict=True)
         ]
         counts = {status: sum(row["status"] == status for row in rows) for status in _FAILURES}
+        counts["footprint"] = sum(row.get("footprint_passed") is False for row in rows)
         reasons = [
             {"code": code, "message": f"{counts[status]} {label}"}
             for status, (code, label) in _FAILURES.items()
@@ -215,6 +268,8 @@ class VerifyFixturePoses(Block):
             "angle_tolerance": tolerance,
             "passed": not reasons,
         }
+        if footprint:
+            report.update(footprint=footprint, minimum_clearance=clearance)
         drawings, previews = {}, {}
         if self.generate_graphics:
             drawing = slot_drawings(rows, unexpected)

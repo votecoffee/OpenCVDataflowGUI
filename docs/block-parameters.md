@@ -13511,6 +13511,8 @@ Input `matches` — Pattern match record or a list of image_pose_v1 poses for th
 | `slots` | `[]` | List of {id, bounds: [x,y,width,height], expected_angle: 0, required: true}. Use nonoverlapping source-grid rectangles. Angle and required are optional. |
 | `angle_period` | `"360"` | `360`, `180`, `90` Degrees per equivalent orientation. Use 180 or 90 for part symmetry. |
 | `angle_tolerance` | `10.0` | Value must be a finite number between 0 and 180. Maximum absolute angle error in degrees. The endpoint is included. |
+| `footprint` | `[]` | Pose-local [x,y,width,height] rectangle. Leave empty for an origin check. |
+| `minimum_clearance` | `0.0` | Value must be a finite number between 0 and 10000. Required clearance in source pixels from the pocket boundary. |
 
 ## Compare printed text with barcode (`inspect.verify_printed_code`)
 

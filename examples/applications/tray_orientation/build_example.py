@@ -37,24 +37,34 @@ def stamp(part, image, center, angle):
     pixels[:] = np.rint(rotated[..., :3] + pixels * (1 - rotated[..., 3:]))
 
 
-def build_images():
+def part_cutout():
     crop = cv2.imdecode(np.frombuffer((ASSETS / "part.png").read_bytes(), np.uint8), -1)
     color = crop.astype(np.float32)
     color[..., 3:] /= 255
     color[..., :3] *= color[..., 3:]
     part = np.zeros((111, 111, 4), np.float32)
     part[20:91, 22:89] = cv2.resize(color, (67, 71), interpolation=cv2.INTER_AREA)
+    return part
+
+
+def render_tray(part, angles, locations=CENTERS):
+    image = np.full((405, 500, 3), (30, 28, 26), np.uint8)
+    cv2.rectangle(image, (32, 32), (467, 372), (36, 34, 32), -1)
+    for (x, y), (cx, cy), angle in zip(CENTERS, locations, angles, strict=True):
+        cv2.rectangle(image, (x - 57, y - 57), (x + 57, y + 57), (41, 39, 37), 1)
+        if angle is not None:
+            stamp(part, image, (cx, cy), angle)
+    return image
+
+
+def build_images():
+    part = part_cutout()
     reference = np.full((111, 111, 3), (37, 35, 33), np.uint8)
     stamp(part, reference, (55, 55), 0)
     write_png(ASSETS / "reference.png", reference)
 
     for name, angles in CASES.items():
-        image = np.full((405, 500, 3), (30, 28, 26), np.uint8)
-        cv2.rectangle(image, (32, 32), (467, 372), (36, 34, 32), -1)
-        for (x, y), angle in zip(CENTERS, angles, strict=True):
-            cv2.rectangle(image, (x - 57, y - 57), (x + 57, y + 57), (41, 39, 37), 1)
-            if angle is not None:
-                stamp(part, image, (x, y), angle)
+        image = render_tray(part, angles)
         if name == "04_outside":
             stamp(part, image, (250, 201), 0)
         write_png(ASSETS / f"{name}.png", image)
@@ -118,7 +128,9 @@ def build_toolblock(registry, reference):
         parameter_bindings={
             **{
                 name: ParameterBinding(check.id, name)
-                for name in ("slots", "angle_period", "angle_tolerance")
+                for name in (
+                    "slots", "angle_period", "angle_tolerance", "footprint", "minimum_clearance",
+                )
             },
             "min_score": ParameterBinding(matcher.id, "min_score"),
         },

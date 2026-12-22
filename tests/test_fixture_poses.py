@@ -1,8 +1,11 @@
 """Check the geometry and packet contract of the reusable fixture checker."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.fixture_poses import VerifyFixturePoses
 from opencv_dataflow.parameter_validation import ValidationError
 from opencv_dataflow.payloads import frame, image_with_payload
@@ -96,3 +99,77 @@ def test_reports_empty_matches_with_graphics_disabled():
     assert [reason["code"] for reason in result.fail_reasons] == ["fixture.missing_part"]
     assert not result.drawings
     assert not result.graphics
+
+
+def test_fixture_footprint_uses_full_pose_and_inclusive_clearance():
+    image = np.zeros((60, 100), np.uint8)
+    checker = VerifyFixturePoses(parameters={
+        "slots": SLOTS, "footprint": [-10, -5, 20, 10], "minimum_clearance": 1,
+        "angle_period": "90", "angle_tolerance": 5,
+    })
+    straight = checker.execute({"image": image, "matches": [pose(28, 25, 0)]})
+    assert straight.passed
+    slot = straight.outputs["report"]["slots"][0]
+    assert slot["footprint_clearance"] == pytest.approx(1)
+    assert slot["footprint_limiting_edge"] == "right"
+    assert slot["footprint_passed"]
+
+    checker.parameters["minimum_clearance"] = 6
+    near = checker.execute({"image": image, "matches": [pose(28, 25, 0)]})
+    assert near.outputs["report"]["slots"][0]["status"] == "footprint"
+    assert [reason["code"] for reason in near.fail_reasons] == ["fixture.footprint_clearance"]
+
+    rotated = checker.execute({"image": image, "matches": [pose(28, 25, 90)]})
+    assert rotated.passed
+    assert rotated.outputs["report"]["slots"][0]["footprint_clearance"] == pytest.approx(6)
+    assert any(obj.closed for obj in rotated.drawings["Fixture poses"].objects)
+
+    scaled = make_pose(local_offset(28, 25, 90) @ np.diag([2, 2, 1]), [100, 60], {})
+    result = checker.execute({"image": image, "matches": [scaled]})
+    assert not result.passed
+    assert result.outputs["report"]["slots"][0]["footprint_clearance"] == pytest.approx(1)
+
+    failed = checker.execute({"image": image, "matches": [pose(28, 25, 30)]})
+    row = failed.outputs["report"]["slots"][0]
+    assert row["status"] == "angle"
+    assert row["footprint_clearance"] < 0
+    assert [reason["code"] for reason in failed.fail_reasons] == [
+        "fixture.angle_out_of_range", "fixture.footprint_clearance",
+    ]
+
+
+@pytest.mark.local_examples
+def test_saved_tray_footprint_replay_remains_ticketed_after_save_as(tmp_path):
+    root = Path(__file__).resolve().parents[1] / "examples/applications/tray_orientation"
+    copy = tmp_path / "footprint review.json"
+    with ProjectSession.open(root / "footprint_clearance.json") as session:
+        session.save(copy)
+    with ProjectSession.open(copy) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        controls = (
+            ("01_pass", True, None, 18.17),
+            ("05_near_rim", False, "fixture.footprint_clearance", 1.99),
+            ("06_overhang", False, "fixture.footprint_clearance", -14.01),
+            ("02_wrong_angle", False, "fixture.angle_out_of_range", 18.17),
+        )
+        for name, passed, reason, clearance in controls:
+            graph.run()
+            block = graph.blocks["tray_check"]
+            result = block.last_result
+            assert result is not None, block.error
+            assert result.payloads["report"]["ticket"]["value"] == f"{name}.png"
+            a1 = result.outputs["report"]["slots"][0]
+            assert a1["footprint_clearance"] == pytest.approx(clearance, abs=0.3)
+            x, y = a1["detections"][0]["origin"]
+            assert 73 <= x < 188 and 50 <= y < 165
+            assert abs(a1["angle_error"]) <= 8
+            final = graph.blocks["judge"].last_result
+            assert final.passed is passed
+            if reason:
+                assert reason in {item["code"] for item in final.fail_reasons}
+            assert graph.blocks["review"].last_result is not None
+        assert [(item["filename"], item["state"]) for item in graph.filmstrip.snapshot()] == [
+            (f"{name}.png", "pass" if passed else "fail") for name, passed, _, _ in controls
+        ]

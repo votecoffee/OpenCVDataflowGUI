@@ -8,27 +8,9 @@ from .features import overlay_image
 from .graphics_layers import GraphicDrawing, draw_object, graphic_object
 from .parameter_validation import NumericRange
 from .payloads import NO_VALUE
-from .poses import pose_for_image
+from .poses import pose_for_image, projected_rectangle
 from .processing import finite, integer
 from .selection import contains, selection_mask
-
-
-def projected_rectangle(rectangle, matrix, margin=0):
-    x, y, width, height = rectangle
-    low = np.array([x - margin, y - margin])
-    high = np.array([x + width + margin, y + height + margin])
-    corners = np.array([low, [high[0], low[1]], high, [low[0], high[1]]])
-    if np.any(corners @ matrix[2, :2] + matrix[2, 2] <= 1e-9):
-        raise ValueError("Pick clearance rectangle crosses the pose projection horizon")
-    polygon = cv2.perspectiveTransform(corners[None], matrix)[0].astype(np.float32)
-    if (
-        not np.isfinite(polygon).all()
-        or np.max(np.abs(polygon)) > 1_000_000
-        or not cv2.isContourConvex(polygon)
-        or cv2.contourArea(polygon) <= 0
-    ):
-        raise ValueError("Pick clearance projection must produce a finite convex rectangle")
-    return polygon
 
 
 def ring_occupancy(mask, outer, footprint):

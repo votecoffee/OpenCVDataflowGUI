@@ -4883,7 +4883,10 @@ ships a reusable ToolBlock and a four-image validation set. It checks required
 occupancy, duplicate and out-of-slot matches, and symmetry-aware angle limits.
 The controls use a real T-LESS cutout in a composited tray. Station acceptance
 still needs fixture calibration and captures with real pose, lighting and
-occlusion variation.
+occlusion variation. The [tray footprint controls](../examples/applications/tray_orientation/README.md#check-part-footprint-clearance)
+measure the signed gap from each pose-projected rectangle to its pocket.
+A part with an acceptable orientation and an inside origin can still fail
+when it approaches or crosses the rim.
 
 The [conveyor pick package](../examples/applications/conveyor_pick/README.md)
 ships a reusable image-plane ToolBlock with trained matches, configurable

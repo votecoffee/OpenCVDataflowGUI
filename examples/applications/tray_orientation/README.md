@@ -56,3 +56,37 @@ calibration before consuming these poses in robot coordinates.
 
 Run `build_example.py` with the application environment to regenerate the
 reference, four control images, project, and ToolBlock from `assets/part.png`.
+
+## Check part footprint clearance
+
+Open [footprint_clearance.json](footprint_clearance.json) and choose **Run
+All**. The filmstrip shows the projected part rectangles and pocket
+boundaries. In the two rim controls, the A1 pose origin remains inside the
+pocket and its angle passes. The projected rectangle explains why both
+tickets fail the 6 px clearance requirement.
+
+| Ticket | Result | A1 footprint clearance |
+| --- | --- | ---: |
+| `01_pass.png` | Pass | +18.17 px |
+| `05_near_rim.png` | Fail, too close to the right rim | +1.99 px |
+| `06_overhang.png` | Fail, extends past the right rim | −14.01 px |
+| `02_wrong_angle.png` | Fail, B1 orientation | +18.17 px |
+
+In the ToolBlock, set **Footprint** to a rectangle
+`[x, y, width, height]` in trained-model pixels relative to the pose origin.
+It follows the matched rotation and scale. Set **Minimum clearance** in
+source-image pixels. The checker measures the smallest signed distance
+from the projected corners to the four pocket boundaries. The right
+boundary is at `x + width − 1` and the bottom boundary is at `y + height − 1`.
+A negative value is an overhang. With the footprint field empty, the
+occupancy and angle rules use the original pose-origin assignment.
+
+The [measured case report](footprint_evaluation.json) records the limiting
+edge and clearance by pocket. Use **Results → Validation image sets →
+Tray footprint controls** to verify the four saved outcomes. Run
+`build_footprint_clearance.py --report` to rebuild the case and its
+measurements from the existing T-LESS cutout.
+
+Use an envelope that covers the part at your taught origin. These
+controls use a composite fixture and image-plane pixel measurements.
+[Source and license](SOURCES.md).

@@ -24,3 +24,7 @@ The builder rescales the cutout to 67×71 pixels, rotates it in the image plane,
 and composites it over a drawn tray. The reference and four derived control
 images carry the same CC BY 4.0 license as the source crop. The positions,
 rotations, missing part, and extra part are generated test conditions.
+
+The footprint controls add two images with the upper-left photographed part
+shifted 18 and 34 pixels to the right of its nominal position, respectively.
+The pocket outlines and all part angles use the original centered control.

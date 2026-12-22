@@ -90,6 +90,25 @@ def pose_for_image(pose, image):
     return make_pose(matrix, size, payload)
 
 
+def projected_rectangle(rectangle, matrix, margin=0, *, label="Pick clearance"):
+    """Project a local rectangle while checking its horizon and convexity."""
+    x, y, width, height = rectangle
+    low = np.array([x - margin, y - margin], dtype=np.float64)
+    high = np.array([x + width + margin, y + height + margin], dtype=np.float64)
+    corners = np.array([low, [high[0], low[1]], high, [low[0], high[1]]])
+    if np.any(corners @ matrix[2, :2] + matrix[2, 2] <= 1e-9):
+        raise ValueError(f"{label} rectangle crosses the pose projection horizon")
+    polygon = cv2.perspectiveTransform(corners[None], matrix)[0].astype(np.float32)
+    if (
+        not np.isfinite(polygon).all()
+        or np.max(np.abs(polygon)) > 1_000_000
+        or not cv2.isContourConvex(polygon)
+        or cv2.contourArea(polygon) <= 0
+    ):
+        raise ValueError(f"{label} projection must produce a finite convex rectangle")
+    return polygon
+
+
 def draw_pose(overlay, pose):
     matrix = np.asarray(pose["source_to_target"], float)
     local = np.array([[[0, 0]], [[20, 0]], [[0, 20]]], np.float64)

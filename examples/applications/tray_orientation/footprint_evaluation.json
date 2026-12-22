@@ -1,0 +1,198 @@
+{
+  "footprint": [
+    -34,
+    -36,
+    68,
+    72
+  ],
+  "minimum_clearance": 6.0,
+  "cases": [
+    {
+      "case": "01_pass",
+      "a1_shift_px": 0,
+      "passed": true,
+      "fail_reasons": [],
+      "slots": [
+        {
+          "id": "A1",
+          "status": "pass",
+          "angle_error": 5.0,
+          "footprint_clearance": 18.173690795898438,
+          "footprint_limiting_edge": "bottom",
+          "footprint_passed": true
+        },
+        {
+          "id": "A2",
+          "status": "pass",
+          "angle_error": -5.0,
+          "footprint_clearance": 18.1737060546875,
+          "footprint_limiting_edge": "left",
+          "footprint_passed": true
+        },
+        {
+          "id": "B1",
+          "status": "pass",
+          "angle_error": 5.0,
+          "footprint_clearance": 18.1737060546875,
+          "footprint_limiting_edge": "top",
+          "footprint_passed": true
+        },
+        {
+          "id": "B2",
+          "status": "pass",
+          "angle_error": -5.0,
+          "footprint_clearance": 18.1737060546875,
+          "footprint_limiting_edge": "left",
+          "footprint_passed": true
+        }
+      ]
+    },
+    {
+      "case": "05_near_rim",
+      "a1_shift_px": 18,
+      "passed": false,
+      "fail_reasons": [
+        {
+          "code": "core.toolblock.failed",
+          "message": "3 tools \u00b7 1 fail"
+        },
+        {
+          "code": "fixture.footprint_clearance",
+          "message": "1 slots have insufficient footprint clearance"
+        }
+      ],
+      "slots": [
+        {
+          "id": "A1",
+          "status": "footprint",
+          "angle_error": 5.0,
+          "footprint_clearance": 1.9917755126953125,
+          "footprint_limiting_edge": "right",
+          "footprint_passed": false
+        },
+        {
+          "id": "A2",
+          "status": "pass",
+          "angle_error": -5.0,
+          "footprint_clearance": 18.1737060546875,
+          "footprint_limiting_edge": "left",
+          "footprint_passed": true
+        },
+        {
+          "id": "B1",
+          "status": "pass",
+          "angle_error": 5.0,
+          "footprint_clearance": 18.1737060546875,
+          "footprint_limiting_edge": "top",
+          "footprint_passed": true
+        },
+        {
+          "id": "B2",
+          "status": "pass",
+          "angle_error": -5.0,
+          "footprint_clearance": 18.1737060546875,
+          "footprint_limiting_edge": "left",
+          "footprint_passed": true
+        }
+      ]
+    },
+    {
+      "case": "06_overhang",
+      "a1_shift_px": 34,
+      "passed": false,
+      "fail_reasons": [
+        {
+          "code": "core.toolblock.failed",
+          "message": "3 tools \u00b7 1 fail"
+        },
+        {
+          "code": "fixture.footprint_clearance",
+          "message": "1 slots have insufficient footprint clearance"
+        }
+      ],
+      "slots": [
+        {
+          "id": "A1",
+          "status": "footprint",
+          "angle_error": 5.0,
+          "footprint_clearance": -14.008224487304688,
+          "footprint_limiting_edge": "right",
+          "footprint_passed": false
+        },
+        {
+          "id": "A2",
+          "status": "pass",
+          "angle_error": -5.0,
+          "footprint_clearance": 18.1737060546875,
+          "footprint_limiting_edge": "left",
+          "footprint_passed": true
+        },
+        {
+          "id": "B1",
+          "status": "pass",
+          "angle_error": 5.0,
+          "footprint_clearance": 18.1737060546875,
+          "footprint_limiting_edge": "top",
+          "footprint_passed": true
+        },
+        {
+          "id": "B2",
+          "status": "pass",
+          "angle_error": -5.0,
+          "footprint_clearance": 18.1737060546875,
+          "footprint_limiting_edge": "left",
+          "footprint_passed": true
+        }
+      ]
+    },
+    {
+      "case": "02_wrong_angle",
+      "a1_shift_px": 0,
+      "passed": false,
+      "fail_reasons": [
+        {
+          "code": "core.toolblock.failed",
+          "message": "3 tools \u00b7 1 fail"
+        },
+        {
+          "code": "fixture.angle_out_of_range",
+          "message": "1 parts exceed the angle tolerance"
+        }
+      ],
+      "slots": [
+        {
+          "id": "A1",
+          "status": "pass",
+          "angle_error": 5.0,
+          "footprint_clearance": 18.173690795898438,
+          "footprint_limiting_edge": "bottom",
+          "footprint_passed": true
+        },
+        {
+          "id": "A2",
+          "status": "pass",
+          "angle_error": -5.0,
+          "footprint_clearance": 18.1737060546875,
+          "footprint_limiting_edge": "left",
+          "footprint_passed": true
+        },
+        {
+          "id": "B1",
+          "status": "angle",
+          "angle_error": 30.0,
+          "footprint_clearance": 8.823089599609375,
+          "footprint_limiting_edge": "top",
+          "footprint_passed": true
+        },
+        {
+          "id": "B2",
+          "status": "pass",
+          "angle_error": -5.0,
+          "footprint_clearance": 18.1737060546875,
+          "footprint_limiting_edge": "left",
+          "footprint_passed": true
+        }
+      ]
+    }
+  ]
+}
