@@ -1,0 +1,28 @@
+{
+  "opencv_version": "5.0.0",
+  "model_source": "https://media.githubusercontent.com/media/onnx/models/491ce05590abb7551d7fae43c067c060eeb575a6/validated/vision/object_detection_segmentation/fcn/model/fcn-resnet50-12.onnx",
+  "model_sha256": "eb5017d1b80372eb0b58552655274698817ba2e774437e2c2d3c0a613d2e99bd",
+  "photo_sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+  "input_size": [
+    384,
+    384
+  ],
+  "label_size": [
+    512,
+    512
+  ],
+  "out_shape": [
+    1,
+    21,
+    384,
+    384
+  ],
+  "label_png_sha256": {
+    "new": "bf51417ad4f9d8b9b68f8f58ef98e6fefd75ee459160e59ad57ec54e0d5b4c9b",
+    "classic": "bf51417ad4f9d8b9b68f8f58ef98e6fefd75ee459160e59ad57ec54e0d5b4c9b"
+  },
+  "compared_pixels": 262144,
+  "differing_labels": 0,
+  "person_pixels": 108640,
+  "mean_iou": 1.0
+}

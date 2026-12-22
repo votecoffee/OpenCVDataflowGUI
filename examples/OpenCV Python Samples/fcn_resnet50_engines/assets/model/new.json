@@ -1,0 +1,65 @@
+{
+  "model": "onnx_inference_contract_v1",
+  "schema_version": 1,
+  "block_type": "ml.dnn",
+  "configuration": {
+    "fallback_policy": "error",
+    "width": 384,
+    "height": 384,
+    "color_format": "rgb",
+    "resize_mode": "stretch",
+    "padding_value": 0.0,
+    "scale": 0.00392156862745098,
+    "mean": [
+      123.675,
+      116.28,
+      103.53
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "input_name": "",
+    "output_names": [
+      "out"
+    ],
+    "engine": "new",
+    "backend": "opencv",
+    "target": "cpu",
+    "fusion": true,
+    "max_output_elements": 3096576
+  },
+  "preprocessing": {
+    "": {
+      "model": "dnn_image_preprocessing_v1",
+      "schema_version": 1,
+      "settings": {
+        "width": 384,
+        "height": 384,
+        "color_format": "rgb",
+        "resize_mode": "stretch",
+        "padding_value": 0.0,
+        "scale": 0.00392156862745098,
+        "mean": [
+          123.675,
+          116.28,
+          103.53
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "layout": "nchw"
+      },
+      "revision": "e7596247446b35d93fbabe15c05a60fe2fcade5db8597e681fdb59a3f1fd9fe1"
+    }
+  },
+  "artifact": {
+    "file": "model.onnx",
+    "bytes": 141193555,
+    "sha256": "eb5017d1b80372eb0b58552655274698817ba2e774437e2c2d3c0a613d2e99bd"
+  },
+  "revision": "6b1a93dc1fd9e84e01afd194f533dda19761a3b6c037cf65416de9cb1987d8d5"
+}

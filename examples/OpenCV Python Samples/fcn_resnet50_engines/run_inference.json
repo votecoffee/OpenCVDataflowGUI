@@ -1,0 +1,467 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Compare FCN-ResNet50 engine outputs",
+    "purpose": "Run the same published FCN model on OpenCV\u2019s New and Classic CPU engines."
+  },
+  "branch_workers": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Purpose and data credit",
+      "description": "Run the same published FCN model on OpenCV\u2019s New and Classic CPU engines. Photograph: NASA, Eileen Collins (public domain). Model: ONNX Model Zoo FCN-ResNet50. See this example\u2019s README for sources.",
+      "parameters": {},
+      "position": [
+        0,
+        -255
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "photo",
+      "type": "input.file",
+      "name": "NASA astronaut photograph",
+      "parameters": {
+        "path": "assets/astronaut.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        40
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "new",
+      "type": "ml.dnn",
+      "name": "New CPU inference",
+      "parameters": {
+        "contract_path": "assets/model/new.json",
+        "receipt_mode": "summary",
+        "fallback_policy": "error",
+        "model_path": "",
+        "width": 384,
+        "height": 384,
+        "color_format": "rgb",
+        "resize_mode": "stretch",
+        "padding_value": 0.0,
+        "scale": 0.00392156862745098,
+        "mean": [
+          123.675,
+          116.28,
+          103.53
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "input_name": "",
+        "output_names": [
+          "out"
+        ],
+        "engine": "new",
+        "backend": "opencv",
+        "target": "cpu",
+        "fusion": true,
+        "max_output_elements": 3096576
+      },
+      "position": [
+        340,
+        40
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "tensors",
+        "preprocessing",
+        "receipt"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "new_labels",
+      "type": "ml.decode_segmentation",
+      "name": "New source-grid labels",
+      "parameters": {
+        "export_segmentation": false,
+        "output_name": "out",
+        "format": "multiclass",
+        "layout": "NCHW",
+        "score_activation": "softmax",
+        "resampling": "labels_nearest",
+        "class_count": 21,
+        "labels": [
+          "background",
+          "aeroplane",
+          "bicycle",
+          "bird",
+          "boat",
+          "bottle",
+          "bus",
+          "car",
+          "cat",
+          "chair",
+          "cow",
+          "dining table",
+          "dog",
+          "horse",
+          "motorbike",
+          "person",
+          "potted plant",
+          "sheep",
+          "sofa",
+          "train",
+          "tv monitor"
+        ],
+        "selected_class_ids": [
+          15
+        ],
+        "ignored_class_ids": [],
+        "minimum_confidence": 0.0,
+        "binary_threshold": 0.5,
+        "minimum_pixels": 1,
+        "maximum_pixels": 0,
+        "minimum_fraction": 0.0,
+        "maximum_fraction": 1.0,
+        "maximum_tensor_elements": 8000000,
+        "maximum_image_pixels": 4194304,
+        "maximum_resample_elements": 32000000,
+        "graphics_maximum_contours": 2000,
+        "graphics_maximum_points": 100000
+      },
+      "position": [
+        675,
+        40
+      ],
+      "exposed_inputs": [
+        "image",
+        "tensors",
+        "preprocessing"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "mask",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "classic",
+      "type": "ml.dnn",
+      "name": "Classic CPU inference",
+      "parameters": {
+        "contract_path": "assets/model/classic.json",
+        "receipt_mode": "summary",
+        "fallback_policy": "error",
+        "model_path": "",
+        "width": 384,
+        "height": 384,
+        "color_format": "rgb",
+        "resize_mode": "stretch",
+        "padding_value": 0.0,
+        "scale": 0.00392156862745098,
+        "mean": [
+          123.675,
+          116.28,
+          103.53
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "input_name": "",
+        "output_names": [
+          "out"
+        ],
+        "engine": "classic",
+        "backend": "opencv",
+        "target": "cpu",
+        "fusion": true,
+        "max_output_elements": 3096576
+      },
+      "position": [
+        340,
+        350
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "tensors",
+        "preprocessing",
+        "receipt"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "classic_labels",
+      "type": "ml.decode_segmentation",
+      "name": "Classic source-grid labels",
+      "parameters": {
+        "export_segmentation": false,
+        "output_name": "out",
+        "format": "multiclass",
+        "layout": "NCHW",
+        "score_activation": "softmax",
+        "resampling": "labels_nearest",
+        "class_count": 21,
+        "labels": [
+          "background",
+          "aeroplane",
+          "bicycle",
+          "bird",
+          "boat",
+          "bottle",
+          "bus",
+          "car",
+          "cat",
+          "chair",
+          "cow",
+          "dining table",
+          "dog",
+          "horse",
+          "motorbike",
+          "person",
+          "potted plant",
+          "sheep",
+          "sofa",
+          "train",
+          "tv monitor"
+        ],
+        "selected_class_ids": [
+          15
+        ],
+        "ignored_class_ids": [],
+        "minimum_confidence": 0.0,
+        "binary_threshold": 0.5,
+        "minimum_pixels": 1,
+        "maximum_pixels": 0,
+        "minimum_fraction": 0.0,
+        "maximum_fraction": 1.0,
+        "maximum_tensor_elements": 8000000,
+        "maximum_image_pixels": 4194304,
+        "maximum_resample_elements": 32000000,
+        "graphics_maximum_contours": 2000,
+        "graphics_maximum_points": 100000
+      },
+      "position": [
+        675,
+        350
+      ],
+      "exposed_inputs": [
+        "image",
+        "tensors",
+        "preprocessing"
+      ],
+      "exposed_outputs": [
+        "labels",
+        "mask",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "agreement",
+      "type": "ml.evaluate_segmentation",
+      "name": "Compare the two engine outputs",
+      "description": "The Classic result serves as the comparison reference for this photograph.",
+      "documentation": "<p>Wire aligned reference and predicted label maps. Reference void pixels are excluded. Unknown predictions on scored pixels count as errors. The report contains the confusion matrix and per-class IoU. See docs/semantic-segmentation.md.</p>",
+      "parameters": {
+        "class_names": [
+          "background",
+          "aeroplane",
+          "bicycle",
+          "bird",
+          "boat",
+          "bottle",
+          "bus",
+          "car",
+          "cat",
+          "chair",
+          "cow",
+          "dining table",
+          "dog",
+          "horse",
+          "motorbike",
+          "person",
+          "potted plant",
+          "sheep",
+          "sofa",
+          "train",
+          "tv monitor"
+        ],
+        "reference_void_ids": [
+          -1,
+          255
+        ],
+        "include_background": true,
+        "alignment": "same_frame",
+        "minimum_mean_iou": 1.0
+      },
+      "position": [
+        1015,
+        140
+      ],
+      "exposed_inputs": [
+        "reference",
+        "prediction"
+      ],
+      "exposed_outputs": [
+        "mean_iou",
+        "errors",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cutout",
+      "type": "cv.apply_mask",
+      "name": "Show the selected silhouette",
+      "parameters": {},
+      "position": [
+        1015,
+        -370
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show cutout in results",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1345,
+        -370
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "new",
+      "input": "image"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "new_labels",
+      "input": "image"
+    },
+    {
+      "source": "new",
+      "output": "tensors",
+      "target": "new_labels",
+      "input": "tensors"
+    },
+    {
+      "source": "new",
+      "output": "preprocessing",
+      "target": "new_labels",
+      "input": "preprocessing"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "classic",
+      "input": "image"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "classic_labels",
+      "input": "image"
+    },
+    {
+      "source": "classic",
+      "output": "tensors",
+      "target": "classic_labels",
+      "input": "tensors"
+    },
+    {
+      "source": "classic",
+      "output": "preprocessing",
+      "target": "classic_labels",
+      "input": "preprocessing"
+    },
+    {
+      "source": "new_labels",
+      "output": "labels",
+      "target": "agreement",
+      "input": "prediction"
+    },
+    {
+      "source": "classic_labels",
+      "output": "labels",
+      "target": "agreement",
+      "input": "reference"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "cutout",
+      "input": "image"
+    },
+    {
+      "source": "new_labels",
+      "output": "mask",
+      "target": "cutout",
+      "input": "mask"
+    },
+    {
+      "source": "cutout",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

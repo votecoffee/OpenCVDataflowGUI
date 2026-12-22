@@ -54,6 +54,7 @@ the upstream source and explains its substitute inputs and controls.
 | [Round-trip a real lens calibration](calibration_storage_roundtrip/README.md) | Convert a fitted OpenCV YAML profile to XML and compare undistortion on a held-out photograph. |
 | [BGR channel histograms](bgr_channel_histograms/README.md) | Inspect each color channel's 256 bins and summary statistics on a real PCB photograph. |
 | [Semantic pixel evaluation](semantic_pixel_evaluation/README.md) | Compare two laminate thresholds against sparse labels on a real VisA PCB photograph. |
+| [Compare FCN-ResNet50 segmentation across OpenCV engines](fcn_resnet50_engines/README.md) | Replay both label maps on a NASA photograph and optionally run the pinned ONNX model on New and Classic CPU engines. |
 | [Hue histogram backprojection](hue_histogram_backprojection/README.md) | Map hue frequency back to the image and compare 25-bin and 90-bin projections. |
 | [Compare joint hue–saturation histograms](joint_hs_histogram_comparison/README.md) | Compare four views of PCB colors with all six OpenCV histogram metrics. |
 | [Masked hue–saturation backprojection](masked_hs_histogram_backprojection/README.md) | Train a joint color histogram on a flood-filled patch and backproject it onto the full photo. |

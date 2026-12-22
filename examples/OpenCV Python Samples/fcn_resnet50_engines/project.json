@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Compare FCN-ResNet50 engine outputs",
+    "purpose": "Review saved labels from both OpenCV FCN runs and inspect engine agreement."
+  },
+  "branch_workers": 1,
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Purpose and data credit",
+      "description": "Review saved labels from both OpenCV FCN runs and inspect engine agreement. Photograph: NASA, Eileen Collins (public domain). Model: ONNX Model Zoo FCN-ResNet50. See this example\u2019s README for sources.",
+      "parameters": {},
+      "position": [
+        0,
+        -255
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "photo",
+      "type": "input.file",
+      "name": "NASA astronaut photograph",
+      "parameters": {
+        "path": "assets/astronaut.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        40
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "new",
+      "type": "input.file",
+      "name": "Recorded New labels",
+      "parameters": {
+        "path": "assets/new_labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        345,
+        40
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "classic",
+      "type": "input.file",
+      "name": "Recorded Classic labels",
+      "parameters": {
+        "path": "assets/classic_labels.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        345,
+        350
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "agreement",
+      "type": "ml.evaluate_segmentation",
+      "name": "Compare the two engine outputs",
+      "description": "The Classic result serves as the comparison reference for this photograph.",
+      "documentation": "<p>Wire aligned reference and predicted label maps. Reference void pixels are excluded. Unknown predictions on scored pixels count as errors. The report contains the confusion matrix and per-class IoU. See docs/semantic-segmentation.md.</p>",
+      "parameters": {
+        "class_names": [
+          "background",
+          "aeroplane",
+          "bicycle",
+          "bird",
+          "boat",
+          "bottle",
+          "bus",
+          "car",
+          "cat",
+          "chair",
+          "cow",
+          "dining table",
+          "dog",
+          "horse",
+          "motorbike",
+          "person",
+          "potted plant",
+          "sheep",
+          "sofa",
+          "train",
+          "tv monitor"
+        ],
+        "reference_void_ids": [
+          -1,
+          255
+        ],
+        "include_background": true,
+        "alignment": "pixel_grid",
+        "minimum_mean_iou": 1.0
+      },
+      "position": [
+        685,
+        140
+      ],
+      "exposed_inputs": [
+        "reference",
+        "prediction"
+      ],
+      "exposed_outputs": [
+        "mean_iou",
+        "errors",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "person",
+      "type": "cv.compare_pixels",
+      "name": "Select person class 15",
+      "parameters": {
+        "operation": "equal",
+        "scalar": 15,
+        "alignment": "same_frame",
+        "tolerance": 0.0,
+        "channel_rule": "all",
+        "include_alpha": false
+      },
+      "position": [
+        685,
+        -145
+      ],
+      "exposed_inputs": [
+        "image_a"
+      ],
+      "exposed_outputs": [
+        "mask",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cutout",
+      "type": "cv.apply_mask",
+      "name": "Show the selected silhouette",
+      "parameters": {},
+      "position": [
+        1010,
+        -370
+      ],
+      "exposed_inputs": [
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show cutout in results",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1340,
+        -370
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "photo",
+      "output": "ticket",
+      "target": "new",
+      "input": "ticket"
+    },
+    {
+      "source": "photo",
+      "output": "ticket",
+      "target": "classic",
+      "input": "ticket"
+    },
+    {
+      "source": "new",
+      "output": "image",
+      "target": "agreement",
+      "input": "prediction"
+    },
+    {
+      "source": "classic",
+      "output": "image",
+      "target": "agreement",
+      "input": "reference"
+    },
+    {
+      "source": "new",
+      "output": "image",
+      "target": "person",
+      "input": "image_a"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "cutout",
+      "input": "image"
+    },
+    {
+      "source": "person",
+      "output": "mask",
+      "target": "cutout",
+      "input": "mask"
+    },
+    {
+      "source": "cutout",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

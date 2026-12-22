@@ -26,7 +26,7 @@ release against the published baseline and check the offline package.
 | [Acquisition and synchronized replay](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/3) | Independent bounded camera workers, deadline service during a stalled read, trigger and clock qualification, portable multi-source recordings, and replay validation across run profiles. |
 | [Operator deployment and result delivery](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/5) | The Windows operator package, process deadlines, and SQLite history are available. Finish execution-instance preparation, portable job manifests and rollback, result mapping and retry rules, and an unattended pilot with restart and sink-failure checks. |
 | [Inspection and robot qualification](#vision-tool-priorities) | Extend measured station evidence for tray, bead, surface, barcode, and color jobs. Conveyor routing has ticketed and labeled replay controls. Qualify timing, belt-plane accuracy, and travel limits with paired captures. ROS 2 and robot work continues on calibrated acquisition, replay, and read-only controller qualification. |
-| [Samples and documentation](#opencv-python-sample-projects) | Resolve the two pending source entries, preserve source and fixture licenses, and maintain the [tool and example index](README.md#find-a-tool-by-task-block-id-or-native-api). |
+| [Samples and documentation](#opencv-python-sample-projects) | Resolve the audio spectrogram source entry, preserve source and fixture licenses, and maintain the [tool and example index](README.md#find-a-tool-by-task-block-id-or-native-api). |
 
 The [SimpleITK track](simpleitk-roadmap.md) has completed its four scoped
 milestones. DICOM export and de-identification need a separate design.
@@ -106,13 +106,14 @@ pose, calibration or encoder evidence. See the [example data policy](../examples
 ## OpenCV Python sample projects
 
 The [sample collection](<../examples/OpenCV Python Samples/README.md>) includes
-112 runnable graph files and an inventory of all 117 pinned source files.
+114 runnable graph files and an inventory of all 117 pinned source files.
 The VisA PCB evaluation covers the VOC helper's offline review stage. A real
 checkerboard calibration round-trip covers FileStorage exchange. A PCB crop
 covers the matrix operations tutorial's stored pixels and signed derivatives.
 Measured T-LESS pairs cover the OBSENSOR tutorial's color and depth display.
-The audio spectrogram and PyTorch FCN conversion
-[inventory rows](<../examples/OpenCV Python Samples/inventory.md>) still need a
+The FCN example uses the published ONNX export to compare both CPU engines
+on a real photograph. Audio spectrogram is the remaining
+[inventory row](<../examples/OpenCV Python Samples/inventory.md>) awaiting a
 project or a documented scope disposition.
 
 Track the [OpenCV Python Samples collection](https://github.com/votecoffee/OpenCVDataflowGUI/issues/22)

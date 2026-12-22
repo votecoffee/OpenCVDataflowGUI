@@ -4,7 +4,8 @@
 segmentation** (`ml.decode_segmentation`) turns one image's explicitly described
 model output into source-aligned labels, a selected-class mask, pixel counts and
 per-class statistics. Use ordinary **DNN ONNX inference** to load the model.
-See the [twelve runnable projects](<../examples/opencv tools/semantic_segmentation/README.md>).
+See the [twelve runnable projects](<../examples/opencv tools/semantic_segmentation/README.md>)
+and the [FCN-ResNet50 engine comparison on a NASA photograph](<../examples/OpenCV Python Samples/fcn_resnet50_engines/README.md>).
 
 ## Connect and configure
 
