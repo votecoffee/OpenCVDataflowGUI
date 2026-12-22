@@ -13501,6 +13501,21 @@ Input `train_image` — Optional image from the train branch for green and red m
 | `min_inliers` | `3` | Value must be a whole number between 1 and 100000. Minimum number of inliers required to emit the transform. |
 | `min_inlier_ratio` | `0.5` | Value must be a finite number between 0 and 1. Minimum fraction of inliers required to emit the transform. |
 
+## Verify barcode manifest (`inspect.verify_barcode_manifest`)
+
+Inspection / Code reading
+
+Inputs: `codes` (data), `manifest` (data, optional).
+
+Input `codes` — Barcode reader's code records. Each record with decoded text counts once.
+
+Input `manifest` — Optional payload-to-quantity object that overrides Required counts.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `required_counts` | `{}` | Payload-to-quantity object, for example {"case-123": 2}. |
+| `unlisted` | `"reject"` | `reject`, `allow` Allow reports unlisted payloads without failing. Listed quantities remain exact. |
+
 ## Verify Lab color zones (`inspect.verify_color_zones`)
 
 Inspection / Color measurements

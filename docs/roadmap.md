@@ -108,6 +108,9 @@ original disposition and retains the known unseeded miss.
 The [photographed Data Matrix replay](../examples/applications/datamatrix_reading/README.md)
 compares two full-frame sizes with overlapping tile recovery on four annotated
 sheets. The second pass preserves the original reads and adds 11 matches.
+The [Data Matrix manifest replay](../examples/applications/datamatrix_manifest/README.md)
+checks exact decoded text and quantities. Tiles recover one required
+label in the selected manifest and still miss 25 on the full sheet.
 The [Data Matrix preflight replay](../examples/applications/datamatrix_preflight/README.md)
 shows how the same photographed payload can decode after contrast loss or
 margin clipping and still fail the camera-image limits. Broader production

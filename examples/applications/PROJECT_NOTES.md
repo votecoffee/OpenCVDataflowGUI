@@ -32,6 +32,8 @@ graph inspects, measures or demonstrates and what result to review.
 | [PCB material color inspection](<pcb_color_inspection/project.json>) | Multi-zone Lab, usable coverage, and annotated ticket results | Replay two VisA PCB photographs and isolated wrong-color and glare controls. |
 | [Printed tracking-number verification](<label_text_verification/project.json>) | OCR, Code 128 and exact text comparison | Replay unchanged labels and mismatched, missing-print and missing-code controls. |
 | [Code 128 quality preflight](<code128_preflight/project.json>) | Decoder and image-quality checks | Replay five shipping-label controls and verify that readable codes can fail the configured limits. |
+| [Selected Data Matrix manifest](datamatrix_manifest/project.json) | Three required payloads on a real photograph | Whole-frame decoding misses one. Tiled reading matches all three. |
+| [Full Data Matrix manifest](datamatrix_manifest/full_sheet.json) | All 56 annotated payloads on the same photograph | Tiled reading leaves 25 missing and one unlisted code. |
 | [conveyor_pick/conveyor_pick.json](<conveyor_pick/conveyor_pick.json>) | 25 synthetic parts · Conveyor pick selection | The simulated obstacle mask demonstrates a clearance constraint. |
 | [Conveyor pick replay](<conveyor_pick/project.json>) | Shape matches and clearance on a composited belt | Six tickets test downstream priority, obstacle, angle, neighbors and no-pick behavior. |
 | [conveyor_tracking/project.json](<conveyor_tracking/project.json>) | Conveyor demo frames · Conveyor tracking | Inspect the tracks and projected positions after several frames. |

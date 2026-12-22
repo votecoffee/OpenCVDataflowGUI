@@ -674,6 +674,7 @@ def builtin_registry():
     from .aruco_markers import DetectArucoMarkers
     from .audio_spectrogram import WAVSpectrogram
     from .background_reference import CaptureBackgroundReference, SaveBackgroundReference
+    from .barcode_manifest import VerifyBarcodeManifest
     from .basic_processing import BASIC_PROCESSING_BLOCKS
     from .batch_inference import BATCH_INFERENCE_BLOCKS
     from .binary_stereo import BinaryStereoDisparity
@@ -1491,6 +1492,7 @@ def builtin_registry():
         VerifyText,
         CropCode128Text,
         VerifyPrintedCodeText,
+        VerifyBarcodeManifest,
         *SEGMENTATION_BLOCKS,
         MeasureLabelRegions,
         RegionProperties,

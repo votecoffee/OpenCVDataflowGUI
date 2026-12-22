@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Reconcile the full annotated Data Matrix sheet",
+    "purpose": "Tiled reads still miss required payloads and include an unlisted read."
+  },
+  "validation_sets": [
+    {
+      "id": "manifest_control",
+      "name": "Full sheet manifest",
+      "source": "photo",
+      "judgment": "judge",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "photographed_sheet",
+          "path": "assets/IMG20260320082339.jpg",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "barcode_manifest_missing"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "credits",
+      "type": "layout.comment",
+      "name": "Dynamsoft photographed sheet",
+      "description": "Dynamsoft Corporation, Skewed Data Matrix, CC BY 4.0. The original prepared photograph and annotation-derived counts are pinned in assets/provenance.json. See the README for license and source links.",
+      "parameters": {},
+      "position": [
+        0,
+        -240
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "photo",
+      "type": "input.file",
+      "name": "Load the photographed sheet",
+      "parameters": {
+        "path": "assets/IMG20260320082339.jpg",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tiled",
+      "type": "inspect.read_zxing",
+      "name": "Scan with overlapping tiles",
+      "parameters": {
+        "minimum_reads": 0,
+        "draw_overlay": false,
+        "format": "DataMatrix",
+        "try_rotate": true,
+        "try_downscale": true,
+        "try_invert": true,
+        "text_mode": "Plain",
+        "binarizer": "LocalAverage",
+        "is_pure": false,
+        "ean_add_on": "Ignore",
+        "report_decode_errors": false,
+        "tile_rows": 4,
+        "tile_columns": 4,
+        "tile_margin": 128
+      },
+      "position": [
+        330,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "codes",
+        "count"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "tiled_manifest",
+      "type": "inspect.verify_barcode_manifest",
+      "name": "Verify tiled payloads",
+      "parameters": {
+        "required_counts": {
+          "case-111": 1,
+          "case-113": 1,
+          "case-115": 1,
+          "case-117": 1,
+          "case-120": 1,
+          "case-123": 1,
+          "case-124": 1,
+          "case-128": 1,
+          "case-131": 1,
+          "case-132": 1,
+          "case-135": 1,
+          "case-137": 1,
+          "case-138": 1,
+          "case-139": 1,
+          "case-141": 1,
+          "case-142": 1,
+          "case-146": 1,
+          "case-147": 1,
+          "case-148": 1,
+          "case-150": 1,
+          "case-151": 1,
+          "case-153": 1,
+          "case-155": 1,
+          "case-156": 1,
+          "case-160": 1,
+          "case-174": 1,
+          "case-175": 1,
+          "case-176": 1,
+          "case-183": 1,
+          "case-184": 1,
+          "case-186": 1,
+          "case-190": 1,
+          "case-193": 1,
+          "case-194": 1,
+          "case-196": 1,
+          "case-197": 1,
+          "case-198": 1,
+          "case-199": 1,
+          "case-203": 1,
+          "case-205": 1,
+          "case-206": 1,
+          "case-207": 1,
+          "case-208": 1,
+          "case-209": 1,
+          "case-210": 1,
+          "case-211": 1,
+          "case-223": 1,
+          "case-224": 1,
+          "case-225": 1,
+          "case-226": 1,
+          "case-227": 1,
+          "case-228": 1,
+          "case-230": 1,
+          "case-234": 1,
+          "case-236": 1,
+          "case-470": 1
+        },
+        "unlisted": "reject"
+      },
+      "position": [
+        675,
+        0
+      ],
+      "exposed_inputs": [
+        "codes"
+      ],
+      "exposed_outputs": [
+        "report",
+        "match_fraction",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Record the tiled verdict",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1020,
+        0
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Outline verified and unexpected labels",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1020,
+        250
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the tiled review",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1370,
+        250
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "tiled",
+      "input": "image"
+    },
+    {
+      "source": "tiled",
+      "output": "codes",
+      "target": "tiled_manifest",
+      "input": "codes"
+    },
+    {
+      "source": "tiled_manifest",
+      "output": "report",
+      "target": "judge",
+      "input": "value"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "overlay",
+      "input": "image"
+    },
+    {
+      "source": "tiled_manifest",
+      "output": "result_graphics",
+      "target": "overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "overlay",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}
