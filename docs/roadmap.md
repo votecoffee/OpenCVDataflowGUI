@@ -73,6 +73,7 @@ camera capture. The public cloud loader and saver now support bounded PCD
 `binary_compressed` interchange, including organized grids and attribute
 reporting. See the [3D guide](vision-3d.md#point-cloud-file-interchange) and
 [interchange milestone](https://github.com/votecoffee/OpenCVDataflowGUI/issues/12).
+The [archive color controls](../examples/applications/rgbd_archive_review/README.md#check-the-archived-rgb-values) verify RGB agreement on the same camera grid. Swapped and missing color fail with the original geometry intact.
 The [T-LESS scan-to-CAD application](../examples/applications/tless_cad_surface/README.md)
 uses two measured RGB-D views with publisher intrinsics, poses, masks and CAD.
 It separates surface-distance errors from insufficient support using the same

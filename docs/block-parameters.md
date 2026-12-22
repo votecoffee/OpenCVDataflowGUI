@@ -611,13 +611,15 @@ Input `cloud` — Supply 1 to 4,096 source rows. Sample larger clouds before thi
 
 3D vision / Point clouds
 
-Inputs: `cloud` (cloud), `camera` (data), `transform` (data, optional), `reference_depth` (depth, optional), `mask` (image, optional), `region` (data, optional).
+Inputs: `cloud` (cloud), `camera` (data), `transform` (data, optional), `reference_depth` (depth, optional), `reference_color` (image, optional), `mask` (image, optional), `region` (data, optional).
 
 Input `camera` — Target pinhole model and image dimensions, including applicable distortion.
 
 Input `transform` — Rigid cloud-to-camera pose. Omit only when the cloud is in the camera frame.
 
 Input `reference_depth` — Optional measured camera Z on this exact target grid.
+
+Input `reference_color` — Optional registered uint8 RGB/BGR photograph for archive checks.
 
 Input `mask` — Limit results and visibility assessment to these target pixels.
 
@@ -631,6 +633,9 @@ Input `region` — Select target pixels, intersecting the mask when supplied.
 | `reference_tolerance_m` | `0.01` | Value must be a finite number between 0 and 100. Maximum Z difference for agreement with observed target depth. |
 | `reference_units` | `"m"` | `m`, `mm` Length units for a depth reference without declared units. |
 | `reference_units_per_sample` | `0.001` | Value must be a finite number between 1e-09 and 1000. Physical units per raw uint16 reference count. |
+| `color_alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Require matching known color and depth frames, or explicitly use an already registered pixel grid. |
+| `color_channel_tolerance` | `0` | Value must be a whole number between 0 and 255. Maximum absolute error per RGB channel in uint8 levels. |
+| `minimum_color_match_fraction` | `1.0` | Value must be a finite number between 0 and 1. Minimum fraction of compared pixels whose three channels meet the color tolerance. |
 
 ## Organize scanner point cloud (`3d.cloud_range_image`)
 

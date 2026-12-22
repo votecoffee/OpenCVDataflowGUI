@@ -277,3 +277,50 @@ def test_measured_rgbd_archive_and_missing_return_control(tmp_path, profile):
             )
         finally:
             graph.close()
+
+
+@pytest.mark.local_examples
+def test_rgbd_archive_color_controls_preserve_geometry_after_save_as(tmp_path):
+    case = tmp_path / "color_archive"
+    shutil.copytree(RGBD_REVIEW, case)
+    expected = read_cloud(case / "assets/measured.pcd")
+    registry = builtin_registry()
+    facts = (
+        ("color_integrity.json", 18234, 0, None),
+        ("swapped_channels.json", 18234, 17846, "cloud_color_out_of_tolerance"),
+        ("missing_color.json", 0, 0, "cloud_color_missing"),
+    )
+    for filename, count, mismatched, reason in facts:
+        graph = Graph.load(case / filename, registry)
+        relocated = tmp_path / f"saved_{filename}"
+        try:
+            graph.save(relocated)
+        finally:
+            graph.close()
+
+        graph = Graph.load(relocated, registry)
+        try:
+            graph.filmstrip_enabled = True
+            graph.run()
+            cloud = graph.blocks["archive"].last_result.outputs["cloud"]
+            np.testing.assert_array_equal(cloud.points, expected.points)
+            np.testing.assert_array_equal(cloud.pixels, expected.pixels)
+            assert cloud.source_size == expected.source_size
+            projection = graph.blocks["project"].last_result
+            assert projection.outputs["report"]["visible_points"] == 18234
+            assert graph.blocks["verify"].last_result.passed
+            result = projection.outputs["report"]["color_comparison"]
+            assert result["eligible_pixels"] == 18234 and result["compared_pixels"] == count
+            assert result["mismatched_pixels"] == mismatched
+            final = graph.blocks["judgment"].last_result
+            assert final.final_judgment is (reason is None)
+            assert [entry["code"] for entry in final.fail_reasons] == ([reason] if reason else [])
+            assert [row["state"] for row in graph.filmstrip.snapshot()] == [
+                "pass" if reason is None else "fail",
+            ]
+            if mismatched:
+                assert len(projection.drawings["Archive color mismatches"].objects) > 0
+                overlay_message = graph.blocks["color_review"].last_result.message
+                assert overlay_message.startswith("Overlaid 1 layers")
+        finally:
+            graph.close()

@@ -1,0 +1,24 @@
+{
+  "dataset": "T-LESS PrimeSense BOP19 scene 1 frame 220",
+  "license": "CC BY 4.0",
+  "unchanged_sources_sha256": {
+    "measured.pcd": "090b0bdc532a36b82a2dda52100c06101a71579d7c016c29a5c5beb6477b6cb1",
+    "color.png": "79cd77fabaf3f2534746be74ef2a9caf90c7e72fe7f36a5ba196195d523cf46b",
+    "depth.png": "8b2e61052e29e4272e436f55e44a4d72d04ce2e6af3987661ad709483dc62a22",
+    "observed_mask.png": "1910e06536359fa179b7ae60f171b7a992a61a3cdae3e956c45352a9e892a567"
+  },
+  "control_archives": {
+    "swapped_channels.pcd": {
+      "rgb_transform": [
+        2,
+        1,
+        0
+      ],
+      "sha256": "cd3b80638f9b4a148464afe7a85343714aae19d3f7d5b1eff2eb474a842c2d01"
+    },
+    "missing_color.pcd": {
+      "rgb_field": "removed",
+      "sha256": "ed1208d991d2bfe868c88534abc56b745c0bb1f6cdf039418adff8586d07c494"
+    }
+  }
+}

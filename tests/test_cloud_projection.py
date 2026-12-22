@@ -221,3 +221,81 @@ def test_invalid_inputs_are_rejected(mode, message):
         inputs["transform"] = pose_record(np.eye(4), "camera", "other")
     assert block.execute(inputs) is None
     assert message in block.error
+
+
+def test_archive_color_uses_nearest_depth_verified_owners_and_rgb_channels():
+    points = [xyz(2, 2, 0.8), xyz(2, 2, 1), xyz(4, 2, 1), xyz(5, 2, 1)]
+    colors = [[240, 0, 0], [0, 0, 0], [99, 30, 13], [80, 24, 11]]
+    cloud = PointCloud(points, colors=colors)
+    depth = np.zeros(SIZE[::-1], np.float32)
+    depth[2, [2, 4, 5]] = 1
+    reference = np.zeros((*SIZE[::-1], 3), np.uint8)
+    reference[2, 4], reference[2, 5] = [13, 30, 100], [11, 24, 82]
+    grid = frame(SIZE, "reference")
+    clock = TicketClock()
+    context = {"spatial": grid, "ticket": clock.issue("camera")}
+    block = builtin_registry().create(TYPE, parameters={
+        "surface_tolerance_m": 0.25, "reference_tolerance_m": 0.01,
+        "color_channel_tolerance": 1, "minimum_color_match_fraction": 0.5,
+    })
+    inputs = {
+        "cloud": cloud, "camera": camera_record(K, [], SIZE),
+        "reference_depth": ValuePacket(depth, context),
+        "reference_color": ValuePacket(reference, context),
+    }
+    result = block.execute(inputs)
+    assert result is not None and result.passed, block.error
+    assert result.outputs["visible_mask"][2, 2] == 255
+    assert result.outputs["visible_cloud"].colors[0].tolist() == [0, 0, 0]
+    assert result.outputs["color"][2, 2].tolist() == [240, 0, 0]
+    report = result.outputs["report"]["color_comparison"]
+    assert report["eligible_pixels"] == report["compared_pixels"] == 2
+    assert report["match_fraction"] == 0.5 and report["max_channel_error"] == 2
+    np.testing.assert_array_equal(np.argwhere(result.outputs["color_mismatch_mask"]), [[2, 5]])
+    assert result.payloads["color_mismatch_mask"]["spatial"] == grid
+    assert result.drawings["Archive color mismatches"].source == "reference_color"
+
+    block.parameters["minimum_color_match_fraction"] = 0.51
+    block.set_graphics_mode("off")
+    result = block.execute(inputs)
+    assert not result.passed
+    assert result.fail_reasons[0]["code"] == "cloud_color_out_of_tolerance"
+    assert result.outputs["report"]["color_comparison"] == report | {"minimum_match_fraction": 0.51}
+    assert not result.drawings
+
+
+@pytest.mark.parametrize("colors", [None, [[9, 8, 7]]])
+def test_archive_color_requires_attribute_and_verified_sample(colors):
+    block = builtin_registry().create(TYPE)
+    reference_color = np.zeros((*SIZE[::-1], 3), np.uint8)
+    result = block.execute({
+        "cloud": PointCloud([xyz(2, 2, 1)], colors=colors), "camera": camera_record(K, [], SIZE),
+        "reference_depth": np.zeros(SIZE[::-1], np.float32), "reference_color": reference_color,
+    })
+    assert result is not None and not result.passed, block.error
+    report = result.outputs["report"]["color_comparison"]
+    assert report["compared_pixels"] == 0 and report["match_fraction"] is None
+    assert result.outputs["color_mismatch_mask"] is NO_VALUE
+    assert result.fail_reasons[0]["code"] == (
+        "cloud_color_missing" if colors is None else "cloud_color_no_verified_pixels"
+    )
+
+
+@pytest.mark.parametrize("conflict", ["frame", "ticket"])
+def test_archive_color_rejects_wrong_capture_grid_or_ticket(conflict):
+    block = builtin_registry().create(TYPE)
+    clock = TicketClock()
+    primary = clock.issue("capture")
+    depth_context = {"spatial": frame(SIZE, "depth"), "ticket": primary}
+    color_context = {
+        "spatial": frame(SIZE, "rgb" if conflict == "frame" else "depth"),
+        "ticket": clock.issue("capture") if conflict == "ticket" else primary,
+    }
+    result = block.execute({
+        "cloud": PointCloud([xyz(2, 2, 1)], colors=[[7, 8, 9]]),
+        "camera": camera_record(K, [], SIZE),
+        "reference_depth": ValuePacket(np.ones(SIZE[::-1], np.float32), depth_context),
+        "reference_color": ValuePacket(np.zeros((*SIZE[::-1], 3), np.uint8), color_context),
+    })
+    assert result is None and block.error_kind == "invalid"
+    assert ("grids differ" if conflict == "frame" else "capture ticket") in block.error

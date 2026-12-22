@@ -28,3 +28,36 @@ cloud, use **unorganized**.
 Copy the complete example folder to run it elsewhere. The [source and license](SOURCES.md)
 identify the exact capture and derivatives. See [PCD interchange](../../../docs/vision-3d.md#point-cloud-file-interchange)
 for supported fields and bounds.
+
+## Check the archived RGB values
+
+Open one of these companion projects and choose **Run once**. All three
+archives preserve the same 18,234 depth-verified returns. The projector
+compares the archived RGB at each qualifying raster pixel with the
+original photograph.
+
+| Project | Geometry check | Color check | Final ticket |
+| --- | --- | --- | --- |
+| [Original color](color_integrity.json) | Pass | 18,234 exact color matches. | Pass |
+| [Red and blue swapped](swapped_channels.json) | Pass | 17,846 pixels differ. The maximum channel error is 99 levels. | Fail for color mismatch |
+| [RGB field removed](missing_color.json) | Pass | The archive has no RGB field. | Fail for missing color |
+
+Open **Reproject and verify archived RGB → Report** to inspect matched
+and mismatched pixel counts. **Color mismatch mask** shows the rejected
+pixels, and the filmstrip outlines the differences on the camera image.
+Open **Load compressed organized PCD → Flyaround** to inspect the
+actual archived point colors. Each project has an **Archive color
+control** validation case with its expected final verdict.
+
+To reuse the check, wire a registered uint8 RGB or BGR image to
+**Reference color**. Use **Color alignment → Pixel grid** for independently
+loaded images already on an identical grid. With reference depth connected,
+a projected pixel contributes only when the nearest archived point agrees
+with that depth. Set a channel tolerance and a required matching fraction
+to suit the interchange workflow. The example uses exact RGB equality.
+
+The altered archives change the RGB values or remove the attribute. The
+photo, measured depth and projected XYZ stay the same.
+[Color control provenance](color_integrity_provenance.json).
+Run `python examples/applications/rgbd_archive_review/build_color_integrity.py`
+to rebuild the controls and saved projects from the bundled archive.

@@ -6,11 +6,15 @@ import numpy as np
 from .calibration_revisions import REVISION, applied_payload
 from .core import Port, Result
 from .geometry3d_common import Tool3D, camera_for_image, require_pinhole, rigid
-from .images import DepthArray, ImageArray
+from .graphics_layers import GraphicDrawing
+from .images import DepthArray, ImageArray, image_format
+from .mask_boundary import outlines
 from .parameter_validation import NumericRange, ValidationError
-from .payloads import NO_VALUE, frame, image_with_payload
+from .payloads import NO_VALUE, frame, image_with_payload, require_same_frame
+from .result_graphics import REJECTED
 from .selection import selection_mask
 from .stereo3d import metric_depth
+from .tickets import ticket_key
 
 METERS = {"m": 1.0, "mm": 0.001}
 MAX_PIXELS = 8_388_608
@@ -72,6 +76,47 @@ def as_mask(size, cells):
     return mask
 
 
+def compare_owner_colors(reference, colors, cells, owners, verified, parameters):
+    """Only the visible raster owner can supply the color checked at each pixel."""
+    eligible_cells = cells[verified]
+    tolerance = int(parameters["color_channel_tolerance"])
+    minimum = float(parameters["minimum_color_match_fraction"])
+    report = {
+        "eligible_pixels": len(eligible_cells),
+        "compared_pixels": 0,
+        "matched_pixels": 0,
+        "mismatched_pixels": 0,
+        "match_fraction": None,
+        "max_channel_error": None,
+        "channel_tolerance": tolerance,
+        "minimum_match_fraction": minimum,
+    }
+    if colors is None:
+        return report, NO_VALUE, "cloud_color_missing"
+    if not len(eligible_cells):
+        return report, NO_VALUE, "cloud_color_no_verified_pixels"
+
+    observed = colors[owners[verified]]
+    expected = np.asarray(reference).reshape(-1, 3)[eligible_cells]
+    if image_format(reference) == "bgr":
+        expected = expected[:, ::-1]
+    maximum_error = np.max(np.abs(observed.astype(np.int16) - expected), axis=1)
+    mismatch = maximum_error > tolerance
+    rejected = int(np.count_nonzero(mismatch))
+    compared = len(eligible_cells)
+    fraction = (compared - rejected) / compared
+    report.update(
+        compared_pixels=compared,
+        matched_pixels=compared - rejected,
+        mismatched_pixels=rejected,
+        match_fraction=fraction,
+        max_channel_error=int(maximum_error.max()),
+    )
+    size = reference.shape[1], reference.shape[0]
+    reason = "cloud_color_out_of_tolerance" if fraction < minimum else None
+    return report, as_mask(size, eligible_cells[mismatch]), reason
+
+
 class ProjectCloudVisibility(Tool3D):
     type_id, title, subtype = (
         "3d.cloud_project",
@@ -86,6 +131,7 @@ class ProjectCloudVisibility(Tool3D):
         Port("camera", "data"),
         Port("transform", "data", required=False, required_when_connected=True),
         Port("reference_depth", "depth", required=False, required_when_connected=True),
+        Port("reference_color", required=False, required_when_connected=True),
         Port("mask", required=False, required_when_connected=True),
         Port("region", "data", required=False, required_when_connected=True),
     )
@@ -100,6 +146,7 @@ class ProjectCloudVisibility(Tool3D):
         Port("occluded_cloud", "cloud"),
         Port("unverified_cloud", "cloud"),
         Port("report", "data"),
+        Port("color_mismatch_mask", required=False, visual_type="region"),
     )
     defaults = {
         "minimum_z_m": 0.001,
@@ -108,14 +155,22 @@ class ProjectCloudVisibility(Tool3D):
         "reference_tolerance_m": 0.01,
         "reference_units": "m",
         "reference_units_per_sample": 0.001,
+        "color_alignment": "same_frame",
+        "color_channel_tolerance": 0,
+        "minimum_color_match_fraction": 1.0,
     }
-    parameter_choices = {"reference_units": ("m", "mm")}
+    parameter_choices = {
+        "reference_units": ("m", "mm"),
+        "color_alignment": ("same_frame", "pixel_grid"),
+    }
     parameter_ranges = {
         "minimum_z_m": NumericRange(1e-6, 100_000),
         "maximum_z_m": NumericRange(1e-6, 100_000),
         "surface_tolerance_m": NumericRange(0, 100),
         "reference_tolerance_m": NumericRange(0, 100),
         "reference_units_per_sample": NumericRange(1e-9, 1000),
+        "color_channel_tolerance": NumericRange(0, 255, whole=True),
+        "minimum_color_match_fraction": NumericRange(0, 1),
     }
     parameter_help = {
         "minimum_z_m": "Ignore samples nearer than this positive camera Z.",
@@ -124,14 +179,30 @@ class ProjectCloudVisibility(Tool3D):
         "reference_tolerance_m": "Maximum Z difference for agreement with observed target depth.",
         "reference_units": "Length units for a depth reference without declared units.",
         "reference_units_per_sample": "Physical units per raw uint16 reference count.",
+        "color_alignment": "Require matching known color and depth frames, "
+        "or explicitly use an already registered pixel grid.",
+        "color_channel_tolerance": "Maximum absolute error per RGB channel in uint8 levels.",
+        "minimum_color_match_fraction": "Minimum fraction of compared pixels whose "
+        "three channels meet the color tolerance.",
     }
     input_help = {
         "camera": "Target pinhole model and image dimensions, including applicable distortion.",
         "transform": "Rigid cloud-to-camera pose. Omit only when the cloud is in the camera frame.",
         "reference_depth": "Optional measured camera Z on this exact target grid.",
+        "reference_color": "Optional registered uint8 RGB/BGR photograph for archive checks.",
         "mask": "Limit results and visibility assessment to these target pixels.",
         "region": "Select target pixels, intersecting the mask when supplied.",
     }
+
+    output_help = {
+        "color_mismatch_mask": "Pixels whose visible owner differs from the reference color. "
+        "The mask is unavailable when no color comparison can be made.",
+    }
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.exposed_inputs.remove("reference_color")
+        self.exposed_outputs.remove("color_mismatch_mask")
 
     def validate_parameters(self, parameters=None):
         super().validate_parameters(parameters)
@@ -152,8 +223,13 @@ class ProjectCloudVisibility(Tool3D):
         candidates = np.flatnonzero((z >= lower) & (z <= upper))
 
         reference = inputs.get("reference_depth")
+        reference_color = inputs.get("reference_color")
         target = {"spatial": frame(size, f"{self.id}:target")}
         observed = None
+        if reference_color is not None:
+            self._validate_reference_color(reference_color, reference, camera)
+            if reference is None:
+                target.update(self.input_payloads["reference_color"])
         if reference is not None:
             camera_for_image(camera, reference)
             target.update(self.input_payloads["reference_depth"])
@@ -209,6 +285,7 @@ class ProjectCloudVisibility(Tool3D):
             "depth": DepthArray(depth, "m", lower, upper),
             "coverage_mask": as_mask(size, unique_cells),
             "color": color,
+            "color_mismatch_mask": NO_VALUE,
             "visible_mask": as_mask(size, cells[visible]),
             "occluded_mask": as_mask(size, cells[hidden]),
             "unverified_mask": as_mask(size, cells[unverified]),
@@ -240,14 +317,67 @@ class ProjectCloudVisibility(Tool3D):
             graphics["Visibility"] = cv2.merge(
                 (outputs["unverified_mask"], outputs["visible_mask"], outputs["occluded_mask"])
             )
+        reasons = [] if len(points) else ["no_projected_cloud_samples"]
+        drawings = {}
+        score = visible_count / len(points) if len(points) else 0.0
+        message = f"{len(unique_cells)} covered pixels · {visible_count} visible points"
+        if reference_color is not None:
+            verified_owners = np.ones(len(owners), dtype=bool)
+            if observed is not None:
+                center_depth = observed.ravel()[unique_cells]
+                verified_owners = (
+                    np.isfinite(center_depth) & (np.abs(nearest_z - center_depth) <= tolerance)
+                )
+            color_report, mismatch, reason = compare_owner_colors(
+                reference_color, cloud.colors, unique_cells, owners, verified_owners, p,
+            )
+            outputs["report"]["color_comparison"] = color_report
+            outputs["color_mismatch_mask"] = mismatch
+            if reason:
+                details = {
+                    "cloud_color_missing": "The point cloud has no RGB attribute",
+                    "cloud_color_no_verified_pixels": "No pixels qualify for color comparison",
+                    "cloud_color_out_of_tolerance": (
+                        f"{color_report['mismatched_pixels']:,} pixels exceed the RGB tolerance"
+                    ),
+                }
+                reasons.append({"code": reason, "message": details[reason]})
+            score = color_report["match_fraction"] or 0.0
+            message += (f" · {color_report['matched_pixels']}/{color_report['compared_pixels']} "
+                        "color matches")
+            if self.generate_graphics and mismatch is not NO_VALUE and mismatch.any():
+                drawings["Archive color mismatches"] = GraphicDrawing(
+                    outlines(mismatch, REJECTED, 4096), source="reference_color",
+                )
+        payloads = {key: target for key, value in outputs.items() if isinstance(value, np.ndarray)}
+        if "color_mismatch_mask" in payloads:
+            payloads["color_mismatch_mask"] = self.input_payloads["reference_color"]
         return Result(
             outputs,
             graphics=graphics,
-            payloads={
-                key: target for key, value in outputs.items() if isinstance(value, np.ndarray)
-            },
-            passed=bool(len(points)),
-            score=visible_count / len(points) if len(points) else 0.0,
-            fail_reasons=[] if len(points) else ["no_projected_cloud_samples"],
-            message=f"{len(unique_cells)} covered pixels · {visible_count} visible points",
+            drawings=drawings,
+            payloads=payloads,
+            passed=not reasons,
+            score=score,
+            fail_reasons=reasons,
+            message=message,
         )
+
+    def _validate_reference_color(self, color, depth, camera):
+        if (
+            color.ndim != 3 or color.shape[2] != 3 or color.dtype != np.uint8
+            or image_format(color) not in ("bgr", "rgb")
+        ):
+            raise ValidationError("Reference color needs a uint8 RGB or BGR image")
+        try:
+            camera_for_image(camera, color)
+            if depth is not None and self.parameters["color_alignment"] == "same_frame":
+                require_same_frame((color, depth), message="Reference color and depth grids differ")
+        except ValueError as error:
+            raise ValidationError(str(error)) from error
+        tickets = {
+            ticket_key(payload["ticket"])
+            for payload in self.input_payloads.values() if payload.get("ticket") is not None
+        }
+        if len(tickets) > 1:
+            raise ValidationError("Archive color verification requires a shared capture ticket")

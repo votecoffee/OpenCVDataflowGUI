@@ -838,6 +838,23 @@ available in Debug and Balanced.
   Downsample dense models before training.
   [Cluttered partial-surface example](<../examples/opencv tools/ppf_surface_ranking/README.md>)
 
+### Verify projected RGB against a registered camera image
+
+Connect **Reference color** to **Project cloud and check visibility**.
+The reference uses uint8 RGB or BGR. The comparison checks all three
+channels at each selected raster pixel. When measured reference depth
+is connected, the nearest point must agree with that depth to qualify.
+An occluded point or a different sample behind the raster owner cannot
+supply color evidence for that pixel.
+
+The report includes compared, matched and mismatched pixels. Set
+**Color channel tolerance** and **Minimum color match fraction** to
+control the comparison. A missing cloud color attribute or a lack of
+eligible pixels fails the check, with the mismatch mask unavailable.
+Use **Pixel grid** when the depth and color are already registered and
+their separately loaded images carry different coordinate IDs.
+[T-LESS archive color replay](../examples/applications/rgbd_archive_review/README.md#check-the-archived-rgb-values)
+
 ### Point-cloud file interchange
 
 Use **Load PLY / PCD point cloud** (`input.cloud`) and **Save PLY / PCD point
