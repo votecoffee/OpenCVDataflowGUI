@@ -1,0 +1,1628 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Judge a weld outline with separate limits for missing and excess material",
+    "purpose": "The photograph stays fixed while annotation controls shift a short edge segment. Eight pixels of excess pass, eight pixels of missing material fail."
+  },
+  "validation_sets": [
+    {
+      "id": "weld_directional_tolerance",
+      "name": "Weld directional tolerance",
+      "source": "source",
+      "judgment": "judge",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "weld_registration",
+          "path": "assets/weld_registration.png",
+          "image_sha256": "71ce269b7e5f9398eec1b77a9dacb52621b869615bd7cbf6cbdb9c04154587bc",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "weld_excess_8px",
+          "path": "assets/weld_excess_8px.png",
+          "image_sha256": "513bcbd0e43844bfe06ad7b03e8a28384539e946770c7366d9a338912725d3c6",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "weld_missing_8px",
+          "path": "assets/weld_missing_8px.png",
+          "image_sha256": "1a77840b101b5298f30c8d2a8c30627ac93c165cbfb47b06c5dab9294c9916c7",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "contour_profile_missing_material"
+        },
+        {
+          "id": "weld_excess_14px",
+          "path": "assets/weld_excess_14px.png",
+          "image_sha256": "ac63ae272ebcb044d4905d8bd8f0a67bfcf635c79931c45276bef9bff8c32705",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "contour_profile_excess_material"
+        }
+      ]
+    }
+  ],
+  "recipes": {
+    "model": "recipe_catalog_v1",
+    "recipes": [
+      {
+        "model": "vision_recipe_v1",
+        "id": "B11_1 outline",
+        "revision": 1,
+        "settings": {
+          "reference_outline": [
+            [
+              158,
+              97
+            ],
+            [
+              157,
+              98
+            ],
+            [
+              153,
+              98
+            ],
+            [
+              152,
+              99
+            ],
+            [
+              150,
+              99
+            ],
+            [
+              149,
+              100
+            ],
+            [
+              147,
+              100
+            ],
+            [
+              146,
+              101
+            ],
+            [
+              145,
+              101
+            ],
+            [
+              144,
+              102
+            ],
+            [
+              143,
+              102
+            ],
+            [
+              142,
+              103
+            ],
+            [
+              141,
+              103
+            ],
+            [
+              140,
+              104
+            ],
+            [
+              139,
+              104
+            ],
+            [
+              138,
+              105
+            ],
+            [
+              137,
+              105
+            ],
+            [
+              136,
+              106
+            ],
+            [
+              135,
+              106
+            ],
+            [
+              133,
+              108
+            ],
+            [
+              132,
+              108
+            ],
+            [
+              130,
+              110
+            ],
+            [
+              129,
+              110
+            ],
+            [
+              128,
+              111
+            ],
+            [
+              127,
+              111
+            ],
+            [
+              126,
+              112
+            ],
+            [
+              122,
+              112
+            ],
+            [
+              121,
+              111
+            ],
+            [
+              107,
+              111
+            ],
+            [
+              106,
+              112
+            ],
+            [
+              103,
+              112
+            ],
+            [
+              102,
+              113
+            ],
+            [
+              100,
+              113
+            ],
+            [
+              99,
+              114
+            ],
+            [
+              98,
+              114
+            ],
+            [
+              97,
+              115
+            ],
+            [
+              96,
+              115
+            ],
+            [
+              94,
+              117
+            ],
+            [
+              93,
+              117
+            ],
+            [
+              90,
+              120
+            ],
+            [
+              88,
+              120
+            ],
+            [
+              87,
+              121
+            ],
+            [
+              82,
+              121
+            ],
+            [
+              81,
+              122
+            ],
+            [
+              65,
+              122
+            ],
+            [
+              64,
+              123
+            ],
+            [
+              62,
+              123
+            ],
+            [
+              61,
+              124
+            ],
+            [
+              60,
+              124
+            ],
+            [
+              59,
+              125
+            ],
+            [
+              58,
+              125
+            ],
+            [
+              56,
+              127
+            ],
+            [
+              55,
+              127
+            ],
+            [
+              54,
+              128
+            ],
+            [
+              53,
+              128
+            ],
+            [
+              51,
+              130
+            ],
+            [
+              50,
+              130
+            ],
+            [
+              47,
+              133
+            ],
+            [
+              47,
+              134
+            ],
+            [
+              43,
+              138
+            ],
+            [
+              43,
+              139
+            ],
+            [
+              41,
+              141
+            ],
+            [
+              41,
+              142
+            ],
+            [
+              39,
+              144
+            ],
+            [
+              39,
+              145
+            ],
+            [
+              37,
+              147
+            ],
+            [
+              37,
+              148
+            ],
+            [
+              35,
+              150
+            ],
+            [
+              35,
+              151
+            ],
+            [
+              31,
+              155
+            ],
+            [
+              31,
+              156
+            ],
+            [
+              30,
+              157
+            ],
+            [
+              30,
+              177
+            ],
+            [
+              31,
+              178
+            ],
+            [
+              31,
+              180
+            ],
+            [
+              32,
+              181
+            ],
+            [
+              32,
+              182
+            ],
+            [
+              33,
+              183
+            ],
+            [
+              33,
+              184
+            ],
+            [
+              43,
+              194
+            ],
+            [
+              44,
+              194
+            ],
+            [
+              46,
+              196
+            ],
+            [
+              47,
+              196
+            ],
+            [
+              48,
+              197
+            ],
+            [
+              49,
+              197
+            ],
+            [
+              51,
+              199
+            ],
+            [
+              52,
+              199
+            ],
+            [
+              53,
+              200
+            ],
+            [
+              54,
+              200
+            ],
+            [
+              55,
+              201
+            ],
+            [
+              56,
+              201
+            ],
+            [
+              58,
+              203
+            ],
+            [
+              59,
+              203
+            ],
+            [
+              60,
+              204
+            ],
+            [
+              61,
+              204
+            ],
+            [
+              63,
+              206
+            ],
+            [
+              64,
+              206
+            ],
+            [
+              67,
+              209
+            ],
+            [
+              68,
+              209
+            ],
+            [
+              69,
+              210
+            ],
+            [
+              70,
+              210
+            ],
+            [
+              71,
+              211
+            ],
+            [
+              72,
+              211
+            ],
+            [
+              73,
+              212
+            ],
+            [
+              74,
+              212
+            ],
+            [
+              75,
+              213
+            ],
+            [
+              76,
+              213
+            ],
+            [
+              77,
+              214
+            ],
+            [
+              78,
+              214
+            ],
+            [
+              82,
+              218
+            ],
+            [
+              83,
+              218
+            ],
+            [
+              86,
+              221
+            ],
+            [
+              87,
+              221
+            ],
+            [
+              90,
+              224
+            ],
+            [
+              91,
+              224
+            ],
+            [
+              93,
+              226
+            ],
+            [
+              94,
+              226
+            ],
+            [
+              96,
+              228
+            ],
+            [
+              97,
+              228
+            ],
+            [
+              98,
+              229
+            ],
+            [
+              101,
+              229
+            ],
+            [
+              102,
+              230
+            ],
+            [
+              109,
+              230
+            ],
+            [
+              110,
+              229
+            ],
+            [
+              119,
+              229
+            ],
+            [
+              120,
+              230
+            ],
+            [
+              129,
+              230
+            ],
+            [
+              130,
+              229
+            ],
+            [
+              133,
+              229
+            ],
+            [
+              134,
+              228
+            ],
+            [
+              137,
+              228
+            ],
+            [
+              138,
+              227
+            ],
+            [
+              157,
+              227
+            ],
+            [
+              158,
+              228
+            ],
+            [
+              163,
+              228
+            ],
+            [
+              164,
+              229
+            ],
+            [
+              170,
+              229
+            ],
+            [
+              171,
+              230
+            ],
+            [
+              236,
+              230
+            ],
+            [
+              237,
+              229
+            ],
+            [
+              282,
+              229
+            ],
+            [
+              283,
+              230
+            ],
+            [
+              291,
+              230
+            ],
+            [
+              292,
+              231
+            ],
+            [
+              312,
+              231
+            ],
+            [
+              313,
+              230
+            ],
+            [
+              325,
+              230
+            ],
+            [
+              326,
+              229
+            ],
+            [
+              328,
+              229
+            ],
+            [
+              329,
+              228
+            ],
+            [
+              330,
+              228
+            ],
+            [
+              331,
+              227
+            ],
+            [
+              332,
+              227
+            ],
+            [
+              333,
+              226
+            ],
+            [
+              336,
+              226
+            ],
+            [
+              337,
+              225
+            ],
+            [
+              345,
+              225
+            ],
+            [
+              346,
+              224
+            ],
+            [
+              349,
+              224
+            ],
+            [
+              350,
+              223
+            ],
+            [
+              353,
+              223
+            ],
+            [
+              354,
+              222
+            ],
+            [
+              356,
+              222
+            ],
+            [
+              357,
+              221
+            ],
+            [
+              358,
+              221
+            ],
+            [
+              359,
+              220
+            ],
+            [
+              360,
+              220
+            ],
+            [
+              361,
+              219
+            ],
+            [
+              362,
+              219
+            ],
+            [
+              363,
+              218
+            ],
+            [
+              364,
+              218
+            ],
+            [
+              365,
+              217
+            ],
+            [
+              366,
+              217
+            ],
+            [
+              370,
+              213
+            ],
+            [
+              371,
+              213
+            ],
+            [
+              372,
+              212
+            ],
+            [
+              372,
+              211
+            ],
+            [
+              377,
+              206
+            ],
+            [
+              378,
+              206
+            ],
+            [
+              380,
+              204
+            ],
+            [
+              381,
+              204
+            ],
+            [
+              384,
+              201
+            ],
+            [
+              385,
+              201
+            ],
+            [
+              386,
+              200
+            ],
+            [
+              391,
+              200
+            ],
+            [
+              392,
+              199
+            ],
+            [
+              393,
+              199
+            ],
+            [
+              414,
+              178
+            ],
+            [
+              415,
+              178
+            ],
+            [
+              419,
+              174
+            ],
+            [
+              419,
+              173
+            ],
+            [
+              420,
+              172
+            ],
+            [
+              420,
+              171
+            ],
+            [
+              421,
+              170
+            ],
+            [
+              421,
+              167
+            ],
+            [
+              420,
+              166
+            ],
+            [
+              420,
+              163
+            ],
+            [
+              419,
+              162
+            ],
+            [
+              419,
+              161
+            ],
+            [
+              418,
+              160
+            ],
+            [
+              418,
+              159
+            ],
+            [
+              416,
+              157
+            ],
+            [
+              416,
+              156
+            ],
+            [
+              414,
+              154
+            ],
+            [
+              414,
+              153
+            ],
+            [
+              413,
+              152
+            ],
+            [
+              413,
+              151
+            ],
+            [
+              411,
+              149
+            ],
+            [
+              411,
+              148
+            ],
+            [
+              410,
+              147
+            ],
+            [
+              410,
+              146
+            ],
+            [
+              408,
+              144
+            ],
+            [
+              408,
+              143
+            ],
+            [
+              407,
+              142
+            ],
+            [
+              407,
+              141
+            ],
+            [
+              403,
+              137
+            ],
+            [
+              403,
+              136
+            ],
+            [
+              399,
+              132
+            ],
+            [
+              399,
+              131
+            ],
+            [
+              395,
+              127
+            ],
+            [
+              395,
+              126
+            ],
+            [
+              393,
+              124
+            ],
+            [
+              392,
+              124
+            ],
+            [
+              391,
+              123
+            ],
+            [
+              390,
+              123
+            ],
+            [
+              388,
+              121
+            ],
+            [
+              387,
+              121
+            ],
+            [
+              385,
+              119
+            ],
+            [
+              384,
+              119
+            ],
+            [
+              382,
+              117
+            ],
+            [
+              381,
+              117
+            ],
+            [
+              379,
+              115
+            ],
+            [
+              378,
+              115
+            ],
+            [
+              377,
+              114
+            ],
+            [
+              376,
+              114
+            ],
+            [
+              375,
+              113
+            ],
+            [
+              373,
+              113
+            ],
+            [
+              372,
+              112
+            ],
+            [
+              371,
+              112
+            ],
+            [
+              370,
+              111
+            ],
+            [
+              368,
+              111
+            ],
+            [
+              367,
+              110
+            ],
+            [
+              365,
+              110
+            ],
+            [
+              364,
+              109
+            ],
+            [
+              363,
+              109
+            ],
+            [
+              362,
+              108
+            ],
+            [
+              359,
+              108
+            ],
+            [
+              358,
+              107
+            ],
+            [
+              355,
+              107
+            ],
+            [
+              354,
+              106
+            ],
+            [
+              350,
+              106
+            ],
+            [
+              349,
+              105
+            ],
+            [
+              346,
+              105
+            ],
+            [
+              345,
+              104
+            ],
+            [
+              341,
+              104
+            ],
+            [
+              340,
+              103
+            ],
+            [
+              337,
+              103
+            ],
+            [
+              336,
+              102
+            ],
+            [
+              334,
+              102
+            ],
+            [
+              333,
+              101
+            ],
+            [
+              330,
+              101
+            ],
+            [
+              329,
+              100
+            ],
+            [
+              322,
+              100
+            ],
+            [
+              321,
+              99
+            ],
+            [
+              309,
+              99
+            ],
+            [
+              308,
+              98
+            ],
+            [
+              292,
+              98
+            ],
+            [
+              291,
+              99
+            ],
+            [
+              285,
+              99
+            ],
+            [
+              284,
+              100
+            ],
+            [
+              280,
+              100
+            ],
+            [
+              279,
+              101
+            ],
+            [
+              273,
+              101
+            ],
+            [
+              272,
+              102
+            ],
+            [
+              266,
+              102
+            ],
+            [
+              265,
+              103
+            ],
+            [
+              252,
+              103
+            ],
+            [
+              251,
+              102
+            ],
+            [
+              248,
+              102
+            ],
+            [
+              247,
+              101
+            ],
+            [
+              243,
+              101
+            ],
+            [
+              242,
+              100
+            ],
+            [
+              233,
+              100
+            ],
+            [
+              232,
+              101
+            ],
+            [
+              227,
+              101
+            ],
+            [
+              226,
+              102
+            ],
+            [
+              224,
+              102
+            ],
+            [
+              223,
+              103
+            ],
+            [
+              221,
+              103
+            ],
+            [
+              220,
+              104
+            ],
+            [
+              209,
+              104
+            ],
+            [
+              208,
+              103
+            ],
+            [
+              204,
+              103
+            ],
+            [
+              203,
+              102
+            ],
+            [
+              201,
+              102
+            ],
+            [
+              200,
+              101
+            ],
+            [
+              198,
+              101
+            ],
+            [
+              197,
+              100
+            ],
+            [
+              194,
+              100
+            ],
+            [
+              193,
+              99
+            ],
+            [
+              188,
+              99
+            ],
+            [
+              187,
+              98
+            ],
+            [
+              174,
+              98
+            ],
+            [
+              173,
+              97
+            ]
+          ]
+        },
+        "models": {},
+        "digest": "7d01ccc56ff2d594a899ab1de208c65c5c142e91ee7959e31cc89a5cb12e04c5"
+      }
+    ],
+    "default": {
+      "id": "B11_1 outline",
+      "revision": 1,
+      "digest": "7d01ccc56ff2d594a899ab1de208c65c5c142e91ee7959e31cc89a5cb12e04c5"
+    }
+  },
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Weld photo and publisher outline",
+      "description": "Hyun Soo Kim (2024), Weld bead images and masks, MIT. The replay uses B11_1 and modifies only the publisher annotation for three controlled comparisons.",
+      "parameters": {},
+      "position": [
+        0,
+        420
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "reference",
+      "type": "recipe.field",
+      "name": "Read the taught weld outline",
+      "parameters": {
+        "path": "settings.reference_outline",
+        "missing": "error"
+      },
+      "position": [
+        615,
+        15
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "value"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Replay the weld and edited outlines",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/weld_registration.png",
+          "assets/weld_excess_8px.png",
+          "assets/weld_missing_8px.png",
+          "assets/weld_excess_14px.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgra",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        225
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample_mask",
+      "type": "cv.extract_channel",
+      "name": "Read the sample annotation",
+      "parameters": {
+        "channel": "3"
+      },
+      "position": [
+        310,
+        225
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "sample_outline",
+      "type": "inspect.contours",
+      "name": "Trace the sample boundary",
+      "parameters": {
+        "min_area": 100.0,
+        "expected_count": 1,
+        "retrieval": "external",
+        "approximation": "simple",
+        "offset": [
+          0,
+          0
+        ],
+        "region_mode": "center"
+      },
+      "position": [
+        615,
+        225
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "collection"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "photo",
+      "type": "cv.convert",
+      "name": "Show the unchanged photograph",
+      "parameters": {
+        "color_format": "bgr",
+        "pixel_depth": "unchanged"
+      },
+      "position": [
+        310,
+        450
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "directional",
+      "type": "inspect.contour_profile",
+      "name": "Limit missing to 4 px and excess to 10 px",
+      "parameters": {
+        "reference_index": 0,
+        "sample_index": 0,
+        "alignment": "pixel_grid",
+        "sample_spacing": 2.0,
+        "tolerance_mode": "directional",
+        "tolerance": 2.0,
+        "maximum_missing": 4,
+        "maximum_excess": 10
+      },
+      "position": [
+        925,
+        30
+      ],
+      "exposed_inputs": [
+        "reference",
+        "sample"
+      ],
+      "exposed_outputs": [
+        "report",
+        "maximum_deviation",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "symmetric",
+      "type": "inspect.contour_profile",
+      "name": "Compare a common 10 px limit",
+      "parameters": {
+        "reference_index": 0,
+        "sample_index": 0,
+        "alignment": "pixel_grid",
+        "sample_spacing": 2.0,
+        "tolerance_mode": "symmetric",
+        "tolerance": 10,
+        "maximum_missing": 2.0,
+        "maximum_excess": 2.0
+      },
+      "position": [
+        925,
+        245
+      ],
+      "exposed_inputs": [
+        "reference",
+        "sample"
+      ],
+      "exposed_outputs": [
+        "report",
+        "maximum_deviation"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Record the directional verdict",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1240,
+        30
+      ],
+      "exposed_inputs": [
+        "value",
+        "passed",
+        "reasons"
+      ],
+      "exposed_outputs": [
+        "value",
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "review",
+      "type": "cv.overlay_result_graphics",
+      "name": "Draw directional violations on the photo",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        1240,
+        450
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the weld verdict",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1540,
+        450
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "reference",
+      "output": "value",
+      "target": "directional",
+      "input": "reference"
+    },
+    {
+      "source": "sample_outline",
+      "output": "collection",
+      "target": "directional",
+      "input": "sample"
+    },
+    {
+      "source": "reference",
+      "output": "value",
+      "target": "symmetric",
+      "input": "reference"
+    },
+    {
+      "source": "sample_outline",
+      "output": "collection",
+      "target": "symmetric",
+      "input": "sample"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "reference",
+      "input": "value"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "sample_mask",
+      "input": "image"
+    },
+    {
+      "source": "sample_mask",
+      "output": "image",
+      "target": "sample_outline",
+      "input": "image"
+    },
+    {
+      "source": "source",
+      "output": "image",
+      "target": "photo",
+      "input": "image"
+    },
+    {
+      "source": "directional",
+      "output": "report",
+      "target": "judge",
+      "input": "value"
+    },
+    {
+      "source": "directional",
+      "output": "result_graphics",
+      "target": "review",
+      "input": "graphics_1"
+    },
+    {
+      "source": "photo",
+      "output": "image",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "review",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

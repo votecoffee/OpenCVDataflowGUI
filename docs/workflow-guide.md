@@ -792,6 +792,9 @@ Use **Contour hierarchy** to inspect nested boundaries, holes, and islands.
 Use **Contour hull and convexity defects** to measure edge notches and judge their count.
 [Contour defect inspection example](../examples/applications/contour_defects/README.md)
 Use **Contour profile tolerance** to check a measured outline against an aligned reference.
+Choose **Directional** for separate missing and excess material limits. The **Report**
+lists the maximum deviation and violation count for each side. Both sampled boundaries
+contribute to the result. For internal holes, compare their outlines separately.
 [Contour profile example](../examples/applications/contour_profile/README.md)
 
 Try [object collections](<../examples/demos/object_collections/project.json>).

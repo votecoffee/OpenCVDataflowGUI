@@ -31,7 +31,7 @@ its source/license and any setup requirements.
 | Dense Data Matrix decoding | [Compare sampling and guided rectification on Dynamsoft photographs](datamatrix_reading/README.md). |
 | Shipping-label decoding | [Dynamsoft real label photographs](shipping_label_barcodes/README.md). |
 | Calibrated curved-bead inspection | [Generated bead on photographed metal](curved_bead_inspection/README.md), with width, continuity, and visibility controls. |
-| Weld calipers and profile tolerance | [Compare unrestricted and guided edge searches on weld photographs](bead_calipers/README.md#guide-the-two-edge-searches) and [compare the publisher-annotated outlines](contour_profile/README.md). |
+| Weld calipers and profile tolerance | [Compare unrestricted and guided edge searches on weld photographs](bead_calipers/README.md#guide-the-two-edge-searches) and [compare the publisher-annotated outlines](contour_profile/README.md), including [separate missing and excess limits](contour_profile/README.md#judge-missing-and-excess-material-separately). |
 | Weld-bead inspection | [Real weld photographs](<../Simple Plugins/path_width/weld_bead/README.md>), using the optional SimplePathWidth integration. Pixel widths have no calibrated physical-width truth. |
 | PCB pose and mounting-hole inspection | [Follow a mounting hole across VisA photographs](pose_inspection/README.md), or review [board localization alone](<../Simple Plugins/pattern_matching/visa_pcb2/README.md>). |
 | Clear/occupied tote | [Real ARMBench reference inspection](<../Simple Plugins/reference_inspect/armbench_tote/README.md>), with fixed-view assumptions, and [a support-mask hold](<../Simple Plugins/reference_inspect/tote_visibility/README.md>) on the same clear image. |

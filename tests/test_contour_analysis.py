@@ -52,6 +52,24 @@ def test_contour_profile_catches_notch_and_protrusion(direction):
     assert result is not None and result.passed, block.error
     assert result.outputs["violation_count"] == 0
 
+    side = "missing" if direction == 1 else "excess"
+    other = "excess" if direction == 1 else "missing"
+    block.parameters.update(tolerance_mode="directional", maximum_missing=5, maximum_excess=5)
+    result = block.execute({"reference": reference, "sample": sample})
+    assert result is not None and result.passed
+    assert result.outputs["report"][side]["maximum_deviation"] == pytest.approx(5)
+    assert result.outputs["report"][other]["maximum_deviation"] == 0
+    assert result.outputs["profiles"]["sample_to_reference"] == signed
+
+    block.parameters[f"maximum_{side}"] = 4
+    result = block.execute({"reference": reference, "sample": sample})
+    assert result is not None and not result.passed
+    reason_codes = [reason["code"] for reason in result.fail_reasons]
+    assert reason_codes == [f"contour_profile_{side}_material"]
+    assert result.outputs["report"][side]["violations"] == result.outputs["violation_count"]
+    assert result.outputs["report"][other]["violations"] == 0
+    assert f"{side.title()} material violations" in result.drawings
+
 
 def test_contour_profile_checks_alignment_and_bounds_sampling():
     points = [[0, 0], [20, 0], [20, 20], [0, 20]]

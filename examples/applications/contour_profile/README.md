@@ -54,4 +54,41 @@ The [generated tolerance control](contour_profile.json) uses aligned outlines
 with an exact 6 px notch and 9 px protrusion. It passes at 10 px and flags both
 features if you lower the limit to 5 px.
 
+
+## Judge missing and excess material separately
+
+Open [directional_tolerance.json](directional_tolerance.json) and choose
+**Run All**. The taught outline comes from the publisher's annotation of
+the B11_1 weld and is stored in the project recipe. The controls move
+one 24 px length of its lower edge.
+Each replay keeps the same photograph and modifies only the annotation.
+
+| Input | Missing deviation | Excess deviation | Directional ticket |
+| --- | ---: | ---: | --- |
+| Original outline | <0.01 px | <0.01 px | Pass |
+| 8 px of excess | <0.01 px | 8 px | Pass |
+| 8 px of missing material | 8 px | <0.01 px | Fail for missing material |
+| 14 px of excess | <0.01 px | 14 px | Fail for excess material |
+
+**Compare a common 10 px limit** passes both 8 px controls. The block
+that drives the final judgment uses **Directional** mode, with a **4 px
+missing** limit and a **10 px excess** limit. The filmstrip flags missing
+violations in red and excess violations in amber. Open the block's
+**Report** for the active limits, maximum deviations and violation
+counts by direction.
+
+The check samples both boundaries. A reference point outside the sample,
+or a sample point inside the reference, contributes to missing material.
+The reverse contributes to excess. **Profiles** retains the original
+point-to-opposite-outline signs, which vary with the measurement direction.
+A deviation exactly at its limit passes. The existing **Symmetric** mode
+uses one absolute tolerance.
+
+Run **Results → Validation image sets → Weld directional tolerance** to
+verify the four ticket outcomes. The thresholds illustrate image-plane
+tolerances for a qualified, aligned outline. Set physical limits using
+the production camera calibration. Run `build_directional_tolerance.py`
+to regenerate the controls from the bundled weld photograph and mask.
+[Edits and source hashes](directional_tolerance_provenance.json).
+
 [All examples](../../README.md)

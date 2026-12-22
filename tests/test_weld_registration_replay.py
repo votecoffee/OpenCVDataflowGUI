@@ -72,3 +72,46 @@ def test_real_weld_registration_corrects_displacement_and_rejects_weak_fit(tmp_p
         assert all(
             blocks[key].last_result is None for key in ("corrected", "aligned", "aligned_view")
         )
+
+
+@pytest.mark.local_examples
+def test_weld_directional_tolerance_keeps_opposite_edits_separate_after_save_as(tmp_path):
+    case = tmp_path / "relocated replay"
+    shutil.copytree(CASE, case)
+    saved = tmp_path / "directional weld.json"
+    photo = load_image(SOURCE / f"{NAME}.png", cv2.IMREAD_COLOR)
+    with ProjectSession.open(case / "directional_tolerance.json") as session:
+        session.save(saved)
+
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        controls = (
+            ("weld_registration.png", 0, 0, True, None),
+            ("weld_excess_8px.png", 0, 8, True, None),
+            ("weld_missing_8px.png", 8, 0, True, "missing"),
+            ("weld_excess_14px.png", 0, 14, False, "excess"),
+        )
+        for filename, missing, excess, symmetric_passed, failed_side in controls:
+            graph.run()
+            blocks = graph.blocks
+            np.testing.assert_array_equal(blocks["photo"].last_result.outputs["image"], photo)
+            directional = blocks["directional"].last_result
+            result = directional.outputs["report"]
+            assert result["missing"]["maximum_deviation"] == pytest.approx(missing, abs=0.01)
+            assert result["excess"]["maximum_deviation"] == pytest.approx(excess, abs=0.01)
+            assert blocks["symmetric"].last_result.passed is symmetric_passed
+            final = blocks["judge"].last_result
+            assert final.payloads["judgment"]["ticket"]["value"] == filename
+            assert final.final_judgment is (failed_side is None)
+            assert [reason["code"] for reason in final.fail_reasons] == (
+                [f"contour_profile_{failed_side}_material"] if failed_side else []
+            )
+            if failed_side:
+                assert f"{failed_side.title()} material violations" in directional.drawings
+                assert result[failed_side]["violations"] > 0
+            assert "skipped 0" in blocks["review"].last_result.message
+        assert [(row["filename"], row["state"]) for row in graph.filmstrip.snapshot()] == [
+            (name, "fail" if side else "pass") for name, _, _, _, side in controls
+        ]

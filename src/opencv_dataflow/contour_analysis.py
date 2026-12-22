@@ -120,28 +120,48 @@ class ContourProfileTolerance(Block):
         Port("rms_deviation", "number"),
         Port("violation_count", "number"),
         Port("profiles", "data"),
+        Port("report", "data", required=False),
     )
     defaults = {
         "reference_index": 0,
         "sample_index": 0,
         "alignment": "same_frame",
         "sample_spacing": 2.0,
+        "tolerance_mode": "symmetric",
         "tolerance": 2.0,
+        "maximum_missing": 2.0,
+        "maximum_excess": 2.0,
     }
-    parameter_choices = {"alignment": ("same_frame", "pixel_grid")}
+    parameter_choices = {
+        "alignment": ("same_frame", "pixel_grid"),
+        "tolerance_mode": ("symmetric", "directional"),
+    }
     parameter_ranges = {
         "reference_index": NumericRange(0, whole=True),
         "sample_index": NumericRange(0, whole=True),
         "sample_spacing": NumericRange(0.25),
         "tolerance": NumericRange(0),
+        "maximum_missing": NumericRange(0),
+        "maximum_excess": NumericRange(0),
     }
     parameter_help = {
         "reference_index": CompareContours.parameter_help["reference_index"],
         "sample_index": CompareContours.parameter_help["sample_index"],
         "alignment": "Pixel grid compares coordinates directly for already aligned images.",
         "sample_spacing": "Maximum distance between boundary samples, in pixels.",
-        "tolerance": "Maximum absolute deviation in pixels for a passing profile.",
+        "tolerance_mode": "Use one deviation limit or separate limits for missing and excess.",
+        "tolerance": "Maximum absolute deviation in pixels in symmetric mode.",
+        "maximum_missing": "Missing material deviation limit in pixels in directional mode.",
+        "maximum_excess": "Excess material deviation limit in pixels in directional mode.",
     }
+    output_help = {
+        "profiles": "Reference-to-sample and sample-to-reference [x, y, signed distance] rows.",
+        "report": "Maximum missing and excess deviations, active limits, and violation counts.",
+    }
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.exposed_outputs.remove("report")
 
     def process(self, inputs):
         p = self.parameters
@@ -168,10 +188,13 @@ class ContourProfileTolerance(Block):
         if len(ref_points) * len(sample) + len(sample_points) * len(reference) > 16_000_000:
             raise ValidationError("Contour profile is too dense. Simplify the contours first.")
         tolerance = float(p["tolerance"])
+        directional = p["tolerance_mode"] == "directional"
+        missing_limit = float(p["maximum_missing"]) if directional else tolerance
+        excess_limit = float(p["maximum_excess"]) if directional else tolerance
         origin = (reference[0] + sample[0]) / 2
         profiles = {}
         distances = []
-        violations = []
+        missing, excess = [], []
         for name, points, target in (
             ("reference_to_sample", ref_points, sample),
             ("sample_to_reference", sample_points, reference),
@@ -180,18 +203,54 @@ class ContourProfileTolerance(Block):
             signed = np.array(
                 [cv2.pointPolygonTest(native, point, True) for point in (points - origin).tolist()]
             )
-            distances.append(signed)
-            violations.append(points[np.abs(signed) > tolerance])
+            # A positive reference sample lies within the observed outline.
+            relative = signed if name == "reference_to_sample" else -signed
+            distances.append(relative)
+            missing.append(points[relative < -missing_limit])
+            excess.append(points[relative > excess_limit])
             profiles[name] = np.column_stack((points, signed)).tolist()
         combined = np.concatenate(distances)
-        outliers = np.concatenate(violations)
-        maximum = float(np.max(np.abs(combined)))
-        passed = len(outliers) == 0
+        maximum_missing = float(max(0, -combined.min()))
+        maximum_excess = float(max(0, combined.max()))
+        maximum = max(maximum_missing, maximum_excess)
+        missing_points, excess_points = np.concatenate(missing), np.concatenate(excess)
+        violation_count = len(missing_points) + len(excess_points)
+        reasons = []
+        if directional:
+            for code, label, points, measured, limit in (
+                ("contour_profile_missing_material", "Missing material",
+                 missing_points, maximum_missing, missing_limit),
+                ("contour_profile_excess_material", "Excess material",
+                 excess_points, maximum_excess, excess_limit),
+            ):
+                if len(points):
+                    reasons.append({
+                        "code": code,
+                        "message": f"{label} {measured:.4g} px exceeds {limit:.4g} px",
+                    })
+        elif violation_count:
+            reasons.append({
+                "code": "contour_profile_out_of_tolerance",
+                "message": f"Maximum deviation {maximum:.4g} px exceeds {tolerance:.4g} px",
+            })
+        report = {
+            "model": "contour_profile_report_v1", "passed": not reasons,
+            "tolerance_mode": p["tolerance_mode"], "units": "px",
+            "missing": {
+                "maximum_deviation": maximum_missing, "limit": missing_limit,
+                "violations": len(missing_points),
+            },
+            "excess": {
+                "maximum_deviation": maximum_excess, "limit": excess_limit,
+                "violations": len(excess_points),
+            },
+        }
         outputs = {
             "maximum_deviation": maximum,
             "rms_deviation": float(np.sqrt(np.mean(np.square(combined)))),
-            "violation_count": len(outliers),
+            "violation_count": violation_count,
             "profiles": profiles,
+            "report": report,
         }
         drawing_source = "sample" if sample_frame or not ref_frame else "reference"
         payload = dict(sample_payload)
@@ -207,23 +266,25 @@ class ContourProfileTolerance(Block):
             ):
                 outline = graphic_object("polyline", contour, color, closed=True)
                 drawings[name] = GraphicDrawing((outline,), drawing_source)
-            if len(outliers):
-                marks = tuple(graphic_object("marker", (point,), REJECTED) for point in outliers)
-                drawings["out of tolerance"] = GraphicDrawing(marks, drawing_source)
+            if directional:
+                groups = (
+                    ("Missing material violations", missing_points, REJECTED),
+                    ("Excess material violations", excess_points, (235, 166, 35)),
+                )
+            else:
+                groups = (("out of tolerance",
+                           np.concatenate((missing_points, excess_points)), REJECTED),)
+            for name, points, color in groups:
+                if len(points):
+                    marks = tuple(graphic_object("marker", (point,), color) for point in points)
+                    drawings[name] = GraphicDrawing(marks, drawing_source)
         return Result(
             outputs,
             payloads=dict.fromkeys(outputs, payload),
             drawings=drawings,
-            passed=passed,
-            message=f"Maximum deviation {maximum:.4g} px, {len(outliers)} violations",
-            fail_reasons=[]
-            if passed
-            else [
-                {
-                    "code": "contour_profile_out_of_tolerance",
-                    "message": f"Maximum deviation {maximum:.4g} px exceeds {tolerance:.4g} px",
-                }
-            ],
+            passed=not reasons,
+            message=f"Maximum deviation {maximum:.4g} px, {violation_count} violations",
+            fail_reasons=reasons,
         )
 
 

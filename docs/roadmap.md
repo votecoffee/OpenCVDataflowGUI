@@ -140,6 +140,8 @@ isolates a 45° defect across zero that still meets the overall spoke count.
 The [weld contour registration replay](../examples/applications/contour_profile/README.md#separate-a-camera-shift-from-a-contour-error)
 uses real plate texture to correct a controlled shift, then repeats the
 same tolerance check on the aligned publisher outline.
+The [directional weld tolerance replay](../examples/applications/contour_profile/README.md#judge-missing-and-excess-material-separately)
+gives equal-sized underfill and excess edits separate limits and verdicts.
 The [guided weld caliper replay](../examples/applications/bead_calipers/README.md#guide-the-two-edge-searches)
 uses separate search bands to reduce interior texture picks and compares
 the measured widths with publisher masks on all three photographs.

@@ -10777,7 +10777,10 @@ Inputs: `reference` (data), `sample` (data).
 | `sample_index` | `0` | Value must be a whole number at least 0. Zero-based sample collection item. Ignored for point-list inputs. |
 | `alignment` | `"same_frame"` | `same_frame`, `pixel_grid` Pixel grid compares coordinates directly for already aligned images. |
 | `sample_spacing` | `2.0` | Value must be a finite number at least 0.25. Maximum distance between boundary samples, in pixels. |
-| `tolerance` | `2.0` | Value must be a finite number at least 0. Maximum absolute deviation in pixels for a passing profile. |
+| `tolerance_mode` | `"symmetric"` | `symmetric`, `directional` Use one deviation limit or separate limits for missing and excess. |
+| `tolerance` | `2.0` | Value must be a finite number at least 0. Maximum absolute deviation in pixels in symmetric mode. |
+| `maximum_missing` | `2.0` | Value must be a finite number at least 0. Missing material deviation limit in pixels in directional mode. |
+| `maximum_excess` | `2.0` | Value must be a finite number at least 0. Excess material deviation limit in pixels in directional mode. |
 
 ## Find contours (`inspect.contours`)
 

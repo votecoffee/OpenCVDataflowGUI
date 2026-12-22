@@ -1,0 +1,46 @@
+{
+  "publisher": "Hyun Soo Kim (2024), Weld bead images and masks",
+  "source_dataset": "https://doi.org/10.6084/m9.figshare.25904014.v1",
+  "source_capture": "20230930_21h03m42s_B11_1",
+  "license": "MIT",
+  "packed_source": "assets/weld_registration.png",
+  "packed_source_sha256": "71ce269b7e5f9398eec1b77a9dacb52621b869615bd7cbf6cbdb9c04154587bc",
+  "edits": [
+    {
+      "file": "assets/weld_excess_8px.png",
+      "sha256": "513bcbd0e43844bfe06ad7b03e8a28384539e946770c7366d9a338912725d3c6",
+      "alpha_fill": 255,
+      "rectangle_xywh": [
+        200,
+        231,
+        24,
+        8
+      ],
+      "lower_boundary_offset_px": 8
+    },
+    {
+      "file": "assets/weld_missing_8px.png",
+      "sha256": "1a77840b101b5298f30c8d2a8c30627ac93c165cbfb47b06c5dab9294c9916c7",
+      "alpha_fill": 0,
+      "rectangle_xywh": [
+        200,
+        223,
+        24,
+        8
+      ],
+      "lower_boundary_offset_px": -8
+    },
+    {
+      "file": "assets/weld_excess_14px.png",
+      "sha256": "ac63ae272ebcb044d4905d8bd8f0a67bfcf635c79931c45276bef9bff8c32705",
+      "alpha_fill": 255,
+      "rectangle_xywh": [
+        200,
+        231,
+        24,
+        14
+      ],
+      "lower_boundary_offset_px": 14
+    }
+  ]
+}
