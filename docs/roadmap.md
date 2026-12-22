@@ -121,6 +121,8 @@ same tolerance check on the aligned publisher outline.
 The [guided weld caliper replay](../examples/applications/bead_calipers/README.md#guide-the-two-edge-searches)
 uses separate search bands to reduce interior texture picks and compares
 the measured widths with publisher masks on all three photographs.
+The [weld position replay](../examples/applications/bead_calipers/README.md#check-where-the-bead-was-deposited) uses the same guided calipers and
+records two center-position failures with every measured width in range.
 The [steel classification replay](<../examples/Simple Plugins/image_classification/steel_defect_routing/README.md#send-disagreements-for-review>)
 routes crops where two frozen classifiers agree and exposes the review
 coverage and shared errors against publisher labels.

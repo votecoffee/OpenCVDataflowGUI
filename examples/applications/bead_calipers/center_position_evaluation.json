@@ -1,0 +1,265 @@
+{
+  "opencv": "5.0.0",
+  "target_center_offset_px": -25.0,
+  "center_tolerance_px": 8.0,
+  "captures": [
+    {
+      "image": "20231113_19h46m30s_B13_3.png",
+      "image_sha256": "d39dd2bf0fd5c97fe5e5e7ecd95bd259c0ccb4f3e42b16c10c97956e893dd741",
+      "reference_mask_sha256": "af4f6531a00d439c0f813a6802f6538f04a7efa5f1d0c53e17d9af44a80474de",
+      "reference_center_median_px": -25.0,
+      "measured_center_median_px": -24.188,
+      "center_mae_to_reference_px": 0.42,
+      "widths_in_tolerance": 7,
+      "centers_in_tolerance": 7,
+      "judgment": {
+        "passed": true,
+        "final": true,
+        "fail_reasons": []
+      },
+      "scans": [
+        {
+          "scan": 0,
+          "width_px": 131.688,
+          "reference_center_offset_px": -22.5,
+          "measured_center_offset_px": -22.575,
+          "center_error_from_target_px": 2.425,
+          "width_in_tolerance": true,
+          "center_in_tolerance": true
+        },
+        {
+          "scan": 1,
+          "width_px": 133.838,
+          "reference_center_offset_px": -23.5,
+          "measured_center_offset_px": -23.112,
+          "center_error_from_target_px": 1.888,
+          "width_in_tolerance": true,
+          "center_in_tolerance": true
+        },
+        {
+          "scan": 2,
+          "width_px": 133.838,
+          "reference_center_offset_px": -24.5,
+          "measured_center_offset_px": -24.188,
+          "center_error_from_target_px": 0.812,
+          "width_in_tolerance": true,
+          "center_in_tolerance": true
+        },
+        {
+          "scan": 3,
+          "width_px": 132.225,
+          "reference_center_offset_px": -25.0,
+          "measured_center_offset_px": -24.994,
+          "center_error_from_target_px": 0.006,
+          "width_in_tolerance": true,
+          "center_in_tolerance": true
+        },
+        {
+          "scan": 4,
+          "width_px": 129.537,
+          "reference_center_offset_px": -25.0,
+          "measured_center_offset_px": -23.65,
+          "center_error_from_target_px": 1.35,
+          "width_in_tolerance": true,
+          "center_in_tolerance": true
+        },
+        {
+          "scan": 5,
+          "width_px": 133.838,
+          "reference_center_offset_px": -25.5,
+          "measured_center_offset_px": -24.725,
+          "center_error_from_target_px": 0.275,
+          "width_in_tolerance": true,
+          "center_in_tolerance": true
+        },
+        {
+          "scan": 6,
+          "width_px": 133.3,
+          "reference_center_offset_px": -25.5,
+          "measured_center_offset_px": -25.531,
+          "center_error_from_target_px": -0.531,
+          "width_in_tolerance": true,
+          "center_in_tolerance": true
+        }
+      ]
+    },
+    {
+      "image": "20230930_21h03m42s_B11_1.png",
+      "image_sha256": "a99ee393638d553ac73770c1fdf2bec55e993f48ca49e63b476845b9528ea52c",
+      "reference_mask_sha256": "770ddc4101b21d97686343f5839f82c39af164cba13b5ec36f8b45b1a12e1580",
+      "reference_center_median_px": -3.5,
+      "measured_center_median_px": -4.031,
+      "center_mae_to_reference_px": 3.171,
+      "widths_in_tolerance": 7,
+      "centers_in_tolerance": 0,
+      "judgment": {
+        "passed": false,
+        "final": true,
+        "fail_reasons": [
+          {
+            "code": "bead_pass_fraction_below_minimum",
+            "message": "bead_pass_fraction_below_minimum"
+          },
+          {
+            "code": "bead_center_offset_out_of_tolerance",
+            "message": "7 of 7 scan centers exceed the 8 px tolerance about -25 px"
+          }
+        ]
+      },
+      "scans": [
+        {
+          "scan": 0,
+          "width_px": 114.487,
+          "reference_center_offset_px": -2.0,
+          "measured_center_offset_px": 6.45,
+          "center_error_from_target_px": 31.45,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 1,
+          "width_px": 132.762,
+          "reference_center_offset_px": -3.0,
+          "measured_center_offset_px": -3.763,
+          "center_error_from_target_px": 21.237,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 2,
+          "width_px": 133.3,
+          "reference_center_offset_px": -3.5,
+          "measured_center_offset_px": -4.031,
+          "center_error_from_target_px": 20.969,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 3,
+          "width_px": 111.262,
+          "reference_center_offset_px": -3.5,
+          "measured_center_offset_px": 8.062,
+          "center_error_from_target_px": 33.062,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 4,
+          "width_px": 135.45,
+          "reference_center_offset_px": -3.5,
+          "measured_center_offset_px": -4.031,
+          "center_error_from_target_px": 20.969,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 5,
+          "width_px": 134.912,
+          "reference_center_offset_px": -4.5,
+          "measured_center_offset_px": -4.3,
+          "center_error_from_target_px": 20.7,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 6,
+          "width_px": 133.838,
+          "reference_center_offset_px": -5.0,
+          "measured_center_offset_px": -4.838,
+          "center_error_from_target_px": 20.162,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        }
+      ]
+    },
+    {
+      "image": "20231114_11h25m52s_B04_3.png",
+      "image_sha256": "8b17dfea3c870dbbf50dcf670073bf4f1e687667e77b3d7127f22a02a18c7dfa",
+      "reference_mask_sha256": "078c055f7136a0f6b57cae4a54495a896be2541451c744c745daa7d72c791c25",
+      "reference_center_median_px": 40.0,
+      "measured_center_median_px": 38.969,
+      "center_mae_to_reference_px": 2.426,
+      "widths_in_tolerance": 7,
+      "centers_in_tolerance": 0,
+      "judgment": {
+        "passed": false,
+        "final": true,
+        "fail_reasons": [
+          {
+            "code": "bead_pass_fraction_below_minimum",
+            "message": "bead_pass_fraction_below_minimum"
+          },
+          {
+            "code": "bead_center_offset_out_of_tolerance",
+            "message": "7 of 7 scan centers exceed the 8 px tolerance about -25 px"
+          }
+        ]
+      },
+      "scans": [
+        {
+          "scan": 0,
+          "width_px": 128.463,
+          "reference_center_offset_px": 39.5,
+          "measured_center_offset_px": 40.312,
+          "center_error_from_target_px": 65.312,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 1,
+          "width_px": 131.688,
+          "reference_center_offset_px": 39.5,
+          "measured_center_offset_px": 39.237,
+          "center_error_from_target_px": 64.237,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 2,
+          "width_px": 131.15,
+          "reference_center_offset_px": 40.5,
+          "measured_center_offset_px": 38.969,
+          "center_error_from_target_px": 63.969,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 3,
+          "width_px": 130.075,
+          "reference_center_offset_px": 40.0,
+          "measured_center_offset_px": 38.969,
+          "center_error_from_target_px": 63.969,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 4,
+          "width_px": 132.762,
+          "reference_center_offset_px": 40.5,
+          "measured_center_offset_px": 36.55,
+          "center_error_from_target_px": 61.55,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 5,
+          "width_px": 132.225,
+          "reference_center_offset_px": 40.0,
+          "measured_center_offset_px": 35.206,
+          "center_error_from_target_px": 60.206,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        },
+        {
+          "scan": 6,
+          "width_px": 128.463,
+          "reference_center_offset_px": 39.0,
+          "measured_center_offset_px": 34.4,
+          "center_error_from_target_px": 59.4,
+          "width_in_tolerance": true,
+          "center_in_tolerance": false
+        }
+      ]
+    }
+  ]
+}

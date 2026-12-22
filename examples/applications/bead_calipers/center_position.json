@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Weld bead width and lateral position",
+    "purpose": "Teach the target from the median of the labeled setup centers. Run three real weld photographs through the same width and position limits. The held-out captures have acceptable widths and displaced centers."
+  },
+  "validation_sets": [
+    {
+      "id": "weld_center_position",
+      "name": "Weld width and center position",
+      "source": "source",
+      "judgment": "judge",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "20231113_19h46m30s_B13_3",
+          "path": "../../Simple Plugins/path_width/weld_bead/assets/20231113_19h46m30s_B13_3.png",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "20230930_21h03m42s_B11_1",
+          "path": "../../Simple Plugins/path_width/weld_bead/assets/20230930_21h03m42s_B11_1.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "bead_center_offset_out_of_tolerance"
+        },
+        {
+          "id": "20231114_11h25m52s_B04_3",
+          "path": "../../Simple Plugins/path_width/weld_bead/assets/20231114_11h25m52s_B04_3.png",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "bead_center_offset_out_of_tolerance"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "source_credit",
+      "type": "layout.comment",
+      "name": "Weld photo sources and scope",
+      "description": "Hyun Soo Kim (2024), Weld bead images and masks, Figshare v1 (MIT). https://doi.org/10.6084/m9.figshare.25904014.v1. Three unmodified photos. The limits are illustrative pixel settings. Dataset masks supply comparison evidence only.",
+      "parameters": {},
+      "position": [
+        0,
+        -280
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "source",
+      "type": "input.file",
+      "name": "Three original weld photographs",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "../../Simple Plugins/path_width/weld_bead/assets/20231113_19h46m30s_B13_3.png",
+          "../../Simple Plugins/path_width/weld_bead/assets/20230930_21h03m42s_B11_1.png",
+          "../../Simple Plugins/path_width/weld_bead/assets/20231114_11h25m52s_B04_3.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0.0,
+        0.0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "calipers",
+      "type": "inspect.bead_calipers",
+      "name": "Check bead width and taught center",
+      "parameters": {
+        "start": [
+          180,
+          60
+        ],
+        "end": [
+          180,
+          275
+        ],
+        "scan_count": 7,
+        "scan_span": 35,
+        "samples": 401,
+        "smoothing_sigma": 2.5,
+        "polarity": "dark",
+        "interpolation": "linear",
+        "min_gradient": 8,
+        "first_edge_window": [
+          0.05,
+          0.46
+        ],
+        "second_edge_window": [
+          0.68,
+          1.0
+        ],
+        "min_width": 100,
+        "max_width": 155,
+        "target_center_offset": -25.0,
+        "max_center_offset": 8.0,
+        "min_pass_fraction": 0.8,
+        "maximum_gap": -1,
+        "draw_overlay": true
+      },
+      "position": [
+        350,
+        20
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "measurements",
+        "mean_width",
+        "pass_fraction",
+        "overlay"
+      ],
+      "thumbnail": true,
+      "preview_output": "overlay"
+    },
+    {
+      "id": "review",
+      "type": "output.filmstrip_image",
+      "name": "Show target centers and measured edges",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        690,
+        210
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judge",
+      "type": "inspect.final_judgment",
+      "name": "Record weld width and position",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        690,
+        15
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "source",
+      "output": "image",
+      "target": "calipers",
+      "input": "image"
+    },
+    {
+      "source": "calipers",
+      "output": "overlay",
+      "target": "review",
+      "input": "image"
+    },
+    {
+      "source": "calipers",
+      "output": "measurements",
+      "target": "judge",
+      "input": "value"
+    }
+  ]
+}

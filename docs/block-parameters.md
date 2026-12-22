@@ -10283,7 +10283,8 @@ Inputs: `image` (image), `mask` (image, optional), `region` (data, optional), `p
 | `second_edge_window` | `[0.0, 1.0]` | Fractional [start, end] search band for the second edge. |
 | `min_width` | `0.0` |  |
 | `max_width` | `0.0` | Maximum accepted edge spacing. Zero disables the upper bound. |
-| `max_center_offset` | `-1.0` | Maximum deviation from scan midpoint. Negative disables the check. |
+| `target_center_offset` | `0.0` | Value must be a finite number between -1e+06 and 1e+06. Expected signed offset from the scan midpoint, in local pixels. Positive points toward End. |
+| `max_center_offset` | `-1.0` | Value must be a finite number at least -1. Allowed absolute deviation from the target center offset. Negative disables position inspection. |
 | `min_pass_fraction` | `1.0` |  |
 | `maximum_gap` | `-1` | Maximum consecutive scans with missing measurements. -1 disables. |
 | `draw_overlay` | `true` |  |

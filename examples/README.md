@@ -109,7 +109,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 
 | Example | Demonstrates |
 | --- | --- |
-| [Bead width calipers](applications/bead_calipers/README.md) | Measure paired edges across three weld photographs and see when the fixed search window loses the bead. |
+| [Bead width calipers](applications/bead_calipers/README.md) | Measure paired edges across three weld photographs. Compare guided search, width and taught center position. |
 | [Camera health at a tote station](applications/camera_health/README.md) | Exclude inventory on real ARMBench photographs and review fixed-fixture position, lighting, and focus warnings and alarms. |
 | [Printed tracking-number verification](applications/label_text_verification/README.md) | Locate and read the human-readable tracking line, then check it against the decoded barcode. |
 | [Code 128 quality preflight](applications/code128_preflight/README.md) | Separate successful reads from poor contrast, low sampling and clipped quiet zones on shipping-label photographs. |

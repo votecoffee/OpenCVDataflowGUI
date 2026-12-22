@@ -1,4 +1,4 @@
-"""Pose-relative intensity scans for paired-edge width and continuity inspection."""
+"""Pose-relative intensity scans for paired-edge width, position and continuity inspection."""
 
 import cv2
 import numpy as np
@@ -6,7 +6,7 @@ import numpy as np
 from .core import Block, Port, Result
 from .features import overlay_image
 from .graphics_layers import GraphicDrawing, draw_object, graphic_object
-from .parameter_validation import ValidationError
+from .parameter_validation import NumericRange, ValidationError
 from .payloads import NO_VALUE
 from .poses import pose_for_image
 from .processing import finite, gray_image, integer
@@ -54,12 +54,17 @@ class BeadCalipers(Block):
         "second_edge_window": [0.0, 1.0],
         "min_width": 0.0,
         "max_width": 0.0,
+        "target_center_offset": 0.0,
         "max_center_offset": -1.0,
         "min_pass_fraction": 1.0,
         "maximum_gap": -1,
         "draw_overlay": True,
     }
     parameter_choices = {"polarity": ("bright", "dark"), "interpolation": ("linear", "nearest")}
+    parameter_ranges = {
+        "target_center_offset": NumericRange(-1_000_000, 1_000_000),
+        "max_center_offset": NumericRange(-1),
+    }
     parameter_help = {
         "start": "Base scan start [x,y] in image pixels or local pose pixels.",
         "end": "Base scan end [x,y] in the same frame as start.",
@@ -69,7 +74,10 @@ class BeadCalipers(Block):
         "first_edge_window": "Fractional [start, end] search band for the first edge.",
         "second_edge_window": "Fractional [start, end] search band for the second edge.",
         "max_width": "Maximum accepted edge spacing. Zero disables the upper bound.",
-        "max_center_offset": "Maximum deviation from scan midpoint. Negative disables the check.",
+        "target_center_offset": "Expected signed offset from the scan midpoint, in local pixels. "
+        "Positive points toward End.",
+        "max_center_offset": "Allowed absolute deviation from the target center offset. "
+        "Negative disables position inspection.",
         "maximum_gap": "Maximum consecutive scans with missing measurements. -1 disables.",
     }
 
@@ -117,7 +125,11 @@ class BeadCalipers(Block):
         minimum_gradient = finite(p["min_gradient"], "Minimum gradient", 0)
         low = finite(p["min_width"], "Minimum width", 0)
         high = finite(p["max_width"], "Maximum width", 0)
-        offset_limit = finite(p["max_center_offset"], "Center offset limit", -1)
+        offset_limit = float(p["max_center_offset"])
+        target_offset = float(p["target_center_offset"])
+        check_position = offset_limit >= 0
+        if check_position and abs(target_offset) > length / 2:
+            raise ValidationError("Target center must lie on the scan", "target_center_offset")
         minimum_fraction = finite(p["min_pass_fraction"], "Minimum pass fraction", 0)
         if (high and high < low) or minimum_fraction > 1:
             raise ValueError("Invalid width range or pass fraction")
@@ -156,7 +168,7 @@ class BeadCalipers(Block):
             )
         overlay = overlay_image(source) if p["draw_overlay"] else NO_VALUE
         draw_objects = self.generate_graphics
-        objects, guides = [], []
+        objects, guides, targets = [], [], []
         search_bands = [
             (np.asarray(p[name]), color)
             for name, color in (
@@ -168,7 +180,7 @@ class BeadCalipers(Block):
         identity = np.eye(3)
         polarity = 1 if p["polarity"] == "bright" else -1
         rows, centers, measured = [], [], []
-        passing, gap, longest_gap = 0, 0, 0
+        passing, center_rejected, gap, longest_gap = 0, 0, 0, 0
         for index, profile in enumerate(profiles):
             row = {"scan": index, "scan_offset": float(offsets[index])}
             if not in_image[index]:
@@ -194,15 +206,22 @@ class BeadCalipers(Block):
                 a, b, center = cv2.perspectiveTransform(sample_points[None], matrix)[0]
                 measured.append(bead_width)
                 centers.append(center.tolist())
-                if bead_width < low or (high and bead_width > high):
+                center_error = center_offset - target_offset
+                width_ok = bead_width >= low and (not high or bead_width <= high)
+                center_ok = not check_position or abs(center_error) <= offset_limit
+                center_rejected += not center_ok
+                if not width_ok:
                     reason = "width_out_of_tolerance"
-                elif offset_limit >= 0 and abs(center_offset) > offset_limit:
+                elif not center_ok:
                     reason = "center_out_of_tolerance"
                 else:
                     reason = None
                     passing += 1
                 row.update(
-                    width=bead_width, center_offset=center_offset, edges=[a.tolist(), b.tolist()]
+                    width=bead_width, center_offset=center_offset, center_error=center_error,
+                    width_in_tolerance=width_ok,
+                    center_in_tolerance=center_ok if check_position else None,
+                    edges=[a.tolist(), b.tolist()]
                 )
             row["reason"] = reason
             rows.append(row)
@@ -227,6 +246,14 @@ class BeadCalipers(Block):
                         guides.append(guide)
                     if overlay is not NO_VALUE:
                         draw_object(overlay, guide, identity)
+            if check_position and (draw_objects or overlay is not NO_VALUE):
+                point = local[index, 0] + (0.5 + target_offset / length) * delta
+                marker = cv2.perspectiveTransform(point.reshape(1, 1, 2), matrix)[0]
+                target = graphic_object("marker", marker, (240, 170, 250), marker_size=9)
+                if draw_objects:
+                    targets.append(target)
+                if overlay is not NO_VALUE:
+                    draw_object(overlay, target, identity)
             if overlay is not NO_VALUE and edges is not None:
                 cv2.line(
                     overlay,
@@ -239,6 +266,12 @@ class BeadCalipers(Block):
         reasons = []
         if not measured or fraction < minimum_fraction:
             reasons.append("bead_pass_fraction_below_minimum")
+            if center_rejected:
+                reasons.append({
+                    "code": "bead_center_offset_out_of_tolerance",
+                    "message": f"{center_rejected} of {scans} scan centers exceed "
+                               f"the {offset_limit:g} px tolerance about {target_offset:g} px",
+                })
         if maximum_gap >= 0 and longest_gap > maximum_gap:
             reasons.append("bead_gap_above_maximum")
         drawings = {}
@@ -246,6 +279,8 @@ class BeadCalipers(Block):
             drawings["Caliper search bands"] = GraphicDrawing(tuple(guides))
         if objects:
             drawings["bead calipers"] = GraphicDrawing(tuple(objects))
+        if targets:
+            drawings["Target bead centers"] = GraphicDrawing(tuple(targets))
         return Result(
             {
                 "measurements": rows,
@@ -261,4 +296,5 @@ class BeadCalipers(Block):
             score=fraction,
             message=f"{passing} of {scans} caliper scans pass, longest gap {longest_gap}",
             fail_reasons=reasons,
+            event_data={"position_rejected_scans": center_rejected} if check_position else {},
         )

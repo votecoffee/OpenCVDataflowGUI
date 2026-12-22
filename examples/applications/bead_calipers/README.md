@@ -54,3 +54,35 @@ See [per-capture measurements](guided_evaluation.json).
 Choose **Results → Validation image sets → Guided weld widths** to replay
 the three configured judgments. Run `build_guided_search.py --report` to
 regenerate the project and comparison.
+
+## Check where the bead was deposited
+
+Open [center_position.json](center_position.json) and choose **Run All**.
+The same guided edges measure both width and center position. The setup
+image is B13_3. Its publisher mask gives a median center 25 px before the
+scan midpoint. The recipe sets **Target center offset** to −25 px and
+**Max center offset** to 8 px. Width limits stay at 100–155 px.
+
+| Capture | Widths in range | Centers in range | Median measured offset | Final result |
+| --- | ---: | ---: | ---: | --- |
+| B13_3 · setup | 7/7 | 7/7 | −24.19 px | Pass |
+| B11_1 | 7/7 | 0/7 | −4.03 px | Fail for center position |
+| B04_3 | 7/7 | 0/7 | +38.97 px | Fail for center position |
+
+The violet crosses mark the target centers. Open **Check bead width and
+taught center** and inspect each scan's signed **center_offset** from the
+scan midpoint and **center_error** from the taught target. Positive values
+point toward the scan's End. Both tolerance results appear in the
+measurements, including when a single scan violates both limits.
+
+Choose **Results → Validation image sets → Weld width and center position**
+for the three ticket checks. The graph sees the unmodified photographs.
+Publisher masks are used offline to teach the setup and compare measured
+centers. These are image positions for this replay. A production station
+needs a fixed camera or a pose from a stable fixture datum before using
+image offset to judge the deposited bead.
+
+[Per-scan comparison and source hashes](center_position_evaluation.json) ·
+[Image source and MIT license](<../../Simple Plugins/path_width/weld_bead/SOURCES.md>).
+Run `python examples/applications/bead_calipers/build_center_position.py`
+from the repository root to rebuild the project and comparison.

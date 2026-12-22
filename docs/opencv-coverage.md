@@ -652,6 +652,11 @@ always reported in the working image.
 The block checks minimum edge gradient, width, center offset, passing-scan
 fraction and the longest run of missing scans. A mask or region must cover
 the full scan, including any interpolation neighbors that contribute.
+Set **Target center offset** to a signed distance from the scan midpoint.
+Positive offsets run toward End. **Max center offset** sets the allowed
+absolute error around that target. The measurement rows expose width and
+center tolerance separately. [Real weld position replay](../examples/applications/bead_calipers/README.md#check-where-the-bead-was-deposited)
+
 Missing scans, including scans outside the image or selection, count
 toward the gap. The [caliper example](../examples/applications/bead_calipers/bead_calipers.json) measures
 a 126-pixel synthetic strip and runs with
