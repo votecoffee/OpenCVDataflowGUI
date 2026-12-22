@@ -1,5 +1,6 @@
 """Check the geometry and packet contract of the reusable fixture checker."""
 
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -136,6 +137,82 @@ def test_fixture_footprint_uses_full_pose_and_inclusive_clearance():
     assert [reason["code"] for reason in failed.fail_reasons] == [
         "fixture.angle_out_of_range", "fixture.footprint_clearance",
     ]
+
+
+def test_fixture_position_is_inclusive_and_independent_of_angle_and_clearance():
+    slots = [{**SLOTS[0], "expected_origin": [20, 25]}, SLOTS[1]]
+    block = VerifyFixturePoses(parameters={
+        "slots": slots, "position_tolerance": 5, "angle_tolerance": 5,
+        "footprint": [-10, -5, 20, 10], "minimum_clearance": 6,
+    })
+    image = np.zeros((60, 100, 3), np.uint8)
+    boundary = block.execute({"image": image, "matches": [pose(23, 21, 0), pose(60, 25, 0)]})
+    assert boundary is not None and boundary.passed, block.error
+    checked, unchanged = boundary.outputs["report"]["slots"]
+    assert checked["position_offset"] == [3, -4]
+    assert checked["position_error"] == pytest.approx(5)
+    assert checked["position_passed"] is True
+    assert "position_passed" not in unchanged
+
+    failed = block.execute({"image": image, "matches": [pose(20, 18, 0)]})
+    checked = failed.outputs["report"]["slots"][0]
+    assert checked["status"] == "position" and checked["footprint_passed"]
+    assert [r["code"] for r in failed.fail_reasons] == ["fixture.position_out_of_range"]
+    markers = [o for o in failed.drawings["Fixture poses"].objects if o.kind == "marker"]
+    assert [o.points for o in markers] == [((20, 25),)]
+
+    failed = block.execute({"image": image, "matches": [pose(33, 25, 10)]})
+    assert {r["code"] for r in failed.fail_reasons} == {
+        "fixture.angle_out_of_range", "fixture.footprint_clearance",
+        "fixture.position_out_of_range",
+    }
+
+    slots[0]["expected_origin"] = [40, 25]
+    with pytest.raises(ValidationError, match="origin .* inside"):
+        block.validate_parameters({**block.parameters, "slots": slots})
+
+
+@pytest.mark.local_examples
+def test_tray_seating_replays_after_relocation_and_save_as(tmp_path):
+    root = Path(__file__).resolve().parents[1] / "examples/applications/tray_orientation"
+    relocated = tmp_path / "tray"
+    shutil.copytree(root, relocated)
+    saved = tmp_path / "tray seating review.json"
+    with ProjectSession.open(relocated / "seating.json") as session:
+        session.save(saved)
+
+    controls = (
+        ("01_pass", True, 0, set()),
+        ("11_position_within", True, 3.61, set()),
+        ("12_position_shifted", False, 9, {"fixture.position_out_of_range"}),
+        ("05_near_rim", False, 18,
+         {"fixture.position_out_of_range", "fixture.footprint_clearance"}),
+    )
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        for name, passed, error, reasons in controls:
+            graph.run()
+            tool = graph.blocks["tray_check"]
+            result = tool.last_result
+            assert result is not None, tool.error
+            report = result.outputs["report"]
+            assert report["position_tolerance"] == 5.0
+            a1 = report["slots"][0]
+            assert a1["position_error"] == pytest.approx(error, abs=1.2)
+            assert a1["position_passed"] is passed
+            assert a1["footprint_passed"] is (name != "05_near_rim")
+            assert abs(a1["angle_error"]) <= 8
+            final = graph.blocks["judge"].last_result
+            assert final.passed is passed
+            expected_reasons = reasons | ({"core.toolblock.failed"} if reasons else set())
+            assert {r["code"] for r in final.fail_reasons} == expected_reasons
+            assert result.payloads["report"]["ticket"]["value"] == f"{name}.png"
+            assert "skipped 0" in graph.blocks["overlay"].last_result.message
+        assert [(row["filename"], row["state"]) for row in graph.filmstrip.snapshot()] == [
+            (f"{name}.png", "pass" if passed else "fail") for name, passed, _, _ in controls
+        ]
 
 
 @pytest.mark.local_examples

@@ -135,7 +135,7 @@ See the [applications guide](applications/README.md) for complete inspection use
 | [PCB outline](applications/pcb_outline/README.md) | Check board presence and overlay its outline on two inspection photographs. |
 | [Local PCB mask defects](applications/pcb_local_mask_inspection/README.md) | Allow small boundary shifts and detect connected chips, voids and extra foreground on a real VisA photo. |
 | [Pose-relative inspection](applications/pose_inspection/README.md) | Track a PCB mounting hole in two real photographs and compare the measurement with a fixed-camera region. |
-| [Tray orientation](applications/tray_orientation/README.md) | Match photographed housings and inspect slot occupancy and angle across four validation images. |
+| [Tray orientation](applications/tray_orientation/README.md) | Match photographed housings and inspect occupancy, angle, footprint clearance, and taught seating position. |
 | [Dark surface defect inspection](applications/surface_defect_inspection/README.md) | Inspect real bright surfaces for dark patches and evaluate the detected masks against VisA labels. |
 | [Shipping label barcode reading](applications/shipping_label_barcodes/README.md) | Replay four Dynamsoft shipping label photos for Code 128 and read MaxiCode in an isolated crop. |
 

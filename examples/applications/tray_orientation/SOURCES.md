@@ -29,6 +29,11 @@ The footprint controls add two images with the upper-left photographed part
 shifted 18 and 34 pixels to the right of its nominal position, respectively.
 The pocket outlines and all part angles use the original centered control.
 
+The seating replay adds `11_position_within.png` and `12_position_shifted.png`.
+These translate the upper-left cutout by (+3, −2) px and (+9, 0) px in image
+coordinates while retaining the other poses and the original tray drawing.
+The derivatives retain the source crop's CC BY 4.0 license.
+
 The fiducial replay adds four generated markers to the attributed tray
 composites. Two controls apply a defined perspective warp to the
 composite. The marker-ID control replaces ID 23 with ID 42 before applying

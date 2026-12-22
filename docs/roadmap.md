@@ -57,6 +57,9 @@ Prioritize replacing synthetic showcase inputs with appropriate open captures.
 The [registered tray replay](../examples/applications/tray_orientation/README.md#register-a-moved-tray)
 restores the taught grid after a perspective change and holds a ticket when
 the correct marker set is unavailable.
+The [tray seating replay](../examples/applications/tray_orientation/README.md#verify-where-the-part-sits-in-its-pocket)
+checks a taught origin per pocket. A housing shifted by 9 px fails position
+while its angle and 10.99 px footprint clearance still pass.
 For contour and weld work, pair images with reference outlines or masks.
 For conveyor, hand–eye and projector examples, acquire the matching encoder,
 pose or calibration records before replacing controlled replays. Industrial

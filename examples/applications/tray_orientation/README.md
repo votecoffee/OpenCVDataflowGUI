@@ -91,6 +91,35 @@ Use an envelope that covers the part at your taught origin. These
 controls use a composite fixture and image-plane pixel measurements.
 [Source and license](SOURCES.md).
 
+## Verify where the part sits in its pocket
+
+Open [seating.json](seating.json) and choose **Run All**. The fixture has a
+taught origin in each pocket. The graph checks the matched pose origin against
+that target with a 5 px limit. It also keeps the 8° angle tolerance and 6 px
+minimum footprint clearance. All four tickets retain the same A1 angle.
+
+| Ticket | Measured A1 offset | A1 footprint clearance | Ticket |
+| --- | ---: | ---: | --- |
+| `01_pass.png` | 0 px | 18.17 px | Pass |
+| `11_position_within.png` | 3.61 px | 16.17 px | Pass |
+| `12_position_shifted.png` | 9 px | 10.99 px | Fail for position |
+| `05_near_rim.png` | 18 px | 1.99 px | Fail for position and clearance |
+
+The filmstrip marks the taught origin with a cross and connects it to the
+measured origin. Open **Verify seated part positions → Report** to see each
+slot's signed `position_offset` as `[dx, dy]` in image coordinates and its
+Euclidean `position_error`. To adapt the recipe, add
+`"expected_origin": [x, y]` to each slot you want to check. Teach the coordinate
+inside its slot using the same pixel grid and the same pose origin as the
+matcher. The distance limit is inclusive. Pocket assignment still uses the
+measured pose origin.
+
+Use **Results → Validation image sets → Tray position controls** to replay all
+four outcomes. The 5 px limit is illustrative. This replay shifts the real
+part cutout on a drawn fixture and measures image-plane position.
+[Image source and generated translations](SOURCES.md).
+Run `build_seating.py` in the app environment to rebuild the variant and its two
+additional control images.
 
 ## Register a moved tray
 

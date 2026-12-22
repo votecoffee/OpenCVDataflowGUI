@@ -619,6 +619,17 @@ pixels** reconstructs a masked area from neighboring pixels with Telea or
 Navier–Stokes.
 
 
+## Fixture pose inspection
+
+**Verify fixture poses** assigns each measured pose to a nonoverlapping pocket
+using its image-grid origin. It checks occupancy and orientation, with optional
+projected footprint clearance. Add an `expected_origin` in `[x, y]` pixels
+inside a slot to check how far the measured part sits from that taught origin.
+Set **Position tolerance** to the maximum Euclidean offset. A slot without a
+taught origin keeps its existing checks. The report gives signed offsets and
+separate position and clearance results.
+[Photographed part seating replay](../examples/applications/tray_orientation/README.md#verify-where-the-part-sits-in-its-pocket).
+
 ## Available conveyor pick selection
 
 **Select pick candidate** accepts the match records from shape, texture or
