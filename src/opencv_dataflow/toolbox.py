@@ -228,7 +228,7 @@ BLOCK_MODULES = {
     ),
     "flann": "inspect.match_flann",
     "bgsegm": "sequence.gsoc_background sequence.lsbp_background",
-    "videoio": "input.camera",
+    "videoio": "input.camera input.wav_spectrogram",
     "objdetect": "3d.aruco_pose input.coded_rig_observations",
     "ptcloud": (
         "3d.depth_cloud 3d.backproject_depth_pixels 3d.separate_depth_plane "

@@ -672,6 +672,7 @@ def builtin_registry():
     from .aruco_dictionary import CreateArucoDictionary, LoadArucoDictionary, SaveArucoDictionary
     from .aruco_board_recovery import RecoverArucoBoard
     from .aruco_markers import DetectArucoMarkers
+    from .audio_spectrogram import WAVSpectrogram
     from .background_reference import CaptureBackgroundReference, SaveBackgroundReference
     from .basic_processing import BASIC_PROCESSING_BLOCKS
     from .batch_inference import BATCH_INFERENCE_BLOCKS
@@ -1203,6 +1204,7 @@ def builtin_registry():
         *CONNECTION_HEALTH_BLOCKS,
         *ROS2_BLOCKS,
         ImageFile,
+        WAVSpectrogram,
         SyntheticPlanarScene,
         VideoFile,
         SyntheticBackgroundSequence,

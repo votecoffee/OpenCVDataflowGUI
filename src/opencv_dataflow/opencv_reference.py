@@ -461,6 +461,7 @@ BINDINGS = {
     "input.tiff_page": "imdecodemulti",
     "input.synthetic_planar_scene": "getPerspectiveTransform warpPerspective copyTo",
     "input.video_file": "VideoCapture.open VideoCapture.read",
+    "input.wav_spectrogram": "dft magnitude applyColorMap",
     "input.rgbd_recording": "imdecode",
     "3d.register_rgbd": "projectPoints",
     "cv.decode_video": "VideoCapture.open VideoCapture.read VideoCapture.release",

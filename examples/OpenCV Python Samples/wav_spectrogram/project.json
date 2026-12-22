@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Read a pneumatic drill spectrogram",
+    "purpose": "Find four drill starts on a time-frequency image and inspect a calibrated spectral bin."
+  },
+  "blocks": [
+    {
+      "id": "credit",
+      "type": "layout.comment",
+      "name": "Purpose and recording credit",
+      "description": "Find four drill starts on a time-frequency image and inspect a calibrated spectral bin. Pneumatic drill 103b - Start 4, ldezem, CC0. Adapted from OpenCV's audio spectrogram tutorial (Apache-2.0).",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "spectrogram",
+      "type": "input.wav_spectrogram",
+      "name": "Read four recorded drill starts",
+      "description": "Time increases to the right. Frequency increases towards the top.",
+      "parameters": {
+        "path": "assets/drill.wav",
+        "channel": "mix",
+        "window": "hann",
+        "window_samples": 1024,
+        "hop_samples": 256,
+        "fft_size": 0,
+        "maximum_frequency_hz": 4000.0,
+        "display_min_dbfs": -75.0,
+        "display_max_dbfs": 0.0,
+        "colormap": "inferno"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "image",
+        "decibels",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": "image"
+    },
+    {
+      "id": "probe",
+      "type": "cv.sample_pixel",
+      "name": "Read the bin at 6.400 s and 234.375 Hz",
+      "description": "Expect about \u221214.27 dBFS on the saved WAV and transform settings.",
+      "parameters": {
+        "x": 398,
+        "y": 241,
+        "channel": "auto"
+      },
+      "position": [
+        365,
+        240
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "value",
+        "sample"
+      ],
+      "thumbnail": false,
+      "preview_output": ""
+    },
+    {
+      "id": "filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Show the color spectrogram in results",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        365,
+        0
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "spectrogram",
+      "output": "decibels",
+      "target": "probe",
+      "input": "image"
+    },
+    {
+      "source": "spectrogram",
+      "output": "image",
+      "target": "filmstrip",
+      "input": "image"
+    }
+  ]
+}

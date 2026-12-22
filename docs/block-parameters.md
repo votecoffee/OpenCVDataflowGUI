@@ -10008,6 +10008,26 @@ Ticket mode and fixed value are common inspector controls.
 | `color_format` | `"bgr"` | `unchanged`, `bgr`, `rgb`, `bgra`, `rgba`, `gray`, `hsv`, `lab` |
 | `pixel_depth` | `"uint8"` | `unchanged`, `uint8`, `uint16`, `float32` |
 
+## WAV spectrogram (`input.wav_spectrogram`)
+
+Input / Audio
+
+Ticket terminals: optional `ticket` data input and `ticket` data output.
+Ticket mode and fixed value are common inspector controls.
+
+| Parameter | Default | Enum choices / help |
+| --- | --- | --- |
+| `path` | `""` | PCM WAV file path. Relative paths resolve from the saved project. |
+| `channel` | `"mix"` | `mix`, `first`, `second` Average all stored channels or select the first or second. |
+| `window` | `"hann"` | `hann`, `hamming`, `blackman`, `rectangular` Apply this taper to each complete frame before the FFT. |
+| `window_samples` | `1024` | Value must be a whole number between 8 and 8192. Analysis frame length. Longer windows separate closer frequencies. |
+| `hop_samples` | `256` | Value must be a whole number between 1 and 8192. Advance between frame starts. Must be at most the window length. |
+| `fft_size` | `0` | Value must be zero or a whole number between 8 and 8192. Zero uses the window length. A larger size zero-pads each frame. |
+| `maximum_frequency_hz` | `0.0` | Value must be a finite number between 0 and 192000. Limit displayed and emitted bins. Zero keeps all positive bins and DC. |
+| `display_min_dbfs` | `-80.0` | Value must be a finite number between -160 and 20. Lower color scale bound. Numerical dBFS values retain their scale. |
+| `display_max_dbfs` | `0.0` | Value must be a finite number between -160 and 20. Upper color scale bound. Numerical dBFS values retain their scale. |
+| `colormap` | `"inferno"` | `autumn`, `bone`, `cividis`, `cool`, `deepgreen`, `hot`, `hsv`, `inferno`, `jet`, `magma`, `ocean`, `parula`, `pink`, `plasma`, `rainbow`, `spring`, `summer`, `turbo`, `twilight`, `twilight_shifted`, `viridis`, `winter` OpenCV palette for the preview image. |
+
 ## Estimate affine transform (`inspect.affine`)
 
 Inspection / Registration

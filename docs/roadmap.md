@@ -26,7 +26,7 @@ release against the published baseline and check the offline package.
 | [Acquisition and synchronized replay](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/3) | Independent bounded camera workers, deadline service during a stalled read, trigger and clock qualification, portable multi-source recordings, and replay validation across run profiles. |
 | [Operator deployment and result delivery](https://github.com/votecoffee/OpenCVDataflowGUI/milestone/5) | The Windows operator package, process deadlines, and SQLite history are available. Finish execution-instance preparation, portable job manifests and rollback, result mapping and retry rules, and an unattended pilot with restart and sink-failure checks. |
 | [Inspection and robot qualification](#vision-tool-priorities) | Extend measured station evidence for tray, bead, surface, barcode, and color jobs. Conveyor routing has ticketed and labeled replay controls. Qualify timing, belt-plane accuracy, and travel limits with paired captures. ROS 2 and robot work continues on calibrated acquisition, replay, and read-only controller qualification. |
-| [Samples and documentation](#opencv-python-sample-projects) | Resolve the audio spectrogram source entry, preserve source and fixture licenses, and maintain the [tool and example index](README.md#find-a-tool-by-task-block-id-or-native-api). |
+| [Samples and documentation](#opencv-python-sample-projects) | Maintain the completed pinned sample inventory, preserve source and fixture licenses, and update the [tool and example index](README.md#find-a-tool-by-task-block-id-or-native-api) as samples are added. |
 
 The [SimpleITK track](simpleitk-roadmap.md) has completed its four scoped
 milestones. DICOM export and de-identification need a separate design.
@@ -106,23 +106,21 @@ pose, calibration or encoder evidence. See the [example data policy](../examples
 ## OpenCV Python sample projects
 
 The [sample collection](<../examples/OpenCV Python Samples/README.md>) includes
-114 runnable graph files and an inventory of all 117 pinned source files.
+115 runnable graph files and a complete inventory of all 117 pinned source
+files.
 The VisA PCB evaluation covers the VOC helper's offline review stage. A real
 checkerboard calibration round-trip covers FileStorage exchange. A PCB crop
 covers the matrix operations tutorial's stored pixels and signed derivatives.
 Measured T-LESS pairs cover the OBSENSOR tutorial's color and depth display.
 The FCN example uses the published ONNX export to compare both CPU engines
-on a real photograph. Audio spectrogram is the remaining
-[inventory row](<../examples/OpenCV Python Samples/inventory.md>) awaiting a
-project or a documented scope disposition.
+on a real photograph. The recorded pneumatic drill project covers the static
+audio spectrogram workflow. Every [inventory row](<../examples/OpenCV Python Samples/inventory.md>)
+has a project mapping or a documented scope decision.
 
-Track the [OpenCV Python Samples collection](https://github.com/votecoffee/OpenCVDataflowGUI/issues/22)
-under Inspection and ML expansion. Expand `examples/OpenCV Python Samples/`
-until it has an indexed project folder for every runnable example in
-[OpenCV's 5.x Python sample tree](https://github.com/opencv/opencv/tree/5.x/samples/python).
-Start with the [pinned 5.x source](https://github.com/opencv/opencv/tree/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python).
-Its 117 Python files include nested and shared files. Classify every file,
-including runnable helpers, and map support-only files to the samples they serve.
+The [sample milestone issue](https://github.com/votecoffee/OpenCVDataflowGUI/issues/22)
+records the completed [pinned 5.x source](https://github.com/opencv/opencv/tree/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python)
+review under Inspection and ML expansion. When advancing the pinned revision,
+classify added files and map support-only files to the samples they serve.
 
 Record the original path and revision, license, input assets, run instructions,
 expected outputs and verification in the index. Reuse existing blocks and add

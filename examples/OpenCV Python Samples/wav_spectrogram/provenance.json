@@ -1,0 +1,13 @@
+{
+  "source_title": "Pneumatic drill - The Cleveland Pneumatic Tool Company 103b - Start 4",
+  "source_author": "ldezem",
+  "source_license": "CC0-1.0",
+  "commons_revision": 722679438,
+  "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Pneumatic_drill_-_The_Cleveland_Pneumatic_Tool_Company.ogg",
+  "source_sha256": "db2a2bad5c22d1b28943051aacbe10444fa9688761687a5cbf92ea811a126f01",
+  "derivative": "assets/drill.wav",
+  "derivative_sha256": "702ec4cd7a195e37aa0c1d3abbf294f92ea830f0bd98af625db89138dc029529",
+  "conversion": "FFmpeg 7.1 -map_metadata -1 -ac 1 -ar 16000 -c:a pcm_s16le",
+  "duration_seconds": 11.25,
+  "upstream_opencv_revision": "70bf1653b398b8da3103ae9642b9fddb4fa1881b"
+}

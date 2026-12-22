@@ -14,6 +14,7 @@ the upstream source and explains its substitute inputs and controls.
 | Project | Result |
 | --- | --- |
 | [Canny edge detection](canny_detector/README.md) | Canny mask and original colors at detected edges. |
+| [Read a pneumatic drill spectrogram](wav_spectrogram/README.md) | Find four recorded drill starts and sample a calibrated time-frequency bin. |
 | [Grayscale histogram equalization](histogram_equalization/README.md) | Compare grayscale input and equalized output. |
 | [HSV range thresholding](hsv_in_range/README.md) | Replay two photographs and threshold blue pixels in HSV. |
 | [Weighted blend](weighted_blend/README.md) | Combine two images with a shared ticket and editable weights. |

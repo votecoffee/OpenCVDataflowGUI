@@ -64,6 +64,7 @@ appear in the catalog before their packages are loaded.
 | Optional native pyramid caching for Lucas–Kanade point tracking | [Setup and qualification](optical-flow-pyramid-audit.md) |
 | Optional native Paillou gradients and example | [Recursive gradients](<../examples/opencv tools/recursive_gradients/README.md>) |
 | Encoded video bytes, bounded FFmpeg callbacks and per-frame groups | [Video buffers](video-buffer.md) |
+| Inspect a recorded sound as a calibrated time-frequency image | [WAV spectrogram](audio-spectrogram.md) |
 | Video clock reliability, valid variable rate and independent timing references | [Video timing monitor](video-timing.md) |
 | Requested-time frame sampling, bracket selection and native seek diagnostics | [Video at time](video-time-seeking.md) |
 | Live network video, decoder ownership, deadlines and reconnect | [Network video](network-video.md) |

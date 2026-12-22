@@ -3,8 +3,10 @@
 The [OpenCV 5.x tree](https://github.com/opencv/opencv/tree/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python)
 contains 117 Python files at this revision. Paths below are relative to that
 tree. A linked project has a saved graph, attribution and an offline check.
-Pending rows still need sample and dependency review. The inventory includes
-shared modules and upstream maintenance scripts to keep the source count auditable.
+All 117 entries have a project mapping or a scope decision. The inventory
+includes shared modules and upstream maintenance scripts to keep the source
+count auditable. Hardware, model preparation and interactive variants are
+described with the corresponding projects.
 
 | Upstream Python file | Dataflow progress |
 | --- | --- |
@@ -12,7 +14,7 @@ shared modules and upstream maintenance scripts to keep the source count auditab
 | [_doc.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/_doc.py) | Upstream maintenance utility that generates sample documentation |
 | [aruco_detect_board_charuco.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/aruco_detect_board_charuco.py) | [ChArUco detection and pose replay](charuco_board_pose_replay/README.md) |
 | [asift.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/asift.py) | [Affine-invariant matching](affine_invariant_matching/README.md) |
-| [audio_spectrogram.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/audio_spectrogram.py) | Pending |
+| [audio_spectrogram.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/audio_spectrogram.py) | [Recorded pneumatic drill spectrogram](wav_spectrogram/README.md) recreates the static time-frequency display on a real recording. Live microphone acquisition and amplitude-only display are upstream variants. |
 | [background_subtractor_mask.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/background_subtractor_mask.py) | [Known-foreground background subtraction](known_foreground_background_subtraction/README.md) |
 | [calibrate.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/calibrate.py) | [Checkerboard and ChArUco camera calibration](pinhole_camera_calibration/README.md) |
 | [camera_calibration_show_extrinsics.py](https://github.com/opencv/opencv/blob/70bf1653b398b8da3103ae9642b9fddb4fa1881b/samples/python/camera_calibration_show_extrinsics.py) | [Camera and board pose visualization](camera_calibration_extrinsics/README.md) |
