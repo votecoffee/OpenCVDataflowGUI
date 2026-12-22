@@ -467,6 +467,16 @@ class MorphologicalReconstruction(Block):
     outputs = (Port("image"), Port("iterations", "number"), Port("info", "data"))
     defaults = {"method": "dilation", "connectivity": "8", "maximum_iterations": 1024}
     parameter_choices = {"method": ("dilation", "erosion"), "connectivity": ("4", "8")}
+    parameter_ranges = {"maximum_iterations": NumericRange(1, 100_000, whole=True)}
+    input_help = {
+        "image": "Monochrome constraint image. For binary dilation, the allowed growth area.",
+        "marker": "Initial plane on the same grid. For binary dilation, the confirmed seed mask.",
+    }
+    output_help = {
+        "image": "Stable reconstruction. No image is emitted when the iteration limit is reached.",
+        "iterations": "Number of geodesic steps applied to the marker.",
+        "info": "Whether the reconstruction converged.",
+    }
     parameter_help = {
         "method": "Dilation requires marker <= image; erosion requires marker >= image.",
         "maximum_iterations": "Maximum geodesic steps. The image is emitted only on convergence.",

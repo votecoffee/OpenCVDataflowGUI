@@ -1,0 +1,207 @@
+{
+  "block_type": "ToolBlocks",
+  "subtype": "Reusable",
+  "toolblock_version": 2,
+  "name": "Grow defect footprints from confirmed cores",
+  "description": "Grow supported weak contrast from confirmed seeds inside the inspected area. Supply the contrast response, inspectable area, and accepted seeds on the same grid.",
+  "graph": {
+    "schema_version": 1,
+    "schema_revision": 1,
+    "blocks": [
+      {
+        "id": "support",
+        "type": "flow.split",
+        "name": "Share inspected area",
+        "parameters": {
+          "branches": 2,
+          "workers": 2
+        },
+        "position": [
+          0,
+          110
+        ],
+        "exposed_inputs": [
+          "value"
+        ],
+        "exposed_outputs": [
+          "branch_1",
+          "branch_2"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "seeds",
+        "type": "cv.bitwise",
+        "name": "Keep seeds in inspected area",
+        "parameters": {
+          "operation": "and"
+        },
+        "position": [
+          320,
+          195
+        ],
+        "exposed_inputs": [
+          "image_a",
+          "image_b"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "weak",
+        "type": "cv.threshold",
+        "name": "Keep weaker supported contrast",
+        "parameters": {
+          "value": 14.0,
+          "invert": false,
+          "max_value": 255.0,
+          "mode": "binary"
+        },
+        "position": [
+          320,
+          -70
+        ],
+        "exposed_inputs": [
+          "image",
+          "mask"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "domain",
+        "type": "cv.bitwise",
+        "name": "Include every confirmed seed",
+        "parameters": {
+          "operation": "or"
+        },
+        "position": [
+          640,
+          0
+        ],
+        "exposed_inputs": [
+          "image_a",
+          "image_b"
+        ],
+        "exposed_outputs": [
+          "image"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      },
+      {
+        "id": "growth",
+        "type": "cv.morph_reconstruct",
+        "name": "Grow only connected pixels",
+        "parameters": {
+          "method": "dilation",
+          "connectivity": "8",
+          "maximum_iterations": 128
+        },
+        "position": [
+          960,
+          170
+        ],
+        "exposed_inputs": [
+          "image",
+          "marker"
+        ],
+        "exposed_outputs": [
+          "image",
+          "iterations",
+          "info"
+        ],
+        "thumbnail": true,
+        "preview_output": ""
+      }
+    ],
+    "connections": [
+      {
+        "source": "support",
+        "output": "branch_1",
+        "target": "weak",
+        "input": "mask"
+      },
+      {
+        "source": "support",
+        "output": "branch_2",
+        "target": "seeds",
+        "input": "image_b"
+      },
+      {
+        "source": "weak",
+        "output": "image",
+        "target": "domain",
+        "input": "image_a"
+      },
+      {
+        "source": "seeds",
+        "output": "image",
+        "target": "domain",
+        "input": "image_b"
+      },
+      {
+        "source": "seeds",
+        "output": "image",
+        "target": "growth",
+        "input": "marker"
+      },
+      {
+        "source": "domain",
+        "output": "image",
+        "target": "growth",
+        "input": "image"
+      }
+    ]
+  },
+  "inputs": {
+    "contrast_map": {
+      "block": "weak",
+      "port": "image"
+    },
+    "inspection_mask": {
+      "block": "support",
+      "port": "value"
+    },
+    "seed_mask": {
+      "block": "seeds",
+      "port": "image_a"
+    }
+  },
+  "outputs": {
+    "mask": {
+      "block": "growth",
+      "port": "image"
+    },
+    "steps": {
+      "block": "growth",
+      "port": "iterations"
+    }
+  },
+  "parameter_bindings": {
+    "weak_contrast": {
+      "block": "weak",
+      "parameter": "value"
+    },
+    "connectivity": {
+      "block": "growth",
+      "parameter": "connectivity"
+    },
+    "maximum_iterations": {
+      "block": "growth",
+      "parameter": "maximum_iterations"
+    }
+  },
+  "parameters": {
+    "weak_contrast": 14.0,
+    "connectivity": "8",
+    "maximum_iterations": 128
+  }
+}

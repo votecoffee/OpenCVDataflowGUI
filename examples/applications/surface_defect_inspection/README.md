@@ -47,6 +47,42 @@ The review routes the original color channels to the same inspection ToolBlock
 and routes the annotation to the comparison branch. Rebuild these paired inputs
 and the review project with `build_localization_review.py`.
 
+## Refine the footprints of detected defects
+
+Open [footprint_refinement.json](footprint_refinement.json) and choose **Run
+All**. Compare the **Original defect footprint** and **Grown defect footprint**
+blocks. The filmstrip shows the grown mask against the annotation. Its
+border still follows the original inspection verdict.
+
+The original accepted mask supplies the seeds. The ToolBlock admits pixels
+above a lower local-contrast threshold of 14 in the same inspected area.
+Morphological reconstruction retains only the candidate pixels connected to
+a seed. The original detection threshold is 16. Publisher annotations are
+used to score both masks.
+
+| Frame | Labeled pixels found, original → grown | Extra pixels, original → grown | IoU, original → grown |
+| --- | ---: | ---: | ---: |
+| Anomaly 000 | 0 → 0 | 0 → 0 | 0.000 → 0.000 |
+| Anomaly 001 | 599 → 652 | 69 → 112 | 0.682 → 0.708 |
+| Anomaly 002 | 434 → 504 | 1 → 1 | 0.532 → 0.618 |
+| Anomaly 003 | 278 → 346 | 159 → 210 | 0.449 → 0.516 |
+
+The weaker pixels improve coverage on all three detected defects and add
+extra pixels on two photographs. Anomaly 000 still passes the original
+inspection and has no seed to grow. This replay evaluates these four
+annotated captures at the saved thresholds.
+
+Import [seeded_footprint_refinement.toolblock.json](toolblocks/seeded_footprint_refinement.toolblock.json)
+to reuse the refinement. Wire the contrast image, inspectable area mask,
+and accepted binary seed mask from the same ticket and image grid. Adjust **Weak
+contrast**, **Connectivity**, and **Maximum iterations**. The output mask
+is available after convergence. Use it for area or contour review and keep
+a separate judgment if the original detection policy should continue to
+control part disposition.
+
+Run `build_footprint_review.py --report` to regenerate the review, reusable
+ToolBlock and [per-case measurements](footprint_evaluation.json).
+
 ## Use the ToolBlock
 
 1. Import [surface_defect_inspection.toolblock.json](toolblocks/surface_defect_inspection.toolblock.json)

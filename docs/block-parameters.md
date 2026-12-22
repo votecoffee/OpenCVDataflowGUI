@@ -6288,11 +6288,15 @@ Image processing / Morphology
 
 Inputs: `image` (image), `marker` (image).
 
+Input `image` — Monochrome constraint image. For binary dilation, the allowed growth area.
+
+Input `marker` — Initial plane on the same grid. For binary dilation, the confirmed seed mask.
+
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
 | `method` | `"dilation"` | `dilation`, `erosion` Dilation requires marker <= image; erosion requires marker >= image. |
 | `connectivity` | `"8"` | `4`, `8` |
-| `maximum_iterations` | `1024` | Maximum geodesic steps. The image is emitted only on convergence. |
+| `maximum_iterations` | `1024` | Value must be a whole number between 1 and 100000. Maximum geodesic steps. The image is emitted only on convergence. |
 
 ## Morphology (`cv.morphology`)
 

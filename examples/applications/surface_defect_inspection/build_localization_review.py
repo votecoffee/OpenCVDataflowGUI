@@ -38,7 +38,7 @@ def prepare_localization_pairs(manifest):
     return paths
 
 
-def build_review(registry, paths):
+def build_review(registry, paths, *, refinement=None):
     graph = Graph()
     graph.bind_project_dir(HERE)
     graph.example_note = ExampleNote(
@@ -46,6 +46,12 @@ def build_review(registry, paths):
         "Compare the frozen inspection mask with the publisher annotation on each ticket. "
         "Inspect missed and extra pixels separately from the inspection verdict.",
     )
+    if refinement is not None:
+        graph.example_note = ExampleNote(
+            "Refine the footprints of confirmed surface defects",
+            "Compare original and connected-growth masks on four labeled VisA photographs. "
+            "The original inspection still supplies the ticket verdict.",
+        )
     source = add(
         graph, registry, "input.file", "replay", "Replay four annotated VisA photos", (0, 80),
         source_mode="files", path_base="project", paths=paths, color_format="bgra",
@@ -59,7 +65,7 @@ def build_review(registry, paths):
         graph, registry, "cv.extract_channel", "truth", "Read the publisher annotation", (325, 280),
         channel="3",
     )
-    tool = graph.add(build_tool(registry))
+    tool = graph.add(build_tool(registry, expose_footprint_context=refinement is not None))
     tool.position = [655, -90]
     final = add(
         graph, registry, "inspect.final_judgment", "final", "Final surface judgment", (1005, -130),
@@ -100,11 +106,36 @@ def build_review(registry, paths):
         (photo, "image", compare, "image"),
         (tool, "defect_mask", compare, "sample"),
         (truth, "image", compare, "reference"),
-        (compare, "preview", review, "image"),
     ):
         graph.connect(src.id, output, dst.id, port)
+    filename = "localization_review.json"
+    if refinement is not None:
+        graph.add(refinement)
+        refinement.position = [1005, 435]
+        grown = add(
+            graph, registry, "inspect.mask_boundary", "grown",
+            "Compare grown defect footprints with annotation", (1350, 155),
+            tickets="require_match", check_boundary=False,
+        )
+        grown.exposed_inputs = list(compare.exposed_inputs)
+        grown.exposed_outputs = list(compare.exposed_outputs)
+        grown.preview_output = "preview"
+        review.position = [1695, 155]
+        compare.name = "Original defect footprint against annotation"
+        for src, output, dst, port in (
+            (tool, "contrast_map", refinement, "contrast_map"),
+            (tool, "inspection_mask", refinement, "inspection_mask"),
+            (tool, "defect_mask", refinement, "seed_mask"),
+            (photo, "image", grown, "image"),
+            (truth, "image", grown, "reference"),
+            (refinement, "mask", grown, "sample"),
+        ):
+            graph.connect(src.id, output, dst.id, port)
+        compare = grown
+        filename = "footprint_refinement.json"
+    graph.connect(compare.id, "preview", review.id, "image")
     try:
-        graph.save(HERE / "localization_review.json")
+        graph.save(HERE / filename)
     finally:
         graph.close()
 

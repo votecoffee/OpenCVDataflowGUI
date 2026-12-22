@@ -62,7 +62,7 @@ def add(graph, registry, kind, id_, name, position, **parameters):
     return block
 
 
-def build_tool(registry):
+def build_tool(registry, *, expose_footprint_context=False):
     graph = Graph()
     route = add(graph, registry, "flow.split", "route", "Share ticketed color image", (0, 170))
     route.exposed_outputs = ["branch_1", "branch_2"]
@@ -175,15 +175,21 @@ def build_tool(registry):
         (defects, "result_graphics", review, "graphics_1"),
     ):
         graph.connect(source.id, output, target.id, input_)
+    outputs = {
+        "report": Binding(defects.id, "data"),
+        "defect_mask": Binding(defects.id, "mask"),
+        "surface_count": Binding(coverage.id, "count"),
+        "overlay": Binding(review.id, "image"),
+    }
+    if expose_footprint_context:
+        outputs.update(
+            contrast_map=Binding(contrast.id, "image"),
+            inspection_mask=Binding(coverage.id, "mask"),
+        )
     tool = ToolBlock(
         graph,
         {"image": Binding(route.id, "value")},
-        {
-            "report": Binding(defects.id, "data"),
-            "defect_mask": Binding(defects.id, "mask"),
-            "surface_count": Binding(coverage.id, "count"),
-            "overlay": Binding(review.id, "image"),
-        },
+        outputs,
         parameter_bindings={
             "surface_threshold": ParameterBinding(foreground.id, "value"),
             "surface_min_area": ParameterBinding(coverage.id, "min_area"),

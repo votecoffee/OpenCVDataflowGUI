@@ -96,6 +96,9 @@ determines whether a complete volume is available.
 The [VisA wax-defect localization review](../examples/applications/surface_defect_inspection/README.md#review-localization-on-the-four-annotated-photos)
 compares measured defect regions with publisher pixel annotations while
 preserving the inspection's original ticket verdicts.
+The [seeded footprint review](../examples/applications/surface_defect_inspection/README.md#refine-the-footprints-of-detected-defects) expands confirmed defects into weaker connected
+pixels. It measures added overlap and extra pixels independently of the
+original disposition and retains the known unseeded miss.
 The [photographed Data Matrix replay](../examples/applications/datamatrix_reading/README.md)
 compares two full-frame sizes with overlapping tile recovery on four annotated
 sheets. The second pass preserves the original reads and adds 11 matches.

@@ -35,7 +35,7 @@ its source/license and any setup requirements.
 | Weld-bead inspection | [Real weld photographs](<../Simple Plugins/path_width/weld_bead/README.md>), using the optional SimplePathWidth integration. Pixel widths have no calibrated physical-width truth. |
 | PCB pose and mounting-hole inspection | [Follow a mounting hole across VisA photographs](pose_inspection/README.md), or review [board localization alone](<../Simple Plugins/pattern_matching/visa_pcb2/README.md>). |
 | Clear/occupied tote | [Real ARMBench reference inspection](<../Simple Plugins/reference_inspect/armbench_tote/README.md>), with fixed-view assumptions, and [a support-mask hold](<../Simple Plugins/reference_inspect/tote_visibility/README.md>) on the same clear image. |
-| Dark surface defect inspection | [VisA wax-surface photographs](surface_defect_inspection/README.md), with one documented low-contrast miss. |
+| Dark surface defect inspection | [VisA wax-surface photographs](surface_defect_inspection/README.md), with [seeded footprint refinement](surface_defect_inspection/README.md#refine-the-footprints-of-detected-defects) and one documented low-contrast miss. |
 | Photographic defect comparison | [VisA reference-inspection hard cases](<../Simple Plugins/reference_inspect/visa_pcb2/README.md>), retaining known false alarms and misses. |
 
 The [full applications index](../README.md#applications) also retains controlled
