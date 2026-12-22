@@ -12,3 +12,8 @@ The generator rescales and rotates the crop and places it over a drawn belt, wit
 independent positions, angles and a synthetic blue obstacle. The included
 reference and all six replay images share the source's
 [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
+
+The footprint-occlusion controls retain the base `01_downstream.png`
+positions and angles. A 14×12-pixel blue patch is added at image coordinate
+(344, 288). The both-covered control adds the same patch at (119, 132).
+The files retain the data's CC BY 4.0 license.

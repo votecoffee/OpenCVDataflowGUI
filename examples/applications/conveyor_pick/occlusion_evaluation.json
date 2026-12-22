@@ -1,0 +1,277 @@
+{
+  "ring_only": [
+    {
+      "case": "01_downstream",
+      "picked_origin": [
+        363.0,
+        286.0
+      ],
+      "candidates": [
+        {
+          "origin": [
+            138.0,
+            130.0
+          ],
+          "score": 0.998712,
+          "occupied_pixels": 0,
+          "footprint_pixels": null,
+          "occluded_pixels": null,
+          "occluded_fraction": null,
+          "reasons": []
+        },
+        {
+          "origin": [
+            363.0,
+            286.0
+          ],
+          "score": 0.935816,
+          "occupied_pixels": 0,
+          "footprint_pixels": null,
+          "occluded_pixels": null,
+          "occluded_fraction": null,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "case": "07_downstream_occluded",
+      "picked_origin": [
+        363.0,
+        286.0
+      ],
+      "candidates": [
+        {
+          "origin": [
+            138.0,
+            130.0
+          ],
+          "score": 0.998712,
+          "occupied_pixels": 0,
+          "footprint_pixels": null,
+          "occluded_pixels": null,
+          "occluded_fraction": null,
+          "reasons": []
+        },
+        {
+          "origin": [
+            363.0,
+            286.0
+          ],
+          "score": 0.935816,
+          "occupied_pixels": 0,
+          "footprint_pixels": null,
+          "occluded_pixels": null,
+          "occluded_fraction": null,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "case": "08_both_occluded",
+      "picked_origin": [
+        363.0,
+        286.0
+      ],
+      "candidates": [
+        {
+          "origin": [
+            138.0,
+            130.0
+          ],
+          "score": 0.998712,
+          "occupied_pixels": 0,
+          "footprint_pixels": null,
+          "occluded_pixels": null,
+          "occluded_fraction": null,
+          "reasons": []
+        },
+        {
+          "origin": [
+            363.0,
+            286.0
+          ],
+          "score": 0.935816,
+          "occupied_pixels": 0,
+          "footprint_pixels": null,
+          "occluded_pixels": null,
+          "occluded_fraction": null,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "case": "02_obstacle",
+      "picked_origin": [
+        138.0,
+        130.0
+      ],
+      "candidates": [
+        {
+          "origin": [
+            138.0,
+            130.0
+          ],
+          "score": 0.998712,
+          "occupied_pixels": 0,
+          "footprint_pixels": null,
+          "occluded_pixels": null,
+          "occluded_fraction": null,
+          "reasons": []
+        },
+        {
+          "origin": [
+            363.0,
+            286.0
+          ],
+          "score": 0.935816,
+          "occupied_pixels": 104,
+          "footprint_pixels": null,
+          "occluded_pixels": null,
+          "occluded_fraction": null,
+          "reasons": [
+            "occupancy_in_clearance"
+          ]
+        }
+      ]
+    }
+  ],
+  "occlusion_check": [
+    {
+      "case": "01_downstream",
+      "picked_origin": [
+        363.0,
+        286.0
+      ],
+      "candidates": [
+        {
+          "origin": [
+            138.0,
+            130.0
+          ],
+          "score": 0.998712,
+          "occupied_pixels": 0,
+          "footprint_pixels": 5325,
+          "occluded_pixels": 0,
+          "occluded_fraction": 0.0,
+          "reasons": []
+        },
+        {
+          "origin": [
+            363.0,
+            286.0
+          ],
+          "score": 0.935816,
+          "occupied_pixels": 0,
+          "footprint_pixels": 5324,
+          "occluded_pixels": 0,
+          "occluded_fraction": 0.0,
+          "reasons": []
+        }
+      ]
+    },
+    {
+      "case": "07_downstream_occluded",
+      "picked_origin": [
+        138.0,
+        130.0
+      ],
+      "candidates": [
+        {
+          "origin": [
+            138.0,
+            130.0
+          ],
+          "score": 0.998712,
+          "occupied_pixels": 0,
+          "footprint_pixels": 5325,
+          "occluded_pixels": 0,
+          "occluded_fraction": 0.0,
+          "reasons": []
+        },
+        {
+          "origin": [
+            363.0,
+            286.0
+          ],
+          "score": 0.935816,
+          "occupied_pixels": 0,
+          "footprint_pixels": 5324,
+          "occluded_pixels": 168,
+          "occluded_fraction": 0.03155522163786627,
+          "reasons": [
+            "footprint_occluded"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "08_both_occluded",
+      "picked_origin": null,
+      "candidates": [
+        {
+          "origin": [
+            138.0,
+            130.0
+          ],
+          "score": 0.998712,
+          "occupied_pixels": 0,
+          "footprint_pixels": 5325,
+          "occluded_pixels": 168,
+          "occluded_fraction": 0.031549295774647886,
+          "reasons": [
+            "footprint_occluded"
+          ]
+        },
+        {
+          "origin": [
+            363.0,
+            286.0
+          ],
+          "score": 0.935816,
+          "occupied_pixels": 0,
+          "footprint_pixels": 5324,
+          "occluded_pixels": 168,
+          "occluded_fraction": 0.03155522163786627,
+          "reasons": [
+            "footprint_occluded"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "02_obstacle",
+      "picked_origin": [
+        138.0,
+        130.0
+      ],
+      "candidates": [
+        {
+          "origin": [
+            138.0,
+            130.0
+          ],
+          "score": 0.998712,
+          "occupied_pixels": 0,
+          "footprint_pixels": 5325,
+          "occluded_pixels": 0,
+          "occluded_fraction": 0.0,
+          "reasons": []
+        },
+        {
+          "origin": [
+            363.0,
+            286.0
+          ],
+          "score": 0.935816,
+          "occupied_pixels": 104,
+          "footprint_pixels": 5324,
+          "occluded_pixels": 0,
+          "occluded_fraction": 0.0,
+          "reasons": [
+            "occupancy_in_clearance"
+          ]
+        }
+      ]
+    }
+  ]
+}

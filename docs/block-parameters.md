@@ -13103,7 +13103,7 @@ Input `image` — Optional review image from the same grid and ticket as the que
 
 Inspection / Pick selection
 
-Inputs: `image` (image), `matches` (data), `occupancy` (image, optional), `region` (data, optional).
+Inputs: `image` (image), `matches` (data), `occupancy` (image, optional), `region` (data, optional), `occlusion` (image, optional).
 
 Input `image` — Source grid for all positions, masks and regions.
 
@@ -13112,6 +13112,8 @@ Input `matches` — Pattern or template matches with an image pose and score per
 Input `occupancy` — Aligned uint8 mask of obstacles. Nonzero pixels occupy the clearance ring.
 
 Input `region` — Optional pick region. The pose origin must be inside it.
+
+Input `occlusion` — Same-ticket mask of obstructions over the part itself.
 
 | Parameter | Default | Enum choices / help |
 | --- | --- | --- |
@@ -13125,6 +13127,8 @@ Input `region` — Optional pick region. The pose origin must be inside it.
 | `downstream_direction` | `[0.0, 1.0]` | Image-space vector [dx, dy], with positive Y down. |
 | `maximum_occupied_pixels` | `0` | Value must be a whole number between 0 and 2.14748e+09. Maximum nonzero occupancy pixels outside the part footprint. |
 | `require_occupancy` | `false` | Require an obstacle mask in addition to match footprints. |
+| `require_occlusion_mask` | `false` | Require a current occlusion mask before selecting a part. |
+| `maximum_occluded_fraction` | `0.0` | Value must be a finite number between 0 and 1. Inclusive masked fraction allowed inside the part footprint. |
 | `draw_overlay` | `true` |  |
 
 ## Selective Search proposals (`inspect.selective_search`)

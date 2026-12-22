@@ -70,7 +70,7 @@ def add(graph, registry, type_id, block_id, name, position, **parameters):
     return block
 
 
-def pick_toolblock(registry, reference):
+def pick_toolblock(registry, reference, *, with_occlusion=False):
     graph = Graph()
     route = add(graph, registry, "flow.split", "route", "Share ticketed image", (0, 130))
     route.exposed_outputs = ["branch_1", "branch_2"]
@@ -108,13 +108,19 @@ def pick_toolblock(registry, reference):
     graph.connect(route.id, "branch_1", matcher.id, "image")
     graph.connect(route.id, "branch_2", select.id, "image")
     graph.connect(matcher.id, "matches", select.id, "matches")
+    inputs = {
+        "image": Binding(route.id, "value"),
+        "occupancy": Binding(select.id, "occupancy"),
+        "region": Binding(select.id, "region"),
+    }
+    hidden_parameters = {"draw_overlay"}
+    if with_occlusion:
+        inputs["occlusion"] = Binding(select.id, "occlusion")
+    else:
+        hidden_parameters.update(("require_occlusion_mask", "maximum_occluded_fraction"))
     tool = ToolBlock(
         graph,
-        {
-            "image": Binding(route.id, "value"),
-            "occupancy": Binding(select.id, "occupancy"),
-            "region": Binding(select.id, "region"),
-        },
+        inputs,
         {
             name: Binding(select.id, name)
             for name in ("pose", "selected", "candidates", "count", "overlay")
@@ -122,7 +128,7 @@ def pick_toolblock(registry, reference):
         parameter_bindings={
             name: ParameterBinding(select.id, name)
             for name in select.defaults
-            if name != "draw_overlay"
+            if name not in hidden_parameters
         },
         block_id="conveyor_pick",
     )
@@ -133,6 +139,8 @@ def pick_toolblock(registry, reference):
     tool.position = [620, 30]
     tool.preview_output = "overlay"
     tool.exposed_inputs = ["image", "occupancy"]
+    if with_occlusion:
+        tool.exposed_inputs.append("occlusion")
     return tool
 
 

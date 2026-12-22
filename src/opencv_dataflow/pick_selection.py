@@ -6,23 +6,32 @@ import numpy as np
 from .core import Block, Port, Result
 from .features import overlay_image
 from .graphics_layers import GraphicDrawing, draw_object, graphic_object
-from .parameter_validation import NumericRange
-from .payloads import NO_VALUE
+from .parameter_validation import NumericRange, ValidationError
+from .payloads import NO_VALUE, ValuePacket, require_same_frame
 from .poses import pose_for_image, projected_rectangle
 from .processing import finite, integer
 from .selection import contains, selection_mask
+from .tickets import ticket_key
+
+
+def draw_local_polygon(mask, polygon, origin, value):
+    vertices = np.rint((polygon - origin) * 256).astype(np.int32)
+    cv2.fillConvexPoly(mask, vertices, value, shift=8)
+
+
+def polygon_window(polygon):
+    origin = np.floor(polygon.min(axis=0)).astype(int)
+    x, y = origin
+    right, bottom = np.ceil(polygon.max(axis=0)).astype(int) + 1
+    support = np.zeros((bottom - y, right - x), np.uint8)
+    draw_local_polygon(support, polygon, origin, 255)
+    return support, (slice(y, bottom), slice(x, right)), origin
 
 
 def ring_occupancy(mask, outer, footprint):
-    lower = np.floor(outer.min(axis=0)).astype(int)
-    upper = np.ceil(outer.max(axis=0)).astype(int) + 1
-    x, y = lower
-    right, bottom = upper
-    ring = np.zeros((bottom - y, right - x), np.uint8)
-    for polygon, value in ((outer, 255), (footprint, 0)):
-        vertices = np.rint((polygon - lower) * 256).astype(np.int32)
-        cv2.fillConvexPoly(ring, vertices, value, shift=8)
-    return int(np.count_nonzero(ring & mask[y:bottom, x:right]))
+    ring, bounds, origin = polygon_window(outer)
+    draw_local_polygon(ring, footprint, origin, 0)
+    return int(np.count_nonzero(ring & mask[bounds]))
 
 
 class SelectPickCandidate(Block):
@@ -33,6 +42,7 @@ class SelectPickCandidate(Block):
         Port("matches", "data"),
         Port("occupancy", required=False, visual_type="mask"),
         Port("region", "data", required=False),
+        Port("occlusion", required=False, visual_type="mask", required_when_connected=True),
     )
     outputs = (
         Port("pose", "data", required=False),
@@ -52,6 +62,8 @@ class SelectPickCandidate(Block):
         "downstream_direction": [0.0, 1.0],
         "maximum_occupied_pixels": 0,
         "require_occupancy": False,
+        "require_occlusion_mask": False,
+        "maximum_occluded_fraction": 0.0,
         "draw_overlay": True,
     }
     parameter_choices = {"angle_period": ("360", "180", "90"), "ranking": ("downstream", "score")}
@@ -60,17 +72,19 @@ class SelectPickCandidate(Block):
         "min_score": NumericRange(0, 1),
         "angle_tolerance": NumericRange(0, 180),
         "maximum_occupied_pixels": NumericRange(0, 2**31 - 1, whole=True),
+        "maximum_occluded_fraction": NumericRange(0, 1),
     }
     input_help = {
         "image": "Source grid for all positions, masks and regions.",
         "matches": "Pattern or template matches with an image pose and score per candidate.",
         "occupancy": "Aligned uint8 mask of obstacles. Nonzero pixels occupy the clearance ring.",
         "region": "Optional pick region. The pose origin must be inside it.",
+        "occlusion": "Same-ticket mask of obstructions over the part itself.",
     }
     output_help = {
         "pose": "The selected image pose. A failed inspection emits no pose.",
         "selected": "Selected candidate, including score, angle error and pose.",
-        "candidates": "All evaluated candidates with rejection reasons and blocker indices.",
+        "candidates": "Candidate rejections, blockers and footprint occlusion when measured.",
         "count": "Number of eligible candidates before ranking.",
         "overlay": "Source image with the clearance boxes and the selected pick marked.",
     }
@@ -82,7 +96,34 @@ class SelectPickCandidate(Block):
         "downstream_direction": "Image-space vector [dx, dy], with positive Y down.",
         "maximum_occupied_pixels": "Maximum nonzero occupancy pixels outside the part footprint.",
         "require_occupancy": "Require an obstacle mask in addition to match footprints.",
+        "require_occlusion_mask": "Require a current occlusion mask before selecting a part.",
+        "maximum_occluded_fraction": "Inclusive masked fraction allowed inside the part footprint.",
     }
+
+    def validate_parameters(self, parameters=None):
+        super().validate_parameters(parameters)
+        p = self.parameters if parameters is None else parameters
+        if type(p["require_occlusion_mask"]) is not bool:
+            raise ValidationError("Use a checkbox value for this setting", "require_occlusion_mask")
+
+    def occlusion_mask(self, inputs):
+        if "occlusion" not in inputs:
+            if self.parameters["require_occlusion_mask"]:
+                raise ValidationError("Pick selection requires an occlusion mask", "occlusion")
+            return None
+        image, mask = inputs["image"], inputs["occlusion"]
+        first, second = (self.input_payloads[key] for key in ("image", "occlusion"))
+        require_same_frame(
+            (ValuePacket(image, first), ValuePacket(mask, second)),
+            message="Occlusion mask must use the pick image frame",
+        )
+        image_ticket, mask_ticket = first.get("ticket"), second.get("ticket")
+        if (
+            image_ticket is not None and mask_ticket is not None
+            and ticket_key(image_ticket) != ticket_key(mask_ticket)
+        ):
+            raise ValidationError("Occlusion mask needs the current pick ticket", "occlusion")
+        return selection_mask({"image": image, "mask": mask}, image, match_mask_frame=False)
 
     def process(self, inputs):
         image, matches = inputs["image"], inputs["matches"]
@@ -124,6 +165,7 @@ class SelectPickCandidate(Block):
         if p["require_occupancy"] and occupancy is None:
             raise ValueError("Pick selection requires an occupancy mask")
         region = selection_mask({"image": image, "region": inputs.get("region")}, image)
+        occlusion = self.occlusion_mask(inputs)
         candidates, footprints, clearances = [], [], []
         for index, match in enumerate(matches):
             pose = pose_for_image(match.get("pose"), image)
@@ -176,6 +218,20 @@ class SelectPickCandidate(Block):
             )
             if occupied is not None and occupied > maximum_occupied:
                 reasons.append("occupancy_in_clearance")
+            if occlusion is not None:
+                area, hidden, fraction = None, None, None
+                if in_frame:
+                    body, bounds, _ = polygon_window(footprints[index])
+                    area = int(np.count_nonzero(body))
+                    hidden = int(np.count_nonzero(body & occlusion[bounds]))
+                    fraction = hidden / area if area else None
+                    if fraction is None:
+                        reasons.append("occlusion_unresolved")
+                    elif fraction > p["maximum_occluded_fraction"]:
+                        reasons.append("footprint_occluded")
+                candidate.update(
+                    footprint_pixels=area, occluded_pixels=hidden, occluded_fraction=fraction,
+                )
             candidate.update(reasons=reasons, blocking_indices=blockers, occupied_pixels=occupied)
             if not reasons:
                 eligible.append(candidate)
@@ -203,6 +259,17 @@ class SelectPickCandidate(Block):
                 for candidate in candidates
                 if candidate is not selected
             ]
+            for candidate in candidates:
+                if "footprint_occluded" not in candidate["reasons"]:
+                    continue
+                color = (60, 80, 240)
+                footprint = graphic_object("polyline", candidate["footprint"], color, closed=True)
+                objects.append(footprint)
+                x, y = candidate["pose"]["origin"]
+                fraction = candidate["occluded_fraction"]
+                objects.append(graphic_object(
+                    "text", [(x + 8, y + 18)], color, text=f"{fraction:.1%} occluded",
+                ))
             if found:
                 origin = selected["pose"]["origin"]
                 objects.extend(
@@ -221,6 +288,9 @@ class SelectPickCandidate(Block):
                 draw_object(overlay, obj, identity)
             if self.generate_graphics and objects:
                 drawings["pick clearance"] = GraphicDrawing(tuple(objects))
+        failures = [] if found else ["no_pick_candidate"]
+        if not found and any("footprint_occluded" in item["reasons"] for item in candidates):
+            failures.append("footprint_occluded")
         return Result(
             {
                 "pose": selected["pose"] if found else NO_VALUE,
@@ -234,5 +304,5 @@ class SelectPickCandidate(Block):
             passed=found,
             score=selected["score"] if found else 0.0,
             message=f"{len(eligible)} of {len(candidates)} candidates eligible",
-            fail_reasons=[] if found else ["no_pick_candidate"],
+            fail_reasons=failures,
         )

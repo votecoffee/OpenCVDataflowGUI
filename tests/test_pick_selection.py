@@ -5,10 +5,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from opencv_dataflow.assistant_api import ProjectSession, validate_graph
 from opencv_dataflow.blocks import builtin_registry
 from opencv_dataflow.core import Graph
-from opencv_dataflow.payloads import NO_VALUE
+from opencv_dataflow.payloads import NO_VALUE, ValuePacket, frame
 from opencv_dataflow.poses import local_offset, make_pose
+from opencv_dataflow.tickets import TicketClock
 
 
 def match(x, y, *, score=0.95, angle=0):
@@ -121,3 +123,90 @@ def test_pick_selection_emits_review_objects_without_changing_the_source():
     result = pick.execute(inputs)
     assert result.outputs["overlay"] is NO_VALUE
     assert result.outputs["pose"]["origin"] == [70, 60]
+
+
+def test_pick_checks_mask_inside_the_footprint_independently_of_the_ring():
+    image = np.zeros((96, 128), np.uint8)
+    mask = np.zeros_like(image)
+    mask[68, 89] = 255
+    block = builtin_registry().create("inspect.select_pick", parameters={
+        "footprint": [-5, -5, 10, 10], "clearance": 4, "require_occlusion_mask": True,
+    })
+    inputs = {
+        "image": image, "matches": [match(25, 35), match(89, 68)],
+        "occupancy": mask, "occlusion": mask,
+    }
+    result = block.execute(inputs)
+    assert result is not None, block.error
+    assert result.outputs["pose"]["origin"] == [25, 35]
+    row = result.outputs["candidates"][1]
+    assert row["occupied_pixels"] == 0
+    assert row["occluded_pixels"] == 1 and row["footprint_pixels"] == 121
+    assert row["reasons"] == ["footprint_occluded"]
+    assert any(
+        "occluded" in obj.text for obj in result.drawings["pick clearance"].objects
+    )
+
+    block.parameters["maximum_occluded_fraction"] = 1 / row["footprint_pixels"]
+    accepted = block.execute(inputs)
+    assert accepted.outputs["pose"]["origin"] == [89, 68]
+
+
+def test_pick_occlusion_rejects_stale_masks_and_missing_required_evidence():
+    image = np.zeros((96, 128), np.uint8)
+    clock = TicketClock()
+    ticket = clock.issue("pick")
+    spatial = frame([128, 96], "pick")
+    source = ValuePacket(image, {"spatial": spatial, "ticket": ticket})
+    block = builtin_registry().create(
+        "inspect.select_pick", parameters={"require_occlusion_mask": True},
+    )
+    inputs = {"image": source, "matches": [match(65, 48)]}
+    assert block.execute(inputs) is None
+    assert "requires an occlusion mask" in block.error
+    for payload, expected in (
+        ({"spatial": spatial, "ticket": clock.issue("pick")}, "current pick ticket"),
+        ({"spatial": frame([128, 96], "other"), "ticket": ticket}, "pick image frame"),
+    ):
+        blocked = block.execute({**inputs, "occlusion": ValuePacket(image, payload)})
+        assert blocked is None and expected in block.error
+
+
+@pytest.mark.local_examples
+def test_conveyor_occlusion_replay_keeps_precise_rejections_after_save_as(tmp_path):
+    root = Path(__file__).resolve().parents[1] / "examples/applications/conveyor_pick"
+    saved = tmp_path / "conveyor occlusion.json"
+    with ProjectSession.open(root / "occlusion_review.json") as session:
+        session.save(saved)
+    with ProjectSession.open(saved) as session:
+        graph = session.graph
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        expected = ([363, 286], [138, 130], None, [138, 130])
+        for i, origin in enumerate(expected):
+            graph.run()
+            block = graph.blocks["conveyor_pick"]
+            result = block.last_result
+            assert result is not None, block.error
+            assert len(result.outputs["candidates"]) == 2
+            pose = result.outputs["pose"]
+            found = None if pose is NO_VALUE else pose["origin"]
+            assert found == origin
+            downstream = max(
+                result.outputs["candidates"], key=lambda item: item["downstream_position"],
+            )
+            if i in (1, 2):
+                assert downstream["occluded_pixels"] == 168
+                assert downstream["occupied_pixels"] == 0
+                assert downstream["reasons"] == ["footprint_occluded"]
+            if i == 3:
+                assert downstream["reasons"] == ["occupancy_in_clearance"]
+                assert downstream["occluded_pixels"] == 0
+            final = graph.blocks["judge"].last_result
+            assert final.passed is (origin is not None)
+            if origin is None:
+                assert "footprint_occluded" in {reason["code"] for reason in final.fail_reasons}
+            assert graph.blocks["review"].last_result is not None
+        assert [row["state"] for row in graph.filmstrip.snapshot()] == [
+            "pass", "pass", "fail", "pass",
+        ]

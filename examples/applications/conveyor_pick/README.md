@@ -60,3 +60,36 @@ and clearance qualification for the actual gripper and scene.
 Run `build_example.py` in the app environment to regenerate the assets and
 project from the adjacent [tray orientation source](../tray_orientation/SOURCES.md).
 The published replay and exported ToolBlock carry their own runtime assets.
+
+## Reject an obstruction over a matched part
+
+Open [occlusion_review.json](occlusion_review.json) and choose **Run All**.
+The selector can use a same-ticket **Occlusion** mask to count marked
+pixels inside the part's projected footprint. **Occupancy** checks the
+surrounding clearance ring. In this controlled replay the same blue
+obstruction mask supplies both checks.
+
+| Capture | Outcome |
+| --- | --- |
+| `01_downstream.png` | Select the downstream housing at (363, 286). |
+| `07_downstream_occluded.png` | Select the upstream housing. The downstream match still scores 0.936 and its ring has zero obstacle pixels, but 168 marked footprint pixels exceed the 2% limit. |
+| `08_both_occluded.png` | No pick. Both parts are detected and both exceed the footprint limit. |
+| `02_obstacle.png` | Select the upstream housing. The downstream part has zero masked footprint pixels and 104 occupied ring pixels. |
+
+Set **Maximum occluded fraction** to the fraction of the footprint you can
+accept. The selector includes pixels inside the projected rectangle in the
+denominator. The report exposes `occluded_pixels`, `footprint_pixels` and
+`occluded_fraction` for each candidate when measured. Rejected footprints
+have a red outline and their measured fraction on the filmstrip. The no-pick
+case includes `footprint_occluded` in its ticket reasons.
+
+**Require occlusion mask** makes the selector require this evidence. Supply
+a same-grid uint8 mask whose nonzero pixels indicate obstructions over the
+part. A supplied all-zero mask means the producer observed no obstruction.
+Qualify that producer with representative views, poses and obstructions.
+These results measure coverage of an image-plane rectangle on a controlled
+composite. [Source and license](SOURCES.md).
+
+Run **Results → Validation image sets → Conveyor occlusion controls** to
+check all four saved outcomes. Use `build_occlusion_review.py --report` to
+rebuild the project and [ring-only and occlusion results](occlusion_evaluation.json).
