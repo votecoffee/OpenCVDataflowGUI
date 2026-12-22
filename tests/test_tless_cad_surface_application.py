@@ -152,3 +152,56 @@ def test_tless_depth_return_coverage_before_surface_comparison(tmp_path, name, v
         assert filmstrip_row["thumbnail"]
     finally:
         graph.close()
+
+
+@pytest.mark.local_examples
+def test_tless_work_range_reports_positive_outliers_and_filters_cad_scan_after_save_as(tmp_path):
+    case = tmp_path / "relocated"
+    shutil.copytree(CASE, case)
+    saved = tmp_path / "work range.json"
+    registry = builtin_registry()
+    original_graph = Graph.load(case / "depth_work_range.json", registry)
+    try:
+        original_graph.save(saved)
+    finally:
+        original_graph.close()
+    graph = Graph.load(saved, registry)
+    try:
+        assert validate_graph(graph)["valid"]
+        graph.filmstrip_enabled = True
+        for name, points, excluded in (
+            ("000220.png", 1139, 0),
+            ("work_range_wrong_returns.png", 1104, 600),
+        ):
+            graph.run()
+            coverage = graph.blocks["coverage"].last_result
+            report = coverage.outputs["report"]
+            distance = report["work_range"]
+            assert report["selected_pixels"] == 18238
+            assert report["missing_pixels"] == 4 and distance["available_pixels"] == 18234
+            assert report["valid_pixels"] == 18234 - excluded
+            assert report["coverage"] >= 0.95
+            assert distance["too_near_pixels"] == distance["too_far_pixels"] == excluded // 2
+            assert distance["largest_out_of_range_component_pixels"] == excluded
+            assert np.count_nonzero(coverage.outputs["out_of_range_mask"]) == excluded
+            assert np.count_nonzero(coverage.outputs["missing_mask"]) == 4
+            cloud = graph.blocks["backproject"].last_result.outputs["cloud"]
+            assert len(cloud.points) == points
+            x, y = cloud.pixels.astype(int).T
+            assert np.all(coverage.outputs["valid_mask"][y, x])
+            assert not np.any(coverage.outputs["out_of_range_mask"][y, x])
+            assert graph.blocks["compare"].last_result.passed
+            final = graph.blocks["judgment"].last_result
+            assert final.payloads["judgment"]["ticket"]["value"] == name
+            assert final.final_judgment is (excluded == 0)
+            assert {reason["code"] for reason in final.fail_reasons} == (
+                {"depth_return_contiguous_out_of_range"} if excluded else set()
+            )
+            overlay = graph.blocks["gap_overlay"].last_result
+            assert overlay.message.startswith(f"Overlaid {2 if excluded else 1} layers")
+            assert "skipped 0" in overlay.message
+        assert [(row["filename"], row["state"]) for row in graph.filmstrip.snapshot()] == [
+            ("000220.png", "pass"), ("work_range_wrong_returns.png", "fail"),
+        ]
+    finally:
+        graph.close()

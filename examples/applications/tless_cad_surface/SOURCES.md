@@ -36,3 +36,9 @@ source and derivative hashes and edited rectangle bounds.
 ```powershell
 python examples/applications/tless_cad_surface/build_depth_coverage.py
 ```
+
+The working-distance control retains all positive returns while changing
+600 of their values on frame 220. Two adjacent 15 × 20 patches use raw codes
+6800 and 10500. The source RGB, mask, camera and pose are unchanged.
+[Working-distance provenance](depth_work_range_provenance.json) pins the
+source and derivative and records both edits.

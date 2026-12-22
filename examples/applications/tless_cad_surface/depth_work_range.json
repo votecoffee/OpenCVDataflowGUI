@@ -1,0 +1,584 @@
+{
+  "schema_version": 1,
+  "schema_revision": 1,
+  "example_note": {
+    "subject": "Screen real depth returns against the expected camera working distance",
+    "purpose": "Both frames have the same number of positive returns. The edited frame has 600 out-of-range samples in one patch. CAD still passes on the usable surface."
+  },
+  "validation_sets": [
+    {
+      "id": "tless_work_range",
+      "name": "T-LESS working-distance controls",
+      "source": "depth",
+      "judgment": "judgment",
+      "state_mode": "isolated",
+      "allow_outputs": false,
+      "cases": [
+        {
+          "id": "000220",
+          "path": "assets/depth/000220.png",
+          "image_sha256": "f8d331b5e236219d942f6fa3e5f03b8fdb081f5616e5a9a910bb213c01919ae6",
+          "expectation": "must_pass"
+        },
+        {
+          "id": "work_range_wrong_returns",
+          "path": "assets/depth/work_range_wrong_returns.png",
+          "image_sha256": "15e66215f802e6c23d76cb13abd2a40b98fde31072f436c5e39e111da45c2715",
+          "expectation": "must_fail",
+          "preferred_fail_reason": "depth_return_contiguous_out_of_range"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "depth",
+      "type": "input.file",
+      "name": "Replay raw PrimeSense depth",
+      "parameters": {
+        "path": "",
+        "source_mode": "files",
+        "paths": [
+          "assets/depth/000220.png",
+          "assets/depth/work_range_wrong_returns.png"
+        ],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint16",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        180
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "scope",
+      "type": "layout.comment",
+      "name": "T-LESS depth working distance",
+      "description": "T-LESS PrimeSense, Hoda\u0148 et al., CC BY 4.0. The second frame changes only one depth patch to finite returns at 0.68 and 1.05 m. See SOURCES.md.",
+      "parameters": {},
+      "position": [
+        0,
+        -250
+      ],
+      "node_size": "large",
+      "exposed_inputs": [],
+      "exposed_outputs": [],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "color",
+      "type": "input.file",
+      "name": "Measured RGB photograph",
+      "parameters": {
+        "path": "assets/rgb/000220.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "bgr",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image",
+        "ticket"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "mask",
+      "type": "input.file",
+      "name": "Publisher visible-instance mask",
+      "parameters": {
+        "path": "assets/mask_visib/000220_000002.png",
+        "source_mode": "single",
+        "paths": [],
+        "directory": "",
+        "recursive": false,
+        "repeat": "stop",
+        "cycles_per_frame": 1,
+        "filename_ticket": true,
+        "timestamp_manifest": "",
+        "metadata_mode": "off",
+        "color_format": "gray",
+        "pixel_depth": "uint8",
+        "path_base": "project"
+      },
+      "position": [
+        0,
+        355
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "intrinsics",
+      "type": "3d.camera",
+      "name": "Publisher camera intrinsics",
+      "parameters": {
+        "fx": 1075.65091572,
+        "fy": 1073.90347929,
+        "cx": 374.06888344,
+        "cy": 294.72159802,
+        "width": 720,
+        "height": 540,
+        "distortion": [],
+        "lens": "pinhole",
+        "xi": 1.0,
+        "units": "mm",
+        "frame": "primesense_camera"
+      },
+      "position": [
+        355,
+        520
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "camera"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "backproject",
+      "type": "3d.depth_cloud",
+      "name": "Backproject only in-range returns",
+      "parameters": {
+        "input_units": "m",
+        "units_per_sample": 0.0001,
+        "output_units": "mm",
+        "sample_step": 4,
+        "max_points": 200000
+      },
+      "position": [
+        725,
+        225
+      ],
+      "exposed_inputs": [
+        "depth",
+        "camera",
+        "image",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "object_pose",
+      "type": "3d.pose",
+      "name": "Object to camera pose",
+      "parameters": {
+        "rvec": [
+          -1.1381510255926621,
+          1.005229192396802,
+          -2.398653643797272
+        ],
+        "translation": [
+          56.93610385,
+          -48.58359725,
+          787.88970016
+        ],
+        "source_frame": "tless_object_29",
+        "target_frame": "primesense_camera",
+        "units": "mm"
+      },
+      "position": [
+        0,
+        745
+      ],
+      "exposed_inputs": [],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "inverse",
+      "type": "3d.compose",
+      "name": "Invert into camera-to-object",
+      "parameters": {
+        "operation": "inverse"
+      },
+      "position": [
+        355,
+        745
+      ],
+      "exposed_inputs": [
+        "first"
+      ],
+      "exposed_outputs": [
+        "transform"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "align",
+      "type": "3d.cloud_transform",
+      "name": "Scan in part coordinates",
+      "parameters": {},
+      "position": [
+        1065,
+        225
+      ],
+      "exposed_inputs": [
+        "cloud",
+        "transform"
+      ],
+      "exposed_outputs": [
+        "cloud"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "cad",
+      "type": "input.mesh",
+      "name": "Original object 29 CAD triangles",
+      "parameters": {
+        "path": "assets/obj_000029.ply",
+        "units": "mm",
+        "frame": "tless_object_29",
+        "max_vertices": 250000,
+        "max_faces": 250000
+      },
+      "position": [
+        1065,
+        510
+      ],
+      "exposed_inputs": [
+        "ticket"
+      ],
+      "exposed_outputs": [
+        "mesh"
+      ],
+      "thumbnail": true,
+      "preview_output": "",
+      "ticket_settings": {
+        "mode": "external",
+        "value": 1
+      }
+    },
+    {
+      "id": "compare",
+      "type": "3d.scan_mesh_compare",
+      "name": "Measure distance to CAD",
+      "description": "Measure scan deviations from triangles and isolate open boundaries.",
+      "parameters": {
+        "comparison": "distance",
+        "maximum_distance_m": 0.018,
+        "distance_tolerance_m": 0.006,
+        "negative_tolerance_m": 0.002,
+        "positive_tolerance_m": 0.002,
+        "minimum_support_fraction": 0.8,
+        "minimum_in_tolerance_fraction": 0.95,
+        "minimum_signed_fraction": 0.95,
+        "maximum_shared_normal_angle_deg": 30.0,
+        "max_points": 250000,
+        "max_triangles": 100000,
+        "max_work": 10000000
+      },
+      "position": [
+        1420,
+        225
+      ],
+      "exposed_inputs": [
+        "scan",
+        "reference"
+      ],
+      "exposed_outputs": [
+        "defects",
+        "unsupported",
+        "report"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "judgment",
+      "type": "inspect.final_judgment",
+      "name": "Record depth and CAD judgment",
+      "parameters": {
+        "mode": "upstream",
+        "data": {},
+        "fail_reason": "",
+        "reason_message": ""
+      },
+      "position": [
+        1770,
+        225
+      ],
+      "exposed_inputs": [
+        "value"
+      ],
+      "exposed_outputs": [
+        "judgment"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "coverage",
+      "type": "3d.check_depth_coverage",
+      "name": "Check the 0.70\u20130.95 m working distance",
+      "parameters": {
+        "minimum_coverage": 0.95,
+        "maximum_missing_component_pixels": 300,
+        "connectivity": "8",
+        "check_work_range": true,
+        "minimum_depth_m": 0.7,
+        "maximum_depth_m": 0.95,
+        "input_units": "m",
+        "units_per_sample": 0.0001,
+        "maximum_out_of_range_component_pixels": 300
+      },
+      "position": [
+        355,
+        140
+      ],
+      "exposed_inputs": [
+        "depth",
+        "mask"
+      ],
+      "exposed_outputs": [
+        "depth",
+        "valid_mask",
+        "missing_mask",
+        "out_of_range_mask",
+        "report",
+        "result_graphics"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gap_overlay",
+      "type": "cv.overlay_result_graphics",
+      "name": "Locate the rejected patch on the depth grid",
+      "parameters": {
+        "excluded_graphics": {}
+      },
+      "position": [
+        725,
+        -55
+      ],
+      "exposed_inputs": [
+        "image",
+        "graphics_1"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "gap_filmstrip",
+      "type": "output.filmstrip_image",
+      "name": "Set filmstrip image",
+      "parameters": {
+        "priority": 0
+      },
+      "position": [
+        1065,
+        -55
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    },
+    {
+      "id": "depth_view",
+      "type": "cv.colorize_scalar",
+      "name": "Display the raw working distance",
+      "parameters": {
+        "colormap": "bone",
+        "range_mode": "fixed",
+        "minimum": 6500,
+        "maximum": 11000
+      },
+      "position": [
+        355,
+        -55
+      ],
+      "exposed_inputs": [
+        "image"
+      ],
+      "exposed_outputs": [
+        "image"
+      ],
+      "thumbnail": true,
+      "preview_output": ""
+    }
+  ],
+  "connections": [
+    {
+      "source": "color",
+      "output": "image",
+      "target": "backproject",
+      "input": "image"
+    },
+    {
+      "source": "intrinsics",
+      "output": "camera",
+      "target": "backproject",
+      "input": "camera"
+    },
+    {
+      "source": "object_pose",
+      "output": "transform",
+      "target": "inverse",
+      "input": "first"
+    },
+    {
+      "source": "backproject",
+      "output": "cloud",
+      "target": "align",
+      "input": "cloud"
+    },
+    {
+      "source": "inverse",
+      "output": "transform",
+      "target": "align",
+      "input": "transform"
+    },
+    {
+      "source": "align",
+      "output": "cloud",
+      "target": "compare",
+      "input": "scan"
+    },
+    {
+      "source": "cad",
+      "output": "mesh",
+      "target": "compare",
+      "input": "reference"
+    },
+    {
+      "source": "compare",
+      "output": "report",
+      "target": "judgment",
+      "input": "value"
+    },
+    {
+      "source": "mask",
+      "output": "image",
+      "target": "coverage",
+      "input": "mask"
+    },
+    {
+      "source": "coverage",
+      "output": "depth",
+      "target": "backproject",
+      "input": "depth"
+    },
+    {
+      "source": "coverage",
+      "output": "result_graphics",
+      "target": "gap_overlay",
+      "input": "graphics_1"
+    },
+    {
+      "source": "gap_overlay",
+      "output": "image",
+      "target": "gap_filmstrip",
+      "input": "image"
+    },
+    {
+      "source": "depth",
+      "output": "ticket",
+      "target": "color",
+      "input": "ticket"
+    },
+    {
+      "source": "depth",
+      "output": "ticket",
+      "target": "mask",
+      "input": "ticket"
+    },
+    {
+      "source": "depth",
+      "output": "ticket",
+      "target": "cad",
+      "input": "ticket"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "coverage",
+      "input": "depth"
+    },
+    {
+      "source": "coverage",
+      "output": "valid_mask",
+      "target": "backproject",
+      "input": "mask"
+    },
+    {
+      "source": "depth",
+      "output": "image",
+      "target": "depth_view",
+      "input": "image"
+    },
+    {
+      "source": "depth_view",
+      "output": "image",
+      "target": "gap_overlay",
+      "input": "image"
+    }
+  ]
+}

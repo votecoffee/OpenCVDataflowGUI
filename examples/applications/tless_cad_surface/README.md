@@ -58,3 +58,30 @@ recorded depth and keep the RGB, mask, camera parameters and pose fixed.
 For another application, use a mask or region where you expect the camera
 to return depth. Choose your limits for that camera and working distance.
 [Tool reference](../../../docs/block-parameters.md#check-depth-return-coverage-3dcheck_depth_coverage)
+
+
+## Screen returns by working distance
+
+Open [depth_work_range.json](depth_work_range.json) and choose **Run All**.
+The input reads the original unsigned 16-bit depth codes. **Check the
+0.70–0.95 m working distance** uses the published scale of 0.0001 m per
+code. It applies an inclusive distance limit to the same visible-instance
+mask and allows at most 300 pixels in a connected out-of-range patch.
+
+| Input | Missing pixels | Too near / too far | Usable coverage | CAD points | Final ticket |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Original depth | 4 | 0 / 0 | 99.98% | 1,139 | Pass |
+| Edited depth | 4 | 300 / 300 | 96.69% | 1,104 | Fail for the 600 px out-of-range patch |
+
+Both CAD comparisons pass on the in-range samples. The edit replaces a
+30 × 20 patch with positive depths of 0.68 m and 1.05 m. The global 95%
+coverage limit still passes. The contiguous range check finds the local
+problem and the **Valid mask** keeps those samples out of backprojection.
+The filmstrip marks the out-of-range patch in amber. Compare **Missing
+mask** with **Out of range mask** in the coverage block.
+
+Choose **T-LESS working-distance controls** in **Results → Validation image
+sets** for both ticket outcomes. The distance band is an example setup for
+this capture. Use the verified scale and expected distances for your
+station. [Source and edited samples](depth_work_range_provenance.json).
+Run `build_depth_work_range.py` to rebuild the control and saved project.

@@ -552,6 +552,18 @@ The **valid_mask** and **missing_mask** outputs are 8-bit masks aligned to
 the input. If a sensor uses a reserved value in a floating-point stream,
 convert that value to missing upstream. [T-LESS depth return replay](../examples/applications/tless_cad_surface/README.md#check-where-the-camera-returned-depth)
 
+Enable **Check work range** to exclude positive samples outside an
+inclusive distance band in meters. The input's declared depth units
+take precedence over **Input units**. For a raw uint16 plane, set
+**Units per sample** to the sensor's scale in those input units.
+The working-range report gives near and far counts and the largest
+connected out-of-range patch. **Maximum out of range component pixels**
+can reject that patch independently of the overall usable coverage.
+Wire **Valid mask** to the backprojection block to use only accepted
+returns. **Missing mask** and **Out of range mask** identify the two
+conditions separately.
+[T-LESS working-distance replay](../examples/applications/tless_cad_surface/README.md#screen-returns-by-working-distance)
+
 ### Separate a support plane
 
 **Separate support plane and foreground** fits one dominant plane using valid

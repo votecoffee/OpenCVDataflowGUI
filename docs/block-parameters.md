@@ -266,6 +266,12 @@ Input `region` — Optional region on the depth grid. Intersects the mask when b
 | `minimum_coverage` | `0.9` | Value must be a finite number between 0 and 1. Required fraction of selected pixels with usable depth. |
 | `maximum_missing_component_pixels` | `-1` | Value must be a whole number between -1 and 1.67772e+07. Maximum area of one connected hole. -1 disables this limit. |
 | `connectivity` | `"8"` | `4`, `8` 4 joins edge neighbors. 8 also joins diagonal neighbors. |
+| `check_work_range` | `false` | Count returns beyond the working distance as unusable. |
+| `minimum_depth_m` | `0.0` | Value must be a finite number between 0 and 100000. Nearest usable depth in meters, inclusive. |
+| `maximum_depth_m` | `5.0` | Value must be a finite number between 0 and 100000. Farthest usable depth in meters, inclusive. |
+| `input_units` | `"m"` | `m`, `mm` Units used when the incoming depth does not declare its own units. |
+| `units_per_sample` | `0.001` | Value must be a finite number between 1e-09 and 1000. Convert raw uint16 samples to the configured depth units. |
+| `maximum_out_of_range_component_pixels` | `-1` | Value must be a whole number between -1 and 1.67772e+07. Maximum area of one connected patch outside the working distance. -1 disables. |
 
 ## Check epipolar correspondences (`3d.check_epipolar`)
 

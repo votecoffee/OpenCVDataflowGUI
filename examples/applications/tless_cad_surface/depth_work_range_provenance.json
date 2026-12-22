@@ -1,0 +1,28 @@
+{
+  "license": "CC BY 4.0",
+  "source_depth": "assets/depth/000220.png",
+  "source_depth_sha256": "f8d331b5e236219d942f6fa3e5f03b8fdb081f5616e5a9a910bb213c01919ae6",
+  "control": "assets/depth/work_range_wrong_returns.png",
+  "control_sha256": "15e66215f802e6c23d76cb13abd2a40b98fde31072f436c5e39e111da45c2715",
+  "meters_per_raw_sample": 0.0001,
+  "edits": [
+    {
+      "rectangle_xywh": [
+        405,
+        210,
+        15,
+        20
+      ],
+      "raw_depth": 6800
+    },
+    {
+      "rectangle_xywh": [
+        420,
+        210,
+        15,
+        20
+      ],
+      "raw_depth": 10500
+    }
+  ]
+}

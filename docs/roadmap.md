@@ -85,6 +85,9 @@ Its [depth-return replay](../examples/applications/tless_cad_surface/README.md#c
 adds a raw-grid coverage check and a contiguous-hole limit before
 backprojection. Both dropout controls fail the last ticket judgment
 while the surviving scan still meets the CAD limits.
+The [working-distance replay](../examples/applications/tless_cad_surface/README.md#screen-returns-by-working-distance)
+isolates a contiguous patch of positive but implausible depth. It retains
+the original missing count and compares CAD using only in-range points.
 The [WISDOM support-plane review](../examples/applications/wisdom_support_plane/README.md)
 uses portable pinhole backprojection to fit measured bin-floor depth. It
 compares a withheld floor patch and publisher part labels against the same

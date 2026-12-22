@@ -22,7 +22,7 @@ its source/license and any setup requirements.
 | Conveyor tracking with recorded encoder | [Match camera exposure timestamps to encoder feedback](conveyor_tracking/recorded_encoder/README.md) and track through rollover. |
 | Robot-frame landmark measurement | [Depth-to-base inspection](robot_frame_measurement/README.md) with nominal, displaced, and missing-depth controls. |
 | Verify an RGB-D archive | [Measured T-LESS frame and compressed PCD](rgbd_archive_review/README.md) with a missing-return control. |
-| Compare a measured scan with CAD | [T-LESS RGB-D and supplied poses](tless_cad_surface/README.md) with two independent views and controlled alignment failures. |
+| Compare a measured scan with CAD | [T-LESS RGB-D and supplied poses](tless_cad_surface/README.md) with controlled alignment failures and a [working-distance check](tless_cad_surface/README.md#screen-returns-by-working-distance). |
 | Align measured elevation to a map grid | [USGS 3DEP replay](raster_grid_reprojection/README.md) with full and restricted source coverage on the same UTM grid. |
 | PCB material color inspection | [VisA PCB zone checks](pcb_color_inspection/README.md), [reference-patch color correction](pcb_color_inspection/README.md#correct-color-cast-with-separate-reference-patches), and [local color checks](pcb_color_inspection/README.md#check-small-color-patches). |
 | Printed tracking-number verification | [Dynamsoft labels](label_text_verification/README.md) with OCR-to-barcode comparison and three edited controls. |
